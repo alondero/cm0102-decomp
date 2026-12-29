@@ -1,62 +1,41 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a801dc[];
-extern "C" u8 g_00adadf8[];
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae2378[];
-extern "C" u8 g_00ae24d0[];
 extern "C" u8 g_00ae2c74[];
-extern "C" u8 g_00b63d6c[];
-extern "C" u8 g_00b64744[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00945501(s32, s32);
-struct T {
-    void fn_005ca030();
-};
 
-u32 fn_008386f0()
+u32 build_competition_index()
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = *(s32 *)g_00ae2378;
-    *(s32 *)g_00adadf8 = v5;
-    v4 = fn_00945501(v5 * 4, 1);
-    *(s32 *)g_00adadfc = v4;
-    if (v4 == 0) {
-        fn_00944cff((u32)g_00a801dc, v4, v4, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x3896);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    s32 *group;
+    char *table;
+    s32 count = competition_count_2;
+    competition_count = count;
+    table = (char *)absolute_value(count * 4, 1);
+    *(s32 *)g_00adadfc = (s32)table;
+    if (table == 0) {
+        split_path(setup_source, table, table, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x3896);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v1 = (u32)g_00b63d6c;
+    group = (s32 *)nation_competition_counts;
     do {
-        if (*(s32 *)(v1 + 4) != 0) {
-            v2 = 0;
-            if (*(s32 *)v1 > 0) {
+        if (group[1] != 0) {
+            s32 i = 0;
+            if (*group > 0) {
                 do {
-                    v3 = *(s32 *)(*(s32 *)(v1 + 4) + v2 * 4);
-                    if (v3 != 0) {
-                        *(s32 *)(v4 + *(s32 *)*(s32 *)(v3 + 4) * 4) = v3;
-                        v4 = *(s32 *)g_00adadfc;
+                    s32 competition = ((s32 *)group[1])[i];
+                    if (competition != 0) {
+                        ((s32 *)table)[*(s32 *)*(s32 *)(competition + 4)] = competition;
+                        table = (char *)*(s32 *)g_00adadfc;
                     }
-                    v2 = v2 + 1;
-                } while (v2 < *(s32 *)v1);
+                    i++;
+                } while (i < *group);
             }
         }
-        v1 = v1 + 72;
-    } while (v1 < (s32)(u32)g_00b64744);
-    ((T *)*(s32 *)g_00ae2c74)->fn_005ca030();
+        group += 18;
+    } while ((s32)group < (s32)(u32)g_00b64744);
+    ((Friendly *)*(s32 *)g_00ae2c74)->fill_friendly_competitions();
     return 1;
 }

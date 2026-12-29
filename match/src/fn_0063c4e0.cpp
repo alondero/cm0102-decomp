@@ -1,32 +1,19 @@
-#include "match.h"
-
-extern "C" u8 g_009cf2dc[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00de1f54[];
-struct T {
-    s32 fn_0063c4e0(s32);
-};
 
-s32 T::fn_0063c4e0(s32 a1)
+s32 ItaC1Super::count_club_loan(s32 transfer)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v4 = *(s32 *)(a1 + 8);
-    v5 = *(s32 *)g_00ae23b4 + v4;
-    v3 = v4 * 580 + v5;
-    v2 = v3;
-    v6 = *(s32 *)(v3 + 83);
-    if (v6 != 0) {
-        if (*(s32 *)v6 == *(s32 *)g_009cf2dc) {
-            v1 = *(s32 *)v2 * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332);
-            *(s8 *)v1 += 1;
-            return v1;
+    s32 value = *(s32 *)(transfer + 8);
+    s32 value_2 = (s32)clubs + value;
+    s32 value_3 = value * 580 + value_2;
+    s32 result = value_3;
+    s32 value_4 = *(s32 *)(value_3 + 83);
+    if (value_4 != 0) {
+        if (*(s32 *)value_4 == g_009cf2dc) {
+            s32 result_2 = *(s32 *)result * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332);
+            *(s8 *)result_2 += 1;
+            return result_2;
         }
     }
-    return v2;
+    return result;
 }

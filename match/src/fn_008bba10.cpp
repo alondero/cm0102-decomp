@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_008bba10();
-};
-
-u32 T::fn_008bba10()
+TransferManager2 *TransferManager2::construct_schedule_header()
 {
     u32 self = (u32)this;
     *(u32 *)self = 0x1011;
@@ -12,5 +8,5 @@ u32 T::fn_008bba10()
     *(u32 *)(self + 5) = 0;
     *(u32 *)(self + 9) = 0;
     *(u32 *)(self + 0xd) = 0x21;
-    return self;
+    return (TransferManager2 *)self;
 }

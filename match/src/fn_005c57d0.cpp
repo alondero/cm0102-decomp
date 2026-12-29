@@ -1,13 +1,9 @@
-#include "match.h"
-
+#include "game.h"
 
 void __stdcall fn_005c57d0(u32 self, u32 value)
 {
-    s8 count;
-    s8 index;
-    s16 slot;
-    count = (s8)*(u8 *)(self + 8u);
-    index = 0;
+    s8 count = (s8)*(u8 *)(self + 8u);
+    s8 index = 0;
     if (count <= 0) {
         return;
     }

@@ -1,56 +1,42 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009443a0(s32, s32);
-s32 fn_00944480(s32, s32, s32);
-
-u32 fn_00940160(s32 a1)
+u32 grow_edge_pool(s32 raster)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    if (*(s32 *)(a1 + 0x21f4) == 0) {
-        v11 = a1 + 0x2170;
-        v10 = a1 + 368;
-        *(s32 *)(a1 + 0x21f4) = 32;
-        *(s32 *)(a1 + 0x21f0) = v11;
-        *(s32 *)(a1 + 0x21f8) = 0;
-        *(s32 *)v11 = v10;
-        *(s32 *)(a1 + 360) = v10;
-        *(s32 *)(a1 + 364) = v10 + 0x2000;
-        return v10;
+    if (*(s32 *)(raster + 0x21f4) == 0) {
+        s32 table = raster + 0x2170;
+        s32 first_pool = raster + 368;
+        *(s32 *)(raster + 0x21f4) = 32;
+        *(s32 *)(raster + 0x21f0) = table;
+        *(s32 *)(raster + 0x21f8) = 0;
+        *(s32 *)table = first_pool;
+        *(s32 *)(raster + 360) = first_pool;
+        *(s32 *)(raster + 364) = first_pool + 0x2000;
+        return first_pool;
     }
-    v3 = (*(s32 *)(a1 + 64) + *(s32 *)(a1 + 56) - *(s32 *)(a1 + 60) - *(s32 *)(a1 + 52) >> 6) + 256;
-    v5 = *(s32 *)(a1 + 0x21f8) += 1;
-    if (v5 >= *(s32 *)(a1 + 0x21f4)) {
-        v6 = *(s32 *)(a1 + 0x21f0);
-        v8 = a1 + 0x2170;
-        v4 = v5 * 2;
-        *(s32 *)(a1 + 0x21f4) = v4;
-        if (v6 == v8) {
-            *(s32 *)(a1 + 0x21f0) = fn_009443a0(*(s32 *)(a1 + 0x2222), v4 * 4);
-            v7 = 0;
+    s32 block_edges = (*(s32 *)(raster + 64) + *(s32 *)(raster + 56) - *(s32 *)(raster + 60) - *(s32 *)(raster + 52) >> 6) + 256;
+    s32 block_index = *(s32 *)(raster + 0x21f8) += 1;
+    if (block_index >= *(s32 *)(raster + 0x21f4)) {
+        s32 old_table = *(s32 *)(raster + 0x21f0);
+        s32 local_table = raster + 0x2170;
+        s32 capacity = block_index * 2;
+        *(s32 *)(raster + 0x21f4) = capacity;
+        if (old_table == local_table) {
+            *(s32 *)(raster + 0x21f0) = allocate_guarded_memory((Finance *)*(s32 *)(raster + 0x2222), capacity * 4);
+            s32 offset = 0;
             do {
-                v9 = v8 + 4;
-                *(s32 *)(v7 + *(s32 *)(a1 + 0x21f0)) = *(s32 *)v8;
-                v7 = v7 + 4;
-                v8 = v9;
-            } while (v7 < 128);
+                s32 next = local_table + 4;
+                *(s32 *)(offset + *(s32 *)(raster + 0x21f0)) = *(s32 *)local_table;
+                offset += 4;
+                local_table = next;
+            } while (offset < 128);
         } else {
-            *(s32 *)(a1 + 0x21f0) = fn_00944480(*(s32 *)(a1 + 0x2222), v6, v4 * 4);
+            *(s32 *)(raster + 0x21f0) = resize_guarded_memory((Finance *)*(s32 *)(raster + 0x2222), old_table, capacity * 4);
         }
     }
-    v1 = fn_009443a0(*(s32 *)(a1 + 0x2222), v3 * 8);
-    *(s32 *)(*(s32 *)(a1 + 0x21f0) + *(s32 *)(a1 + 0x21f8) * 4) = v1;
-    v2 = v1 + v3 * 8;
-    *(s32 *)(a1 + 360) = v1;
-    *(s32 *)(a1 + 364) = v2;
-    return v1;
+    s32 block = allocate_guarded_memory((Finance *)*(s32 *)(raster + 0x2222), block_edges * 8);
+    ((s32 *)*(s32 *)(raster + 0x21f0))[*(s32 *)(raster + 0x21f8)] = block;
+    s32 block_end = block + block_edges * 8;
+    *(s32 *)(raster + 360) = block;
+    *(s32 *)(raster + 364) = block_end;
+    return block;
 }

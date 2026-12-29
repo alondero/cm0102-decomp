@@ -1,85 +1,61 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_00ad9c58;
-struct T {
-    s32 fn_00403600(s32, s32);
-};
-
-s32 T::fn_00403600(s32 a1, s32 a2)
+s32 Area::draw_scrollbar_layout(s32 margin_x, s32 margin_y)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s16 v14;
-    s16 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    v19 = *(s32 *)(self + 8) - a1;
-    v1 = self + 2938;
-    *(s32 *)(self + 2946) = v19;
-    *(s32 *)v1 = v19 - 19;
-    v9 = *(s32 *)(self + 12) - a2;
-    v7 = *(s32 *)(self + 4) + a2;
-    *(s32 *)(self + 2950) = v9;
-    v8 = v9 - 20;
-    v18 = *(s32 *)(self + 508);
-    v6 = v7 + 20;
-    *(s32 *)(self + 2942) = v7;
-    *(s32 *)(self + 2954) = v6;
-    *(s32 *)(self + 2958) = v8;
-    if (v18 != -1) {
-        v14 = 0;
-        if (v18 < 0) {
-            *(s32 *)(self + 508) = 0;
+    s16 i;
+    s32 bar_right = this->field_8 - margin_x;
+    s32 saved_images_2 = (s32)&this->bar_left;
+    this->bar_right = bar_right;
+    *(s32 *)saved_images_2 = bar_right - 19;
+    s32 value = this->field_c - margin_y;
+    s32 value_2 = this->top + margin_y;
+    this->field_b86 = value;
+    s32 value_3 = value - 20;
+    s32 scroll_line = this->scroll_line;
+    s32 value_4 = value_2 + 20;
+    this->field_b7e = value_2;
+    this->field_b8a = value_4;
+    this->field_b8e = value_3;
+    if (scroll_line != -1) {
+        s16 first_row = 0;
+        if (scroll_line < 0) {
+            this->scroll_line = 0;
         }
-        v17 = *(s32 *)(self + 20);
-        if (*(s32 *)(self + 508) > v17) {
-            *(s32 *)(self + 508) = v17;
+        s32 last_line = this->last_line;
+        if (this->scroll_line > last_line) {
+            this->scroll_line = last_line;
         }
-        for (v15 = 0; v15 < *(s16 *)(self + 2932); v15 = v15 + 1) {
-            v14 = v15;
-            if (*(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + v15 * 2 + 530) * 396 + 36) >= *(s32 *)(self + 508)) {
+        for (i = 0; i < this->row_count; i++) {
+            first_row = i;
+            if (*(s32 *)(this->rows + this->row_order[i] * 396 + 36) >= this->scroll_line) {
                 break;
             }
         }
-        v14 = v15;
-        *(s16 *)(self + 2934) = v14;
-        *(s32 *)(self + 2966) = *(s32 *)(self + 508);
+        first_row = i;
+        this->first_row = first_row;
+        this->field_b96 = this->scroll_line;
     } else {
-        *(s32 *)(self + 2966) = 0;
+        this->field_b96 = 0;
     }
-    v3 = *(u8 *)(self + 2988);
-    v4 = *(s32 *)(self + 20) - v3 + 1;
-    v5 = v8 - v6;
-    *(s32 *)(self + 2962) = v4;
-    v2 = (v5 + 1) * v3 / (v4 + v3);
-    *(s32 *)(self + 2970) = v2;
-    if (v2 <= 10) {
-        v2 = 10;
+    s32 visible_lines = this->visible_lines;
+    s32 value_5 = this->last_line - visible_lines + 1;
+    s32 value_6 = value_3 - value_4;
+    this->field_b92 = value_5;
+    s32 value_7 = (value_6 + 1) * visible_lines / (value_5 + visible_lines);
+    this->field_b9a = value_7;
+    if (value_7 <= 10) {
+        value_7 = 10;
     }
-    *(s32 *)(self + 2970) = v2;
-    v13 = v8 - v6;
-    *(s32 *)(self + 2982) = 0;
-    v12 = v13 - v2;
-    *(s8 *)(self + 2986) = 0;
-    v11 = v12 + 1;
-    *(s32 *)(self + 3053) = 1;
-    v10 = v11 * *(s32 *)(self + 2966) / v4 + v6;
-    *(s32 *)(self + 2974) = v10;
-    *(s32 *)(self + 2978) = v10 + v2 - 1;
-    g_00ad9c58 = v1;
-    return v1;
+    this->field_b9a = value_7;
+    s32 value_8 = value_3 - value_4;
+    this->field_ba6 = 0;
+    s32 value_9 = value_8 - value_7;
+    this->field_baa = 0;
+    s32 value_10 = value_9 + 1;
+    this->field_bed = 1;
+    s32 value_11 = value_10 * this->field_b96 / value_5 + value_4;
+    this->field_b9e = value_11;
+    this->field_ba2 = value_11 + value_7 - 1;
+    saved_images = (char *)saved_images_2;
+    return saved_images_2;
 }

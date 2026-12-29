@@ -1,145 +1,118 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4a6c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    s32 fn_006827d0(s32);
-    s32 fn_006835c0();
-    s8 fn_006847c0(s32, s32);
-    void fn_00918ec0();
-    s32 fn_009190d0();
-    void fn_009196d0(s32, s32, s32);
-    void fn_0091a140();
-    void fn_0091a240();
-    s8 fn_0091a500(s32, s32);
-};
-struct V5c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void call(); };
+SLOT(23, V5c_0, void, ());
+void before() {}
 
-s8 T::fn_0091a500(s32 a1, s32 a2)
+s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
 {
-    s32 self = (s32)this;
-    u8 local_224[8];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    u16 v10;
-    s32 v11;
-    u16 v12;
-    s32 v13;
-    v13 = *(s32 *)(a1 + 4);
-    Date o_frame_8 = *(Date *)(s32 *)a1;
-    Date o_frame_0(*(s16 *)(self + 182), (s16)(*(s16 *)(self + 184) + *(s16 *)(self + 64)));
-    v10 = *(u16 *)((u8 *)&o_frame_0 + 2);
-    *(Words2 *)local_224 = *(Words2 *)a1;
-    v11 = *(s32 *)local_224;
-    v12 = *(u16 *)(local_224 + 2);
-    if (v12 >= v10) {
-        v8 = *(s32 *)&o_frame_0;
-        if (v12 <= v10) {
-            v7 = 0;
-            if ((s16)v11 < (s16)v8) {
-                v1 = 0;
-                return v1;
+    u8 text[8];
+    s8 result;
+    s32 value;
+    s32 unused;
+    s32 group_total;
+    s32 i;
+    s8 host_count;
+    NewsObject2 *left_button_down_2;
+    s32 draw_day;
+    s32 value_2;
+    u16 draw_year;
+    s32 today_day;
+    u16 today_year;
+    s32 value_3;
+    value_3 = *(s32 *)(date + 4);
+    Date today = *(Date *)(s32 *)date;
+    Date draw_date(this->draw_day, (s16)(this->draw_year_offset + this->year));
+    draw_year = *(u16 *)&draw_date.year;
+    *(Words2 *)(s32)text = *(Words2 *)date;
+    today_day = *(s32 *)text;
+    today_year = *(u16 *)&text[2];
+    if (today_year >= draw_year) {
+        draw_day = *(s32 *)&draw_date;
+        if (today_year <= draw_year) {
+            left_button_down_2 = 0;
+            if ((s16)today_day < (s16)draw_day) {
+                result = 0;
+                return result;
             }
         }
-        *(Words2 *)local_224 = *(Words2 *)a1;
-        v9 = *(s32 *)local_224;
-        if (*(s16 *)(local_224 + 2) == (s16)v10 && (s16)v9 == (s16)v8 && *(s32 *)(self + 69) == v7 && a2 != v7) {
-            ((T *)self)->fn_00918ec0();
-            if (((T *)self)->fn_009190d0() == 0) {
+        *(Words2 *)(s32)text = *(Words2 *)date;
+        value_2 = *(s32 *)text;
+        if (*(s16 *)&text[2] == (s16)draw_year && (s16)value_2 == (s16)draw_day && this->is_stage_created == left_button_down_2 && news != left_button_down_2) {
+            draw_groups_wc_europe_league();
+            if (init_group_clubs_wc_europe_league() == 0) {
                 {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_00ad4a6c, v7, v7, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1479);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v7);
-                    *(s32 *)g_00b67a34 = v7;
+                    char file_name[256];
+                    char file_type[256];
+                    split_path(wc_europe_league_source, (char *)left_button_down_2, (char *)left_button_down_2, file_name, file_type);
+                    print_to_text(message_text, error_format, version_text(), file_name, file_type, 1479);
+                    show_message(error_title, message_text, (s32)left_button_down_2);
+                    left_button_down = (s32)left_button_down_2;
                 }
-                v1 = 0;
-                return v1;
+                result = 0;
+                return result;
             }
-            if (((T *)self)->fn_006835c0() == 0) {
+            if (make_fixture_list() == 0) {
                 {
-                    u8 file_name_1[256];
-                    u8 file_type_2[256];
-                    fn_00944cff((u32)g_00ad4a6c, v7, v7, (s32)file_name_1, (s32)file_type_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1485);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v7);
-                    *(s32 *)g_00b67a34 = v7;
+                    char file_name_1[256];
+                    char file_type_2[256];
+                    split_path(wc_europe_league_source, (char *)left_button_down_2, (char *)left_button_down_2, file_name_1, file_type_2);
+                    print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 1485);
+                    show_message(error_title, message_text, (s32)left_button_down_2);
+                    left_button_down = (s32)left_button_down_2;
                 }
-                v1 = 0;
-                return v1;
+                result = 0;
+                return result;
             }
-            if (((T *)self)->fn_006827d0(v7) == 0) {
+            if (clear_table(left_button_down_2) == 0) {
                 {
-                    u8 file_name_3[256];
-                    u8 file_type_4[256];
-                    fn_00944cff((u32)g_00ad4a6c, v7, v7, (s32)file_name_3, (s32)file_type_4);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 1492);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v7);
-                    *(s32 *)g_00b67a34 = v7;
+                    char file_name_3[256];
+                    char file_type_4[256];
+                    split_path(wc_europe_league_source, (char *)left_button_down_2, (char *)left_button_down_2, file_name_3, file_type_4);
+                    print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 1492);
+                    show_message(error_title, message_text, (s32)left_button_down_2);
+                    left_button_down = (s32)left_button_down_2;
                 }
-                v1 = 0;
-                return v1;
+                result = 0;
+                return result;
             }
-            v6 = *(s8 *)(self + 246);
-            if (v6 == 0) {
-                v4 = 10;
+            host_count = this->host_count;
+            if (host_count == 0) {
+                group_total = 10;
             } else {
-                if (v6 != 1) {
-                    v4 = 8;
-                    if (v6 != 2) {
+                if (host_count != 1) {
+                    group_total = 8;
+                    if (host_count != 2) {
                         goto L25_l;
                     }
                 }
-                v4 = 9;
+                group_total = 9;
             }
         L25_l:;
             ;
-            for (v5 = 0; v5 < (s16)v4 - 1; v5 = v5 + 1) {
-                ((T *)self)->fn_009196d0(v5, 0, 6);
+            for (i = 0; i < (s16)group_total - 1; i++) {
+                build_group_stage_wc_europe_league(i, 0, 6);
             }
-            fn_009452ca(*(s32 *)(self + 247));
-            *(s32 *)(self + 247) = 0;
-            ((T *)self)->fn_0091a140();
-            ((V5c_0 *)self)->call();
-            fn_009452ca(*(s32 *)(self + 238));
-            *(s32 *)(self + 238) = 0;
-            *(s32 *)(self + 242) = 0;
-            *(s32 *)(self + 69) = 1;
-            goto L31_l;
+            free_memory((s32)this->group_slots);
+            this->group_slots = 0;
+            build_runners_up_table();
+            ((V5c_0 *)(s32)this)->call();
+            free_memory((s32)this->entry_list);
+            this->entry_list = 0;
+            this->entrant_count = 0;
+            this->is_stage_created = (NewsObject2 *)1;
+        } else {
+            *(Words2 *)(s32)text = *(Words2 *)(s32)&game_date;
+            value = *(s32 *)text;
+            if (*(s16 *)&text[2] == this->field_cb && (s16)value == this->field_c9) {
+                update_runners_up_table();
+            }
         }
-        *(Words2 *)local_224 = *(Words2 *)g_00ae2c90;
-        v2 = *(s32 *)local_224;
-        if (*(s16 *)(local_224 + 2) == *(s16 *)(self + 203) && (s16)v2 == *(s16 *)(self + 201)) {
-            ((T *)self)->fn_0091a240();
-        }
-    L31_l:;
-        ;
-        v1 = ((T *)self)->fn_006847c0(a1, a2);
-        return v1;
+        result = update_for_date_2((Date *)date, news);
+        return result;
     }
     ;
-    v1 = 0;
-    return v1;
+    result = 0;
+    return result;
 }

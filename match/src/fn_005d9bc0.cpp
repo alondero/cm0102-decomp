@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_005d9bc0(u32);
-    void fn_005d9be0();
-};
-
-u32 T::fn_005d9bc0(u32 flags)
+GerFirst *GerFirst::delete_this(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_005d9be0();
+    ((GerFirst *)self)->destroy_den_league();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (GerFirst *)self;
 }

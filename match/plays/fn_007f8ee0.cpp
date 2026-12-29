@@ -1,70 +1,63 @@
-#include "match.h"
-
-extern "C" u8 g_00b74c26[];
-extern "C" s16 g_00b77c7a;
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_007fc270();
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    void fn_0054a110();
-    void fn_007f8ee0(s32, s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
+#pragma pack(1)
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-void T::fn_007f8ee0(s32 a1, s32 a2)
+void ScoutManager::remove_interest(Person *person, Club *club)
 {
-    u8 whole_frame[32];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    ((T *)(u32)(*(u8 (*)[12])(whole_frame + 20)))->fn_0054a110();
-    if (a2 == 0) {
-        v8 = *(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768);
-        if (v8 != 0) {
-            a2 = *(s32 *)(v8 + 57);
-            if (a2 == 0) {
+    struct Frame {
+        u8 unused[4];
+        char text[8];
+        s32 list_c[2];
+        char text_2[12];
+    } frame;
+    char *interests;
+    ClubRecords2 *club_records2;
+    Date *date;
+    ((Date *)frame.text_2)->init_default_date_2();
+    if (club == 0) {
+        s32 manager = *(s32 *)((u32)page_managers + current_page * 768);
+        if (manager != 0) {
+            club = (Club *)*(s32 *)(manager + 57);
+            if (club == 0) {
                 return;
             }
         } else {
             return;
         }
     }
-    if (a1 != 0) {
-        *(s32 *)((*(u8 (*)[8])(whole_frame + 12)) + 4) = *(s32 *)a1;
-        if (a2 != 0) {
-            *(s32 *)(*(u8 (*)[8])(whole_frame + 12)) = *(s32 *)a2;
+    if (person != 0) {
+        frame.list_c[1] = *(s32 *)person;
+        if (club != 0) {
+            frame.list_c[0] = *(s32 *)club;
         } else {
-            *(s32 *)(*(u8 (*)[8])(whole_frame + 12)) = -1;
+            frame.list_c[0] = -1;
         }
-        v3 = fn_00946464((u32)(*(u8 (*)[8])(whole_frame + 12)), *(s32 *)(self + 92), *(s32 *)(self + 100), 17, (u32)fn_007fc270);
-        if (v3 != 0) {
-            v2 = (u32)(v3 - *(s32 *)(self + 92)) / 17;
-            if (v2 < *(s32 *)(self + 100) - 1) {
-                v5 = v2 * 17;
+        s32 found = here::fn_00946464((u32)frame.list_c, (s32)this->interests, this->interest_count, 17, (u32)compare_interests);
+        if (found != 0) {
+            s32 index = (u32)(found - (s32)this->interests) / 17;
+            if (index < this->interest_count - 1) {
+                s32 offset = index * 17;
                 do {
-                    v4 = *(s32 *)(self + 92);
-                    v7 = v5 + v4 + 25;
-                    *(s32 *)(v5 + v4) = *(s32 *)(v5 + v4 + 17);
-                    v6 = v5 + v4 + 8;
-                    *(s32 *)(v5 + v4 + 4) = *(s32 *)(v5 + v4 + 21);
-                    ((T *)v6)->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), v7);
-                    v2 = v2 + 1;
-                    *(s8 *)(v5 + v4 + 16) = *(s8 *)(v5 + v4 + 33);
-                    v5 = v5 + 17;
-                } while (v2 < *(s32 *)(self + 100) - 1);
+                    interests = this->interests;
+                    date = (Date *)(offset + (s32)interests + 25);
+                    *(s32 *)(offset + (s32)interests) = *(s32 *)(offset + (s32)interests + 17);
+                    club_records2 = (ClubRecords2 *)(offset + (s32)interests + 8);
+                    *(s32 *)(offset + (s32)interests + 4) = *(s32 *)(offset + (s32)interests + 21);
+                    ((T *)club_records2)->copy_date((u32)frame.text, (s32)date);
+                    index++;
+                    *(s8 *)(offset + (s32)interests + 16) = *(s8 *)(offset + (s32)interests + 33);
+                    offset += 17;
+                } while (index < this->interest_count - 1);
             }
-            v1 = *(s32 *)(self + 100) -= 1;
-            if (v1 != 0) {
-                fn_00945333(*(s32 *)(self + 92), v1, 17, (u32)fn_007fc270);
+            s32 count = this->interest_count -= 1;
+            if (count != 0) {
+                here::fn_00945333((s32)this->interests, count, 17, (u32)compare_interests);
             }
         }
     }

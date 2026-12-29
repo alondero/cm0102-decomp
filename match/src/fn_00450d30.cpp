@@ -1,13 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_00450d30();
-    u32 fn_0054a110();
-};
-
-u32 T::fn_00450d30()
+ClubRecords *ClubRecords::construct_dated_count()
 {
     u32 self = (u32)this;
-    ((T *)(self + 0x12u))->fn_0054a110();
-    return self;
+    ((Date *)(self + 0x12u))->init_default_date_2();
+    return (ClubRecords *)self;
 }

@@ -1,77 +1,67 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_1 {
     u8 field : 1;
 };
-s32 fn_004b0700(s32);
-struct T {
-    void fn_006827d0(s32);
-    u32 fn_006854a0(s32, s32);
-    void fn_00685f60(s32, s32, s16, s32, s32, s32);
-    s32 fn_00687710();
-    void fn_00687970(s32);
-};
 
-u32 T::fn_006854a0(s32 a1, s32 a2)
+u32 League::has_won_title(Person *club, Preferences *match)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s8 v6;
-    s16 v7;
-    s32 v8;
-    s16 v9;
-    s8 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s16 v14;
-    if (*(s8 *)(a2 + 66) == -1 && fn_004b0700(*(s32 *)*(s32 *)(self + 4)) != 0 && ((Bits0_1 *)(self + 217))->field != 0 && *(s16 *)(self + 169) >= 24) {
-        v14 = *(s16 *)(self + 62);
-        v13 = *(s32 *)(self + 177);
-        for (v12 = 0; v12 < v14; v12 = v12 + 1) {
-            if (*(s32 *)(v12 * 59 + v13) == a1) {
-                v11 = v13 + v12 * 59;
-                if (v11 != 0) {
-                    v10 = *(s8 *)(v11 + 55);
-                    if (v10 != 5 && v10 != 2 && v10 != 3 && v10 != -2 && v10 != -4 && v10 != -5) {
-                        v1 = ((T *)self)->fn_00687710();
-                        if (v1 != 0) {
-                            ((T *)self)->fn_00685f60(a2, v1, *(s16 *)(self + 62), 0, 0, 0);
-                            ((T *)self)->fn_006827d0(v1);
-                            v7 = *(s16 *)(self + 62);
-                            for (v9 = 0; v9 < *(s16 *)(self + 62); v9 = v9 + 1) {
-                                if (*(s32 *)(v9 * 59 + v1) == a1) {
-                                    v8 = v9 * 59 + v1;
+    NewsObject2 *table;
+    s32 count;
+    s16 matches_per_team;
+    s16 value;
+    NewsObject2 *news_object2;
+    s8 points_for_win;
+    s16 team_count;
+    s32 value_2;
+    s16 i;
+    s8 value_3;
+    s32 value_4;
+    s16 j;
+    char *table_entries;
+    s16 team_count_2;
+    if (*(s8 *)((s32)match + 66) == -1 && has_club_league_table(*(s32 *)this->competition) != 0 && ((Bits0_1 *)(s32)&this->field_d9)->field != 0 && this->round_count >= 24) {
+        team_count_2 = this->team_count;
+        table_entries = this->table_entries;
+        for (j = 0; j < team_count_2; j++) {
+            if (*(s32 *)(j * 59 + (s32)table_entries) == (s32)club) {
+                value_4 = (s32)table_entries + j * 59;
+                if (value_4 != 0) {
+                    value_3 = *(s8 *)(value_4 + 55);
+                    if (value_3 != 5 && value_3 != 2 && value_3 != 3 && value_3 != -2 && value_3 != -4 && value_3 != -5) {
+                        table = copy_table();
+                        if (table != 0) {
+                            add_result_to_table((s32)match, (s32)table, this->team_count, 0, 0, 0);
+                            clear_table(table);
+                            team_count = this->team_count;
+                            for (i = 0; i < this->team_count; i++) {
+                                if (*(s32 *)(i * 59 + (s32)table) == (s32)club) {
+                                    value_2 = i * 59 + (s32)table;
                                     goto L21_l;
                                 }
                             }
-                            v8 = 0;
+                            value_2 = 0;
                         L21_l:;
                             ;
-                            if (*(s8 *)(v8 + 4) != 0) {
+                            if (*(s8 *)(value_2 + 4) != 0) {
                                 ;
-                                ((T *)self)->fn_00687970(v1);
+                                free_table(table);
                                 return 0;
                             }
-                            v2 = 1;
-                            if (v7 > 1) {
-                                v3 = *(s16 *)(self + 167);
-                                v6 = *(s8 *)(self + 194);
+                            count = 1;
+                            if (team_count > 1) {
+                                matches_per_team = this->matches_per_team;
+                                points_for_win = this->points_for_win;
                                 do {
-                                    v5 = (s16)v2 * 59 + v1;
-                                    v4 = *(s8 *)(v5 + 17);
-                                    if ((s16)((v3 - v4) * v6 + *(s16 *)(v5 + 25)) >= *(s16 *)(v1 + 25) && (*(s8 *)(v1 + 17) != v3 || v4 != v3)) {
-                                        ((T *)self)->fn_00687970(v1);
+                                    news_object2 = (NewsObject2 *)((s16)count * 59 + (s32)table);
+                                    value = news_object2->field_11;
+                                    if ((s16)((matches_per_team - value) * points_for_win + news_object2->field_19) >= table->field_19 && (table->field_11 != matches_per_team || value != matches_per_team)) {
+                                        free_table(table);
                                         return 0;
                                     }
-                                    v2 = v2 + 1;
-                                } while ((s16)v2 < *(s16 *)(self + 62));
+                                    count++;
+                                } while ((s16)count < this->team_count);
                             }
-                            ((T *)self)->fn_00687970(v1);
+                            free_table(table);
                             return 1;
                         }
                         break;

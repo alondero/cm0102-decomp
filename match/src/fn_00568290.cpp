@@ -2,58 +2,56 @@
 #define GAME_NETWORK
 #include "classes.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c36ec[];
-extern "C" u8 g_009c3734[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 display_source[];  // g_009c36ec
+extern "C" u8 scrman_source[];  // g_009c3734
 extern "C" u8 g_009c37b0[];
 extern "C" u8 g_009c3814[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae26c4[];
-extern "C" u8 g_00ae28bc[];
-extern "C" u8 g_00ae28f8[];
-extern "C" u8 g_00ae28fc[];
-extern "C" u8 g_00ae2900[];
-extern "C" u8 g_00b67a34[];
-void fn_0066f4e0(s32, s32, ...);
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 message_body[];  // g_00ae26c4
+extern "C" u8 message_title[];  // g_00ae28bc
+extern "C" u8 network_packet[];  // g_00ae28f8
+extern "C" u8 packet_cursor[];  // g_00ae28fc
+extern "C" u8 packet_length[];  // g_00ae2900
+extern "C" u8 left_button_down[];  // g_00b67a34
+void format_text(s32, s32, ...);  // fn_0066f4e0
 struct T {
-    void fn_00568290(s32, s16, s8);
-    s32 fn_0077ac30(s32, s32, u16);
+    void send_reply_byte(s32, s16, s8);  // fn_00568290
+    s32 send_packet(s32, s32, u16);  // fn_0077ac30
 };
 
-void T::fn_00568290(s32 a1, s16 a2, s8 a3)
+void T::send_reply_byte(s32 network, s16 player, s8 value)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    *(s32 *)g_00ae28fc = 0;
-    if (*(u32 *)g_00ae2900 < 1) {
+    *(s32 *)packet_cursor = 0;
+    if (*(u32 *)packet_length < 1) {
         {
-            u8 local_200[256];
+            u8 file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_009c3734, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 133);
+                u8 file_name[256];
+                fn_00944cff((u32)scrman_source, 0, 0, (u32)file_name, (u32)file_type);
+                fn_00944c9f((u32)message_text, (u32)error_format, fn_0090d130(), (u32)file_name, (u32)file_type, 133);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        fn_005e8290((u32)error_title, (u32)message_text, 0);
+        *(s32 *)left_button_down = 0;
     } else {
-        *(s8 *)*(s32 *)g_00ae28f8 = 5;
-        *(s32 *)g_00ae28fc += 1;
+        *(s8 *)*(s32 *)network_packet = 5;
+        *(s32 *)packet_cursor += 1;
     }
-    ((Packet *)g_00ae28f8)->w133(a3);
-    if (((T *)a1)->fn_0077ac30(*(s32 *)g_00ae28f8, *(s32 *)g_00ae28fc, a2) == 0) {
+    ((Packet *)network_packet)->w133(value);
+    if (((T *)network)->send_packet(*(s32 *)network_packet, *(s32 *)packet_cursor, player) == 0) {
         {
-            u8 local_200_3[256];
+            u8 file_name_2[256];
             {
-                u8 local_100_4[256];
-                fn_00944cff((u32)g_009c36ec, 0, 0, (u32)local_200_3, (u32)local_100_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_3, (u32)local_100_4, 3154);
+                u8 file_type_2[256];
+                fn_00944cff((u32)display_source, 0, 0, (u32)file_name_2, (u32)file_type_2);
+                fn_00944c9f((u32)message_text, (u32)error_format, fn_0090d130(), (u32)file_name_2, (u32)file_type_2, 3154);
             }
         }
-        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c3814);
-        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c37b0, (u32)g_00ae24d0);
-        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+        format_text((u32)message_title, (u32)g_009c3814);
+        format_text((u32)message_body, (u32)g_009c37b0, (u32)message_text);
+        fn_005e8290((u32)message_title, (u32)message_body, 0);
     }
 }

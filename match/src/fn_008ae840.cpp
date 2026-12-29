@@ -1,45 +1,34 @@
-#include "match.h"
-
+#include "game.h"
 void __stdcall fn_00944c3a(s32);
 s32 __stdcall fn_00944c40(s32, s32, s32);
-struct T {
-    u16 fn_008ae840();
-};
 
-u16 T::fn_008ae840()
+u16 Tcpip::accept_connection()
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    s16 v4;
-    s16 v5;
-    s32 v6;
-    v1 = -1;
-    if (*(s32 *)self != 0) {
-        v4 = 0;
-        while (v4 < 20) {
-            v6 = *(s32 *)(self + v4 * 4 + 728);
-            if (v6 != -1) {
-                v3 = fn_00944c40(v6, 0, 0);
-                if (v3 != -1) {
-                    v2 = 0;
-                    for (v2 = 0; v2 < *(s16 *)(self + 4); v2 = v2 + 1) {
-                        if (v1 != -1) {
+    s16 free_index_2 = -1;
+    if (*(s32 *)this != 0) {
+        s16 i = 0;
+        while (i < 20) {
+            s32 listener = this->listen_sockets[i];
+            if (listener != -1) {
+                s32 accepted = fn_00944c40(listener, 0, 0);
+                if (accepted != -1) {
+                    s16 j = 0;
+                    for (j = 0; j < this->max_connections; j++) {
+                        if (free_index_2 != -1) {
                             break;
                         }
-                        if (*(s32 *)(*(s32 *)self + v2 * 4) == -1) {
-                            v1 = v2;
+                        if (((s32 *)*(s32 *)this)[j] == -1) {
+                            free_index_2 = j;
                         }
                     }
-                    if (v2 < *(s16 *)(self + 4)) {
-                        *(s32 *)(*(s32 *)self + v1 * 4) = v3;
-                        return v1;
+                    if (j < this->max_connections) {
+                        ((s32 *)*(s32 *)this)[free_index_2] = accepted;
+                        return free_index_2;
                     }
-                    fn_00944c3a(v3);
+                    fn_00944c3a(accepted);
                 }
             }
-            v4 = v4 + 1;
+            i++;
         }
     }
     return -1;

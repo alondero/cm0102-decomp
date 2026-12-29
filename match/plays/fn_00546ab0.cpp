@@ -1,180 +1,174 @@
-#include "match.h"
+#include "game.h"
+struct T {
+    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+};
+extern "C" s32 g_00de1f54;
+#pragma optimize("p", on)
 // number 0x00800000
 
-extern "C" s32 g_00ae2d0c;
-extern "C" s32 g_00b74350;
-extern "C" s32 g_00de1f54;
-s8 fn_00543540(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    double fn_007c1e30(s32, s32, s32, float);
-    s32 fn_008cca10(s32, s32);
-};
-
-#pragma optimize("p", on)
-u32 fn_00546ab0(s32 a1, s32 a2)
+u32 get_player_strength_flags(Person *person, Club *club)
 {
-    s32 v1;
-    double v2;
-    float v3;
-    float v4;
-    s32 v5;
-    double v6;
-    s8 v7;
-    s32 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s32 v14;
-    double v15;
-    s8 v16;
-    float v17;
+    s32 flags;
+    double weighted_stat;
+    float weighted_stat_2;
+    float weighted_stat_3;
+    Player *player;
+    double weighted_stat_4;
+    s8 attribute_value;
+    Player *player_2;
+    s8 attribute_value_2;
+    s8 attribute_value_3;
+    s8 attribute_value_4;
+    s8 attribute_value_5;
+    s8 attribute_value_6;
+    Player *player_3;
+    double weighted_stat_5;
+    s8 attribute_value_7;
+    float wide_2;
     double wide;
-    s32 v18;
-    s32 v19;
-    float v20;
-    s32 v21;
-    s8 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s8 v27;
-    v19 = 0;
-    v21 = 0;
-    v1 = 0;
-    if (a2 != 0 && a1 != 0) {
-        v26 = *(s32 *)(a1 + 97);
-        if (*(s8 *)(v26 + 15) == 20) {
-            v1 = 1;
+    Player *player_4;
+    s32 value;
+    float number;
+    s32 value_2;
+    s8 weighted_stat_6;
+    Player *player_5;
+    Player *player_6;
+    TransferManager *transfer_manager;
+    Player *player_7;
+    s8 defender;
+    value = 0;
+    value_2 = 0;
+    flags = 0;
+    if (club != 0 && person != 0) {
+        player_7 = person->player;
+        if (player_7->goalkeeper == 20) {
+            flags = 1;
         }
-        v27 = *(s8 *)(v26 + 17);
-        if (v27 == 20) {
-            if (*(s8 *)(v26 + 25) == v27) {
-                v1 = v1 + 4;
+        defender = player_7->defender;
+        if (defender == 20) {
+            if (player_7->central == defender) {
+                flags += 4;
             }
-            if (v27 == 20 && (*(s8 *)(v26 + 23) == 20 || *(s8 *)(v26 + 24) == 20)) {
-                v1 = v1 + 2;
-            }
-        }
-        if (*(s8 *)(v26 + 18) == 20 && *(s8 *)(v26 + 24) < 15 && *(s8 *)(v26 + 23) < 15) {
-            v1 = v1 + 8;
-        }
-        if (*(s8 *)(v26 + 19) == 20 && *(s8 *)(v26 + 24) < 15 && *(s8 *)(v26 + 23) < 15) {
-            v1 = v1 + 16;
-        }
-        if (*(s8 *)(v26 + 20) == 20) {
-            v1 = v1 + 32;
-        }
-        if (*(s8 *)(v26 + 21) == 20) {
-            v1 = v1 + 64;
-        }
-        if ((u8)(*(s8 *)(*(s32 *)a1 * 79 + g_00ae2d0c + 11) & 15) > fn_0090cfc0(3)) {
-            v25 = g_00de1f54;
-            if (v25 != 0 && ((T *)v25)->fn_008cca10(a1, 0) == 0) {
-                v1 = v1 + 0x1000000;
+            if (defender == 20 && (player_7->right_side == 20 || player_7->left_side == 20)) {
+                flags += 2;
             }
         }
-        v24 = *(s32 *)(a1 + 97);
-        if (v24 != 0 && *(s8 *)(v24 + 25) + *(s8 *)(v24 + 24) + *(s8 *)(v24 + 23) + *(s8 *)(v24 + 22) + *(s8 *)(v24 + 21) + *(s8 *)(v24 + 20) + *(s8 *)(v24 + 19) + *(s8 *)(v24 + 18) + *(s8 *)(v24 + 17) + *(s8 *)(v24 + 16) > 110) {
-            v1 = v1 + 128;
+        if (player_7->defensive_midfielder == 20 && player_7->left_side < 15 && player_7->right_side < 15) {
+            flags += 8;
         }
-        v23 = *(s32 *)(a1 + 97);
-        if (*(s8 *)(v23 + 60) > fn_0090cfc0(3) + 15) {
-            v1 = v1 + 256;
+        if (player_7->midfielder == 20 && player_7->left_side < 15 && player_7->right_side < 15) {
+            flags += 16;
         }
-        if (((T *)g_00b74350)->fn_007c1e30(v23, 2, 22, 6.5) > 180.0) {
-            v22 = (s32)((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 13, 6.5);
-            if (v22 > 10) {
-                v21 = (s32)((double)v22 - 65.0);
+        if (player_7->attacking_midfielder == 20) {
+            flags += 32;
+        }
+        if (player_7->attacker == 20) {
+            flags += 64;
+        }
+        if ((u8)(*(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 15) > random_below(3)) {
+            transfer_manager = (TransferManager *)(g_00de1f54);
+            if (transfer_manager != 0 && transfer_manager->get_agreed_future_move(person, 0) == 0) {
+                flags += 0x1000000;
             }
-            v20 = ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 5, 6.5) * 50.0;
-            v19 = v21 + (s32)(v20 / ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 1, 6.5));
         }
-        v18 = *(s32 *)(a1 + 97);
-        if (*(s8 *)(v18 + 55) + v19 > fn_0090cfc0(50)) {
-            v1 = v1 + 512;
+        player_6 = person->player;
+        if (player_6 != 0 && player_6->central + player_6->left_side + player_6->right_side + player_6->wing_back + player_6->attacker + player_6->attacking_midfielder + player_6->midfielder + player_6->defensive_midfielder + player_6->defender + player_6->sweeper > 110) {
+            flags += 128;
         }
-        wide = ((T *)g_00b74350)->fn_007c1e30(v18, 2, 14, 6.5);
-        v17 = wide;
+        player_5 = person->player;
+        if (player_5->stamina > random_below(3) + 15) {
+            flags += 256;
+        }
+        if (((T *)player_stats)->get_weighted_stat((s32)player_5, 2, 22, 6.5) > 180.0) {
+            weighted_stat_6 = (s32)((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 13, 6.5);
+            if (weighted_stat_6 > 10) {
+                value_2 = (s32)((double)weighted_stat_6 - 65.0);
+            }
+            number = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 5, 6.5) * 50.0;
+            value = value_2 + (s32)(number / ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 1, 6.5));
+        }
+        player_4 = person->player;
+        if (player_4->passing + value > random_below(50)) {
+            flags += 512;
+        }
+        wide = ((T *)player_stats)->get_weighted_stat((s32)player_4, 2, 14, 6.5);
+        wide_2 = wide;
         if (wide > 8.0) {
-            v1 = v1 + 0x800000;
+            flags += 0x800000;
         }
-        if (*(s8 *)(*(s32 *)(a1 + 97) + 57) > fn_0090cfc0(50) && *(s8 *)(*(s32 *)(a1 + 97) + 62) > fn_0090cfc0(50)) {
-            if (v17 <= 0.0 || (s8)(s32)v17 <= fn_0090cfc0(10) + 5) {
-                v16 = fn_00543540(a1, *(s32 *)(a1 + 97), 23);
-                if (v16 > fn_0090cfc0(5) + 15) {
-                    v15 = ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 7, 6.5) * 150.0;
-                    if (((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 22, 6.5) <= v15) {
+        if (person->player->positioning > random_below(50) && person->player->tackling > random_below(50)) {
+            if (wide_2 <= 0.0 || (s8)(s32)wide_2 <= random_below(10) + 5) {
+                attribute_value_7 = get_attribute_value(person, person->player, 23);
+                if (attribute_value_7 > random_below(5) + 15) {
+                    weighted_stat_5 = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 7, 6.5) * 150.0;
+                    if (((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 22, 6.5) <= weighted_stat_5) {
                         goto L47_l;
                     }
                 } else {
                     goto L47_l;
                 }
             }
-            v1 = v1 + 1024;
+            flags += 1024;
         }
     L47_l:;
         ;
-        if (*(s8 *)(*(s32 *)(a1 + 97) + 46) > fn_0090cfc0(5) + 15) {
-            v1 = v1 + 2048;
+        if (person->player->jumping > random_below(5) + 15) {
+            flags += 2048;
         }
-        v18 = fn_0090cfc0(5);
-        if (*(s8 *)(*(s32 *)(a1 + 97) + 64) > v18 + 15) {
-            v1 = v1 + 0x1000;
+        player_4 = (Player *)random_below(5);
+        if (person->player->technique > (s32)&player_4->goalkeeper) {
+            flags += 0x1000;
         }
-        v14 = *(s32 *)(a1 + 97);
-        if (*(s8 *)(v14 + 68) > fn_0090cfc0(5) + 15) {
-            v1 = v1 + 0x2000;
+        player_3 = person->player;
+        if (player_3->work_rate > random_below(5) + 15) {
+            flags += 0x2000;
         }
-        v13 = fn_00543540(a1, v14, 4);
-        if (v13 > fn_0090cfc0(5) + 15) {
-            v1 = v1 + 0x4000;
+        attribute_value_6 = get_attribute_value(person, player_3, 4);
+        if (attribute_value_6 > random_below(5) + 15) {
+            flags += 0x4000;
         }
-        v12 = fn_00543540(a1, *(s32 *)(a1 + 97), 13);
-        if (v12 > fn_0090cfc0(5) + 15) {
-            v1 = v1 + 0x20000;
+        attribute_value_5 = get_attribute_value(person, person->player, 13);
+        if (attribute_value_5 > random_below(5) + 15) {
+            flags += 0x20000;
         }
-        v11 = fn_00543540(a1, *(s32 *)(a1 + 97), 20);
-        if (v11 > fn_0090cfc0(5) + 15) {
-            v1 = v1 + 0x100000;
+        attribute_value_4 = get_attribute_value(person, person->player, 20);
+        if (attribute_value_4 > random_below(5) + 15) {
+            flags += 0x100000;
         }
-        v10 = fn_00543540(a1, *(s32 *)(a1 + 97), 21);
-        if (v10 > fn_0090cfc0(5) + 15) {
-            v1 = v1 + 0x200000;
+        attribute_value_3 = get_attribute_value(person, person->player, 21);
+        if (attribute_value_3 > random_below(5) + 15) {
+            flags += 0x200000;
         }
-        v9 = fn_00543540(a1, *(s32 *)(a1 + 97), 1);
-        if (v9 > fn_0090cfc0(5) + 15) {
-            v1 = v1 + 0x400000;
+        attribute_value_2 = get_attribute_value(person, person->player, 1);
+        if (attribute_value_2 > random_below(5) + 15) {
+            flags += 0x400000;
         }
-        v8 = *(s32 *)(a1 + 97);
-        if (*(s8 *)(v8 + 33) > fn_0090cfc0(3) + 16) {
-            v1 = v1 + 0x8000;
+        player_2 = person->player;
+        if (player_2->consistency > random_below(3) + 16) {
+            flags += 0x8000;
         }
-        v7 = fn_00543540(a1, v8, 11);
-        if (v7 > fn_0090cfc0(4) + 14) {
-            v6 = ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 15, 6.5);
-            if ((double)fn_0090cfc0(20) * 0.1 + 7.5 < v6) {
-                v1 = v1 + 0x10000;
+        attribute_value = get_attribute_value(person, player_2, 11);
+        if (attribute_value > random_below(4) + 14) {
+            weighted_stat_4 = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 15, 6.5);
+            if ((double)random_below(20) * 0.1 + 7.5 < weighted_stat_4) {
+                flags += 0x10000;
             }
         }
-        v5 = *(s32 *)(a1 + 97);
-        if (((T *)g_00b74350)->fn_007c1e30(v5, 2, 22, 6.5) > (double)(-(*(s16 *)(v5 + 11) / 10) + 1400)) {
-            v3 = ((T *)g_00b74350)->fn_007c1e30(v5, 6, 2, 6.5);
-            v4 = ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 6, 1, 6.5);
-            if (((double)fn_0090cfc0(3) * 0.1 + 0.5) * v4 < v3) {
-                v1 = v1 + 0x40000;
+        player = person->player;
+        if (((T *)player_stats)->get_weighted_stat((s32)player, 2, 22, 6.5) > (double)(-(player->current_reputation / 10) + 1400)) {
+            weighted_stat_2 = ((T *)player_stats)->get_weighted_stat((s32)player, 6, 2, 6.5);
+            weighted_stat_3 = ((T *)player_stats)->get_weighted_stat((s32)person->player, 6, 1, 6.5);
+            if (((double)random_below(3) * 0.1 + 0.5) * weighted_stat_3 < weighted_stat_2) {
+                flags += 0x40000;
             }
         }
-        if (((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 21, 6.5) < 3.0 && ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 16, 6.5) > 50.0) {
-            v2 = ((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 2, 6.5) * 3.0;
-            if (((T *)g_00b74350)->fn_007c1e30(*(s32 *)(a1 + 97), 2, 1, 6.5) > v2) {
-                v1 = v1 + 0x80000;
+        if (((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 21, 6.5) < 3.0 && ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 16, 6.5) > 50.0) {
+            weighted_stat = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 2, 6.5) * 3.0;
+            if (((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 1, 6.5) > weighted_stat) {
+                flags += 0x80000;
             }
         }
-        return v1;
+        return flags;
     }
     return 0;
 }

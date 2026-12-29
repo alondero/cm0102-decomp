@@ -1,17 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_00448490(u32);
-    u32 fn_004a1f70(u8 *);
-};
-
-u32 T::fn_004a1f70(u8 *source)
+CompStats3 *CompStats3::copy_two_flag_club_record(u8 *source)
 {
     u8 *self = (u8 *)this;
     self[0] = source[0];
     self[1] = source[1];
-    ((T *)((u32)self + 2))->fn_00448490((u32)source + 2);
-    *(u32 *)(self + 0x1a) = *(u32 *)(source + 0x1a);
-    *(u16 *)(self + 0x1e) = *(u16 *)(source + 0x1e);
-    return (u32)self;
+    ((ClubRecords3 *)(self + 2))->copy_person_record(source + 2);
+    *(u32 *)(self + 26) = *(u32 *)(source + 26);
+    *(u16 *)(self + 30) = *(u16 *)(source + 30);
+    return (CompStats3 *)self;
 }

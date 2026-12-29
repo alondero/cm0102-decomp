@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0084ccc0(s8, s32);
-};
-
-void T::fn_0084ccc0(s8 a1, s32 a2)
+void SpaCup::set_sound_volume(s8 index, s32 percent)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (*(s32 *)(self + 40) != 0 && a1 >= 0 && a1 < 10 && a2 >= 0 && a2 <= 100) {
-        v1 = *(s32 *)(self + a1 * 4);
-        if (v1 != 0) {
-            ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)v1 + 60))(v1, a2 * 100 - 0x2710);
+    if (this->sound_device != 0 && index >= 0 && index < 10 && percent >= 0 && percent <= 100) {
+        s32 sound_buffer = this->sound_buffers[index];
+        if (sound_buffer != 0) {
+            ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)sound_buffer + 60))(sound_buffer, percent * 100 - 0x2710);
         }
     }
 }

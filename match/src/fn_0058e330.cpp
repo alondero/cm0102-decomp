@@ -1,17 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_0058e330();
-};
-
-void T::fn_0058e330()
+void FileLlist::destroy_file_list()
 {
     u32 self = (u32)this;
-    u32 value;
-    value = *(u32 *)self;
+    char *value;
+    value = (char *)*(u32 *)self;
     if (value) {
-        fn_009452ca(value);
+        free_memory((s32)value);
         return;
     }
     0;

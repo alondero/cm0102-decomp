@@ -1,15 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_006d4280();
-};
-
-u8 T::fn_006d4280()
+u8 MatchEng::is_friendly_match()
 {
     u32 self = (u32)this;
-    u32 pointer;
-    u32 value;
-    pointer = *(u32 *)(self + 0x4792);
-    value = *(u32 *)pointer;
+    Preferences *pointer;
+    pointer = (Preferences *)*(u32 *)(self + 0x4792);
+    u32 value = *(u32 *)pointer;
     return value == 0xfffffffeu;
 }

@@ -1,19 +1,13 @@
-#include "match.h"
+#include "game.h"
+SLOT(15, V3c_0, u32, (s32, void *, void *, s32));
 
-extern "C" u8 g_009cf624[];
-struct T {
-    u32 fn_005ba0a0();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual u32 call(s32, void *, void *, s32); };
-
-u32 T::fn_005ba0a0()
+u32 FraCup::set_up_rules_2()
 {
     void *self = (void *)this;
     u8 *base;
     u8 *vtable;
-    u32 call_result;
     base = (u8 *)self;
-    *(u16 *)(base + 0x3c) = 2;
+    *(u16 *)(base + 60) = 2;
     base[0xc4] = 2;
     base[0xc7] = 2;
     base[0xc2] = 3;
@@ -25,11 +19,11 @@ u32 T::fn_005ba0a0()
     base[0xbf] = 0;
     base[0xc0] = 0;
     base[0xc1] = 0;
-    vtable = *(u8 **)base;
-    *(u32 *)(base + 0x1c) = *(u32 *)g_009cf624;
-    *(u32 *)(base + 0x20) = 0xffffffffu;
-    *(u16 *)(base + 0xd9) = 0x43;
-    call_result = ((V3c_0 *)self)->call(-1, (void *)(base + 0xa9), (void *)(base + 0x3a), 0);
-    *(u32 *)(base + 0xba) = call_result;
+    vtable = (u8 *)(*(u8 **)base);
+    *(u32 *)(base + 28) = *(u32 *)&g_009cf624;
+    *(u32 *)(base + 32) = 0xffffffffu;
+    *(u16 *)(base + 217) = 0x43;
+    u32 call_result = ((V3c_0 *)self)->call(-1, (void *)(base + 169), (void *)(base + 58), 0);
+    *(u32 *)(base + 186) = call_result;
     return 1;
 }

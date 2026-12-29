@@ -1,46 +1,37 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae1080[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-struct T {
-    s32 fn_004cc9e0(s32, s32);
-    s32 fn_004cf5a0(s32);
-    s32 fn_0068d1b0();
-};
 
-u32 __stdcall fn_008c6db0(s32 a1)
+u32 __stdcall fn_008c6db0(s32 offer)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v4 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110);
-    *(s32 *)g_00ae1080 = v4;
-    if (v4 != 0) {
-        v3 = *(s32 *)g_00ae23b4 + *(s32 *)(v4 + 4) * 581;
+    LinkedList *players_2;
+    Club *other_contract;
+    Club *club;
+    Person *contract;
+    Club *own_contract;
+    contract = contract_manager_2->find_contract((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110));
+    found_contract = contract;
+    if (contract != 0) {
+        club = &clubs[(s32)contract->first_name];
     } else {
-        v3 = 0;
+        club = 0;
     }
-    v5 = ((T *)*(s32 *)g_00ae1050)->fn_004cc9e0(*(s32 *)(a1 + 12), *(s32 *)(a1 + 8));
-    if (v5 != 0) {
-        *(s8 *)(v5 + 80) = 4;
+    own_contract = contract_manager_2->find_offer((Club *)*(s32 *)(offer + 12), (Club *)*(s32 *)(offer + 8));
+    if (own_contract != 0) {
+        own_contract->short_name[24] = 4;
     }
-    v1 = *(s32 *)(a1 + 4);
-    if (v1 != 0) {
-        *(s32 *)(v1 + 10) = *(s32 *)(v1 + 2);
-        v1 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-        if (v1 != 0) {
+    players_2 = (LinkedList *)*(s32 *)(offer + 4);
+    if (players_2 != 0) {
+        players_2->field_a = players_2->field_2;
+        players_2 = (LinkedList *)((LinkedList *)*(s32 *)(offer + 4))->next_item();
+        if (players_2 != 0) {
             do {
-                v2 = ((T *)*(s32 *)g_00ae1050)->fn_004cc9e0(*(s32 *)v1, *(s32 *)v3);
-                if (v2 != 0) {
-                    *(s8 *)(v2 + 80) = 4;
+                other_contract = contract_manager_2->find_offer((Club *)*(s32 *)players_2, (Club *)*(s32 *)club);
+                if (other_contract != 0) {
+                    other_contract->short_name[24] = 4;
                 }
-                v1 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-            } while (v1 != 0);
+                players_2 = (LinkedList *)((LinkedList *)*(s32 *)(offer + 4))->next_item();
+            } while (players_2 != 0);
         }
     }
-    return v1;
+    return (s32)players_2;
 }

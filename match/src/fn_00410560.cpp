@@ -1,50 +1,42 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00410560(s32, s8, u8, u8, u8);
-    s32 fn_004a4850(s32);
-};
-
-void T::fn_00410560(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+void AsiaSuperCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    u32 v2;
-    u32 v3;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 2) {
-        if (a4 > 0) {
-            if (a4 > 3) {
-                if (a4 == 4) {
-                    a4 = 9;
+    char *stats_entry;
+    stats_entry = this->field_8->find_club_record(club);
+    if (stage < 2) {
+        if (cup_place > 0) {
+            if (cup_place > 3) {
+                if (cup_place == 4) {
+                    cup_place = 9;
                 }
             } else {
-                a4 = 1;
+                cup_place = 1;
             }
         }
-        v3 = a5 - 1;
-        switch ((s32)v3) {
+        u32 value = final_place - 1;
+        switch ((s32)value) {
         case 0:
         case 1:
-            a5 = 5;
+            final_place = 5;
             break;
         case 2:
-            a5 = 9;
+            final_place = 9;
             break;
         case 3:
-            a5 = 11;
+            final_place = 11;
             break;
         default:
             break;
         }
-        switch (a3) {
-        case 1: a3 = 1; break;
-        case 2: a3 = 3; break;
-        case 3: a3 = 5; break;
-        case 4: a3 = 11; break;
+        switch (group_place) {
+        case 1: group_place = 1; break;
+        case 2: group_place = 3; break;
+        case 3: group_place = 5; break;
+        case 4: group_place = 11; break;
         }
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
+    stats_entry[116] = cup_place;
+    stats_entry[115] = group_place;
+    stats_entry[117] = final_place;
 }

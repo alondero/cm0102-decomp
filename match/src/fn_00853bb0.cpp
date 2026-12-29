@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_00853bb0(u8);
-    void fn_00853bd0();
-};
-
-u32 T::fn_00853bb0(u8 flag)
+SpaSecond *SpaSecond::delete_this(u8 flag)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_00853bd0();
+    ((SpaSecond *)self)->destroy_african_nations();
     if ((flag & 1) != 0) {
-        fn_00944c94((void *)self);
+        delete_object((s32)(void *)self);
     }
-    return self;
+    return (SpaSecond *)self;
 }

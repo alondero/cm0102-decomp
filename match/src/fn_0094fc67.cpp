@@ -1,60 +1,49 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct Bits0_1 {
     u8 field : 1;
 };
 extern "C" u8 g_00de42e0[];
-extern "C" u8 g_00de43e0[];
-extern "C" u32 fn_00944e46(s32);
 
 extern "C" u32 fn_0094fc67()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    u32 v5;
-    u32 v6;
-    s32 v7;
-    v1 = -1;
-    v2 = 0;
-    while (v2 < 64) {
-        v4 = *(s32 *)((u32)g_00de42e0 + v2 * 4);
-        if (v4 == 0) {
-            v5 = fn_00944e46(256);
-            if (v5 != 0) {
-                *(s32 *)g_00de43e0 += 32;
-                v7 = (u32)g_00de42e0 + v2 * 4;
-                v6 = v5 + 256;
-                *(s32 *)v7 = v5;
-                while (v5 < v6) {
-                    *(s8 *)(v5 + 4) = 0;
-                    *(s32 *)v5 = -1;
-                    *(s8 *)(v5 + 5) = 10;
-                    v5 = v5 + 8;
-                    v6 = *(s32 *)v7 + 256;
+    s32 *pointer;
+    s32 result = -1;
+    s32 count = 0;
+    while (count < 64) {
+        s32 value = *(s32 *)((u32)g_00de42e0 + count * 4);
+        if (value == 0) {
+            u32 allocate_2 = allocate(256);
+            if (allocate_2 != 0) {
+                *(s32 *)&g_00de43e0 += 32;
+                s32 value_2 = (u32)g_00de42e0 + count * 4;
+                u32 value_3 = allocate_2 + 256;
+                *(s32 *)value_2 = allocate_2;
+                while (allocate_2 < value_3) {
+                    *(s8 *)(allocate_2 + 4) = 0;
+                    *(s32 *)allocate_2 = -1;
+                    *(s8 *)(allocate_2 + 5) = 10;
+                    allocate_2 += 8;
+                    value_3 = *(s32 *)value_2 + 256;
                 }
-                v1 = v2 * 32;
+                result = count * 32;
                 break;
             }
             break;
         }
-        v3 = v4;
-        while (v3 < (u32)(v4 + 256)) {
-            if (((Bits0_1 *)(v3 + 4))->field == 0) {
-                *(s32 *)v3 = -1;
-                v1 = (v3 - *(s32 *)((u32)g_00de42e0 + v2 * 4) >> 3) + v2 * 32;
-                if (v1 == -1) {
+        pointer = (s32 *)value;
+        while ((s32)pointer < (u32)(value + 256)) {
+            if (((Bits0_1 *)(s32)(pointer + 1))->field == 0) {
+                *pointer = -1;
+                result = ((s32)pointer - *(s32 *)((u32)g_00de42e0 + count * 4) >> 3) + count * 32;
+                if (result == -1) {
                     break;
                 }
-                goto L14_l;
+                return result;
             }
-            v3 = v3 + 8;
+            pointer += 2;
         }
-        v2 = v2 + 1;
+        count++;
     }
-L14_l:;
-    ;
-    return v1;
+    return result;
 }

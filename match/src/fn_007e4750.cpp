@@ -1,91 +1,51 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7a088[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s8 fn_004afa80(s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    Date fn_00417c10(s32);
-};
-
-s32 fn_007e4750(s32 a1, s32 a2, s32 a3)
+s32 fill_match_record(Preferences *fixture, Club *club, s32 record)
 {
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s8 v4;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a7a088, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 41);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        v1 = 0;
-        return v1;
+    s32 result;
+    if (fixture == 0) {
+        REPORT_ERROR(record_utils_source, 41);
+        result = 0;
+        return result;
     }
-    if (a2 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a7a088, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 49);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        v1 = 0;
-        return v1;
+    if (club == 0) {
+        REPORT_ERROR(record_utils_source, 49);
+        result = 0;
+        return result;
     }
-    if (a3 == 0) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_00a7a088, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 57);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        v1 = 0;
-        return v1;
+    if (record == 0) {
+        REPORT_ERROR(record_utils_source, 57);
+        result = 0;
+        return result;
     }
-    ((T *)a3)->fn_00417c10((u32)&(Date(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40))));
-    *(s32 *)(a3 + 8) = *(s32 *)a1;
-    *(s16 *)(a3 + 12) = *(s16 *)(a1 + 50);
-    *(s16 *)(a3 + 14) = *(s16 *)(a1 + 48);
-    *(s8 *)(a3 + 16) = fn_004afa80(a2, a1);
-    *(s32 *)(a3 + 17) = *(s32 *)a2;
-    *(s32 *)(a3 + 27) = *(s32 *)(a1 + 8);
-    if (a2 == *(s32 *)(a1 + 28)) {
-        *(s32 *)(a3 + 21) = *(s32 *)(a1 + 16);
-        v4 = *(s8 *)(a1 + 71);
-        if (v4 > -1) {
-            *(s8 *)(a3 + 25) = v4;
-            *(s8 *)(a3 + 26) = *(s8 *)(a1 + 72);
+    ((ClubRecords2 *)record)->copy_date((Date *)(u32)&Date(*(s16 *)((s32)fixture + 42), *(s16 *)fixture->disliked_staff));
+    *(s32 *)(record + 8) = *(s32 *)fixture;
+    *(s16 *)(record + 12) = *(s16 *)((s32)fixture + 50);
+    *(s16 *)(record + 14) = *(s16 *)&fixture->disliked_staff[2];
+    *(s8 *)(record + 16) = get_home_side_choice(club, fixture);
+    *(s32 *)(record + 17) = *(s32 *)club;
+    *(s32 *)(record + 27) = (s32)fixture->favourite_clubs[1];
+    if ((s32)club == (s32)fixture->favourite_staff[0]) {
+        *(s32 *)(record + 21) = (s32)fixture->disliked_clubs[0];
+        s8 home_goals = *(s8 *)((s32)fixture + 71);
+        if (home_goals > -1) {
+            *(s8 *)(record + 25) = home_goals;
+            *(s8 *)(record + 26) = *(s8 *)((s32)fixture + 72);
         } else {
-            *(s8 *)(a3 + 25) = *(s8 *)(a1 + 67);
-            *(s8 *)(a3 + 26) = *(s8 *)(a1 + 68);
+            *(s8 *)(record + 25) = *(s8 *)((s32)fixture + 67);
+            *(s8 *)(record + 26) = *(s8 *)((s32)fixture + 68);
         }
     } else {
-        *(s32 *)(a3 + 21) = *(s32 *)(a1 + 12);
-        v3 = *(s8 *)(a1 + 72);
-        if (v3 > -1) {
-            *(s8 *)(a3 + 25) = v3;
-            *(s8 *)(a3 + 26) = *(s8 *)(a1 + 71);
+        *(s32 *)(record + 21) = (s32)fixture->favourite_clubs[2];
+        s8 away_goals = *(s8 *)((s32)fixture + 72);
+        if (away_goals > -1) {
+            *(s8 *)(record + 25) = away_goals;
+            *(s8 *)(record + 26) = *(s8 *)((s32)fixture + 71);
         } else {
-            *(s8 *)(a3 + 25) = *(s8 *)(a1 + 68);
-            *(s8 *)(a3 + 26) = *(s8 *)(a1 + 67);
+            *(s8 *)(record + 25) = *(s8 *)((s32)fixture + 68);
+            *(s8 *)(record + 26) = *(s8 *)((s32)fixture + 67);
         }
     }
-    v1 = 1;
-    return v1;
+    result = 1;
+    return result;
 }

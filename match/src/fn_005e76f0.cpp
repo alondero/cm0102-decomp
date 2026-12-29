@@ -1,40 +1,29 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_005e3b50(s32, s32, s32, s32, s32, s16);
+    void fn_005e6d80(s32, s32, s32, s32, s32, s32, s16, s32, s32);
+}
 
-extern "C" u8 g_00ae317e[];
-extern "C" u8 g_00ae3184[];
-extern "C" u8 g_00aebe04[];
-extern "C" u8 g_00aebe0c[];
-extern "C" u8 g_00b74c4c[];
-extern "C" u8 g_00b77c7a[];
-void fn_005e2eb0(s32, s32, s32, s32);
-void fn_005e3b50(s32, s32, s32, s32, s32, s16);
-void fn_005e5df0(s32, s32, s32, s32, s32, s16, s32);
-void fn_005e6d80(s32, s32, s32, s32, s32, s32, s16, s32, s32);
-void fn_0068d520();
-struct T {
-    void fn_0055f2c0();
-};
-
-u32 fn_005e76f0(s32 a1, s32 a2, s32 a3)
+u32 show_progress_bar(char *message, s32 step, s32 total)
 {
-    if (*(s32 *)g_00aebe0c != 0) {
+    if (is_display_disabled != 0) {
         return 0;
     }
-    fn_0068d520();
-    if (a1 == 0) {
+    pump_messages();
+    if (message == 0) {
         return 0;
     }
-    if (a2 == 0) {
-        ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055f2c0();
+    if (step == 0) {
+        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->flip_screen_once();
     }
-    fn_005e5df0(100, 555, 790, 590, 48, *(s16 *)g_00ae317e, 0);
-    if (a3 > 0 && a2 <= a3) {
-        fn_005e6d80(120, 565, 250, 580, 12, 1, *(s16 *)g_00ae3184, a1, -1);
-        fn_005e5df0(270, 565, 770, 580, 96, *(s16 *)g_00ae317e, 0);
-        fn_005e3b50(272, 567, a2 * 496 / a3 + 272, 578, 4, *(s16 *)g_00aebe04);
+    draw_panel(100, 555, 790, 590, 48, grey_colour, 0);
+    if (total > 0 && step <= total) {
+        here::fn_005e6d80(120, 565, 250, 580, 12, 1, light_grey_colour, (s32)message, -1);
+        draw_panel(270, 565, 770, 580, 96, grey_colour, 0);
+        here::fn_005e3b50(272, 567, step * 496 / total + 272, 578, 4, navy_colour);
     } else {
-        fn_005e6d80(120, 565, 770, 580, 12, 1, *(s16 *)g_00ae3184, a1, -1);
+        here::fn_005e6d80(120, 565, 770, 580, 12, 1, light_grey_colour, (s32)message, -1);
     }
-    fn_005e2eb0(100, 555, 790, 590);
+    present_screen_area(100, 555, 790, 590);
     return 1;
 }

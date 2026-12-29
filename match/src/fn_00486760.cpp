@@ -1,56 +1,52 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_0053dba0(s32, s32, s32, s8);
+}
 
-extern "C" u8 g_00adab33[];
-void fn_0053dba0(s32, s32, s32, s8);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-extern "C" s8 *strcpy(s8 *, s8 *);
-
-s32 fn_00486760(s32 a1, s32 a2)
+s32 compare_by_nation_code(s32 first, s32 second)
 {
-    u8 local_320[200];
-    u8 local_258[200];
-    u8 local_190[200];
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v8 = *(s32 *)a1;
-    v6 = *(s32 *)a2;
-    if (v8 == 0) {
+    char first_2[200];
+    char second_2[200];
+    char second_3[200];
+    char first_3[200];
+    Person *person;
+    Person *person_2;
+    Nation *nation;
+    Person *person_3;
+    Nation *nation_2;
+    Person *person_4;
+    person_4 = (Person *)*(s32 *)first;
+    person_3 = (Person *)*(s32 *)second;
+    if (person_4 == 0) {
         return 1;
     }
-    if (v6 == 0) {
+    if (person_3 == 0) {
         return -1;
     }
-    v7 = *(s32 *)(v8 + 26);
-    v5 = *(s32 *)(v6 + 26);
-    if (v7 == 0) {
+    nation_2 = person_4->nation;
+    nation = person_3->nation;
+    if (nation_2 == 0) {
         return 1;
     }
-    if (v5 == 0) {
+    if (nation == 0) {
         return -1;
     }
-    strcpy((s8 *)local_320, (s8 *)(v7 + 83));
-    strcpy((s8 *)local_190, (s8 *)(v5 + 83));
-    v2 = fn_0090c1d0((u32)local_320, (u32)local_190, 1, 0);
-    if (v2 == 0) {
-        v4 = *(s32 *)a1;
-        v3 = *(s32 *)a2;
-        if (v4 == 0) {
+    strcpy(first_2, nation_2->code);
+    strcpy(second_3, nation->code);
+    s32 result = compare_text_folded(first_2, second_3, 1, 0);
+    if (result == 0) {
+        person_2 = (Person *)*(s32 *)first;
+        person = (Person *)*(s32 *)second;
+        if (person_2 == 0) {
             return 1;
         }
-        if (v3 == 0) {
+        if (person == 0) {
             return -1;
         }
-        fn_0053dba0(v4, (u32)local_c8, 200, *(s8 *)g_00adab33);
-        fn_0053dba0(v3, (u32)local_258, 200, *(s8 *)g_00adab33);
-        v1 = fn_0090c1d0((u32)local_c8, (u32)local_258, 1, 0);
-        return v1;
+        here::fn_0053dba0((s32)person_2, (u32)first_3, 200, name_style);
+        here::fn_0053dba0((s32)person, (u32)second_2, 200, name_style);
+        s32 result_2 = compare_text_folded(first_3, second_2, 1, 0);
+        return result_2;
     }
-    return v2;
+    return result;
 }

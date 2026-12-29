@@ -1,67 +1,52 @@
-#include "match.h"
-
+#include "game.h"
+struct T {
+    void remove_ban(s32, s32);  // fn_00556d00
+};
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    u32 fn_00556830(s32);
-    void fn_00556d00(s32, s32);
-    void fn_0055e1d0(s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-    s32 fn_007e82e0(s32, s32);
-};
 
-u32 T::fn_00556830(s32 a1)
+u32 Discipline::clear_person_bans(s32 person_index)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s8 v8;
-    s32 v9;
-    v2 = a1 * 29;
-    v1 = *(s32 *)(self + 20) + v2;
-    ((T *)self)->fn_0055e1d0(*(s32 *)g_00ae23bc + a1 * 110);
-    v5 = 4;
-    v9 = v1;
-    do {
-        v8 = *(s8 *)v9;
-        if (v8 != -1) {
-            v6 = ((T *)*(s32 *)(*(s32 *)self + v8 * 4))->fn_007e82e0(a1, 0);
-            if (v6 != 0) {
-                v7 = *(s16 *)(v6 + 6);
-                if (v7 > -1) {
-                    ((T *)self)->fn_00556d00(a1, v7);
+    LinkedList *linked_list;
+    s8 *pointer;
+    s32 value = person_index * 29;
+    s32 value_2 = *(s32 *)(self + 20) + value;
+    ((Discipline *)self)->clear_ban_history((Person *)(*(s32 *)g_00ae23bc + person_index * 110));
+    pointer = (s8 *)value_2;
+    for (s32 left = 4; left != 0; left--) {
+        s8 value_3 = *pointer;
+        if (value_3 != -1) {
+            s32 player_record = ((RuleBook *)((s32 *)*(s32 *)self)[value_3])->get_player_record((char *)person_index, 0);
+            if (player_record != 0) {
+                s16 ban_index = *(s16 *)(player_record + 6);
+                if (ban_index > -1) {
+                    ((T *)self)->remove_ban(person_index, ban_index);
                 }
-                *(s8 *)(v2 + *(s32 *)(self + 20)) = -1;
-                *(s32 *)(v2 + *(s32 *)(self + 20) + 1) = -1;
-                *(s32 *)v6 = -1;
+                *(s8 *)(value + *(s32 *)(self + 20)) = -1;
+                *(s32 *)(value + *(s32 *)(self + 20) + 1) = -1;
+                *(s32 *)player_record = -1;
             }
         }
-        v9 = v9 + 5;
-        v2 = v2 + 5;
-        v5 = v5 - 1;
-    } while (v5 != 0);
-    v4 = self + 28;
-    *(s32 *)(v4 + 10) = *(s32 *)(self + 30);
-    v3 = ((T *)v4)->fn_0068d1b0();
-    if (v3 != 0) {
+        pointer += 5;
+        value += 5;
+    }
+    linked_list = (LinkedList *)(self + 28);
+    linked_list->field_a = (ListNode *)*(s32 *)(self + 30);
+    s32 item = linked_list->next_item();
+    if (item != 0) {
         do {
-            if (*(s8 *)(v1 + 28) <= 0) {
+            if (*(s8 *)(value_2 + 28) <= 0) {
                 break;
             }
-            if (*(s32 *)v3 == a1) {
-                ((T *)v4)->fn_0068d1f0(v3);
-                *(s8 *)(v1 + 28) -= 1;
+            if (*(s32 *)item == person_index) {
+                linked_list->remove_matching_item((char *)item);
+                *(s8 *)(value_2 + 28) -= 1;
             }
-            v3 = ((T *)v4)->fn_0068d1b0();
-        } while (v3 != 0);
+            item = linked_list->next_item();
+        } while (item != 0);
     }
-    memset((s32 *)v1, -1, 29);
-    *(s8 *)(v1 + 28) = 0;
+    memset((s32 *)value_2, -1, 29);
+    *(s8 *)(value_2 + 28) = 0;
     return -1;
 }

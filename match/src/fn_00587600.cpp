@@ -1,81 +1,71 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 extern "C" u8 g_00b7431c[];
 extern "C" u8 g_00de1f54[];
-s32 fn_00547810(s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
-    void fn_00786780(s32);
-    s8 fn_008d1da0(s32, s32, s32, s32);
-};
+void before() {}
 
-void fn_00587600(s32 a1, s32 a2, s32 a3, s32 a4)
+void post_player_invite_news(Person *person, Club *club, Person *official, s32 from_club)
 {
-    u8 local_84[120];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    if (a1 != 0 && *(s32 *)(a1 + 97) != 0 && a2 != 0) {
-        v9 = *(s32 *)g_00de1f54;
-        if (v9 != 0) {
-            v2 = ((T *)v9)->fn_008d1da0(a1, 216, (u32)local_84, 30);
+    char out_clubs[120];
+    s32 count;
+    s8 result;
+    Club **club_2;
+    Player *player;
+    s32 unused;
+    s32 unused_2;
+    NonPlayer *non_player;
+    s32 unused_3;
+    TransferManager *transfer_manager;
+    if (person != 0 && person->player != 0 && club != 0) {
+        transfer_manager = (TransferManager *)*(s32 *)g_00de1f54;
+        if (transfer_manager != 0) {
+            result = transfer_manager->collect_clubs_for_person(person, 216, (u32)out_clubs, 30);
         } else {
-            v2 = 0;
+            result = 0;
         }
-        Message o_frame(4030, 0);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(a1 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(a1 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(a1 + 12) + 51));
-        if (a4 != 0) {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)a4);
+        Message news(4030, 0);
+        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(1, person->first_name->id);
+        ((NewsObject *)&news)->set_value(2, person->second_name->id);
+        ((NewsObject *)&news)->set_value(3, person->common_name->id);
+        if (from_club != 0) {
+            ((NewsObject *)&news)->set_value(4, *(s32 *)from_club);
         } else {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, -1);
+            ((NewsObject *)&news)->set_value(4, -1);
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(s32 *)a2);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, fn_0090cfc0(3));
-        if (fn_00547810(a1, a3) == 0) {
-            if (a3 != 0) {
-                v7 = *(s32 *)(a3 + 105);
-                if (v7 != 0) {
-                    if (fn_0090cfc0(*(s8 *)(v7 + 22)) > fn_0090cfc0(20)) {
+        ((NewsObject *)&news)->set_value(5, *(s32 *)club);
+        ((NewsObject *)&news)->set_value(6, random_below(3));
+        if (is_favourite_person_of(person, official) == 0) {
+            if (official != 0) {
+                non_player = official->non_player;
+                if (non_player != 0) {
+                    if (random_below(non_player->interference) > random_below(20)) {
                         goto L16_l;
                     }
                 }
             }
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, -1);
+            ((NewsObject *)&news)->set_value(7, -1);
             goto L19_l;
         }
     L16_l:;
         ;
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, *(s32 *)a3);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s32 *)(*(s32 *)(a3 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, *(s32 *)(*(s32 *)(a3 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, *(s32 *)(*(s32 *)(a3 + 12) + 51));
+        ((NewsObject *)&news)->set_value(7, *(s32 *)official);
+        ((NewsObject *)&news)->set_value(8, official->first_name->id);
+        ((NewsObject *)&news)->set_value(9, official->second_name->id);
+        ((NewsObject *)&news)->set_value(10, official->common_name->id);
     L19_l:;
         ;
-        v4 = *(s32 *)(a1 + 97);
-        if (v4 != 0 && *(s16 *)(v4 + 13) > 0x1f40) {
-            ((T *)*(s32 *)g_00b7431c)->fn_00786780((u32)(u8 *)&o_frame);
+        player = person->player;
+        if (player != 0 && player->world_reputation > 0x1f40) {
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_all((char *)&news);
         } else {
-            v1 = v2;
-            if (v1 > 0) {
-                v3 = (u32)local_84;
+            count = result;
+            if (count > 0) {
+                club_2 = (Club **)out_clubs;
                 do {
-                    ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)v3);
-                    v3 = v3 + 4;
-                    v1 = v1 - 1;
-                } while (v1 != 0);
+                    ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, *club_2);
+                    club_2++;
+                    count--;
+                } while (count != 0);
             }
         }
     }

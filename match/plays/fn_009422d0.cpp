@@ -1,32 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00941630(s32, s32, s32, s32, s32, s32);
-
-u32 fn_009422d0(s32 a1, s32 a2)
+Club *open_font_table(Stadium *font, s32 tag)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v4 = *(s32 *)a1;
-    v2 = 0;
-    v5 = *(s16 *)(v4 + 8);
-    if (v5 > 0) {
-        v3 = *(s32 *)(v4 + 16);
-        v6 = v3;
+    s32 *record;
+    s32 *entry;
+    s32 directory = *(s32 *)font;
+    s32 i = 0;
+    s32 table_count = *(s16 *)(directory + 8);
+    if (table_count > 0) {
+        s32 entries = *(s32 *)(directory + 16);
+        entry = (s32 *)entries;
         do {
-            if (*(s32 *)(*(s32 *)v6 + 4) == a2) {
-                v1 = *(s32 *)(v3 + v2 * 4);
-                if (v1 != 0) {
-                    return fn_00941630(*(s32 *)(a1 + 92), *(s32 *)(a1 + 84), *(s32 *)(v1 + 12), *(s32 *)(v1 + 16), 0, 0);
+            if (*(s32 *)(*entry + 4) == tag) {
+                record = (s32 *)((s32 *)entries)[i];
+                if (record != 0) {
+                    return create_data_stream((Finance *)*(s32 *)((s32)font + 92), (s32 *)*(s32 *)((s32)font + 84), record[3], record[4], 0, 0);
                 }
                 break;
             }
-            v2 = v2 + 1;
-            v6 = v6 + 4;
-        } while (v2 < v5);
+            i++;
+            entry++;
+        } while (i < table_count);
     }
     return 0;
 }

@@ -1,46 +1,40 @@
-#include "match.h"
-
-extern "C" void fn_00944c94(s32);
+#include "game.h"
 extern "C" s32 memcmp(s32 *, s32 *, u32);
-struct T {
-    void fn_0068d010();
-    u32 fn_0068d1f0(s32);
-};
 
-u32 T::fn_0068d1f0(s32 a1)
+u32 LinkedList::remove_matching_item(char *text)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v2 = *(s32 *)(self + 2);
-    v1 = v2;
-    if (v2 != 0) {
+    ListNode *node;
+    ListNode *head;
+    ListNode *cursor;
+    head = (ListNode *)*(s32 *)(self + 2);
+    node = head;
+    if (head != 0) {
         do {
-            if (memcmp((s32 *)*(s32 *)v1, (s32 *)a1, *(s16 *)(v1 + 4)) == 0) {
-                if (v1 == v2) {
-                    *(s32 *)(self + 2) = *(s32 *)(v1 + 6);
+            if (memcmp((s32 *)*(s32 *)node, (s32 *)text, node->field_4) == 0) {
+                if (node == head) {
+                    *(s32 *)(self + 2) = (s32)node->field_6;
                 } else {
-                    *(s32 *)(*(s32 *)(v1 + 10) + 6) = *(s32 *)(v1 + 6);
+                    node->field_a->field_6 = node->field_6;
                 }
-                if (v1 == *(s32 *)(self + 6)) {
-                    *(s32 *)(self + 6) = *(s32 *)(v1 + 10);
+                if ((s32)node == *(s32 *)(self + 6)) {
+                    *(s32 *)(self + 6) = (s32)node->field_a;
                 } else {
-                    *(s32 *)(*(s32 *)(v1 + 6) + 10) = *(s32 *)(v1 + 10);
+                    node->field_6->field_a = node->field_a;
                 }
-                v3 = *(s32 *)(self + 10);
+                cursor = (ListNode *)*(s32 *)(self + 10);
                 *(s16 *)self -= 1;
-                if (v1 == v3) {
-                    *(s32 *)(self + 10) = *(s32 *)(v3 + 6);
+                if (node == cursor) {
+                    *(s32 *)(self + 10) = (s32)cursor->field_6;
                 }
-                if (v1 != 0) {
-                    ((T *)v1)->fn_0068d010();
-                    fn_00944c94(v1);
+                if (node != 0) {
+                    node->delete_item();
+                    delete_object((s32)node);
                 }
                 return 1;
             }
-            v1 = *(s32 *)(v1 + 6);
-        } while (v1 != 0);
+            node = node->field_6;
+        } while (node != 0);
     }
     return 0;
 }

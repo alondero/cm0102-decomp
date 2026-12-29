@@ -1,14 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74358[];
-extern "C" void fn_0094627a(s32);
-void fn_007d4450();
-struct T {
-    void fn_0054a110();
-};
-
-void fn_007d4430()
+void init_print_end_date()
 {
-    ((T *)(u32)g_00b74358)->fn_0054a110();
-    fn_0094627a((u32)fn_007d4450);
+    ((Date *)&print_end_date)->init_default_date_2();
+    at_exit((u32)cleanup_print_end_date);
 }

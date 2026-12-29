@@ -1,418 +1,409 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
-extern "C" s32 abs(s32);
-s64 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    s8 fn_005b57c0(s32);
-    u32 fn_006bc030(s32);
-    void fn_006c2be0(s32, s32, s32, s32);
-    s64 fn_006cb780(s32);
-    double fn_006f09b0(s32, s32);
-    s8 fn_0070dfa0();
-    s64 fn_007103c0();
+    s64 get_clear_run_on_goal(s32);  // fn_006cb780
     s8 fn_00715f30();
-    s32 fn_007160f0();
-    s8 fn_007163f0();
-    s16 fn_00717410();
+    s16 get_player_flags();  // fn_00717410
 };
-
+extern "C" s32 abs(s32);
 #pragma optimize("p", on)
-u32 T::fn_006bc030(s32 a1)
+#pragma pack(1)
+
+MatchPl *MatchEng::find_pass_receiver(MatchPl *passer)
 {
-    u8 whole_frame[88];
+    struct Frame {
+        u8 unused[6];
+        s8 value;
+        char out_x[69];
+        u8 unused_2[12];
+    } frame;
     s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s32 v12;
-    s16 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s64 v18;
-    s64 v19;
-    s32 v20;
-    s64 v21;
-    s32 v22;
-    s32 v23;
-    s8 v24;
-    s8 v25;
-    s16 v26;
-    s8 v27;
-    s8 v28;
-    s8 v29;
-    s8 v30;
-    double v31;
-    s32 v32;
-    s32 v33;
-    s8 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s8 v39;
-    double v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s8 v48;
-    s8 v49;
-    s32 v50;
-    s16 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s16 v57;
-    s32 v58;
-    s8 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s8 v63;
-    double v64;
-    s32 v65;
-    s32 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s8 v70;
-    s32 v71;
-    double v72;
-    s32 v73;
-    s32 v74;
-    s32 v75;
-    s32 v76;
-    s8 v77;
-    s32 v78;
-    s32 v79;
-    s32 v80;
-    s32 v81;
-    s8 v82;
-    s32 v83;
-    s8 v84;
-    s32 v85;
-    s32 v86;
-    s8 v87;
-    s32 v88;
-    s8 v89;
-    s8 v90;
-    s32 v91;
-    s32 v92;
-    *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 45) = *(s8 *)(a1 + 25);
-    *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 49) = self;
-    v92 = *(s8 *)(a1 + 39);
-    *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 25) = 0;
-    v91 = v92 * 159;
-    *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 21) = 0;
-    if ((s8)(((T *)(v92 * 11 + self + v91 * 40 + 0x91e2))->fn_005b57c0(*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 45)) & 1) != 0) {
+    MatchPl *player;
+    s32 value_2;
+    s32 value_3;
+    MatchPl *preferred;
+    s8 value_4;
+    s8 row;
+    s8 target_row;
+    s8 value_5;
+    s8 value_6;
+    s8 value_7;
+    s8 value_8;
+    s32 value_9;
+    s16 home_reputation;
+    s32 value_10;
+    s32 value_11;
+    s32 result;
+    MatchPl *match_pl;
+    s64 has_ball_2;
+    s64 result_2;
+    s32 value_12;
+    s64 clear_run;
+    s32 value_13;
+    s32 value_14;
+    s8 position_slot;
+    s8 value_15;
+    s16 value_16;
+    s8 value_17;
+    s8 value_18;
+    s8 value_19;
+    s8 value_20;
+    double number;
+    s32 value_21;
+    s32 value_22;
+    s8 value_23;
+    s32 value_24;
+    s32 value_25;
+    s32 value_26;
+    s32 value_27;
+    s8 value_28;
+    double distance;
+    s8 *pointer;
+    s32 value_29;
+    s32 value_30;
+    s32 value_31;
+    s32 value_32;
+    s32 value_33;
+    s32 value_34;
+    s8 value_35;
+    s8 value_36;
+    s32 value_37;
+    s16 home_reputation_2;
+    s32 value_38;
+    s32 value_39;
+    s32 result_3;
+    MatchPl *match_pl_2;
+    MatchPl *clear_run_2;
+    s16 rating_points;
+    s32 value_40;
+    s8 value_41;
+    MatchPl *match_pl_3;
+    s32 value_42;
+    s32 value_43;
+    s8 value_44;
+    double number_2;
+    s32 value_45;
+    s32 pitch_column;
+    s32 value_46;
+    s32 value_47;
+    s32 value_48;
+    s8 pressure;
+    s32 left;
+    double distance_2;
+    s8 *opponent;
+    s32 value_49;
+    s32 value_50;
+    s32 value_51;
+    s8 pitch_column_2;
+    MatchPl *match_pl_4;
+    s32 value_52;
+    s32 value_53;
+    s32 value_54;
+    s8 pitch_row;
+    MatchPl *ball_holder;
+    s8 pitch_column_3;
+    Person *favourite_staff;
+    Preferences *preferences_2;
+    s8 value_55;
+    s32 value_56;
+    s8 value_57;
+    s8 passer_team;
+    s32 value_58;
+    s32 team;
+    frame.out_x[45] = passer->position_slot;
+    *(s32 *)&frame.out_x[49] = self;
+    team = passer->team_side;
+    *(s32 *)&frame.out_x[25] = 0;
+    value_58 = team * 159;
+    *(s32 *)&frame.out_x[21] = 0;
+    if ((s8)(((Formation *)(team * 11 + self + value_58 * 40 + 0x91e2))->get_man_status(*(s32 *)&frame.out_x[45]) & 1) != 0) {
         return 0;
     }
-    v4 = ((T *)a1)->fn_007160f0();
-    if (v4 != 0 && *(s8 *)(v4 + 25) >= 0) {
-        return v4;
+    preferred = passer->get_marking_target();
+    if (preferred != 0 && preferred->position_slot >= 0) {
+        return preferred;
     }
-    v90 = *(s8 *)(a1 + 39);
-    *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 2) = v90 == 0;
-    v86 = *(s32 *)(self + 0x4792);
-    if (v90 != 0) {
-        *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 33) = *(s32 *)(v86 + 32);
-        *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 37) = *(s32 *)(v86 + 28);
+    passer_team = passer->team_side;
+    frame.out_x[2] = passer_team == 0;
+    preferences_2 = (Preferences *)*(s32 *)(self + 0x4792);
+    if (passer_team != 0) {
+        *(s32 *)&frame.out_x[33] = (s32)preferences_2->favourite_staff[1];
+        *(s32 *)&frame.out_x[37] = (s32)preferences_2->favourite_staff[0];
     } else {
-        v85 = *(s32 *)(v86 + 32);
-        *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 33) = *(s32 *)(v86 + 28);
-        *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 37) = v85;
+        favourite_staff = preferences_2->favourite_staff[1];
+        *(s32 *)&frame.out_x[33] = (s32)preferences_2->favourite_staff[0];
+        *(s32 *)&frame.out_x[37] = (s32)favourite_staff;
     }
-    ((T *)self)->fn_006c2be0(a1, (u32)(*(u8 (*)[69])(whole_frame + 7)), (u32)&(*(s8 *)(whole_frame + 6)), 1);
-    v7 = *&(*(s8 *)(whole_frame + 6));
-    v6 = v7 - 2;
-    v89 = v7 + 1;
-    *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 45) = v6;
-    if (v6 <= v89) {
+    ((MatchEng *)self)->get_formation_position(passer, (u32)frame.out_x, (u32)&frame.value, 1);
+    target_row = frame.value;
+    row = target_row - 2;
+    value_57 = target_row + 1;
+    frame.out_x[45] = row;
+    if (row <= value_57) {
         do {
-            v88 = *&(*(s8 *)(whole_frame + 6)) - 2;
-            *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 17) = v6;
-            if (v6 == v88 || v6 >= 0 && v6 <= 11) {
-                v49 = *(s8 *)(*(u8 (*)[69])(whole_frame + 7));
-                v48 = v49 - 1;
-                v87 = v49 + 1;
-                *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 13) = v48;
-                if (v48 <= v87) {
+            value_56 = frame.value - 2;
+            *(s32 *)&frame.out_x[17] = row;
+            if (row == value_56 || row >= 0 && row <= 11) {
+                value_36 = frame.out_x[0];
+                value_35 = value_36 - 1;
+                value_55 = value_36 + 1;
+                frame.out_x[13] = value_35;
+                if (value_35 <= value_55) {
                     while (1) {
-                        v46 = *&(*(s8 *)(whole_frame + 6));
-                        if (*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 17) == v46 - 2) {
-                            if (v48 == *(s8 *)(*(u8 (*)[69])(whole_frame + 7)) - 1) {
-                                v83 = *(s32 *)(self + 0xf582);
-                                if (v83 != 0) {
-                                    v84 = *(s8 *)(a1 + 258);
-                                    *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 53) = *(s8 *)(a1 + 259);
-                                    *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 57) = v84;
-                                    if (((T *)v83)->fn_006f09b0(*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 57), *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 53)) <= 2.0) {
-                                        v78 = *(s32 *)(self + 0xf582);
-                                        v77 = *(s8 *)(v78 + 258);
-                                        v80 = v77 - *(s8 *)(*(u8 (*)[69])(whole_frame + 7));
-                                        v82 = *(s8 *)(v78 + 259);
-                                        *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) = v82;
-                                        v79 = abs(v80);
-                                        v81 = abs(v82 - *&(*(s8 *)(whole_frame + 6)));
-                                        if ((s8)v79 >= 0 && (s8)v79 <= 8 && (s8)v81 >= 0 && (s8)v81 <= 11) {
-                                            *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 9) = *(float *)((u32)g_00a15e44 + ((s8)v81 * 36 + (s8)v79 * 4));
+                        value_33 = frame.value;
+                        if (*(s32 *)&frame.out_x[17] == value_33 - 2) {
+                            if (value_35 == frame.out_x[0] - 1) {
+                                ball_holder = (MatchPl *)*(s32 *)(self + 0xf582);
+                                if (ball_holder != 0) {
+                                    pitch_column_3 = passer->pitch_column;
+                                    frame.out_x[53] = passer->pitch_row;
+                                    frame.out_x[57] = pitch_column_3;
+                                    if (ball_holder->get_distance_to_square(*(s32 *)&frame.out_x[57], *(s32 *)&frame.out_x[53]) <= 2.0) {
+                                        match_pl_4 = (MatchPl *)*(s32 *)(self + 0xf582);
+                                        pitch_column_2 = match_pl_4->pitch_column;
+                                        value_53 = pitch_column_2 - frame.out_x[0];
+                                        pitch_row = match_pl_4->pitch_row;
+                                        frame.out_x[4] = pitch_row;
+                                        value_52 = abs(value_53);
+                                        value_54 = abs(pitch_row - frame.value);
+                                        if ((s8)value_52 >= 0 && (s8)value_52 <= 8 && (s8)value_54 >= 0 && (s8)value_54 <= 11) {
+                                            *(float *)&frame.out_x[9] = *(float *)((u32)distance_table + ((s8)value_54 * 36 + (s8)value_52 * 4));
                                         } else {
-                                            *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 9) = 0x447a0000;
+                                            *(s32 *)&frame.out_x[9] = 0x447a0000;
                                         }
-                                        v75 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 2);
-                                        *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 65) = v77;
-                                        v76 = v75 * 7;
-                                        v70 = 0;
-                                        *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 61) = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4);
-                                        v74 = v76 * 32 - v75;
-                                        *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) = 0;
-                                        v71 = 20;
-                                        v73 = self + v74 * 40 + 0x4796;
-                                        do {
-                                            if (*(s8 *)(v73 + 25) >= 0 && ((T *)v73)->fn_00717410() != 1) {
-                                                v72 = ((T *)v73)->fn_006f09b0(*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 65), *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 61));
-                                                if (v72 == 0.0) {
-                                                    v70 = v70 + 3;
-                                                } else if (v72 <= 1.5) {
-                                                    v70 = v70 + 1;
+                                        value_50 = frame.out_x[2];
+                                        frame.out_x[65] = pitch_column_2;
+                                        value_51 = value_50 * 7;
+                                        pressure = 0;
+                                        frame.out_x[61] = frame.out_x[4];
+                                        value_49 = value_51 * 32 - value_50;
+                                        frame.out_x[4] = 0;
+                                        opponent = (s8 *)(self + value_49 * 40 + 0x4796);
+                                        for (left = 20; left != 0; left--) {
+                                            if (opponent[25] >= 0 && ((T *)opponent)->get_player_flags() != 1) {
+                                                distance_2 = ((MatchPl *)opponent)->get_distance_to_square(*(s32 *)&frame.out_x[65], *(s32 *)&frame.out_x[61]);
+                                                if (distance_2 == 0.0) {
+                                                    pressure += 3;
+                                                } else if (distance_2 <= 1.5) {
+                                                    pressure++;
                                                 }
                                             }
-                                            v73 = v73 + 446;
-                                            v71 = v71 - 1;
-                                        } while (v71 != 0);
-                                        v1 = *(s32 *)(self + 0xf582);
-                                        *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) = v70;
-                                        v66 = *(s8 *)(v1 + 258);
-                                        if (*(s8 *)(a1 + 39) == 0) {
-                                            v68 = abs(v66 - 4);
-                                            v69 = abs(*(s8 *)(v1 + 259));
-                                            if ((s8)v68 >= 0 && (s8)v68 <= 8 && (s8)v69 >= 0 && (s8)v69 <= 11) {
-                                                v64 = *(float *)((u32)g_00a15e44 + ((s8)v69 * 36 + (s8)v68 * 4));
+                                            opponent += 446;
+                                        }
+                                        player = (MatchPl *)*(s32 *)(self + 0xf582);
+                                        frame.out_x[4] = pressure;
+                                        pitch_column = player->pitch_column;
+                                        if (passer->team_side == 0) {
+                                            value_47 = abs(pitch_column - 4);
+                                            value_48 = abs(player->pitch_row);
+                                            if ((s8)value_47 >= 0 && (s8)value_47 <= 8 && (s8)value_48 >= 0 && (s8)value_48 <= 11) {
+                                                number_2 = *(float *)((u32)distance_table + ((s8)value_48 * 36 + (s8)value_47 * 4));
                                                 goto L44_l;
                                             }
                                         } else {
-                                            v65 = abs(v66 - 4);
-                                            v67 = abs(*(s8 *)(v1 + 259) - 11);
-                                            if ((s8)v65 >= 0 && (s8)v65 <= 8 && (s8)v67 >= 0 && (s8)v67 <= 11) {
-                                                v64 = *(float *)((u32)g_00a15e44 + ((s8)v67 * 36 + (s8)v65 * 4));
+                                            value_45 = abs(pitch_column - 4);
+                                            value_46 = abs(player->pitch_row - 11);
+                                            if ((s8)value_45 >= 0 && (s8)value_45 <= 8 && (s8)value_46 >= 0 && (s8)value_46 <= 11) {
+                                                number_2 = *(float *)((u32)distance_table + ((s8)value_46 * 36 + (s8)value_45 * 4));
                                                 goto L44_l;
                                             }
                                         }
-                                        v64 = 1000.0;
+                                        number_2 = 1000.0;
                                     L44_l:;
                                         ;
-                                        v59 = *(s8 *)(v1 + 257);
-                                        *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 3) = v59;
-                                        *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) = v64 + 5.0;
-                                        if (v59 != 3) {
-                                            if (*(s8 *)(a1 + 266) != 0 && ((T *)v1)->fn_0070dfa0() != 0) {
-                                                v63 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 2);
-                                                if (v63 == 0) {
-                                                    if (*&(*(s8 *)(whole_frame + 6)) < 6) {
+                                        value_41 = player->field_101;
+                                        frame.out_x[3] = value_41;
+                                        *(float *)&frame.out_x[5] = number_2 + 5.0;
+                                        if (value_41 != 3) {
+                                            if (passer->field_10a != 0 && player->is_in_own_half() != 0) {
+                                                value_44 = frame.out_x[2];
+                                                if (value_44 == 0) {
+                                                    if (frame.value < 6) {
                                                     } else {
                                                         goto L183_l;
                                                     }
-                                                } else if (v63 == 1 && *&(*(s8 *)(whole_frame + 6)) < 6) {
+                                                } else if (value_44 == 1 && frame.value < 6) {
                                                     goto L183_l;
                                                 }
                                             }
-                                            v54 = fn_0090cfc0(-(*(s8 *)(a1 + 266) * 5) + 105);
-                                            if (*(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) < 5.0 && *(s8 *)(v1 + 265) != 0) {
-                                                v54 = v54 + (s32)(225.0 - *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) * 10.0);
+                                            result_3 = random_below(-(passer->field_10a * 5) + 105);
+                                            if (*(float *)&frame.out_x[5] < 5.0 && player->field_109 != 0) {
+                                                result_3 += (s32)(225.0 - *(float *)&frame.out_x[5] * 10.0);
                                             }
-                                            *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) = fn_0090cfc0(30);
-                                            if ((double)*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) < *(float *)(v1 + 177)) {
-                                                *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) = fn_0090cfc0(30);
-                                                v60 = a1;
-                                                if ((double)*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) < *(float *)(a1 + 177)) {
-                                                    v54 = v54 + (s32)(225.0 - *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) * 10.0);
-                                                    v60 = a1;
+                                            *(s32 *)&frame.out_x[41] = random_below(30);
+                                            if ((double)*(s32 *)&frame.out_x[41] < player->field_b1) {
+                                                *(s32 *)&frame.out_x[41] = random_below(30);
+                                                match_pl_3 = passer;
+                                                if ((double)*(s32 *)&frame.out_x[41] < passer->field_b1) {
+                                                    result_3 += (s32)(225.0 - *(float *)&frame.out_x[5] * 10.0);
+                                                    match_pl_3 = passer;
                                                 }
                                             }
-                                            v58 = v54 - (u16)v59 * 100;
-                                            v56 = ((T *)self)->fn_006cb780(v1);
-                                            if ((s8)v56 != 0) {
-                                                if (v1 != *(s32 *)(a1 + 426)) {
-                                                    v58 = v58 + 175;
-                                                    v56 = a1;
+                                            value_40 = result_3 - (u16)value_41 * 100;
+                                            clear_run_2 = (MatchPl *)((T *)self)->get_clear_run_on_goal((s32)player);
+                                            if ((s8)(s32)clear_run_2 != 0) {
+                                                if (player != passer->field_1aa) {
+                                                    value_40 += 175;
+                                                    clear_run_2 = passer;
                                                 } else {
                                                     goto L189_l;
                                                 }
                                             } else {
-                                                v55 = a1;
-                                                if (v1 == *(s32 *)(a1 + 426)) {
-                                                    v56 = fn_0090cfc0(*(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 3) + 1);
-                                                    if (v56 == 0) {
+                                                match_pl_2 = passer;
+                                                if (player == passer->field_1aa) {
+                                                    clear_run_2 = (MatchPl *)random_below(frame.out_x[3] + 1);
+                                                    if (clear_run_2 == 0) {
                                                         goto L189_l;
                                                     }
                                                 }
                                             }
-                                            v57 = *(s16 *)(v1 + 53);
-                                            v53 = *(u8 *)(v1 + 11) * 10 + *(u8 *)(v1 + 10) * 10 - (s32)((double)*(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) * *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) - 100.0) - (u16)*(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) * (u16)*(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) * (u16)*(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) + 200;
-                                            *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) = *(u8 *)(v1 + 16);
-                                            v52 = v58 + v57 / 200 + v53 - (s32)((double)*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) * -7.5) - (s32)(((double)*(float *)((*(u8 (*)[69])(whole_frame + 7)) + 9) * *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 9)) * 50.0);
-                                            if (*(s32 *)(*(s32 *)(a1 + 105) + 26) == *(s32 *)(*(s32 *)(v1 + 105) + 26)) {
-                                                v51 = *(s16 *)(*(s32 *)(v1 + 109) + 9);
+                                            rating_points = player->rating_points;
+                                            value_39 = player->field_b * 10 + player->field_a * 10 - (s32)((double)*(float *)&frame.out_x[5] * *(float *)&frame.out_x[5] - 100.0) - (u16)frame.out_x[4] * (u16)frame.out_x[4] * (u16)frame.out_x[4] + 200;
+                                            *(s32 *)&frame.out_x[41] = *(u8 *)&player->field_10;
+                                            value_38 = value_40 + rating_points / 200 + value_39 - (s32)((double)*(s32 *)&frame.out_x[41] * -7.5) - (s32)(((double)*(float *)&frame.out_x[9] * *(float *)&frame.out_x[9]) * 50.0);
+                                            if (passer->person->nation == player->person->nation) {
+                                                home_reputation_2 = player->player->home_reputation;
                                             } else {
-                                                v62 = *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 33);
-                                                if (v62 != 0) {
-                                                    v61 = *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 37);
-                                                    if (v61 != 0 && *(s32 *)(v62 + 83) == *(s32 *)(v61 + 83)) {
-                                                        v51 = *(s16 *)(*(s32 *)(v1 + 109) + 11);
+                                                value_43 = *(s32 *)&frame.out_x[33];
+                                                if (value_43 != 0) {
+                                                    value_42 = *(s32 *)&frame.out_x[37];
+                                                    if (value_42 != 0 && *(s32 *)(value_43 + 83) == *(s32 *)(value_42 + 83)) {
+                                                        home_reputation_2 = player->player->current_reputation;
                                                         goto L70_l;
                                                     }
                                                 }
-                                                v51 = *(s16 *)(*(s32 *)(v1 + 109) + 13);
+                                                home_reputation_2 = player->player->world_reputation;
                                             }
                                         L70_l:;
                                             ;
-                                            v50 = v52 + v51 / 100 - 50;
-                                            if (*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 21) == 0 || (s16)v50 > *(s16 *)((*(u8 (*)[69])(whole_frame + 7)) + 25)) {
-                                                *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 21) = v1;
-                                                *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 25) = v50;
+                                            value_37 = value_38 + home_reputation_2 / 100 - 50;
+                                            if (*(s32 *)&frame.out_x[21] == 0 || (s16)value_37 > *(s16 *)&frame.out_x[25]) {
+                                                *(s32 *)&frame.out_x[21] = (s32)player;
+                                                *(s32 *)&frame.out_x[25] = value_37;
                                             }
-                                            self = *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 49);
+                                            self = *(s32 *)&frame.out_x[49];
                                         } else {
                                             goto L183_l;
                                         }
                                     }
                                 }
                             }
-                            *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 13) = *(s8 *)(*(u8 (*)[69])(whole_frame + 7)) + 1;
-                        } else if (v48 >= 0) {
-                            v34 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 13);
-                            if (v34 <= 8) {
-                                v3 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 2);
-                                v47 = self + *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 17) * 90 + v34 * 1080 + 0x215e;
-                                *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) = v47;
-                                if (*(s8 *)(v3 + v47 + 88) != 0) {
-                                    v44 = abs(v34 - *(s8 *)(*(u8 (*)[69])(whole_frame + 7)));
-                                    v45 = abs(*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 17) - v46);
-                                    if ((s8)v44 >= 0 && (s8)v44 <= 8 && (s8)v45 >= 0 && (s8)v45 <= 11) {
-                                        *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 9) = *(float *)((u32)g_00a15e44 + ((s8)v45 * 36 + (s8)v44 * 4));
+                            frame.out_x[13] = frame.out_x[0] + 1;
+                        } else if (value_35 >= 0) {
+                            value_23 = frame.out_x[13];
+                            if (value_23 <= 8) {
+                                value_3 = frame.out_x[2];
+                                value_34 = self + *(s32 *)&frame.out_x[17] * 90 + value_23 * 1080 + 0x215e;
+                                *(s32 *)&frame.out_x[41] = value_34;
+                                if (*(s8 *)(value_3 + value_34 + 88) != 0) {
+                                    value_31 = abs(value_23 - frame.out_x[0]);
+                                    value_32 = abs(*(s32 *)&frame.out_x[17] - value_33);
+                                    if ((s8)value_31 >= 0 && (s8)value_31 <= 8 && (s8)value_32 >= 0 && (s8)value_32 <= 11) {
+                                        *(float *)&frame.out_x[9] = *(float *)((u32)distance_table + ((s8)value_32 * 36 + (s8)value_31 * 4));
                                     } else {
-                                        *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 9) = 0x447a0000;
+                                        *(s32 *)&frame.out_x[9] = 0x447a0000;
                                     }
-                                    v43 = v3 * 8;
-                                    *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 1) = 0;
-                                    v42 = v43 - v3;
-                                    *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) = 20;
-                                    v41 = self + v42 * 1280 - v3 * 40 + 0x4796;
+                                    value_30 = value_3 * 8;
+                                    frame.out_x[1] = 0;
+                                    value_29 = value_30 - value_3;
+                                    *(s32 *)&frame.out_x[29] = 20;
+                                    pointer = (s8 *)(self + value_29 * 1280 - value_3 * 40 + 0x4796);
                                     do {
-                                        if (*(s8 *)(v41 + 25) >= 0 && ((T *)v41)->fn_00717410() != 1) {
-                                            v40 = ((T *)v41)->fn_006f09b0(*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 13), *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 45));
-                                            if (v40 == 0.0) {
-                                                v39 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 1) + 3;
-                                            } else if (v40 <= 1.5) {
-                                                v39 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 1) + 1;
+                                        if (pointer[25] >= 0 && ((T *)pointer)->get_player_flags() != 1) {
+                                            distance = ((MatchPl *)pointer)->get_distance_to_square(*(s32 *)&frame.out_x[13], *(s32 *)&frame.out_x[45]);
+                                            if (distance == 0.0) {
+                                                value_28 = frame.out_x[1] + 3;
+                                            } else if (distance <= 1.5) {
+                                                value_28 = frame.out_x[1] + 1;
                                             } else {
                                                 goto L92_l;
                                             }
-                                            *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 1) = v39;
+                                            frame.out_x[1] = value_28;
                                         }
                                     L92_l:;
                                         ;
-                                        v41 = v41 + 446;
-                                        v38 = *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) -= 1;
-                                    } while (v38 != 0);
-                                    v33 = v34 - 4;
-                                    if (*(s8 *)(a1 + 39) == 0) {
-                                        v36 = abs(v33);
-                                        v37 = abs(*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 17));
-                                        if ((s8)v36 >= 0 && (s8)v36 <= 8 && (s8)v37 >= 0 && (s8)v37 <= 11) {
-                                            v31 = *(float *)((u32)g_00a15e44 + ((s8)v37 * 36 + (s8)v36 * 4));
+                                        pointer += 446;
+                                        value_27 = *(s32 *)&frame.out_x[29] -= 1;
+                                    } while (value_27 != 0);
+                                    value_22 = value_23 - 4;
+                                    if (passer->team_side == 0) {
+                                        value_25 = abs(value_22);
+                                        value_26 = abs(*(s32 *)&frame.out_x[17]);
+                                        if ((s8)value_25 >= 0 && (s8)value_25 <= 8 && (s8)value_26 >= 0 && (s8)value_26 <= 11) {
+                                            number = *(float *)((u32)distance_table + ((s8)value_26 * 36 + (s8)value_25 * 4));
                                             goto L105_l;
                                         }
                                     } else {
-                                        v32 = abs(v33);
-                                        v35 = abs(*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 17) - 11);
-                                        if ((s8)v32 >= 0 && (s8)v32 <= 8 && (s8)v35 >= 0 && (s8)v35 <= 11) {
-                                            v31 = *(float *)((u32)g_00a15e44 + ((s8)v35 * 36 + (s8)v32 * 4));
+                                        value_21 = abs(value_22);
+                                        value_24 = abs(*(s32 *)&frame.out_x[17] - 11);
+                                        if ((s8)value_21 >= 0 && (s8)value_21 <= 8 && (s8)value_24 >= 0 && (s8)value_24 <= 11) {
+                                            number = *(float *)((u32)distance_table + ((s8)value_24 * 36 + (s8)value_21 * 4));
                                             goto L105_l;
                                         }
                                     }
-                                    v31 = 1000.0;
+                                    number = 1000.0;
                                 L105_l:;
                                     ;
-                                    *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) = 0;
-                                    v30 = *(s8 *)(v3 + *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) + 88);
-                                    *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) = v31 + 5.0;
-                                    if (v30 > 0) {
-                                        v2 = v3 * 11;
+                                    frame.out_x[4] = 0;
+                                    value_20 = *(s8 *)(value_3 + *(s32 *)&frame.out_x[41] + 88);
+                                    *(float *)&frame.out_x[5] = number + 5.0;
+                                    if (value_20 > 0) {
+                                        value_2 = value_3 * 11;
                                         do {
-                                            v1 = *(s32 *)(*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) + *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) * 4 + v2 * 4);
-                                            if (v1 != *(s32 *)(self + 0xf582)) {
-                                                v29 = *(s8 *)(v1 + 257);
-                                                *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 3) = v29;
-                                                if (v29 != 3) {
-                                                    if (*(s8 *)(a1 + 266) != 0 && ((T *)v1)->fn_0070dfa0() != 0) {
-                                                        v28 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 2);
-                                                        if (v28 == 0) {
-                                                            if (*&(*(s8 *)(whole_frame + 6)) < 6) {
+                                            player = (MatchPl *)*(s32 *)(*(s32 *)&frame.out_x[41] + frame.out_x[4] * 4 + value_2 * 4);
+                                            if ((s32)player != *(s32 *)(self + 0xf582)) {
+                                                value_19 = player->field_101;
+                                                frame.out_x[3] = value_19;
+                                                if (value_19 != 3) {
+                                                    if (passer->field_10a != 0 && player->is_in_own_half() != 0) {
+                                                        value_18 = frame.out_x[2];
+                                                        if (value_18 == 0) {
+                                                            if (frame.value < 6) {
                                                             } else {
                                                                 goto L182_l;
                                                             }
-                                                        } else if (v28 == 1 && *&(*(s8 *)(whole_frame + 6)) < 6) {
+                                                        } else if (value_18 == 1 && frame.value < 6) {
                                                             goto L182_l;
                                                         }
                                                     }
-                                                    if (v1 != *(s32 *)(self + 0xf582) && v1 != *(s32 *)(self + 0xf57a)) {
-                                                        if ((*(s32 *)(*(s8 *)(a1 + 39) * 0x18e3 + self + 0x9766) & 1024) != 0 && *(s8 *)(a1 + 266) != 0) {
-                                                            if (((T *)v1)->fn_00715f30() < 0) {
+                                                    if ((s32)player != *(s32 *)(self + 0xf582) && (s32)player != *(s32 *)(self + 0xf57a)) {
+                                                        if ((*(s32 *)(passer->team_side * 0x18e3 + self + 0x9766) & 1024) != 0 && passer->field_10a != 0) {
+                                                            if (((T *)player)->fn_00715f30() < 0) {
                                                             } else {
                                                                 goto L182_l;
                                                             }
-                                                        } else if (((T *)v1)->fn_00715f30() > 0) {
+                                                        } else if (((T *)player)->fn_00715f30() > 0) {
                                                             goto L182_l;
                                                         }
                                                     }
-                                                    v16 = fn_0090cfc0(-(*(s8 *)(a1 + 266) * 5) + 105);
-                                                    *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) = fn_0090cfc0(30);
-                                                    if ((double)*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) < *(float *)(v1 + 173)) {
-                                                        *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) = fn_0090cfc0(30);
-                                                        if ((double)*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) < *(float *)(a1 + 173)) {
-                                                            v16 = v16 + (s32)(225.0 - *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) * 10.0);
+                                                    result = random_below(-(passer->field_10a * 5) + 105);
+                                                    *(s32 *)&frame.out_x[29] = random_below(30);
+                                                    if ((double)*(s32 *)&frame.out_x[29] < player->match_jumping) {
+                                                        *(s32 *)&frame.out_x[29] = random_below(30);
+                                                        if ((double)*(s32 *)&frame.out_x[29] < passer->match_jumping) {
+                                                            result += (s32)(225.0 - *(float *)&frame.out_x[5] * 10.0);
                                                         }
                                                     }
-                                                    v15 = v16 - (u16)*(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 3) * 100;
-                                                    *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) = v15;
-                                                    v21 = ((T *)self)->fn_006cb780(v1);
-                                                    v20 = (s32)(v21 >> 32);
-                                                    v17 = *(s32 *)(a1 + 426);
-                                                    if ((s8)v21 != 0) {
-                                                        if (v1 != v17) {
-                                                            v15 = v15 + 175;
+                                                    value_11 = result - (u16)frame.out_x[3] * 100;
+                                                    *(s32 *)&frame.out_x[29] = value_11;
+                                                    clear_run = ((T *)self)->get_clear_run_on_goal((s32)player);
+                                                    value_12 = (s32)(clear_run >> 32);
+                                                    match_pl = passer->field_1aa;
+                                                    if ((s8)clear_run != 0) {
+                                                        if (player != match_pl) {
+                                                            value_11 += 175;
                                                         } else {
                                                             goto L189_l;
                                                         }
-                                                    } else if (v1 == v17) {
-                                                        v19 = fn_0090cfc0(*(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 3) + 1);
-                                                        v17 = (s32)v19;
-                                                        v20 = (s32)(v19 >> 32);
-                                                        if (v17 == 0) {
-                                                            v18 = ((T *)v1)->fn_007103c0();
-                                                            v17 = (s32)v18;
-                                                            v20 = (s32)(v18 >> 32);
-                                                            if ((s8)v17 == 0 && v1 != *(s32 *)(self + 0xf57a)) {
-                                                                v15 = v15 + 20;
+                                                    } else if (player == match_pl) {
+                                                        result_2 = random_below(frame.out_x[3] + 1);
+                                                        match_pl = (MatchPl *)(s32)result_2;
+                                                        value_12 = (s32)(result_2 >> 32);
+                                                        if (match_pl == 0) {
+                                                            has_ball_2 = player->has_ball();
+                                                            match_pl = (MatchPl *)(s32)has_ball_2;
+                                                            value_12 = (s32)(has_ball_2 >> 32);
+                                                            if ((s8)(s32)match_pl == 0 && (s32)player != *(s32 *)(self + 0xf57a)) {
+                                                                value_11 += 20;
                                                             } else {
                                                                 goto L189_l;
                                                             }
@@ -422,95 +413,95 @@ u32 T::fn_006bc030(s32 a1)
                                                     } else {
                                                         goto L135_l;
                                                     }
-                                                    *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) = v15;
+                                                    *(s32 *)&frame.out_x[29] = value_11;
                                                 L135_l:;
                                                     ;
-                                                    v24 = *(s8 *)(v1 + 25);
-                                                    v14 = *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 29) + *(u8 *)(v1 + 11) * 10 + *(u8 *)(v1 + 10) * 10 - (s32)(180.0 - (double)*(s16 *)(v1 + 53) * 0.03) - (s32)((double)*(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) * *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 5) - 100.0) - (s32)((double)*(u8 *)(v1 + 16) * -7.5) - (u16)*(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 1) * (u16)*(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 1) - (s32)(((double)*(float *)((*(u8 (*)[69])(whole_frame + 7)) + 9) * *(float *)((*(u8 (*)[69])(whole_frame + 7)) + 9)) * 50.0) + 100;
-                                                    if (v24 >= 0 && v24 <= 10) {
-                                                        v27 = *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ebc) + v24 * 2);
+                                                    position_slot = player->position_slot;
+                                                    value_10 = *(s32 *)&frame.out_x[29] + player->field_b * 10 + player->field_a * 10 - (s32)(180.0 - (double)player->rating_points * 0.03) - (s32)((double)*(float *)&frame.out_x[5] * *(float *)&frame.out_x[5] - 100.0) - (s32)((double)*(u8 *)&player->field_10 * -7.5) - (u16)frame.out_x[1] * (u16)frame.out_x[1] - (s32)(((double)*(float *)&frame.out_x[9] * *(float *)&frame.out_x[9]) * 50.0) + 100;
+                                                    if (position_slot >= 0 && position_slot <= 10) {
+                                                        value_17 = ((s16 *)((s32 *)self)[player->team_side + 9135])[position_slot];
                                                     } else {
-                                                        v27 = 0;
+                                                        value_17 = 0;
                                                     }
-                                                    if ((s8)(v27 & 32) != 0) {
-                                                        if (v24 >= 0 && v24 <= 10) {
-                                                            v26 = *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ebc) + v24 * 2);
+                                                    if ((s8)(value_17 & 32) != 0) {
+                                                        if (position_slot >= 0 && position_slot <= 10) {
+                                                            value_16 = ((s16 *)((s32 *)self)[player->team_side + 9135])[position_slot];
                                                         } else {
-                                                            v26 = 0;
+                                                            value_16 = 0;
                                                         }
-                                                        if ((s16)(v26 & 2048) == 0) {
-                                                            if (v24 >= 0 && v24 <= 10) {
-                                                                v25 = *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ebc) + v24 * 2);
+                                                        if ((s16)(value_16 & 2048) == 0) {
+                                                            if (position_slot >= 0 && position_slot <= 10) {
+                                                                value_15 = ((s16 *)((s32 *)self)[player->team_side + 9135])[position_slot];
                                                             } else {
-                                                                v25 = 0;
+                                                                value_15 = 0;
                                                             }
-                                                            if ((s8)(v25 & 128) == 0) {
-                                                                v14 = v14 + (u16)*(s8 *)(*(s32 *)(v1 + 109) + 26) * 10;
+                                                            if ((s8)(value_15 & 128) == 0) {
+                                                                value_10 += (u16)player->player->free_role * 10;
                                                                 goto L172_l;
                                                             }
                                                         }
                                                     }
-                                                    if (v24 >= 0 && (v24 > 10 || *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ebc) + v24 * 2) != 320) && v24 >= 0 && (v24 > 10 || *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ebc) + v24 * 2) != 576) && v24 >= 0 && (v24 > 10 || *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ebc) + v24 * 2) != 1088) && v24 >= 0 && (v24 <= 10 && *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ec4) + v24 * 2) == 320 || v24 >= 0 && (v24 <= 10 && *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ec4) + v24 * 2) == 576 || v24 >= 0 && v24 <= 10 && *(s16 *)(*(s32 *)(self + *(s8 *)(v1 + 39) * 4 + 0x8ec4) + v24 * 2) == 1088))) {
-                                                        v14 = v14 + 125;
-                                                    } else if (((T *)v1)->fn_007163f0() != 0) {
-                                                        v14 = v14 + 40;
+                                                    if (position_slot >= 0 && (position_slot > 10 || ((s16 *)((s32 *)self)[player->team_side + 9135])[position_slot] != 320) && position_slot >= 0 && (position_slot > 10 || ((s16 *)((s32 *)self)[player->team_side + 9135])[position_slot] != 576) && position_slot >= 0 && (position_slot > 10 || ((s16 *)((s32 *)self)[player->team_side + 9135])[position_slot] != 1088) && position_slot >= 0 && (position_slot <= 10 && ((s16 *)((s32 *)self)[player->team_side + 9137])[position_slot] == 320 || position_slot >= 0 && (position_slot <= 10 && ((s16 *)((s32 *)self)[player->team_side + 9137])[position_slot] == 576 || position_slot >= 0 && position_slot <= 10 && ((s16 *)((s32 *)self)[player->team_side + 9137])[position_slot] == 1088))) {
+                                                        value_10 += 125;
+                                                    } else if (player->get_tackling_instruction() != 0) {
+                                                        value_10 += 40;
                                                     }
                                                 L172_l:;
                                                     ;
-                                                    if (*(s32 *)(*(s32 *)(a1 + 105) + 26) == *(s32 *)(*(s32 *)(v1 + 105) + 26)) {
-                                                        v13 = *(s16 *)(*(s32 *)(v1 + 109) + 9);
+                                                    if (passer->person->nation == player->person->nation) {
+                                                        home_reputation = player->player->home_reputation;
                                                     } else {
-                                                        v23 = *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 33);
-                                                        if (v23 != 0) {
-                                                            v22 = *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 37);
-                                                            if (v22 != 0 && *(s32 *)(v23 + 83) == *(s32 *)(v22 + 83)) {
-                                                                v13 = *(s16 *)(*(s32 *)(v1 + 109) + 11);
+                                                        value_14 = *(s32 *)&frame.out_x[33];
+                                                        if (value_14 != 0) {
+                                                            value_13 = *(s32 *)&frame.out_x[37];
+                                                            if (value_13 != 0 && *(s32 *)(value_14 + 83) == *(s32 *)(value_13 + 83)) {
+                                                                home_reputation = player->player->current_reputation;
                                                                 goto L179_l;
                                                             }
                                                         }
-                                                        v13 = *(s16 *)(*(s32 *)(v1 + 109) + 13);
+                                                        home_reputation = player->player->world_reputation;
                                                     }
                                                 L179_l:;
                                                     ;
-                                                    v12 = v14 + v13 / 100 - 50;
-                                                    if (*(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 21) == 0 || (s16)v12 > *(s16 *)((*(u8 (*)[69])(whole_frame + 7)) + 25)) {
-                                                        *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 21) = v1;
-                                                        *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 25) = v12;
+                                                    value_9 = value_10 + home_reputation / 100 - 50;
+                                                    if (*(s32 *)&frame.out_x[21] == 0 || (s16)value_9 > *(s16 *)&frame.out_x[25]) {
+                                                        *(s32 *)&frame.out_x[21] = (s32)player;
+                                                        *(s32 *)&frame.out_x[25] = value_9;
                                                     }
                                                 }
                                             }
                                         L182_l:;
                                             ;
-                                            v10 = *(s8 *)(v3 + *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 41) + 88);
-                                            v11 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 4) += 1;
-                                        } while (v11 < v10);
+                                            value_7 = *(s8 *)(value_3 + *(s32 *)&frame.out_x[41] + 88);
+                                            value_8 = frame.out_x[4] += 1;
+                                        } while (value_8 < value_7);
                                     }
                                 }
                             }
                         }
                     L183_l:;
                         ;
-                        v9 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 13) + 1;
-                        v8 = *(s8 *)(*(u8 (*)[69])(whole_frame + 7)) + 1;
-                        *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 13) = v9;
-                        if (v9 > v8) {
+                        value_6 = frame.out_x[13] + 1;
+                        value_5 = frame.out_x[0] + 1;
+                        frame.out_x[13] = value_6;
+                        if (value_6 > value_5) {
                             break;
                         }
-                        v48 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 13);
+                        value_35 = frame.out_x[13];
                     }
-                    v6 = *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 45);
+                    row = frame.out_x[45];
                     goto L185_l;
                 L189_l:;
                     ;
-                    return v1;
+                    return player;
                 }
             }
         L185_l:;
             ;
-            v6 = v6 + 1;
-            v5 = *&(*(s8 *)(whole_frame + 6)) + 1;
-            *(s8 *)((*(u8 (*)[69])(whole_frame + 7)) + 45) = v6;
-        } while (v6 <= v5);
+            row++;
+            value_4 = frame.value + 1;
+            frame.out_x[45] = row;
+        } while (row <= value_4);
     }
-    return *(s32 *)((*(u8 (*)[69])(whole_frame + 7)) + 21);
+    return (MatchPl *)*(s32 *)&frame.out_x[21];
 }

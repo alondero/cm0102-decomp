@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_009478d8(u32, u32);
-
-u32 fn_0090c120(u32 path)
+u32 does_file_exist(char *path)
 {
     return fn_009478d8(path, 0) == 0;
 }

@@ -1,199 +1,175 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-s8 fn_0090cfc0(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_005fb3f0();
-struct T {
-    void fn_005fa850(s32);
-    void fn_005fad20();
-    void fn_005faec0(s32);
-    void fn_0068d0d0(s32, s32);
-};
+#pragma pack(1)
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
+void before() {}
 
-void T::fn_005fa850(s32 a1)
+void HostCountry::update_host_bids(Date *date)
 {
-    u8 whole_frame[80];
-    s32 self = (s32)this;
+    struct Frame {
+        char text[8];
+        u8 unused[24];
+        char text_2[36];
+        u8 unused_2[12];
+    } frame;
     u8 frame__26[4];
-    u8 frame__0[16];
-
-
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    u16 v5;
-    s32 v6;
-    s16 v7;
-    u32 v8;
-    u32 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    u16 v13;
-    u32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    u16 v19;
-    s16 v20;
-    s32 v21;
-    u32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    u16 v26;
-    u32 v27;
-    s32 v28;
-    s32 v29;
-    u16 v30;
-    s32 v31;
-    s32 v32;
-    s16 v33;
-    v8 = *(s32 *)self + *(s16 *)(self + 4) * 34 - 34;
-    List o_frame_18;
-    v33 = *(s16 *)(a1 + 2);
-    if (v33 != 2001) {
-        *(Words2 *)(*(u8 (*)[8])(whole_frame + 0)) = *(Words2 *)(u32)&(Date(1, 6, v33, -1));
-        v32 = *(s32 *)(*(u8 (*)[8])(whole_frame + 0));
-        if (*(s16 *)((*(u8 (*)[8])(whole_frame + 0)) + 2) == *(s16 *)(a1 + 2) && (s16)v32 == *(s16 *)a1) {
-            ((T *)self)->fn_005fad20();
+    char frame__0[16];
+    char *text_3;
+    u32 frame__0_2;
+    s32 value;
+    char *frame__0_3;
+    s32 value_2;
+    s32 value_3;
+    char *text_4;
+    u32 frame__26_2;
+    s32 value_4;
+    s32 value_5;
+    char *frame__26_3;
+    s32 value_6;
+    s32 value_7;
+    char *text_5;
+    u32 value_8 = *(s32 *)this + this->host_count * 34 - 34;
+    List list;
+    s16 year = date->year;
+    if (year != 2001) {
+        *(Words2 *)(s32)frame.text = *(Words2 *)(u32)&Date(1, 6, year, -1);
+        s32 day = *(s32 *)frame.text;
+        if (*(s16 *)&frame.text[2] == date->year && (s16)day == (*date).day) {
+            choose_stadium_nation_hosts();
         }
     }
-    v31 = *(s32 *)self;
-    *(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 4) = *(s16 *)(a1 + 2) + 8;
-    *(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 31) = *(s16 *)a1;
-    *(s32 *)&frame__26 = fn_00946464((u32)(*(u8 (*)[36])(whole_frame + 32)), v31, *(s16 *)(self + 4), 34, (u32)fn_005fb3f0);
+    text_5 = (char *)*(s32 *)this;
+    *(s16 *)&frame.text_2[4] = date->year + 8;
+    *(s16 *)&frame.text_2[31] = (*date).day;
+    *(s32 *)&frame__26 = here::fn_00946464((u32)frame.text_2, (s32)text_5, this->host_count, 34, (u32)compare_by_year_and_day);
     if (*(s32 *)&frame__26 != 0) {
-        v27 = *(u32 *)self;
-        if (*(u32 *)&frame__26 <= v27) {
-            v22 = *(s32 *)&frame__26;
+        frame__26_3 = (char *)*(u32 *)this;
+        if (*(u32 *)&frame__26 <= (u32)frame__26_3) {
+            frame__26_2 = *(s32 *)&frame__26;
         } else {
-            v23 = *(s32 *)&frame__26;
+            s32 frame__26_4 = *(s32 *)&frame__26;
             do {
-                v22 = v23 - 34;
-                *(s32 *)&frame__26 = v22;
-                v30 = *(u16 *)(v22 + 4);
-                if (v30 != (u16)*(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 4)) {
-                    v28 = *(s32 *)((*(u8 (*)[36])(whole_frame + 32)) + 4);
-                    v29 = v30;
+                frame__26_2 = frame__26_4 - 34;
+                *(s32 *)&frame__26 = frame__26_2;
+                u16 value_9 = *(u16 *)(frame__26_2 + 4);
+                if (value_9 != (u16)*(s16 *)&frame.text_2[4]) {
+                    value_6 = *(s32 *)&frame.text_2[4];
+                    value_7 = value_9;
                 } else {
-                    v28 = *(s32 *)((*(u8 (*)[36])(whole_frame + 32)) + 31);
-                    v29 = *(u16 *)(v22 + 31);
+                    value_6 = *(s32 *)&frame.text_2[31];
+                    value_7 = *(u16 *)(frame__26_2 + 31);
                 }
-                if (v29 - (u16)v28 != 0) {
-                    *(s32 *)&frame__26 = v23;
-                    v22 = v23;
+                if (value_7 - (u16)value_6 != 0) {
+                    *(s32 *)&frame__26 = frame__26_4;
+                    frame__26_2 = frame__26_4;
                     break;
                 }
-                v23 = v22;
-            } while (v22 > v27);
+                frame__26_4 = frame__26_2;
+            } while (frame__26_2 > (u32)frame__26_3);
         }
-        if (v22 <= v8) {
+        if (frame__26_2 <= value_8) {
             do {
-                v26 = *(u16 *)(v22 + 4);
-                if (v26 != (u16)*(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 4)) {
-                    v24 = *(s32 *)((*(u8 (*)[36])(whole_frame + 32)) + 4);
-                    v25 = v26;
+                u16 value_10 = *(u16 *)(frame__26_2 + 4);
+                if (value_10 != (u16)*(s16 *)&frame.text_2[4]) {
+                    value_4 = *(s32 *)&frame.text_2[4];
+                    value_5 = value_10;
                 } else {
-                    v24 = *(s32 *)((*(u8 (*)[36])(whole_frame + 32)) + 31);
-                    v25 = *(u16 *)(v22 + 31);
+                    value_4 = *(s32 *)&frame.text_2[31];
+                    value_5 = *(u16 *)(frame__26_2 + 31);
                 }
-                if (v25 - (u16)v24 != 0) {
+                if (value_5 - (u16)value_4 != 0) {
                     break;
                 }
-                if (*(s8 *)(v22 + 30) == -2) {
-                    *(s8 *)(v22 + 30) = -1;
-                    v22 = *(s32 *)&frame__26;
+                if (*(s8 *)(frame__26_2 + 30) == -2) {
+                    *(s8 *)(frame__26_2 + 30) = -1;
+                    frame__26_2 = *(s32 *)&frame__26;
                 }
-                if (*(s8 *)(v22 + 30) == -1) {
-                    ((T *)(u32)(u8 *)&o_frame_18)->fn_0068d0d0((u32)(u8 *)&frame__26, 4);
-                    v22 = *(s32 *)&frame__26;
+                if (*(s8 *)(frame__26_2 + 30) == -1) {
+                    ((LinkedList *)&list)->append_item((u32)(u8 *)&frame__26, 4);
+                    frame__26_2 = *(s32 *)&frame__26;
                 }
-                v22 = v22 + 34;
-                *(s32 *)&frame__26 = v22;
-            } while (v22 <= v8);
+                frame__26_2 += 34;
+                *(s32 *)&frame__26 = frame__26_2;
+            } while (frame__26_2 <= value_8);
         }
     }
-    v21 = *(s32 *)self;
-    v20 = *(s16 *)(self + 4);
-    *(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 4) = *(s16 *)(a1 + 2) + 5;
-    *(s32 *)&frame__0 = fn_00946464((u32)(*(u8 (*)[36])(whole_frame + 32)), v21, v20, 34, (u32)fn_005fb3f0);
+    text_4 = (char *)*(s32 *)this;
+    s16 host_count = this->host_count;
+    *(s16 *)&frame.text_2[4] = date->year + 5;
+    *(s32 *)&frame__0 = here::fn_00946464((u32)frame.text_2, (s32)text_4, host_count, 34, (u32)compare_by_year_and_day);
     if (*(s32 *)&frame__0 != 0) {
-        v14 = *(u32 *)self;
-        v16 = *(s32 *)((*(u8 (*)[36])(whole_frame + 32)) + 31);
-        v17 = *(s32 *)((*(u8 (*)[36])(whole_frame + 32)) + 4);
-        if (*(u32 *)&frame__0 <= v14) {
-            v9 = *(s32 *)&frame__0;
+        frame__0_3 = (char *)*(u32 *)this;
+        s32 value_11 = *(s32 *)&frame.text_2[31];
+        s32 value_12 = *(s32 *)&frame.text_2[4];
+        if (*(u32 *)&frame__0 <= (u32)frame__0_3) {
+            frame__0_2 = *(s32 *)&frame__0;
         } else {
-            v12 = *(s32 *)&frame__0;
+            s32 frame__0_4 = *(s32 *)&frame__0;
             do {
-                v9 = v12 - 34;
-                *(s32 *)&frame__0 = v9;
-                v19 = *(u16 *)(v9 + 4);
-                if (v19 != (u16)*(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 4)) {
-                    v18 = v19;
-                    v15 = v17;
+                frame__0_2 = frame__0_4 - 34;
+                *(s32 *)&frame__0 = frame__0_2;
+                u16 value_13 = *(u16 *)(frame__0_2 + 4);
+                if (value_13 != (u16)*(s16 *)&frame.text_2[4]) {
+                    value_3 = value_13;
+                    value_2 = value_12;
                 } else {
-                    v18 = *(u16 *)(v9 + 31);
-                    v15 = v16;
+                    value_3 = *(u16 *)(frame__0_2 + 31);
+                    value_2 = value_11;
                 }
-                if (v18 - (u16)v15 != 0) {
-                    *(s32 *)&frame__0 = v12;
-                    v9 = v12;
+                if (value_3 - (u16)value_2 != 0) {
+                    *(s32 *)&frame__0 = frame__0_4;
+                    frame__0_2 = frame__0_4;
                     break;
                 }
-                v12 = v9;
-            } while (v9 > v14);
+                frame__0_4 = frame__0_2;
+            } while (frame__0_2 > (u32)frame__0_3);
         }
-        if (v9 <= v8) {
+        if (frame__0_2 <= value_8) {
             do {
-                v13 = *(u16 *)(v9 + 4);
-                if (v13 != (u16)*(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 4)) {
-                    v11 = v13 - (u16)*(s32 *)((*(u8 (*)[36])(whole_frame + 32)) + 4);
+                u16 value_14 = *(u16 *)(frame__0_2 + 4);
+                if (value_14 != (u16)*(s16 *)&frame.text_2[4]) {
+                    value = value_14 - (u16)*(s32 *)&frame.text_2[4];
                 } else {
-                    v11 = *(u16 *)(v9 + 31) - (u16)*(s32 *)((*(u8 (*)[36])(whole_frame + 32)) + 31);
+                    value = *(u16 *)(frame__0_2 + 31) - (u16)*(s32 *)&frame.text_2[31];
                 }
-                if (v11 != 0) {
+                if (value != 0) {
                     break;
                 }
-                ((T *)(u32)(u8 *)&o_frame_18)->fn_0068d0d0((u32)(u8 *)&frame__0, 4);
-                v10 = *(s8 *)(*(s32 *)&frame__0 + 30);
-                if (v10 == -1 || v10 == -2) {
-                    *(s8 *)(*(s32 *)&frame__0 + 30) = fn_0090cfc0(3);
+                ((LinkedList *)&list)->append_item((u32)(u8 *)&frame__0, 4);
+                s8 value_15 = *(s8 *)(*(s32 *)&frame__0 + 30);
+                if (value_15 == -1 || value_15 == -2) {
+                    *(s8 *)(*(s32 *)&frame__0 + 30) = random_below(3);
                 }
-                v9 = *(s32 *)&frame__0 += 34;
-            } while (v9 <= v8);
+                frame__0_2 = *(s32 *)&frame__0 += 34;
+            } while (frame__0_2 <= value_8);
         }
     }
-    if (*(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 31) == 0) {
-        v1 = 0;
-        v7 = *(s16 *)(self + 4);
-        *(s16 *)((*(u8 (*)[36])(whole_frame + 32)) + 4) = *(s16 *)(a1 + 2);
-        if (v7 > 0) {
+    if (*(s16 *)&frame.text_2[31] == 0) {
+        s16 count = 0;
+        s16 host_count_2 = this->host_count;
+        *(s16 *)&frame.text_2[4] = date->year;
+        if (host_count_2 > 0) {
             do {
-                v4 = v1 * 34;
-                v6 = *(s32 *)self + v4;
-                v5 = *(u16 *)(v6 + 4);
-                if (v5 < *(u16 *)((*(u8 (*)[36])(whole_frame + 32)) + 4) && v5 != 0) {
-                    *(s16 *)(v6 + 4) = *(s8 *)(v6 + 33) + v5;
-                    v3 = *(s32 *)self;
-                    v2 = v4 + v3 + 30;
-                    if (*(s8 *)(v4 + v3 + 30) != -3) {
-                        *(s8 *)v2 = -2;
+                s32 value_16 = count * 34;
+                s32 value_17 = *(s32 *)this + value_16;
+                u16 value_18 = *(u16 *)(value_17 + 4);
+                if (value_18 < *(u16 *)&frame.text_2[4] && value_18 != 0) {
+                    *(s16 *)(value_17 + 4) = *(s8 *)(value_17 + 33) + value_18;
+                    text_3 = (char *)*(s32 *)this;
+                    s32 value_19 = value_16 + (s32)text_3 + 30;
+                    if (*(s8 *)(value_16 + (s32)text_3 + 30) != -3) {
+                        *(s8 *)value_19 = -2;
                     }
                 }
-                v1 = v1 + 1;
-            } while (v1 < *(s16 *)(self + 4));
+                count++;
+            } while (count < this->host_count);
         }
-        fn_00945333(*(s32 *)self, *(s16 *)(self + 4), 34, (u32)fn_005fb3f0);
+        here::fn_00945333(*(s32 *)this, this->host_count, 34, (u32)compare_by_year_and_day);
     }
-    ((T *)self)->fn_005faec0((u32)(u8 *)&o_frame_18);
+    announce_hosts((LinkedList *)&list);
 }

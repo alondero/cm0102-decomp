@@ -1,114 +1,108 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_009115a0(s32, s8, u8, u8, u8);
-};
-
-s32 T::fn_009115a0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 first_place, u8 second_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    u32 v17;
-    u32 v18;
-    u32 v19;
-    s8 v20;
-    s8 v21;
-    u32 v22;
-    u32 v23;
-    u32 v24;
-    s8 v25;
-    u32 v26;
-    u32 v27;
-    u32 v28;
-    u32 v29;
-    u32 v30;
-    u32 v31;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    v25 = *(s8 *)(self + 186);
-    if (v25 == 0) {
-        if (a2 != -1) {
-            if (a2 < 5) {
-                v31 = a4 - 1;
-                switch ((s32)v31) {
+    char *entry;
+    s8 middle_last;
+    s8 bottom_key;
+    s32 second_key;
+    s8 middle_first;
+    s32 closing_first_key;
+    s32 closing_second_key;
+    s32 value;
+    s32 last_first_key;
+    s32 final_key;
+    s32 alt_first_key;
+    s32 first_key;
+    s8 fifth_key;
+    s8 fourth_key;
+    s8 third_key;
+    s8 second_round_key;
+    u32 value_2;
+    u32 value_3;
+    u32 value_4;
+    s8 pair_key;
+    s8 top_key;
+    u32 value_5;
+    u32 last_second_index;
+    u32 last_first_index;
+    s8 format;
+    u32 alt_place_index;
+    u32 alt_second_index;
+    u32 alt_first_index;
+    u32 place_index;
+    u32 second_index;
+    u32 first_index;
+    entry = this->statistics->find_club_record(club);
+    format = this->format;
+    if (format == 0) {
+        if (stage != -1) {
+            if (stage < 5) {
+                first_index = first_place - 1;
+                switch ((s32)first_index) {
                 case 0:
-                    v12 = 1;
+                    first_key = 1;
                     break;
                 case 1:
-                    v12 = 6;
+                    first_key = 6;
                     break;
                 case 2:
-                    v12 = 11;
+                    first_key = 11;
                     break;
                 case 3:
-                    v12 = 16;
+                    first_key = 16;
                     break;
                 case 4:
-                    v12 = 21;
+                    first_key = 21;
                     break;
                 default:
-                    v12 = (s8)a4;
+                    first_key = (s8)first_place;
                     break;
                 }
-                v5 = v12;
-                v21 = v12;
-                a4 = v12;
-                v30 = a5 - 1;
-                switch ((s32)v30) {
+                middle_first = first_key;
+                top_key = first_key;
+                first_place = first_key;
+                second_index = second_place - 1;
+                switch ((s32)second_index) {
                 case 0:
-                    v4 = 1;
+                    second_key = 1;
                     break;
                 case 1:
-                    v4 = 6;
+                    second_key = 6;
                     break;
                 case 2:
-                    v4 = 11;
+                    second_key = 11;
                     break;
                 case 3:
-                    v4 = 16;
+                    second_key = 16;
                     break;
                 case 4:
-                    v4 = 21;
+                    second_key = 21;
                     break;
                 default:
-                    v4 = a5;
+                    second_key = second_place;
                     break;
                 }
-                v2 = v4;
-                v3 = v4;
-                a5 = v4;
-                v29 = a3 - 1;
-                switch ((s32)v29) {
+                middle_last = second_key;
+                bottom_key = second_key;
+                second_place = second_key;
+                place_index = group_place - 1;
+                switch ((s32)place_index) {
                 case 1:
-                    *(s8 *)(v1 + 116) = v12;
-                    *(s8 *)(v1 + 115) = 6;
-                    *(s8 *)(v1 + 117) = v4;
-                    return v1;
+                    entry[116] = first_key;
+                    entry[115] = 6;
+                    entry[117] = second_key;
+                    return entry;
                 case 2:
-                    *(s8 *)(v1 + 116) = v12;
-                    *(s8 *)(v1 + 115) = 11;
-                    *(s8 *)(v1 + 117) = v4;
-                    return v1;
+                    entry[116] = first_key;
+                    entry[115] = 11;
+                    entry[117] = second_key;
+                    return entry;
                 case 3:
-                    *(s8 *)(v1 + 116) = v12;
-                    *(s8 *)(v1 + 115) = 16;
-                    *(s8 *)(v1 + 117) = v4;
-                    return v1;
+                    entry[116] = first_key;
+                    entry[115] = 16;
+                    entry[117] = second_key;
+                    return entry;
                 case 4:
                     goto L34_l;
                 case 0:
@@ -121,70 +115,70 @@ s32 T::fn_009115a0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
             }
         }
     } else {
-        if (v25 == 1) {
-            if (a2 == -1) {
+        if (format == 1) {
+            if (stage == -1) {
                 goto L26_l;
             }
-            if (a2 < 4) {
-                v28 = a4 - 1;
-                switch ((s32)v28) {
+            if (stage < 4) {
+                alt_first_index = first_place - 1;
+                switch ((s32)alt_first_index) {
                 case 0:
-                    v11 = 1;
+                    alt_first_key = 1;
                     break;
                 case 1:
-                    v11 = 5;
+                    alt_first_key = 5;
                     break;
                 case 2:
-                    v11 = 9;
+                    alt_first_key = 9;
                     break;
                 case 3:
-                    v11 = 13;
+                    alt_first_key = 13;
                     break;
                 case 4:
-                    v11 = 17;
+                    alt_first_key = 17;
                     break;
                 case 5:
-                    v11 = 21;
+                    alt_first_key = 21;
                     break;
                 default:
-                    v11 = (s8)a4;
+                    alt_first_key = (s8)first_place;
                     break;
                 }
-                v5 = v11;
-                v13 = v11;
-                v14 = v11;
-                v15 = v11;
-                v16 = v11;
-                v21 = v11;
-                a4 = v11;
-                v27 = a5 - 1;
-                switch ((s32)v27) {
+                middle_first = alt_first_key;
+                fifth_key = alt_first_key;
+                fourth_key = alt_first_key;
+                third_key = alt_first_key;
+                second_round_key = alt_first_key;
+                top_key = alt_first_key;
+                first_place = alt_first_key;
+                alt_second_index = second_place - 1;
+                switch ((s32)alt_second_index) {
                 case 0:
-                    a5 = 1;
+                    second_place = 1;
                     break;
                 case 1:
-                    a5 = 5;
+                    second_place = 5;
                     break;
                 case 2:
-                    a5 = 9;
+                    second_place = 9;
                     break;
                 case 3:
-                    a5 = 13;
+                    second_place = 13;
                     break;
                 case 4:
-                    a5 = 17;
+                    second_place = 17;
                     break;
                 case 5:
-                    a5 = 21;
+                    second_place = 21;
                     break;
                 default:
                     break;
                 }
-                v26 = a3 - 1;
-                v2 = a5;
-                if (v26 <= 5) {
-                    v3 = a5;
-                    switch ((s32)v26) {
+                alt_place_index = group_place - 1;
+                middle_last = second_place;
+                if (alt_place_index <= 5) {
+                    bottom_key = second_place;
+                    switch ((s32)alt_place_index) {
                     case 5:
                         goto L34_l;
                     case 0:
@@ -205,93 +199,93 @@ s32 T::fn_009115a0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
                 goto L151_l;
             }
         } else {
-            if (v25 == 2) {
-                if (a2 == -1) {
-                    switch (a4) {
+            if (format == 2) {
+                if (stage == -1) {
+                    switch (first_place) {
                     case 2:
-                        v10 = 25;
+                        final_key = 25;
                         break;
                     case 1:
-                        v10 = 1;
+                        final_key = 1;
                         break;
                     default:
-                        v10 = (s8)a4;
+                        final_key = (s8)first_place;
                         break;
                     }
-                    v5 = v10;
-                    v20 = v10;
-                    switch (a5) {
+                    middle_first = final_key;
+                    pair_key = final_key;
+                    switch (second_place) {
                     case 2:
-                        a5 = 25;
+                        second_place = 25;
                         break;
                     case 1:
-                        a5 = 19;
+                        second_place = 19;
                         break;
                     default:
                         break;
                     }
-                    if (a3 != 1) {
-                        v2 = a5;
-                        if (a3 == 2) {
-                            *(s8 *)(v1 + 116) = v10;
-                            *(s8 *)(v1 + 115) = 25;
-                            *(s8 *)(v1 + 117) = a5;
-                            return v1;
+                    if (group_place != 1) {
+                        middle_last = second_place;
+                        if (group_place == 2) {
+                            entry[116] = final_key;
+                            entry[115] = 25;
+                            entry[117] = second_place;
+                            return entry;
                         }
                         goto L152_l;
                     }
-                } else if (a2 < 5) {
-                    v24 = a4 - 1;
-                    switch ((s32)v24) {
+                } else if (stage < 5) {
+                    last_first_index = first_place - 1;
+                    switch ((s32)last_first_index) {
                     case 0:
-                        v9 = 1;
+                        last_first_key = 1;
                         break;
                     case 1:
-                        v9 = 7;
+                        last_first_key = 7;
                         break;
                     case 2:
-                        v9 = 13;
+                        last_first_key = 13;
                         break;
                     case 3:
-                        v9 = 19;
+                        last_first_key = 19;
                         break;
                     default:
-                        v9 = (s8)a4;
+                        last_first_key = (s8)first_place;
                         break;
                     }
-                    v5 = v9;
-                    v14 = v9;
-                    v20 = v9;
-                    v21 = v9;
-                    v23 = a5 - 1;
-                    switch ((s32)v23) {
+                    middle_first = last_first_key;
+                    fourth_key = last_first_key;
+                    pair_key = last_first_key;
+                    top_key = last_first_key;
+                    last_second_index = second_place - 1;
+                    switch ((s32)last_second_index) {
                     case 0:
-                        a5 = 4;
+                        second_place = 4;
                         break;
                     case 1:
-                        a5 = 7;
+                        second_place = 7;
                         break;
                     case 2:
-                        a5 = 13;
+                        second_place = 13;
                         break;
                     case 3:
-                        a5 = 19;
+                        second_place = 19;
                         break;
                     default:
                         break;
                     }
-                    v22 = a3 - 1;
-                    v2 = a5;
-                    if (v22 <= 3) {
-                        v3 = a5;
-                        switch ((s32)v22) {
+                    value_5 = group_place - 1;
+                    middle_last = second_place;
+                    if (value_5 <= 3) {
+                        bottom_key = second_place;
+                        switch ((s32)value_5) {
                         case 0:
                             goto L88_l;
                         case 1:
-                            *(s8 *)(v1 + 116) = v9;
-                            *(s8 *)(v1 + 115) = 7;
-                            *(s8 *)(v1 + 117) = a5;
-                            return v1;
+                            entry[116] = last_first_key;
+                            entry[115] = 7;
+                            entry[117] = second_place;
+                            return entry;
                         case 3:
                             break;
                         case 2:
@@ -301,114 +295,114 @@ s32 T::fn_009115a0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
                         goto L152_l;
                     }
                 } else {
-                    switch (a4) {
+                    switch (first_place) {
                     case 2:
-                        v8 = 4;
+                        value = 4;
                         break;
                     case 1:
-                        v8 = 1;
+                        value = 1;
                         break;
                     default:
-                        v8 = (s8)a4;
+                        value = (s8)first_place;
                         break;
                     }
-                    v5 = v8;
-                    v21 = v8;
-                    switch (a5) {
+                    middle_first = value;
+                    top_key = value;
+                    switch (second_place) {
                     case 2:
-                        v3 = 4;
+                        bottom_key = 4;
                         break;
                     case 1:
-                        v3 = 1;
+                        bottom_key = 1;
                         break;
                     default:
-                        v3 = a5;
+                        bottom_key = second_place;
                         break;
                     }
-                    if (a3 != 1) {
-                        v2 = v3;
-                        if (a3 == 2) {
-                            *(s8 *)(v1 + 116) = v8;
-                            *(s8 *)(v1 + 115) = 4;
-                            *(s8 *)(v1 + 117) = v3;
-                            return v1;
+                    if (group_place != 1) {
+                        middle_last = bottom_key;
+                        if (group_place == 2) {
+                            entry[116] = value;
+                            entry[115] = 4;
+                            entry[117] = bottom_key;
+                            return entry;
                         }
                         goto L152_l;
                     }
                     goto L88_l;
                 }
-                *(s8 *)(v1 + 116) = v20;
-                *(s8 *)(v1 + 115) = 19;
-                *(s8 *)(v1 + 117) = a5;
-                return v1;
+                entry[116] = pair_key;
+                entry[115] = 19;
+                entry[117] = second_place;
+                return entry;
             }
-            if (a2 == -1) {
+            if (stage == -1) {
                 goto L26_l;
             }
-            if (a2 < 4) {
-                v19 = a4 - 1;
-                switch ((s32)v19) {
+            if (stage < 4) {
+                value_4 = first_place - 1;
+                switch ((s32)value_4) {
                 case 0:
-                    v7 = 1;
+                    closing_second_key = 1;
                     break;
                 case 1:
-                    v7 = 5;
+                    closing_second_key = 5;
                     break;
                 case 2:
-                    v7 = 9;
+                    closing_second_key = 9;
                     break;
                 case 3:
-                    v7 = 13;
+                    closing_second_key = 13;
                     break;
                 case 4:
-                    v7 = 17;
+                    closing_second_key = 17;
                     break;
                 case 5:
-                    v7 = 21;
+                    closing_second_key = 21;
                     break;
                 default:
-                    v7 = (s8)a4;
+                    closing_second_key = (s8)first_place;
                     break;
                 }
-                v5 = v7;
-                v13 = v7;
-                v14 = v7;
-                v15 = v7;
-                v16 = v7;
-                a4 = v7;
-                v18 = a5 - 1;
-                switch ((s32)v18) {
+                middle_first = closing_second_key;
+                fifth_key = closing_second_key;
+                fourth_key = closing_second_key;
+                third_key = closing_second_key;
+                second_round_key = closing_second_key;
+                first_place = closing_second_key;
+                value_3 = second_place - 1;
+                switch ((s32)value_3) {
                 case 0:
-                    a5 = 3;
+                    second_place = 3;
                     break;
                 case 1:
-                    a5 = 5;
+                    second_place = 5;
                     break;
                 case 2:
-                    a5 = 9;
+                    second_place = 9;
                     break;
                 case 3:
-                    a5 = 13;
+                    second_place = 13;
                     break;
                 case 4:
-                    a5 = 17;
+                    second_place = 17;
                     break;
                 case 5:
-                    a5 = 21;
+                    second_place = 21;
                     break;
                 default:
                     break;
                 }
-                v17 = a3 - 1;
-                v2 = a5;
-                switch ((s32)v17) {
+                value_2 = group_place - 1;
+                middle_last = second_place;
+                switch ((s32)value_2) {
                 case 5:
                     goto L34_l;
                 case 0:
-                    *(s8 *)(v1 + 116) = v7;
-                    *(s8 *)(v1 + 115) = 3;
-                    *(s8 *)(v1 + 117) = a5;
-                    return v1;
+                    entry[116] = closing_second_key;
+                    entry[115] = 3;
+                    entry[117] = second_place;
+                    return entry;
                 case 1:
                     break;
                 case 2:
@@ -421,38 +415,38 @@ s32 T::fn_009115a0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
                     goto L152_l;
                 }
             } else {
-                if (a2 == 4) {
-                    switch (a4) {
+                if (stage == 4) {
+                    switch (first_place) {
                     case 2:
-                        v6 = 3;
+                        closing_first_key = 3;
                         break;
                     case 1:
-                        v6 = 1;
+                        closing_first_key = 1;
                         break;
                     default:
-                        v6 = (s8)a4;
+                        closing_first_key = (s8)first_place;
                         break;
                     }
-                    v5 = v6;
-                    v21 = v6;
-                    switch (a5) {
+                    middle_first = closing_first_key;
+                    top_key = closing_first_key;
+                    switch (second_place) {
                     case 2:
-                        v3 = 3;
+                        bottom_key = 3;
                         break;
                     case 1:
-                        v3 = 1;
+                        bottom_key = 1;
                         break;
                     default:
-                        v3 = a5;
+                        bottom_key = second_place;
                         break;
                     }
-                    if (a3 != 1) {
-                        v2 = v3;
-                        if (a3 == 2) {
-                            *(s8 *)(v1 + 116) = v6;
-                            *(s8 *)(v1 + 115) = 3;
-                            *(s8 *)(v1 + 117) = v3;
-                            return v1;
+                    if (group_place != 1) {
+                        middle_last = bottom_key;
+                        if (group_place == 2) {
+                            entry[116] = closing_first_key;
+                            entry[115] = 3;
+                            entry[117] = bottom_key;
+                            return entry;
                         }
                         goto L152_l;
                     }
@@ -461,82 +455,82 @@ s32 T::fn_009115a0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
                 goto L151_l;
             }
         }
-        *(s8 *)(v1 + 116) = v16;
-        *(s8 *)(v1 + 115) = 5;
-        *(s8 *)(v1 + 117) = a5;
-        return v1;
+        entry[116] = second_round_key;
+        entry[115] = 5;
+        entry[117] = second_place;
+        return entry;
     L134_l:;
         ;
-        *(s8 *)(v1 + 116) = v15;
-        *(s8 *)(v1 + 115) = 9;
-        *(s8 *)(v1 + 117) = a5;
-        return v1;
+        entry[116] = third_key;
+        entry[115] = 9;
+        entry[117] = second_place;
+        return entry;
     L135_l:;
         ;
-        *(s8 *)(v1 + 116) = v14;
-        *(s8 *)(v1 + 115) = 13;
-        *(s8 *)(v1 + 117) = a5;
-        return v1;
+        entry[116] = fourth_key;
+        entry[115] = 13;
+        entry[117] = second_place;
+        return entry;
     L136_l:;
         ;
-        *(s8 *)(v1 + 116) = v13;
-        *(s8 *)(v1 + 115) = 17;
-        *(s8 *)(v1 + 117) = a5;
-        return v1;
+        entry[116] = fifth_key;
+        entry[115] = 17;
+        entry[117] = second_place;
+        return entry;
     }
 L26_l:;
     ;
-    switch (a4) {
+    switch (first_place) {
     case 2:
-        a4 = 25;
+        first_place = 25;
         break;
     case 1:
-        a4 = 1;
+        first_place = 1;
         break;
     default:
         break;
     }
-    switch (a5) {
+    switch (second_place) {
     default:
         break;
     case 2:
-        a5 = 25;
+        second_place = 25;
         break;
     case 1:
-        a5 = 21;
+        second_place = 21;
         break;
     }
-    if (a3 != 1) {
-        v2 = a5;
-        v5 = a4;
-        if (a3 == 2) {
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 25;
-            *(s8 *)(v1 + 117) = a5;
-            return v1;
+    if (group_place != 1) {
+        middle_last = second_place;
+        middle_first = first_place;
+        if (group_place == 2) {
+            entry[116] = first_place;
+            entry[115] = 25;
+            entry[117] = second_place;
+            return entry;
         }
         goto L152_l;
     }
 L34_l:;
     ;
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = 21;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    entry[116] = first_place;
+    entry[115] = 21;
+    entry[117] = second_place;
+    return entry;
 L88_l:;
     ;
-    *(s8 *)(v1 + 116) = v21;
-    *(s8 *)(v1 + 115) = 1;
-    *(s8 *)(v1 + 117) = v3;
-    return v1;
+    entry[116] = top_key;
+    entry[115] = 1;
+    entry[117] = bottom_key;
+    return entry;
 L151_l:;
     ;
-    v5 = a4;
-    v2 = a5;
+    middle_first = first_place;
+    middle_last = second_place;
 L152_l:;
     ;
-    *(s8 *)(v1 + 116) = v5;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = v2;
-    return v1;
+    entry[116] = middle_first;
+    entry[115] = group_place;
+    entry[117] = middle_last;
+    return entry;
 }

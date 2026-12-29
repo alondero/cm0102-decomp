@@ -1,99 +1,92 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_00de1f58;
-struct T {
-    void fn_00519fc0();
-    void fn_00905790(s32, s32, s32);
-};
-
-void T::fn_00519fc0()
+void Cup2::record_beaten_semifinalists()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    s16 v13;
-    s32 v14;
-    s16 v15;
-    s32 v16;
-    s32 v17;
-    s16 v18;
-    s16 v19;
-    v5 = 0;
-    v17 = -1;
-    if (*(s16 *)(self + 60) > 0) {
-        v14 = *(s32 *)(self + 163);
-        v4 = -1;
+    s32 loser_b;
+    s32 value;
+    s32 value_2;
+    s32 semi_round;
+    s32 count;
+    char *round_ties;
+    s16 tie;
+    s32 loser_a;
+    s16 value_3;
+    s32 value_4;
+    s32 value_5;
+    s16 value_6;
+    s16 value_7;
+    char *text;
+    s16 finalist_b;
+    s16 *pointer;
+    s32 final_round;
+    s16 finalist_a;
+    s16 value_8;
+    count = 0;
+    final_round = -1;
+    if (this->field_3c > 0) {
+        text = this->field_a3;
+        semi_round = -1;
         do {
-            v19 = *(s16 *)(v14 + (s16)v5 * 104 + 7);
-            if (v19 == 130) {
-                v4 = v5;
-            } else if (v19 == 150) {
-                v17 = v5;
+            value_8 = *(s16 *)((s32)text + (s16)count * 104 + 7);
+            if (value_8 == 130) {
+                semi_round = count;
+            } else if (value_8 == 150) {
+                final_round = count;
             }
-            if ((s16)v4 != -1 && (s16)v17 != -1) {
+            if ((s16)semi_round != -1 && (s16)final_round != -1) {
                 break;
             }
-            v5 = v5 + 1;
-        } while ((s16)v5 < *(s16 *)(self + 60));
-        if ((s16)v4 != -1 && (s16)v17 != -1) {
-            v6 = *(s32 *)(self + 173);
-            v16 = *(s32 *)(v6 + (s16)v17 * 4);
-            v7 = 0;
-            v18 = *(s16 *)v16;
-            v15 = *(s16 *)(v16 + 2);
-            v3 = (s16)v4;
-            v13 = *(s16 *)(v14 + v3 * 104 + 26);
-            if (v13 > 0) {
-                v2 = *(s32 *)(v6 + v3 * 4);
-                v8 = -1;
+            count++;
+        } while ((s16)count < this->field_3c);
+        if ((s16)semi_round != -1 && (s16)final_round != -1) {
+            round_ties = this->round_ties;
+            pointer = (s16 *)((s32 *)round_ties)[(s16)final_round];
+            tie = 0;
+            finalist_a = *pointer;
+            finalist_b = pointer[1];
+            value_2 = (s16)semi_round;
+            value_7 = *(s16 *)((s32)text + value_2 * 104 + 26);
+            if (value_7 > 0) {
+                value = ((s32 *)round_ties)[value_2];
+                loser_a = -1;
                 do {
-                    v11 = v7 * 53;
-                    v12 = *(s16 *)(v11 + v2);
-                    v10 = v11 + v2;
-                    if (v12 != v18 && v12 != v15) {
-                        if (v12 != -1) {
-                            if (v8 == -1) {
-                                v8 = *(s32 *)*(s32 *)(*(s32 *)(self + 167) + v12 * 6);
+                    value_5 = tie * 53;
+                    value_6 = *(s16 *)(value_5 + value);
+                    value_4 = value_5 + value;
+                    if (value_6 != finalist_a && value_6 != finalist_b) {
+                        if (value_6 != -1) {
+                            if (loser_a == -1) {
+                                loser_a = *(s32 *)*(s32 *)((s32)this->entry_records + value_6 * 6);
                             } else {
-                                v1 = *(s32 *)*(s32 *)(*(s32 *)(self + 167) + *(s16 *)(v7 * 53 + v2) * 6);
+                                loser_b = *(s32 *)*(s32 *)((s32)this->entry_records + *(s16 *)(tie * 53 + value) * 6);
                                 goto L29_l;
                             }
                         } else {
                             return;
                         }
                     }
-                    v9 = *(s16 *)(v10 + 2);
-                    if (v9 != v18 && v9 != v15) {
-                        if (v9 != -1) {
-                            if (v8 == -1) {
-                                v8 = *(s32 *)*(s32 *)(*(s32 *)(self + 167) + v9 * 6);
+                    value_3 = *(s16 *)(value_4 + 2);
+                    if (value_3 != finalist_a && value_3 != finalist_b) {
+                        if (value_3 != -1) {
+                            if (loser_a == -1) {
+                                loser_a = *(s32 *)*(s32 *)((s32)this->entry_records + value_3 * 6);
                             } else {
-                                v1 = *(s32 *)*(s32 *)(*(s32 *)(self + 167) + *(s16 *)(v7 * 53 + v2 + 2) * 6);
+                                loser_b = *(s32 *)*(s32 *)((s32)this->entry_records + *(s16 *)(tie * 53 + value + 2) * 6);
                                 goto L29_l;
                             }
                         } else {
                             return;
                         }
                     }
-                    v7 = v7 + 1;
-                } while (v7 < v13);
+                    tie++;
+                } while (tie < value_7);
             } else {
-                v8 = -1;
+                loser_a = -1;
             }
-            v1 = -1;
+            loser_b = -1;
         L29_l:;
             ;
-            ((T *)g_00de1f58)->fn_00905790(*(s32 *)*(s32 *)(self + 4), v8, v1);
+            g_00de1f58->set_competition_record(*(s32 *)this->competition, loser_a, loser_b);
         }
     }
 }

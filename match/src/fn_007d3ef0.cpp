@@ -1,63 +1,49 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf60c[];
-extern "C" u8 g_009cf610[];
-extern "C" u8 g_00ae2364[];
-s32 fn_0053d740(s32, s32);
-s32 fn_0053d980(s32, s32, s32);
-struct T {
-    s32 fn_007d3ef0(s32, s32, s32, s32, s32);
-    s32 fn_008e8560(s32, s32, s32, s32, s32);
-    s32 fn_008e8e50(s32, s32);
-};
-
-s32 T::fn_007d3ef0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s32 ItalyRules::check_foreigner_limit(Club *club, Person *person, Club *other_club, Date *date, s32 reason)
 {
-    s32 self = (s32)this;
-    s32 local_8;
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    *&local_8 = 0;
-    if (((T *)self)->fn_008e8e50(a4, (u32)&local_8) != 0) {
-        if (*(s32 *)(a1 + 87) != 0 && *(s32 *)*(s32 *)(a1 + 87) == *(s32 *)g_009cf60c) {
-            v2 = 6;
-            goto L7_l;
-        }
-        if (*(s32 *)(a1 + 87) != 0) {
-            v2 = 5;
-            if (*(s32 *)*(s32 *)(a1 + 87) == *(s32 *)g_009cf610) {
-                goto L7_l;
+    s32 value;
+    s8 i;
+    s8 limit;
+    s8 count;
+    Person *player;
+    value = 0;
+    if (is_window_open(date, (u32)&value) != 0) {
+        if (club->division != 0 && *(s32 *)club->division == g_009cf60c) {
+            limit = 6;
+        } else {
+            if (club->division != 0) {
+                limit = 5;
+                if (*(s32 *)club->division == g_009cf610) {
+                    goto L7_l;
+                }
             }
+            limit = 4;
         }
-        v2 = 4;
     L7_l:;
         ;
-        if (a2 != 0 && fn_0053d980(a2, *(s32 *)(a1 + 83), 1) != 0 && fn_0053d740(a2, 0) == 0) {
-            v3 = 1;
-            v1 = 0;
-            while (v1 < 50) {
-                v4 = *(s32 *)(a1 + v1 * 4 + 215);
-                if (v4 != 0 && *(s32 *)v4 < *(s32 *)g_00ae2364 && fn_0053d980(v4, *(s32 *)(a1 + 83), 1) != 0 && fn_0053d740(v4, 0) == 0) {
-                    v3 = v3 + 1;
-                    if (v3 > v2) {
-                        if (a5 != 0) {
-                            *(s16 *)a5 = 21;
+        if (person != 0 && is_foreign_player(person, club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
+            count = 1;
+            i = 0;
+            while (i < 50) {
+                player = club->squad[i];
+                if (player != 0 && *(s32 *)player < person_count && is_foreign_player(player, club->nation, 1) != 0 && is_eu_person(player, 0) == 0) {
+                    count++;
+                    if (count > limit) {
+                        if (reason != 0) {
+                            *(s16 *)reason = 21;
                             return 0;
                         }
-                        goto L23_l;
+                        return 0;
                     }
                 }
-                v1 = v1 + 1;
+                i++;
             }
         }
-        return ((T *)self)->fn_008e8560(a1, a2, a3, a4, a5);
+        return can_register_signing(club, person, other_club, date, reason);
     }
-    if (a5 != 0) {
-        *(s16 *)a5 = 9;
+    if (reason != 0) {
+        *(s16 *)reason = 9;
     }
-L23_l:;
-    ;
     return 0;
 }

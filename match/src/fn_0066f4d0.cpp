@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009eb2dc[];
-
-s32 fn_0066f4d0()
+s32 get_current_language()
 {
-    return *(s32 *)g_009eb2dc;
+    return current_language_2;
 }

@@ -1,26 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00806260(s32, s32, s32);
-
-u32 fn_00805f10(s32 a1, s32 a2)
+u32 continent_matches_text(Continent *continent, char *pattern)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    if (a1 != 0 && a2 != 0) {
-        v5 = a1 + 4;
-        if (v5 == 0 || fn_00806260(v5, a2, 0) == 0) {
-            v4 = a1 + 31;
-            if (v4 == 0 || fn_00806260(v4, a2, 0) == 0) {
-                v3 = a1 + 35;
-                if (v3 == 0 || fn_00806260(v3, a2, 0) == 0) {
-                    v2 = a1 + 61;
-                    if (v2 == 0 || fn_00806260(v2, a2, 0) == 0) {
-                        v1 = a1 + 163;
-                        if (v1 == 0 || fn_00806260(v1, a2, 0) == 0) {
-                            goto L13_l;
+    char *other;
+    char *adjective;
+    char *short_name;
+    char *code;
+    char *name;
+    if (continent != 0 && pattern != 0) {
+        name = continent->name;
+        if (name == 0 || contains_text(name, pattern, 0) == 0) {
+            code = (char *)((s32)continent + 31);
+            if (code == 0 || contains_text(code, pattern, 0) == 0) {
+                short_name = (char *)((s32)continent + 35);
+                if (short_name == 0 || contains_text(short_name, pattern, 0) == 0) {
+                    adjective = (char *)((s32)continent + 61);
+                    if (adjective == 0 || contains_text(adjective, pattern, 0) == 0) {
+                        other = (char *)((s32)continent + 163);
+                        if (other == 0 || contains_text(other, pattern, 0) == 0) {
+                            return 0;
                         }
                     }
                 }
@@ -28,7 +26,5 @@ u32 fn_00805f10(s32 a1, s32 a2)
         }
         return 1;
     }
-L13_l:;
-    ;
     return 0;
 }

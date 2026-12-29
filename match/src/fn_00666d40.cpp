@@ -1,46 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-s32 fn_0053d980(s32, s32, s32);
-struct T {
-    s32 fn_00666d40(s32, s32, s32, s32, s32);
-    s32 fn_008e8560(s32, s32, s32, s32, s32);
-    s32 fn_008e8e50(s32, s32);
-};
-
-s32 T::fn_00666d40(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s32 ItalyRules::can_sign_player_japan_rules(Club *buyer, Person *person, Club *seller, Date *date, s32 reason_out)
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    *&local_4 = 0;
-    if (((T *)self)->fn_008e8e50(a4, (u32)&local_4) != 0) {
-        if (a2 != 0 && fn_0053d980(a2, *(s32 *)(self + 10), 1) != 0) {
-            v2 = 1;
-            v1 = 0;
-            while (v1 < 50) {
-                v3 = *(s32 *)(a1 + v1 * 4 + 215);
-                if (v3 != 0 && *(s32 *)v3 < *(s32 *)g_00ae2364 && fn_0053d980(v3, *(s32 *)(self + 10), 1) != 0) {
-                    v2 = v2 + 1;
-                    if (v2 > 5) {
-                        if (a5 != 0) {
-                            *(s16 *)a5 = 17;
+    Person *squad;
+    s32 value = 0;
+    if (is_window_open(date, (u32)&value) != 0) {
+        if (person != 0 && is_foreign_player(person, this->nation, 1) != 0) {
+            s8 foreign_count = 1;
+            s8 count = 0;
+            while (count < 50) {
+                squad = buyer->squad[count];
+                if (squad != 0 && *(s32 *)squad < person_count && is_foreign_player(squad, this->nation, 1) != 0) {
+                    foreign_count++;
+                    if (foreign_count > 5) {
+                        if (reason_out != 0) {
+                            *(s16 *)reason_out = 17;
                             return 0;
                         }
-                        goto L14_l;
+                        return 0;
                     }
                 }
-                v1 = v1 + 1;
+                count++;
             }
         }
-        return ((T *)self)->fn_008e8560(a1, a2, a3, a4, a5);
+        return can_register_signing(buyer, person, seller, date, reason_out);
     }
-    if (a5 != 0) {
-        *(s16 *)a5 = 9;
+    if (reason_out != 0) {
+        *(s16 *)reason_out = 9;
     }
-L14_l:;
-    ;
     return 0;
 }

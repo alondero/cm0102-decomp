@@ -1,39 +1,34 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u32 fn_00944c94(void *);
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    u32 fn_004185f0();
-    void fn_0068d040();
-};
-
-u32 T::fn_004185f0()
+char *Awol::destroy_awol_manager()
 {
-    u32 self = (u32)this;
-    u32 value;
-    u32 object;
-    value = *(u32 *)(self + 0xc);
+    u32 *self = (u32 *)this;
+    char *value;
+    value = (char *)self[3];
     if (value != 0) {
-        value = fn_009452ca(value);
-        *(u32 *)(self + 0xc) = 0;
+        value = (char *)here::fn_009452ca((u32)value);
+        self[3] = 0;
     }
-    object = *(u32 *)self;
+    u32 object = *self;
     if (object != 0) {
-        ((T *)object)->fn_0068d040();
-        value = fn_00944c94((void *)object);
-        *(u32 *)self = 0;
+        ((CompScreens *)object)->delete_all_items();
+        value = delete_object((s32)(void *)object);
+        *self = 0;
     }
-    object = *(u32 *)(self + 4);
+    object = self[1];
     if (object != 0) {
-        ((T *)object)->fn_0068d040();
-        value = fn_00944c94((void *)object);
-        *(u32 *)(self + 4) = 0;
+        ((CompScreens *)object)->delete_all_items();
+        value = delete_object((s32)(void *)object);
+        self[1] = 0;
     }
-    object = *(u32 *)(self + 8);
+    object = self[2];
     if (object != 0) {
-        ((T *)object)->fn_0068d040();
-        value = fn_00944c94((void *)object);
-        *(u32 *)(self + 8) = 0;
+        ((CompScreens *)object)->delete_all_items();
+        value = delete_object((s32)(void *)object);
+        self[2] = 0;
     }
     return value;
 }

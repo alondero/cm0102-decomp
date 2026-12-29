@@ -1,15 +1,10 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-struct T {
-    s8 fn_008857d0();
-};
 
-s8 T::fn_008857d0()
+s8 StaffScreens::get_high_bits_4f()
 {
-    s32 self = (s32)this;
-    return ((Bits4_4 *)(self + 79))->field;
+    return ((Bits4_4 *)((s32)this + 79))->field;
 }

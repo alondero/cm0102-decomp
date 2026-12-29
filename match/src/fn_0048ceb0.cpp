@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0048ceb0(s32);
-};
-
-s32 T::fn_0048ceb0(s32 a1)
+s32 Comp::return_zero_one_arg(s32 value)
 {
-    s32 self = (s32)this;
     return 0;
 }

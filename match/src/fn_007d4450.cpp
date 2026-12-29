@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_007d4450()
+void cleanup_print_end_date()
 {
-
 }

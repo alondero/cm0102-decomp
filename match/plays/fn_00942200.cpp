@@ -1,33 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00944840(s32, s32);
-
-void fn_00942200(s32 a1, s32 a2, s32 a3)
+void prepare_scale_ratio(s32 size, s32 units_per_em, s32 out)
 {
-    s16 v1;
-    s32 v2;
-    v2 = a1 * 64;
-    if ((s8)((v2 | a2) & 1) == 0) {
+    s16 shift;
+    s32 numerator = size * 64;
+    if ((s8)((numerator | units_per_em) & 1) == 0) {
         do {
-            a2 = a2 >> 1;
-            v2 = v2 >> 1;
-        } while ((s8)((a2 | v2) & 1) == 0);
+            units_per_em = units_per_em >> 1;
+            numerator = numerator >> 1;
+        } while ((s8)((units_per_em | numerator) & 1) == 0);
     }
-    *(s16 *)(a3 + 16) = 2;
-    *(s32 *)(a3 + 12) = fn_00944840(v2, a2);
-    if (v2 > -0x8000 && v2 < 0x8000) {
-        *(s16 *)a3 = v2;
-        if ((s8)(a2 & 1) == 0) {
-            v1 = 0;
+    *(s16 *)(out + 16) = 2;
+    *(s32 *)(out + 12) = divide_fixed(numerator, units_per_em);
+    if (numerator > -0x8000 && numerator < 0x8000) {
+        *(s16 *)out = numerator;
+        if ((s8)(units_per_em & 1) == 0) {
+            shift = 0;
             do {
-                v1 = v1 + 1;
-            } while ((s8)(a2 >> v1 & 1) == 0);
+                shift++;
+            } while ((s8)(units_per_em >> shift & 1) == 0);
         } else {
-            v1 = 0;
+            shift = 0;
         }
-        *(s16 *)(a3 + 2) = v1;
-        *(s32 *)(a3 + 4) = a2;
-        *(s32 *)(a3 + 8) = a2 >> 1;
-        *(s16 *)(a3 + 16) = (a2 >> v1) - 1 != 0;
+        *(s16 *)(out + 2) = shift;
+        *(s32 *)(out + 4) = units_per_em;
+        *(s32 *)(out + 8) = units_per_em >> 1;
+        *(s16 *)(out + 16) = (units_per_em >> shift) - 1 != 0;
     }
 }

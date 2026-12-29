@@ -1,18 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_005a5960(u32);
-};
-
-u32 T::fn_005a5960(u32 entry)
+Club *Fine::clear_fine_flag(Club *entry)
 {
     u32 self = (u32)this;
-    u32 base;
-    u32 index;
+    char *base;
     if (entry != 0) {
-        base = *(u32 *)(self + 8u);
-        index = *(u32 *)entry;
-        *(u8 *)(base + index) = 0;
+        base = (char *)*(u32 *)(self + 8u);
+        u32 index = *(u32 *)entry;
+        *(u8 *)((u32)base + index) = 0;
     }
     return entry;
 }

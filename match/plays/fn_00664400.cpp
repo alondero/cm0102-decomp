@@ -1,62 +1,56 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s8 fn_00664400(s32, s8, s8, u8, u8);
-};
-
-s8 T::fn_00664400(s32 a1, s8 a2, s8 a3, u8 a4, u8 a5)
+s8 JapJ2::set_club_status(Club *club, s8 mode, s8 code_a, u8 code_b, u8 code_c)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s8 v8;
-    s16 v9;
-    v8 = a1;
-    v6 = a1;
-    v5 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    v1 = v5;
-    v9 = *(s16 *)(self + 62);
-    v3 = 0;
-    if (v9 > 0) {
-        v7 = *(s32 *)(self + 177);
+    s8 result;
+    s32 value;
+    s16 count;
+    s32 value_2;
+    char *record;
+    s8 value_3;
+    s32 table;
+    s8 value_4;
+    s16 team_count;
+    value_4 = (s32)club;
+    value_3 = (s32)club;
+    record = this->statistics->find_club_record(club);
+    result = (s32)record;
+    team_count = this->team_count;
+    count = 0;
+    if (team_count > 0) {
+        table = this->table;
         do {
-            v4 = v3 * 29;
-            v1 = v4;
-            if (*(s32 *)(v3 + v7 + v4 * 2) == a1) {
-                v2 = v3 * 29;
-                v1 = v2;
-                v6 = *(s8 *)(v7 + v3 + v2 * 2 + 55);
+            value_2 = count * 29;
+            result = value_2;
+            if (*(s32 *)(count + table + value_2 * 2) == (s32)club) {
+                value = count * 29;
+                result = value;
+                value_3 = *(s8 *)(table + count + value * 2 + 55);
                 goto L6_l;
             }
-            v3 = v3 + 1;
-        } while (v3 < v9);
-        v6 = v8;
+            count++;
+        } while (count < team_count);
+        value_3 = value_4;
     }
 L6_l:;
     ;
-    if (a2 == -1) {
-        if (v6 != 1) {
-            if (a4 >= 2 && a4 <= 5) {
-                a4 = 2;
+    if (mode == -1) {
+        if (value_3 != 1) {
+            if (code_b >= 2 && code_b <= 5) {
+                code_b = 2;
             }
-            if (a5 >= 2 && a5 <= 5) {
-                *(s8 *)(v5 + 115) = a3;
-                *(s8 *)(v5 + 116) = a4;
-                *(s8 *)(v5 + 117) = 5;
-                return a3;
+            if (code_c >= 2 && code_c <= 5) {
+                record[115] = code_a;
+                record[116] = code_b;
+                record[117] = 5;
+                return code_a;
             }
         } else {
-            return v1;
+            return result;
         }
     }
-    *(s8 *)(v5 + 116) = a4;
-    *(s8 *)(v5 + 115) = a3;
-    *(s8 *)(v5 + 117) = a5;
-    return a3;
+    record[116] = code_b;
+    record[115] = code_a;
+    record[117] = code_c;
+    return code_a;
 }

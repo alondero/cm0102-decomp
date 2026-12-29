@@ -1,64 +1,58 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0078df40(s32, s8, u8, u8, u8);
-    s32 fn_004a4850(s32);
-};
-
-void T::fn_0078df40(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+void NirPrm::set_club_status(Club *club, s8 stage, u8 first_zone, u8 second_zone, u8 third_zone)
 {
-    s32 self = (s32)this;
-    s32 v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 3) {
-        switch (a4) {
+    u8 *table_row = (u8 *)this->statistics->find_club_record(club);
+    if (stage < 3) {
+        switch (second_zone) {
         case 1:
         case 2:
-            a4 = 1;
+            second_zone = 1;
             break;
         case 3:
-            a4 = 9;
+            second_zone = 9;
             break;
         case 4:
-            a4 = 13;
+            second_zone = 13;
             break;
         case 5:
-            a4 = 17;
+            second_zone = 17;
             break;
         }
-        switch (a5) {
+        switch (third_zone) {
         case 1:
         case 2:
-            a5 = 5;
+            third_zone = 5;
             break;
         case 3:
-            a5 = 9;
+            third_zone = 9;
             break;
         case 4:
-            a5 = 13;
+            third_zone = 13;
             break;
         case 5:
-            a5 = 17;
+            third_zone = 17;
             break;
         }
-        switch (a3) {
+        switch (first_zone) {
         case 1:
-            a3 = 1;
+            first_zone = 1;
             break;
         case 2:
-            a3 = 5;
+            first_zone = 5;
             break;
         case 3:
-            a3 = 9;
+            first_zone = 9;
             break;
         case 4:
-            a3 = 13;
+            first_zone = 13;
             break;
         case 5:
-            a3 = 17;
+            first_zone = 17;
             break;
         }
     }
-    *(u8 *)(v1 + 116) = a4;
-    *(u8 *)(v1 + 115) = a3;
-    *(u8 *)(v1 + 117) = a5;
+    table_row[116] = second_zone;
+    table_row[115] = first_zone;
+    table_row[117] = third_zone;
 }

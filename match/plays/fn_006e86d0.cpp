@@ -1,92 +1,83 @@
-#include "match.h"
-
-extern "C" s32 g_00dd7120;
-s16 fn_005407e0(s32, s32, s32);
-s8 fn_00544410(s32, s32);
-
+#include "game.h"
 #pragma optimize("p", on)
-u32 fn_006e86d0(s32 a1, s32 a2, s32 a3, s8 a4, s16 a5)
+namespace here {
+    s8 fn_00544410(s32, s32);
+}
+
+u32 estimate_player_ability(Person *judge, Person *person, Club *club, s8 want_current, s16 known_percent)
 {
-    s16 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    double v8;
-    float v9;
-    s32 v10;
-    double v11;
-    s32 v12;
-    s16 v13;
-    s32 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    v15 = 0;
-    v6 = 1;
-    v10 = *(s32 *)a2 + g_00dd7120;
-    if (a5 > -1) {
-        v1 = a5 / 50;
+    s16 knowledge;
+    s8 value;
+    s32 value_2;
+    double error;
+    double number;
+    s16 offset;
+    s32 ability;
+    NonPlayer *non_player;
+    Person *manager;
+    non_player = 0;
+    s32 value_3 = 1;
+    s32 value_4 = *(s32 *)person + random_seed;
+    if (known_percent > -1) {
+        knowledge = known_percent / 50;
     } else {
-        v17 = a1;
-        if (a1 == 0) {
-            v17 = *(s32 *)(a3 + 207);
+        manager = judge;
+        if (judge == 0) {
+            manager = club->manager;
         }
-        v1 = fn_005407e0(a2, v17, 0) / 50;
+        knowledge = get_reputation_seen_by(person, manager, 0) / 50;
     }
-    if (a4 == 2) {
-        v2 = 0;
+    if (want_current == 2) {
+        value = 0;
     } else {
-        v3 = *(s8 *)(a2 + 24);
-        if (*(s8 *)(*(s32 *)(a2 + 97) + 15) == 20) {
-            v2 = v3 - 26;
+        s8 year_of_birth = *(s8 *)&person->year_of_birth;
+        if (person->player->goalkeeper == 20) {
+            value = year_of_birth - 26;
         } else {
-            v2 = v3 - 23;
+            value = year_of_birth - 23;
         }
     }
-    if (a1 != 0) {
-        v15 = *(s32 *)(a1 + 105);
-        v10 = v10 + *(s32 *)a1;
-        if (v15 != 0 && a4 == 2 && v1 > 50) {
-            v16 = fn_00544410(v15, *(s8 *)(v15 + 23));
-            if (v1 + v16 * 10 - 100 > v10 % 200) {
-                return (u16)*(s16 *)(*(s32 *)(a2 + 97) + 5);
+    if (judge != 0) {
+        non_player = judge->non_player;
+        value_4 += *(s32 *)judge;
+        if (non_player != 0 && want_current == 2 && knowledge > 50) {
+            s8 value_5 = here::fn_00544410((s32)non_player, non_player->judgement);
+            if (knowledge + value_5 * 10 - 100 > value_4 % 200) {
+                return (u16)person->player->current_ability;
             }
         }
     }
-    v9 = (double)(v10 % 101) * 0.01;
-    if (v15 != 0) {
-        if (v10 % 10 == 0) {
-            v8 = v9 * 20.0;
+    float number_2 = (double)(value_4 % 101) * 0.01;
+    if (non_player != 0) {
+        if (value_4 % 10 == 0) {
+            error = number_2 * 20.0;
         } else {
-            if (a4 == 2) {
-                v11 = (double)fn_00544410(v15, *(s8 *)(v15 + 23));
+            if (want_current == 2) {
+                number = (double)here::fn_00544410((s32)non_player, non_player->judgement);
             } else {
-                v11 = (double)fn_00544410(v15, *(s8 *)(v15 + 24));
+                number = (double)here::fn_00544410((s32)non_player, non_player->judging_potential);
             }
-            v8 = v11 * v9;
+            error = number * number_2;
         }
-        v7 = (s32)(v8 + 0.5);
-        v6 = (u8)v7;
-        if (v7 > 20) {
-            v6 = 20;
+        s8 value_6 = (s32)(error + 0.5);
+        value_3 = (u8)value_6;
+        if (value_6 > 20) {
+            value_3 = 20;
         }
     }
-    if (a4 == 2) {
-        v12 = (s8)v6;
-        v13 = v10 % (-(v12 * 2) + 42) + (s8)v6 - 21;
-        v14 = *(s16 *)(*(s32 *)(a2 + 97) + 5);
-        v4 = (s8)(v12 / 2 + 10);
+    if (want_current == 2) {
+        s32 value_7 = (s8)value_3;
+        offset = value_4 % (-(value_7 * 2) + 42) + (s8)value_3 - 21;
+        ability = person->player->current_ability;
+        value_2 = (s8)(value_7 / 2 + 10);
     } else {
-        if (v2 > 0) {
-            v1 = v1 - v2 * v2;
+        if (value > 0) {
+            knowledge -= value * value;
         }
-        v5 = (s8)v6;
-        v13 = v10 % (-(v5 * 2) + 42) + (s8)v6 - 21;
-        v14 = *(s16 *)(*(s32 *)(a2 + 97) + 7);
-        v4 = (s8)(v5 / 2 + 10);
+        s32 value_8 = (s8)value_3;
+        offset = value_4 % (-(value_8 * 2) + 42) + (s8)value_3 - 21;
+        ability = person->player->potential_ability;
+        value_2 = (s8)(value_8 / 2 + 10);
     }
-    return (u16)(((v14 + v13) * v4 + (-v4 + 20) * v1) / 20);
+    return (u16)(((ability + offset) * value_2 + (-value_2 + 20) * knowledge) / 20);
 }

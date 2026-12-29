@@ -1,56 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099b800[];
-extern "C" u8 g_009a751c[];
-extern "C" u8 g_00ad4658[];
-extern "C" u8 g_00ad4a6c[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_009192c0(s32, s32, s16, s16, s8, s32);
-};
-
-void T::fn_009192c0(s32 a1, s32 a2, s16 a3, s16 a4, s8 a5, s32 a6)
+void WcEuropeLeague::describe_stage(char *out_text, s32 size, s16 name_id, s16 round_value, s8 outcome, s32 record)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a2 < 30) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4a6c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 764);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    if (size < 30) {
+        REPORT_ERROR(wc_europe_league_source, 764);
         return;
     }
-    if (a3 >= 1000 && a3 <= 1013) {
-        if (a5 == 7) {
-            fn_0066f4e0(a1, (u32)g_00ad4658, *(s8 *)(a6 + 55), (u32)g_00ad9c64);
+    if (name_id >= 1000 && name_id <= 1013) {
+        if (outcome == 7) {
+            format_text(out_text, stage_name_format_7, *(s8 *)(record + 55), empty_text);
             return;
         }
-        if (a5 == 1) {
-            fn_0066f4e0(a1, (u32)g_009a751c);
+        if (outcome == 1) {
+            format_text(out_text, g_009a751c);
             return;
         }
-        fn_0066f4e0(a1, (u32)g_0099b800);
+        format_text(out_text, stage_name_format_2);
         return;
     }
-    if (a4 == 160) {
-        if (a5 == 1) {
-            fn_0066f4e0(a1, (u32)g_00ad4658, *(s8 *)(a6 + 55), (u32)g_00ad9c64);
+    if (round_value == 160) {
+        if (outcome == 1) {
+            format_text(out_text, stage_name_format_7, *(s8 *)(record + 55), empty_text);
             return;
         }
-        fn_0066f4e0(a1, (u32)g_009a751c);
+        format_text(out_text, g_009a751c);
     }
 }

@@ -1,13 +1,8 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_00579c50(s32, s32);
-};
 
-void T::fn_00579c50(s32 a1, s32 a2)
+void EnglandRules::set_default_dates(s32 value, s32 dates)
 {
-    s32 self = (s32)this;
-    memset((s32 *)a2, -1, 42);
-    *(s8 *)(a2 + 5) = 3;
+    memset((s32 *)dates, -1, 42);
+    *(s8 *)(dates + 5) = 3;
 }

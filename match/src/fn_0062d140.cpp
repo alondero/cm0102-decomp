@@ -1,71 +1,59 @@
-#include "match.h"
-
-extern "C" u8 g_009e7ad9[];
-extern "C" u8 g_009e7ada[];
-extern "C" u8 g_009e7ae4[];
-extern "C" u8 g_009e7f05[];
-extern "C" u8 g_009e7f06[];
-s8 fn_0090cfc0(s32);
+#include "game.h"
 #pragma pack(push, 1)
 struct R { u8 p[18]; s8 f18; u8 q[12]; };
 struct Tab { R *r; };
 #pragma pack(pop)
-struct T {
-    u8 fn_0062d140(s8, s8, s32);
-    s32 fn_0062ed70(s32);
-};
 
-u8 T::fn_0062d140(s8 a1, s8 a2, s32 a3)
+u8 Injury::pick_injury_type(s8 category, s8 severity, Person *player)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    v5 = 100;
-    v1 = -1;
-    v7 = -1;
-    v4 = ((T *)self)->fn_0062ed70(a3);
-    if (v4 != 0) {
-        v3 = *(s8 *)v4;
-        if (v3 != 0 && v3 != 1 && v3 != 2 && v3 != 3 && v3 != 4 && v3 != 76 && v3 != 77 && v3 != 79 && v3 != 78 && v3 != 80 && v3 != 81) {
-            return v3;
+    s8 best_type;
+    s8 count;
+    s8 result;
+    s32 current_injury;
+    s8 best_roll;
+    s8 result_2;
+    s8 value;
+    s8 value_2;
+    best_roll = 100;
+    best_type = -1;
+    value = -1;
+    current_injury = get_current_injury(player);
+    if (current_injury != 0) {
+        result = *(s8 *)current_injury;
+        if (result != 0 && result != 1 && result != 2 && result != 3 && result != 4 && result != 76 && result != 77 && result != 79 && result != 78 && result != 80 && result != 81) {
+            return result;
         }
     }
-    if (a3 != 0) {
-        s8 t = ((Tab *)self)->r[*(s32 *)a3].f18;
-        if (t != -1 && *(s8 *)((u32)g_009e7ad9 + t * 13) == a1) {
-            v7 = t;
+    if (player != 0) {
+        s8 t = ((Tab *)(s32)this)->r[*(s32 *)player].f18;
+        if (t != -1 && *(s8 *)((u32)injury_categories + t * 13) == category) {
+            value = t;
         }
     }
-    v2 = *(s8 *)((u32)g_009e7f05 + a1 * 3);
-    if (v2 <= *(s8 *)((u32)g_009e7f06 + a1 * 3)) {
+    count = *(s8 *)((u32)g_009e7f05 + category * 3);
+    if (count <= *(s8 *)((u32)g_009e7f06 + category * 3)) {
         do {
-            if (a2 != -1) {
-                v8 = *(s8 *)((u32)g_009e7ae4 + v2 * 13);
-                if (v8 != a2 && v8 != -1) {
+            if (severity != -1) {
+                value_2 = *(s8 *)((u32)g_009e7ae4 + count * 13);
+                if (value_2 != severity && value_2 != -1) {
                     goto L26_l;
                 }
             }
-            if (a2 != 3) {
-                if (v2 == v7) {
-                    v6 = fn_0090cfc0(3) - 1;
+            if (severity != 3) {
+                if (count == value) {
+                    result_2 = random_below(3) - 1;
                 } else {
-                    v6 = fn_0090cfc0(*(s8 *)((u32)g_009e7ada + v2 * 13));
+                    result_2 = random_below(*(s8 *)((u32)g_009e7ada + count * 13));
                 }
-                if (v6 < v5) {
-                    v5 = v6;
-                    v1 = v2;
+                if (result_2 < best_roll) {
+                    best_roll = result_2;
+                    best_type = count;
                 }
             }
         L26_l:;
             ;
-            v2 = v2 + 1;
-        } while (v2 <= *(s8 *)((u32)g_009e7f06 + a1 * 3));
+            count++;
+        } while (count <= *(s8 *)((u32)g_009e7f06 + category * 3));
     }
-    return v1;
+    return best_type;
 }

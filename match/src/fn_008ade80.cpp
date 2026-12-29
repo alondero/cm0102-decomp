@@ -1,151 +1,152 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00800000();
+}
 
-void fn_00800000();
-
-u64 fn_008ade80(s8 param_1)
+u64 get_bit_of_index(s8 value)
 {
-    if (param_1 == '\0') {
+    if (value == '\0') {
         return 1;
     }
-    if (param_1 == '\x01') {
+    if (value == '\x01') {
         return 2;
     }
-    if (param_1 == '\x02') {
+    if (value == '\x02') {
         return 4;
     }
-    if (param_1 == '\x03') {
+    if (value == '\x03') {
         return 8;
     }
-    if (param_1 == '\x04') {
+    if (value == '\x04') {
         return 0x10;
     }
-    if (param_1 == '\x05') {
+    if (value == '\x05') {
         return 0x20;
     }
-    if (param_1 == '\x06') {
+    if (value == '\x06') {
         return 0x40;
     }
-    if (param_1 == '\a') {
+    if (value == '\a') {
         return 0x80;
     }
-    if (param_1 == '\b') {
+    if (value == '\b') {
         return 0x100;
     }
-    if (param_1 == '\t') {
+    if (value == '\t') {
         return 0x200;
     }
-    if (param_1 == '\n') {
+    if (value == '\n') {
         return 0x400;
     }
-    if (param_1 == '\v') {
+    if (value == '\v') {
         return 0x800;
     }
-    if (param_1 == '\f') {
+    if (value == '\f') {
         return 0x1000;
     }
-    if (param_1 == '\r') {
+    if (value == '\r') {
         return 0x2000;
     }
-    if (param_1 == '\x0e') {
+    if (value == '\x0e') {
         return 0x4000;
     }
-    if (param_1 == '\x0f') {
+    if (value == '\x0f') {
         return 0x8000;
     }
-    if (param_1 == '\x10') {
+    if (value == '\x10') {
         return 0x10000;
     }
-    if (param_1 == '\x11') {
+    if (value == '\x11') {
         return 0x20000;
     }
-    if (param_1 == '\x12') {
+    if (value == '\x12') {
         return 0x40000;
     }
-    if (param_1 == '\x13') {
+    if (value == '\x13') {
         return 0x80000;
     }
-    if (param_1 == '\x14') {
+    if (value == '\x14') {
         return 0x100000;
     }
-    if (param_1 == '\x15') {
+    if (value == '\x15') {
         return 0x200000;
     }
-    if (param_1 == '\x16') {
+    if (value == '\x16') {
         return 0x400000;
     }
-    if (param_1 == '\x17') {
-        return (u32)fn_00800000;
+    if (value == '\x17') {
+        return (u32)here::fn_00800000;
     }
-    if (param_1 == '\x18') {
+    if (value == '\x18') {
         return 0x1000000;
     }
-    if (param_1 == '\x19') {
+    if (value == '\x19') {
         return 0x2000000;
     }
-    if (param_1 == '\x1a') {
+    if (value == '\x1a') {
         return 0x4000000;
     }
-    if (param_1 == '\x1b') {
+    if (value == '\x1b') {
         return 0x8000000;
     }
-    if (param_1 == '\x1c') {
+    if (value == '\x1c') {
         return 0x10000000;
     }
-    if (param_1 == '\x1d') {
+    if (value == '\x1d') {
         return 0x20000000;
     }
-    if (param_1 == '\x1e') {
+    if (value == '\x1e') {
         return 0x40000000;
     }
-    if (param_1 == '\x1f') {
+    if (value == '\x1f') {
         return 0x80000000u;
     }
-    if (param_1 == ' ') {
+    if (value == ' ') {
         return 0x100000000i64;
     }
-    if (param_1 == '!') {
+    if (value == '!') {
         return 0x200000000i64;
     }
-    if (param_1 == '\"') {
+    if (value == '\"') {
         return 0x400000000i64;
     }
-    if (param_1 == '#') {
+    if (value == '#') {
         return 0x800000000i64;
     }
-    if (param_1 == '$') {
+    if (value == '$') {
         return 0x1000000000i64;
     }
-    if (param_1 == '%') {
+    if (value == '%') {
         return 0x2000000000i64;
     }
-    if (param_1 == '&') {
+    if (value == '&') {
         return 0x4000000000i64;
     }
-    if (param_1 == '\'') {
+    if (value == '\'') {
         return 0x8000000000i64;
     }
-    if (param_1 == '(') {
+    if (value == '(') {
         return 0x10000000000i64;
     }
-    if (param_1 == ')') {
+    if (value == ')') {
         return 0x20000000000i64;
     }
-    if (param_1 == '*') {
+    if (value == '*') {
         return 0x40000000000i64;
     }
-    if (param_1 == '+') {
+    if (value == '+') {
         return 0x80000000000i64;
     }
-    if (param_1 == ',') {
+    if (value == ',') {
         return 0x100000000000i64;
     }
-    if (param_1 == '-') {
+    if (value == '-') {
         return 0x200000000000i64;
     }
-    if (param_1 == '.') {
+    if (value == '.') {
         return 0x400000000000i64;
     }
-    if (param_1 == '/') {
+    if (value == '/') {
         return 0x800000000000i64;
     }
     return 0;

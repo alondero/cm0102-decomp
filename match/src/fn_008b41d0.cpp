@@ -1,55 +1,39 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-struct T {
-    s16 fn_008b41d0(s32, s8);
-    s32 fn_008b4cd0(s32);
-};
-
-s16 T::fn_008b41d0(s32 a1, s8 a2)
+s16 TrainingManager::get_coaching_quality(s32 club, s8 duty)
 {
-    s32 self = (s32)this;
-    u8 local_18[24];
-    s32 v1;
-    s16 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v2 = 0;
-    v3 = 0;
-    *(s32 *)local_18 = 0x3f800000;
-    *(s32 *)(local_18 + 4) = 0x3fb9999a;
-    *(s32 *)(local_18 + 8) = 0x3fd9999a;
-    *(s32 *)(local_18 + 12) = 0x3ff33333;
-    *(s32 *)(local_18 + 16) = 0x40033333;
-    *(s32 *)(local_18 + 20) = 0x400ccccd;
-    if (a1 == 0) {
+    u8 text[24];
+    Person *manager;
+    s16 total = 0;
+    s8 count = 0;
+    *(s32 *)text = 0x3f800000;
+    *(s32 *)&text[4] = 0x3fb9999a;
+    *(s32 *)&text[8] = 0x3fd9999a;
+    *(s32 *)&text[12] = 0x3ff33333;
+    *(s32 *)&text[16] = 0x40033333;
+    *(s32 *)&text[20] = 0x400ccccd;
+    if (club == 0) {
         return 0;
     }
-    v8 = *(s32 *)(a1 + 207);
-    if (v8 != 0 && *(s32 *)v8 >= *(s32 *)g_00ae2364 - 16) {
-        v5 = ((T *)self)->fn_008b4cd0(v8);
-        v6 = 0;
-        v7 = 6;
-        do {
-            if (*(s32 *)(v6 + v5) != -1) {
-                v4 = *(s8 *)(a2 + v6 + v5 + 4);
-                if (v4 != 0) {
-                    v3 = v3 + 1;
-                    v2 = v2 + v4;
+    manager = (Person *)*(s32 *)(club + 207);
+    if (manager != 0 && *(s32 *)manager >= person_count - 16) {
+        s32 coaches = get_manager_coach_block(manager);
+        s32 offset = 0;
+        for (s32 left = 6; left != 0; left--) {
+            if (*(s32 *)(offset + coaches) != -1) {
+                s8 rating = *(s8 *)(duty + offset + coaches + 4);
+                if (rating != 0) {
+                    count++;
+                    total += rating;
                 }
             }
-            v6 = v6 + 9;
-            v7 = v7 - 1;
-        } while (v7 != 0);
-        if (v3 != 0) {
-            v2 = (s32)((float)v2 / *(float *)((u32)local_18 + v3 * 4 - 4));
+            offset += 9;
         }
-        v1 = (s32)((float)v2 / 0.175);
-        return (s16)v1 < 50 ? 50 : v1;
+        if (count != 0) {
+            total = (s32)((float)total / ((float *)text)[count - 1]);
+        }
+        s32 value = (s32)((float)total / 0.175);
+        return (s16)value < 50 ? 50 : value;
     }
     return 100;
 }

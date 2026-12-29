@@ -1,49 +1,44 @@
 #include "match.h"
 
-extern "C" s32 fn_00944e46(s32);
+extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
 
-u32 fn_009443a0(s32 a1, s32 a2)
+u32 fn_009443a0(s32 pool, s32 size)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    if (a1 == 0) {
+    if (pool == 0) {
         *(s32 *)156 = 0x5500aaff;
         fn_0094791c(16, 0x271b);
     }
-    v1 = fn_00944e46(a2 + 18);
-    if (v1 == 0) {
-        *(s32 *)(a1 + 156) = 0x5500aaff;
-        fn_0094791c(a1 + 16, 0x2718);
+    s32 block = allocate(size + 18);
+    if (block == 0) {
+        *(s32 *)(pool + 156) = 0x5500aaff;
+        fn_0094791c(pool + 16, 0x2718);
     }
-    *(s32 *)v1 = -0x55ac3a56;
-    *(s32 *)(v1 + 4) = a2;
-    *(s8 *)(v1 + a2 + 16) = 90;
-    *(s8 *)(v1 + a2 + 17) = -16;
-    v2 = *(s32 *)(a1 + 8);
-    if (*(s32 *)(a1 + 4) >= v2) {
-        *(s32 *)(a1 + 156) = 0x5500aaff;
-        fn_0094791c(a1 + 16, 0x271c);
+    *(s32 *)block = -0x55ac3a56;
+    *(s32 *)(block + 4) = size;
+    *(s8 *)(block + size + 16) = 90;
+    *(s8 *)(block + size + 17) = -16;
+    s32 capacity = *(s32 *)(pool + 8);
+    if (*(s32 *)(pool + 4) >= capacity) {
+        *(s32 *)(pool + 156) = 0x5500aaff;
+        fn_0094791c(pool + 16, 0x271c);
     }
-    v4 = *(s32 *)(a1 + 152);
-    v3 = 0;
-    v5 = *(s32 *)(a1 + 12);
-    for (v3 = 0; v3 < v2; v3 = v3 + 1) {
-        if (*(s32 *)(v5 + v4 * 4) == 0) {
-            *(s32 *)(v5 + v4 * 4) = v1;
-            *(s32 *)(v1 + 8) = v4;
-            *(s32 *)(a1 + 4) += 1;
+    s32 entry_index = *(s32 *)(pool + 152);
+    s32 i = 0;
+    s32 blocks = *(s32 *)(pool + 12);
+    for (i = 0; i < capacity; i++) {
+        if (*(s32 *)(blocks + entry_index * 4) == 0) {
+            *(s32 *)(blocks + entry_index * 4) = block;
+            *(s32 *)(block + 8) = entry_index;
+            *(s32 *)(pool + 4) += 1;
             break;
         }
-        v4 = (u32)(v4 + 1) % (u32)v2;
+        entry_index = (u32)(entry_index + 1) % (u32)capacity;
     }
-    *(s32 *)(a1 + 152) = v4;
-    if (v3 >= v2) {
-        *(s32 *)(a1 + 156) = 0x5500aaff;
-        fn_0094791c(a1 + 16, 0x2721);
+    *(s32 *)(pool + 152) = entry_index;
+    if (i >= capacity) {
+        *(s32 *)(pool + 156) = 0x5500aaff;
+        fn_0094791c(pool + 16, 0x2721);
     }
-    return v1 + 16;
+    return block + 16;
 }

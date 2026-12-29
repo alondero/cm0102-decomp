@@ -1,149 +1,145 @@
-#include "match.h"
-
+#include "game.h"
+struct T {
+    s8 get_wealth_rating();  // fn_005986b0
+    s32 next_item();  // fn_0068d1b0
+};
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 g_00ae1050[];
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00ae2a38;
-s32 fn_006e86d0(s32, s32, s32, s32, s32);
 extern "C" double fabs(double);
-struct T {
-    s32 fn_004d0c60(s32, s32, s32, s32, s32);
-    s8 fn_005986b0();
-    s32 fn_005a0590(s32);
-    s32 fn_0068d1b0();
-    s32 fn_008e7b50(s32, s32, s32, s32, s32);
-};
-
 #pragma optimize("p", on)
-s32 T::fn_008e7b50(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+namespace here {
+    s32 fn_006e86d0(s32, s32, s32, s32, s32);
+}
+
+s32 TransferOffer::get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s32 use_valuation, s32 use_balance, s32 count_sell_on)
 {
-    s32 self = (s32)this;
-    double v1;
-    s32 v2;
-    s32 v3;
-    double v4;
-    s16 v5;
-    s32 v6;
-    s16 v7;
-    s8 v8;
-    s32 v9;
-    double v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s8 v17;
-    u32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    v5 = 0;
-    v7 = 0;
-    v9 = *(s32 *)g_00ae23bc + *(s32 *)(self + 12) * 110;
-    v19 = club_unless_5(v9);
-    v13 = *(s8 *)(v9 + 24);
-    v2 = *(s32 *)(self + 27);
-    if (*(s8 *)(self + 17) == 11) {
-        v21 = *(s32 *)(v9 + 57);
-        v5 = 0;
-        v7 = 0;
-        if (v21 != 0) {
-            v6 = fn_006e86d0(*(s32 *)(v21 + 207), v9, v21, 2, *(s16 *)(*(s32 *)(v9 + 97) + 11));
-            v5 = v6;
-            v7 = fn_006e86d0(*(s32 *)(*(s32 *)(v9 + 57) + 207), v9, *(s32 *)(v9 + 57), 1, v6 * 50);
+    double money_weight;
+    Club *fee;
+    s32 item;
+    double clause_weight;
+    s16 old_games;
+    s32 value;
+    s16 new_games;
+    s8 value_2;
+    Person *person;
+    double chance;
+    s32 reputation;
+    s32 value_3;
+    s8 age;
+    s32 value_4;
+    s32 appearance_fee;
+    LinkedList *exchange_list;
+    s8 instalments;
+    u32 finance_state;
+    Club *own_club;
+    s32 unused;
+    Club *club;
+    old_games = 0;
+    new_games = 0;
+    person = (Person *)(*(s32 *)g_00ae23bc + (s32)this->person_id * 110);
+    own_club = club_unless_5(person);
+    age = *(s8 *)&person->year_of_birth;
+    fee = this->fee;
+    if (this->job == 11) {
+        club = person->club;
+        old_games = 0;
+        new_games = 0;
+        if (club != 0) {
+            value = here::fn_006e86d0((s32)club->manager, (s32)person, (s32)club, 2, person->player->current_reputation);
+            old_games = value;
+            new_games = here::fn_006e86d0((s32)person->club->manager, (s32)person, (s32)person->club, 1, value * 50);
         }
     }
-    v1 = 1.0;
-    v4 = 1.0;
-    if (v19 != 0) {
-        v1 = 1.0;
-        v4 = 1.0;
-        if (a4 != 0) {
-            v1 = 1.0;
-            v4 = 1.0;
-            if (*(s8 *)(self + 64) > 0) {
-                v18 = ((T *)((T *)g_00ae2a38)->fn_005a0590(v19))->fn_005986b0() + 2;
-                v1 = 1.0;
-                v4 = 1.0;
-                switch ((s32)v18) {
+    money_weight = 1.0;
+    clause_weight = 1.0;
+    if (own_club != 0) {
+        money_weight = 1.0;
+        clause_weight = 1.0;
+        if (use_balance != 0) {
+            money_weight = 1.0;
+            clause_weight = 1.0;
+            if (this->instalments > 0) {
+                finance_state = ((T *)((Finance *)(T *)g_00ae2a38)->get_club_finances(own_club))->get_wealth_rating() + 2;
+                money_weight = 1.0;
+                clause_weight = 1.0;
+                switch ((s32)finance_state) {
                 case 0:
-                    v1 = 0.10000000149011612;
-                    v4 = 0.5;
+                    money_weight = 0.10000000149011612;
+                    clause_weight = 0.5;
                     goto L20_l;
                 case 1:
-                    v1 = 0.30000001192092896;
-                    v4 = 0.75;
+                    money_weight = 0.30000001192092896;
+                    clause_weight = 0.75;
                     goto L20_l;
                 case 2:
-                    v17 = *(s8 *)(self + 64);
-                    if (v17 >= 7) {
-                        if (v17 < 13) {
-                            v1 = 0.699999988079071;
-                            v4 = 1.0;
+                    instalments = this->instalments;
+                    if (instalments >= 7) {
+                        if (instalments < 13) {
+                            money_weight = 0.699999988079071;
+                            clause_weight = 1.0;
                             goto L20_l;
                         }
-                        v1 = 0.4000000059604645;
-                        v4 = 1.0;
+                        money_weight = 0.4000000059604645;
+                        clause_weight = 1.0;
                         goto L20_l;
                     }
                     break;
                 case 3:
-                    v1 = 1.0;
-                    v4 = 1.0;
-                    if (*(s8 *)(self + 64) <= 12) {
+                    money_weight = 1.0;
+                    clause_weight = 1.0;
+                    if (this->instalments <= 12) {
                         goto L20_l;
                     }
                     break;
                 default:
                     goto L20_l;
                 }
-                v1 = 0.8999999761581421;
-                v4 = 1.0;
+                money_weight = 0.8999999761581421;
+                clause_weight = 1.0;
             }
         }
     }
 L20_l:;
     ;
-    if (a1 == 0 && *(s32 *)(v9 + 97) != 0) {
-        v15 = *(s32 *)(self + 53);
-        if (v15 > 0) {
-            v2 = v2 + (s32)((1.0 - (double)*(s8 *)(self + 57) * 0.005) * (double)v15 * v4);
+    if (ignore_clauses == 0 && person->player != 0) {
+        appearance_fee = this->appearance_fee;
+        if (appearance_fee > 0) {
+            fee = (Club *)((s32)fee + (s32)((1.0 - (double)this->field_39 * 0.005) * (double)appearance_fee * clause_weight));
         }
-        v14 = *(s32 *)(self + 58);
-        if (v14 > 0 && *(s8 *)(v9 + 34) == 0 && v13 < 28) {
-            v11 = *(s16 *)(*(s32 *)(v9 + 26) + 142);
-            v12 = v7 * 65;
-            if (v12 > v11) {
-                v10 = (1.0 - fabs((double)(v13 - 24)) * 0.06666666666666667) * ((1.0 - (double)*(s8 *)(self + 62) * 0.005) * ((double)(v12 - v11) * 0.0013333333333333333 + 0.3));
-                if (v10 > 0.75) {
-                    v10 = 0.75;
+        value_4 = this->field_3a;
+        if (value_4 > 0 && person->international_caps == 0 && age < 28) {
+            reputation = person->nation->reputation;
+            value_3 = new_games * 65;
+            if (value_3 > reputation) {
+                chance = (1.0 - fabs((double)(age - 24)) * 0.06666666666666667) * ((1.0 - (double)this->field_3e * 0.005) * ((double)(value_3 - reputation) * 0.0013333333333333333 + 0.3));
+                if (chance > 0.75) {
+                    chance = 0.75;
                 }
-                v2 = v2 + (s32)((double)v14 * v10 * v4);
+                fee = (Club *)((s32)fee + (s32)((double)value_4 * chance * clause_weight));
             }
         }
-        v8 = *(s8 *)(self + 63);
-        if (v8 > 0 && a5 != 0 && (double)v7 * 0.8 > (double)v5) {
-            v2 = v2 + (s32)((double)(*(s32 *)(v9 + 82) * v8) * ((double)(v7 - v5) * 0.030303030303030304) * v4 * 0.01);
+        value_2 = this->field_3f;
+        if (value_2 > 0 && count_sell_on != 0 && (double)new_games * 0.8 > (double)old_games) {
+            fee = (Club *)((s32)fee + (s32)((double)(person->value * value_2) * ((double)(new_games - old_games) * 0.030303030303030304) * clause_weight * 0.01));
         }
     }
-    v16 = *(s32 *)(self + 4);
-    if (v16 != 0 && a2 == 0) {
-        *(s32 *)(v16 + 10) = *(s32 *)(v16 + 2);
-        v3 = ((T *)*(s32 *)(self + 4))->fn_0068d1b0();
-        if (v3 != 0) {
+    exchange_list = this->exchange_list;
+    if (exchange_list != 0 && skip_exchange == 0) {
+        exchange_list->field_a = exchange_list->field_2;
+        item = ((T *)this->exchange_list)->next_item();
+        if (item != 0) {
             do {
-                if (a3 != 0) {
-                    v2 = v2 + ((T *)*(s32 *)g_00ae1050)->fn_004d0c60(*(s32 *)g_00ae23bc + *(s32 *)v3 * 110, 0, 0, -1, 0);
+                if (use_valuation != 0) {
+                    fee = (Club *)((s32)fee + contract_manager_2->calculate_player_value((Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110), 0, 0, -1, 0));
                 } else {
-                    v2 = v2 + *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)v3 * 110 + 82);
+                    fee = (Club *)((s32)fee + *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110 + 82));
                 }
-                v3 = ((T *)*(s32 *)(self + 4))->fn_0068d1b0();
-            } while (v3 != 0);
+                item = ((T *)this->exchange_list)->next_item();
+            } while (item != 0);
         }
     }
-    return (s32)((double)v2 * v1);
+    return (s32)((double)(s32)fee * money_weight);
 }

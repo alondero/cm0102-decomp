@@ -1,11 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_005d5a50();
-};
-
-u32 T::fn_005d5a50()
+u32 Game::get_dword_45()
 {
     u8 *self = (u8 *)this;
-    return *(u32 *)(self + 0x45);
+    return *(u32 *)(self + 69);
 }

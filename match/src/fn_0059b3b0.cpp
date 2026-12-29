@@ -1,57 +1,37 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c8784[];
-extern "C" u8 g_009c87b0[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932e10(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_0059b3b0(s32);
-};
-
-void T::fn_0059b3b0(s32 a1)
+void Finance::save_finances(char *save_name)
 {
-    s32 self = (s32)this;
-    s32 local_204;
-    s32 v1;
-    if (a1 != 0) {
-        v1 = fn_009326e0(a1, (u32)g_009c87b0, 1, 22, 4);
-        *&local_204 = v1;
-        if (v1 == 0) {
+    char *result;
+    if (save_name != 0) {
+        result = open_zip_entry(save_name, g_009c87b0, 1, 22, 4);
+        s32 value = (s32)result;
+        if (result == 0) {
             {
-                u8 local_200[256];
+                char file_type[256];
                 {
-                    u8 local_100[256];
-                    fn_00944cff((u32)g_009c8784, 0, 0, (u32)local_100, (u32)local_200);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x115e);
+                    char file_name[256];
+                    split_path(finance_source, 0, 0, file_name, file_type);
+                    print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x115e);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
             return;
         }
-        if (fn_00932e10(*(s32 *)self, 359, *(s32 *)g_00ae235c, v1) != *(s32 *)g_00ae235c) {
+        if (write_buffered((char *)*(s32 *)this, 359, club_count, result) != club_count) {
             {
-                u8 local_200_1[256];
+                char file_name_2[256];
                 {
-                    u8 local_100_2[256];
-                    fn_00944cff((u32)g_009c8784, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 0x1166);
+                    char file_type_2[256];
+                    split_path(finance_source, 0, 0, file_name_2, file_type_2);
+                    print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 0x1166);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
             return;
         }
-        fn_00932b00((u32)&local_204);
+        flush_buffered((u32)&value);
     }
 }

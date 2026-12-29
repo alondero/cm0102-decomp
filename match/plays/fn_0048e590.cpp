@@ -1,124 +1,82 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+#pragma pack(1)
 void before() {}
 
-extern "C" u8 g_0099b844[];
-extern "C" u8 g_0099b88c[];
-extern "C" u8 g_0099b95c[];
-extern "C" u8 g_0099ba2c[];
-extern "C" u8 g_0099bad8[];
-extern "C" u8 g_0099bb78[];
-extern "C" u8 g_0099bc18[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00de1f64[];
-void fn_00441c10(s32, s32, s64, s32);
-void fn_004bfa30(s32, s32, s32, s32, s32, s32);
-s8 fn_004bff70(s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090c310(s32, s32);
-struct T {
-    s64 fn_0043f460(s32);
-    void fn_0048e590(s32, s32, s32);
-    void fn_004ae660(s32);
-    void fn_004ae8a0(s32, s32, s32);
-    s32 fn_00785830(s32);
-};
-
-void T::fn_0048e590(s32 a1, s32 a2, s32 a3)
+void Comp::format_prize_money_news(s32 a1, s32 a2, CompText *a3)
 {
-    u8 whole_frame[344];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s8 v15;
-    s16 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s8 v20;
-    s8 v21;
-    s8 v22;
-    s32 v23;
+    struct Frame {
+        char text_0[32];
+        char text_20[300];
+        u8 unused_14c[12];
+    } frame;
+    Competition *v8;
+    Competition *v18;
     if (a2 != 0) {
-        v23 = ((T *)a1)->fn_00785830(1);
-        v7 = ((T *)a1)->fn_00785830(2);
-        v22 = ((T *)a1)->fn_00785830(3);
-        v16 = ((T *)a1)->fn_00785830(4);
-        v5 = ((T *)a1)->fn_00785830(5);
-        v10 = ((T *)a1)->fn_00785830(6);
-        v13 = ((T *)a1)->fn_00785830(7);
+        s32 v23 = ((NewsObject *)a1)->get_value(1);
+        s32 v7 = ((NewsObject *)a1)->get_value(2);
+        s8 v22 = ((NewsObject *)a1)->get_value(3);
+        s16 v16 = ((NewsObject *)a1)->get_value(4);
+        s32 v5 = ((NewsObject *)a1)->get_value(5);
+        s8 v10 = ((NewsObject *)a1)->get_value(6);
+        s8 v13 = ((NewsObject *)a1)->get_value(7);
         Money o_frame_4(v23);
-        fn_00441c10((u32)(*(u8 (*)[32])(whole_frame + 0)), 30, ((T *)(u32)(u8 *)&o_frame_4)->fn_0043f460(6), 6);
+        format_money_amount(frame.text_0, 30, ((Cash *)(u8 *)&o_frame_4)->get_converted_amount(6), 6);
         if (v22 > 0) {
-            v12 = v7 * 581;
-            v18 = *(s32 *)(self + 4);
-            v20 = *(s8 *)(v18 + 55);
-            v19 = v12 + *(s32 *)g_00ae23b4;
-            v17 = v18 + 4;
-            v21 = *(s8 *)(v19 + 82);
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_0099bc18, v21, v21, v20, v20, v19 + 56, (u32)(*(u8 (*)[32])(whole_frame + 0)), fn_0090c310(v22, -1), v17);
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            ((T *)a3)->fn_004ae8a0(v12 + *(s32 *)g_00ae23b4 + 56, 2005, v12 + *(s32 *)g_00ae23b4);
+            s32 v12 = v7 * 581;
+            v18 = this->competition;
+            s8 v20 = v18->name_gender;
+            s32 v19 = v12 + (s32)clubs;
+            s32 v17 = (s32)v18->name;
+            s8 v21 = *(s8 *)(v19 + 82);
+            format_text(text_buffer, g_0099bc18, v21, v21, v20, v20, v19 + 56, frame.text_0, format_ordinal(v22, -1), v17);
+            a3->set_text(text_buffer);
+            a3->add_replacement(&clubs->short_name[v12], 2005, v12 + (s32)clubs);
         } else {
             if (v16 != 0) {
-                fn_004bfa30(*(s32 *)(self + 4), 0, v16, 1, (u32)(*(u8 (*)[300])(whole_frame + 32)), 300);
-                v15 = fn_004bff70(*(s32 *)(self + 4), 0, v16, 1);
-                v14 = v7 * 581;
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_0099bb78, *(s8 *)(v14 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v14 + *(s32 *)g_00ae23b4 + 82), v15, v15, v14 + *(s32 *)g_00ae23b4 + 56, (u32)(*(u8 (*)[32])(whole_frame + 0)), (u32)(*(u8 (*)[300])(whole_frame + 32)));
-                ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-                ((T *)a3)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v14 + 56, 2005, *(s32 *)g_00ae23b4 + v14);
-                ((T *)a3)->fn_004ae8a0((u32)(*(u8 (*)[300])(whole_frame + 32)), 2000, *(s32 *)(self + 4));
+                format_competition_stage_title(this->competition, 0, v16, 1, frame.text_20, 300);
+                s8 v15 = get_stage_title_gender(this->competition, 0, v16, 1);
+                s32 v14 = v7 * 581;
+                format_text(text_buffer, g_0099bb78, *(s8 *)(v14 + (s32)clubs + 82), *(s8 *)(v14 + (s32)clubs + 82), v15, v15, &clubs->short_name[v14], frame.text_0, frame.text_20);
+                a3->set_text(text_buffer);
+                a3->add_replacement(&clubs->short_name[v14], 2005, (s32)clubs + v14);
+                a3->add_replacement(frame.text_20, 2000, (s32)this->competition);
                 return;
             }
             if (v13 == 1) {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_0099bad8, *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(*(s32 *)(self + 4) + 55), *(s8 *)(*(s32 *)(self + 4) + 55), v7 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)(*(u8 (*)[32])(whole_frame + 0)), *(s32 *)(self + 4) + 4);
+                format_text(text_buffer, g_0099bad8, clubs[v7].short_name_gender, clubs[v7].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[v7].short_name, frame.text_0, this->competition->name);
             } else if (v13 == 2) {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_0099ba2c, *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(*(s32 *)(self + 4) + 55), *(s8 *)(*(s32 *)(self + 4) + 55), v7 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)(*(u8 (*)[32])(whole_frame + 0)), *(s32 *)(self + 4) + 4);
+                format_text(text_buffer, g_0099ba2c, clubs[v7].short_name_gender, clubs[v7].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[v7].short_name, frame.text_0, this->competition->name);
             } else {
                 if (v5 > -1) {
-                    v8 = *(s32 *)(self + 4);
-                    v9 = v5 * 9;
+                    v8 = this->competition;
+                    s32 v9 = v5 * 9;
                     if (v10 != 0) {
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_0099b95c, *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v5 * 5 + v9 * 64 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v5 * 5 + v9 * 64 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v8 + 55), *(s8 *)(v8 + 55), v7 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)(*(u8 (*)[32])(whole_frame + 0)), v5 * 5 + v9 * 64 + *(s32 *)g_00ae23b4 + 56, v8 + 4);
+                        format_text(text_buffer, g_0099b95c, clubs[v7].short_name_gender, clubs[v7].short_name_gender, *(s8 *)(v5 * 5 + v9 * 64 + (s32)clubs + 82), *(s8 *)(v5 * 5 + v9 * 64 + (s32)clubs + 82), v8->name_gender, v8->name_gender, clubs[v7].short_name, frame.text_0, &clubs->short_name[v5 * 5 + v9 * 64], v8->name);
                     } else {
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_0099b88c, *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v7 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v5 * 5 + v9 * 64 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v5 * 5 + v9 * 64 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v8 + 55), *(s8 *)(v8 + 55), v7 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)(*(u8 (*)[32])(whole_frame + 0)), v5 * 5 + v9 * 64 + *(s32 *)g_00ae23b4 + 56, v8 + 4);
+                        format_text(text_buffer, g_0099b88c, clubs[v7].short_name_gender, clubs[v7].short_name_gender, *(s8 *)(v5 * 5 + v9 * 64 + (s32)clubs + 82), *(s8 *)(v5 * 5 + v9 * 64 + (s32)clubs + 82), v8->name_gender, v8->name_gender, clubs[v7].short_name, frame.text_0, &clubs->short_name[v5 * 5 + v9 * 64], v8->name);
                     }
-                    v4 = v5 * 581;
-                    v6 = v7 * 581;
-                    ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-                    ((T *)a3)->fn_004ae8a0(v6 + *(s32 *)g_00ae23b4 + 56, 2005, v6 + *(s32 *)g_00ae23b4);
-                    ((T *)a3)->fn_004ae8a0(v4 + *(s32 *)g_00ae23b4 + 56, 2005, v4 + *(s32 *)g_00ae23b4);
-                    ((T *)a3)->fn_004ae8a0(*(s32 *)(self + 4) + 4, 2000, *(s32 *)(self + 4));
+                    s32 v4 = v5 * 581;
+                    s32 v6 = v7 * 581;
+                    a3->set_text(text_buffer);
+                    a3->add_replacement(&clubs->short_name[v6], 2005, v6 + (s32)clubs);
+                    a3->add_replacement(&clubs->short_name[v4], 2005, v4 + (s32)clubs);
+                    a3->add_replacement(this->competition->name, 2000, (s32)this->competition);
                 }
                 return;
             }
-            v11 = v7 * 581;
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            ((T *)a3)->fn_004ae8a0(v11 + *(s32 *)g_00ae23b4 + 56, 2005, v11 + *(s32 *)g_00ae23b4);
+            s32 v11 = v7 * 581;
+            a3->set_text(text_buffer);
+            a3->add_replacement(&clubs->short_name[v11], 2005, v11 + (s32)clubs);
         }
-        ((T *)a3)->fn_004ae8a0(*(s32 *)(self + 4) + 4, 2000, *(s32 *)(self + 4));
+        a3->add_replacement(this->competition->name, 2000, (s32)this->competition);
     } else {
-        v3 = ((T *)a1)->fn_00785830(1);
-        v2 = ((T *)a1)->fn_00785830(2);
+        s32 v3 = ((NewsObject *)a1)->get_value(1);
+        s32 v2 = ((NewsObject *)a1)->get_value(2);
         Money o_frame_0(v3);
-        fn_00441c10((u32)(*(u8 (*)[32])(whole_frame + 0)), 30, ((T *)(u32)(u8 *)&o_frame_0)->fn_0043f460(6), 6);
-        v1 = v2 * 581;
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_0099b844, *(s8 *)(v1 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v1 + *(s32 *)g_00ae23b4 + 82), v1 + *(s32 *)g_00ae23b4 + 56, (u32)(*(u8 (*)[32])(whole_frame + 0)));
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-        ((T *)a3)->fn_004ae8a0(v1 + *(s32 *)g_00ae23b4 + 56, 2005, v1 + *(s32 *)g_00ae23b4);
+        format_money_amount(frame.text_0, 30, ((Cash *)(u8 *)&o_frame_0)->get_converted_amount(6), 6);
+        s32 v1 = v2 * 581;
+        format_text(text_buffer, g_0099b844, *(s8 *)(v1 + (s32)clubs + 82), *(s8 *)(v1 + (s32)clubs + 82), &clubs->short_name[v1], frame.text_0);
+        a3->set_text(text_buffer);
+        a3->add_replacement(&clubs->short_name[v1], 2005, v1 + (s32)clubs);
     }
 }

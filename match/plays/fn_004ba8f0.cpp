@@ -1,2588 +1,2583 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009a51b0[];
-extern "C" s32 g_00ae3138;
-extern "C" u8 g_00de1f64[];
-extern "C" u32 fn_00944c9f(s32, s32, ...);
-
-u32 fn_004ba8f0(s16 a1, s8 a2)
+u32 get_stage_name_gender(s16 name_id, s8 short_form)
 {
-    u32 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    u32 v5;
-    u32 v6;
-    u32 v7;
-    u32 v8;
-    u32 v9;
-    u32 v10;
-    u32 v11;
-    u32 v12;
-    u32 v13;
-    u32 v14;
-    u32 v15;
-    u32 v16;
-    u32 v17;
-    u32 v18;
-    u32 v19;
-    u32 v20;
-    u32 v21;
-    u32 v22;
-    u32 v23;
-    u32 v24;
-    u32 v25;
-    u32 v26;
-    u32 v27;
-    u32 v28;
-    u32 v29;
-    u32 v30;
-    u32 v31;
-    u32 v32;
-    u32 v33;
-    u32 v34;
-    u32 v35;
-    u32 v36;
-    u32 v37;
-    u32 v38;
-    u32 v39;
-    u32 v40;
-    u32 v41;
-    u32 v42;
-    u32 v43;
-    u32 v44;
-    u32 v45;
-    u32 v46;
-    u32 v47;
-    u32 v48;
-    u32 v49;
-    u32 v50;
-    u32 v51;
-    u32 v52;
-    u32 v53;
-    u32 v54;
-    u32 v55;
-    u32 v56;
-    u32 v57;
-    u32 v58;
-    u32 v59;
-    u32 v60;
-    u32 v61;
-    u32 v62;
-    u32 v63;
-    u32 v64;
-    u32 v65;
-    u32 v66;
-    u32 v67;
-    u32 v68;
-    u32 v69;
-    u32 v70;
-    u32 v71;
-    u32 v72;
-    if (*(s32 *)(g_00ae3138 + 8) == 3 && a2 != 3) {
-        v1 = a1;
-        switch ((s32)v1) {
+    u32 arguments;
+    u32 value;
+    u32 value_2;
+    u32 value_3;
+    u32 value_4;
+    u32 value_5;
+    u32 value_6;
+    u32 value_7;
+    u32 value_8;
+    u32 value_9;
+    u32 value_10;
+    u32 value_11;
+    u32 value_12;
+    u32 value_13;
+    u32 value_14;
+    u32 value_15;
+    u32 value_16;
+    u32 value_17;
+    u32 value_18;
+    u32 value_19;
+    u32 value_20;
+    u32 value_21;
+    u32 value_22;
+    u32 value_23;
+    u32 value_24;
+    u32 value_25;
+    u32 value_26;
+    u32 value_27;
+    u32 value_28;
+    u32 value_29;
+    u32 value_30;
+    u32 value_31;
+    u32 value_32;
+    u32 value_33;
+    u32 value_34;
+    u32 value_35;
+    u32 value_36;
+    u32 value_37;
+    u32 value_38;
+    u32 value_39;
+    u32 value_40;
+    u32 value_41;
+    u32 value_42;
+    u32 value_43;
+    u32 value_44;
+    u32 value_45;
+    u32 value_46;
+    u32 value_47;
+    u32 value_48;
+    u32 value_49;
+    u32 value_50;
+    u32 value_51;
+    u32 value_52;
+    u32 value_53;
+    u32 value_54;
+    u32 value_55;
+    u32 value_56;
+    u32 value_57;
+    u32 value_58;
+    u32 value_59;
+    u32 value_60;
+    u32 value_61;
+    u32 value_62;
+    u32 value_63;
+    u32 value_64;
+    u32 value_65;
+    u32 value_66;
+    u32 value_67;
+    u32 value_68;
+    u32 value_69;
+    u32 value_70;
+    u32 value_71;
+    if (game_settings->language == 3 && short_form != 3) {
+        arguments = name_id;
+        switch ((s32)arguments) {
         case 6:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 7:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 8:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 9:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 15:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 16:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 17:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 18:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 19:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 26:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 27:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 28:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 29:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 35:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 36:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 37:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 38:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 39:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 45:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 46:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 47:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 48:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 49:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 55:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 56:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 57:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 58:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 59:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 65:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 66:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 67:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 68:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 69:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 75:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 76:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 77:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 78:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 79:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 85:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 86:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 87:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 88:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 89:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 95:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 96:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 97:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 98:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 99:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 105:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 106:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 107:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 108:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 109:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 115:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 116:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 117:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 118:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 119:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 126:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 127:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 128:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 129:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 136:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 137:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 138:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 139:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 145:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 146:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 147:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 148:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 149:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 156:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 157:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 158:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 159:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 165:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 166:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 167:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 168:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 169:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 175:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 176:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 177:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 178:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 179:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 185:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 186:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 187:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 188:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 189:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 195:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 196:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 197:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 198:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 199:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 205:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 206:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 207:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 208:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 209:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 215:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 216:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 217:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 218:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 219:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 225:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 226:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 227:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 228:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 229:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 235:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 236:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 237:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 238:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 239:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 241:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 242:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 245:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 246:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 247:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 248:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 249:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 251:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 252:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 255:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 256:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 257:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 258:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 259:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 261:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 262:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 265:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 266:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 267:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 268:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 269:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 271:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 272:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 275:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 276:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 277:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 278:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 279:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 281:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 282:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 285:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 286:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 287:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 288:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 289:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 291:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 292:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 295:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 296:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 297:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 298:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 299:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 301:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 302:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 303:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 304:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 305:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 306:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 307:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 308:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 309:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 315:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 316:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 317:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 318:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 319:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 321:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 322:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 325:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 326:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 327:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 328:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 329:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 331:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 332:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 335:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 336:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 337:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 338:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 339:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 341:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 342:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 345:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 346:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 347:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 348:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 349:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 351:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 352:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 355:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 356:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 357:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 358:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 359:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 361:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 362:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 365:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 366:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 367:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 368:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 369:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 371:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 372:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 375:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 376:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 377:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 378:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 379:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 380:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 381:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 382:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 383:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 384:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 385:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 386:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 387:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 388:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 389:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 390:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 391:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 392:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 393:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 394:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 395:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 396:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 397:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 398:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 399:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 400:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 401:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 402:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 403:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 404:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 405:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 406:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 407:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 408:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 409:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 410:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 411:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 412:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 413:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 414:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 415:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 416:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 417:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 418:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 419:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 420:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 421:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 422:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 423:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 424:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 425:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 426:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 427:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 428:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 429:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 430:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 431:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 432:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 433:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 434:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 435:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 436:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 437:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 438:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 439:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 440:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 441:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 442:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 443:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 444:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 445:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 446:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 447:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 448:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 449:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 450:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 451:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 452:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 453:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 454:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 455:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 456:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 457:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 458:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 459:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 460:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 461:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 462:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 463:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 464:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 465:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 466:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 467:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 468:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 469:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 470:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 471:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 472:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 473:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 474:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 475:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 476:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 477:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 478:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 479:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 480:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 481:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 482:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 483:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 484:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 485:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 486:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 487:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 488:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 489:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 490:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 491:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 492:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 493:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 494:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 495:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 496:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 497:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 498:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 499:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 500:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 501:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 502:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 503:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 504:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 505:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 506:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 507:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 508:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 509:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 510:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 511:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 512:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 513:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 514:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 515:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 516:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 517:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 518:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 519:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 520:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 521:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 522:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 523:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 524:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 525:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 526:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 527:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 528:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 529:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 530:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 531:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 532:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 533:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 534:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 535:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 536:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 537:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 538:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 539:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 540:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 541:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 542:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 543:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 544:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 545:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 546:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 547:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 548:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 549:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 550:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 551:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 552:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 553:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 554:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 555:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 556:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 557:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 558:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 559:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 560:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 561:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 562:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 563:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 564:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 565:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 566:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 567:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 568:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 569:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 570:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 571:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 572:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 573:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 574:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 575:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 576:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 577:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 578:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 579:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 580:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 581:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 582:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 583:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 584:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 585:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 586:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 587:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 588:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 589:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 590:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 591:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 592:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 593:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 594:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 595:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 596:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 597:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 598:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 599:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 600:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 601:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 602:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 603:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 604:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 605:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 606:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 607:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 608:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 609:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 610:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 611:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 612:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 613:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 614:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 615:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 616:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 617:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 618:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 619:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 620:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 621:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 622:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 623:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 624:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 625:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 626:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 627:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 628:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 629:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 630:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 631:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 632:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 633:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 634:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 635:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 636:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 637:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 638:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 639:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 640:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 641:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 642:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 643:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 644:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 645:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 646:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 647:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 648:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 649:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 650:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 651:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 652:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 653:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 654:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 655:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 656:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 657:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 658:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 659:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 660:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 661:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 662:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 663:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 664:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 665:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 666:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 667:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 668:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 669:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 670:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 671:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 672:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 673:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 674:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 675:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 676:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 677:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 678:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 679:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 680:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 681:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 682:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 683:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 684:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 685:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 686:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 687:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 688:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 689:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 690:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 691:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 692:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 693:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 694:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 695:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 696:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 697:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 698:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 699:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 700:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 701:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 702:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 703:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 704:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 705:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 706:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 707:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 708:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 709:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 710:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 711:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 712:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 713:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 714:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 715:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 716:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 717:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 718:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 719:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 720:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 721:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 722:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 723:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 724:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 725:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 726:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 727:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 728:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 729:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 730:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 731:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 732:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 733:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 734:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 735:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 736:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 737:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 738:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 739:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 740:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 741:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 742:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 743:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 744:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 745:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 746:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 747:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 748:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 749:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 750:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 751:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 752:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 753:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 754:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 755:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 756:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 757:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 758:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 759:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 760:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 761:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 762:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 763:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 764:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 765:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 766:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 767:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 768:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 769:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 770:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 771:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 772:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 773:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 774:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 775:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 776:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 777:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 778:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 779:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 780:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 781:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 782:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 783:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 784:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 785:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 786:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 787:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 788:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 789:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 790:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 791:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 792:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 793:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 794:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 795:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 796:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 797:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 798:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 799:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 800:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 801:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 802:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 803:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 804:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 805:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 806:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 807:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 808:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 809:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 810:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 811:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 812:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 813:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 814:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 815:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 816:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 817:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 818:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 819:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 820:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 821:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 822:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 823:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 824:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 825:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 826:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 827:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 828:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 829:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 830:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 831:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 832:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 833:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 834:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 835:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 836:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 837:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 838:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 839:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 840:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 841:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 842:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 843:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 844:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 845:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 846:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 847:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 848:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 849:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 850:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 851:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 852:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 853:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 854:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 855:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 856:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 857:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 858:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 859:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 860:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 861:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 862:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 863:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 864:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 865:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 866:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 867:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 868:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 869:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 870:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 871:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 872:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 873:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 874:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 875:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 876:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 877:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 878:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 879:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 880:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 881:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 882:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 883:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 884:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 885:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 886:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 887:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 888:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 889:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 890:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 891:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 892:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 893:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 894:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 895:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 896:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 897:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 898:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 899:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 900:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 901:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 902:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 903:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 904:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 905:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 906:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 907:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 908:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 909:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 910:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 911:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 912:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 913:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 914:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 915:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 916:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 917:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 918:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 919:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 920:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 921:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 922:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 923:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 924:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 925:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 926:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 927:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 928:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 929:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 930:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 931:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 932:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 933:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 934:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 935:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 936:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 937:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 938:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 939:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 940:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 941:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 942:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 943:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 944:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 945:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 946:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 947:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 948:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 949:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 950:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 951:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 952:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 953:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 954:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 955:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 956:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 957:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 958:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 959:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 960:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 961:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 962:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 963:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 964:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 965:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 966:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 967:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 968:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 969:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 970:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 971:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 972:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 973:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 974:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 975:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 976:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 977:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 978:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 979:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 980:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 981:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 982:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 983:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 984:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 985:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 986:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 987:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 988:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 989:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 990:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 991:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 992:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 993:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 994:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 995:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 996:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 997:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 998:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 999:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         default:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 10:
             goto L18_l;
@@ -3173,15 +3168,15 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
         case 1116:
             goto L79_l;
         case 1052:
-            goto L105_l;
+            return 4;
         case 1097:
-            goto L105_l;
+            return 4;
         case 1098:
-            goto L105_l;
+            return 4;
         case 1105:
-            goto L105_l;
+            return 4;
         case 1146:
-            goto L105_l;
+            return 4;
         case 0:
             goto L241_l;
         case 330:
@@ -3232,2513 +3227,2513 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             goto L241_l;
         }
     }
-    if (*(s32 *)(g_00ae3138 + 8) == 3 && a2 == 3) {
-        v1 = a1;
-        switch ((s32)v1) {
+    if (game_settings->language == 3 && short_form == 3) {
+        arguments = name_id;
+        switch ((s32)arguments) {
         case 6:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 7:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 8:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 9:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 15:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 16:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 17:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 18:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 19:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 26:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 27:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 28:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 29:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 35:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 36:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 37:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 38:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 39:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 45:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 46:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 47:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 48:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 49:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 55:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 56:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 57:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 58:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 59:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 65:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 66:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 67:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 68:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 69:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 75:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 76:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 77:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 78:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 79:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 85:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 86:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 87:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 88:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 89:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 95:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 96:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 97:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 98:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 99:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 105:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 106:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 107:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 108:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 109:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 115:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 116:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 117:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 118:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 119:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 126:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 127:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 128:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 129:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 136:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 137:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 138:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 139:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 145:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 146:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 147:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 148:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 149:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 156:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 157:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 158:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 159:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 165:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 166:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 167:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 168:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 169:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 175:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 176:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 177:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 178:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 179:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 185:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 186:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 187:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 188:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 189:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 195:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 196:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 197:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 198:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 199:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 205:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 206:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 207:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 208:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 209:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 215:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 216:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 217:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 218:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 219:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 225:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 226:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 227:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 228:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 229:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 235:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 236:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 237:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 238:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 239:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 241:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 242:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 245:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 246:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 247:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 248:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 249:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 251:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 252:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 255:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 256:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 257:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 258:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 259:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 261:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 262:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 265:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 266:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 267:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 268:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 269:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 271:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 272:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 275:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 276:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 277:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 278:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 279:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 281:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 282:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 285:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 286:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 287:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 288:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 289:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 291:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 292:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 295:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 296:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 297:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 298:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 299:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 301:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 302:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 303:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 304:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 305:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 306:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 307:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 308:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 309:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 315:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 316:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 317:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 318:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 319:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 321:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 322:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 325:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 326:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 327:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 328:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 329:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 331:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 332:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 335:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 336:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 337:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 338:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 339:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 341:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 342:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 345:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 346:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 347:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 348:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 349:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 351:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 352:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 355:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 356:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 357:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 358:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 359:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 361:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 362:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 365:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 366:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 367:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 368:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 369:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 371:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 372:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 375:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 376:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 377:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 378:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 379:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 380:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 381:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 382:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 383:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 384:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 385:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 386:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 387:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 388:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 389:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 390:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 391:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 392:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 393:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 394:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 395:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 396:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 397:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 398:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 399:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 400:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 401:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 402:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 403:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 404:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 405:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 406:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 407:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 408:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 409:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 410:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 411:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 412:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 413:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 414:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 415:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 416:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 417:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 418:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 419:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 420:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 421:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 422:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 423:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 424:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 425:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 426:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 427:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 428:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 429:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 430:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 431:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 432:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 433:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 434:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 435:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 436:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 437:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 438:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 439:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 440:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 441:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 442:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 443:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 444:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 445:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 446:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 447:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 448:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 449:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 450:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 451:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 452:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 453:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 454:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 455:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 456:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 457:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 458:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 459:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 460:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 461:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 462:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 463:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 464:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 465:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 466:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 467:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 468:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 469:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 470:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 471:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 472:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 473:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 474:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 475:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 476:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 477:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 478:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 479:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 480:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 481:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 482:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 483:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 484:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 485:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 486:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 487:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 488:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 489:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 490:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 491:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 492:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 493:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 494:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 495:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 496:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 497:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 498:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 499:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 500:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 501:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 502:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 503:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 504:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 505:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 506:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 507:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 508:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 509:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 510:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 511:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 512:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 513:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 514:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 515:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 516:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 517:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 518:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 519:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 520:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 521:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 522:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 523:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 524:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 525:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 526:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 527:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 528:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 529:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 530:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 531:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 532:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 533:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 534:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 535:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 536:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 537:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 538:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 539:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 540:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 541:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 542:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 543:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 544:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 545:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 546:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 547:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 548:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 549:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 550:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 551:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 552:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 553:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 554:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 555:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 556:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 557:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 558:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 559:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 560:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 561:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 562:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 563:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 564:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 565:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 566:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 567:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 568:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 569:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 570:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 571:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 572:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 573:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 574:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 575:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 576:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 577:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 578:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 579:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 580:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 581:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 582:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 583:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 584:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 585:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 586:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 587:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 588:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 589:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 590:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 591:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 592:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 593:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 594:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 595:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 596:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 597:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 598:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 599:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 600:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 601:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 602:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 603:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 604:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 605:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 606:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 607:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 608:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 609:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 610:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 611:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 612:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 613:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 614:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 615:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 616:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 617:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 618:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 619:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 620:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 621:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 622:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 623:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 624:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 625:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 626:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 627:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 628:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 629:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 630:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 631:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 632:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 633:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 634:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 635:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 636:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 637:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 638:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 639:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 640:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 641:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 642:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 643:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 644:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 645:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 646:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 647:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 648:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 649:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 650:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 651:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 652:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 653:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 654:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 655:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 656:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 657:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 658:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 659:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 660:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 661:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 662:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 663:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 664:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 665:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 666:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 667:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 668:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 669:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 670:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 671:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 672:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 673:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 674:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 675:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 676:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 677:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 678:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 679:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 680:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 681:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 682:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 683:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 684:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 685:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 686:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 687:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 688:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 689:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 690:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 691:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 692:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 693:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 694:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 695:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 696:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 697:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 698:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 699:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 700:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 701:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 702:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 703:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 704:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 705:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 706:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 707:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 708:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 709:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 710:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 711:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 712:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 713:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 714:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 715:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 716:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 717:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 718:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 719:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 720:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 721:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 722:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 723:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 724:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 725:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 726:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 727:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 728:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 729:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 730:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 731:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 732:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 733:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 734:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 735:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 736:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 737:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 738:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 739:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 740:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 741:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 742:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 743:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 744:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 745:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 746:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 747:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 748:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 749:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 750:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 751:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 752:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 753:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 754:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 755:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 756:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 757:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 758:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 759:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 760:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 761:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 762:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 763:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 764:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 765:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 766:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 767:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 768:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 769:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 770:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 771:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 772:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 773:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 774:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 775:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 776:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 777:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 778:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 779:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 780:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 781:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 782:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 783:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 784:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 785:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 786:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 787:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 788:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 789:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 790:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 791:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 792:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 793:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 794:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 795:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 796:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 797:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 798:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 799:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 800:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 801:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 802:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 803:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 804:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 805:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 806:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 807:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 808:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 809:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 810:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 811:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 812:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 813:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 814:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 815:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 816:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 817:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 818:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 819:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 820:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 821:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 822:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 823:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 824:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 825:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 826:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 827:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 828:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 829:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 830:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 831:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 832:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 833:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 834:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 835:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 836:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 837:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 838:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 839:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 840:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 841:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 842:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 843:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 844:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 845:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 846:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 847:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 848:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 849:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 850:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 851:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 852:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 853:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 854:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 855:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 856:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 857:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 858:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 859:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 860:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 861:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 862:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 863:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 864:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 865:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 866:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 867:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 868:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 869:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 870:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 871:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 872:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 873:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 874:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 875:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 876:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 877:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 878:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 879:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 880:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 881:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 882:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 883:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 884:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 885:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 886:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 887:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 888:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 889:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 890:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 891:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 892:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 893:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 894:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 895:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 896:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 897:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 898:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 899:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 900:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 901:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 902:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 903:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 904:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 905:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 906:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 907:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 908:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 909:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 910:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 911:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 912:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 913:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 914:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 915:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 916:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 917:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 918:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 919:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 920:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 921:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 922:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 923:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 924:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 925:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 926:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 927:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 928:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 929:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 930:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 931:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 932:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 933:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 934:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 935:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 936:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 937:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 938:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 939:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 940:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 941:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 942:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 943:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 944:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 945:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 946:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 947:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 948:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 949:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 950:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 951:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 952:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 953:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 954:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 955:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 956:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 957:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 958:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 959:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 960:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 961:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 962:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 963:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 964:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 965:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 966:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 967:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 968:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 969:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 970:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 971:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 972:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 973:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 974:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 975:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 976:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 977:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 978:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 979:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 980:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 981:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 982:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 983:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 984:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 985:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 986:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 987:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 988:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 989:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 990:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 991:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 992:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 993:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 994:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 995:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 996:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 997:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 998:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 999:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 1052:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         default:
-            fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+            print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
         case 10:
             goto L18_l;
@@ -6101,251 +6096,251 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
         case 1116:
             goto L79_l;
         case 3:
-            goto L105_l;
+            return 4;
         case 4:
-            goto L105_l;
+            return 4;
         case 11:
-            goto L105_l;
+            return 4;
         case 12:
-            goto L105_l;
+            return 4;
         case 13:
-            goto L105_l;
+            return 4;
         case 14:
-            goto L105_l;
+            return 4;
         case 21:
-            goto L105_l;
+            return 4;
         case 22:
-            goto L105_l;
+            return 4;
         case 23:
-            goto L105_l;
+            return 4;
         case 24:
-            goto L105_l;
+            return 4;
         case 25:
-            goto L105_l;
+            return 4;
         case 31:
-            goto L105_l;
+            return 4;
         case 32:
-            goto L105_l;
+            return 4;
         case 33:
-            goto L105_l;
+            return 4;
         case 34:
-            goto L105_l;
+            return 4;
         case 41:
-            goto L105_l;
+            return 4;
         case 42:
-            goto L105_l;
+            return 4;
         case 43:
-            goto L105_l;
+            return 4;
         case 44:
-            goto L105_l;
+            return 4;
         case 51:
-            goto L105_l;
+            return 4;
         case 52:
-            goto L105_l;
+            return 4;
         case 53:
-            goto L105_l;
+            return 4;
         case 54:
-            goto L105_l;
+            return 4;
         case 61:
-            goto L105_l;
+            return 4;
         case 62:
-            goto L105_l;
+            return 4;
         case 63:
-            goto L105_l;
+            return 4;
         case 64:
-            goto L105_l;
+            return 4;
         case 71:
-            goto L105_l;
+            return 4;
         case 72:
-            goto L105_l;
+            return 4;
         case 73:
-            goto L105_l;
+            return 4;
         case 74:
-            goto L105_l;
+            return 4;
         case 81:
-            goto L105_l;
+            return 4;
         case 82:
-            goto L105_l;
+            return 4;
         case 83:
-            goto L105_l;
+            return 4;
         case 84:
-            goto L105_l;
+            return 4;
         case 91:
-            goto L105_l;
+            return 4;
         case 92:
-            goto L105_l;
+            return 4;
         case 93:
-            goto L105_l;
+            return 4;
         case 94:
-            goto L105_l;
+            return 4;
         case 101:
-            goto L105_l;
+            return 4;
         case 102:
-            goto L105_l;
+            return 4;
         case 103:
-            goto L105_l;
+            return 4;
         case 104:
-            goto L105_l;
+            return 4;
         case 111:
-            goto L105_l;
+            return 4;
         case 112:
-            goto L105_l;
+            return 4;
         case 113:
-            goto L105_l;
+            return 4;
         case 114:
-            goto L105_l;
+            return 4;
         case 120:
-            goto L105_l;
+            return 4;
         case 121:
-            goto L105_l;
+            return 4;
         case 122:
-            goto L105_l;
+            return 4;
         case 123:
-            goto L105_l;
+            return 4;
         case 124:
-            goto L105_l;
+            return 4;
         case 125:
-            goto L105_l;
+            return 4;
         case 130:
-            goto L105_l;
+            return 4;
         case 131:
-            goto L105_l;
+            return 4;
         case 132:
-            goto L105_l;
+            return 4;
         case 133:
-            goto L105_l;
+            return 4;
         case 134:
-            goto L105_l;
+            return 4;
         case 135:
-            goto L105_l;
+            return 4;
         case 140:
-            goto L105_l;
+            return 4;
         case 141:
-            goto L105_l;
+            return 4;
         case 142:
-            goto L105_l;
+            return 4;
         case 143:
-            goto L105_l;
+            return 4;
         case 144:
-            goto L105_l;
+            return 4;
         case 150:
-            goto L105_l;
+            return 4;
         case 151:
-            goto L105_l;
+            return 4;
         case 152:
-            goto L105_l;
+            return 4;
         case 153:
-            goto L105_l;
+            return 4;
         case 154:
-            goto L105_l;
+            return 4;
         case 155:
-            goto L105_l;
+            return 4;
         case 160:
-            goto L105_l;
+            return 4;
         case 161:
-            goto L105_l;
+            return 4;
         case 162:
-            goto L105_l;
+            return 4;
         case 163:
-            goto L105_l;
+            return 4;
         case 164:
-            goto L105_l;
+            return 4;
         case 170:
-            goto L105_l;
+            return 4;
         case 173:
-            goto L105_l;
+            return 4;
         case 181:
-            goto L105_l;
+            return 4;
         case 182:
-            goto L105_l;
+            return 4;
         case 183:
-            goto L105_l;
+            return 4;
         case 184:
-            goto L105_l;
+            return 4;
         case 190:
-            goto L105_l;
+            return 4;
         case 191:
-            goto L105_l;
+            return 4;
         case 192:
-            goto L105_l;
+            return 4;
         case 193:
-            goto L105_l;
+            return 4;
         case 194:
-            goto L105_l;
+            return 4;
         case 201:
-            goto L105_l;
+            return 4;
         case 202:
-            goto L105_l;
+            return 4;
         case 203:
-            goto L105_l;
+            return 4;
         case 204:
-            goto L105_l;
+            return 4;
         case 211:
-            goto L105_l;
+            return 4;
         case 212:
-            goto L105_l;
+            return 4;
         case 213:
-            goto L105_l;
+            return 4;
         case 214:
-            goto L105_l;
+            return 4;
         case 220:
-            goto L105_l;
+            return 4;
         case 253:
-            goto L105_l;
+            return 4;
         case 254:
-            goto L105_l;
+            return 4;
         case 273:
-            goto L105_l;
+            return 4;
         case 274:
-            goto L105_l;
+            return 4;
         case 283:
-            goto L105_l;
+            return 4;
         case 284:
-            goto L105_l;
+            return 4;
         case 293:
-            goto L105_l;
+            return 4;
         case 294:
-            goto L105_l;
+            return 4;
         case 310:
-            goto L105_l;
+            return 4;
         case 311:
-            goto L105_l;
+            return 4;
         case 312:
-            goto L105_l;
+            return 4;
         case 313:
-            goto L105_l;
+            return 4;
         case 314:
-            goto L105_l;
+            return 4;
         case 320:
-            goto L105_l;
+            return 4;
         case 323:
-            goto L105_l;
+            return 4;
         case 324:
-            goto L105_l;
+            return 4;
         case 350:
-            goto L105_l;
+            return 4;
         case 353:
-            goto L105_l;
+            return 4;
         case 354:
-            goto L105_l;
+            return 4;
         case 370:
-            goto L105_l;
+            return 4;
         case 373:
-            goto L105_l;
+            return 4;
         case 374:
-            goto L105_l;
+            return 4;
         case 1045:
-            goto L105_l;
+            return 4;
         case 1046:
-            goto L105_l;
+            return 4;
         case 1097:
-            goto L105_l;
+            return 4;
         case 1098:
-            goto L105_l;
+            return 4;
         case 1105:
-            goto L105_l;
+            return 4;
         case 1146:
-            goto L105_l;
+            return 4;
         case 0:
             goto L241_l;
         case 330:
@@ -6386,12 +6381,12 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             goto L241_l;
         }
     }
-    v1 = *(s32 *)(g_00ae3138 + 8);
-    if (v1 == 2 && a2 != 3) {
-        if (a1 < 50) {
-            v1 = a1;
-            v72 = v1 - 1;
-            switch ((s32)v72) {
+    arguments = game_settings->language;
+    if (arguments == 2 && short_form != 3) {
+        if (name_id < 50) {
+            arguments = name_id;
+            value_71 = arguments - 1;
+            switch ((s32)value_71) {
             case 0:
             case 1:
             case 3:
@@ -6423,10 +6418,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 100) {
-            v1 = a1;
-            v71 = v1 - 50;
-            switch ((s32)v71) {
+        } else if (name_id < 100) {
+            arguments = name_id;
+            value_70 = arguments - 50;
+            switch ((s32)value_70) {
             case 0:
             case 1:
             case 2:
@@ -6456,10 +6451,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 160) {
-            v1 = a1;
-            v70 = v1 - 100;
-            switch ((s32)v70) {
+        } else if (name_id < 160) {
+            arguments = name_id;
+            value_69 = arguments - 100;
+            switch ((s32)value_69) {
             case 0:
             case 1:
             case 2:
@@ -6499,10 +6494,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1000) {
-            v1 = a1;
-            v69 = v1 - 160;
-            switch ((s32)v69) {
+        } else if (name_id < 1000) {
+            arguments = name_id;
+            value_68 = arguments - 160;
+            switch ((s32)value_68) {
             case 1:
             case 2:
             case 31:
@@ -6591,10 +6586,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1020) {
-            v1 = a1;
-            v68 = v1 - 1000;
-            switch ((s32)v68) {
+        } else if (name_id < 1020) {
+            arguments = name_id;
+            value_67 = arguments - 1000;
+            switch ((s32)value_67) {
             case 0:
                 goto L18_l;
             case 1:
@@ -6638,10 +6633,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1036) {
-            v1 = a1;
-            v67 = v1 - 1020;
-            switch ((s32)v67) {
+        } else if (name_id < 1036) {
+            arguments = name_id;
+            value_66 = arguments - 1020;
+            switch ((s32)value_66) {
             case 1:
                 goto L18_l;
             case 2:
@@ -6677,10 +6672,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1048) {
-            v1 = a1;
-            v66 = v1 - 1036;
-            switch ((s32)v66) {
+        } else if (name_id < 1048) {
+            arguments = name_id;
+            value_65 = arguments - 1036;
+            switch ((s32)value_65) {
             case 9:
                 goto L50_l;
             case 10:
@@ -6709,10 +6704,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 goto L241_l;
             }
         } else {
-            v1 = a1;
-            if (a1 < 1055) {
-                v65 = v1 - 1048;
-                switch ((s32)v65) {
+            arguments = name_id;
+            if (name_id < 1055) {
+                value_64 = arguments - 1048;
+                switch ((s32)value_64) {
                 case 0:
                 case 1:
                     goto L18_l;
@@ -6727,8 +6722,8 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     goto L240_l;
                 }
             } else {
-                v64 = v1 - 1055;
-                switch ((s32)v64) {
+                value_63 = arguments - 1055;
+                switch ((s32)value_63) {
                 case 0:
                     goto L18_l;
                 case 1:
@@ -6936,11 +6931,11 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 }
             }
         }
-    } else if (v1 == 2 && a2 == 3) {
-        if (a1 < 50) {
-            v1 = a1;
-            v63 = v1 - 1;
-            switch ((s32)v63) {
+    } else if (arguments == 2 && short_form == 3) {
+        if (name_id < 50) {
+            arguments = name_id;
+            value_62 = arguments - 1;
+            switch ((s32)value_62) {
             case 9:
             case 19:
             case 29:
@@ -6972,10 +6967,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 100) {
-            v1 = a1;
-            v62 = v1 - 50;
-            switch ((s32)v62) {
+        } else if (name_id < 100) {
+            arguments = name_id;
+            value_61 = arguments - 50;
+            switch ((s32)value_61) {
             case 0:
             case 10:
             case 20:
@@ -7006,10 +7001,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 160) {
-            v1 = a1;
-            v61 = v1 - 100;
-            switch ((s32)v61) {
+        } else if (name_id < 160) {
+            arguments = name_id;
+            value_60 = arguments - 100;
+            switch ((s32)value_60) {
             case 0:
             case 10:
                 goto L18_l;
@@ -7048,10 +7043,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1000) {
-            v1 = a1;
-            v60 = v1 - 160;
-            switch ((s32)v60) {
+        } else if (name_id < 1000) {
+            arguments = name_id;
+            value_59 = arguments - 160;
+            switch ((s32)value_59) {
             case 40:
             case 50:
             case 60:
@@ -7140,10 +7135,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1020) {
-            v1 = a1;
-            v59 = v1 - 1000;
-            switch ((s32)v59) {
+        } else if (name_id < 1020) {
+            arguments = name_id;
+            value_58 = arguments - 1000;
+            switch ((s32)value_58) {
             case 0:
                 goto L18_l;
             case 1:
@@ -7187,10 +7182,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1036) {
-            v1 = a1;
-            v58 = v1 - 1020;
-            switch ((s32)v58) {
+        } else if (name_id < 1036) {
+            arguments = name_id;
+            value_57 = arguments - 1020;
+            switch ((s32)value_57) {
             case 0:
                 goto L18_l;
             case 1:
@@ -7226,10 +7221,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1048) {
-            v1 = a1;
-            v57 = v1 - 1036;
-            switch ((s32)v57) {
+        } else if (name_id < 1048) {
+            arguments = name_id;
+            value_56 = arguments - 1036;
+            switch ((s32)value_56) {
             case 0:
                 goto L18_l;
             case 1:
@@ -7258,10 +7253,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 goto L241_l;
             }
         } else {
-            v1 = a1;
-            if (a1 < 1055) {
-                v56 = v1 - 1048;
-                switch ((s32)v56) {
+            arguments = name_id;
+            if (name_id < 1055) {
+                value_55 = arguments - 1048;
+                switch ((s32)value_55) {
                 case 0:
                 case 1:
                     goto L50_l;
@@ -7274,8 +7269,8 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     goto L240_l;
                 }
             } else {
-                v1 = v1 - 1055;
-                switch ((s32)v1) {
+                arguments -= 1055;
+                switch ((s32)arguments) {
                 case 0:
                     goto L18_l;
                 case 1:
@@ -7484,11 +7479,11 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             }
         }
     }
-    if (v1 == 5 && a2 != 3) {
-        if (a1 < 50) {
-            v1 = a1;
-            v55 = v1 - 1;
-            switch ((s32)v55) {
+    if (arguments == 5 && short_form != 3) {
+        if (name_id < 50) {
+            arguments = name_id;
+            value_54 = arguments - 1;
+            switch ((s32)value_54) {
             case 0:
             case 1:
             case 2:
@@ -7519,10 +7514,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 100) {
-            v1 = a1;
-            v54 = v1 - 50;
-            switch ((s32)v54) {
+        } else if (name_id < 100) {
+            arguments = name_id;
+            value_53 = arguments - 50;
+            switch ((s32)value_53) {
             case 0:
             case 1:
             case 2:
@@ -7552,10 +7547,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 160) {
-            v1 = a1;
-            v53 = v1 - 100;
-            switch ((s32)v53) {
+        } else if (name_id < 160) {
+            arguments = name_id;
+            value_52 = arguments - 100;
+            switch ((s32)value_52) {
             case 0:
             case 1:
             case 2:
@@ -7594,10 +7589,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1000) {
-            v1 = a1;
-            v52 = v1 - 160;
-            switch ((s32)v52) {
+        } else if (name_id < 1000) {
+            arguments = name_id;
+            value_51 = arguments - 160;
+            switch ((s32)value_51) {
             case 1:
             case 2:
             case 3:
@@ -7685,10 +7680,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1020) {
-            v1 = a1;
-            v51 = v1 - 1000;
-            switch ((s32)v51) {
+        } else if (name_id < 1020) {
+            arguments = name_id;
+            value_50 = arguments - 1000;
+            switch ((s32)value_50) {
             case 0:
                 goto L79_l;
             case 1:
@@ -7732,10 +7727,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1036) {
-            v1 = a1;
-            v50 = v1 - 1020;
-            switch ((s32)v50) {
+        } else if (name_id < 1036) {
+            arguments = name_id;
+            value_49 = arguments - 1020;
+            switch ((s32)value_49) {
             case 0:
                 goto L50_l;
             case 1:
@@ -7771,10 +7766,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1048) {
-            v1 = a1;
-            v49 = v1 - 1036;
-            switch ((s32)v49) {
+        } else if (name_id < 1048) {
+            arguments = name_id;
+            value_48 = arguments - 1036;
+            switch ((s32)value_48) {
             case 3:
                 goto L18_l;
             case 4:
@@ -7803,10 +7798,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 goto L240_l;
             }
         } else {
-            v1 = a1;
-            if (a1 < 1055) {
-                v48 = v1 - 1048;
-                switch ((s32)v48) {
+            arguments = name_id;
+            if (name_id < 1055) {
+                value_47 = arguments - 1048;
+                switch ((s32)value_47) {
                 case 4:
                     goto L18_l;
                 case 5:
@@ -7825,8 +7820,8 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     goto L240_l;
                 }
             } else {
-                v47 = v1 - 1055;
-                switch ((s32)v47) {
+                value_46 = arguments - 1055;
+                switch ((s32)value_46) {
                 case 17:
                     goto L18_l;
                 case 18:
@@ -8034,11 +8029,11 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 }
             }
         }
-    } else if (v1 == 5 && a2 == 3) {
-        if (a1 < 50) {
-            v1 = a1;
-            v46 = v1 - 1;
-            switch ((s32)v46) {
+    } else if (arguments == 5 && short_form == 3) {
+        if (name_id < 50) {
+            arguments = name_id;
+            value_45 = arguments - 1;
+            switch ((s32)value_45) {
             case 9:
             case 19:
             case 29:
@@ -8066,14 +8061,14 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 41:
             case 42:
             case 43:
-                goto L105_l;
+                return 4;
             default:
                 goto L240_l;
             }
-        } else if (a1 < 100) {
-            v1 = a1;
-            v45 = v1 - 50;
-            switch ((s32)v45) {
+        } else if (name_id < 100) {
+            arguments = name_id;
+            value_44 = arguments - 50;
+            switch ((s32)value_44) {
             case 0:
             case 10:
             case 20:
@@ -8100,14 +8095,14 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 42:
             case 43:
             case 44:
-                goto L105_l;
+                return 4;
             default:
                 goto L240_l;
             }
-        } else if (a1 < 160) {
-            v1 = a1;
-            v44 = v1 - 100;
-            switch ((s32)v44) {
+        } else if (name_id < 160) {
+            arguments = name_id;
+            value_43 = arguments - 100;
+            switch ((s32)value_43) {
             case 0:
             case 10:
                 goto L18_l;
@@ -8143,14 +8138,14 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 52:
             case 53:
             case 54:
-                goto L105_l;
+                return 4;
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1000) {
-            v1 = a1;
-            v43 = v1 - 160;
-            switch ((s32)v43) {
+        } else if (name_id < 1000) {
+            arguments = name_id;
+            value_42 = arguments - 160;
+            switch ((s32)value_42) {
             case 40:
             case 50:
             case 60:
@@ -8236,14 +8231,14 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 200:
             case 203:
             case 204:
-                goto L105_l;
+                return 4;
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1020) {
-            v1 = a1;
-            v42 = v1 - 1000;
-            switch ((s32)v42) {
+        } else if (name_id < 1020) {
+            arguments = name_id;
+            value_41 = arguments - 1000;
+            switch ((s32)value_41) {
             case 0:
                 goto L79_l;
             case 1:
@@ -8287,10 +8282,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1036) {
-            v1 = a1;
-            v41 = v1 - 1020;
-            switch ((s32)v41) {
+        } else if (name_id < 1036) {
+            arguments = name_id;
+            value_40 = arguments - 1020;
+            switch ((s32)value_40) {
             case 0:
                 goto L50_l;
             case 1:
@@ -8326,10 +8321,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1048) {
-            v1 = a1;
-            v40 = v1 - 1036;
-            switch ((s32)v40) {
+        } else if (name_id < 1048) {
+            arguments = name_id;
+            value_39 = arguments - 1036;
+            switch ((s32)value_39) {
             case 3:
                 goto L18_l;
             case 4:
@@ -8358,10 +8353,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 goto L240_l;
             }
         } else {
-            v1 = a1;
-            if (a1 < 1055) {
-                v39 = v1 - 1048;
-                switch ((s32)v39) {
+            arguments = name_id;
+            if (name_id < 1055) {
+                value_38 = arguments - 1048;
+                switch ((s32)value_38) {
                 case 4:
                     goto L18_l;
                 case 5:
@@ -8380,8 +8375,8 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     goto L240_l;
                 }
             } else {
-                v38 = v1 - 1055;
-                switch ((s32)v38) {
+                value_37 = arguments - 1055;
+                switch ((s32)value_37) {
                 case 17:
                     goto L18_l;
                 case 18:
@@ -8590,11 +8585,11 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             }
         }
     }
-    if (v1 == 9 && a2 != 3) {
-        if (a1 < 50) {
-            v1 = a1;
-            v37 = v1 - 1;
-            switch ((s32)v37) {
+    if (arguments == 9 && short_form != 3) {
+        if (name_id < 50) {
+            arguments = name_id;
+            value_36 = arguments - 1;
+            switch ((s32)value_36) {
             case 0:
             case 1:
             case 2:
@@ -8626,10 +8621,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 4:
                 goto L241_l;
             }
-        } else if (a1 < 100) {
-            v1 = a1;
-            v36 = v1 - 50;
-            switch ((s32)v36) {
+        } else if (name_id < 100) {
+            arguments = name_id;
+            value_35 = arguments - 50;
+            switch ((s32)value_35) {
             case 0:
             case 1:
             case 2:
@@ -8659,10 +8654,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 160) {
-            v1 = a1;
-            v35 = v1 - 100;
-            switch ((s32)v35) {
+        } else if (name_id < 160) {
+            arguments = name_id;
+            value_34 = arguments - 100;
+            switch ((s32)value_34) {
             case 20:
                 goto L18_l;
             case 0:
@@ -8702,10 +8697,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 40:
                 goto L241_l;
             }
-        } else if (a1 < 1000) {
-            v1 = a1;
-            v34 = v1 - 160;
-            switch ((s32)v34) {
+        } else if (name_id < 1000) {
+            arguments = name_id;
+            value_33 = arguments - 160;
+            switch ((s32)value_33) {
             case 1:
             case 2:
             case 3:
@@ -8793,10 +8788,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 210:
                 goto L241_l;
             }
-        } else if (a1 < 1020) {
-            v1 = a1;
-            v33 = v1 - 1000;
-            switch ((s32)v33) {
+        } else if (name_id < 1020) {
+            arguments = name_id;
+            value_32 = arguments - 1000;
+            switch ((s32)value_32) {
             default:
                 goto L240_l;
             case 0:
@@ -8840,10 +8835,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 19:
                 goto L241_l;
             }
-        } else if (a1 < 1036) {
-            v1 = a1;
-            v32 = v1 - 1020;
-            switch ((s32)v32) {
+        } else if (name_id < 1036) {
+            arguments = name_id;
+            value_31 = arguments - 1020;
+            switch ((s32)value_31) {
             case 0:
                 goto L50_l;
             default:
@@ -8879,10 +8874,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 15:
                 goto L241_l;
             }
-        } else if (a1 < 1048) {
-            v1 = a1;
-            v31 = v1 - 1036;
-            switch ((s32)v31) {
+        } else if (name_id < 1048) {
+            arguments = name_id;
+            value_30 = arguments - 1036;
+            switch ((s32)value_30) {
             case 0:
                 goto L79_l;
             case 1:
@@ -8911,10 +8906,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 goto L241_l;
             }
         } else {
-            v1 = a1;
-            if (a1 < 1055) {
-                v30 = v1 - 1048;
-                switch ((s32)v30) {
+            arguments = name_id;
+            if (name_id < 1055) {
+                value_29 = arguments - 1048;
+                switch ((s32)value_29) {
                 case 2:
                     goto L79_l;
                 case 3:
@@ -8933,8 +8928,8 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     goto L241_l;
                 }
             } else {
-                v29 = v1 - 1055;
-                switch ((s32)v29) {
+                value_28 = arguments - 1055;
+                switch ((s32)value_28) {
                 case 19:
                     goto L79_l;
                 case 20:
@@ -9142,11 +9137,11 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 }
             }
         }
-    } else if (v1 == 9 && a2 == 3) {
-        if (a1 < 50) {
-            v1 = a1;
-            v28 = v1 - 1;
-            switch ((s32)v28) {
+    } else if (arguments == 9 && short_form == 3) {
+        if (name_id < 50) {
+            arguments = name_id;
+            value_27 = arguments - 1;
+            switch ((s32)value_27) {
             case 0:
             case 1:
             case 2:
@@ -9178,10 +9173,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 4:
                 goto L241_l;
             }
-        } else if (a1 < 100) {
-            v1 = a1;
-            v27 = v1 - 50;
-            switch ((s32)v27) {
+        } else if (name_id < 100) {
+            arguments = name_id;
+            value_26 = arguments - 50;
+            switch ((s32)value_26) {
             case 0:
             case 1:
             case 2:
@@ -9211,10 +9206,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 160) {
-            v1 = a1;
-            v26 = v1 - 100;
-            switch ((s32)v26) {
+        } else if (name_id < 160) {
+            arguments = name_id;
+            value_25 = arguments - 100;
+            switch ((s32)value_25) {
             case 20:
             case 35:
                 goto L18_l;
@@ -9253,10 +9248,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             default:
                 goto L240_l;
             }
-        } else if (a1 < 1000) {
-            v1 = a1;
-            v25 = v1 - 160;
-            switch ((s32)v25) {
+        } else if (name_id < 1000) {
+            arguments = name_id;
+            value_24 = arguments - 160;
+            switch ((s32)value_24) {
             case 0:
             case 30:
                 goto L18_l;
@@ -9346,10 +9341,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 134:
                 goto L241_l;
             }
-        } else if (a1 < 1020) {
-            v1 = a1;
-            v24 = v1 - 1000;
-            switch ((s32)v24) {
+        } else if (name_id < 1020) {
+            arguments = name_id;
+            value_23 = arguments - 1000;
+            switch ((s32)value_23) {
             default:
                 goto L240_l;
             case 0:
@@ -9393,10 +9388,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 19:
                 goto L241_l;
             }
-        } else if (a1 < 1036) {
-            v1 = a1;
-            v23 = v1 - 1020;
-            switch ((s32)v23) {
+        } else if (name_id < 1036) {
+            arguments = name_id;
+            value_22 = arguments - 1020;
+            switch ((s32)value_22) {
             case 0:
                 goto L50_l;
             default:
@@ -9432,10 +9427,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             case 15:
                 goto L241_l;
             }
-        } else if (a1 < 1048) {
-            v1 = a1;
-            v22 = v1 - 1036;
-            switch ((s32)v22) {
+        } else if (name_id < 1048) {
+            arguments = name_id;
+            value_21 = arguments - 1036;
+            switch ((s32)value_21) {
             case 5:
                 goto L18_l;
             case 6:
@@ -9464,10 +9459,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 goto L241_l;
             }
         } else {
-            v1 = a1;
-            if (a1 < 1055) {
-                v21 = v1 - 1048;
-                switch ((s32)v21) {
+            arguments = name_id;
+            if (name_id < 1055) {
+                value_20 = arguments - 1048;
+                switch ((s32)value_20) {
                 case 2:
                 case 3:
                 case 5:
@@ -9480,8 +9475,8 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     goto L241_l;
                 }
             } else {
-                v20 = v1 - 1055;
-                switch ((s32)v20) {
+                value_19 = arguments - 1055;
+                switch ((s32)value_19) {
                 case 19:
                     goto L79_l;
                 case 20:
@@ -9690,12 +9685,12 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
             }
         }
     }
-    if (v1 == 4) {
-        if (a2 != 3) {
-            if (a1 < 50) {
-                v1 = a1;
-                v19 = v1 - 1;
-                switch ((s32)v19) {
+    if (arguments == 4) {
+        if (short_form != 3) {
+            if (name_id < 50) {
+                arguments = name_id;
+                value_18 = arguments - 1;
+                switch ((s32)value_18) {
                 case 0:
                 case 1:
                 case 4:
@@ -9724,14 +9719,14 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 case 22:
                 case 32:
                 case 42:
-                    goto L105_l;
+                    return 4;
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 100) {
-                v1 = a1;
-                v18 = v1 - 50;
-                switch ((s32)v18) {
+            } else if (name_id < 100) {
+                arguments = name_id;
+                value_17 = arguments - 50;
+                switch ((s32)value_17) {
                 case 1:
                 case 2:
                 case 11:
@@ -9759,14 +9754,14 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 case 23:
                 case 33:
                 case 43:
-                    goto L105_l;
+                    return 4;
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 160) {
-                v1 = a1;
-                v17 = v1 - 100;
-                switch ((s32)v17) {
+            } else if (name_id < 160) {
+                arguments = name_id;
+                value_16 = arguments - 100;
+                switch ((s32)value_16) {
                 case 25:
                 case 35:
                 case 55:
@@ -9802,16 +9797,16 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 case 13:
                 case 23:
                 case 43:
-                    goto L105_l;
+                    return 4;
                 case 20:
                     goto L196_l;
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 1000) {
-                v1 = a1;
-                v16 = v1 - 160;
-                switch ((s32)v16) {
+            } else if (name_id < 1000) {
+                arguments = name_id;
+                value_15 = arguments - 160;
+                switch ((s32)value_15) {
                 case 2:
                 case 10:
                 case 11:
@@ -9890,7 +9885,7 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 case 73:
                 case 153:
                 case 213:
-                    goto L105_l;
+                    return 4;
                 case 0:
                 case 3:
                 case 4:
@@ -9901,10 +9896,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 1020) {
-                v1 = a1;
-                v15 = v1 - 1000;
-                switch ((s32)v15) {
+            } else if (name_id < 1020) {
+                arguments = name_id;
+                value_14 = arguments - 1000;
+                switch ((s32)value_14) {
                 case 0:
                     goto L79_l;
                 case 1:
@@ -9948,10 +9943,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 1036) {
-                v1 = a1;
-                v14 = v1 - 1020;
-                switch ((s32)v14) {
+            } else if (name_id < 1036) {
+                arguments = name_id;
+                value_13 = arguments - 1020;
+                switch ((s32)value_13) {
                 case 1:
                     goto L79_l;
                 case 2:
@@ -9987,10 +9982,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 1048) {
-                v1 = a1;
-                v13 = v1 - 1036;
-                switch ((s32)v13) {
+            } else if (name_id < 1048) {
+                arguments = name_id;
+                value_12 = arguments - 1036;
+                switch ((s32)value_12) {
                 case 0:
                     goto L50_l;
                 case 1:
@@ -10019,10 +10014,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     goto L240_l;
                 }
             } else {
-                v1 = a1;
-                if (a1 < 1055) {
-                    v12 = v1 - 1048;
-                    switch ((s32)v12) {
+                arguments = name_id;
+                if (name_id < 1055) {
+                    value_11 = arguments - 1048;
+                    switch ((s32)value_11) {
                     case 2:
                     case 3:
                     case 4:
@@ -10037,8 +10032,8 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                         goto L240_l;
                     }
                 } else {
-                    v11 = v1 - 1055;
-                    switch ((s32)v11) {
+                    value_10 = arguments - 1055;
+                    switch ((s32)value_10) {
                     case 17:
                         goto L50_l;
                     case 18:
@@ -10246,11 +10241,11 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     }
                 }
             }
-        } else if (v1 == 4 && a2 == 3) {
-            if (a1 < 50) {
-                v1 = a1;
-                v10 = v1 - 1;
-                switch ((s32)v10) {
+        } else if (arguments == 4 && short_form == 3) {
+            if (name_id < 50) {
+                arguments = name_id;
+                value_9 = arguments - 1;
+                switch ((s32)value_9) {
                 case 0:
                 case 1:
                 case 4:
@@ -10282,10 +10277,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 100) {
-                v1 = a1;
-                v9 = v1 - 50;
-                switch ((s32)v9) {
+            } else if (name_id < 100) {
+                arguments = name_id;
+                value_8 = arguments - 50;
+                switch ((s32)value_8) {
                 case 0:
                 case 1:
                 case 2:
@@ -10315,10 +10310,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 160) {
-                v1 = a1;
-                v8 = v1 - 100;
-                switch ((s32)v8) {
+            } else if (name_id < 160) {
+                arguments = name_id;
+                value_7 = arguments - 100;
+                switch ((s32)value_7) {
                 case 40:
                     goto L50_l;
                 case 20:
@@ -10358,10 +10353,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 1000) {
-                v1 = a1;
-                v7 = v1 - 160;
-                switch ((s32)v7) {
+            } else if (name_id < 1000) {
+                arguments = name_id;
+                value_6 = arguments - 160;
+                switch ((s32)value_6) {
                 case 80:
                 case 83:
                 case 84:
@@ -10451,10 +10446,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 1020) {
-                v1 = a1;
-                v6 = v1 - 1000;
-                switch ((s32)v6) {
+            } else if (name_id < 1020) {
+                arguments = name_id;
+                value_5 = arguments - 1000;
+                switch ((s32)value_5) {
                 case 0:
                     goto L79_l;
                 case 1:
@@ -10498,10 +10493,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 1036) {
-                v1 = a1;
-                v5 = v1 - 1020;
-                switch ((s32)v5) {
+            } else if (name_id < 1036) {
+                arguments = name_id;
+                value_4 = arguments - 1020;
+                switch ((s32)value_4) {
                 case 1:
                     goto L79_l;
                 case 2:
@@ -10537,10 +10532,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                 default:
                     goto L240_l;
                 }
-            } else if (a1 < 1048) {
-                v1 = a1;
-                v4 = v1 - 1036;
-                switch ((s32)v4) {
+            } else if (name_id < 1048) {
+                arguments = name_id;
+                value_3 = arguments - 1036;
+                switch ((s32)value_3) {
                 case 0:
                     goto L50_l;
                 case 1:
@@ -10569,10 +10564,10 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                     goto L240_l;
                 }
             } else {
-                v1 = a1;
-                if (a1 < 1055) {
-                    v3 = v1 - 1048;
-                    switch ((s32)v3) {
+                arguments = name_id;
+                if (name_id < 1055) {
+                    value_2 = arguments - 1048;
+                    switch ((s32)value_2) {
                     case 2:
                     case 3:
                     case 4:
@@ -10587,8 +10582,8 @@ u32 fn_004ba8f0(s16 a1, s8 a2)
                         goto L240_l;
                     }
                 } else {
-                    v2 = v1 - 1055;
-                    switch ((s32)v2) {
+                    value = arguments - 1055;
+                    switch ((s32)value) {
                     case 17:
                         goto L50_l;
                     case 18:
@@ -10807,7 +10802,7 @@ L196_l:;
     return 5;
 L240_l:;
     ;
-    v1 = fn_00944c9f((u32)g_00de1f64, (u32)g_009a51b0, v1);
+    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
     goto L241_l;
 L18_l:;
     ;
@@ -10818,8 +10813,6 @@ L50_l:;
 L79_l:;
     ;
     return 1;
-L105_l:;
-    ;
     return 4;
 L241_l:;
     ;

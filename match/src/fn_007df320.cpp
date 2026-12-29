@@ -1,35 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a799a8[];
-extern "C" u8 g_00a799b8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_007df320(s32, s32, s32);
-};
-
-void T::fn_007df320(s32 a1, s32 a2, s32 a3)
+void RbInternational::get_international_rules_name(char *out, s32 size, s32 form)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a2 < 20) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a799b8, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 159);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    if (size < 20) {
+        REPORT_ERROR(rb_international_source, 159);
         return;
     }
-    fn_0066f4e0(a1, (u32)g_00a799a8);
+    format_text(out, g_00a799a8);
 }

@@ -1,34 +1,25 @@
-#include "match.h"
-
-extern "C" u8 g_009cf624[];
-extern "C" u8 g_009cf740[];
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_00859570(s32, s32);
-};
 
-void T::fn_00859570(s32 a1, s32 a2)
+void SpainRules::get_substitute_limits(s32 competition, s32 limits)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    memset((s32 *)a2, -1, 42);
-    v2 = *(s32 *)a1;
-    if (v2 != *(s32 *)g_009cf624 && v2 != *(s32 *)g_009cf740) {
-        v1 = *(s16 *)(a1 + 44);
-        if (v1 == 2000) {
-            *(s8 *)(a2 + 5) = 4;
+    memset((s32 *)limits, -1, 42);
+    s32 competition_id = *(s32 *)competition;
+    if (competition_id != g_009cf624 && competition_id != g_009cf740) {
+        s16 year = *(s16 *)(competition + 44);
+        if (year == 2000) {
+            *(s8 *)(limits + 5) = 4;
             return;
         }
-        if (v1 != 2001 && v1 != 2002) {
-            *(s8 *)(a2 + 5) = 2;
+        if (year != 2001 && year != 2002) {
+            *(s8 *)(limits + 5) = 2;
             return;
         }
     } else {
-        if (*(s16 *)(a1 + 44) == 2000) {
-            *(s8 *)(a2 + 5) = 4;
+        if (*(s16 *)(competition + 44) == 2000) {
+            *(s8 *)(limits + 5) = 4;
             return;
         }
     }
-    *(s8 *)(a2 + 5) = 3;
+    *(s8 *)(limits + 5) = 3;
 }

@@ -1,37 +1,24 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae28f0[];
-extern "C" u8 g_00ae2c92[];
-struct T {
-    void fn_00556d00(s32, s16);
-    void fn_0055cb20(s32, u8, u8, s32);
-    void fn_007df3c0();
-    void fn_007e9050();
-};
 
-void T::fn_007df3c0()
+void RuleBook::expire_international_records()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(self + 11);
-    for (v1 = 0; v1 < *(s32 *)(self + 19); v1 = v1 + 1, v2 = v2 + 14) {
-        if (*(s32 *)v2 != -1) {
-            if (*(s16 *)(v2 + 6) == -1 && *(s8 *)(v2 + 4) == 0 && *(s8 *)(v2 + 5) == 0) {
-                ((T *)*(s32 *)g_00ae28f0)->fn_0055cb20(*(s32 *)v2, *(s8 *)(self + 4), *(s8 *)(self + 5), -1);
-                *(s32 *)v2 = -1;
-                goto L13_l;
+    s32 record = (s32)this->records;
+    for (s32 i = 0; i < (s32)this->record_count; i = i + 1, record = record + 14) {
+        if (*(s32 *)record != -1) {
+            if (*(s16 *)(record + 6) == -1 && *(s8 *)(record + 4) == 0 && *(s8 *)(record + 5) == 0) {
+                ((Discipline *)*(s32 *)g_00ae28f0)->set_ban_slot((char *)*(s32 *)record, this->field_4, this->field_5, -1);
+                *(s32 *)record = -1;
+                continue;
             }
-            if (*(s16 *)(v2 + 6) != -1) {
-                if (*(u16 *)g_00ae2c92 - *(u16 *)(*(s32 *)(*(s32 *)g_00ae28f0 + 4) + *(s16 *)(v2 + 6) * 20 + 6) >= 4) {
-                    ((T *)*(s32 *)g_00ae28f0)->fn_00556d00(*(s32 *)v2, *(s16 *)(v2 + 6));
-                    ((T *)*(s32 *)g_00ae28f0)->fn_0055cb20(*(s32 *)v2, *(s8 *)(self + 4), *(s8 *)(self + 5), -1);
-                    *(s32 *)v2 = -1;
+            if (*(s16 *)(record + 6) != -1) {
+                if (*(u16 *)&game_year - *(u16 *)(*(s32 *)(*(s32 *)g_00ae28f0 + 4) + *(s16 *)(record + 6) * 20 + 6) >= 4) {
+                    ((Discipline *)*(s32 *)g_00ae28f0)->remove_ban((char *)*(s32 *)record, *(s16 *)(record + 6));
+                    ((Discipline *)*(s32 *)g_00ae28f0)->set_ban_slot((char *)*(s32 *)record, this->field_4, this->field_5, -1);
+                    *(s32 *)record = -1;
                 }
             }
         }
-    L13_l:;
-        ;
     }
-    ((T *)self)->fn_007e9050();
+    compact_player_records();
 }

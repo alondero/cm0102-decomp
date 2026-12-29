@@ -1,15 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b67a50[];
-struct T {
-    void fn_006b55c0(s32);
-};
-
-void fn_005d61b0()
+void reset_optional_window()
 {
-    s32 v1;
-    v1 = *(s32 *)g_00b67a50;
-    if (v1 != 0) {
-        ((T *)v1)->fn_006b55c0(0);
+    MatchDay *window;
+    window = match_day;
+    if (window != 0) {
+        window->step_live_match(0);
     }
 }

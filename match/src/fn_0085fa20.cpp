@@ -1,16 +1,10 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_6 {
     u8 field : 6;
 };
-struct T {
-    s8 fn_0085fa20();
-};
 
-s8 T::fn_0085fa20()
+s8 StaffContracts::is_rolling()
 {
-    s32 self = (s32)this;
-    s8 v1;
-    v1 = ((Bits0_6 *)(self + 53))->field == 1;
-    return v1;
+    s8 result = ((Bits0_6 *)(s32)&this->contract_type)->field == 1;
+    return result;
 }

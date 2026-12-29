@@ -1,39 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf2c0[];
-extern "C" u8 g_009cf314[];
-extern "C" u8 g_009cf348[];
-extern "C" u8 g_009cf360[];
-extern "C" u8 g_009cf3a0[];
-extern "C" u8 g_009cf408[];
-extern "C" u8 g_009cf4ac[];
-extern "C" u8 g_009cfa10[];
-extern "C" u8 g_00ae23a4[];
-
-u32 fn_0053d740(s32 a1, s32 a2)
+u32 is_eu_person(Person *person, Nation *nation)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v2 = *(s32 *)(a1 + 26);
-    if (*(s8 *)(v2 + 127) != 2) {
-        v1 = *(s32 *)v2;
-        if (v1 != *(s32 *)g_009cf4ac) {
-            v4 = *(s32 *)(a1 + 30);
-            if (v4 != 0 && *(s8 *)(v4 + 127) == 2) {
+    Nation *first_nation;
+    Nation *other_nation;
+    first_nation = person->nation;
+    if (first_nation->group_membership != 2) {
+        s32 value = *(s32 *)first_nation;
+        if (value != g_009cf4ac) {
+            other_nation = person->second_nation;
+            if (other_nation != 0 && other_nation->group_membership == 2) {
                 return 1;
             }
-            if (a2 != 0) {
-                v3 = *(s32 *)a2;
-                if (v3 == *(s32 *)g_009cf314 && *(s32 *)(v2 + 113) == *(s32 *)g_00ae23a4 + *(s32 *)g_009cfa10 * 198) {
+            if (nation != 0) {
+                s32 value_2 = *(s32 *)nation;
+                if (value_2 == g_009cf314 && first_nation->continent == &continents[g_009cfa10]) {
                     return 1;
                 }
-                if (v3 != *(s32 *)g_009cf360) {
-                    if (v3 == *(s32 *)g_009cf2c0) {
-                        if (v1 != *(s32 *)g_009cf348) {
-                            if (v1 != *(s32 *)g_009cf408) {
-                                if (v1 != *(s32 *)g_009cf3a0) {
+                if (value_2 != g_009cf360) {
+                    if (value_2 == g_009cf2c0) {
+                        if (value != g_009cf348) {
+                            if (value != g_009cf408) {
+                                if (value != g_009cf3a0) {
                                     return 0;
                                 }
                             }

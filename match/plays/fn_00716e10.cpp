@@ -1,196 +1,186 @@
-#include "match.h"
-
-extern "C" s32 g_009cf2e4;
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    void fn_006bb8d0(s32, s32);
     s8 fn_006cb960(s32, s32, s32);
-    void fn_006cda20(s32, s32);
-    void fn_006cfd40(s32, s32, s32, s32);
-    s8 fn_006d6f70(s32, s32, s32, s32, s32, s32, s32);
-    s8 fn_007164b0(s32, s32);
-    s8 fn_00716e10(s32);
+    s8 add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
 };
-
 #pragma optimize("p", on)
-s8 T::fn_00716e10(s32 a1)
+
+s8 MatchPl::discipline_for_offence(s32 severity)
 {
-    s32 self = (s32)this;
-    u8 local_5[5];
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s8 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    u32 v23;
-    *(s8 *)local_5 = 0;
-    if (((T *)self)->fn_007164b0(5, 0) != 0) {
-        if (fn_0090cfc0((s32)(20.0 - *(float *)(self + 117))) == 0 && *(float *)(self + 117) >= 5.0) {
-            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20db, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-            ((T *)*(s32 *)(self + 414))->fn_006cfd40(self, (u32)local_5, 5, a1);
-            v22 = 0;
+    u8 decision[5];
+    s8 result;
+    MatchEng *match_engine;
+    s8 result_2;
+    MatchEng *match_engine_2;
+    MatchEng *match_engine_3;
+    s8 ball_row;
+    s8 ball_row_2;
+    s8 ball_row_3;
+    s8 ball_row_4;
+    s8 team_side;
+    s32 value;
+    s32 disliked_club;
+    s8 restart_type;
+    s8 ball_row_5;
+    s8 value_2;
+    s32 event_id;
+    MatchEng *match;
+    s32 favourite_staff;
+    s8 team_side_2;
+    s32 value_3;
+    s32 value_4;
+    s32 announce;
+    u32 value_5;
+    *(s8 *)decision = 0;
+    if (roll_composure_check(5, 0) != 0) {
+        if (random_below((s32)(20.0 - this->match_aggression)) == 0 && this->match_aggression >= 5.0) {
+            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20db, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 5, severity);
+            announce = 0;
             goto L25_l;
         }
-    } else if (((T *)self)->fn_007164b0(4, 0) != 0) {
-        if (fn_0090cfc0((s32)(20.0 - *(float *)(self + 117))) == 0 && *(float *)(self + 117) >= 5.0) {
-            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20da, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-            ((T *)*(s32 *)(self + 414))->fn_006cfd40(self, (u32)local_5, 4, a1);
-            v22 = 0;
+    } else if (roll_composure_check(4, 0) != 0) {
+        if (random_below((s32)(20.0 - this->match_aggression)) == 0 && this->match_aggression >= 5.0) {
+            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20da, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 4, severity);
+            announce = 0;
             goto L25_l;
         }
     } else {
-        if (((T *)self)->fn_007164b0(2, 0) != 0) {
-            v22 = 1;
-            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20e6, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-            ((T *)*(s32 *)(self + 414))->fn_006cfd40(self, (u32)local_5, 3, a1);
+        if (roll_composure_check(2, 0) != 0) {
+            announce = 1;
+            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20e6, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 3, severity);
             goto L25_l;
         }
-        if (((T *)self)->fn_007164b0(2, 0) != 0) {
-            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20d8, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-            ((T *)*(s32 *)(self + 414))->fn_006cfd40(self, (u32)local_5, 2, a1);
-            v22 = 0;
+        if (roll_composure_check(2, 0) != 0) {
+            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20d8, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 2, severity);
+            announce = 0;
             goto L25_l;
         }
-        v22 = 0;
-        if (((T *)self)->fn_007164b0(1, 0) != 0) {
-            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20d8, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-            ((T *)*(s32 *)(self + 414))->fn_006cfd40(self, (u32)local_5, 1, a1);
-            v22 = 0;
-            goto L25_l;
+        announce = 0;
+        if (roll_composure_check(1, 0) != 0) {
+            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20d8, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+            ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 1, severity);
+            announce = 0;
         }
         goto L25_l;
     }
-    v22 = 1;
-    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20e6, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-    ((T *)*(s32 *)(self + 414))->fn_006cfd40(self, (u32)local_5, 3, a1);
+    announce = 1;
+    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20e6, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+    ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)decision, 3, severity);
 L25_l:;
     ;
-    v23 = *(s8 *)local_5 - 2;
-    switch ((s32)v23) {
+    value_5 = *(s8 *)decision - 2;
+    switch ((s32)value_5) {
     case 1:
-        v16 = 0x1ff7;
-        ((T *)*(s32 *)(self + 414))->fn_006bb8d0(self, 0x3f400000);
+        event_id = 0x1ff7;
+        ((MatchEng *)this->match_engine)->adjust_team_ratings_around(this, 0x3f400000);
         break;
     case 0:
-        v16 = 0x1ff9;
-        ((T *)*(s32 *)(self + 414))->fn_006bb8d0(self, 0x3f59999a);
+        event_id = 0x1ff9;
+        ((MatchEng *)this->match_engine)->adjust_team_ratings_around(this, 0x3f59999a);
         break;
     case 2:
-        v16 = 0x1ff8;
-        ((T *)*(s32 *)(self + 414))->fn_006bb8d0(self, 0x3f000000);
+        event_id = 0x1ff8;
+        ((MatchEng *)this->match_engine)->adjust_team_ratings_around(this, 0x3f000000);
         break;
     case 7:
-        v16 = 0x210a;
-        ((T *)*(s32 *)(self + 414))->fn_006bb8d0(self, 0x3f733333);
+        event_id = 0x210a;
+        ((MatchEng *)this->match_engine)->adjust_team_ratings_around(this, 0x3f733333);
         break;
     default:
         goto L51_l;
     }
-    if (fn_0090cfc0(8) != 0 && (s8)v22 != 0) {
-        if (fn_0090cfc0(3) != 0) {
-            v17 = *(s32 *)(self + 414);
-            v19 = *(s8 *)(self + 39);
-            v21 = v17 + 0x4792;
-            if (v19 == 0) {
-                v20 = *(s32 *)(*(s32 *)v21 + 32);
+    if (random_below(8) != 0 && (s8)announce != 0) {
+        if (random_below(3) != 0) {
+            match = (MatchEng *)this->match_engine;
+            team_side_2 = this->team_side;
+            value_4 = (s32)&match->fixture;
+            if (team_side_2 == 0) {
+                value_3 = *(s32 *)(*(s32 *)value_4 + 32);
             } else {
-                v20 = *(s32 *)(*(s32 *)v21 + 28);
+                value_3 = *(s32 *)(*(s32 *)value_4 + 28);
             }
-            if (*(s32 *)(v20 + 83) != 0) {
-                if (v19 == 0) {
-                    v18 = *(s32 *)(*(s32 *)(v17 + 0x4792) + 32);
+            if (*(s32 *)(value_3 + 83) != 0) {
+                if (team_side_2 == 0) {
+                    favourite_staff = (s32)match->fixture->favourite_staff[1];
                 } else {
-                    v18 = *(s32 *)(*(s32 *)(v17 + 0x4792) + 28);
+                    favourite_staff = (s32)match->fixture->favourite_staff[0];
                 }
-                if (*(s8 *)(*(s32 *)(v18 + 83) + 119) == 8) {
-                    ((T *)*(s32 *)(v17 + 0x8f7a))->fn_006d6f70(0x20f5, v17, 0, 0, -1, -1, 0);
+                if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
+                    ((T *)match->commentary)->add_match_event(0x20f5, (s32)match, 0, 0, -1, -1, 0);
                 }
             }
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x2109, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
+        ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x2109, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
     }
-    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(v16, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-    v15 = *(s8 *)local_5;
-    if (v15 == 3 || v15 == 4) {
-        ((T *)*(s32 *)(self + 414))->fn_006cda20(self, 0);
+    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(event_id, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+    value_2 = *(s8 *)decision;
+    if (value_2 == 3 || value_2 == 4) {
+        ((MatchEng *)this->match_engine)->remove_player_from_pitch(this, 0);
     }
 L51_l:;
     ;
-    v4 = *(s32 *)(self + 414);
-    v10 = *(s8 *)(self + 39);
-    if (*(s8 *)(v4 + 0x8eae) == (v10 == 0)) {
-        if (*(s8 *)local_5 != 0) {
-            if (*(s8 *)local_5 != 9) {
-                v14 = *(s8 *)(v4 + 0x8ea8);
-                if (v14 > 0) {
-                    if (v14 < 11) {
-                        v13 = *(s8 *)(v4 + 0x8eb2);
-                        if (v13 != 6 && v13 != 7) {
-                            return v4;
+    match_engine_2 = (MatchEng *)this->match_engine;
+    team_side = this->team_side;
+    if (match_engine_2->restart_team == (team_side == 0)) {
+        if (*(s8 *)decision != 0) {
+            if (*(s8 *)decision != 9) {
+                ball_row_5 = match_engine_2->ball_row;
+                if (ball_row_5 > 0) {
+                    if (ball_row_5 < 11) {
+                        restart_type = match_engine_2->restart_type;
+                        if (restart_type != 6 && restart_type != 7) {
+                            return (s32)match_engine_2;
                         }
-                        v12 = *(s32 *)(*(s32 *)(v4 + 0x4792) + 20);
-                        if (v12 != 0) {
-                            v11 = *(s32 *)(v12 + 93);
-                            if (v11 != 0) {
-                                if (*(s32 *)v11 == g_009cf2e4) {
-                                    v8 = *(s8 *)(v4 + 0x8ea8);
-                                    if (v10 != 0) {
-                                        v9 = v8 - 1;
-                                        *(s8 *)(v4 + 0x8ea8) = v9;
-                                        if (v9 > 11) {
-                                            *(s8 *)(v4 + 0x8ea8) = 11;
+                        disliked_club = (s32)match_engine_2->fixture->disliked_clubs[1];
+                        if (disliked_club != 0) {
+                            value = *(s32 *)(disliked_club + 93);
+                            if (value != 0) {
+                                if (*(s32 *)value == g_009cf2e4) {
+                                    ball_row_3 = match_engine_2->ball_row;
+                                    if (team_side != 0) {
+                                        ball_row_4 = ball_row_3 - 1;
+                                        match_engine_2->ball_row = ball_row_4;
+                                        if (ball_row_4 > 11) {
+                                            match_engine_2->ball_row = 11;
                                             goto L70_l;
                                         }
-                                        if (v9 < 0) {
+                                        if (ball_row_4 < 0) {
                                         } else {
                                             goto L70_l;
                                         }
                                     } else {
-                                        v7 = v8 + 1;
-                                        *(s8 *)(v4 + 0x8ea8) = v7;
-                                        if (v7 > 11) {
-                                            *(s8 *)(v4 + 0x8ea8) = 11;
+                                        ball_row_2 = ball_row_3 + 1;
+                                        match_engine_2->ball_row = ball_row_2;
+                                        if (ball_row_2 > 11) {
+                                            match_engine_2->ball_row = 11;
                                             goto L70_l;
                                         }
-                                        if (v7 >= 0) {
+                                        if (ball_row_2 >= 0) {
                                             goto L70_l;
                                         }
                                     }
-                                    *(s8 *)(v4 + 0x8ea8) = 0;
+                                    match_engine_2->ball_row = 0;
                                 L70_l:;
                                     ;
-                                    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x21b9, *(s32 *)(self + 414), -1, (s8)(*(s8 *)(self + 39) == 0), -1, -1, 0);
-                                    v5 = *(s32 *)(self + 414);
-                                    v6 = *(s8 *)(v5 + 0x8ea8);
-                                    *(s8 *)(local_5 + 1) = *(s8 *)(v5 + 0x8ea7);
-                                    v3 = ((T *)v5)->fn_006cb960(*(s8 *)(self + 39), *(s32 *)(local_5 + 1), v6);
-                                    if (v3 != 0) {
-                                        v2 = *(s32 *)(self + 414);
-                                        v1 = v2;
-                                        if (*(s8 *)(v2 + 0x8eb2) == 6) {
-                                            v1 = ((T *)*(s32 *)(v2 + 0x8f7a))->fn_006d6f70(0x21ba, v2, -1, (s8)(*(s8 *)(self + 39) == 0), -1, -1, 0);
+                                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x21b9, this->match_engine, -1, (s8)(this->team_side == 0), -1, -1, 0);
+                                    match_engine_3 = (MatchEng *)this->match_engine;
+                                    ball_row = match_engine_3->ball_row;
+                                    *(s8 *)&decision[1] = match_engine_3->ball_column;
+                                    result_2 = ((T *)match_engine_3)->fn_006cb960(this->team_side, *(s32 *)&decision[1], ball_row);
+                                    if (result_2 != 0) {
+                                        match_engine = (MatchEng *)this->match_engine;
+                                        result = (s32)match_engine;
+                                        if (match_engine->restart_type == 6) {
+                                            result = ((T *)match_engine->commentary)->add_match_event(0x21ba, (s32)match_engine, -1, (s8)(this->team_side == 0), -1, -1, 0);
                                         }
-                                        *(s8 *)(*(s32 *)(self + 414) + 0x8eb2) = 7;
-                                        return v1;
+                                        *(s8 *)(this->match_engine + 0x8eb2) = 7;
+                                        return result;
                                     }
-                                    return v3;
+                                    return result_2;
                                 }
                             }
                         }
@@ -199,5 +189,5 @@ L51_l:;
             }
         }
     }
-    return v4;
+    return (s32)match_engine_2;
 }

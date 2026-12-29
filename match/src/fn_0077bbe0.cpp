@@ -1,28 +1,19 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae2c88[];
-extern "C" u8 g_00ae2c90[];
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    Date fn_00417c10(s32);
-};
-
 #pragma pack(push, 1)
 struct fn_0077bbe0 { u8 gap_0[0xcd]; Date m_cd; fn_0077bbe0(s32, s8); };
 #pragma pack(pop)
 
-fn_0077bbe0::fn_0077bbe0(s32 a1, s8 a2)
+fn_0077bbe0::fn_0077bbe0(s32 news_type, s8 is_urgent)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = self + 205;
-    *(s32 *)self = a1;
-    *(s8 *)(self + 4) = a2;
-    memset((s32 *)(self + 5), 0, 200);
-    ((T *)v1)->fn_00417c10((u32)g_00ae2c90);
-    *(s8 *)(self + 213) = *(s8 *)g_00ae2c88;
-    *(s32 *)(self + 214) = 0;
-    *(s32 *)(self + 218) = 0;
+    NewsObject2 *self = (NewsObject2 *)this;
+    ClubRecords2 *date_slot;
+    date_slot = (ClubRecords2 *)&self->field_cd;
+    *(s32 *)self = news_type;
+    self->field_4 = is_urgent;
+    memset((s32 *)&self->field_5, 0, 200);
+    date_slot->copy_date(&game_date);
+    self->field_d5 = time_of_day;
+    self->news_id = 0;
+    self->is_read = 0;
 }

@@ -1,12 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-
-u8 fn_005d6250(s16 a1)
+u8 is_listed_code(s16 code)
 {
-    if (a1 != 0) {
-        if (a1 != 80) {
-            if (a1 != 173) {
-                if (a1 != 250) {
+    if (code != 0) {
+        if (code != 80) {
+            if (code != 173) {
+                if (code != 250) {
                     return 0;
                 }
             }

@@ -1,53 +1,38 @@
-#include "match.h"
-
-extern "C" s32 g_00b67a48;
-extern "C" u8 g_00b74450[];
-void fn_00717cc0(s32, s32);
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    u32 fn_006b42a0();
-    void fn_007fc7e0();
-};
 
-u32 T::fn_006b42a0()
+u32 MatchDay::show_match_day_scores()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v2 = 0;
-    if (*(s32 *)(self + 43) == 0) {
+    Person *none;
+    none = 0;
+    if (this->field_2b == 0) {
         return 0;
     }
-    v3 = 0;
-    v1 = 0;
-    v3 = 0;
-    if (*(s32 *)(self + 21) > 0) {
-        v1 = 0;
-        v7 = 0;
+    s32 chosen = 0;
+    s32 has_human = 0;
+    chosen = 0;
+    if ((s32)this->field_15 > 0) {
+        has_human = 0;
+        s32 i = 0;
         do {
-            memset((s32 *)(v7 * 84 + *(s32 *)(self + 13) + 20), 0, 64);
-            v5 = *(s32 *)(self + 13);
-            v4 = v7 * 84 + v5;
-            if (*(s32 *)(v7 * 84 + v5 + 16) != 0) {
-                if (v3 == 0 || *(s32 *)(v3 + 16) == 0) {
-                    v3 = v4;
+            memset((s32 *)(i * 84 + this->field_d + 20), 0, 64);
+            s32 value = this->field_d;
+            s32 value_2 = i * 84 + value;
+            if (*(s32 *)(i * 84 + value + 16) != 0) {
+                if (chosen == 0 || *(s32 *)(chosen + 16) == 0) {
+                    chosen = value_2;
                 }
-                v1 = 1;
-            } else if (*(s32 *)(v4 + 12) != 0 && v3 == 0) {
-                v3 = v4;
+                has_human = 1;
+            } else if (*(s32 *)(value_2 + 12) != 0 && chosen == 0) {
+                chosen = value_2;
             }
-            v7 = v7 + 1;
-        } while (v7 < *(s32 *)(self + 21));
-        v2 = 0;
+            i++;
+        } while (i < (s32)this->field_15);
+        none = 0;
     }
-    g_00b67a48 = 1;
-    fn_00717cc0(v2, v3);
-    ((T *)(u32)g_00b74450)->fn_007fc7e0();
-    g_00b67a48 = v2;
-    return v1;
+    is_showing_scores = 1;
+    open_competition_day_screen(none, chosen);
+    screens.run_screen_loop();
+    is_showing_scores = (s32)none;
+    return has_human;
 }

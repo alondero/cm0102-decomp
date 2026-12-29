@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_00410820(u32);
-    void fn_00410840();
-};
-
-u32 T::fn_00410820(u32 flags)
+AsiaSuperCup *AsiaSuperCup::scalar_delete(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_00410840();
+    ((AsiaSuperCup *)self)->destroy_asia_super_cup();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (AsiaSuperCup *)self;
 }

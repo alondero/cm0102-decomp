@@ -1,13 +1,7 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
+#include "game.h"
 extern "C" s32 abs(s32);
-struct T {
-    float fn_006f09b0(s8, s8);
-};
 
-float T::fn_006f09b0(s8 a1, s8 a2)
+float MatchPl::get_distance_to_square(s8 column, s8 row)
 {
-    s32 self = (s32)this;
-    return *(float *)((u32)g_00a15e44 + ((s8)abs(*(s8 *)(self + 259) - a2) * 36 + (s8)abs(*(s8 *)(self + 258) - a1) * 4));
+    return *(float *)((u32)distance_table + ((s8)abs(this->pitch_row - row) * 36 + (s8)abs(this->pitch_column - column) * 4));
 }

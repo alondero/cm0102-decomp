@@ -1,8 +1,9 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
+struct T {
+    s16 weekday();  // fn_0054a3f0
+    Date add_days_to_date(s32);  // fn_0054c5b0
+};
 struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
-
 struct Bits1_1 {
     u8 before : 1;
     u8 field : 1;
@@ -13,97 +14,87 @@ struct Bits2_1 {
 };
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00ae28f0;
-extern "C" u8 g_00ae2c90[];
-struct T {
-    Date fn_00417c10(s32);
-    s16 fn_0054a3f0();
-    Date fn_0054c5b0(s32);
-    void fn_00556940(s32, s32);
-    s8 fn_00557280(s32, s32, s32);
-    s8 fn_007dd010(s32, s32);
-    s32 fn_007e82e0(s32, s32);
-};
+void before() {}
 
-s8 T::fn_007dd010(s32 a1, s32 a2)
+s8 RuleBook::record_england_cards(s32 card, s32 match)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s8 v6;
-    u8 v7;
-    s8 v8;
-    u8 v9;
-    s32 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s16 v16;
-    s32 v17;
-    u16 v18;
-    u16 v19;
-    u16 v20;
-    u16 v21;
-    s8 v22;
-    v6 = a2;
-    v11 = 0;
-    v10 = 255;
-    if (*(s8 *)(a1 + 44) == 0) {
-        v1 = *(s8 *)(a1 + 45);
-        if (v1 == 0) {
-            return v1;
+    s8 result;
+    s32 record;
+    Discipline *discipline;
+    char *person_id;
+    s8 suspended;
+    s8 weight;
+    u8 total;
+    s8 yellows;
+    u8 old_total;
+    s32 reason;
+    s8 ban_matches;
+    s8 red_matches;
+    s8 threshold;
+    s8 offence;
+    s8 card_count;
+    s16 day;
+    s32 value;
+    u16 year;
+    u16 year_2;
+    u16 year_3;
+    u16 year_4;
+    s8 sundays;
+    weight = match;
+    ban_matches = 0;
+    reason = 255;
+    if (*(s8 *)(card + 44) == 0) {
+        result = *(s8 *)(card + 45);
+        if (result == 0) {
+            return result;
         }
     }
-    Date o_frame_8(*(s16 *)(a2 + 42), *(s16 *)(a2 + 40));
-    Date o_frame_0(1, 3, (s16)(*(s16 *)(a2 + 44) + 1), -1);
-    v22 = 0;
+    Date date_2(*(s16 *)(match + 42), *(s16 *)(match + 40));
+    Date date_3(1, 3, (s16)(*(s16 *)(match + 44) + 1), -1);
+    sundays = 0;
     do {
-        if (((T *)(u32)(u8 *)&o_frame_0)->fn_0054a3f0() == 6) {
-            v22 = v22 + 1;
+        if (((T *)&date_3)->weekday() == 6) {
+            sundays++;
         }
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00417c10((u32)&(((T *)(u32)(u8 *)&o_frame_0)->fn_0054c5b0(1)));
-    } while (v22 < 2);
-    Date o_frame_10(1, 2, (s16)(*(s16 *)(a2 + 44) + 1), -1);
-    v2 = ((T *)self)->fn_007e82e0(*(s32 *)a1, 1);
-    v8 = *(s8 *)(a1 + 44);
-    if (v8 != 0) {
-        v9 = *(u8 *)(v2 + 4);
-        if (v9 < 5) {
-            v13 = 5;
-        } else if (v9 < 10) {
-            v13 = 10;
-        } else if (v9 < 15) {
-            v13 = 15;
+        ((ClubRecords2 *)&date_3)->copy_date(&((T *)&date_3)->add_days_to_date(1));
+    } while (sundays < 2);
+    Date date_4(1, 2, (s16)(*(s16 *)(match + 44) + 1), -1);
+    record = get_player_record((char *)*(s32 *)card, 1);
+    yellows = *(s8 *)(card + 44);
+    if (yellows != 0) {
+        old_total = *(u8 *)(record + 4);
+        if (old_total < 5) {
+            threshold = 5;
+        } else if (old_total < 10) {
+            threshold = 10;
+        } else if (old_total < 15) {
+            threshold = 15;
         } else {
-            v13 = (s8)(v9 % 5 + 1) * 5;
+            threshold = (s8)(old_total % 5 + 1) * 5;
         }
-        v7 = v9 + v8;
-        *(s8 *)(v2 + 4) = v7;
-        if (v7 >= v13) {
-            if (v13 == 5) {
-                v21 = *(u16 *)((u8 *)&o_frame_10 + 2);
-                v20 = *(u16 *)((u8 *)&o_frame_8 + 2);
-                if (v21 <= v20) {
-                    if (v21 >= v20) {
-                        v16 = *(s16 *)&o_frame_10;
-                        v17 = 0;
+        total = old_total + yellows;
+        *(s8 *)(record + 4) = total;
+        if (total >= threshold) {
+            if (threshold == 5) {
+                year_4 = *(u16 *)&date_4.year;
+                year_3 = *(u16 *)&date_2.year;
+                if (year_4 <= year_3) {
+                    if (year_4 >= year_3) {
+                        day = date_4.day;
+                        value = 0;
                     } else {
                         goto L24_l;
                     }
                 } else {
                     goto L29_l;
                 }
-            } else if (v13 == 10) {
-                v19 = *(u16 *)((u8 *)&o_frame_0 + 2);
-                v18 = *(u16 *)((u8 *)&o_frame_8 + 2);
-                if (v19 <= v18) {
-                    if (v19 >= v18) {
-                        v16 = *(s16 *)&o_frame_0;
-                        v17 = 0;
+            } else if (threshold == 10) {
+                year_2 = *(u16 *)&date_3.year;
+                year = *(u16 *)&date_2.year;
+                if (year_2 <= year) {
+                    if (year_2 >= year) {
+                        day = date_3.day;
+                        value = 0;
                     } else {
                         goto L24_l;
                     }
@@ -111,66 +102,66 @@ s8 T::fn_007dd010(s32 a1, s32 a2)
                     goto L29_l;
                 }
             } else {
-                if (v13 > 10) {
+                if (threshold > 10) {
                     goto L29_l;
                 }
                 goto L24_l;
             }
-            if ((u8)(v16 > *(s16 *)&o_frame_8) == 0) {
+            if ((u8)(day > date_2.day) == 0) {
                 goto L24_l;
             }
         L29_l:;
             ;
-            v10 = 1;
-            v11 = v13 / 5;
-            v6 = v7;
+            reason = 1;
+            ban_matches = threshold / 5;
+            weight = total;
         }
     }
 L24_l:;
     ;
-    v1 = *(s8 *)(a1 + 45);
-    if (v1 != 0) {
-        v15 = *(s8 *)(a1 + 44);
-        if (v15 == 0) {
-            v14 = *(s8 *)(a1 + 46);
-        } else if (v15 == 1) {
-            v14 = *(s8 *)(a1 + 47);
+    result = *(s8 *)(card + 45);
+    if (result != 0) {
+        card_count = *(s8 *)(card + 44);
+        if (card_count == 0) {
+            offence = *(s8 *)(card + 46);
+        } else if (card_count == 1) {
+            offence = *(s8 *)(card + 47);
         } else {
-            v14 = -1;
+            offence = -1;
         }
-        v12 = v11 + 1;
-        if (v14 != -1) {
-            if (v14 == 12) {
-                v12 = v11 + 4;
-            } else if (v14 >= 9) {
-                v12 = v11 + 3;
+        red_matches = ban_matches + 1;
+        if (offence != -1) {
+            if (offence == 12) {
+                red_matches = ban_matches + 4;
+            } else if (offence >= 9) {
+                red_matches = ban_matches + 3;
             }
         }
-        v1 = *(s8 *)(v2 + 5);
-        v10 = 2;
-        v6 = 1;
-        *(s8 *)(v2 + 5) = v1 + 1;
-        v11 = v12 + v1;
+        result = *(s8 *)(record + 5);
+        reason = 2;
+        weight = 1;
+        *(s8 *)(record + 5) = result + 1;
+        ban_matches = red_matches + result;
     }
-    if (v11 != 0) {
-        Held4t14 o_frame_28;
-        *(s8 *)&o_frame_28 = v11;
-        *(s16 *)((u8 *)&o_frame_28 + 2) = -1;
-        *(s8 *)((u8 *)&o_frame_28 + 1) = 0;
-        ((T *)(u32)((u8 *)&o_frame_28 + 4))->fn_00417c10((u32)&(((T *)(u32)g_00ae2c90)->fn_0054c5b0(14)));
-        v5 = *(s8 *)(a1 + 72);
-        *(s8 *)((u8 *)&o_frame_28 + 16) = v10;
-        ((Bits1_1 *)((u8 *)&o_frame_28 + 19))->field = 0;
-        *(s16 *)((u8 *)&o_frame_28 + 17) = v6;
-        v4 = *(s32 *)a1;
-        ((Bits2_1 *)((u8 *)&o_frame_28 + 19))->field = v5 == 0 & 1;
-        v3 = g_00ae28f0;
-        *(s8 *)((u8 *)&o_frame_28 + 12) = 9;
-        *(s8 *)((u8 *)&o_frame_28 + 13) = -1;
-        *(s8 *)((u8 *)&o_frame_28 + 14) = -1;
-        *(s8 *)((u8 *)&o_frame_28 + 15) = -1;
-        ((T *)v3)->fn_00556940(v4, (u32)(u8 *)&o_frame_28);
-        v1 = ((T *)g_00ae28f0)->fn_00557280(*(s32 *)g_00ae23bc + *(s32 *)a1 * 110, (u32)(u8 *)&o_frame_28, a2);
+    if (ban_matches != 0) {
+        Held4t14 held4t14;
+        *(s8 *)&held4t14 = ban_matches;
+        *(s16 *)((u8 *)&held4t14 + 2) = -1;
+        *(s8 *)((u8 *)&held4t14 + 1) = 0;
+        ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&((T *)&game_date)->add_days_to_date(14));
+        suspended = *(s8 *)(card + 72);
+        *(s8 *)((u8 *)&held4t14 + 16) = reason;
+        ((Bits1_1 *)((u8 *)&held4t14 + 19))->field = 0;
+        *(s16 *)((u8 *)&held4t14 + 17) = weight;
+        person_id = (char *)*(s32 *)card;
+        ((Bits2_1 *)((u8 *)&held4t14 + 19))->field = suspended == 0 & 1;
+        discipline = (Discipline *)(g_00ae28f0);
+        *(s8 *)((u8 *)&held4t14 + 12) = 9;
+        *(s8 *)((u8 *)&held4t14 + 13) = -1;
+        *(s8 *)((u8 *)&held4t14 + 14) = -1;
+        *(s8 *)((u8 *)&held4t14 + 15) = -1;
+        discipline->add_ban(person_id, (u32)&held4t14);
+        result = ((Discipline *)(T *)g_00ae28f0)->send_ban_news((Person *)(*(s32 *)g_00ae23bc + *(s32 *)card * 110), (u32)&held4t14, (Preferences *)match);
     }
-    return v1;
+    return result;
 }

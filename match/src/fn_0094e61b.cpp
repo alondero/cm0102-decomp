@@ -1,54 +1,48 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
-extern "C" u8 g_00de4628[];
-extern "C" u8 g_00de4630[];
-extern "C" void fn_00948835();
-extern "C" s32 fn_00951d4a(s32);
 
 extern "C" u32 fn_0094e61b()
 {
-    s32 v1;
-    u8 v2;
-    u8 v3;
-    u8 v4;
-    if (*(s32 *)g_00de4630 == 0) {
+    s32 result;
+    u8 value;
+    u8 value_2;
+    u8 value_3;
+    if (is_termination_done == 0) {
         fn_00948835();
     }
-    v1 = *(s32 *)g_00de4628;
-    v3 = *(u8 *)v1;
-    if (v3 == 34) {
+    result = g_00de4628;
+    value_2 = *(u8 *)result;
+    if (value_2 == 34) {
         while (1) {
-            v4 = *(u8 *)(v1 + 1);
-            v1 = v1 + 1;
-            if (v4 != 34 && v4 != 0) {
-                if (fn_00951d4a(v4) != 0) {
-                    v1 = v1 + 1;
+            value_3 = *(u8 *)(result + 1);
+            result++;
+            if (value_3 != 34 && value_3 != 0) {
+                if (fn_00951d4a(value_3) != 0) {
+                    result++;
                 }
             } else {
                 break;
             }
         }
-        if (*(s8 *)v1 != 34) {
+        if (*(s8 *)result != 34) {
             goto L11_l;
         }
     } else {
-        if (v3 > 32) {
+        if (value_2 > 32) {
             do {
-                v1 = v1 + 1;
-            } while (*(u8 *)v1 > 32);
-            goto L11_l;
+                result++;
+            } while (*(u8 *)result > 32);
         }
         goto L11_l;
     }
 L8_l:;
     ;
-    v1 = v1 + 1;
+    result++;
 L11_l:;
     ;
-    v2 = *(u8 *)v1;
-    if ((v2 != 0 && v2 <= 32) == 0) {
-        return v1;
+    value = *(u8 *)result;
+    if ((value != 0 && value <= 32) == 0) {
+        return result;
     }
     goto L8_l;
 }

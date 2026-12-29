@@ -1,91 +1,81 @@
-#include "match.h"
-
-extern "C" s8 g_00ae2418;
-extern "C" u8 g_00ae2470[];
-extern "C" s16 g_00ae2472;
-extern "C" s32 g_00ae2474;
-extern "C" void fn_0094627a(s32);
-void fn_0054cf60();
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_0054cdb0(s32, s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
 
-s32 T::fn_0054cdb0(s32 whole_1, s32 a2)
+s32 DbFiles::get_days_since(Club *whole_1, Person *person)
 {
-    s16 a1 = whole_1;
-    s32 self = (s32)this;
-    s32 v1;
-    u16 v2;
-    s32 v3;
-    s32 v4;
-    u16 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    v8 = g_00ae2418;
-    if ((s8)(v8 & 1) == 0) {
-        v7 = v8 | 1;
-        *(s16 *)g_00ae2470 = 40;
-        g_00ae2418 = v7;
-        g_00ae2472 = 1972;
+    s16 other_day = (s32)whole_1;
+    s32 day_total;
+    u16 year_cursor;
+    s32 other_year;
+    s32 value;
+    u16 this_year;
+    s32 value_2;
+    s8 value_3;
+    s8 value_4;
+    value_4 = g_00ae2418;
+    if ((s8)(value_4 & 1) == 0) {
+        value_3 = value_4 | 1;
+        *(s16 *)&g_00ae2470 = 40;
+        g_00ae2418 = value_3;
+        days_since_year = 1972;
         g_00ae2474 = 1;
-        fn_0094627a((u32)fn_0054cf60);
+        at_exit((u32)destroy_shared_count_date);
     }
-    v5 = *(u16 *)(self + 2);
-    v3 = (u32)whole_1 >> 16;
-    v1 = 0;
-    if ((u16)v3 <= v5) {
-        if ((u16)v3 >= v5 && a1 > *(s16 *)self) {
-            if (v5 == (u16)v3) {
+    this_year = this->field_2;
+    other_year = (u32)whole_1 >> 16;
+    day_total = 0;
+    if ((u16)other_year <= this_year) {
+        if ((u16)other_year >= this_year && other_day > *(s16 *)this) {
+            if (this_year == (u16)other_year) {
                 goto L25_l;
             }
         } else {
-            if (v5 != (u16)v3) {
+            if (this_year != (u16)other_year) {
                 {
-                    u8 local_8[8];
-                    ((T *)(u32)g_00ae2470)->fn_00417c10((u32)local_8, self);
+                    char text[8];
+                    ((T *)&g_00ae2470)->copy_date((u32)text, (s32)this);
                 }
-                v2 = g_00ae2472;
-                if (v2 > (u16)v3) {
+                year_cursor = days_since_year;
+                if (year_cursor > (u16)other_year) {
                     do {
-                        v2 = v2 - 1;
-                        v4 = v2;
-                        if (v4 % 2 != 1 && v4 % 4 == 0 && (v4 % 100 != 0 || v4 % 400 == 0)) {
-                            v1 = v1 + 366;
+                        year_cursor--;
+                        value = year_cursor;
+                        if (value % 2 != 1 && value % 4 == 0 && (value % 100 != 0 || value % 400 == 0)) {
+                            day_total += 366;
                         } else {
-                            v1 = v1 + 365;
+                            day_total += 365;
                         }
-                    } while (v2 > (u16)v3);
+                    } while (year_cursor > (u16)other_year);
                     goto L24_l;
                 }
-                goto L25_l;
             }
             goto L25_l;
         }
     }
     {
-        u8 local_8_1[8];
-        ((T *)(u32)g_00ae2470)->fn_00417c10((u32)local_8_1, self);
+        char text_2[8];
+        ((T *)&g_00ae2470)->copy_date((u32)text_2, (s32)this);
     }
-    v2 = g_00ae2472;
-    if (v2 < (u16)v3) {
+    year_cursor = days_since_year;
+    if (year_cursor < (u16)other_year) {
         do {
-            v6 = (u16)(v2 - 1);
-            if (v6 % 2 != 1 && v6 % 4 == 0 && (v6 % 100 != 0 || v6 % 400 == 0)) {
-                v1 = v1 - 366;
+            value_2 = (u16)(year_cursor - 1);
+            if (value_2 % 2 != 1 && value_2 % 4 == 0 && (value_2 % 100 != 0 || value_2 % 400 == 0)) {
+                day_total -= 366;
             } else {
-                v1 = v1 - 365;
+                day_total -= 365;
             }
-            v2 = v2 + 1;
-        } while (v2 < (u16)v3);
+            year_cursor++;
+        } while (year_cursor < (u16)other_year);
     } else {
         goto L25_l;
     }
 L24_l:;
     ;
-    g_00ae2472 = v2;
+    days_since_year = year_cursor;
 L25_l:;
     ;
-    return v1 + *(s16 *)self - a1;
+    return day_total + *(s16 *)this - other_day;
 }

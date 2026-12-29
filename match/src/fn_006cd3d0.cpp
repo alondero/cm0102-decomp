@@ -1,39 +1,33 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    u8 fn_006cd3d0(s8, s32, s32, s16, s8, s8, s8);
-    s8 fn_0070dfd0(s16, s32, s8, u8);
+    s8 attempt_aerial_challenge(s16, s32, s8, u8);  // fn_0070dfd0
 };
 
-u8 T::fn_006cd3d0(s8 a1, s32 a2, s32 a3, s16 a4, s8 a5, s8 a6, s8 a7)
+u8 MatchEng::try_block_in_square(s8 side, s32 square, s32 distance, s16 power, s8 mode, s8 extra_a, s8 extra_b)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    v3 = 0;
-    v3 = 0;
-    for (v2 = 0; v2 < *(s8 *)(a1 + a2 + 88); v2 = v2 + 1) {
-        v1 = *(s32 *)(a2 + a1 * 44 + v2 * 4);
-        if (*(s8 *)(v1 + 43) <= 1 && *(s8 *)(v1 + 25) >= 0) {
-            if (a5 == 2) {
-                v3 = v3 + 1;
+    MatchPl *player;
+    s8 count = 0;
+    count = 0;
+    for (s32 i = 0; i < *(s8 *)(side + square + 88); i++) {
+        player = (MatchPl *)*(s32 *)(square + side * 44 + i * 4);
+        if (player->busy_ticks <= 1 && player->position_slot >= 0) {
+            if (mode == 2) {
+                count++;
             } else {
-                v4 = ((T *)v1)->fn_0070dfd0(a4, a3, a6, a7);
-                switch (v4) {
+                s8 outcome = ((T *)player)->attempt_aerial_challenge(power, distance, extra_a, extra_b);
+                switch (outcome) {
                 default:
                     break;
                 case 2:
-                    *(s32 *)(self + 0xf5ae) = v1;
+                    this->field_f5ae = player;
                     return 2;
                 case 1:
-                    *(s8 *)(v1 + 18) += 1;
-                    *(s32 *)(self + 0xf5ae) = v1;
+                    player->field_12++;
+                    this->field_f5ae = player;
                     return 1;
                 }
             }
         }
     }
-    return v3;
+    return count;
 }

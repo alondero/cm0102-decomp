@@ -1,61 +1,42 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s16 fn_005e4800(u8, u8, u8, s32);
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5ac8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" s16 g_00ae3184;
-extern "C" s16 g_00aebe04;
-extern "C" u8 g_00b67a34[];
-s16 fn_005e4800(u8, u8, u8, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-u32 fn_0053b7c0(s32 a1, s32 a2, s32 a3)
+u32 get_competition_colours(Competition *competition, s32 out_foreground, s32 out_background)
 {
-    s8 part_1;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    *(s16 *)a2 = g_00ae3184;
-    *(s16 *)a3 = g_00aebe04;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009b5ac8, a1, a1, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x346a);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s8 value;
+    char unused[256];
+    char unused_2[256];
+    Colour *background;
+    Nation *nation;
+    Colour *foreground;
+    s8 value_2;
+    *(s16 *)out_foreground = light_grey_colour;
+    *(s16 *)out_background = navy_colour;
+    if (competition == 0) {
+        REPORT_ERROR(database_source, 0x346a);
         return 0;
     }
-    v2 = *(s32 *)(a1 + 93);
-    if (v2 != 0) {
-        v5 = *(s32 *)(v2 + 144);
-        v1 = *(s32 *)(v2 + 148);
+    nation = competition->nation;
+    if (nation != 0) {
+        foreground = nation->foreground_1;
+        background = nation->background_1;
     } else {
-        v5 = *(s32 *)(a1 + 97);
-        v1 = *(s32 *)(a1 + 101);
+        foreground = competition->foreground;
+        background = competition->background;
     }
-    if (v5 != 0) {
-        v7 = *(s8 *)(v5 + 55);
-        v6 = *(s8 *)(v5 + 56);
-        part_1 = *(s8 *)(v5 + 57);
-        *(s16 *)a2 = fn_005e4800(v7, v6, part_1, 0);
+    if (foreground != 0) {
+        s8 value_3 = foreground->field_37;
+        value_2 = foreground->field_38;
+        value = foreground->field_39;
+        *(s16 *)out_foreground = here::fn_005e4800(value_3, value_2, value, 0);
     }
-    if (v1 != 0) {
-        v4 = *(s8 *)(v1 + 55);
-        v6 = *(s8 *)(v1 + 56);
-        part_1 = *(s8 *)(v1 + 57);
-        *(s16 *)a3 = fn_005e4800(v4, v6, part_1, 0);
+    if (background != 0) {
+        s8 value_4 = background->field_37;
+        value_2 = background->field_38;
+        value = background->field_39;
+        *(s16 *)out_background = here::fn_005e4800(value_4, value_2, value, 0);
     }
     return 1;
 }

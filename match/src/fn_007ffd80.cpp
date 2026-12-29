@@ -1,14 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_007ffd80(s32, s32, s16);
-};
-
-void T::fn_007ffd80(s32 a1, s32 a2, s16 a3)
+void Scrman::get_seat_people(s32 out_people, s32 out_count, s16 seat)
 {
-    s32 self = (s32)this;
-    *(s16 *)a2 = *(s16 *)(self + a3 * 2 + 0x380a);
-    for (s16 i = 0; i < *(s16 *)a2; i++) {
-        *(s32 *)(a1 + i * 4) = *(s32 *)(i * 48 + a3 * 768 + self + 2006);
+    *(s16 *)out_count = this->page_depths[seat];
+    for (s16 i = 0; i < *(s16 *)out_count; i++) {
+        ((s32 *)out_people)[i] = *(s32 *)(i * 48 + seat * 768 + (s32)this + 2006);
     }
 }

@@ -1,186 +1,168 @@
-#include "match.h"
-
-extern "C" u8 g_00b63c98[];
-extern "C" u8 g_00b74450[];
-s32 fn_004e2280(s32);
-s32 fn_004e39c0(s32);
-s32 fn_004e4160(s32);
-void fn_004e4730(s32, s8, s8, s32, s32, s8);
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-void fn_0077b700(s32, s32);
-void fn_008ef1e0(s32, s32, s32);
-void fn_008f2470(s32, s32);
-void fn_008f2870(s32, s32);
-extern "C" void fn_00944c94(s32);
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_00549f70(s32, s8, s32, s32);
-    s16 fn_0054cf70();
-    s32 fn_005fd930(s32);
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
+    void copy_date(s32, s32);  // fn_00417c10
     void fn_008e5710();
 };
+extern "C" u8 g_00b63c98[];
 
-s32 fn_004e01e0(s32 a1)
+s32 handle_offer_button(s32 button_row)
 {
-    u8 local_10[8];
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s8 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s16 v20;
-    s32 v21;
-    s16 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s8 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    v38 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v38 == 12) {
-        v37 = row_second((u32)g_00b74450, (s16)a1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, v37, 0);
+    char text[8];
+    char text_2[8];
+    s32 result;
+    s32 result_2;
+    s32 result_3;
+    s32 result_4;
+    s32 result_5;
+    s8 page_value;
+    s32 page_value_2;
+    s8 page_value_3;
+    s8 page_value_4;
+    TransferOffer *transfer_offer;
+    s32 page_value_5;
+    Person *page_value_6;
+    s8 status;
+    StaffContracts *manager_contract;
+    s32 page_value_7;
+    s8 page_value_8;
+    s32 result_6;
+    DbFiles *start_date;
+    s32 value;
+    s16 unused;
+    s32 unused_2;
+    s16 unused_3;
+    s32 value_2;
+    s32 unused_4;
+    s32 offer_slot;
+    Person *offer_person;
+    TransferOffer *offer;
+    char *text_3;
+    s8 offer_state;
+    s32 value_3;
+    s32 unused_5;
+    s32 value_4;
+    s32 unused_6;
+    s32 value_5;
+    s32 value_6;
+    s32 unused_7;
+    s32 value_7;
+    s32 value_8;
+    s32 unused_8;
+    value_8 = row_first_or_usual((u32)&screens, (s16)button_row);
+    if (value_8 == 12) {
+        value_7 = row_second((u32)&screens, (s16)button_row);
+        screens.set_page_value(1, value_7, 0);
         return -11;
     }
-    v35 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v35 == 3) {
-        v34 = row_second((u32)g_00b74450, (s16)a1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, v34, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
+    value_6 = row_first_or_usual((u32)&screens, (s16)button_row);
+    if (value_6 == 3) {
+        value_5 = row_second((u32)&screens, (s16)button_row);
+        screens.set_page_value(0, value_5, 0);
+        screens.set_page_value(2, 0, 0);
         return -11;
     }
-    v32 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v32 == 49) {
-        fn_0077b700(0, 0);
+    value_4 = row_first_or_usual((u32)&screens, (s16)button_row);
+    if (value_4 == 49) {
+        open_transfer_rules_screen(0, 0);
         return -4;
     }
-    v30 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v30 == 2) {
-        v25 = ((T *)(u32)g_00b74450)->fn_007ff010(3);
-        v27 = 0;
-        if (v25 != 0) {
-            v27 = *(s32 *)v25;
+    value_3 = row_first_or_usual((u32)&screens, (s16)button_row);
+    if (value_3 == 2) {
+        offer_slot = screens.get_page_value(3);
+        offer = 0;
+        if (offer_slot != 0) {
+            offer = (TransferOffer *)*(s32 *)offer_slot;
         }
-        if (((T *)(u32)g_00b74450)->fn_007ff010(6) != 0) {
-            v26 = ((T *)(u32)g_00b74450)->fn_007ff010(5);
-            if (v27 != 0) {
-                if (*(s32 *)(v27 + 36) == v26) {
-                    v29 = *(s8 *)(v27 + 44);
-                    if (v29 != 3 && v29 != 2) {
+        if (screens.get_page_value(6) != 0) {
+            offer_person = (Person *)screens.get_page_value(5);
+            if (offer != 0) {
+                if (offer->field_24 == offer_person) {
+                    offer_state = offer->status;
+                    if (offer_state != 3 && offer_state != 2) {
                         goto L43_l;
                     }
                 }
-                v28 = *(s32 *)v25;
-                if (v28 != 0) {
-                    ((T *)v28)->fn_008e5710();
-                    fn_00944c94(v28);
+                text_3 = (char *)*(s32 *)offer_slot;
+                if (text_3 != 0) {
+                    ((T *)text_3)->fn_008e5710();
+                    delete_object((s32)text_3);
                 }
-                *(s32 *)v25 = 0;
-                fn_008f2470(v27, v26);
+                *(s32 *)offer_slot = 0;
+                open_offer_changed_screen(offer, offer_person);
                 return -11;
             }
         L43_l:;
             ;
-            fn_008f2870(v25, *(s32 *)((T *)*(s32 *)g_00b63c98)->fn_005fd930(0));
+            open_remove_exchange_screen(offer_slot, (Person *)*(s32 *)((HumanManager *)*(s32 *)g_00b63c98)->get_manager_contract(0));
             return -4;
         }
-        if (v25 != 0) {
-            fn_008ef1e0(v25, 2, v25);
+        if (offer_slot != 0) {
+            open_offer_confirm_screen(offer_slot, 2, offer_slot);
             return -4;
         }
-        fn_004e4730(0, 0, 11, 1, 0, 3);
+        open_contract_offer_page(0, 0, 11, 1, 0, 3);
         return -4;
     }
-    v23 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v23 == 27) {
-        *(s32 *)((T *)*(s32 *)g_00b63c98)->fn_005fd930(0) = -1;
+    value_2 = row_first_or_usual((u32)&screens, (s16)button_row);
+    if (value_2 == 27) {
+        *(s32 *)((HumanManager *)*(s32 *)g_00b63c98)->get_manager_contract(0) = -1;
         return -10;
     }
-    v19 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v19 == 1) {
-        v14 = ((T *)*(s32 *)g_00b63c98)->fn_005fd930(0);
-        v11 = ((T *)(u32)g_00b74450)->fn_007ff010(3);
-        v10 = 0;
-        if (v11 != 0) {
-            v10 = *(s32 *)v11;
-            v9 = *(s8 *)(v10 + 45);
+    value = row_first_or_usual((u32)&screens, (s16)button_row);
+    if (value == 1) {
+        manager_contract = ((HumanManager *)*(s32 *)g_00b63c98)->get_manager_contract(0);
+        page_value_5 = screens.get_page_value(3);
+        transfer_offer = 0;
+        if (page_value_5 != 0) {
+            transfer_offer = (TransferOffer *)*(s32 *)page_value_5;
+            page_value_4 = transfer_offer->field_2d;
         } else {
-            v9 = ((T *)(u32)g_00b74450)->fn_007ff010(7);
+            page_value_4 = screens.get_page_value(7);
         }
-        v8 = ((T *)(u32)g_00b74450)->fn_007ff010(8);
-        v6 = ((T *)(u32)g_00b74450)->fn_007ff010(28);
-        v7 = ((T *)(u32)g_00b74450)->fn_007ff010(29);
-        v16 = ((T *)(u32)g_00b74450)->fn_007ff010(11);
-        v15 = ((T *)(u32)g_00b74450)->fn_007ff010(12);
-        v18 = v14 + 37;
-        if (((T *)v18)->fn_0054cf70() > 28) {
-            v17 = 28;
+        page_value_3 = screens.get_page_value(8);
+        page_value = screens.get_page_value(28);
+        page_value_2 = screens.get_page_value(29);
+        page_value_8 = screens.get_page_value(11);
+        page_value_7 = screens.get_page_value(12);
+        start_date = (DbFiles *)&manager_contract->start_date;
+        if (start_date->day_of_month() > 28) {
+            result_6 = 28;
         } else {
-            v17 = ((T *)v18)->fn_0054cf70();
+            result_6 = start_date->day_of_month();
         }
-        ((T *)(v14 + 45))->fn_00417c10((u32)local_8, ((T *)(u32)local_10)->fn_00549f70(v17, v16, v15, -1));
-        v12 = ((T *)(u32)g_00b74450)->fn_007ff010(5);
-        if (v10 != 0) {
-            if (*(s32 *)(v10 + 36) == v12) {
-                v13 = *(s8 *)(v10 + 44);
-                if (v13 != 3 && v13 != 2) {
+        ((T *)&manager_contract->expiry_date)->copy_date((u32)text_2, (s32)((Date *)text)->set_date(result_6, page_value_8, page_value_7, -1));
+        page_value_6 = (Person *)screens.get_page_value(5);
+        if (transfer_offer != 0) {
+            if (transfer_offer->field_24 == page_value_6) {
+                status = transfer_offer->status;
+                if (status != 3 && status != 2) {
                     goto L71_l;
                 }
             }
-            fn_008f2470(v10, v12);
+            open_offer_changed_screen(transfer_offer, page_value_6);
             return -11;
         }
     L71_l:;
         ;
-        fn_004e4730(v11, v9, v8, 0, v7, v6);
+        open_contract_offer_page(page_value_5, page_value_4, page_value_3, 0, page_value_2, page_value);
         return -4;
     }
-    v5 = fn_004e2280(a1);
-    if (v5 == 0) {
-        v4 = fn_004e39c0(a1);
-        if (v4 == 0) {
-            v3 = fn_004e4160(a1);
-            if (v3 == 0) {
-                v2 = fn_007615d0(a1);
-                if (v2 == 0) {
-                    v1 = fn_007643d0(a1);
-                    return v1;
+    result_5 = handle_contract_edit_button(button_row);
+    if (result_5 == 0) {
+        result_4 = handle_bonus_button(button_row);
+        if (result_4 == 0) {
+            result_3 = handle_offer_term_button(button_row);
+            if (result_3 == 0) {
+                result_2 = run_menubar_action(button_row);
+                if (result_2 == 0) {
+                    result = follow_screen_link(button_row);
+                    return result;
                 }
-                return v2;
+                return result_2;
             }
-            return v3;
+            return result_3;
         }
-        return v4;
+        return result_4;
     }
-    return v5;
+    return result_5;
 }

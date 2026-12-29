@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009446e0(s32, s32);
-
-void fn_00941ef0(s32 a1, s32 a2)
+void scale_units_by_fixed(s32 graphics, s32 units)
 {
-    fn_009446e0(a2, *(s32 *)(a1 + 164));
+    multiply_fixed(units, *(s32 *)(graphics + 164));
 }

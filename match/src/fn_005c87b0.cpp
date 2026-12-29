@@ -1,66 +1,48 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cd0a0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    s32 fn_005c6740(u16, u16, s32, s32);
-    u32 fn_005c87b0(s32, s32);
-    s32 fn_0068d1b0();
-    s32 fn_0068d1f0(s32);
+    s32 find_friendly_entry(u16, u16, s32, s32);  // fn_005c6740
 };
 
-u32 T::fn_005c87b0(s32 a1, s32 a2)
+u32 Friendly::remove_friendly_record(Date *date, s32 clear_matches)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    if (a1 == 0 || *(s32 *)(self + 0x34c8) == 0) {
+    char unused[256];
+    char unused_2[256];
+    s32 result;
+    LinkedList *list;
+    if (date == 0 || this->friendly_records == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cd0a0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x1165);
-            v1 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(friendly_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x1165);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v1;
+        return result;
     }
-    v6 = *(s32 *)(self + 0x34d4);
-    if (v6 != 0) {
-        *(s32 *)(v6 + 10) = *(s32 *)(v6 + 2);
-        v5 = ((T *)*(s32 *)(self + 0x34d4))->fn_0068d1b0();
-        if (v5 != 0) {
+    list = this->friendly_list;
+    if (list != 0) {
+        list->field_a = list->field_2;
+        s32 item = this->friendly_list->next_item();
+        if (item != 0) {
             do {
-                if (a1 == *(s32 *)v5) {
-                    ((T *)*(s32 *)(self + 0x34d4))->fn_0068d1f0(v5);
-                    *(s32 *)(*(s32 *)(self + 0x34d4) + 10) = *(s32 *)(*(s32 *)(self + 0x34d4) + 2);
+                if ((s32)date == *(s32 *)item) {
+                    this->friendly_list->remove_matching_item((char *)item);
+                    this->friendly_list->field_a = this->friendly_list->field_2;
                 }
-                v5 = ((T *)*(s32 *)(self + 0x34d4))->fn_0068d1b0();
-            } while (v5 != 0);
+                item = this->friendly_list->next_item();
+            } while (item != 0);
         }
-        *(s32 *)(*(s32 *)(self + 0x34d4) + 10) = *(s32 *)(*(s32 *)(self + 0x34d4) + 2);
+        this->friendly_list->field_a = this->friendly_list->field_2;
     }
-    if (a2 != 0) {
-        v3 = *(s16 *)(a1 + 2);
-        v4 = *(s16 *)a1;
-        v2 = ((T *)self)->fn_005c6740(v4, v3, *(s32 *)(a1 + 20), *(s32 *)(a1 + 16));
-        if (v2 != 0) {
-            *(s32 *)(v2 + 16) = 0;
-            *(s8 *)(v2 + 24) = 0;
+    if (clear_matches != 0) {
+        s16 year = date->year;
+        s16 day = (*date).day;
+        s32 entry = ((T *)this)->find_friendly_entry(day, year, *(s32 *)((s32)date + 20), *(s32 *)(date + 2));
+        if (entry != 0) {
+            *(s32 *)(entry + 16) = 0;
+            *(s8 *)(entry + 24) = 0;
         }
     }
-    return ((T *)*(s32 *)(self + 0x34c8))->fn_0068d1f0(a1);
+    return this->friendly_records->remove_matching_item((char *)date);
 }

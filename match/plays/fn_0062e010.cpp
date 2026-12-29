@@ -1,147 +1,135 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00ae2c94;
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
-extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_00632040();
-void fn_00778e90();
+#include "game.h"
 struct T {
-    Date fn_00417c10(s32);
     s32 fn_00456740(s32, s32);
-    Date fn_0054c5b0(s32);
+    Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054cc30(s32, s32);
-    void fn_0062c680(s32);
-    void fn_0062e010();
-    void fn_00630ee0(s32, s32, s32, s32, s32);
+    void send_recovery_news(s32, s32, s32, s32, s32);  // fn_00630ee0
 };
-
+extern "C" u8 g_00ae23bc[];
+extern "C" s32 *memcpy(s32 *, s32 *, u32);
+namespace here {
+    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
+void before() {}
 inline void *operator new(unsigned int, void *place) { return place; }
 
-void T::fn_0062e010()
+void Injury::process_injury_returns()
 {
-    u8 record_28[16];
-    s32 self = (s32)this;
+    char text[16];
     u32 o_frame_28_plain[2];
-    u8 local_100030[16];
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    u16 v6;
-    u16 v7;
-    s16 v8;
-    s32 v9;
-    u32 v10;
-    u32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    u16 v15;
-    u16 v16;
-    s32 v17;
-    s32 v18;
-    u16 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    u32 v25;
-    u32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    u16 v30;
-    u16 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    v34 = 0;
-    v39 = *(s32 *)g_00ae2364;
+    char unused[16];
+    s16 count;
+    s32 return_count;
+    s32 count_2;
+    s32 value;
+    char *return_records;
+    u16 value_2;
+    u16 year;
+    s16 unused_2;
+    Person *person;
+    u32 return_records_2;
+    u32 return_records_3;
+    s32 value_3;
+    s32 value_4;
+    s32 o_frame_28_plain_2;
+    u16 year_2;
+    u16 value_5;
+    s32 value_6;
+    s32 value_7;
+    u16 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 *pointer;
+    s32 value_11;
+    s32 value_12;
+    u32 return_records_4;
+    u32 return_records_5;
+    s32 value_13;
+    Person *person_2;
+    Club *club;
+    u16 year_3;
+    u16 value_14;
+    s32 value_15;
+    s32 value_16;
+    s32 o_frame_28_plain_3;
+    s32 left;
+    Person *player;
+    Person **person_3;
+    s32 value_17;
+    s32 person_count_2;
+    s32 value_18;
+    s32 value_19;
+    s32 value_20;
+    s32 value_21;
+    char *text_2;
+    s32 value_22;
+    s16 *pointer_2;
+    Club *game_date_2;
+    o_frame_28_plain_3 = 0;
+    person_count_2 = person_count;
     *(s32 *)&o_frame_28_plain = 0;
     do {
-        v38 = *(s32 *)(*(s32 *)g_00ae23bc + v39 * 110 - v34 * 110 - 53);
-        if (v38 != 0) {
-            v37 = v38 + 215;
-            v35 = 50;
-            do {
-                v36 = *(s32 *)v37;
-                if (v36 != 0) {
-                    v42 = *(s32 *)v36;
-                    if (v42 < v39) {
-                        v41 = *(s32 *)(v42 * 31 + *(s32 *)self + 14);
-                        if (v41 != -1) {
-                            v47 = *(s32 *)g_00ae2c90;
-                            v40 = v41 * 48 + *(s32 *)(self + 4);
-                            *(s32 *)((u8 *)&(*(u8 (*)[8])(record_28 + 8)) + 4) = g_00ae2c94;
-                            *(s32 *)&(*(u8 (*)[8])(record_28 + 8)) = v47;
-                            Date o_frame_10 = ((T *)(v40 + 32))->fn_0054c5b0(*(s16 *)(v40 + 42));
-                            v46 = (u32)&o_frame_10;
-                            if (*(s16 *)((u8 *)&(*(u8 (*)[8])(record_28 + 8)) + 2) == *(s16 *)(v46 + 2) && (s16)v47 == *(s16 *)v46 && *(s16 *)(v40 + 42) > 5) {
-                                v45 = *(s32 *)v36 * 31;
-                                v44 = *(s32 *)self;
-                                v43 = v45 + v44 + 28;
-                                if (*(s8 *)(v45 + v44 + 28) == 0) {
-                                    *(s8 *)v43 = 1;
-                                    ((T *)self)->fn_00630ee0(v36, 0, *(s8 *)v40, 0, (s16)(*(s16 *)(v40 + 40) - *(s16 *)(v40 + 42)));
+        value_17 = *(s32 *)(*(s32 *)g_00ae23bc + person_count_2 * 110 - o_frame_28_plain_3 * 110 - 53);
+        if (value_17 != 0) {
+            person_3 = (Person **)(value_17 + 215);
+            for (left = 50; left != 0; left--) {
+                player = *person_3;
+                if (player != 0) {
+                    value_20 = *(s32 *)player;
+                    if (value_20 < person_count_2) {
+                        value_19 = *(s32 *)(value_20 * 31 + *(s32 *)this + 14);
+                        if (value_19 != -1) {
+                            game_date_2 = (Club *)*(s32 *)&game_date;
+                            value_18 = value_19 * 48 + (s32)this->injury_records;
+                            *(s32 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 4) = (s32)g_00ae2c94;
+                            *(s32 *)(u8 (*)[8])(s32)&text[8] = (s32)game_date_2;
+                            Date result = ((T *)(value_18 + 32))->add_days_to_date(*(s16 *)(value_18 + 42));
+                            pointer_2 = (s16 *)&result;
+                            if (*(s16 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 2) == pointer_2[1] && (s16)(s32)game_date_2 == *pointer_2 && *(s16 *)(value_18 + 42) > 5) {
+                                value_22 = *(s32 *)player * 31;
+                                text_2 = (char *)*(s32 *)this;
+                                value_21 = value_22 + (s32)text_2 + 28;
+                                if (*(s8 *)(value_22 + (s32)text_2 + 28) == 0) {
+                                    *(s8 *)value_21 = 1;
+                                    ((T *)this)->send_recovery_news((s32)player, 0, *(s8 *)value_18, 0, (s16)(*(s16 *)(value_18 + 40) - *(s16 *)(value_18 + 42)));
                                 }
                             }
-                            ((T *)self)->fn_0062c680(v36);
-                            v39 = *(s32 *)g_00ae2364;
+                            update_player_fitness(player);
+                            person_count_2 = person_count;
                         }
                     }
                 }
-                v37 = v37 + 4;
-                v35 = v35 - 1;
-            } while (v35 != 0);
-            v34 = *(s32 *)&o_frame_28_plain;
+                person_3++;
+            }
+            o_frame_28_plain_3 = *(s32 *)&o_frame_28_plain;
         }
-        v34 = v34 + 1;
-        *(s32 *)&o_frame_28_plain = v34;
-    } while (v34 < 16);
-    if (*(s32 *)(self + 16) != 0) {
-        Date o_frame_18;
-        Date o_frame_20;
-        ((T *)(u32)(u8 *)&o_frame_18)->fn_00417c10((u32)g_00ae2c90);
-        ((T *)(u32)(u8 *)&o_frame_20)->fn_00417c10((u32)g_00ae2c90);
-        v25 = fn_00946464((u32)(u8 *)&o_frame_18, *(s32 *)(self + 16), *(s32 *)(self + 24), 22, (u32)fn_00778e90);
-        if (v25 != 0) {
-            if (v25 > *(u32 *)(self + 16)) {
+        o_frame_28_plain_3++;
+        *(s32 *)&o_frame_28_plain = o_frame_28_plain_3;
+    } while (o_frame_28_plain_3 < 16);
+    if (this->return_records != 0) {
+        Date date;
+        Date date_2;
+        ((ClubRecords2 *)&date)->copy_date(&game_date);
+        ((ClubRecords2 *)&date_2)->copy_date(&game_date);
+        return_records_4 = here::fn_00946464((u32)&date, (s32)this->return_records, this->return_count, 22, (u32)compare_release_dates);
+        if (return_records_4 != 0) {
+            if (return_records_4 > (u32)this->return_records) {
                 while (1) {
-                    v33 = *(s32 *)(v25 - 18);
-                    v30 = *(s16 *)((u8 *)&o_frame_18 + 2);
-                    v26 = v25 - 22;
-                    *(s32 *)&(*(u8 (*)[8])(record_28 + 8)) = *(s32 *)(v25 - 22);
-                    *(s32 *)((u8 *)&(*(u8 (*)[8])(record_28 + 8)) + 4) = v33;
-                    if (date_later((u32)(u8 *)&(*(u8 (*)[8])(record_28 + 8)), (u32)(u8 *)&o_frame_18) == 0) {
-                        if (((T *)(u32)(u8 *)&o_frame_18)->fn_00456740(*(s32 *)v26, *(s32 *)(v26 + 4)) == 0) {
-                            v25 = v26;
-                            if (v26 > *(u32 *)(self + 16)) {
-                                v25 = v26;
+                    value_16 = *(s32 *)(return_records_4 - 18);
+                    year_3 = date.year;
+                    return_records_5 = return_records_4 - 22;
+                    *(s32 *)(u8 (*)[8])(s32)&text[8] = *(s32 *)(return_records_4 - 22);
+                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 4) = value_16;
+                    if (date_later((u32)(u8 *)(u8 (*)[8])(s32)&text[8], (u32)&date) == 0) {
+                        if (((T *)&date)->fn_00456740(*(s32 *)return_records_5, *(s32 *)(return_records_5 + 4)) == 0) {
+                            return_records_4 = return_records_5;
+                            if (return_records_5 > (u32)this->return_records) {
+                                return_records_4 = return_records_5;
                             } else {
                                 break;
                             }
                         } else {
-                            v30 = *(s16 *)((u8 *)&o_frame_18 + 2);
+                            year_3 = date.year;
                             goto L25_l;
                         }
                     } else {
@@ -155,53 +143,53 @@ void T::fn_0062e010()
             }
         L26_l:;
             ;
-            v30 = *(s16 *)((u8 *)&o_frame_18 + 2);
+            year_3 = date.year;
         L27_l:;
             ;
-            if (v25 <= (u32)(*(s32 *)(self + 16) + *(s32 *)(self + 24) * 22 - 22)) {
-                v27 = v25 + 8;
+            if (return_records_4 <= (u32)((s32)this->return_records + this->return_count * 22 - 22)) {
+                value_13 = return_records_4 + 8;
                 while (1) {
-                    v29 = *(s32 *)v25;
-                    v32 = *(s32 *)(v25 + 4);
-                    *(s32 *)&(*(u8 (*)[8])(record_28 + 8)) = v29;
-                    *(s32 *)((u8 *)&(*(u8 (*)[8])(record_28 + 8)) + 4) = v32;
-                    v31 = *(u16 *)((u8 *)&(*(u8 (*)[8])(record_28 + 8)) + 2);
-                    if (v31 <= v30 && (v31 < v30 || (s16)v29 <= *(s16 *)&o_frame_18) && ((T *)(u32)(u8 *)&o_frame_18)->fn_00456740(*(s32 *)v25, *(s32 *)(v25 + 4)) == 0) {
-                        v28 = *(s32 *)g_00ae23bc + *(s32 *)(v27 + 8) * 110;
-                        Date &o_frame_28 = *new (record_28) Date(((T *)v27)->fn_0054cc30(*(s32 *)v25, *(s32 *)(v25 + 4)));
-                        ((T *)self)->fn_00630ee0(v28, 0, *(s8 *)(v27 + 13), *(s8 *)(v27 + 12), (s16)(*(s32 *)((u8 *)&o_frame_28 + 2) * 365 + *(s32 *)&o_frame_28));
-                        v25 = v25 + 22;
-                        v27 = v27 + 22;
-                        if (v25 > (u32)(*(s32 *)(self + 16) + *(s32 *)(self + 24) * 22 - 22)) {
+                    club = (Club *)*(s32 *)return_records_4;
+                    value_15 = *(s32 *)(return_records_4 + 4);
+                    *(s32 *)(u8 (*)[8])(s32)&text[8] = (s32)club;
+                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 4) = value_15;
+                    value_14 = *(u16 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 2);
+                    if (value_14 <= year_3 && (value_14 < year_3 || (s16)(s32)club <= date.day) && ((T *)&date)->fn_00456740(*(s32 *)return_records_4, *(s32 *)(return_records_4 + 4)) == 0) {
+                        person_2 = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(value_13 + 8) * 110);
+                        Date &date_3 = *(new (text) Date(((T *)value_13)->fn_0054cc30(*(s32 *)return_records_4, *(s32 *)(return_records_4 + 4))));
+                        ((T *)this)->send_recovery_news((s32)person_2, 0, *(s8 *)(value_13 + 13), *(s8 *)(value_13 + 12), (s16)(*(s32 *)((u8 *)&date_3 + 2) * 365 + *(s32 *)&date_3));
+                        return_records_4 += 22;
+                        value_13 += 22;
+                        if (return_records_4 > (u32)((s32)this->return_records + this->return_count * 22 - 22)) {
                             break;
                         }
-                        v30 = *(s16 *)((u8 *)&o_frame_18 + 2);
+                        year_3 = date.year;
                     } else {
                         break;
                     }
                 }
             }
         }
-        v10 = fn_00946464((u32)(u8 *)&o_frame_18, *(s32 *)(self + 16), *(s32 *)(self + 24), 22, (u32)fn_00632040);
-        if (v10 != 0) {
-            v15 = *(s16 *)((u8 *)&o_frame_20 + 2);
-            v13 = *(s32 *)&o_frame_20;
-            if (v10 > *(u32 *)(self + 16)) {
-                v23 = v10 + 8;
+        return_records_2 = here::fn_00946464((u32)&date, (s32)this->return_records, this->return_count, 22, (u32)compare_friendly_date_inter_amer_cup);
+        if (return_records_2 != 0) {
+            year_2 = date_2.year;
+            value_4 = *(s32 *)&date_2;
+            if (return_records_2 > (u32)this->return_records) {
+                value_11 = return_records_2 + 8;
                 while (1) {
-                    v24 = *(s32 *)(v23 - 18);
-                    v22 = v23 - 22;
-                    *(s32 *)&(*(u8 (*)[8])(record_28 + 8)) = *(s32 *)(v23 - 22);
-                    *(s32 *)((u8 *)&(*(u8 (*)[8])(record_28 + 8)) + 4) = v24;
-                    v11 = v10 - 22;
-                    if (date_later((u32)(u8 *)&(*(u8 (*)[8])(record_28 + 8)), (u32)(u8 *)&o_frame_20) == 0) {
-                        v21 = *(s32 *)(v22 + 4);
-                        *(s32 *)&o_frame_28_plain = *(s32 *)v22;
-                        if (date_earlier((u32)(u8 *)&o_frame_28_plain, (u32)(u8 *)&o_frame_20) == 0) {
-                            v10 = v11;
-                            if (v11 > *(u32 *)(self + 16)) {
-                                v10 = v11;
-                                v23 = v22;
+                    value_12 = *(s32 *)(value_11 - 18);
+                    pointer = (s32 *)(value_11 - 22);
+                    *(s32 *)(u8 (*)[8])(s32)&text[8] = *(s32 *)(value_11 - 22);
+                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 4) = value_12;
+                    return_records_3 = return_records_2 - 22;
+                    if (date_later((u32)(u8 *)(u8 (*)[8])(s32)&text[8], (u32)&date_2) == 0) {
+                        value_10 = pointer[1];
+                        *(s32 *)&o_frame_28_plain = *pointer;
+                        if (date_earlier((u32)(u8 *)&o_frame_28_plain, (u32)&date_2) == 0) {
+                            return_records_2 = return_records_3;
+                            if (return_records_3 > (u32)this->return_records) {
+                                return_records_2 = return_records_3;
+                                value_11 = (s32)pointer;
                             } else {
                                 break;
                             }
@@ -213,28 +201,28 @@ void T::fn_0062e010()
                     }
                 }
             }
-            if (v10 <= (u32)(*(s32 *)(self + 16) + *(s32 *)(self + 24) * 22 - 22)) {
-                v12 = v10 + 8;
+            if (return_records_2 <= (u32)((s32)this->return_records + this->return_count * 22 - 22)) {
+                value_3 = return_records_2 + 8;
                 while (1) {
-                    v18 = *(s32 *)v12;
-                    v20 = *(s32 *)(v12 + 4);
-                    *(s32 *)&(*(u8 (*)[8])(record_28 + 8)) = v18;
-                    *(s32 *)((u8 *)&(*(u8 (*)[8])(record_28 + 8)) + 4) = v20;
-                    v19 = *(u16 *)((u8 *)&(*(u8 (*)[8])(record_28 + 8)) + 2);
-                    if (v19 <= v15 && (v19 < v15 || (s16)v18 <= (s16)v13)) {
-                        v14 = *(s32 *)v12;
-                        v17 = *(s32 *)(v12 + 4);
-                        *(s32 *)&o_frame_28_plain = v14;
-                        v16 = *(u16 *)((u8 *)&o_frame_28_plain + 2);
-                        if (v16 >= v15 && (v16 > v15 || (s16)v14 >= (s16)v13)) {
-                            ((T *)self)->fn_00630ee0(*(s32 *)g_00ae23bc + *(s32 *)(v12 + 8) * 110, 1, *(s8 *)(v12 + 13), *(s8 *)(v12 + 12), 0);
-                            v10 = v10 + 22;
-                            v12 = v12 + 22;
-                            if (v10 > (u32)(*(s32 *)(self + 16) + *(s32 *)(self + 24) * 22 - 22)) {
+                    value_7 = *(s32 *)value_3;
+                    value_9 = *(s32 *)(value_3 + 4);
+                    *(s32 *)(u8 (*)[8])(s32)&text[8] = value_7;
+                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 4) = value_9;
+                    value_8 = *(u16 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 2);
+                    if (value_8 <= year_2 && (value_8 < year_2 || (s16)value_7 <= (s16)value_4)) {
+                        o_frame_28_plain_2 = *(s32 *)value_3;
+                        value_6 = *(s32 *)(value_3 + 4);
+                        *(s32 *)&o_frame_28_plain = o_frame_28_plain_2;
+                        value_5 = *(u16 *)((u8 *)&o_frame_28_plain + 2);
+                        if (value_5 >= year_2 && (value_5 > year_2 || (s16)o_frame_28_plain_2 >= (s16)value_4)) {
+                            ((T *)this)->send_recovery_news(*(s32 *)g_00ae23bc + *(s32 *)(value_3 + 8) * 110, 1, *(s8 *)(value_3 + 13), *(s8 *)(value_3 + 12), 0);
+                            return_records_2 += 22;
+                            value_3 += 22;
+                            if (return_records_2 > (u32)((s32)this->return_records + this->return_count * 22 - 22)) {
                                 break;
                             }
-                            v15 = *(s16 *)((u8 *)&o_frame_20 + 2);
-                            v13 = *(s32 *)&o_frame_20;
+                            year_2 = date_2.year;
+                            value_4 = *(s32 *)&date_2;
                         } else {
                             break;
                         }
@@ -243,37 +231,37 @@ void T::fn_0062e010()
                     }
                 }
             }
-            v2 = *(s32 *)(self + 24);
-            v1 = 0;
-            v3 = 0;
-            v1 = 0;
-            if (v2 > 0) {
-                v9 = g_00ae2c94;
-                Date o_frame_0 = *(Date *)(s32 *)g_00ae2c90;
-                v5 = *(s32 *)(self + 16);
-                v7 = *(s16 *)((u8 *)&o_frame_0 + 2);
-                v4 = v5 + 10;
+            return_count = this->return_count;
+            count = 0;
+            count_2 = 0;
+            count = 0;
+            if (return_count > 0) {
+                person = g_00ae2c94;
+                Date game_date_3 = *(Date *)&game_date;
+                return_records = this->return_records;
+                year = game_date_3.year;
+                value = (s32)(return_records + 10);
                 do {
-                    v6 = *(u16 *)v4;
-                    if (v7 <= v6) {
-                        if (v7 >= v6) {
-                            v7 = *(u16 *)((u8 *)&o_frame_0 + 2);
-                            if (*(s16 *)&o_frame_0 <= *(s16 *)(v4 - 2)) {
+                    value_2 = *(u16 *)value;
+                    if (year <= value_2) {
+                        if (year >= value_2) {
+                            year = *(u16 *)&game_date_3.year;
+                            if (game_date_3.day <= *(s16 *)(value - 2)) {
                                 break;
                             }
                         } else {
                             break;
                         }
                     }
-                    v1 = v1 + 1;
-                    v3 = v3 + 1;
-                    v4 = v4 + 22;
-                } while (v3 < v2);
-                if (v1 != 0 && v1 != v2) {
-                    memcpy((s32 *)*(s32 *)(self + 16), (s32 *)(*(s32 *)(self + 16) + v1 * 22), v2 * 22 - v1 * 22);
+                    count++;
+                    count_2++;
+                    value += 22;
+                } while (count_2 < return_count);
+                if (count != 0 && count != return_count) {
+                    memcpy((s32 *)this->return_records, (s32 *)((s32)this->return_records + count * 22), return_count * 22 - count * 22);
                 }
             }
-            *(s32 *)(self + 24) -= v1;
+            this->return_count -= count;
         }
     }
 }

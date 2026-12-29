@@ -1,27 +1,22 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_00757ea0();
-struct T {
-    s8 fn_00842080(s32, s32);
-};
-
-s8 T::fn_00842080(s32 a1, s32 a2)
+s8 ShortlistManager::is_on_shortlist(Person *person, Club *club)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s8 v1;
-    s32 v2;
-    v2 = *(s32 *)self;
-    if (v2 == 0) {
+    s32 values[2];
+    char *entries;
+    entries = (char *)*(s32 *)this;
+    if (entries == 0) {
         return 0;
     }
-    *(s32 *)local_8 = *(s32 *)a1;
-    if (a2 != 0) {
-        *(s32 *)(local_8 + 4) = *(s32 *)a2;
+    values[0] = *(s32 *)person;
+    if (club != 0) {
+        values[1] = *(s32 *)club;
     } else {
-        *(s32 *)(local_8 + 4) = -1;
+        values[1] = -1;
     }
-    v1 = fn_00946464((u32)local_8, v2, *(s32 *)(self + 16), 8, (u32)fn_00757ea0) != 0;
-    return v1;
+    s8 result = here::fn_00946464((u32)values, (s32)entries, this->interest_count, 8, (u32)compare_interest_entries) != 0;
+    return result;
 }

@@ -1,36 +1,27 @@
-#include "match.h"
+#include "game.h"
+SLOT(1, V4_0, void, (s32, s32));
 
-struct T {
-    s32 fn_00420110(s32, s32);
-    void fn_004204d0(s8);
-    void fn_00685d30(s32, s32);
-};
-struct V4_0 { virtual void v0(); virtual void call(s32, s32); };
-
-s32 T::fn_00420110(s32 a1, s32 a2)
+s32 League::copy_to_period_table(s32 source, s32 target)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    ((T *)self)->fn_00685d30(a1, a2);
-    if (*(s8 *)(a1 + 66) == -1) {
-        v3 = *(s16 *)(a1 + 52);
-        if (v3 < 10) {
-            *(s8 *)(a1 + 66) = 0;
+    CompStats *stats;
+    apply_result(source, target);
+    if (*(s8 *)(source + 66) == -1) {
+        s16 match_day_2 = *(s16 *)(source + 52);
+        if (match_day_2 < 10) {
+            *(s8 *)(source + 66) = 0;
         } else {
-            *(s8 *)(a1 + 66) = v3 >= 22 ? 2 : 1;
+            *(s8 *)(source + 66) = match_day_2 >= 22 ? 2 : 1;
         }
-        if (*(s32 *)(self + 48) < *(s8 *)(a1 + 66)) {
+        if ((s32)this->current_stage < *(s8 *)(source + 66)) {
             do {
-                ((T *)self)->fn_004204d0((s8)(*(s8 *)(self + 48) + 1));
-            } while (*(s32 *)(self + 48) < *(s8 *)(a1 + 66));
+                create_period_table((s8)(*(s8 *)&this->current_stage + 1));
+            } while ((s32)this->current_stage < *(s8 *)(source + 66));
         }
-        v1 = *(s32 *)(self + 8);
-        *(s32 *)(self + 8) = 0;
-        ((V4_0 *)*(s32 *)(*(s32 *)(self + 12) + *(s8 *)(a1 + 66) * 4))->call(a1, a2);
-        *(s32 *)(self + 8) = v1;
-        *(s8 *)(a1 + 66) = -1;
+        stats = this->stats;
+        this->stats = 0;
+        ((V4_0 *)((s32 *)this->child_stages)[*(s8 *)(source + 66)])->call(source, target);
+        this->stats = stats;
+        *(s8 *)(source + 66) = -1;
     }
     return 1;
 }

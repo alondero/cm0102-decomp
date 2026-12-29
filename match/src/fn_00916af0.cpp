@@ -1,77 +1,45 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009a6d94[];
-extern "C" u8 g_009a7b10[];
-extern "C" u8 g_009a7b94[];
-extern "C" u8 g_009a7c04[];
-extern "C" u8 g_00ad4634[];
-extern "C" u8 g_00ad4658[];
-extern "C" u8 g_00ad4850[];
-extern "C" u8 g_00ad4a20[];
-extern "C" u8 g_00ad4a34[];
-extern "C" u8 g_00ad4a4c[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00916af0(s32, s32, s16, s16, s8, s32);
-};
-
-void T::fn_00916af0(s32 a1, s32 a2, s16 a3, s16 a4, s8 a5, s32 a6)
+void WcConcacafCup::describe_stage(char *out_text, s32 size, s16 name_id, s16 round_value, s8 outcome, s32 record)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a2 < 30) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4850, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1319);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    if (size < 30) {
+        REPORT_ERROR(wc_concacaf_cup_source, 1319);
         return;
     }
-    if (a4 == 10) {
-        fn_0066f4e0(a1, (u32)g_009a7c04);
+    if (round_value == 10) {
+        format_text(out_text, stage_name_format_6);
     } else {
-        if (a4 == 20) {
-            fn_0066f4e0(a1, (u32)g_009a7b94);
+        if (round_value == 20) {
+            format_text(out_text, stage_name_format_5);
             return;
         }
-        if (a4 == 30) {
-            fn_0066f4e0(a1, (u32)g_009a7b10);
+        if (round_value == 30) {
+            format_text(out_text, g_009a7b10);
             return;
         }
-        if (a3 >= 1139 && a3 <= 1140) {
-            fn_0066f4e0(a1, (u32)g_00ad4a4c);
+        if (name_id >= 1139 && name_id <= 1140) {
+            format_text(out_text, g_00ad4a4c);
         } else {
-            if (a4 == 370) {
-                fn_0066f4e0(a1, (u32)g_009a6d94);
+            if (round_value == 370) {
+                format_text(out_text, g_009a6d94);
                 return;
             }
-            if (a3 >= 1036 && a3 <= 1038) {
-                if (a5 == 6) {
-                    fn_0066f4e0(a1, (u32)g_00ad4634, *(s8 *)(a6 + 55), (u32)g_00ad9c64);
+            if (name_id >= 1036 && name_id <= 1038) {
+                if (outcome == 6) {
+                    format_text(out_text, g_00ad4634, *(s8 *)(record + 55), empty_text);
                     return;
                 }
-                fn_0066f4e0(a1, (u32)g_00ad4a34);
+                format_text(out_text, g_00ad4a34);
                 return;
             }
-            if (a3 == 150) {
-                if (a5 == 7) {
-                    fn_0066f4e0(a1, (u32)g_00ad4658, *(s8 *)(a6 + 55), (u32)g_00ad9c64);
+            if (name_id == 150) {
+                if (outcome == 7) {
+                    format_text(out_text, stage_name_format_7, *(s8 *)(record + 55), empty_text);
                     return;
                 }
-                fn_0066f4e0(a1, (u32)g_00ad4a20);
+                format_text(out_text, g_00ad4a20);
             }
         }
     }

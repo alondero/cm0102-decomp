@@ -1,11 +1,5 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 struct Each1be_fn_006ebd60 { u8 body[0x1be]; ~Each1be_fn_006ebd60(); };
-
-struct T {
-};
-
 struct Blank { u8 body[1]; Blank() {} ~Blank() {} };
 #pragma pack(push, 1)
 struct fn_00899e50 { Blank m_0; u8 gap_1[0x18f0]; Each1be_fn_006ebd60 m_18f1[20]; ~fn_00899e50(); };

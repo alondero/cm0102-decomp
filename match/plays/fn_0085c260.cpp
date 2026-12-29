@@ -1,137 +1,98 @@
-#include "match.h"
-
-// unplaced: objects overlap
-struct Date {
+#include "game.h"
+struct T {
+    void copy_date(s32, s32);  // fn_00417c10
+    s32 init_year_day(s32, s32);  // fn_00549ef0
+    s8 get_host_nations(s32, s32, s32, s32, s32);  // fn_005fa730
+};
+struct OwnDate {
     u8 b[8];
 };
-struct Money {
+struct OwnMoney {
     u8 b[4];
 };
-struct Message {
+struct OwnMessage {
     u8 b[224];
 };
-struct List {
+struct OwnList {
     u8 b[14];
 };
-struct Text {
+struct OwnText {
     u8 b[8];
 };
-struct Search {
+struct OwnSearch {
     u8 b[79];
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf2fc;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf510;
-extern "C" s32 g_009cf6e8;
-extern "C" s32 g_009d0264;
-extern "C" s32 g_00a835a4;
-extern "C" u8 g_00a835b0[];
 extern "C" s32 g_00ae23a8;
-extern "C" s32 g_00ae23b0;
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
 extern "C" s32 g_00ae2c74;
-extern "C" s32 g_00b5e134;
-extern "C" u8 g_00b67a34[];
-s32 fn_0053b900(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_0085e380();
-struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_00549ef0(s32, s32);
-    void fn_0054a110();
-    s32 fn_005c6710(s32);
-    s8 fn_005fa730(s32, s32, s32, s32, s32);
-    void fn_0085c260(s32, s32, s32);
-    s32 fn_0085c800(s32, s32, s32, s32, s32, s32, s32);
-    void fn_0085de20(s32, s32);
-};
+namespace here {
+    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
+// unplaced: objects overlap
 
-void T::fn_0085c260(s32 a1, s32 a2, s32 a3)
+void StadiumObject::assign_match_stadium(s32 choice, s32 fixture, s32 value)
 {
-    u8 whole_frame[552];
-    s32 self = (s32)this;
+    s32 whole_frame[138];
     u8 frame[48];
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    ((T *)(u32)(frame + 0))->fn_0054a110();
-    v12 = 0;
-    if (a2 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a835b0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 496);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 value_2;
+    Nation *second_nation;
+    Nation *nation;
+    Nation *nation_2;
+    Stadium *stadium;
+    Nation *venue_nation;
+    s32 value_3;
+    Stadium *chosen;
+    s8 host_nations;
+    s32 value_4;
+    s32 value_5;
+    s32 stadium_2;
+    s32 value_6;
+    Stadium *stadium_3;
+    s32 value_7;
+    s32 value_8;
+    Nation *nation_3;
+    Club *host_club;
+    Stadium *national_stadium;
+    s32 value_9;
+    Club *home_club;
+    Nation *home_nation;
+    Stadium *stadium_4;
+    s32 value_10;
+    s32 value_11;
+    Stadium *stadium_5;
+    s32 value_12;
+    ((Date *)frame)->init_default_date_2();
+    stadium_2 = 0;
+    if (fixture == 0) {
+        REPORT_ERROR(stadium_source, 496);
     } else {
-        *(s32 *)(a2 + 24) = 0;
-        *(s32 *)(a2 + 4) = -1;
-        ((T *)(u32)(frame + 0))->fn_00417c10((u32)(frame + 32), ((T *)(u32)(frame + 20))->fn_00549ef0(*(s16 *)(a2 + 42), *(s16 *)(a2 + 40)));
-        if (a1 == 0x8000) {
-            v27 = g_009d0264;
-            if (*(s32 *)*(s32 *)(a2 + 28) != v27 && *(s32 *)*(s32 *)(a2 + 32) != v27) {
-                v26 = *(s32 *)(*(s32 *)g_00ae23b4 + v27 * 581 + 105);
-                *(s32 *)(a2 + 24) = v26;
-                *(s32 *)(a2 + 4) = *(s32 *)v26;
+        *(s32 *)(fixture + 24) = 0;
+        *(s32 *)(fixture + 4) = -1;
+        ((T *)frame)->copy_date((u32)&frame[32], ((T *)&frame[20])->init_year_day(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40)));
+        if (choice == 0x8000) {
+            value_12 = g_009d0264;
+            if (*(s32 *)*(s32 *)(fixture + 28) != value_12 && *(s32 *)*(s32 *)(fixture + 32) != value_12) {
+                stadium_5 = clubs[value_12].stadium;
+                *(s32 *)(fixture + 24) = (s32)stadium_5;
+                *(s32 *)(fixture + 4) = *(s32 *)stadium_5;
                 return;
             }
-            a1 = 4;
-        } else if (a1 != 4) {
-            if (a1 == 0) {
-                if (*(u16 *)(frame + 2) < 2003 && fn_0053b900(*(s32 *)(a2 + 28)) != 0 && *(s32 *)*(s32 *)(*(s32 *)(a2 + 28) + 83) == g_009cf2e4) {
-                    a1 = 32;
+            choice = 4;
+        } else if (choice != 4) {
+            if (choice == 0) {
+                if (*(u16 *)&frame[2] < 2003 && is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 && *(s32 *)*(s32 *)(*(s32 *)(fixture + 28) + 83) == g_009cf2e4) {
+                    choice = 32;
                 }
-                v21 = *(s32 *)(a2 + 28);
-                v22 = *(s32 *)(v21 + 83);
-                if (v22 != 0) {
-                    v20 = g_009cf2fc;
-                    if (*(s32 *)v22 == v20 && *(s8 *)(a2 + 66) != -1 && *(s32 *)a2 == g_009cf6e8 && *(s32 *)(v21 + 105) != 0) {
-                        v19 = *(s32 *)(g_00ae23a8 + v20 * 290 + 128);
-                        ((T *)(u32)(frame + 24))->fn_0054a110();
-                        if (*(s32 *)self != 0) {
-                            *(s32 *)(frame + 20) = *(s32 *)v19;
-                            ((T *)(u32)(frame + 24))->fn_00417c10((u32)(frame + 40), (u32)(frame + 0));
-                            if (fn_00946464((u32)(frame + 20), *(s32 *)self, *(s32 *)(self + 4), 12, (u32)fn_0085e380) != 0) {
-                            } else {
+                home_club = (Club *)*(s32 *)(fixture + 28);
+                home_nation = home_club->nation;
+                if (home_nation != 0) {
+                    value_9 = g_009cf2fc;
+                    if (*(s32 *)home_nation == value_9 && *(s8 *)(fixture + 66) != -1 && *(s32 *)fixture == g_009cf6e8 && home_club->stadium != 0) {
+                        national_stadium = (Stadium *)*(s32 *)(g_00ae23a8 + value_9 * 290 + 128);
+                        ((Date *)&frame[24])->init_default_date_2();
+                        if (*(s32 *)this != 0) {
+                            *(s32 *)&frame[20] = *(s32 *)national_stadium;
+                            ((T *)&frame[24])->copy_date((u32)&frame[40], (u32)frame);
+                            if (here::fn_00946464((u32)&frame[20], *(s32 *)this, this->pending_count, 12, (u32)compare_bookings) == 0) {
                                 goto L36_l;
                             }
                         } else {
@@ -139,17 +100,17 @@ void T::fn_0085c260(s32 a1, s32 a2, s32 a3)
                         }
                     L27_l:;
                         ;
-                        v12 = 0;
+                        stadium_2 = 0;
                         goto L28_l;
                     L36_l:;
                         ;
-                        if (*(s32 *)(*(s32 *)(*(s32 *)(a2 + 28) + 105) + 60) < 0x9c40) {
-                            *(s8 *)(a2 + 60) = 1;
-                            v14 = *(s32 *)(g_00ae23a8 + g_009cf2fc * 290 + 128);
-                            *(s32 *)(a2 + 24) = v14;
-                            v13 = *(s32 *)v14;
-                            *(s8 *)(a2 + 60) = 1;
-                            *(s32 *)(a2 + 4) = v13;
+                        if (*(s32 *)(*(s32 *)(*(s32 *)(fixture + 28) + 105) + 60) < 0x9c40) {
+                            *(s8 *)(fixture + 60) = 1;
+                            stadium_3 = (Stadium *)*(s32 *)(g_00ae23a8 + g_009cf2fc * 290 + 128);
+                            *(s32 *)(fixture + 24) = (s32)stadium_3;
+                            value_6 = *(s32 *)stadium_3;
+                            *(s8 *)(fixture + 60) = 1;
+                            *(s32 *)(fixture + 4) = value_6;
                             goto L38_l;
                         }
                         goto L27_l;
@@ -157,149 +118,147 @@ void T::fn_0085c260(s32 a1, s32 a2, s32 a3)
                 }
             L28_l:;
                 ;
-                *(s8 *)(a2 + 60) = 0;
-                if (a1 != 32) {
-                    v18 = *(s32 *)(a2 + 28);
-                    if (v18 != v12 && *(s32 *)(v18 + 105) != v12) {
-                        v17 = *(s32 *)(v18 + 83);
-                        if (v17 != v12) {
-                            v16 = *(s32 *)v17;
-                            if ((v16 == g_009cf360 || v16 == g_009cf300) && ((T *)g_00ae2c74)->fn_005c6710(*(s32 *)(a2 + 20)) != 0) {
+                *(s8 *)(fixture + 60) = 0;
+                if (choice != 32) {
+                    host_club = (Club *)*(s32 *)(fixture + 28);
+                    if ((s32)host_club != stadium_2 && (s32)host_club->stadium != stadium_2) {
+                        nation_3 = host_club->nation;
+                        if ((s32)nation_3 != stadium_2) {
+                            value_8 = *(s32 *)nation_3;
+                            if ((value_8 == g_009cf360 || value_8 == g_009cf300) && ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(fixture + 20)) != 0) {
                                 goto L40_l;
                             }
                         }
-                        v15 = *(s32 *)(*(s32 *)(a2 + 28) + 105);
-                        *(s32 *)(a2 + 24) = v15;
-                        *(s32 *)(a2 + 4) = *(s32 *)v15;
+                        value_7 = *(s32 *)(*(s32 *)(fixture + 28) + 105);
+                        *(s32 *)(fixture + 24) = value_7;
+                        *(s32 *)(fixture + 4) = *(s32 *)value_7;
                         return;
                     }
                 }
-                if (fn_0053b900(*(s32 *)(a2 + 28)) == 0) {
+                if (is_human_club((Club *)*(s32 *)(fixture + 28)) == 0) {
                     goto L45_l;
                 }
             L40_l:;
                 ;
-                a1 = 32;
-                goto L41_l;
+                choice = 32;
             }
             goto L41_l;
         }
-        v25 = *(s32 *)(a2 + 20);
-        if (v25 != 0) {
-            v24 = *(s32 *)(v25 + 93);
-            if (v24 != 0 && *(s32 *)v24 == g_009cf2e4 && fn_0053b900(*(s32 *)(a2 + 28)) == 0 && g_00a835a4 != -1) {
-                *(s8 *)(a2 + 60) = 1;
-                v23 = *(s32 *)(g_00ae23a8 + g_009cf510 * 290 + 128);
-                *(s32 *)(a2 + 24) = v23;
-                *(s32 *)(a2 + 4) = *(s32 *)v23;
+        value_11 = *(s32 *)(fixture + 20);
+        if (value_11 != 0) {
+            value_10 = *(s32 *)(value_11 + 93);
+            if (value_10 != 0 && *(s32 *)value_10 == g_009cf2e4 && is_human_club((Club *)*(s32 *)(fixture + 28)) == 0 && *(s32 *)special_stadium_index != -1) {
+                *(s8 *)(fixture + 60) = 1;
+                stadium_4 = (Stadium *)*(s32 *)(g_00ae23a8 + g_009cf510 * 290 + 128);
+                *(s32 *)(fixture + 24) = (s32)stadium_4;
+                *(s32 *)(fixture + 4) = *(s32 *)stadium_4;
                 return;
             }
-            goto L41_l;
         }
         goto L41_l;
     L38_l:;
         ;
-        ((T *)self)->fn_0085de20(*(s32 *)(a2 + 24), (u32)(frame + 0));
+        book_stadium(*(s32 *)(fixture + 24), (Date *)frame);
         return;
     L41_l:;
         ;
-        *(s8 *)(a2 + 60) = 1;
-        if ((s8)(a1 & 16) != 0) {
-            if (a3 != -1) {
-                *(s32 *)(a2 + 4) = a3;
-                *(s32 *)(a2 + 24) = g_00ae23b0 + a3 * 78;
+        *(s8 *)(fixture + 60) = 1;
+        if ((s8)(choice & 16) != 0) {
+            if (value != -1) {
+                *(s32 *)(fixture + 4) = value;
+                *(s32 *)(fixture + 24) = (s32)&stadiums[value];
                 return;
             }
-        } else if (a1 != 1) {
-            v7 = *(s32 *)(a2 + 20);
-            v9 = ((T *)g_00b5e134)->fn_005fa730(*(s32 *)v7, *(s16 *)(a2 + 44), (u32)&(*(s32 *)(whole_frame + 0)), (u32)&(*(s32 *)(whole_frame + 4)), 1);
-            if (v9 == 2) {
-                v4 = g_00ae23a8;
-                v10 = a1 & 128;
-                v2 = v4 + *&(*(s32 *)(whole_frame + 4)) * 290;
-                if (v10 == 0 && (a1 & 0x2a00) == 0) {
-                    v11 = a1 & 64;
-                    if (v11 == 0) {
-                        v6 = v2;
-                        if ((a1 & 0x5500) == 0) {
-                            v2 = 0;
+        } else if (choice != 1) {
+            value_3 = *(s32 *)(fixture + 20);
+            host_nations = ((T *)host_countries)->get_host_nations(*(s32 *)value_3, *(s16 *)(fixture + 44), (u32)whole_frame, (u32)&whole_frame[1], 1);
+            if (host_nations == 2) {
+                nation_2 = (Nation *)(g_00ae23a8);
+                value_4 = choice & 128;
+                second_nation = &nation_2[whole_frame[1]];
+                if (value_4 == 0 && (choice & 0x2a00) == 0) {
+                    value_5 = choice & 64;
+                    if (value_5 == 0) {
+                        venue_nation = second_nation;
+                        if ((choice & 0x5500) == 0) {
+                            second_nation = 0;
                             goto L76_l;
                         }
                     }
-                    if (v11 != 0) {
-                        a1 = 4;
-                    } else if ((a1 & 256) != 0) {
-                        a1 = 64;
-                    } else if ((a1 & 1024) != 0) {
-                        a1 = 128;
-                    } else if ((a1 & 0x1000) != 0) {
-                        a1 = 256;
-                    } else if ((a1 & 0x4000) != 0) {
-                        a1 = 512;
+                    if (value_5 != 0) {
+                        choice = 4;
+                    } else if ((choice & 256) != 0) {
+                        choice = 64;
+                    } else if ((choice & 1024) != 0) {
+                        choice = 128;
+                    } else if ((choice & 0x1000) != 0) {
+                        choice = 256;
+                    } else if ((choice & 0x4000) != 0) {
+                        choice = 512;
                     }
-                    v6 = v4 + *&(*(s32 *)(whole_frame + 0)) * 290;
+                    venue_nation = &nation_2[*whole_frame];
                 } else {
-                    if (v10 != 0) {
-                        a1 = 64;
-                    } else if ((a1 & 512) != 0) {
-                        a1 = 128;
-                    } else if ((a1 & 2048) != 0) {
-                        a1 = 256;
-                    } else if ((a1 & 0x2000) != 0) {
-                        a1 = 512;
+                    if (value_4 != 0) {
+                        choice = 64;
+                    } else if ((choice & 512) != 0) {
+                        choice = 128;
+                    } else if ((choice & 2048) != 0) {
+                        choice = 256;
+                    } else if ((choice & 0x2000) != 0) {
+                        choice = 512;
                     }
-                    v3 = v4 + *&(*(s32 *)(whole_frame + 0)) * 290;
-                    v6 = v2;
-                    v2 = v3;
+                    nation = &nation_2[*whole_frame];
+                    venue_nation = second_nation;
+                    second_nation = nation;
                 }
-            } else if (v9 == 1) {
-                v6 = g_00ae23a8 + *&(*(s32 *)(whole_frame + 0)) * 290;
-                v2 = 0;
+            } else if (host_nations == 1) {
+                venue_nation = (Nation *)(g_00ae23a8 + *whole_frame * 290);
+                second_nation = 0;
             } else {
-                v6 = *(s32 *)(v7 + 93);
-                v2 = 0;
+                venue_nation = (Nation *)*(s32 *)(value_3 + 93);
+                second_nation = 0;
             }
         L76_l:;
             ;
-            if ((s8)(a1 & 32) != 0 && fn_0053b900(*(s32 *)(a2 + 28)) != 0) {
-                v6 = *(s32 *)(*(s32 *)(a2 + 28) + 83);
+            if ((s8)(choice & 32) != 0 && is_human_club((Club *)*(s32 *)(fixture + 28)) != 0) {
+                venue_nation = (Nation *)*(s32 *)(*(s32 *)(fixture + 28) + 83);
             }
-            if ((s8)(a1 & 4) != 0 && v6 != 0) {
-                v5 = *(s32 *)(v6 + 128);
-                if (v5 == 0) {
-                    a1 = fn_0053b900(*(s32 *)(a2 + 28)) != 0 ? 32 : 64;
+            if ((s8)(choice & 4) != 0 && venue_nation != 0) {
+                stadium = venue_nation->national_stadium;
+                if (stadium == 0) {
+                    choice = is_human_club((Club *)*(s32 *)(fixture + 28)) != 0 ? 32 : 64;
                 } else {
-                    *(s32 *)(a2 + 24) = v5;
-                    *(s32 *)(a2 + 4) = *(s32 *)v5;
+                    *(s32 *)(fixture + 24) = (s32)stadium;
+                    *(s32 *)(fixture + 4) = *(s32 *)stadium;
                     goto L38_l;
                 }
             }
-            v8 = ((T *)self)->fn_0085c800(a1, *(s32 *)(*(s32 *)(a2 + 20) + 89), v6, (u32)(frame + 0), *(s32 *)(a2 + 28), *(s32 *)(a2 + 32), a2);
-            *(s32 *)(a2 + 24) = v8;
-            if (v8 == 0 && v2 != 0) {
-                if (a1 == 64) {
-                    a1 = 1024;
-                } else if (a1 == 128) {
-                    a1 = 2048;
-                } else if (a1 == 256) {
-                    a1 = 0x1000;
-                } else if (a1 == 512) {
-                    a1 = 0x2000;
+            chosen = find_stadium(choice, *(s32 *)(*(s32 *)(fixture + 20) + 89), venue_nation, (Date *)frame, (Club *)*(s32 *)(fixture + 28), *(s32 *)(fixture + 32), (Preferences *)fixture);
+            *(s32 *)(fixture + 24) = (s32)chosen;
+            if (chosen == 0 && second_nation != 0) {
+                if (choice == 64) {
+                    choice = 1024;
+                } else if (choice == 128) {
+                    choice = 2048;
+                } else if (choice == 256) {
+                    choice = 0x1000;
+                } else if (choice == 512) {
+                    choice = 0x2000;
                 }
-                *(s32 *)(a2 + 24) = ((T *)self)->fn_0085c800(a1, *(s32 *)(*(s32 *)(a2 + 20) + 89), v2, (u32)(frame + 0), *(s32 *)(a2 + 28), *(s32 *)(a2 + 32), a2);
+                *(s32 *)(fixture + 24) = (s32)find_stadium(choice, *(s32 *)(*(s32 *)(fixture + 20) + 89), second_nation, (Date *)frame, (Club *)*(s32 *)(fixture + 28), *(s32 *)(fixture + 32), (Preferences *)fixture);
             }
-            v1 = *(s32 *)(a2 + 24);
-            if (v1 != 0) {
-                *(s32 *)(a2 + 4) = *(s32 *)v1;
+            value_2 = *(s32 *)(fixture + 24);
+            if (value_2 != 0) {
+                *(s32 *)(fixture + 4) = *(s32 *)value_2;
                 return;
             }
             goto L46_l;
         }
     L45_l:;
         ;
-        *(s32 *)(a2 + 24) = v12;
+        *(s32 *)(fixture + 24) = stadium_2;
     L46_l:;
         ;
-        *(s32 *)(a2 + 4) = -1;
+        *(s32 *)(fixture + 4) = -1;
     }
 }

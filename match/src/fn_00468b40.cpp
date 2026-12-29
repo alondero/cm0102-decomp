@@ -1,14 +1,10 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    u32 fn_00468b40(s16);
+    u32 get_row_action(s16);  // fn_00468b40
 };
 
-u32 T::fn_00468b40(s16 a1)
+u32 T::get_row_action(s16 row)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v1 = row_first_or_usual(self, a1);
-    return v1;
+    s32 result = row_first_or_usual((s32)this, row);
+    return result;
 }

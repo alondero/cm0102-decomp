@@ -1,151 +1,104 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf79c[];
-extern "C" u8 g_009cfa10[];
-extern "C" u8 g_00ad4a6c[];
-extern "C" u8 g_00ae2350[];
+#include "game.h"
 extern "C" u8 g_00ae23a8[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b5e134[];
-extern "C" u8 g_00b67a34[];
-s32 fn_004afd80(s32, s32);
-s32 fn_0053b3d0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_004b07d0();
-struct T {
-    s8 fn_005fa730(s32, s16, s32, s32, s32);
-    u32 fn_00919e30();
-};
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-u32 T::fn_00919e30()
+u32 League::collect_entrants_wc_europe_league()
 {
-    s32 self = (s32)this;
-    s32 local_20c;
-    s32 local_208;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s8 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    v2 = 0;
-    *(s32 *)(self + 242) = 50;
-    *(s8 *)(self + 246) = 0;
-    *(s16 *)(self + 167) = -1;
-    v18 = *(s32 *)g_00b5e134;
-    *&local_20c = -1;
-    *&local_208 = -1;
-    if (v18 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4a6c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1217);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    Club *nation_team;
+    Club *holder;
+    Nation *nation;
+    Continent *nation_continent;
+    char *memory;
+    char *old_list;
+    Nation *holder_nation;
+    Continent *holder_continent;
+    Continent *continent;
+    HostCountry *hosts;
+    s32 count = 0;
+    this->entrant_count = (char *)50;
+    this->host_count = 0;
+    this->matches_per_team = -1;
+    hosts = host_countries;
+    s32 value = -1;
+    s32 value_2 = -1;
+    if (hosts == 0) {
+        REPORT_ERROR(wc_europe_league_source, 1217);
     } else {
-        v14 = ((T *)v18)->fn_005fa730(*(s32 *)g_009cf79c, (s16)(*(s16 *)(self + 64) + 2), (u32)&local_20c, (u32)&local_208, 1);
-        for (v15 = 0; v15 < v14; v15 = v15 + 1) {
-            v17 = *(s32 *)((u32)&local_20c + v15 * 4);
-            if (v17 == -1) {
+        s8 host_total = hosts->get_host_nations(g_009cf79c, (s16)(this->year + 2), (u32)&value, (u32)&value_2, 1);
+        for (s8 i = 0; i < host_total; i++) {
+            s32 host_id = (&value)[i];
+            if (host_id == -1) {
                 break;
             }
-            v16 = *(s32 *)(*(s32 *)g_00ae23a8 + v17 * 290 + 113);
-            if (v16 != 0 && *(s32 *)v16 == *(s32 *)g_009cfa10) {
-                *(s8 *)(self + 246) += 1;
+            continent = (Continent *)*(s32 *)(*(s32 *)g_00ae23a8 + host_id * 290 + 113);
+            if (continent != 0 && *(s32 *)continent == g_009cfa10) {
+                this->host_count++;
             }
         }
     }
-    v5 = fn_004afd80(*(s32 *)g_009cf79c * 107 + *(s32 *)g_00ae23d0, 0);
-    if (v5 != 0) {
-        v12 = *(s32 *)(v5 + 83);
-        if (v12 != 0) {
-            v13 = *(s32 *)(v12 + 113);
-            if (v13 != 0 && *(s32 *)v13 == *(s32 *)g_009cfa10) {
-                v11 = *(s32 *)v12;
-                if (v11 != *&local_20c && v11 != *&local_208) {
-                    *(s8 *)(self + 246) += 1;
+    holder = get_latest_placed_club(&competitions[g_009cf79c], 0);
+    if (holder != 0) {
+        holder_nation = holder->nation;
+        if (holder_nation != 0) {
+            holder_continent = holder_nation->continent;
+            if (holder_continent != 0 && *(s32 *)holder_continent == g_009cfa10) {
+                s32 holder_nation_id = *(s32 *)holder_nation;
+                if (holder_nation_id != value && holder_nation_id != value_2) {
+                    this->host_count++;
                 }
             }
         }
     }
-    *(s32 *)(self + 242) = -*(s8 *)(self + 246) + 50;
-    v10 = *(s32 *)(self + 238);
-    if (v10 != 0) {
-        fn_009452ca(v10);
+    this->entrant_count = (char *)(-this->host_count + 50);
+    old_list = this->entry_list;
+    if (old_list != 0) {
+        free_memory((s32)old_list);
     }
-    v9 = fn_00944e46(200);
-    *(s32 *)(self + 238) = v9;
-    if (v9 == 0) {
-        {
-            u8 file_name_2[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00ad4a6c, 0, 0, (s32)file_name_2, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_2, file_type_2, 1268);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    memory = (char *)allocate(200);
+    this->entry_list = memory;
+    if (memory == 0) {
+        REPORT_ERROR(wc_europe_league_source, 1268);
         return 0;
     }
-    v7 = *(s32 *)g_00ae23a8;
-    for (v3 = 0; v3 < *(s32 *)g_00ae2350; v3 = v3 + 1, v7 = v7 + 290) {
-        v8 = *(s32 *)(v7 + 113);
-        if (v8 != 0 && *(s32 *)v8 == *(s32 *)g_009cfa10 && v2 < 50) {
-            v4 = fn_0053b3d0(v7);
-            v6 = *(s32 *)v7;
-            if (v6 != *&local_20c && v6 != *&local_208 && v4 != v5) {
-                v2 = v2 + 1;
-                *(s32 *)(*(s32 *)(self + 238) + v2 * 4 - 4) = v4;
+    nation = (Nation *)*(s32 *)g_00ae23a8;
+    for (s16 j = 0; j < nation_count; j = j + 1, nation = nation + 1) {
+        nation_continent = nation->continent;
+        if (nation_continent != 0 && *(s32 *)nation_continent == g_009cfa10 && count < 50) {
+            nation_team = get_national_team(nation);
+            s32 nation_id = *(s32 *)nation;
+            if (nation_id != value && nation_id != value_2 && nation_team != holder) {
+                count++;
+                ((s32 *)this->entry_list)[count - 1] = (s32)nation_team;
             }
         }
     }
-    if (v2 < *(s32 *)(self + 242)) {
+    if (count < (s32)this->entrant_count) {
         return 0;
     }
-    fn_00945333(*(s32 *)(self + 238), v2, 4, (u32)fn_004b07d0);
-    v1 = *(s8 *)(self + 246);
-    if (v1 == 0) {
-        *(s8 *)(self + 255) = 8;
-        *(s8 *)(self + 256) = 9;
-        *(s8 *)(self + 257) = 10;
+    here::fn_00945333((s32)this->entry_list, count, 4, (u32)compare_club_reputation_nulls_last);
+    s8 host_number = this->host_count;
+    if (host_number == 0) {
+        this->last_group_index = 8;
+        this->runners_up_stage = 9;
+        this->playoff_stage = 10;
         return 1;
     }
-    if (v1 == 1) {
-        *(s8 *)(self + 255) = 7;
-        *(s8 *)(self + 256) = 8;
-        *(s8 *)(self + 257) = 9;
-    } else if (v1 == 2) {
-        *(s8 *)(self + 255) = 7;
-        *(s8 *)(self + 256) = 8;
-        *(s8 *)(self + 257) = 9;
+    if (host_number == 1) {
+        this->last_group_index = 7;
+        this->runners_up_stage = 8;
+        this->playoff_stage = 9;
+    } else if (host_number == 2) {
+        this->last_group_index = 7;
+        this->runners_up_stage = 8;
+        this->playoff_stage = 9;
     } else {
-        *(s8 *)(self + 255) = 6;
-        *(s8 *)(self + 256) = 7;
-        *(s8 *)(self + 257) = 8;
+        this->last_group_index = 6;
+        this->runners_up_stage = 7;
+        this->playoff_stage = 8;
     }
     return 1;
 }

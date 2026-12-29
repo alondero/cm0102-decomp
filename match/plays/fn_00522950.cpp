@@ -1,62 +1,55 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+
+};
+extern "C" s32 g_00b7431c;
 void before() {}
 
-extern "C" s32 g_00b7431c;
-struct T {
-    void fn_00522950(s16, s16);
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
-};
-
-void T::fn_00522950(s16 a1, s16 a2)
+void Cup::send_next_round_opponent_news(s16 round, s16 tie)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s16 v11;
-    s32 v12;
-    s16 v13;
-    s32 v14;
-    s16 v15;
-    s32 v16;
-    s16 v17;
-    s32 v18;
-    s16 v19;
-    s32 v20;
-    v6 = *(s32 *)(self + 173);
-    v16 = 0;
-    v5 = *(s32 *)(v6 + a1 * 4) + a2 * 53;
-    v17 = *(s16 *)v5;
-    if (v17 == -1 || *(s16 *)(v5 + 2) == -1) {
-        v20 = a1 * 104;
-        if (*(s16 *)(*(s32 *)(self + 163) + v20 + 26) >= 2) {
-            if (v17 == -1) {
-                v15 = *(s16 *)(v5 + 14);
-                if (v15 != -1) {
-                    v14 = *(s16 *)(v5 + 10) * 53 + *(s32 *)(v6 + v15 * 4);
-                    v19 = *(s16 *)v14;
-                    if (v19 != -1) {
-                        v13 = *(s16 *)(v14 + 2);
-                        if (v13 != -1) {
-                            v7 = *(s32 *)(self + 167);
-                            v18 = *(s32 *)(v7 + v19 * 6);
-                            if (v18 != 0) {
-                            } else {
-                                v18 = 0;
+    Club *away_two;
+    s16 value;
+    s16 *pointer;
+    s16 value_2;
+    s16 *pointer_2;
+    s32 round_ties;
+    char *entrants;
+    Club *known_other;
+    s16 value_3;
+    Club *home_two;
+    s16 value_4;
+    Club *away_one;
+    s16 value_5;
+    s16 *pointer_3;
+    s16 value_6;
+    Club *known_club;
+    s16 value_7;
+    Club *home_one;
+    s16 value_8;
+    s32 value_9;
+    round_ties = this->round_ties;
+    known_club = 0;
+    pointer_2 = (s16 *)(((s32 *)round_ties)[round] + tie * 53);
+    value_7 = *pointer_2;
+    if (value_7 == -1 || pointer_2[1] == -1) {
+        value_9 = round * 104;
+        if (*(s16 *)(this->round_table + value_9 + 26) >= 2) {
+            if (value_7 == -1) {
+                value_6 = pointer_2[7];
+                if (value_6 != -1) {
+                    pointer_3 = (s16 *)(pointer_2[5] * 53 + ((s32 *)round_ties)[value_6]);
+                    value_8 = *pointer_3;
+                    if (value_8 != -1) {
+                        value_5 = pointer_3[1];
+                        if (value_5 != -1) {
+                            entrants = this->entrants;
+                            home_one = (Club *)*(s32 *)((s32)entrants + value_8 * 6);
+                            if (home_one == 0) {
+                                home_one = 0;
                             }
-                            v12 = *(s32 *)(v7 + v13 * 6);
-                            if (v12 != 0) {
-                            } else {
-                                v12 = 0;
+                            away_one = (Club *)*(s32 *)((s32)entrants + value_5 * 6);
+                            if (away_one == 0) {
+                                away_one = 0;
                             }
                         } else {
                             return;
@@ -68,34 +61,33 @@ void T::fn_00522950(s16 a1, s16 a2)
                     return;
                 }
             } else {
-                v7 = *(s32 *)(self + 167);
-                v16 = *(s32 *)(v7 + v17 * 6);
-                v12 = 0;
-                v18 = 0;
-                if (v16 != 0) {
-                    v12 = 0;
-                    v18 = 0;
+                entrants = this->entrants;
+                known_club = (Club *)*(s32 *)((s32)entrants + value_7 * 6);
+                away_one = 0;
+                home_one = 0;
+                if (known_club != 0) {
+                    away_one = 0;
+                    home_one = 0;
                 } else {
-                    v16 = 0;
+                    known_club = 0;
                 }
             }
-            v9 = *(s16 *)(v5 + 2);
-            if (v9 == -1) {
-                v4 = *(s16 *)(v5 + 16);
-                if (v4 != -1) {
-                    v3 = *(s16 *)(v5 + 12) * 53 + *(s32 *)(v6 + v4 * 4);
-                    v11 = *(s16 *)v3;
-                    if (v11 != -1) {
-                        v2 = *(s16 *)(v3 + 2);
-                        if (v2 != -1) {
-                            v10 = *(s32 *)(v7 + v11 * 6);
-                            if (v10 != 0) {
-                            } else {
-                                v10 = 0;
+            value_3 = pointer_2[1];
+            if (value_3 == -1) {
+                value_2 = pointer_2[8];
+                if (value_2 != -1) {
+                    pointer = (s16 *)(pointer_2[6] * 53 + ((s32 *)round_ties)[value_2]);
+                    value_4 = *pointer;
+                    if (value_4 != -1) {
+                        value = pointer[1];
+                        if (value != -1) {
+                            home_two = (Club *)*(s32 *)((s32)entrants + value_4 * 6);
+                            if (home_two == 0) {
+                                home_two = 0;
                             }
-                            v1 = *(s32 *)(v7 + v2 * 6);
-                            if (v1 != 0) {
-                                v8 = 0;
+                            away_two = (Club *)*(s32 *)((s32)entrants + value * 6);
+                            if (away_two != 0) {
+                                known_other = 0;
                                 goto L24_l;
                             }
                         } else {
@@ -108,55 +100,55 @@ void T::fn_00522950(s16 a1, s16 a2)
                     return;
                 }
             } else {
-                v8 = *(s32 *)(v7 + v9 * 6);
-                if (v8 != 0) {
-                    v10 = 0;
+                known_other = (Club *)*(s32 *)((s32)entrants + value_3 * 6);
+                if (known_other != 0) {
+                    home_two = 0;
                     goto L23_l;
                 }
-                v10 = 0;
+                home_two = 0;
             }
-            v8 = 0;
+            known_other = 0;
         L23_l:;
             ;
-            v1 = 0;
+            away_two = 0;
         L24_l:;
             ;
-            Message o_frame(38, 0);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)*(s32 *)(self + 4));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s16 *)(self + 58));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s16 *)(*(s32 *)(self + 163) + v20 + 7));
-            if (v16 != 0) {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)v16);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, -1);
+            Message news(38, 0);
+            ((NewsObject *)&news)->set_value(0, *(s32 *)this->competition);
+            ((NewsObject *)&news)->set_value(1, this->field_3a);
+            ((NewsObject *)&news)->set_value(2, *(s16 *)(this->round_table + value_9 + 7));
+            if (known_club != 0) {
+                ((NewsObject *)&news)->set_value(3, *(s32 *)known_club);
+                ((NewsObject *)&news)->set_value(4, -1);
             } else {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)v18);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)v12);
+                ((NewsObject *)&news)->set_value(3, *(s32 *)home_one);
+                ((NewsObject *)&news)->set_value(4, *(s32 *)away_one);
             }
-            if (v8 != 0) {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(s32 *)v8);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, -1);
+            if (known_other != 0) {
+                ((NewsObject *)&news)->set_value(5, *(s32 *)known_other);
+                ((NewsObject *)&news)->set_value(6, -1);
             } else {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(s32 *)v10);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, *(s32 *)v1);
+                ((NewsObject *)&news)->set_value(5, *(s32 *)home_two);
+                ((NewsObject *)&news)->set_value(6, *(s32 *)away_two);
             }
-            if (v16 != 0) {
-                ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v16);
+            if (known_club != 0) {
+                ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, known_club);
             } else {
-                if (v18 != 0) {
-                    ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v18);
+                if (home_one != 0) {
+                    ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, home_one);
                 }
-                if (v12 != 0) {
-                    ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v12);
+                if (away_one != 0) {
+                    ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, away_one);
                 }
             }
-            if (v8 != 0) {
-                ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v8);
+            if (known_other != 0) {
+                ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, known_other);
             } else {
-                if (v10 != 0) {
-                    ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v10);
+                if (home_two != 0) {
+                    ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, home_two);
                 }
-                if (v1 != 0) {
-                    ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v1);
+                if (away_two != 0) {
+                    ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, away_two);
                 }
             }
         }

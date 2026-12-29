@@ -19,12 +19,12 @@ struct SBits6_1 {
     s8 field : 1;
 };
 struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_004cc810(s32);
+    void copy_date(s32, s32);  // fn_00417c10
+    s32 copy_contract(s32);  // fn_004cc810
 };
 
 #pragma pack(push, 1)
-struct H { u8 x[8]; H &operator=(const H &o) { u8 buf[8]; ((T *)this)->fn_00417c10((u32)buf, (s32)&o); return *this; } };
+struct H { u8 x[8]; H &operator=(const H &o) { u8 buf[8]; ((T *)this)->copy_date((u32)buf, (s32)&o); return *this; } };
 struct R {
     s32 a, b, c, d; s32 e[3]; u8 f[5]; s32 g; H h; H i;
     s8 b0 : 6; s8 b6 : 1; u8 b7 : 1;
@@ -32,8 +32,8 @@ struct R {
     u8 c0 : 4; u8 c4 : 4;
 };
 #pragma pack(pop)
-s32 T::fn_004cc810(s32 a1)
+s32 T::copy_contract(s32 source)
 {
-    *(R *)this = *(R *)a1;
+    *(R *)this = *(R *)source;
     return (s32)this;
 }

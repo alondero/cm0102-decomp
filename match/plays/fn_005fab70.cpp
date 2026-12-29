@@ -1,101 +1,57 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf0d8[];
-extern "C" s32 g_009cf224;
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf3f4;
-extern "C" s32 g_009cf488;
-extern "C" u8 g_009cf76c[];
-extern "C" s32 g_009cf7bc;
-extern "C" s32 g_009cf964;
-extern "C" s32 g_009cfa18;
-extern "C" u8 g_00ae2350[];
-extern "C" s32 g_00ae23a4;
+#include "game.h"
 extern "C" s32 g_00ae23a8;
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_005fab70();
-};
+#pragma pack(1)
 
-void T::fn_005fab70()
+void HostCountry::pick_random_hosts()
 {
-    u8 whole_frame[592];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v8 = *(s32 *)g_00ae2350;
-    v4 = 0;
-    v10 = g_00ae23a8;
-    v5 = 0;
-    for (v9 = 0; v9 < v8; v9 = v9 + 1) {
-        if (v4 >= 20) {
+    struct Frame {
+        s32 values[20];
+        u8 unused[512];
+    } frame;
+    s32 value;
+    Nation *nation;
+    s32 nation_count_2 = nation_count;
+    s8 candidate_count = 0;
+    nation = (Nation *)(g_00ae23a8);
+    s8 value_2 = 0;
+    for (s32 i = 0; i < nation_count_2; i++) {
+        if (candidate_count >= 20) {
             break;
         }
-        if (*(s8 *)(v10 + 133) >= 13) {
-            v13 = *(s32 *)v10;
-            if (v13 != g_009cf2e4 && v13 != g_009cf488 && *(s32 *)(v10 + 113) != g_00ae23a4 + g_009cfa18 * 198) {
-                v4 = v5 + 1;
-                *(s32 *)((u32)(*(u8 (*)[80])(whole_frame + 0)) + v5 * 4) = v10;
-                v5 = v4;
+        if (nation->league_standard >= 13) {
+            s32 value_3 = *(s32 *)nation;
+            if (value_3 != g_009cf2e4 && value_3 != g_009cf488 && nation->continent != &continents[g_009cfa18]) {
+                candidate_count = value_2 + 1;
+                frame.values[value_2] = (s32)nation;
+                value_2 = candidate_count;
             } else {
-                v4 = v5;
+                candidate_count = value_2;
             }
         }
-        v10 = v10 + 290;
+        nation++;
     }
-    if (v4 >= 1) {
-        v3 = *(s32 *)self;
-        for (v1 = 0; v1 < *(s16 *)(self + 4); v1 = v1 + 1, v3 = v3 + 34) {
-            v7 = *(s32 *)v3;
-            if (v7 != g_009cf7bc && v7 != g_009cf964) {
-                if (v7 == *(s32 *)g_009cf76c) {
-                    v6 = g_009cf224;
-                    if (*(s32 *)(v3 + 6) == v6) {
-                        v2 = g_009cf3f4;
+    if (candidate_count >= 1) {
+        s32 value_4 = *(s32 *)this;
+        for (s32 j = 0; j < this->host_count; j = j + 1, value_4 = value_4 + 34) {
+            s32 value_5 = *(s32 *)value_4;
+            if (value_5 != g_009cf7bc && value_5 != g_009cf964) {
+                if (value_5 == g_009cf76c) {
+                    s32 value_6 = g_009cf224;
+                    if (*(s32 *)(value_4 + 6) == value_6) {
+                        value = g_009cf3f4;
                     } else {
-                        *(s32 *)(v3 + 6) = v6;
-                        goto L21_l;
+                        *(s32 *)(value_4 + 6) = value_6;
+                        continue;
                     }
                 } else {
-                    goto L21_l;
+                    continue;
                 }
             } else {
-                v2 = *(s32 *)*(s32 *)((u32)(*(u8 (*)[80])(whole_frame + 0)) + fn_0090cfc0(v4) * 4);
+                value = *(s32 *)frame.values[random_below(candidate_count)];
             }
-            *(s32 *)(v3 + 6) = v2;
-        L21_l:;
-            ;
+            *(s32 *)(value_4 + 6) = value;
         }
         return;
     }
-    {
-        u8 file_name[256];
-        u8 file_type[256];
-        fn_00944cff((u32)g_009cf0d8, 0, 0, (s32)file_name, (s32)file_type);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 847);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-    }
+    REPORT_ERROR(host_country_source, 847);
 }

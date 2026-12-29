@@ -1,114 +1,72 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0090ba90(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_005b2f30(s8, s8);
-    void fn_005b59a0();
-};
-
-u32 T::fn_005b2f30(s8 a1, s8 a2)
+u32 Formation::swap_formation_slots(s8 slot_a, s8 slot_b)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    if (a1 < 0 || a1 > 10) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 479);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s8 *slot_position;
+    s16 *slot_positions;
+    s8 *slot_position_2;
+    s16 *slot_positions_2;
+    if (slot_a < 0 || slot_a > 10) {
+        REPORT_ERROR(formation_source, 479);
         return 0;
     }
-    if (a2 < 0 || a2 > 10) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 487);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (slot_b < 0 || slot_b > 10) {
+        REPORT_ERROR(formation_source, 487);
         return 0;
     }
-    v7 = *(s16 *)(self + a1 * 2 + 301);
-    v12 = *(s16 *)(self + a2 * 2 + 301);
-    if (v7 != v12) {
-        *(s16 *)(self + a1 * 2 + 301) = v12;
-        ((T *)self)->fn_005b59a0();
-        *(s8 *)(self + a1 + 323) = 1;
-        v9 = 0;
-        v10 = self + 323;
-        v11 = self + 301;
+    s16 player_a = this->slot_positions[slot_a];
+    s16 player_b = this->slot_positions[slot_b];
+    if (player_a != player_b) {
+        this->slot_positions[slot_a] = player_b;
+        update_formation_shape();
+        *(s8 *)((s32)this + slot_a + 323) = 1;
+        s8 count = 0;
+        slot_position_2 = (s8 *)&this->slot_positions[11];
+        slot_positions_2 = this->slot_positions;
         do {
-            if (v9 != a1) {
-                if (*(s16 *)v11 == *(s16 *)(self + a2 * 2 + 301)) {
-                    *(s8 *)v10 = 0;
+            if (count != slot_a) {
+                if (*slot_positions_2 == this->slot_positions[slot_b]) {
+                    *slot_position_2 = 0;
                 }
             }
-            v9 = v9 + 1;
-            v11 = v11 + 2;
-            v10 = v10 + 1;
-        } while (v9 < 11);
+            count++;
+            slot_positions_2++;
+            slot_position_2++;
+        } while (count < 11);
     }
-    if (*(s16 *)(self + a2 * 2 + 301) != v7) {
-        *(s16 *)(self + a2 * 2 + 301) = v7;
-        ((T *)self)->fn_005b59a0();
-        *(s8 *)(a2 + self + 323) = 1;
-        v5 = 0;
-        v6 = self + 323;
-        v8 = self + 301;
+    if (this->slot_positions[slot_b] != player_a) {
+        this->slot_positions[slot_b] = player_a;
+        update_formation_shape();
+        *(s8 *)(slot_b + (s32)this + 323) = 1;
+        s8 count_2 = 0;
+        slot_position = (s8 *)&this->slot_positions[11];
+        slot_positions = this->slot_positions;
         do {
-            if (v5 != a2 && *(s16 *)v8 == v7) {
-                *(s8 *)v6 = 0;
+            if (count_2 != slot_b && *slot_positions == player_a) {
+                *slot_position = 0;
             }
-            v5 = v5 + 1;
-            v8 = v8 + 2;
-            v6 = v6 + 1;
-        } while (v5 < 11);
+            count_2++;
+            slot_positions++;
+            slot_position++;
+        } while (count_2 < 11);
     }
-    fn_0090ba90(self + a1 * 2 + 334, self + a2 * 2 + 334, 2);
-    v3 = a2 * 96 + self + 404;
-    v4 = a1 * 96 + self + 404;
-    v1 = 3;
-    do {
-        v2 = 4;
+    copy_page_row((s32)this + slot_a * 2 + 334, (s32)this + slot_b * 2 + 334, 2);
+    s32 second = slot_b * 96 + (s32)this + 404;
+    s32 first = slot_a * 96 + (s32)this + 404;
+    for (s32 left = 3; left != 0; left--) {
+        s32 count_3 = 4;
         do {
-            fn_0090ba90(v4 - 48, v3 - 48, 4);
-            fn_0090ba90(v4, v3, 4);
-            v3 = v3 + 4;
-            v4 = v4 + 4;
-            v2 = v2 - 1;
-        } while (v2 != 0);
-        v1 = v1 - 1;
-    } while (v1 != 0);
-    fn_0090ba90(self + a1 * 8 + 0x188b, self + a2 * 8 + 0x188b, 8);
-    fn_0090ba90(a1 + self + 1460, a2 + self + 1460, 1);
-    fn_0090ba90(self + a1 * 4 + 1471, self + a2 * 4 + 1471, 4);
-    *(s32 *)(self + 0x187f) = 0;
+            copy_page_row(first - 48, second - 48, 4);
+            copy_page_row(first, second, 4);
+            second += 4;
+            first += 4;
+            count_3--;
+        } while (count_3 != 0);
+    }
+    copy_page_row((s32)this + slot_a * 8 + 0x188b, (s32)this + slot_b * 8 + 0x188b, 8);
+    copy_page_row(slot_a + (s32)this + 1460, slot_b + (s32)this + 1460, 1);
+    copy_page_row((s32)&this->field_5bf[slot_a], (s32)&this->field_5bf[slot_b], 4);
+    this->is_side_loaded = 0;
     return 1;
 }

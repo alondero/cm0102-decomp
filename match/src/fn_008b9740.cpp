@@ -1,6 +1,4 @@
-#include "match.h"
-#include "classes.h"
-
+#include "game.h"
 struct Item { u8 body[0x9b]; ~Item() {} };
 #pragma pack(push, 1)
 struct fn_008b0b20 { u8 body[0xfa]; Item items[11]; ~fn_008b0b20() {} };

@@ -1,47 +1,41 @@
-#include "match.h"
+#include "game.h"
 
-void fn_0053dba0(s32, s32, s32, s32);
-void fn_0053ee50(s32, s32, s16, u8);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_008bb340(s32 a1, s32 a2)
+s32 compare_by_player_text(s32 first, s32 second)
 {
-    u8 local_320[200];
-    u8 local_258[200];
-    u8 local_190[200];
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 == 0) {
+    char out_text[200];
+    char out[200];
+    char out_text_2[200];
+    char out_2[200];
+    Person *name_person;
+    Person *person;
+    if (first == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return -1;
     }
-    v4 = *(s32 *)a1;
-    if (v4 == 0) {
+    person = (Person *)*(s32 *)first;
+    if (person == 0) {
         return 1;
     }
-    if (*(s32 *)a2 == 0) {
+    if (*(s32 *)second == 0) {
         return -1;
     }
-    fn_0053ee50(*(s32 *)(v4 + 97), (u32)local_320, 200, 4);
-    fn_0053ee50(*(s32 *)(*(s32 *)a2 + 97), (u32)local_190, 200, 4);
-    v2 = fn_0090c1d0((u32)local_320, (u32)local_190, 1, 0);
-    if (v2 == 0) {
-        v3 = *(s32 *)a1;
-        if (v3 == 0) {
+    format_player_position(person->player, out_text, 200, 4);
+    format_player_position((Player *)*(s32 *)(*(s32 *)second + 97), out_text_2, 200, 4);
+    s32 difference = compare_text_folded(out_text, out_text_2, 1, 0);
+    if (difference == 0) {
+        name_person = (Person *)*(s32 *)first;
+        if (name_person == 0) {
             return 1;
         }
-        if (*(s32 *)a2 == 0) {
+        if (*(s32 *)second == 0) {
             return -1;
         }
-        fn_0053dba0(v3, (u32)local_c8, 200, 3);
-        fn_0053dba0(*(s32 *)a2, (u32)local_258, 200, 3);
-        v1 = fn_0090c1d0((u32)local_c8, (u32)local_258, 1, 0);
-        return v1;
+        format_person_name(name_person, out_2, 200, 3);
+        format_person_name((Person *)*(s32 *)second, out, 200, 3);
+        s32 result = compare_text_folded(out_2, out, 1, 0);
+        return result;
     }
-    return v2;
+    return difference;
 }

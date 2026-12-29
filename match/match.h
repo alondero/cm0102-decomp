@@ -29,6 +29,7 @@ inline s32 date_earlier(u32 a, u32 b) {
 
 /* The names below are ours. The club of a person, or 0: an inline function of the game. It keeps the entry it found in a global. The second
    form gives 0 as well when the low six bits at +0x35 are 5, the third only says whether they are. */
+#ifndef GAME_H               /* game.h has them with the types of the game */
 extern "C" u8 g_00ae1050[];
 extern "C" u8 g_00ae1080[];
 extern "C" u8 g_00ae23b4[];
@@ -48,6 +49,7 @@ inline s32 club_is_5(s32 person) {
 }
 #undef FOUND
 #undef CLUB
+#endif
 
 /* Inline members of the object at 00b74450: a field of the row with that id in the present table, or 0 for id -1, and
    the first field with a value of the object in place of 0. The value is gathered in a variable that holds 0 before;

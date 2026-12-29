@@ -1,15 +1,9 @@
-#include "match.h"
-
-extern "C" u8 g_00ae31aa[];
-extern "C" u8 g_00aebdea[];
-extern "C" u8 g_00aebdec[];
+#include "game.h"
 struct T {
-    s32 fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);
-    s32 fn_00761260(s32);
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 
-s32 T::fn_00761260(s32 a1)
+s32 Menubar::add_blank_box(s32 parent_box)
 {
-    s32 self = (s32)this;
-    return ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055f990(1, 0, 0, 0, 0, 0, 0, 0x1000010, *(s16 *)g_00ae31aa, *(s16 *)g_00aebdec, 1, 1, *(s16 *)g_00aebdea, 0, 0, 0, 0, a1);
+    return ((T *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, parent_box);
 }

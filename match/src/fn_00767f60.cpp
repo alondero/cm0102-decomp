@@ -1,17 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_00767f60(u8, u16);
-};
-
-void T::fn_00767f60(u8 first, u16 second)
+void MonthRatings::reset_for_month(u8 first, u16 second)
 {
     u32 self = (u32)this;
-    u32 pointer;
-    pointer = *(u32 *)self;
+    char *pointer;
+    pointer = (char *)*(u32 *)self;
     if (pointer != 0) {
-        fn_009452ca(pointer);
+        free_memory((s32)pointer);
         *(u32 *)self = 0;
     }
     *(u32 *)(self + 8u) = 0;

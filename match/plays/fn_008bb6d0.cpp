@@ -1,47 +1,40 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" s32 g_00b74350;
-void fn_0053dba0(s32, s32, s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-struct T {
-    s8 fn_007c1950(s32);
-};
-
-s32 fn_008bb6d0(s32 a1, s32 a2)
+s32 compare_by_player_stat(s32 first, s32 second)
 {
-    u8 whole_frame[400];
-
-
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 == 0) {
+    struct Frame {
+        char out[200];
+        char out_2[200];
+    } frame;
+    Person *name_person;
+    Person *person;
+    if (first == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return -1;
     }
-    v4 = *(s32 *)a1;
-    if (v4 == 0) {
+    person = (Person *)*(s32 *)first;
+    if (person == 0) {
         return 1;
     }
-    if (*(s32 *)a2 == 0) {
+    if (*(s32 *)second == 0) {
         return -1;
     }
-    v2 = ((T *)g_00b74350)->fn_007c1950(*(s32 *)(v4 + 97));
-    v1 = ((T *)g_00b74350)->fn_007c1950(*(s32 *)(*(s32 *)a2 + 97)) - v2;
-    if (v1 == 0) {
-        v3 = *(s32 *)a1;
-        if (v3 == 0) {
+    s8 first_stat = ((PlayerStats *)player_stats)->get_recent_form_rating(person->player);
+    s32 difference = ((PlayerStats *)player_stats)->get_recent_form_rating((Player *)*(s32 *)(*(s32 *)second + 97)) - first_stat;
+    if (difference == 0) {
+        name_person = (Person *)*(s32 *)first;
+        if (name_person == 0) {
             return 1;
         }
-        if (*(s32 *)a2 == 0) {
+        if (*(s32 *)second == 0) {
             return -1;
         }
-        fn_0053dba0(v3, (u32)(*(u8 (*)[200])(whole_frame + 200)), 200, 3);
-        fn_0053dba0(*(s32 *)a2, (u32)(*(u8 (*)[200])(whole_frame + 0)), 200, 3);
-        return fn_0090c1d0((u32)(*(u8 (*)[200])(whole_frame + 200)), (u32)(*(u8 (*)[200])(whole_frame + 0)), 1, 0);
+        format_person_name(name_person, frame.out_2, 200, 3);
+        format_person_name((Person *)*(s32 *)second, frame.out, 200, 3);
+        return compare_text_folded(frame.out_2, frame.out, 1, 0);
     }
-    return v1;
+    return difference;
 }

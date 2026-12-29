@@ -1,42 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2c92[];
-struct T {
-    s8 fn_004d45f0(s32);
-    s8 fn_0054cfb0();
-    void fn_007f6530(s32, s32, s32, s32, s32, s32, s32);
-};
-
-void T::fn_007f6530(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+void ScotlandRules::get_contract_end_dates(Club *club, s32 value, s32 month, s32 year, s32 end_month, s32 end_year, s32 person)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    *(s8 *)a3 = ((T *)(u32)g_00ae2c90)->fn_0054cfb0() + 1;
-    *(s16 *)a4 = *(s16 *)g_00ae2c92;
-    v3 = *(s8 *)a3;
-    if (v3 > 11) {
-        *(s8 *)a3 = v3 - 12;
-        *(s16 *)a4 += 1;
+    *(s8 *)month = ((DbFiles *)&game_date)->month_index() + 1;
+    *(s16 *)year = game_year;
+    s8 start_month = *(s8 *)month;
+    if (start_month > 11) {
+        *(s8 *)month = start_month - 12;
+        *(s16 *)year += 1;
     }
-    v2 = ((T *)*(s32 *)g_00ae1050)->fn_004d45f0(a1);
-    *(s8 *)a5 = v2;
-    if (*(s8 *)(a7 + 24) < 22) {
-        if (*(s8 *)a3 < v2) {
-            *(s16 *)a6 = *(s16 *)a4;
+    s8 season_month = contract_manager_2->get_days_of_contract_period(club);
+    *(s8 *)end_month = season_month;
+    if (*(s8 *)(person + 24) < 22) {
+        if (*(s8 *)month < season_month) {
+            *(s16 *)end_year = *(s16 *)year;
             return;
         }
-        *(s16 *)a6 = *(s16 *)g_00ae2c92 + 1;
+        *(s16 *)end_year = game_year + 1;
         return;
     }
-    *(s8 *)a5 = *(s8 *)a3 + 3;
-    *(s16 *)a6 = *(s16 *)a4;
-    v1 = *(s8 *)a5;
-    if (v1 > 11) {
-        *(s8 *)a5 = v1 - 12;
-        *(s16 *)a6 += 1;
+    *(s8 *)end_month = *(s8 *)month + 3;
+    *(s16 *)end_year = *(s16 *)year;
+    s8 month_after = *(s8 *)end_month;
+    if (month_after > 11) {
+        *(s8 *)end_month = month_after - 12;
+        *(s16 *)end_year += 1;
     }
 }

@@ -1,13 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_0088c460();
-void fn_0088c660();
-struct T {
-    u32 fn_007fe600(u32, u32, u32, u32, u32);
-};
-
-u32 fn_0088c440()
+u32 open_compare_error_dialog()
 {
-    return ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0088c460, (u32)fn_0088c660, 1, 0, 0);
+    return screens.open_page((u32)draw_compare_error_dialog, (char *)(u32)on_okay_click, 1, 0, 0);
 }

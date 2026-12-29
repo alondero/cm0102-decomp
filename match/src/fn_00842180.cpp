@@ -1,110 +1,100 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00b74448[];
-s32 fn_00600c90(s32, s32, u8);
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_00757ea0();
+#include "game.h"
 struct T {
-    void fn_0068d080();
-    void fn_0068d0d0(s32, s16);
-    s32 fn_007f7490(s32, s32);
-    void fn_00842180(s32, s32, s32, s8, s32);
+    void collect_person_interest(s32, s32, s32, s8, s32);  // fn_00842180
 };
+extern "C" u8 g_00ae23bc[];
+namespace here {
+    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-void T::fn_00842180(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5)
+void T::collect_person_interest(s32 person, s32 out, s32 include_full, s8 human_mode, s32 skip_entries)
 {
-    s32 self = (s32)this;
-    u8 local_10[8];
-    u8 local_8[8];
-    u32 v1;
-    s32 v2;
-    u32 v3;
-    s32 v4;
-    u32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s16 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    if (a2 != 0) {
-        ((T *)a2)->fn_0068d080();
+    s32 values[2];
+    s32 values_2[2];
+    s32 *match;
+    s32 unused;
+    u32 unused_2;
+    s32 value;
+    char *text;
+    s32 club_id;
+    Club *club;
+    s32 offer;
+    s32 j;
+    s32 slots;
+    s32 unused_3;
+    s32 unused_4;
+    s32 record;
+    s32 unused_5;
+    s32 unused_6;
+    s32 unused_7;
+    s32 unused_8;
+    s16 i;
+    Person *person_2;
+    Person *manager;
+    Person *people;
+    Club *club_2;
+    if (out != 0) {
+        ((LinkedList *)out)->clear_list();
     }
-    v18 = 0;
-    while (v18 < 16) {
-        if (a4 == 3) {
+    i = 0;
+    while (i < 16) {
+        if (human_mode == 3) {
             break;
         }
-        v21 = *(s32 *)g_00ae23bc;
-        v20 = (*(s32 *)g_00ae2364 - v18 - 1) * 110 + v21;
-        v19 = v20;
-        if (*(s8 *)(v20 + 95) != 0) {
-            v22 = *(s32 *)(v19 + 57);
-            if (v22 != 0 && (fn_00600c90(v22, 0, 1) == 0 || a4 != 2) && ((T *)*(s32 *)g_00b74448)->fn_007f7490(a1, v19) != 0) {
-                *(s32 *)local_10 = *(s32 *)a1;
-                *(s32 *)(local_10 + 4) = *(s32 *)*(s32 *)(v19 + 57);
-                ((T *)a2)->fn_0068d0d0((u32)local_10, 8);
+        people = (Person *)*(s32 *)g_00ae23bc;
+        manager = &people[person_count - i - 1];
+        person_2 = manager;
+        if (manager->classification != 0) {
+            club_2 = person_2->club;
+            if (club_2 != 0 && (is_managed_by_current_human(club_2, 0, 1) == 0 || human_mode != 2) && ((ScoutManager *)*(s32 *)&scout_manager)->is_person_searched((Person *)person, person_2) != 0) {
+                values[0] = *(s32 *)person;
+                values[1] = *(s32 *)person_2->club;
+                ((LinkedList *)out)->append_item((u32)values, 8);
             }
         }
-        v18 = v18 + 1;
+        i++;
     }
-    if (a5 == 0) {
-        *(s32 *)local_8 = *(s32 *)a1;
-        *(s32 *)(local_8 + 4) = -1;
-        v1 = fn_00946464((u32)local_8, *(s32 *)self, *(s32 *)(self + 16), 8, (u32)fn_00757ea0);
-        if (v1 != 0) {
-            v5 = *(u32 *)self;
-            v4 = v5 + *(s32 *)(self + 16) * 8 - 8;
-            while (v1 > v5) {
-                v1 = v1 - 8;
-                if (*(s32 *)v1 != *(s32 *)a1) {
-                    v1 = v1 + 8;
+    if (skip_entries == 0) {
+        values_2[0] = *(s32 *)person;
+        values_2[1] = -1;
+        match = (s32 *)here::fn_00946464((u32)values_2, *(s32 *)(s32)this, *(s32 *)((s32)this + 16), 8, (u32)compare_interest_entries);
+        if (match != 0) {
+            text = (char *)*(u32 *)(s32)this;
+            value = (u32)text + *(s32 *)((s32)this + 16) * 8 - 8;
+            while ((u32)match > (u32)text) {
+                match -= 2;
+                if (*match != *(s32 *)person) {
+                    match += 2;
                     break;
                 }
             }
-        L19_l:;
-            ;
-            if (*(s32 *)v1 == *(s32 *)a1) {
+            if (*match == *(s32 *)person) {
                 while (1) {
-                    v6 = *(s32 *)(v1 + 4);
-                    v10 = *(s32 *)(v6 * 9 + *(s32 *)(self + 220));
-                    v13 = v6 * 9 + *(s32 *)(self + 220);
-                    v9 = 0;
-                    while (v9 < 40) {
-                        if (*(s32 *)(v10 + 15 + v9 * 37) == *(s32 *)a1) {
-                            v8 = *(s32 *)(v10 + v9 * 37 + 7);
+                    club_id = match[1];
+                    slots = *(s32 *)(club_id * 9 + *(s32 *)((s32)this + 220));
+                    record = club_id * 9 + *(s32 *)((s32)this + 220);
+                    j = 0;
+                    while (j < 40) {
+                        if (*(s32 *)(slots + 15 + j * 37) == *(s32 *)person) {
+                            offer = *(s32 *)(slots + j * 37 + 7);
                             goto L26_l;
                         }
-                        v9 = v9 + 1;
+                        j++;
                     }
-                    v8 = *(s32 *)(v10 + 7);
+                    offer = *(s32 *)(slots + 7);
                 L26_l:;
                     ;
-                    if (a3 == 0 && *(u8 *)(v13 + 8) >= 100) {
-                    } else if (v8 > *(s32 *)(a1 + 82)) {
-                        v7 = *(s32 *)(a1 + 57);
-                        if (v7 == 0 || *(s32 *)v7 != v6) {
-                            ((T *)a2)->fn_0068d0d0(v1, 8);
+                    if ((include_full != 0 || *(u8 *)(record + 8) < 100) && offer > *(s32 *)(person + 82)) {
+                        club = (Club *)*(s32 *)(person + 57);
+                        if (club == 0 || *(s32 *)club != club_id) {
+                            ((LinkedList *)out)->append_item((s32)match, 8);
                         }
                     }
-                    if (v1 == v4) {
+                    if ((u32)match == value) {
                         break;
                     }
-                    v1 = v1 + 8;
-                    if (*(s32 *)v1 != *(s32 *)a1) {
+                    match += 2;
+                    if (*match != *(s32 *)person) {
                         break;
                     }
                 }

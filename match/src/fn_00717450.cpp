@@ -1,17 +1,14 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s32 fn_006c38f0(s32);
-    s32 fn_00717450();
+    s32 get_outfield_slot_value_2(s32);  // fn_006c38f0
 };
 
-s32 T::fn_00717450()
+s32 MatchScreens::get_player_flags_2()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 414);
-    if (v1 != 0) {
-        return ((T *)v1)->fn_006c38f0(self);
+    MatchEng *match;
+    match = this->field_19e;
+    if (match != 0) {
+        return ((T *)match)->get_outfield_slot_value_2((s32)this);
     }
     return 0;
 }

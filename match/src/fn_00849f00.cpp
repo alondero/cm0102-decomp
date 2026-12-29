@@ -1,5 +1,4 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits1_4 {
     u8 before : 1;
     u8 field : 4;
@@ -8,62 +7,54 @@ struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-extern "C" u8 g_00ae1050[];
-s32 fn_0053b620(u8);
-s32 fn_00540a50(s32, s32, s32);
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-struct T {
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_00849ce0(s32, s32, s32, s32);
-    s8 fn_00849d60(s32, s32);
-    u8 fn_00849f00(s32, s32, s32);
-};
+namespace here {
+    s32 fn_0053b620(u8);
+}
 
-u8 T::fn_00849f00(s32 a1, s32 a2, s32 a3)
+u8 ShortlistManager::get_planned_squad_status(Person *person, Club *club, Person *job_out)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a2 == 0) {
+    Person *slot;
+    Club *contract;
+    Club *current_club;
+    s32 unused;
+    if (club == 0) {
         return 7;
     }
-    v1 = ((T *)self)->fn_00849ce0(a2, a1, *(s32 *)(a1 + 97) == 0, 0);
-    if (v1 == 0) {
-        if (*(s32 *)(a1 + 105) != 0) {
-            v1 = ((T *)self)->fn_00849ce0(a2, a1, 1, 0);
-            if (v1 != 0) {
+    slot = find_shortlist_slot(club, person, person->player == 0, 0);
+    if (slot == 0) {
+        if (person->non_player != 0) {
+            slot = find_shortlist_slot(club, person, 1, 0);
+            if (slot != 0) {
                 goto L19_l;
             }
         }
-        if (a3 != 0) {
-            *(s8 *)a3 = *(s8 *)(a1 + 61);
+        if (job_out != 0) {
+            *(s8 *)job_out = person->club_job;
         }
-        v3 = club_of(a1);
-        if (v3 == a2) {
-            v2 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a1, a2);
-            if (v2 != 0) {
-                return ((Bits4_4 *)(v2 + 79))->field;
+        current_club = club_of(person);
+        if (current_club == club) {
+            contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
+            if (contract != 0) {
+                return ((Bits4_4 *)(s32)&contract->short_name[23])->field;
             }
             return 7;
         }
-        if (fn_00600a50(a2, 1, 1, 0, 0) != 0 && fn_0053b620(*(s8 *)(a1 + 61)) != 0) {
-            return ((T *)self)->fn_00849d60(a1, a2);
+        if (is_managed_by_human(club, 1, 1, 0, 0) != 0 && here::fn_0053b620(person->club_job) != 0) {
+            return rate_new_squad_status(person, club);
         }
-        if (*(s32 *)(a1 + 57) != a2 && *(s32 *)(a1 + 57) != fn_00540a50(a2, 0, 1)) {
+        if (person->club != club && person->club != get_linked_club(club, 0, 1)) {
             return 7;
         }
-        v2 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a1, a2);
-        if (v2 != 0) {
-            return ((Bits4_4 *)(v2 + 79))->field;
+        contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
+        if (contract != 0) {
+            return ((Bits4_4 *)(s32)&contract->short_name[23])->field;
         }
         return 7;
     }
 L19_l:;
     ;
-    if (a3 != 0) {
-        *(s8 *)a3 = *(s8 *)v1;
+    if (job_out != 0) {
+        *(s8 *)job_out = *(s8 *)slot;
     }
-    return ((Bits1_4 *)(v1 + 36))->field;
+    return ((Bits1_4 *)(s32)&slot->national_job_nation)->field;
 }

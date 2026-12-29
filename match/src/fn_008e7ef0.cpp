@@ -1,23 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_008e7ef0();
-};
-
-u32 T::fn_008e7ef0()
+u32 TransferOffer2::get_add_on_fees()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)(self + 53);
-    v2 = 0;
-    if (v3 > 0) {
-        v2 = v3;
+    s32 first_extra = this->first_extra_fee;
+    s32 total = 0;
+    if (first_extra > 0) {
+        total = first_extra;
     }
-    v1 = *(s32 *)(self + 58);
-    if (v1 > 0) {
-        return v2 + v1;
+    s32 second_extra = this->second_extra_fee;
+    if (second_extra > 0) {
+        return total + second_extra;
     }
-    return v2;
+    return total;
 }

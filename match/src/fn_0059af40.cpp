@@ -1,29 +1,12 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c8784[];
-extern "C" u8 g_009cf314[];
-extern "C" u8 g_009cf570[];
-extern "C" u8 g_009d0110[];
-extern "C" u8 g_009d0244[];
-extern "C" u8 g_009d0248[];
-extern "C" u8 g_009d024c[];
-extern "C" u8 g_009d0250[];
-extern "C" u8 g_00ae24d0[];
+#include "game.h"
 extern "C" u8 g_00ae2c74[];
-extern "C" u8 g_00b67a34[];
-s32 fn_0053b900(s32);
-s32 fn_00540a50(s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_0059af40(s32, s32);
-    s32 fn_005c6710(s32);
-};
-
+namespace here {
+    s32 fn_00540a50(s32, s32, s32);
+    void fn_005e8290(s32, s32, s32);
+    s32 fn_0090d130();
+    void fn_00944c9f(s32, s32, ...) throw();
+    void fn_00944cff(s32, s32, s32, s32, s32) throw();
+}
 __forceinline s32 row_of(s32 self, s32 a1)
 {
     s32 local_204;
@@ -31,127 +14,119 @@ __forceinline s32 row_of(s32 self, s32 a1)
     if (a1 == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        fn_00944cff((u32)g_009c8784, 0, 0, (s32)file_name, (s32)file_type);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x20b5);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        here::fn_00944cff((u32)((u8 *)&finance_source), 0, 0, (s32)file_name, (s32)file_type);
+        here::fn_00944c9f((u32)((u8 *)&message_text), (u32)((u8 *)&error_format), here::fn_0090d130(), file_name, file_type, 0x20b5);
+        here::fn_005e8290((u32)((u8 *)&error_title), (u32)((u8 *)&message_text), 0);
+        *(s32 *)((u8 *)&left_button_down) = 0;
         return 0;
     }
-    v1 = fn_00540a50(a1, (u32)&local_204, 1);
+    v1 = here::fn_00540a50(a1, (u32)(&local_204), 1);
     if (v1 != 0 && local_204 == 0) {
         a1 = v1;
     }
     return *(s32 *)a1 * 359 + *(s32 *)self;
 }
 
-u32 T::fn_0059af40(s32 a1, s32 a2)
+u32 Finance::get_match_takings(Preferences *fixture, s32 ticket_price)
 {
-    s32 self = (s32)this;
-    s32 local_204;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    double v2;
-    s32 v3;
-    s32 v4;
-    float v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    v6 = 0;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c8784, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x10a6);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 unused;
+    char unused_2[256];
+    char unused_3[256];
+    s32 takings;
+    double number;
+    s32 value;
+    s32 favourite_staff;
+    float number_2;
+    s32 value_2;
+    s32 unused_4;
+    s32 unused_5;
+    s8 value_3;
+    s32 is_friendly_club_valid_2;
+    value_2 = 0;
+    if (fixture == 0) {
+        REPORT_ERROR(finance_source, 0x10a6);
         return 0;
     }
-    if (a2 == 0) {
+    if (ticket_price == 0) {
         return 0;
     }
-    if (*(s32 *)(a1 + 28) != 0) {
-        if (fn_0053b900(*(s32 *)(a1 + 28)) != 0) {
+    if (fixture->favourite_staff[0] != 0) {
+        if (is_human_club((Club *)fixture->favourite_staff[0]) != 0) {
             return 0;
         }
-        v6 = row_of(self, *(s32 *)(a1 + 28));
+        value_2 = row_of((s32)this, (s32)fixture->favourite_staff[0]);
     }
-    if (*(s8 *)(a1 + 60) != 0 && *(s32 *)(a1 + 20) != 0) {
-        v1 = (*(s16 *)(*(s32 *)(a1 + 20) + 105) + 8) * a2;
+    if (*(s8 *)((s32)fixture + 60) != 0 && fixture->disliked_clubs[1] != 0) {
+        takings = (*(s16 *)&fixture->disliked_clubs[1]->stadium + 8) * ticket_price;
     } else {
-        if (*(s32 *)(a1 + 20) == 0) {
-            v4 = *(s32 *)(a1 + 28);
-            v5 = (float)(*(s16 *)(v4 + 128) / 500);
-            v1 = (s32)((float)a2 * (v5 * 0.5));
+        if (fixture->disliked_clubs[1] == 0) {
+            favourite_staff = (s32)fixture->favourite_staff[0];
+            number_2 = (float)(*(s16 *)(favourite_staff + 128) / 500);
+            takings = (s32)((float)ticket_price * (number_2 * 0.5));
         } else {
-            v10 = ((T *)*(s32 *)g_00ae2c74)->fn_005c6710(*(s32 *)(a1 + 20));
-            v4 = *(s32 *)(a1 + 28);
-            if (v10 != 0) {
-                v5 = (float)(*(s16 *)(v4 + 128) / 500);
+            is_friendly_club_valid_2 = ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)fixture->disliked_clubs[1]);
+            favourite_staff = (s32)fixture->favourite_staff[0];
+            if (is_friendly_club_valid_2 != 0) {
+                number_2 = (float)(*(s16 *)(favourite_staff + 128) / 500);
             } else {
-                if (*(s8 *)(v4 + 100) != 1 && *(s8 *)(*(s32 *)(a1 + 32) + 100) != 1) {
-                    v3 = *(s16 *)(v4 + 128) / 500 + 3;
+                if (*(s8 *)(favourite_staff + 100) != 1 && *(s8 *)((s32)fixture->favourite_staff[1] + 100) != 1) {
+                    value = *(s16 *)(favourite_staff + 128) / 500 + 3;
                 } else {
-                    v3 = *(s16 *)(v4 + 128) / 500 + 4;
+                    value = *(s16 *)(favourite_staff + 128) / 500 + 4;
                 }
-                v1 = v3 * a2;
+                takings = value * ticket_price;
                 goto L26_l;
             }
-            v1 = (s32)((float)a2 * (v5 * 0.5));
+            takings = (s32)((float)ticket_price * (number_2 * 0.5));
         }
     L26_l:;
         ;
-        if (v6 != 0 && *(s32 *)(v4 + 87) == *(s32 *)(a1 + 20)) {
-            v1 = (s32)((double)v1 - *(float *)(v6 + 352) * (double)v1);
+        if (value_2 != 0 && *(s32 *)(favourite_staff + 87) == (s32)fixture->disliked_clubs[1]) {
+            takings = (s32)((double)takings - *(float *)(value_2 + 352) * (double)takings);
         }
     }
-    if (*(s32 *)(*(s32 *)(a1 + 28) + 83) != 0) {
-        v9 = *(s8 *)(*(s32 *)(*(s32 *)(a1 + 28) + 83) + 126);
+    if (*(s32 *)((s32)fixture->favourite_staff[0] + 83) != 0) {
+        value_3 = *(s8 *)(*(s32 *)((s32)fixture->favourite_staff[0] + 83) + 126);
     } else {
-        v9 = 3;
+        value_3 = 3;
     }
-    switch (v9) {
+    switch (value_3) {
     default:
-        v1 = v1 / 10;
+        takings = takings / 10;
         break;
     case 2:
-        v1 = v1 / 4;
+        takings = takings / 4;
         break;
     case 1:
         ;
     }
-    if (*(s32 *)(*(s32 *)(a1 + 28) + 87) != 0 && *(s32 *)*(s32 *)(*(s32 *)(a1 + 28) + 87) == *(s32 *)g_009cf570) {
-        v2 = (float)v1 * 1.25;
-    } else if (*(s32 *)*(s32 *)(a1 + 28) == *(s32 *)g_009d0250) {
-        v2 = (float)v1 * 1.5;
+    if (*(s32 *)&fixture->favourite_staff[0]->ambition != 0 && *(s32 *)*(s32 *)&fixture->favourite_staff[0]->ambition == g_009cf570) {
+        number = (float)takings * 1.25;
+    } else if (*(s32 *)fixture->favourite_staff[0] == g_009d0250) {
+        number = (float)takings * 1.5;
     } else {
-        if (*(s32 *)*(s32 *)(a1 + 28) != *(s32 *)g_009d0110) {
-            if (*(s32 *)*(s32 *)(a1 + 28) == *(s32 *)g_009d0248) {
-                v2 = (float)v1 * 0.75;
+        if (*(s32 *)fixture->favourite_staff[0] != g_009d0110) {
+            if (*(s32 *)fixture->favourite_staff[0] == g_009d0248) {
+                number = (float)takings * 0.75;
                 goto L50_l;
             }
-            if (*(s32 *)*(s32 *)(a1 + 28) == *(s32 *)g_009d0244) {
-                v2 = (float)v1 * 0.9;
+            if (*(s32 *)fixture->favourite_staff[0] == g_009d0244) {
+                number = (float)takings * 0.9;
                 goto L50_l;
             }
-            if (*(s32 *)*(s32 *)(a1 + 28) != *(s32 *)g_009d024c) {
+            if (*(s32 *)fixture->favourite_staff[0] != g_009d024c) {
                 goto L51_l;
             }
         }
-        v2 = (float)v1 * 1.3;
+        number = (float)takings * 1.3;
     }
 L50_l:;
     ;
-    v1 = (s32)v2;
+    takings = (s32)number;
 L51_l:;
     ;
-    if (*(s32 *)(*(s32 *)(a1 + 28) + 83) != 0 && *(s32 *)*(s32 *)(*(s32 *)(a1 + 28) + 83) == *(s32 *)g_009cf314) {
-        v1 = (s32)((float)v1 * 1.2);
+    if (*(s32 *)((s32)fixture->favourite_staff[0] + 83) != 0 && *(s32 *)*(s32 *)((s32)fixture->favourite_staff[0] + 83) == g_009cf314) {
+        takings = (s32)((float)takings * 1.2);
     }
-    return v1;
+    return takings;
 }

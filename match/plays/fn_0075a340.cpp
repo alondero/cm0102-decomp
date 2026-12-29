@@ -1,128 +1,112 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1050[];
-s32 fn_00547810(s32, s32);
-s32 fn_00547840(s32, s32);
-void fn_00547a10(s32, s32, s32);
-void fn_00547af0(s32, s32, s32);
-void fn_00547c10(s32, s32);
-void fn_00547c50(s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    s32 fn_004cf5f0(s32, s32);
-    void fn_00732c80(s32, s32, s32, s32);
-    void fn_0075a340(s32, s32, s32, s8);
-    void fn_00867560(s32);
-};
-
-void T::fn_0075a340(s32 a1, s32 a2, s32 a3, s8 a4)
+void Media::apply_clash_response(Person *person, Club *club, Club *other_club, s8 response)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s32 v14;
-    v4 = 0;
-    v3 = 0;
-    if (a1 != 0) {
-        v14 = *(s32 *)(a1 + 57);
-        if (v14 != 0 && *(s32 *)(a1 + 97) != 0 && a2 != 0 && *(s32 *)(a2 + 207) != 0) {
-            v9 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a1, v14);
-            if (v9 != 0) {
-                v2 = *(s32 *)(a1 + 97);
-                if (*(s16 *)(v2 + 11) > 0x1c52) {
-                    v13 = *(s8 *)(a1 + 93);
-                    if (v13 == 1) {
-                        v5 = 3;
-                    } else if (v13 < 5) {
-                        v5 = 1;
+    s8 aggression;
+    Player *player;
+    s8 value;
+    s8 value_2;
+    s32 value_3;
+    s32 result;
+    s8 aggression_2;
+    Person *manager;
+    s32 contract;
+    s32 result_2;
+    s8 aggression_3;
+    s8 professionalism;
+    s8 temperament;
+    Club *club_2;
+    value_2 = 0;
+    value = 0;
+    if (person != 0) {
+        club_2 = person->club;
+        if (club_2 != 0 && person->player != 0 && club != 0 && club->manager != 0) {
+            contract = contract_manager_2->find_contract_with_club(person, club_2);
+            if (contract != 0) {
+                player = person->player;
+                if (player->current_reputation > 0x1c52) {
+                    temperament = person->temperament;
+                    if (temperament == 1) {
+                        value_3 = 3;
+                    } else if (temperament < 5) {
+                        value_3 = 1;
                     } else {
                         goto L12_l;
                     }
-                    v4 = v5;
-                    v3 = v5;
+                    value_2 = value_3;
+                    value = value_3;
                 L12_l:;
                     ;
-                    v12 = *(s8 *)(a1 + 91);
-                    if (v12 == 1) {
-                        v3 = v4 + 5;
-                    } else if (v12 < 5) {
-                        v3 = v4 + 3;
-                    } else if (v12 < 10) {
-                        v3 = v4 + 1;
+                    professionalism = person->professionalism;
+                    if (professionalism == 1) {
+                        value = value_2 + 5;
+                    } else if (professionalism < 5) {
+                        value = value_2 + 3;
+                    } else if (professionalism < 10) {
+                        value = value_2 + 1;
                     } else {
                         goto L19_l;
                     }
-                    v4 = v3;
+                    value_2 = value;
                 }
             L19_l:;
                 ;
-                if (a4 == 2) {
-                    v11 = *(s8 *)(v2 + 28);
-                    if (v11 > 10 && fn_0090cfc0(v11) == 0) {
-                        *(s8 *)(*(s32 *)(a1 + 97) + 28) -= 1;
+                if (response == 2) {
+                    aggression_3 = player->aggression;
+                    if (aggression_3 > 10 && random_below(aggression_3) == 0) {
+                        person->player->aggression--;
                     }
-                    if (*(s8 *)(*(s32 *)(a1 + 97) + 37) > 1 && fn_0090cfc0(*(s8 *)(a1 + 91)) != 0) {
-                        *(s8 *)(*(s32 *)(a1 + 97) + 37) -= 1;
+                    if (person->player->dirtiness > 1 && random_below(person->professionalism) != 0) {
+                        person->player->dirtiness--;
                     }
-                    v10 = fn_0090cfc0(*(s8 *)(a1 + 89) + 5);
-                    if (v10 < fn_0090cfc0(6) + v4) {
-                        if (fn_00547810(a1, *(s32 *)(a2 + 207)) != 0) {
-                            fn_00547c10(a1, *(s32 *)(a2 + 207));
-                            ((T *)v9)->fn_00867560(0x1000);
+                    result_2 = random_below(person->loyalty + 5);
+                    if (result_2 < random_below(6) + value_2) {
+                        if (is_favourite_person_of(person, club->manager) != 0) {
+                            remove_favourite_person(person, club->manager);
+                            ((StaffContracts *)contract)->add_concern(0x1000);
                             return;
                         }
-                        fn_00547af0(a1, *(s32 *)(a2 + 207), 1);
-                        ((T *)v9)->fn_00867560(0x1000);
+                        add_disliked_person(person, club->manager, 1);
+                        ((StaffContracts *)contract)->add_concern(0x1000);
                         return;
                     }
-                } else if (a4 == 1) {
-                    if (a3 != 0) {
-                        v8 = *(s32 *)(a3 + 207);
-                        if (v8 != 0) {
-                            fn_00547af0(v8, *(s32 *)(a2 + 207), 1);
+                } else if (response == 1) {
+                    if (other_club != 0) {
+                        manager = other_club->manager;
+                        if (manager != 0) {
+                            add_disliked_person(manager, club->manager, 1);
                         }
                     }
-                    v7 = *(s8 *)(*(s32 *)(a1 + 97) + 28);
-                    if (v7 < 20 && fn_0090cfc0(v7) == 0) {
-                        *(s8 *)(*(s32 *)(a1 + 97) + 28) += 1;
+                    aggression_2 = person->player->aggression;
+                    if (aggression_2 < 20 && random_below(aggression_2) == 0) {
+                        person->player->aggression++;
                     }
-                    if (*(s8 *)(*(s32 *)(a1 + 97) + 37) < 20 && fn_0090cfc0(*(s8 *)(a1 + 91)) == 0) {
-                        *(s8 *)(*(s32 *)(a1 + 97) + 37) += 1;
+                    if (person->player->dirtiness < 20 && random_below(person->professionalism) == 0) {
+                        person->player->dirtiness++;
                     }
-                    if (*(s8 *)(a1 + 92) > 1 && fn_0090cfc0(*(s8 *)(a1 + 91)) == 0) {
-                        *(s8 *)(a1 + 92) -= 1;
+                    if (person->sportsmanship > 1 && random_below(person->professionalism) == 0) {
+                        person->sportsmanship--;
                     }
-                    v6 = fn_0090cfc0(*(s8 *)(a1 + 89));
-                    if (v6 > fn_0090cfc0(10)) {
-                        if (fn_00547840(a1, *(s32 *)(a2 + 207)) != 0) {
-                            fn_00547c50(a1, *(s32 *)(a2 + 207));
+                    result = random_below(person->loyalty);
+                    if (result > random_below(10)) {
+                        if (is_disliked_person_of(person, club->manager) != 0) {
+                            remove_disliked_person(person, club->manager);
                         } else {
-                            fn_00547a10(a1, *(s32 *)(a2 + 207), 1);
+                            add_favourite_person(person, club->manager, 1);
                         }
-                        ((T *)self)->fn_00732c80(a1, a2, 130, 0);
+                        add_player_response_news(person, club, 130, 0);
                     }
-                    if (a3 != 0 && *(s32 *)(a3 + 207) != 0 && fn_0090cfc0(*(s8 *)(a1 + 91)) < v3 + 5) {
-                        fn_00547af0(a1, *(s32 *)(a3 + 207), 1);
+                    if (other_club != 0 && other_club->manager != 0 && random_below(person->professionalism) < value + 5) {
+                        add_disliked_person(person, other_club->manager, 1);
                         return;
                     }
-                } else if (a4 == 3) {
-                    v1 = *(s8 *)(v2 + 28);
-                    if (v1 < 20 && fn_0090cfc0(v1) == 0) {
-                        *(s8 *)(*(s32 *)(a1 + 97) + 28) += 1;
+                } else if (response == 3) {
+                    aggression = player->aggression;
+                    if (aggression < 20 && random_below(aggression) == 0) {
+                        person->player->aggression++;
                     }
-                    if (*(s8 *)(*(s32 *)(a1 + 97) + 37) < 20 && fn_0090cfc0(*(s8 *)(a1 + 91)) == 0) {
-                        *(s8 *)(*(s32 *)(a1 + 97) + 37) += 1;
+                    if (person->player->dirtiness < 20 && random_below(person->professionalism) == 0) {
+                        person->player->dirtiness++;
                     }
                 }
             }

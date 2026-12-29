@@ -1,52 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a5ab3c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    void fn_00687430(u8, s32, u8, s32);
-    u32 fn_00766bf0(s32);
-};
-
-u32 T::fn_00766bf0(s32 a1)
+u32 League::create_table(s32 club_ids)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    v3 = fn_00944e46(*(s16 *)(self + 62) * 59);
-    *(s32 *)(self + 177) = v3;
-    if (v3 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a5ab3c, v3, v3, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 238);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    Club *club;
+    char *table;
+    table = (char *)allocate(this->team_count * 59);
+    this->table_entries = table;
+    if (table == 0) {
+        REPORT_ERROR(mini_league_source, 238);
         return 0;
     }
-    v1 = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    s8 i = 0;
+    if (this->team_count > 0) {
         do {
-            if (a1 != 0) {
-                v2 = *(s32 *)(a1 + v1 * 4);
-                ((T *)self)->fn_00687430(v1, v2, 0, 0);
+            if (club_ids != 0) {
+                club = (Club *)((s32 *)club_ids)[i];
+                set_table_entry(i, club, 0, 0);
             } else {
-                ((T *)self)->fn_00687430(v1, 0, 0, 0);
+                set_table_entry(i, 0, 0, 0);
             }
-            v1 = v1 + 1;
-        } while (v1 < *(s16 *)(self + 62));
+            i++;
+        } while (i < this->team_count);
     }
     return 1;
 }

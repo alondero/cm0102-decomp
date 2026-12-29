@@ -1,76 +1,35 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
     void fn_005b3560(s32, u8, s32, s32);
     void fn_005b3c70(s32, s8, s32, s32);
-    u32 fn_005b45b0(s32, s32, s8, u32);
 };
 
-u32 T::fn_005b45b0(s32 a1, s32 a2, s8 a3, u32 a4)
+u32 Formation::swap_places(s32 man_a, s32 man_b, s8 half, u32 point)
 {
-    s32 self = (s32)this;
-    s32 local_208;
-    s32 local_204;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    if ((s8)a1 < 0 || (s8)a1 > 10) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1163);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 value;
+    s32 value_2;
+    char unused[256];
+    char unused_2[256];
+    if ((s8)man_a < 0 || (s8)man_a > 10) {
+        REPORT_ERROR(formation_source, 1163);
         return 0;
     }
-    if ((s8)a2 < 0 || (s8)a2 > 10) {
-        {
-            u8 file_name_2[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name_2, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_2, file_type_2, 1171);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if ((s8)man_b < 0 || (s8)man_b > 10) {
+        REPORT_ERROR(formation_source, 1171);
         return 0;
     }
-    if (a3 < 0 || a3 > 1) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_3[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name_3, (s32)file_type_3);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_3, 1179);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (half < 0 || half > 1) {
+        REPORT_ERROR(formation_source, 1179);
         return 0;
     }
-    if ((s16)a4 >= 0 && (s16)a4 <= 2 && *(s16 *)((u8 *)&a4 + 2) >= 0 && *(s16 *)((u8 *)&a4 + 2) <= 3) {
-        ((T *)self)->fn_005b3c70(a1, a3, a4, (u32)&local_208);
-        ((T *)self)->fn_005b3c70(a2, a3, a4, (u32)&local_204);
-        ((T *)self)->fn_005b3560(a1, a3, a4, *&local_204);
-        ((T *)self)->fn_005b3560(a2, a3, a4, *&local_208);
-        *(s32 *)(self + 0x187f) = 0;
+    if ((s16)point >= 0 && (s16)point <= 2 && *(s16 *)((u8 *)&point + 2) >= 0 && *(s16 *)((u8 *)&point + 2) <= 3) {
+        ((T *)this)->fn_005b3c70(man_a, half, point, (u32)&value);
+        ((T *)this)->fn_005b3c70(man_b, half, point, (u32)&value_2);
+        ((T *)this)->fn_005b3560(man_a, half, point, value_2);
+        ((T *)this)->fn_005b3560(man_b, half, point, value);
+        this->is_side_loaded = 0;
         return 1;
     }
-    {
-        u8 file_name_4[256];
-        u8 file_type_4[256];
-        fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name_4, (s32)file_type_4);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_4, file_type_4, 1188);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-    }
+    REPORT_ERROR(formation_source, 1188);
     return 0;
 }

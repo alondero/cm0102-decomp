@@ -1,194 +1,148 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a5b2a4[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" s32 g_00ae23a8;
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00b67a34[];
-s32 fn_0053b620(s32);
-void fn_0053c190(s32, s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_00945501(s32, s32);
-struct T {
-    void fn_0076a840();
-    void fn_0076abf0();
-    void fn_0076c120(s32, s32, s32, s32, s32);
-};
 
-void T::fn_0076a840()
+void NationalTeams::set_up_nation_squads()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    u8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    u8 v14;
-    s32 v15;
-    s16 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s16 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    v7 = 0;
-    v27 = fn_00945501(*(s32 *)g_00ae2350, 110);
-    *(s32 *)(self + 4) = v27;
-    if (v27 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a5b2a4, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 217);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 k;
+    s32 unused;
+    s32 unused_2;
+    Nation *nation_entry;
+    Nation *nation_table;
+    char *youth_list;
+    s32 player_total;
+    u8 low_byte;
+    Person *record_table;
+    s32 unused_3;
+    char *senior_list;
+    s32 n;
+    s32 youth_record;
+    u8 youth_size;
+    s32 youth_count;
+    s16 people;
+    Person *youth_table;
+    s32 youth_row;
+    s32 youth_total;
+    s32 row;
+    s32 capped_count;
+    s16 people_count;
+    s32 record;
+    s32 i;
+    Person *person;
+    Nation *nation;
+    char *nation_records;
+    player_total = 0;
+    nation_records = (char *)absolute_value(nation_count, 110);
+    this->nation_records = (s32)nation_records;
+    if (nation_records == 0) {
+        REPORT_ERROR(national_teams_source, 217);
         return;
     }
-    *(s32 *)(self + 8) = fn_00944e46(*(s32 *)g_00ae2350 * 4);
-    *(s32 *)(self + 54) = fn_00945501(1, *(s32 *)g_00ae2350);
-    v25 = *(s32 *)g_00ae23bc;
-    for (v24 = 0; v24 < *(s32 *)g_00ae2364; v24 = v24 + 1, v25 = v25 + 110) {
-        v26 = *(s32 *)(v25 + 26);
-        if (v26 != 0) {
-            *(s16 *)(*(s32 *)(self + 4) + *(s32 *)v26 * 110) += 1;
+    this->nation_competitions = (char *)allocate(nation_count * 4);
+    this->field_36 = (char *)absolute_value(1, nation_count);
+    person = (Person *)*(s32 *)g_00ae23bc;
+    for (i = 0; i < person_count; i = i + 1, person = person + 1) {
+        nation = person->nation;
+        if (nation != 0) {
+            *(s16 *)(this->nation_records + *(s32 *)nation * 110) += 1;
         }
-        if (*(s32 *)(v25 + 36) != 0 && fn_0053b620(*(s8 *)(v25 + 40)) != 0) {
-            fn_0053c190(*(s32 *)(v25 + 36), v25, 0, 1, 0);
+        if (person->national_job_nation != 0 && is_player_job(person->national_job) != 0) {
+            remove_person_from_club((Club *)person->national_job_nation, person, 0, 1, 0);
         }
     }
-    v12 = 0;
-    if (*(s32 *)g_00ae2350 > 0) {
-        v19 = 0;
+    n = 0;
+    if (nation_count > 0) {
+        youth_total = 0;
         do {
-            *(s32 *)(v12 * 110 + *(s32 *)(self + 4) + 4) = -1;
-            *(s32 *)(*(s32 *)(self + 8) + v12 * 4) = -1;
-            *(s32 *)(v12 * 110 + *(s32 *)(self + 4) + 8) = v7;
-            v23 = *(s32 *)(self + 4) + v12 * 110;
-            v22 = *(s16 *)v23;
-            if (v22 < 100) {
-                if (v22 < 10) {
-                    v21 = 10;
+            *(s32 *)(n * 110 + this->nation_records + 4) = -1;
+            ((s32 *)this->nation_competitions)[n] = -1;
+            *(s32 *)(n * 110 + this->nation_records + 8) = player_total;
+            record = this->nation_records + n * 110;
+            people_count = *(s16 *)record;
+            if (people_count < 100) {
+                if (people_count < 10) {
+                    capped_count = 10;
                     goto L16_l;
                 }
-                v21 = v22;
-                if (v22 < 100) {
+                capped_count = people_count;
+                if (people_count < 100) {
                     goto L16_l;
                 }
             }
-            v21 = 100;
+            capped_count = 100;
         L16_l:;
             ;
-            *(s8 *)(v23 + 12) = v21;
-            v9 = *(s32 *)(self + 4);
-            v20 = v12 * 110 + v9;
-            v8 = *(u8 *)(v12 * 110 + v9 + 12);
-            v7 = v7 + v8;
-            if (v8 < 100) {
-                *(s8 *)(v20 + 14) = v8;
+            *(s8 *)(record + 12) = capped_count;
+            record_table = (Person *)this->nation_records;
+            row = (s32)&record_table[n];
+            low_byte = *(u8 *)&record_table[n].common_name;
+            player_total += low_byte;
+            if (low_byte < 100) {
+                *(s8 *)(row + 14) = low_byte;
             } else {
-                *(s8 *)(v20 + 14) = 10;
-                *(s8 *)(v12 * 110 + *(s32 *)(self + 4) + 18) = 30;
-                *(s8 *)(v12 * 110 + *(s32 *)(self + 4) + 22) = 30;
-                *(s8 *)(v12 * 110 + *(s32 *)(self + 4) + 26) = 30;
+                *(s8 *)(row + 14) = 10;
+                *(s8 *)(n * 110 + this->nation_records + 18) = 30;
+                *(s8 *)(n * 110 + this->nation_records + 22) = 30;
+                *(s8 *)(n * 110 + this->nation_records + 26) = 30;
             }
-            *(s32 *)(v12 * 110 + *(s32 *)(self + 4) + 29) = v19;
-            v17 = *(s32 *)(self + 4);
-            v18 = v12 * 110 + v17;
-            v16 = *(s16 *)(v12 * 110 + v17);
-            if (v16 < 50) {
-                if (v16 < 10) {
-                    v15 = 10;
+            *(s32 *)(n * 110 + this->nation_records + 29) = youth_total;
+            youth_table = (Person *)this->nation_records;
+            youth_row = (s32)&youth_table[n];
+            people = *(s16 *)&youth_table[n];
+            if (people < 50) {
+                if (people < 10) {
+                    youth_count = 10;
                     goto L24_l;
                 }
-                v15 = v16;
-                if (v16 < 50) {
+                youth_count = people;
+                if (people < 50) {
                     goto L24_l;
                 }
             }
-            v15 = 50;
+            youth_count = 50;
         L24_l:;
             ;
-            *(s8 *)(v18 + 33) = v15;
-            v13 = *(s32 *)(self + 4) + v12 * 110;
-            v14 = *(u8 *)(v13 + 33);
-            v19 = v19 + v14;
-            if (v14 < 50) {
-                *(s8 *)(v13 + 35) = *(s8 *)(v13 + 12);
+            *(s8 *)(youth_row + 33) = youth_count;
+            youth_record = this->nation_records + n * 110;
+            youth_size = *(u8 *)(youth_record + 33);
+            youth_total += youth_size;
+            if (youth_size < 50) {
+                *(s8 *)(youth_record + 35) = *(s8 *)(youth_record + 12);
             } else {
-                *(s8 *)(v13 + 35) = 5;
-                *(s8 *)(v12 * 110 + *(s32 *)(self + 4) + 39) = 15;
-                *(s8 *)(v12 * 110 + *(s32 *)(self + 4) + 43) = 15;
-                *(s8 *)(v12 * 110 + *(s32 *)(self + 4) + 47) = 15;
+                *(s8 *)(youth_record + 35) = 5;
+                *(s8 *)(n * 110 + this->nation_records + 39) = 15;
+                *(s8 *)(n * 110 + this->nation_records + 43) = 15;
+                *(s8 *)(n * 110 + this->nation_records + 47) = 15;
             }
-            v12 = v12 + 1;
-        } while (v12 < *(s32 *)g_00ae2350);
+            n++;
+        } while (n < nation_count);
     }
-    *(s32 *)(self + 20) = v7;
-    v11 = fn_00945501(v7, 4);
-    *(s32 *)(self + 12) = v11;
-    if (v11 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a5b2a4, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 300);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    this->field_14 = player_total;
+    senior_list = (char *)absolute_value(player_total, 4);
+    this->senior_candidates = senior_list;
+    if (senior_list == 0) {
+        REPORT_ERROR(national_teams_source, 300);
         return;
     }
-    *(s32 *)(self + 24) = v7;
-    v6 = fn_00945501(v7, 4);
-    *(s32 *)(self + 16) = v6;
-    if (v6 == 0) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_00a5b2a4, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 311);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    this->field_18 = player_total;
+    youth_list = (char *)absolute_value(player_total, 4);
+    this->youth_candidates = youth_list;
+    if (youth_list == 0) {
+        REPORT_ERROR(national_teams_source, 311);
         return;
     }
-    ((T *)self)->fn_0076abf0();
-    for (v1 = 1; v1 < *(s32 *)g_00ae2350; v1 = v1 + 1) {
-        v5 = g_00ae23a8;
-        v4 = v5 + v1 * 290;
-        if (*(s32 *)(v5 + v1 * 290 + 113) != 0) {
-            ((T *)self)->fn_0076c120(v4, 0, (u32)g_00ae2c90, 0, 0);
-            ((T *)self)->fn_0076c120(g_00ae23a8 + v1 * 290, 2, (u32)g_00ae2c90, 0, 0);
-            *(s8 *)(v1 * 110 + *(s32 *)(self + 4) + 67) = 0;
-            *(s8 *)(v1 * 110 + *(s32 *)(self + 4) + 107) = 0;
-            *(s8 *)(v1 * 110 + *(s32 *)(self + 4) + 86) = 24;
-            *(s8 *)(v1 * 110 + *(s32 *)(self + 4) + 87) = 0;
+    rank_national_candidates();
+    for (k = 1; k < nation_count; k++) {
+        nation_table = (Nation *)(g_00ae23a8);
+        nation_entry = &nation_table[k];
+        if (nation_table[k].continent != 0) {
+            select_national_squad(nation_entry, 0, &game_date, 0, 0);
+            select_national_squad((Nation *)(g_00ae23a8 + k * 290), 2, &game_date, 0, 0);
+            *(s8 *)(k * 110 + this->nation_records + 67) = 0;
+            *(s8 *)(k * 110 + this->nation_records + 107) = 0;
+            *(s8 *)(k * 110 + this->nation_records + 86) = 24;
+            *(s8 *)(k * 110 + this->nation_records + 87) = 0;
         }
     }
 }

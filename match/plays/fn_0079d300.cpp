@@ -1,67 +1,59 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae2350[];
-s32 fn_004b0700(s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    s16 fn_0079d300(s32);
-};
 
-s16 T::fn_0079d300(s32 a1)
+s16 OfficialsManager::count_competition_officials(s32 competition)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    v8 = 0;
-    if (a1 != 0) {
-        v10 = *(s32 *)a1;
-        v12 = *(s32 *)(g_00adadfc + v10 * 4);
-        if (v12 != 0) {
-            v11 = *(s8 *)(v12 + 66);
-            if (v11 != 4 && v11 != 2 && fn_004b0700(v10) != 0) {
-                v5 = *(s32 *)(a1 + 93);
-                if (v5 != 0) {
-                    v4 = *(s32 *)v5;
+    s32 count;
+    s32 value;
+    s32 value_2;
+    s32 nation_id;
+    s32 value_3;
+    char *nation_officials;
+    s32 *pointer;
+    s8 found;
+    s32 count_2;
+    s32 competition_id;
+    s8 value_4;
+    s32 value_5;
+    found = 0;
+    if (competition != 0) {
+        competition_id = *(s32 *)competition;
+        value_5 = *(s32 *)(g_00adadfc + competition_id * 4);
+        if (value_5 != 0) {
+            value_4 = *(s8 *)(value_5 + 66);
+            if (value_4 != 4 && value_4 != 2 && has_club_league_table(competition_id) != 0) {
+                value_3 = *(s32 *)(competition + 93);
+                if (value_3 != 0) {
+                    nation_id = *(s32 *)value_3;
                 } else {
-                    v4 = fn_0090cfc0(*(s32 *)g_00ae2350);
+                    nation_id = random_below(nation_count);
                 }
-                v6 = *(s32 *)(self + 12);
-                v3 = v4 * 258 + v6;
-                v2 = v3;
-                v9 = *(s16 *)(v3 + 16);
-                if (v9 > 0) {
-                    v7 = v2 + 22;
-                    v1 = a1;
+                nation_officials = this->nation_officials;
+                value_2 = nation_id * 258 + (s32)nation_officials;
+                value = value_2;
+                count_2 = *(s16 *)(value_2 + 16);
+                if (count_2 > 0) {
+                    pointer = (s32 *)(value + 22);
+                    count = competition;
                     do {
-                        if (v8 == 0 && *(s32 *)(v7 + 8) == *(s32 *)a1) {
-                            v1 = *(s32 *)v7;
-                            v8 = 1;
+                        if (found == 0 && pointer[2] == *(s32 *)competition) {
+                            count = *pointer;
+                            found = 1;
                         }
-                        v7 = v7 + 16;
-                        v9 = v9 - 1;
-                    } while (v9 != 0);
-                    if (v8 != 0) {
+                        pointer += 4;
+                        count_2--;
+                    } while (count_2 != 0);
+                    if (found != 0) {
                         goto L16_l;
                     }
                 }
-                v1 = *(s32 *)(v2 + 4);
+                count = *(s32 *)(value + 4);
             L16_l:;
                 ;
-                if (v1 > 100) {
+                if (count > 100) {
                     return 100;
                 }
-                return v1;
+                return count;
             }
         }
     }

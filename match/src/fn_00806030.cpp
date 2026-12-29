@@ -1,17 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-u32 fn_00806260(u32, u32, u32);
-
-u32 fn_00806030(u32 self, u32 text)
+u32 club_matches_text(Club *self, char *text)
 {
-    u32 p;
+    char *p;
     if (!self || !text) {
         return 0;
     }
-    p = self + 4;
-    if ((p && fn_00806260(p, text, 0)) == 0) {
-        p = self + 0x38;
-        if (p && fn_00806260(p, text, 0)) {
+    p = self->name;
+    if ((p && contains_text(p, text, 0)) == 0) {
+        p = self->short_name;
+        if (p && contains_text(p, text, 0)) {
             return 1;
         }
         return 0;

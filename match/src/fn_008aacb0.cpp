@@ -1,44 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8b94c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u8 fn_008aacb0(s8, s32);
-};
-
-u8 T::fn_008aacb0(s8 a1, s32 a2)
+u8 TacticsScreens::get_shirt_byte_36_2(s8 shirt, s32 opponent)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    if (a1 >= 0 && a1 <= 19) {
-        if (a2 == 0 || *(s32 *)(self + 3557) != 0) {
-            v2 = *(s32 *)(self + 4);
-            if (v2 != 0) {
-                if (a2 != 0) {
-                    v1 = v2 + a1 * 446 + *(s8 *)(self + 3562) * 0x22d8 + 0x4796;
+    char file_type[256];
+    char file_name[256];
+    s8 *player;
+    MatchEng *match;
+    if (shirt >= 0 && shirt <= 19) {
+        if (opponent == 0 || this->opponent_club != 0) {
+            match = this->match_engine;
+            if (match != 0) {
+                if (opponent != 0) {
+                    player = (s8 *)((s32)match + shirt * 446 + this->field_dea * 0x22d8 + 0x4796);
                 } else {
-                    v1 = self + a1 * 446 + 0x2735;
+                    player = (s8 *)((s32)this + shirt * 446 + 0x2735);
                 }
-                if (*(s8 *)(v1 + 25) != -5) {
-                    return *(s8 *)(v1 + 35);
+                if (player[25] != -5) {
+                    return player[35];
                 }
             }
         }
     } else {
-        fn_00944cff((u32)g_00a8b94c, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x1c64);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path(tactics_screens_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x1c64);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
     return 0;
 }

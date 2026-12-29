@@ -1,24 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_007bd830(u32);
-};
-
-u32 T::fn_007bd830(u32 argument)
+u32 PlayerSearch2::get_match_entry(u32 argument)
 {
-    u32 self = (u32)this;
-    s32 position;
-    s8 index;
-    s8 count;
-    index = (s8)argument;
-    count = (s8)*(u8 *)(self + 0x1a1u);
+    u8 *self = (u8 *)this;
+    s8 index = (s8)argument;
+    s8 count = (s8)self[417];
     if (index >= count) {
         return 0;
     }
-    position = (s8)*(u8 *)(self + 0x1a0u);
+    s32 position = (s8)self[416];
     position += index;
     if (position >= 10) {
         position -= 10;
     }
-    return self + (u32)position * 41u + 6u;
+    return (u32)self + (u32)position * 41u + 6u;
 }

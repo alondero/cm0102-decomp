@@ -1,26 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_005221f0(s32, s8, s32);
-};
-
-s8 T::fn_005221f0(s32 a1, s8 a2, s32 a3)
+s8 Cup3::get_match_leg_numbers(s32 match, s8 side, s32 out_goals_needed)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    v1 = *(s8 *)(a1 + 52) - *(s8 *)(self + 60) + *(s8 *)(self + 81);
-    if (v1 < 1) {
-        v1 = 1;
+    s8 result = *(s8 *)(match + 52) - this->field_3c + this->field_51;
+    if (result < 1) {
+        result = 1;
     }
-    if (*(s8 *)(a1 + 75) != -1) {
-        if (a2 == 0) {
-            *(s8 *)a3 = *(s8 *)(a1 + 76) - *(s8 *)(a1 + 75) + 1;
+    if (*(s8 *)(match + 75) != -1) {
+        if (side == 0) {
+            *(s8 *)out_goals_needed = *(s8 *)(match + 76) - *(s8 *)(match + 75) + 1;
         } else {
-            *(s8 *)a3 = *(s8 *)(a1 + 75) - *(s8 *)(a1 + 76) + 1;
+            *(s8 *)out_goals_needed = *(s8 *)(match + 75) - *(s8 *)(match + 76) + 1;
         }
-        if (*(s8 *)a3 < 1) {
-            *(s8 *)a3 = -1;
+        if (*(s8 *)out_goals_needed < 1) {
+            *(s8 *)out_goals_needed = -1;
         }
     }
-    return v1;
+    return result;
 }

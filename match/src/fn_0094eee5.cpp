@@ -1,24 +1,21 @@
 #include "match.h"
 #pragma optimize("s", on)
 
-extern "C" s32 g_00ad91dc;
-extern "C" u16 *g_00ad8fd0;
-extern "C" s32 g_00de2f8c;
+extern "C" s32 max_char_bytes;  // g_00ad91dc
+extern "C" u16 *char_type_table;  // g_00ad8fd0
+extern "C" s32 error_number;  // g_00de2f8c
 extern "C" s32 fn_0094c322(s32, s32);
 extern "C" s32 fn_009471cd(s32);
-#define ISX(c, m) (g_00ad91dc > 1 ? fn_0094c322(c, m) : g_00ad8fd0[c] & (m))
-#define ISB(c, m) (g_00ad91dc > 1 ? fn_0094c322(c, m) : *(u8 *)&g_00ad8fd0[c] & (m))
+#define ISX(c, m) (max_char_bytes > 1 ? fn_0094c322(c, m) : char_type_table[c] & (m))
+#define ISB(c, m) (max_char_bytes > 1 ? fn_0094c322(c, m) : *(u8 *)&char_type_table[c] & (m))
 
 extern "C" u32 fn_0094eee5(u8 *nptr, u8 **endptr, s32 ibase, s32 flags)
 {
     u8 *p;
-    u8 c;
-    u32 number;
     u32 digval;
-    u32 maxval;
     p = nptr;
-    number = 0;
-    c = *p++;
+    u32 number = 0;
+    u8 c = *p++;
     while (ISB((s32)c, 8)) {
         c = *p++;
     }
@@ -48,7 +45,7 @@ extern "C" u32 fn_0094eee5(u8 *nptr, u8 **endptr, s32 ibase, s32 flags)
             c = *p++;
         }
     }
-    maxval = 0xffffffffUL / ibase;
+    u32 maxval = 0xffffffffUL / ibase;
     for (;;) {
         if (ISB((s32)c, 4)) {
             digval = (char)c - 48;
@@ -75,7 +72,7 @@ extern "C" u32 fn_0094eee5(u8 *nptr, u8 **endptr, s32 ibase, s32 flags)
         }
         number = 0;
     } else if ((flags & 4) || (!(flags & 1) && (((flags & 2) && number > 0x80000000UL) || (!(flags & 2) && number > 0x7fffffffUL)))) {
-        g_00de2f8c = 34;
+        error_number = 34;
         if (flags & 1) {
             number = 0xffffffffUL;
         } else if (flags & 2) {

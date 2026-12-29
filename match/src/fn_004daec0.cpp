@@ -1,60 +1,42 @@
-#include "match.h"
-
-extern "C" u8 g_009af040[];
-extern "C" u8 g_009af07c[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00de1f64[];
-void fn_0053e140(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_004ae660(s32);
-    void fn_004ae8a0(s32, s32, s32);
-    void fn_004daec0(s32, s32, s32);
-    s32 fn_00785830(s32);
-};
 
-void T::fn_004daec0(s32 a1, s32 a2, s32 a3)
+void ContractManager::fill_offer_text(s32 message, s32 is_signed, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    if (a2 != 0) {
-        v2 = ((T *)a1)->fn_00785830(0);
-        v8 = ((T *)a1)->fn_00785830(1);
-        v7 = ((T *)a1)->fn_00785830(2);
-        v6 = ((T *)a1)->fn_00785830(3);
-        v9 = ((T *)a1)->fn_00785830(4);
+    char *value;
+    Club *value_2;
+    Club *value_3;
+    char *value_4;
+    Club *value_5;
+    Club *value_6;
+    if (is_signed != 0) {
+        s32 person_index = ((NewsObject *)message)->get_value(0);
+        value_6 = (Club *)((NewsObject *)message)->get_value(1);
+        value_5 = (Club *)((NewsObject *)message)->get_value(2);
+        value_4 = (char *)((NewsObject *)message)->get_value(3);
+        s32 club_index = ((NewsObject *)message)->get_value(4);
         {
-            u8 local_12c[300];
-            fn_0053e140(v8, v7, v6, (u32)local_12c, 300, 1, v2);
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_009af07c, 100, *(s8 *)(v9 * 581 + *(s32 *)g_00ae23b4 + 55), *(s8 *)(v9 * 581 + *(s32 *)g_00ae23b4 + 55), *(s8 *)(v9 * 581 + *(s32 *)g_00ae23b4 + 55), *(s8 *)(v9 * 581 + *(s32 *)g_00ae23b4 + 55), (u32)local_12c, v9 * 581 + *(s32 *)g_00ae23b4 + 4, v9 * 581 + *(s32 *)g_00ae23b4 + 4);
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            ((T *)a3)->fn_004ae8a0(v9 * 581 + *(s32 *)g_00ae23b4 + 4, 2005, v9 * 581 + *(s32 *)g_00ae23b4);
-            if (fn_0053e990(v2 * 110 + *(s32 *)g_00ae23bc, v8, v7, v6, 0) != 0) {
-                ((T *)a3)->fn_004ae8a0((u32)local_12c, 2007, v2 * 110 + *(s32 *)g_00ae23bc);
+            char text[300];
+            format_name_by_indexes(value_6, value_5, value_4, text, 300, 1, person_index);
+            format_text(text_buffer, g_009af07c, 100, clubs[club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name_gender, text, clubs[club_index].name, clubs[club_index].name);
+            comp_text->set_text(text_buffer);
+            comp_text->add_replacement(clubs[club_index].name, 2005, (s32)&clubs[club_index]);
+            if (matches_person_identity((Person *)(person_index * 110 + *(s32 *)g_00ae23bc), value_6, value_5, value_4, 0) != 0) {
+                comp_text->add_replacement(text, 2007, person_index * 110 + *(s32 *)g_00ae23bc);
             }
         }
     } else {
-        v1 = ((T *)a1)->fn_00785830(0);
-        v5 = ((T *)a1)->fn_00785830(1);
-        v4 = ((T *)a1)->fn_00785830(2);
-        v3 = ((T *)a1)->fn_00785830(3);
+        s32 value_7 = ((NewsObject *)message)->get_value(0);
+        value_3 = (Club *)((NewsObject *)message)->get_value(1);
+        value_2 = (Club *)((NewsObject *)message)->get_value(2);
+        value = (char *)((NewsObject *)message)->get_value(3);
         {
-            u8 local_12c_2[300];
-            fn_0053e140(v5, v4, v3, (u32)local_12c_2, 300, 1, v1);
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_009af040, 100, (u32)local_12c_2);
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            if (fn_0053e990(v1 * 110 + *(s32 *)g_00ae23bc, v5, v4, v3, 0) != 0) {
-                ((T *)a3)->fn_004ae8a0((u32)local_12c_2, 2007, v1 * 110 + *(s32 *)g_00ae23bc);
+            char text_2[300];
+            format_name_by_indexes(value_3, value_2, value, text_2, 300, 1, value_7);
+            format_text(text_buffer, g_009af040, 100, text_2);
+            comp_text->set_text(text_buffer);
+            if (matches_person_identity((Person *)(value_7 * 110 + *(s32 *)g_00ae23bc), value_3, value_2, value, 0) != 0) {
+                comp_text->add_replacement(text_2, 2007, value_7 * 110 + *(s32 *)g_00ae23bc);
             }
         }
     }

@@ -1,142 +1,135 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
+#include "game.h"
 struct T {
-    void fn_00556570(s32);
-    void fn_00556d00(s32, s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-    s32 fn_007e82e0(s32, s32);
+    void remove_ban(s32, s32);  // fn_00556d00
 };
 
-void T::fn_00556570(s32 a1)
+void Discipline::restore_parked_bans(Person *person)
 {
     s32 self = (s32)this;
-    u8 local_10[16];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s16 v28;
-    s8 v29;
-    s32 v30;
-    s32 v31;
-    *(s32 *)local_10 = 0;
-    v9 = *(s32 *)(self + 20);
-    v10 = *(s32 *)a1;
-    v31 = *(s32 *)g_00ae1050;
-    *(s32 *)(local_10 + 4) = 0;
-    *(s32 *)(local_10 + 8) = 0;
-    v11 = v10 * 8;
-    *(s32 *)(local_10 + 12) = 0;
-    v8 = v11 * 4 + v9 - v10 * 3;
-    v15 = club_of(a1);
-    v21 = self + 28;
-    *(s32 *)(v21 + 10) = *(s32 *)(self + 30);
-    v20 = ((T *)v21)->fn_0068d1b0();
-    if (v20 != 0) {
+    s32 values[4];
+    s8 count;
+    s32 player_record;
+    s32 value;
+    s32 unused;
+    s16 ban_index;
+    RuleBook *rule_book;
+    s8 value_2;
+    s32 value_3;
+    char *text;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s32 value_8;
+    s32 club;
+    s32 unused_2;
+    s32 value_9;
+    s32 value_10;
+    s32 *count_2;
+    char *item;
+    LinkedList *linked_list;
+    s32 value_11;
+    s32 value_12;
+    s32 value_13;
+    s32 value_14;
+    s32 player_record_2;
+    s32 value_15;
+    s16 ban_index_2;
+    s8 value_16;
+    s32 person_id;
+    ContractManager *contract_manager_2_2;
+    values[0] = 0;
+    text = (char *)*(s32 *)(self + 20);
+    value_4 = *(s32 *)person;
+    contract_manager_2_2 = contract_manager_2;
+    values[1] = 0;
+    values[2] = 0;
+    value_5 = value_4 * 8;
+    values[3] = 0;
+    value_3 = value_5 * 4 + (s32)text - value_4 * 3;
+    club = (s32)club_of(person);
+    linked_list = (LinkedList *)(self + 28);
+    linked_list->field_a = (ListNode *)*(s32 *)(self + 30);
+    item = (char *)linked_list->next_item();
+    if (item != 0) {
         do {
-            if (*(s8 *)(v8 + 28) <= 0) {
+            if (*(s8 *)(value_3 + 28) <= 0) {
                 break;
             }
-            v30 = *(s32 *)a1;
-            if (*(s32 *)v20 == v30) {
-                v29 = *(s8 *)(*(s8 *)(v20 + 4) * 5 + v8);
-                if (v29 != -1) {
-                    v26 = ((T *)*(s32 *)(*(s32 *)self + v29 * 4))->fn_007e82e0(v30, 0);
-                    if (v26 != 0) {
-                        v28 = *(s16 *)(v26 + 6);
-                        if (v28 > -1) {
-                            ((T *)self)->fn_00556d00(*(s32 *)a1, v28);
+            person_id = *(s32 *)person;
+            if (*(s32 *)item == person_id) {
+                value_16 = *(s8 *)(item[4] * 5 + value_3);
+                if (value_16 != -1) {
+                    player_record_2 = ((RuleBook *)((s32 *)*(s32 *)self)[value_16])->get_player_record((char *)person_id, 0);
+                    if (player_record_2 != 0) {
+                        ban_index_2 = *(s16 *)(player_record_2 + 6);
+                        if (ban_index_2 > -1) {
+                            ((T *)self)->remove_ban(*(s32 *)person, ban_index_2);
                         }
-                        v27 = *(s32 *)a1 * 29 + *(s8 *)(v20 + 4) * 5;
-                        *(s8 *)(*(s32 *)(self + 20) + v27) = -1;
-                        *(s32 *)(*(s32 *)(self + 20) + v27 + 1) = -1;
-                        *(s32 *)v26 = -1;
+                        value_15 = *(s32 *)person * 29 + item[4] * 5;
+                        *(s8 *)(*(s32 *)(self + 20) + value_15) = -1;
+                        *(s32 *)(*(s32 *)(self + 20) + value_15 + 1) = -1;
+                        *(s32 *)player_record_2 = -1;
                     }
                 }
-                v25 = *(s8 *)(v20 + 4);
-                v22 = v20 + 5;
-                v24 = v8 + v25 * 4;
-                *(s32 *)((u32)local_10 + v25 * 4) = 1;
-                v23 = v25 + v24;
-                *(s32 *)v23 = *(s32 *)v22;
-                *(s8 *)(v23 + 4) = *(s8 *)(v22 + 4);
-                ((T *)v21)->fn_0068d1f0(v20);
-                *(s8 *)(v8 + 28) -= 1;
+                value_14 = item[4];
+                value_11 = (s32)(item + 5);
+                value_13 = value_3 + value_14 * 4;
+                values[value_14] = 1;
+                value_12 = value_14 + value_13;
+                *(s32 *)value_12 = *(s32 *)value_11;
+                *(s8 *)(value_12 + 4) = *(s8 *)(value_11 + 4);
+                linked_list->remove_matching_item(item);
+                *(s8 *)(value_3 + 28) -= 1;
             }
-            v20 = ((T *)v21)->fn_0068d1b0();
-        } while (v20 != 0);
+            item = (char *)linked_list->next_item();
+        } while (item != 0);
     }
-    v1 = 0;
-    v19 = (u32)local_10;
-    while (v1 < 4) {
-        if (*(s32 *)v19 == 0 && v1 != 3) {
-            v7 = *(s8 *)(v1 * 5 + v8);
-            if (v7 != -1) {
-                v6 = *(s32 *)(*(s32 *)self + v7 * 4);
-                v17 = *(s32 *)(v6 + 23);
-                if (v17 != -1) {
-                    if (v15 != 0) {
-                        v18 = *(s32 *)(v15 + 83);
-                        if (v18 != 0) {
-                            if (*(s32 *)v18 != v17) {
-                            } else {
+    count = 0;
+    count_2 = values;
+    while (count < 4) {
+        if (*count_2 == 0 && count != 3) {
+            value_2 = *(s8 *)(count * 5 + value_3);
+            if (value_2 != -1) {
+                rule_book = (RuleBook *)((s32 *)*(s32 *)self)[value_2];
+                value_9 = rule_book->field_17;
+                if (value_9 != -1) {
+                    if (club != 0) {
+                        value_10 = *(s32 *)(club + 83);
+                        if (value_10 != 0) {
+                            if (*(s32 *)value_10 == value_9) {
                                 goto L32_l;
                             }
                         }
                     }
                 } else {
-                    v12 = *(s32 *)(v6 + 27);
-                    if (v12 != -1 && v15 != 0) {
-                        v14 = *(s32 *)(v15 + 83);
-                        if (v14 != 0) {
-                            v13 = *(s32 *)(v14 + 113);
-                            if (v13 != 0 && *(s32 *)v13 == v12) {
+                    value_6 = rule_book->field_1b;
+                    if (value_6 != -1 && club != 0) {
+                        value_8 = *(s32 *)(club + 83);
+                        if (value_8 != 0) {
+                            value_7 = *(s32 *)(value_8 + 113);
+                            if (value_7 != 0 && *(s32 *)value_7 == value_6) {
                                 goto L32_l;
                             }
                         }
                     }
                 }
-                v2 = ((T *)v6)->fn_007e82e0(*(s32 *)a1, 0);
-                if (v2 != 0) {
-                    v5 = *(s16 *)(v2 + 6);
-                    if (v5 > -1) {
-                        ((T *)self)->fn_00556d00(*(s32 *)a1, v5);
+                player_record = rule_book->get_player_record((char *)*(s32 *)person, 0);
+                if (player_record != 0) {
+                    ban_index = *(s16 *)(player_record + 6);
+                    if (ban_index > -1) {
+                        ((T *)self)->remove_ban(*(s32 *)person, ban_index);
                     }
-                    v3 = v1 * 5 + *(s32 *)a1 * 29;
-                    *(s8 *)(*(s32 *)(self + 20) + v3) = -1;
-                    *(s32 *)(*(s32 *)(self + 20) + v3 + 1) = -1;
-                    *(s32 *)v2 = -1;
+                    value = count * 5 + *(s32 *)person * 29;
+                    *(s8 *)(*(s32 *)(self + 20) + value) = -1;
+                    *(s32 *)(*(s32 *)(self + 20) + value + 1) = -1;
+                    *(s32 *)player_record = -1;
                 }
             }
         }
     L32_l:;
         ;
-        v1 = v1 + 1;
-        v19 = v19 + 4;
+        count++;
+        count_2++;
     }
 }

@@ -1,72 +1,54 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099c15c[];
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74434[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
 struct T {
-    s32 fn_006826d0(s32);
     s32 fn_007e6f20(s32);
 };
 
-u32 fn_0049ecd0(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 find_match_table_entries(s32 match, s32 out_stage, s32 out_home, s32 out_away)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    if (a1 != 0 && a2 != 0 && a3 != 0 && a4 != 0) {
-        *(s32 *)a2 = 0;
-        *(s32 *)a3 = 0;
-        *(s32 *)a4 = 0;
-        v5 = *(s32 *)a1;
-        if (v5 > -1) {
-            v4 = *(s32 *)(*(s32 *)g_00adadfc + v5 * 4);
-            if (v4 != 0 && ((T *)*(s32 *)g_00b74434)->fn_007e6f20(*(s32 *)(a1 + 20)) == 0) {
-                v6 = *(s8 *)(a1 + 66);
-                if (v6 > -1) {
-                    *(s32 *)a2 = *(s32 *)(*(s32 *)(v4 + 12) + v6 * 4);
+    char file_type[256];
+    char file_name[256];
+    if (match != 0 && out_stage != 0 && out_home != 0 && out_away != 0) {
+        *(s32 *)out_stage = 0;
+        *(s32 *)out_home = 0;
+        *(s32 *)out_away = 0;
+        s32 value = *(s32 *)match;
+        if (value > -1) {
+            s32 value_2 = ((s32 *)*(s32 *)g_00adadfc)[value];
+            if (value_2 != 0 && ((T *)reserve_fixture_manager)->fn_007e6f20(*(s32 *)(match + 20)) == 0) {
+                s8 value_3 = *(s8 *)(match + 66);
+                if (value_3 > -1) {
+                    *(s32 *)out_stage = ((s32 *)*(s32 *)(value_2 + 12))[value_3];
                 } else {
-                    *(s32 *)a2 = v4;
+                    *(s32 *)out_stage = value_2;
                 }
-                v1 = *(s32 *)a2;
-                if (v1 != 0 && *(s8 *)(v1 + 67) == 2) {
-                    v2 = 0;
-                    if (*(s16 *)(v1 + 62) > 0) {
+                s32 value_4 = *(s32 *)out_stage;
+                if (value_4 != 0 && *(s8 *)(value_4 + 67) == 2) {
+                    s8 count = 0;
+                    if (*(s16 *)(value_4 + 62) > 0) {
                         do {
-                            v3 = ((T *)v1)->fn_006826d0(v2);
-                            if (*(s32 *)v3 == *(s32 *)(a1 + 28)) {
-                                *(s32 *)a3 = v3;
+                            s32 team_entry = ((WcAsiaLeague *)value_4)->get_team_entry(count);
+                            if (*(s32 *)team_entry == *(s32 *)(match + 28)) {
+                                *(s32 *)out_home = team_entry;
                             }
-                            if (*(s32 *)v3 == *(s32 *)(a1 + 32)) {
-                                *(s32 *)a4 = v3;
+                            if (*(s32 *)team_entry == *(s32 *)(match + 32)) {
+                                *(s32 *)out_away = team_entry;
                             }
-                            v1 = *(s32 *)a2;
-                            v2 = v2 + 1;
-                        } while (v2 < *(s16 *)(v1 + 62));
+                            value_4 = *(s32 *)out_stage;
+                            count++;
+                        } while (count < *(s16 *)(value_4 + 62));
                     }
-                    if (*(s32 *)a3 != 0 && *(s32 *)a4 != 0) {
+                    if (*(s32 *)out_home != 0 && *(s32 *)out_away != 0) {
                         return 1;
                     }
                 }
             }
         }
     } else {
-        fn_00944cff((u32)g_0099c15c, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x2342);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path(comp_screens_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x2342);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
     return 0;
 }

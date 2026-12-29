@@ -1,41 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00969468[];
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_00518690();
-    void fn_00523300();
-};
-
-void T::fn_00523300()
+void Cup2::destruct_cup_stage()
 {
     u32 self = (u32)this;
-    u32 value;
-    u32 element;
-    s32 index;
-    value = *(u32 *)(self + 0xa7);
+    char *value;
+    value = (char *)*(u32 *)(self + 0xa7);
     *(u32 *)(self + 0x00) = (u32)g_00969468;
     if (value != 0) {
-        fn_009452ca(value);
+        free_memory((s32)value);
     }
-    value = *(u32 *)(self + 0xa3);
+    value = (char *)*(u32 *)(self + 0xa3);
     if (value != 0) {
-        fn_009452ca(value);
+        free_memory((s32)value);
     }
-    value = *(u32 *)(self + 0xad);
+    value = (char *)*(u32 *)(self + 0xad);
     if (value != 0) {
-        index = 0;
+        s32 index = 0;
         if ((s16)*(u16 *)(self + 0x3c) > 0) {
             do {
-                element = *(u32 *)(*(u32 *)(self + 0xad) + (u32)index * 4u);
+                u32 element = ((u32 *)*(u32 *)(self + 0xad))[(u32)index];
                 if (element != 0) {
-                    fn_009452ca(element);
+                    free_memory(element);
                 }
-                index = index + 1;
+                index++;
             } while (index < (s32)(s16)*(u16 *)(self + 0x3c));
         }
-        value = *(u32 *)(self + 0xad);
-        fn_009452ca(value);
+        value = (char *)*(u32 *)(self + 0xad);
+        free_memory((s32)value);
     }
-    ((T *)(void *)self)->fn_00518690();
+    ((Cup2 *)(void *)self)->destruct_cup();
 }

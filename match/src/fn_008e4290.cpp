@@ -1,40 +1,25 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-struct T {
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
-    void fn_008e4290(s32, s32);
-};
 
-void T::fn_008e4290(s32 a1, s32 a2)
+void TransferManager::post_contract_offer_news(Person *person, s32 offer)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    Message o_frame(3020, 0);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(a1 + 4) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(a1 + 8) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(a1 + 12) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)(a2 + 4));
-    if (club_of(a1) != 0) {
-        v6 = club_of(a1);
-        ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v6);
+    Club *own_club;
+    Club *club;
+    Message news(3020, 0);
+    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(1, person->first_name->id);
+    ((NewsObject *)&news)->set_value(2, person->second_name->id);
+    ((NewsObject *)&news)->set_value(3, person->common_name->id);
+    ((NewsObject *)&news)->set_value(4, *(s32 *)(offer + 4));
+    if (club_of(person) != 0) {
+        club = club_of(person);
+        ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, club);
     }
-    if (club_of(a1) != 0) {
-        v3 = club_of(a1);
-        if (*(s32 *)v3 != *(s32 *)(a2 + 4)) {
-            v1 = club_of(a1);
-            ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v1);
+    if (club_of(person) != 0) {
+        s32 value = (s32)club_of(person);
+        if (*(s32 *)value != *(s32 *)(offer + 4)) {
+            own_club = club_of(person);
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, own_club);
         }
     }
 }

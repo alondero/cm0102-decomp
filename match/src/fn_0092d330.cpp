@@ -1,81 +1,48 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf76c[];
-extern "C" u8 g_009cf770[];
-extern "C" u8 g_009cf774[];
-extern "C" u8 g_009cf778[];
-extern "C" u8 g_009cf77c[];
-extern "C" u8 g_009cf780[];
-extern "C" u8 g_00ad5888[];
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_004a1c50(s32);
-    void fn_00687970(s32);
-    void fn_0092d330();
-    void fn_0092da40();
-};
-struct V8_0 { virtual void v0(); virtual void v1(); virtual void call(); };
+SLOT(2, V8_0, void, ());
 struct V0_1 {  virtual void call(s32); };
-struct V8c_2 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual s32 call(); };
+SLOT(35, V8c_2, s32, ());
 
-void T::fn_0092d330()
+void League::start_new_season_world_cup()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    *(s32 *)(self + 76) = 0;
-    ((V8_0 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf770 * 4))->call();
-    ((V8_0 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf76c * 4))->call();
-    ((V8_0 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf774 * 4))->call();
-    ((V8_0 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf778 * 4))->call();
-    ((V8_0 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf77c * 4))->call();
-    ((V8_0 *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf780 * 4))->call();
-    ((T *)self)->fn_00687970(0);
-    v4 = *(s32 *)(self + 186);
-    *(s16 *)(self + 62) = 0;
-    *(s32 *)(self + 69) = 0;
-    if (v4 != 0) {
-        fn_009452ca(v4);
-        *(s32 *)(self + 186) = 0;
+    char unused[256];
+    char unused_2[256];
+    CompStats *compstats;
+    char *fixtures;
+    this->field_4c = 0;
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf770])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf76c])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf774])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf778])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf77c])->call();
+    ((V8_0 *)((s32 *)*(s32 *)g_00adadfc)[g_009cf780])->call();
+    free_table(0);
+    fixtures = this->fixture_list;
+    this->team_count = 0;
+    this->is_stage_created = 0;
+    if (fixtures != 0) {
+        free_memory((s32)fixtures);
+        this->fixture_list = 0;
     }
-    v3 = *(s32 *)(self + 8);
-    if (v3 != 0) {
-        ((T *)v3)->fn_004a1c50(1);
+    compstats = this->stats;
+    if (compstats != 0) {
+        compstats->close_stats_season(1);
     }
-    for (v1 = 0; v1 <= *(s32 *)(self + 48); v1 = v1 + 1) {
-        v2 = *(s32 *)(*(s32 *)(self + 12) + v1 * 4);
-        if (v2 != 0) {
-            ((V0_1 *)v2)->call(1);
+    for (s32 i = 0; i <= (s32)this->current_stage; i++) {
+        s32 stage = ((s32 *)this->child_stages)[i];
+        if (stage != 0) {
+            ((V0_1 *)stage)->call(1);
         }
     }
-    *(s16 *)(self + 64) += 4;
-    *(s8 *)(self + 68) = -1;
-    *(s32 *)(self + 48) = -1;
-    *(s8 *)(self + 75) = 1;
-    ((T *)self)->fn_0092da40();
-    if (((V8c_2 *)self)->call() == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad5888, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 818);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    this->year += 4;
+    this->group_index = -1;
+    this->current_stage = (Club *)-1;
+    this->field_4b = 1;
+    collect_entrants_world_cup();
+    if (((V8c_2 *)(s32)this)->call() == 0) {
+        REPORT_ERROR(world_cup_source, 818);
         return;
     }
-    *(s32 *)(self + 177) = 0;
+    this->table_entries = 0;
 }

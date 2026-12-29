@@ -1,27 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_009cf224;
-extern "C" s32 g_009cf3f4;
-extern "C" s32 g_009cf7cc;
-struct T {
-    u32 fn_005face0();
-};
-
-u32 T::fn_005face0()
+u32 HostCountry::fix_duplicate_host()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v1 = *(s32 *)self;
-    for (v2 = 0; v2 < *(s16 *)(self + 4); v2 = v2 + 1, v1 = v1 + 34) {
-        if (*(s32 *)v1 == g_009cf7cc) {
-            v3 = g_009cf224;
-            if (*(s32 *)(v1 + 6) == v3) {
-                v3 = g_009cf3f4;
+    s32 result = *(s32 *)this;
+    for (s32 i = 0; i < this->host_count; i = i + 1, result = result + 34) {
+        if (*(s32 *)result == g_009cf7cc) {
+            s32 value = g_009cf224;
+            if (*(s32 *)(result + 6) == value) {
+                value = g_009cf3f4;
             }
-            *(s32 *)(v1 + 6) = v3;
+            *(s32 *)(result + 6) = value;
         }
     }
-    return v1;
+    return result;
 }

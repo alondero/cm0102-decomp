@@ -1,18 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae23d0[];
-s32 fn_00540080(s32, s32);
-
-s32 fn_00906410(s32 a1, s32 a2)
+s32 compare_qualifier_clubs(s32 first, s32 second)
 {
-    if (*(s32 *)(*(s32 *)a1 + 83) != *(s32 *)(*(s32 *)a2 + 83)) {
-        return *(s32 *)*(s32 *)(*(s32 *)a1 + 83) - *(s32 *)*(s32 *)(*(s32 *)a2 + 83);
+    if (*(s32 *)(*(s32 *)first + 83) != *(s32 *)(*(s32 *)second + 83)) {
+        return *(s32 *)*(s32 *)(*(s32 *)first + 83) - *(s32 *)*(s32 *)(*(s32 *)second + 83);
     }
-    if (*(s32 *)(*(s32 *)a1 + 475) != *(s32 *)(*(s32 *)a2 + 475)) {
-        return *(s16 *)(*(s32 *)(*(s32 *)a2 + 475) * 107 + *(s32 *)g_00ae23d0 + 105) - *(s16 *)(*(s32 *)(*(s32 *)a1 + 475) * 107 + *(s32 *)g_00ae23d0 + 105);
+    if (*(s32 *)(*(s32 *)first + 475) != *(s32 *)(*(s32 *)second + 475)) {
+        return competitions[*(s32 *)(*(s32 *)second + 475)].reputation - competitions[*(s32 *)(*(s32 *)first + 475)].reputation;
     }
-    if (*(s8 *)(*(s32 *)a1 + 479) != *(s8 *)(*(s32 *)a2 + 479)) {
-        return *(s8 *)(*(s32 *)a1 + 479) - *(s8 *)(*(s32 *)a2 + 479);
+    if (*(s8 *)(*(s32 *)first + 479) != *(s8 *)(*(s32 *)second + 479)) {
+        return *(s8 *)(*(s32 *)first + 479) - *(s8 *)(*(s32 *)second + 479);
     }
-    return fn_00540080(a1, a2);
+    return compare_records_by_name(first, second);
 }

@@ -1,29 +1,11 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
     u32 state;
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a82810[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-u32 fn_005e8290(u32, u32, u32);
-u32 fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, u32, u32);
-extern "C" u32 fn_00945501(u32, u32);
 struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(u32); };
-struct T {
-    u32 fn_00518790();
-    u32 fn_0051fc00(u32);
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual u32 call(u32, u32, u32, u32); };
-
+SLOT(15, V3c_0, u32, (u32, u32, u32, u32));
 struct fn_00518640_00518690 { virtual ~fn_00518640_00518690(); fn_00518640_00518690(); };
 #pragma pack(push, 1)
 struct fn_0084cf50_0084d150 : fn_00518640_00518690 { fn_0084cf50_0084d150(u16, u32); virtual ~fn_0084cf50_0084d150(); virtual void fn_0051a150(); virtual void fn_0084df70(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_0084d740(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00519a90(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_0084d220(); virtual void fn_00519690(); virtual void fn_00519890(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_005223a0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00_34(); virtual void fn_005bb000(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
@@ -33,14 +15,7 @@ fn_0084cf50_0084d150::fn_0084cf50_0084d150(u16 year, u32 competition)
     : fn_00518640_00518690()
 {
     u32 self = (u32)this;
-    u32 local;
-    u32 table;
-    u32 target;
-    u32 value;
-    u32 name;
-    u32 extension;
-    u32 line;
-    u32 text;
+    char *value;
     *(u16 *)(self + 0x40) = year;
     *(u32 *)(self + 4) = competition;
     *(u8 *)(self + 0xab) = 0;
@@ -53,50 +28,46 @@ fn_0084cf50_0084d150::fn_0084cf50_0084d150(u16 year, u32 competition)
     *(u8 *)(self + 0x50) = 0x1b;
     *(u8 *)(self + 0xb1) = 0;
     *(u32 *)(self + 0x45) = 0;
-    if (((T *)self)->fn_0051fc00(1) != 0) {
-        goto done_l;
+    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+        return;
     }
     *(u16 *)(self + 0x3e) = 0x53;
-    value = fn_00945501(0x53, 6);
-    *(u32 *)(self + 0xa7) = value;
+    value = (char *)absolute_value(0x53, 6);
+    *(u32 *)(self + 0xa7) = (u32)value;
     if (value == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a82810, 0, 0, (u32)file_name, (u32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x52);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(u32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(spa_cup_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x52);
+            show_message(error_title, message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
     *(u32 *)(self + 0x28) = 0xf4240;
     *(u32 *)(self + 0xa3) = ((V3c_0 *)self)->call(0xffffffffu, self + 0x3c, self + 0x3a, 0);
-    if (((T *)self)->fn_00518790() == 0) {
+    if (((Cup *)self)->map_fixture_tree() == 0) {
         {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a82810, 0, 0, (u32)file_name_1, (u32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x60);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(u32 *)g_00b67a34 = 0;
+            char file_name_1[256];
+            char file_type_2[256];
+            split_path(spa_cup_source, 0, 0, file_name_1, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x60);
+            show_message(error_title, message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
-    value = (u32)new fn_0049ee70(self);
-    *(u32 *)(self + 8) = value;
+    value = (char *)(u32)(new fn_0049ee70(self));
+    *(u32 *)(self + 8) = (u32)value;
     if (value == 0) {
         {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_00a82810, 0, 0, (u32)file_name_3, (u32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 0x67);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(u32 *)g_00b67a34 = 0;
+            char file_name_3[256];
+            char file_type_4[256];
+            split_path(spa_cup_source, 0, 0, file_name_3, file_type_4);
+            print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x67);
+            show_message(error_title, message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
-    } else {
-        goto done_l;
     }
-done_l:;
-    ;
 }

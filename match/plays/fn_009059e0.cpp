@@ -1,82 +1,68 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_00945a60(s32, s32) throw();
+    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009899fc[];
-extern "C" u8 g_009b5348[];
-extern "C" u8 g_00aa1a64[];
-extern "C" u8 g_00de1f64[];
-s32 fn_005453f0(s32);
-s32 fn_00545880(s32);
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090cba0(s32, s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945a60(s32, s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_00905ce0();
-struct T {
-    void fn_009059e0(u32, s16);
-};
-
-void T::fn_009059e0(u32 a1, s16 a2)
+void UefaSeeding::apply_euro_config(char *list, s16 count)
 {
-    s32 self = (s32)this;
-    u8 local_18[20];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    u32 v4;
-    s32 v5;
-    u32 v6;
-    s32 v7;
-    u32 v8;
-    s32 v9;
-    s32 v10;
-    u32 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s8 v15;
-    s8 v16;
-    s16 v17;
-    s32 v18;
-    v11 = a1 + a2 * 12 - 12;
-    v1 = fn_00945b00(fn_0090bde0((u32)g_009b5348, (u32)g_00aa1a64), (u32)g_009899fc);
-    if (v1 != 0) {
-        v2 = fn_0090cba0(v1, (u32)g_00de1f64);
-        if (v2 != 0) {
+    u8 text[20];
+    char *file;
+    s32 has_line;
+    s32 saved_third;
+    Club **found;
+    s32 next_slot;
+    u32 previous;
+    Club **cursor;
+    u32 next_entry;
+    s32 saved_second;
+    Club *saved_first;
+    u32 last_entry;
+    s32 nation;
+    s8 i;
+    s32 difference;
+    s8 value;
+    s8 value_2;
+    s16 value_3;
+    s32 value_4;
+    last_entry = (u32)list + count * 12 - 12;
+    file = open_file(build_file_path(extra_data_folder, g_00aa1a64), text_read_mode);
+    if (file != 0) {
+        has_line = read_text_line(file, text_buffer);
+        if (has_line != 0) {
             do {
-                if (*(s8 *)g_00de1f64 == 42) {
-                    v13 = 0;
-                    if (*(s8 *)(self + 1080) > 0) {
+                if (text_buffer[0] == 42) {
+                    i = 0;
+                    if (this->nation_count > 0) {
                         do {
-                            if (fn_00945a60((u32)g_00de1f64, fn_005453f0(*(s32 *)(self + v13 * 18 + 4))) != 0) {
-                                v12 = *(s32 *)(self + v13 * 18 + 4);
-                                if (v12 == 0) {
+                            if (here::fn_00945a60((u32)text_buffer, (s32)get_nation_name((Nation *)*(s32 *)((s32)this + i * 18 + 4))) != 0) {
+                                nation = *(s32 *)((s32)this + i * 18 + 4);
+                                if (nation == 0) {
                                     goto L8_l;
                                 }
-                                *(s32 *)(local_18 + 4) = *(s32 *)v12;
-                                *(s8 *)(local_18 + 8) = -1;
-                                v4 = fn_00946464((u32)local_18, a1, a2, 12, (u32)fn_00905ce0);
-                                if (v4 == 0) {
-                                    v2 = fn_0090cba0(v1, (u32)g_00de1f64);
+                                *(s32 *)&text[4] = *(s32 *)nation;
+                                *(s8 *)&text[8] = -1;
+                                found = (Club **)here::fn_00946464((u32)text, (u32)list, count, 12, (u32)compare_club_entries);
+                                if (found == 0) {
+                                    has_line = read_text_line(file, text_buffer);
                                     goto L36_l;
                                 }
-                                if (v4 > a1) {
-                                    v17 = *(s16 *)(local_18 + 9);
-                                    v15 = *(s8 *)(local_18 + 8);
-                                    v18 = *(s32 *)(local_18 + 4);
+                                if ((u32)found > (u32)list) {
+                                    value_3 = *(s16 *)&text[9];
+                                    value = *(s8 *)&text[8];
+                                    value_4 = *(s32 *)&text[4];
                                     do {
-                                        v6 = v4 - 12;
-                                        v14 = v18 - *(s32 *)(v4 - 8);
-                                        if (v14 == 0) {
-                                            if (v15 != -1) {
-                                                v16 = *(s8 *)(v6 + 8);
-                                                if (v16 != -1) {
-                                                    v14 = *(s16 *)(v6 + 9) - v17;
-                                                    if (v14 == 0) {
-                                                        v14 = *(s8 *)(local_18 + 11) - *(s8 *)(v6 + 11);
-                                                        if (v14 == 0) {
-                                                            v14 = v16 - v15;
+                                        previous = (u32)(found - 3);
+                                        difference = value_4 - (s32)found[-2];
+                                        if (difference == 0) {
+                                            if (value != -1) {
+                                                value_2 = *(s8 *)(previous + 8);
+                                                if (value_2 != -1) {
+                                                    difference = *(s16 *)(previous + 9) - value_3;
+                                                    if (difference == 0) {
+                                                        difference = *(s8 *)&text[11] - *(s8 *)(previous + 11);
+                                                        if (difference == 0) {
+                                                            difference = value_2 - value;
                                                         }
                                                     }
                                                 } else {
@@ -86,53 +72,52 @@ void T::fn_009059e0(u32 a1, s16 a2)
                                                 goto L21_l;
                                             }
                                         }
-                                        if (v14 == 0) {
+                                        if (difference == 0) {
                                         } else {
-                                            v6 = v4;
+                                            previous = (u32)found;
                                             break;
                                         }
                                     L21_l:;
                                         ;
-                                        v4 = v6;
-                                    } while (v6 > a1);
-                                    v4 = v6;
+                                        found = (Club **)previous;
+                                    } while (previous > (u32)list);
+                                    found = (Club **)previous;
                                 }
-                                v2 = fn_0090cba0(v1, (u32)g_00de1f64);
-                                if (v2 != 0) {
+                                has_line = read_text_line(file, text_buffer);
+                                if (has_line != 0) {
                                     while (1) {
-                                        if (*(s8 *)g_00de1f64 != 42) {
-                                            v7 = v4;
-                                            if (v4 < v11) {
+                                        if (text_buffer[0] != 42) {
+                                            cursor = found;
+                                            if ((u32)found < last_entry) {
                                                 while (1) {
-                                                    if (fn_00945a60((u32)g_00de1f64, fn_00545880(*(s32 *)v7)) == 0) {
-                                                        v8 = v7 + 12;
-                                                        if (*(s32 *)(*(s32 *)(v7 + 12) + 83) == v12) {
-                                                            v7 = v8;
-                                                            if (v8 >= v11) {
+                                                    if (here::fn_00945a60((u32)text_buffer, (s32)get_club_name(*cursor)) == 0) {
+                                                        next_entry = (u32)(cursor + 3);
+                                                        if ((s32)cursor[3]->nation == nation) {
+                                                            cursor = (Club **)next_entry;
+                                                            if (next_entry >= last_entry) {
                                                                 break;
                                                             }
                                                         } else {
                                                             break;
                                                         }
                                                     } else {
-                                                        v5 = v4 + 12;
-                                                        v10 = *(s32 *)v4;
-                                                        v9 = *(s32 *)(v4 + 4);
-                                                        v3 = *(s32 *)(v4 + 8);
-                                                        *(s32 *)v4 = *(s32 *)v7;
-                                                        *(s32 *)(v4 + 4) = *(s32 *)(v7 + 4);
-                                                        *(s32 *)(v4 + 8) = *(s32 *)(v7 + 8);
-                                                        *(s32 *)v7 = v10;
-                                                        *(s32 *)(v7 + 4) = v9;
-                                                        *(s32 *)(v7 + 8) = v3;
-                                                        v4 = v5;
+                                                        next_slot = (s32)(found + 3);
+                                                        saved_first = *found;
+                                                        saved_second = (s32)found[1];
+                                                        saved_third = (s32)found[2];
+                                                        *found = *cursor;
+                                                        found[1] = cursor[1];
+                                                        found[2] = cursor[2];
+                                                        *cursor = saved_first;
+                                                        cursor[1] = (Club *)saved_second;
+                                                        cursor[2] = (Club *)saved_third;
+                                                        found = (Club **)next_slot;
                                                         break;
                                                     }
                                                 }
                                             }
-                                            v2 = fn_0090cba0(v1, (u32)g_00de1f64);
-                                            if (v2 != 0) {
-                                            } else {
+                                            has_line = read_text_line(file, text_buffer);
+                                            if (has_line == 0) {
                                                 break;
                                             }
                                         } else {
@@ -142,23 +127,23 @@ void T::fn_009059e0(u32 a1, s16 a2)
                                 }
                                 goto L39_l;
                             }
-                            v13 = v13 + 1;
-                        } while (v13 < *(s8 *)(self + 1080));
-                        v2 = fn_0090cba0(v1, (u32)g_00de1f64);
+                            i++;
+                        } while (i < this->nation_count);
+                        has_line = read_text_line(file, text_buffer);
                         continue;
                     }
                 L8_l:;
                     ;
-                    v2 = fn_0090cba0(v1, (u32)g_00de1f64);
+                    has_line = read_text_line(file, text_buffer);
                 }
             L36_l:;
                 ;
-            } while (v2 != 0);
-            fn_00945a09(v1);
+            } while (has_line != 0);
+            close_file((s32)file);
             return;
         }
     L39_l:;
         ;
-        fn_00945a09(v1);
+        close_file((s32)file);
     }
 }

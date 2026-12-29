@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0054c760()
+void destroy_shared_sum_date()
 {
-
 }

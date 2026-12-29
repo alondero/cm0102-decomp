@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0051ebc0(s32 a1, s32 a2)
+s32 compare_draw_seed(s32 left, s32 right)
 {
-    return *(s8 *)(a2 + 6) - *(s8 *)(a1 + 6);
+    return *(s8 *)(right + 6) - *(s8 *)(left + 6);
 }

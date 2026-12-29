@@ -1,55 +1,46 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s16 fn_006cb6c0(s32, s32, s32, s32);
-    u8 fn_00713e90(s16, s32, s32, s8, s8, float, s32);
+    s16 get_direction_to_square(s32, s32, s32, s32);  // fn_006cb6c0
 };
-
 #pragma optimize("p", on)
-u8 T::fn_00713e90(s16 a1, s32 a2, s32 a3, s8 a4, s8 a5, float a6, s32 a7)
+
+u8 MatchPl::check_turn_to_square(s16 action, s32 column, s32 row, s8 aim_column, s8 aim_row, float pressure, s32 out_penalty)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s16 v2;
-    s16 v3;
-    s16 v4;
-    s16 v5;
-    s16 v6;
-    s16 v7;
-    s16 v8;
-    *(s16 *)a7 = 0;
-    if (a1 != 91) {
-        if (a1 != 92) {
-            if (a1 != 61) {
-                if (a1 != 54) {
-                    if (a1 != 52) {
-                        if (a1 != 55) {
-                            if (a1 != 90) {
-                                if (a1 != 51) {
-                                    if (a1 != 53) {
-                                        if (a1 != 57) {
-                                            if (a1 != 3) {
-                                                v7 = ((T *)*(s32 *)(self + 414))->fn_006cb6c0(a2, a3, a4, a5) - *(s16 *)(self + 410);
-                                                v8 = (s8)(v7 < 0 ? -1 : 1);
-                                                v6 = v8 * v7;
-                                                if (v6 > 180) {
-                                                    v6 = 360 - v6;
+    s8 result;
+    s16 right_foot;
+    *(s16 *)out_penalty = 0;
+    if (action != 91) {
+        if (action != 92) {
+            if (action != 61) {
+                if (action != 54) {
+                    if (action != 52) {
+                        if (action != 55) {
+                            if (action != 90) {
+                                if (action != 51) {
+                                    if (action != 53) {
+                                        if (action != 57) {
+                                            if (action != 3) {
+                                                s16 angle_difference = ((T *)this->match_engine)->get_direction_to_square(column, row, aim_column, aim_row) - this->facing_direction;
+                                                s16 value = (s8)(angle_difference < 0 ? -1 : 1);
+                                                s16 value_2 = value * angle_difference;
+                                                if (value_2 > 180) {
+                                                    value_2 = 360 - value_2;
                                                 }
-                                                v5 = v8 * v6;
-                                                v4 = (s32)(90.0 - (a6 * 18.0 - *(float *)(self + 229)));
-                                                v3 = -v4;
-                                                if (v5 <= v4) {
-                                                    if (v5 >= v3) {
-                                                        return *(s8 *)(self + 44);
+                                                s16 value_3 = value * value_2;
+                                                s16 value_4 = (s32)(90.0 - (pressure * 18.0 - this->field_e5));
+                                                s16 value_5 = -value_4;
+                                                if (value_3 <= value_4) {
+                                                    if (value_3 >= value_5) {
+                                                        return this->field_2c;
                                                     }
-                                                    v1 = 1;
-                                                    v2 = *(s8 *)(*(s32 *)(self + 109) + 59);
+                                                    result = 1;
+                                                    right_foot = this->player->right_foot;
                                                 } else {
-                                                    v1 = 0;
-                                                    v2 = *(s8 *)(*(s32 *)(self + 109) + 48);
+                                                    result = 0;
+                                                    right_foot = this->player->left_foot;
                                                 }
-                                                *(s16 *)a7 = -(v2 * 12) + 240;
-                                                return v1;
+                                                *(s16 *)out_penalty = -(right_foot * 12) + 240;
+                                                return result;
                                             }
                                         }
                                     }

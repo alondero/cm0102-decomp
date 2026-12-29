@@ -1,79 +1,53 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00a0ab18[];
-extern "C" u8 g_00a0ab34[];
-extern "C" u8 g_00a0ab58[];
-extern "C" u8 g_00a0ab7c[];
-extern "C" u8 g_00a0aba0[];
-extern "C" u8 g_00a0abb8[];
-extern "C" u8 g_00a0abcc[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_004ae660(s32);
-    s32 fn_004ae8a0(s32, s32, s32);
-    void fn_00694440(s32, s32, s32, s32);
-    u32 fn_006a4ae0(s32, s32, s32);
-    s32 fn_00785830(s32);
-};
-
-u32 T::fn_006a4ae0(s32 a1, s32 a2, s32 a3)
+char *ManagerManager::describe_board_expectations(s32 news, s32 want_body, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v1 = ((T *)a1)->fn_00785830(0);
-    v2 = ((T *)a1)->fn_00785830(1);
+    s32 club_index = ((NewsObject *)news)->get_value(0);
+    s32 expectation_flags = ((NewsObject *)news)->get_value(1);
     {
-        u8 local_1388[5000];
-        if (a2 == 0) {
-            if (v1 > *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2) {
+        char out[5000];
+        if (want_body == 0) {
+            if (club_index > club_count - nation_count * 2) {
                 {
-                    fn_0066f4e0((u32)local_1388, (u32)g_00a0abcc);
+                    format_text(out, g_00a0abcc);
                 }
-            } else if ((s16)(v2 & 1024) != 0) {
+            } else if ((s16)(expectation_flags & 1024) != 0) {
                 {
-                    fn_0066f4e0((u32)local_1388, (u32)g_00a0abb8);
+                    format_text(out, g_00a0abb8);
                 }
-            } else if ((s8)(v2 & 2) != 0) {
+            } else if ((s8)(expectation_flags & 2) != 0) {
                 {
-                    fn_0066f4e0((u32)local_1388, (u32)g_00a0aba0);
+                    format_text(out, g_00a0aba0);
                 }
             } else {
-                if ((s8)(v2 & 133) != 0) {
+                if ((s8)(expectation_flags & 133) != 0) {
                     {
-                        fn_0066f4e0((u32)local_1388, (u32)g_00a0ab7c);
-                    }
-                    goto L18_l;
-                }
-                if ((s8)(v2 & 48) != 0) {
-                    {
-                        fn_0066f4e0((u32)local_1388, (u32)g_00a0ab58);
-                    }
-                    goto L18_l;
-                }
-                if ((s16)(v2 & 776) != 0) {
-                    {
-                        fn_0066f4e0((u32)local_1388, (u32)g_00a0ab34);
+                        format_text(out, g_00a0ab7c);
                     }
                 } else {
-                    {
-                        fn_0066f4e0((u32)local_1388, (u32)g_00a0ab18);
+                    if ((s8)(expectation_flags & 48) != 0) {
+                        {
+                            format_text(out, g_00a0ab58);
+                        }
+                    } else if ((s16)(expectation_flags & 776) != 0) {
+                        {
+                            format_text(out, g_00a0ab34);
+                        }
+                    } else {
+                        {
+                            format_text(out, g_00a0ab18);
+                        }
                     }
                 }
             }
         } else {
             {
-                ((T *)self)->fn_00694440(*(s32 *)g_00ae23b4 + v1 * 581, v2, (u32)local_1388, 0x1388);
+                format_board_reaction(&clubs[club_index], expectation_flags, out, 0x1388);
             }
         }
-    L18_l:;
-        ;
         {
-            ((T *)a3)->fn_004ae660((u32)local_1388);
+            comp_text->set_text(out);
         }
     }
-    return ((T *)a3)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v1 * 581 + 4, 2005, *(s32 *)g_00ae23b4 + v1 * 581);
+    return comp_text->add_replacement(clubs[club_index].name, 2005, (s32)&clubs[club_index]);
 }

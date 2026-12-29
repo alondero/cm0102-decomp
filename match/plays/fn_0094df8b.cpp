@@ -1,93 +1,81 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_0094c0fe(s32, s32, s32, s32, s32, s32, s32, s32) throw();
+}
 
-extern "C" s32 g_00de4408;
-extern "C" s32 g_00de441c;
-extern "C" u8 g_00de4420[];
-extern "C" u8 g_00de4521[];
-extern "C" s32 g_00de4624;
-extern "C" s32 fn_0094c0fe(s32, s32, s32, s32, s32, s32, s32, s32);
-extern "C" s32 fn_00951c50(s32, s32);
-
-extern "C" u32 fn_0094df8b(s32 a1, s32 a2)
+extern "C" u32 fn_0094df8b(char *count, char *count_2)
 {
-    s32 local_8;
-    s32 v1;
-    u16 v2;
-    u8 v3;
-    u16 v4;
-    u8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    if (g_00de441c == 0) {
-        v1 = fn_00951c50(a1, a2);
+    s32 value;
+    s32 result;
+    u16 value_2;
+    u16 value_3;
+    char *count_3;
+    char *count_4;
+    if (is_multibyte_codepage == 0) {
+        result = string_length_checked(count, count_2);
     } else {
-        v7 = a2 - 1;
-        v9 = a1 - 1;
+        count_3 = count_2 - 1;
+        count_4 = count - 1;
         while (1) {
-            v3 = *(u8 *)a1;
-            a1 = a1 + 1;
-            v9 = v9 + 1;
-            if ((s8)(*(s8 *)((u32)g_00de4521 + v3) & 4) != 0) {
-                if (*(s8 *)a1 == 0) {
-                    v2 = 0;
+            u8 value_4 = *(u8 *)count;
+            count++;
+            count_4++;
+            if ((s8)(*(s8 *)((u32)multibyte_type_flags + value_4) & 4) != 0) {
+                if (*count == 0) {
+                    value_2 = 0;
                 } else {
-                    v8 = fn_0094c0fe(g_00de4624, 512, v9, 2, (u32)&local_8, 2, g_00de4408, 1);
-                    if (v8 == 1) {
-                        v2 = *(u8 *)&local_8;
-                    } else if (v8 == 2) {
-                        v2 = *(u8 *)&local_8 * 256 + *((u8 *)&local_8 + 1);
+                    s32 value_5 = here::fn_0094c0fe(multibyte_locale, 512, (s32)count_4, 2, (u32)&value, 2, multibyte_codepage, 1);
+                    if (value_5 == 1) {
+                        value_2 = *(u8 *)&value;
+                    } else if (value_5 == 2) {
+                        value_2 = *(u8 *)&value * 256 + *((u8 *)&value + 1);
                     } else {
                         break;
                     }
-                    a1 = a1 + 1;
-                    v9 = v9 + 1;
+                    count++;
+                    count_4++;
                 }
             } else {
-                v2 = v3;
-                if ((s8)(*(s8 *)((u32)g_00de4521 + v3) & 16) == 16) {
-                    v2 = *(u8 *)((u32)g_00de4420 + v3);
+                value_2 = value_4;
+                if ((s8)(*(s8 *)((u32)multibyte_type_flags + value_4) & 16) == 16) {
+                    value_2 = *(u8 *)((u32)case_map_table + value_4);
                 }
             }
-            v5 = *(u8 *)a2;
-            a2 = a2 + 1;
-            v7 = v7 + 1;
-            if ((s8)(*(s8 *)((u32)g_00de4521 + v5) & 4) != 0) {
-                if (*(s8 *)a2 == 0) {
-                    v4 = 0;
+            u8 value_6 = *(u8 *)count_2;
+            count_2++;
+            count_3++;
+            if ((s8)(*(s8 *)((u32)multibyte_type_flags + value_6) & 4) != 0) {
+                if (*count_2 == 0) {
+                    value_3 = 0;
                 } else {
-                    v6 = fn_0094c0fe(g_00de4624, 512, v7, 2, (u32)&local_8, 2, g_00de4408, 1);
-                    if (v6 == 1) {
-                        v4 = *(u8 *)&local_8;
-                    } else if (v6 == 2) {
-                        v4 = *(u8 *)&local_8 * 256 + *((u8 *)&local_8 + 1);
+                    s32 value_7 = here::fn_0094c0fe(multibyte_locale, 512, (s32)count_3, 2, (u32)&value, 2, multibyte_codepage, 1);
+                    if (value_7 == 1) {
+                        value_3 = *(u8 *)&value;
+                    } else if (value_7 == 2) {
+                        value_3 = *(u8 *)&value * 256 + *((u8 *)&value + 1);
                     } else {
                         break;
                     }
-                    a2 = a2 + 1;
-                    v7 = v7 + 1;
+                    count_2++;
+                    count_3++;
                 }
             } else {
-                v4 = v5;
-                if ((s8)(*(s8 *)((u32)g_00de4521 + v5) & 16) == 16) {
-                    v4 = *(u8 *)((u32)g_00de4420 + v5);
+                value_3 = value_6;
+                if ((s8)(*(s8 *)((u32)multibyte_type_flags + value_6) & 16) == 16) {
+                    value_3 = *(u8 *)((u32)case_map_table + value_6);
                 }
             }
-            if (v4 == v2) {
-                if (v2 != 0) {
-                } else {
-                    v1 = 0;
-                    goto L30_l;
+            if (value_3 == value_2) {
+                if (value_2 == 0) {
+                    result = 0;
+                    return result;
                 }
             } else {
-                v1 = v4 < v2 ? 1 : -1;
-                goto L30_l;
+                result = value_3 < value_2 ? 1 : -1;
+                return result;
             }
         }
-        v1 = 0x7fffffff;
+        result = 0x7fffffff;
     }
-L30_l:;
-    ;
-    return v1;
+    return result;
 }

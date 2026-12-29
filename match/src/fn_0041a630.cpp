@@ -1,81 +1,68 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00b7431c[];
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-s32 fn_0090cfc0(s32);
 struct T {
-    void fn_0041a630(s32, s32);
-    void fn_00785790(s8, s32);
-    void fn_007861e0(s32, s32);
-    void fn_007863f0(s32, s32);
     s32 fn_007875e0(s32);
 };
 
-void T::fn_0041a630(s32 a1, s32 a2)
+void Awol::post_unfit_return_news(Person *person, Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 != 0 && *(s32 *)(a1 + 97) != 0 && a2 != 0 && *(s32 *)(a2 + 207) != 0) {
-        Message o_frame(3017, 0);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(a1 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(a1 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(a1 + 12) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)a2);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, fn_0090cfc0(3));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, fn_00600a50(a2, 0, 1, 0, 0));
-        if (*(s32 *)(a2 + 207) != 0 && fn_00600a50(a2, 1, 1, 0, 0) == 0) {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, *(s32 *)*(s32 *)(a2 + 207));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s32 *)(*(s32 *)(*(s32 *)(a2 + 207) + 4) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, *(s32 *)(*(s32 *)(*(s32 *)(a2 + 207) + 8) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, *(s32 *)(*(s32 *)(*(s32 *)(a2 + 207) + 12) + 51));
+    s32 value;
+    Person *coache;
+    s32 result;
+    s32 count;
+    if (person != 0 && person->player != 0 && club != 0 && club->manager != 0) {
+        Message news(3017, 0);
+        ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(1, person->first_name->id);
+        ((NewsObject *)&news)->set_value(2, person->second_name->id);
+        ((NewsObject *)&news)->set_value(3, person->common_name->id);
+        ((NewsObject *)&news)->set_value(4, *(s32 *)club);
+        ((NewsObject *)&news)->set_value(5, random_below(3));
+        ((NewsObject *)&news)->set_value(6, is_managed_by_human(club, 0, 1, 0, 0));
+        if (club->manager != 0 && is_managed_by_human(club, 1, 1, 0, 0) == 0) {
+            ((NewsObject *)&news)->set_value(7, *(s32 *)club->manager);
+            ((NewsObject *)&news)->set_value(8, club->manager->first_name->id);
+            ((NewsObject *)&news)->set_value(9, club->manager->second_name->id);
+            ((NewsObject *)&news)->set_value(10, club->manager->common_name->id);
         } else {
-            if (fn_0090cfc0(2) != 0) {
-                v4 = 0;
+            if (random_below(2) != 0) {
+                count = 0;
                 do {
-                    v3 = fn_0090cfc0(5);
-                    v4 = v4 + 1;
-                } while (v4 < 1000 && *(s32 *)(a2 + v3 * 4 + 415) == 0);
-                v2 = *(s32 *)(a2 + v3 * 4 + 415);
-                if (v2 == 0) {
+                    result = random_below(5);
+                    count++;
+                } while (count < 1000 && club->coaches[result] == 0);
+                coache = club->coaches[result];
+                if (coache == 0) {
                     goto L15_l;
                 }
             } else {
-                v2 = *(s32 *)(a2 + 211);
-                if (v2 == 0) {
+                coache = club->assistant_manager;
+                if (coache == 0) {
                     goto L15_l;
                 }
             }
-            v1 = *(s32 *)v2;
-            if (v1 == -1) {
+            value = *(s32 *)coache;
+            if (value == -1) {
             L15_l:;
                 ;
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, -1);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, -1);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, -1);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, -1);
+                ((NewsObject *)&news)->set_value(7, -1);
+                ((NewsObject *)&news)->set_value(8, -1);
+                ((NewsObject *)&news)->set_value(9, -1);
+                ((NewsObject *)&news)->set_value(10, -1);
             } else {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, v1);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s32 *)(*(s32 *)(v1 * 110 + *(s32 *)g_00ae23bc + 4) + 51));
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, *(s32 *)(*(s32 *)(v1 * 110 + *(s32 *)g_00ae23bc + 8) + 51));
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, *(s32 *)(*(s32 *)(v1 * 110 + *(s32 *)g_00ae23bc + 12) + 51));
-                goto L20_l;
+                ((NewsObject *)&news)->set_value(7, value);
+                ((NewsObject *)&news)->set_value(8, *(s32 *)(*(s32 *)(value * 110 + *(s32 *)g_00ae23bc + 4) + 51));
+                ((NewsObject *)&news)->set_value(9, *(s32 *)(*(s32 *)(value * 110 + *(s32 *)g_00ae23bc + 8) + 51));
+                ((NewsObject *)&news)->set_value(10, *(s32 *)(*(s32 *)(value * 110 + *(s32 *)g_00ae23bc + 12) + 51));
             }
         }
-    L20_l:;
-        ;
-        if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(a2) == 0) {
-            if (*(s32 *)(a2 + 83) != 0 && *(s16 *)(*(s32 *)(a1 + 97) + 11) > 0x1c52) {
-                ((T *)*(s32 *)g_00b7431c)->fn_007863f0((u32)(u8 *)&o_frame, *(s32 *)(a2 + 83));
+        if (((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)club) == 0) {
+            if (club->nation != 0 && person->player->current_reputation > 0x1c52) {
+                ((NewsObject *)*(s32 *)g_00b7431c)->send_to_nation((char *)&news, club->nation);
             }
         } else {
-            ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)(a1 + 57));
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, person->club);
         }
     }
 }

@@ -1,49 +1,46 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a6bf9c[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 player_regen_source[];  // g_00a6bf9c
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 fn_00945667(s32, s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
-    void fn_007a8350(s32, s32, s32);
+    void add_pooled_player(s32, s32, s32);  // fn_007a8350
 };
 
-void T::fn_007a8350(s32 a1, s32 a2, s32 a3)
+void T::add_pooled_player(s32 person_index, s32 nation, s32 extra)
 {
     s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)(self + 68);
-    if (*(s32 *)(self + 64) == v3 - 1) {
-        v1 = fn_00945667(*(s32 *)(self + 60), v3 * 16 + 4000);
-        v2 = *(s32 *)(self + 68);
-        *(s32 *)(self + 60) = v1;
-        *(s32 *)(self + 68) = v2 + 250;
-        if (v1 == 0) {
-            fn_00944cff((u32)g_00a6bf9c, 0, 0, (u32)local_100, (u32)local_200);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 2570);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-            fn_005cc7d0();
-            fn_005a8f60();
-            fn_00945934(-1);
+    u8 file_type[256];
+    u8 file_name[256];
+    s32 value = *(s32 *)(self + 68);
+    if (*(s32 *)(self + 64) == value - 1) {
+        s32 grown = fn_00945667(*(s32 *)(self + 60), value * 16 + 4000);
+        s32 value_2 = *(s32 *)(self + 68);
+        *(s32 *)(self + 60) = grown;
+        *(s32 *)(self + 68) = value_2 + 250;
+        if (grown == 0) {
+            split_path((u32)player_regen_source, 0, 0, (u32)file_name, (u32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)file_name, (u32)file_type, 2570);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
+            shut_down_game();
+            do_nothing_finland_awards();
+            exit_program(-1);
         }
     }
-    *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60)) = *(s32 *)*(s32 *)(*(s32 *)g_00ae23bc + a1 * 110 + 97);
-    *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60) + 4) = a2;
-    *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60) + 8) = a3;
+    *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60)) = *(s32 *)*(s32 *)(*(s32 *)g_00ae23bc + person_index * 110 + 97);
+    *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60) + 4) = nation;
+    *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60) + 8) = extra;
     *(s32 *)(self + 64) += 1;
 }

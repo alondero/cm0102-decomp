@@ -1,63 +1,46 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2d0c[];
+#include "game.h"
 extern "C" u8 g_00de1f54[];
-s32 fn_00540a50(s32, s32, s32);
 inline s32 id_of(s32 *p) { return p != 0 ? *p : -1; }
-struct T {
-    void fn_004cd030(s32, s32);
-    void fn_008e3db0(s32, s32, s8, s32);
-};
 
-void T::fn_004cd030(s32 a1, s32 a2)
+void ContractManager::review_loan_listings(Club *club, Competition *competition)
 {
-    s32 self = (s32)this;
     s32 local_c;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    if (a1 != 0) {
-        v9 = fn_00540a50(a1, (u32)&local_c, 1);
-        if (v9 == 0 || *&local_c != 0) {
-            v10 = *(s32 *)g_00ae2364;
-            v1 = 0;
-            v8 = v9;
-            do {
-                if (v1 == 1) {
-                    a1 = v8;
+    s32 value;
+    Person *player;
+    Club *club_2;
+    Club *linked;
+    if (club != 0) {
+        linked = get_linked_club(club, (Person *)&local_c, 1);
+        if (linked == 0 || local_c != 0) {
+            s32 person_count_2 = person_count;
+            club_2 = linked;
+            for (s8 i = 0; i < 2; i++) {
+                if (i == 1) {
+                    club = club_2;
                 }
-                if (a1 != 0) {
-                    v7 = a1 + 215;
-                    v2 = 0;
+                if (club != 0) {
+                    s32 squad = (s32)club->squad;
+                    s32 count = 0;
                     do {
-                        v6 = *(s32 *)(v7 + v2 * 4);
-                        if (v6 != 0 && *(s32 *)v6 < v10) {
-                            if ((*(s32 *)(v7 + v2 * 4)) != 0 && (v5 = *(s32 *)(*(s32 *)(v7 + v2 * 4))) < v10) {
-                                v4 = *(s32 *)(v5 * 79 + *(s32 *)g_00ae2d0c);
-                                if (v4 >= 0) {
-                                    v3 = v4 * 80 + *(s32 *)self;
-                                    if (v3 != 0 && *(s32 *)(v3 + 4) == *(s32 *)a1 && *(s8 *)(v3 + 31) == 1) {
-                                        *(s8 *)(v3 + 31) = 2;
-                                        ((T *)*(s32 *)g_00de1f54)->fn_008e3db0(*(s32 *)(v7 + v2 * 4), a2, 3, v3);
-                                        v10 = *(s32 *)g_00ae2364;
+                        player = (Person *)((s32 *)squad)[count];
+                        if (player != 0 && *(s32 *)player < person_count_2) {
+                            if (((s32 *)squad)[count] != 0 && (value = *(s32 *)((s32 *)squad)[count]) < person_count_2) {
+                                s32 value_2 = *(s32 *)(value * 79 + (s32)person_contract_index);
+                                if (value_2 >= 0) {
+                                    s32 clause = value_2 * 80 + *(s32 *)this;
+                                    if (clause != 0 && *(s32 *)(clause + 4) == *(s32 *)club && *(s8 *)(clause + 31) == 1) {
+                                        *(s8 *)(clause + 31) = 2;
+                                        ((TransferManager *)*(s32 *)g_00de1f54)->post_release_clause_news((Person *)((s32 *)squad)[count], competition, 3, clause);
+                                        person_count_2 = person_count;
                                     }
                                 }
                             }
                         }
-                        v2 = v2 + 1;
-                    } while (v2 < 50);
-                    v8 = v9;
+                        count++;
+                    } while (count < 50);
+                    club_2 = linked;
                 }
-                v1 = v1 + 1;
-            } while (v1 < 2);
+            }
         }
     }
 }

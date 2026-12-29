@@ -1,16 +1,10 @@
-#include "match.h"
-
-extern "C" u8 g_009cf92c[];
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_007ec950(s32, s32);
-};
 
-void T::fn_007ec950(s32 a1, s32 a2)
+void ScoChalCup::get_challenge_cup_limits(s32 club, s32 limits)
 {
-    s32 self = (s32)this;
-    memset((s32 *)a2, -1, 42);
-    if (a1 != 0 && *(s32 *)a1 == *(s32 *)g_009cf92c) {
-        *(s8 *)(a2 + 2) = 3;
+    memset((s32 *)limits, -1, 42);
+    if (club != 0 && *(s32 *)club == g_009cf92c) {
+        *(s8 *)(limits + 2) = 3;
     }
 }

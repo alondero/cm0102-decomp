@@ -1,103 +1,65 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" __declspec(dllimport) s32 __stdcall GetDiskFreeSpaceA(s32, s32, s32, s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall LoadLibraryA(s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetProcAddress(s32, s32);
 extern "C" __declspec(dllimport) void __stdcall FreeLibrary(s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetVersionExA(s32);
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a6a39c[];
-extern "C" u8 g_00a6a3dc[];
-extern "C" u8 g_00a6a3f0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#pragma pack(1)
 
-s32 fn_007a1820(s32 a1)
+s32 get_free_disk_megabytes(char *drive_path)
 {
-    u8 whole_frame[704];
-
-
-
-
-
-
-
-
-
-
-    u32 v1;
-    s32 v2;
-    s32 v3;
-    u32 v4;
-    s32 v5;
-    *(s32 *)(*(u8 (*)[148])(whole_frame + 44)) = 148;
-    if (GetVersionExA((u32)(*(u8 (*)[148])(whole_frame + 44))) == 0) {
+    struct Frame {
+        u8 unused[4];
+        s32 value;
+        s32 value_2;
+        s32 part_c;
+        char text[8];
+        s32 value_3;
+        char text_2[8];
+        char text_3[8];
+        char text_4[148];
+        u8 unused_2[512];
+    } frame;
+    *(s32 *)frame.text_4 = 148;
+    if (GetVersionExA((u32)frame.text_4) == 0) {
         return 150;
     }
-    v5 = *(s32 *)((*(u8 (*)[148])(whole_frame + 44)) + 16);
-    if (v5 != 2) {
-        if (v5 == 1) {
-            v4 = *(u32 *)((*(u8 (*)[148])(whole_frame + 44)) + 4);
-            if (v4 <= 4 && (v4 != 4 || *(u32 *)((*(u8 (*)[148])(whole_frame + 44)) + 8) <= 0) && (u16)*(s32 *)((*(u8 (*)[148])(whole_frame + 44)) + 12) <= 1000) {
-                if (GetDiskFreeSpaceA(a1, (u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 12)), (u32)&(*(s32 *)(whole_frame + 24))) != 0) {
-                    return (u32)(*&(*(s32 *)(whole_frame + 8)) * *&(*(s32 *)(whole_frame + 4)) * *&(*(s32 *)(whole_frame + 12))) >> 20;
+    s32 platform = *(s32 *)&frame.text_4[16];
+    if (platform != 2) {
+        if (platform == 1) {
+            u32 major_version = *(u32 *)&frame.text_4[4];
+            if (major_version <= 4 && (major_version != 4 || *(u32 *)&frame.text_4[8] <= 0) && (u16)*(s32 *)&frame.text_4[12] <= 1000) {
+                if (GetDiskFreeSpaceA((s32)drive_path, (u32)&frame.value_2, (u32)&frame.value, (u32)&frame.part_c, (u32)&frame.value_3) != 0) {
+                    return (u32)(frame.value_2 * frame.value * frame.part_c) >> 20;
                 }
-                goto L15_l;
+                return 150;
             }
         } else {
             return 0;
         }
     }
-    v2 = LoadLibraryA((u32)g_00a6a3f0);
-    if (v2 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a6a39c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 317);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 library = LoadLibraryA((u32)g_00a6a3f0);
+    if (library == 0) {
+        REPORT_ERROR(os_source, 317);
         return 150;
     }
-    v3 = GetProcAddress(v2, (u32)g_00a6a3dc);
-    if (v3 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a6a39c, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 331);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        FreeLibrary(v2);
+    s32 function = GetProcAddress(library, (u32)g_00a6a3dc);
+    if (function == 0) {
+        REPORT_ERROR(os_source, 331);
+        FreeLibrary(library);
         return 150;
     }
-    if (((s32 (__stdcall *)(s32, s32, s32, s32))v3)(a1, (u32)(*(u8 (*)[8])(whole_frame + 16)), (u32)(*(u8 (*)[8])(whole_frame + 28)), (u32)(*(u8 (*)[8])(whole_frame + 36))) == 0) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_00a6a39c, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 344);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        FreeLibrary(v2);
+    if (((s32 (__stdcall *)(s32, s32, s32, s32))function)((s32)drive_path, (u32)frame.text, (u32)frame.text_2, (u32)frame.text_3) == 0) {
+        REPORT_ERROR(os_source, 344);
+        FreeLibrary(library);
         return 150;
     }
-    if (*(s32 *)((*(u8 (*)[8])(whole_frame + 16)) + 4) != 0) {
-        FreeLibrary(v2);
+    if (*(s32 *)&frame.text[4] != 0) {
+        FreeLibrary(library);
         return 0x1000;
     }
-    v1 = *(u32 *)(*(u8 (*)[8])(whole_frame + 16));
-    FreeLibrary(v2);
-    return v1 >> 20;
-L15_l:;
-    ;
+    u32 free_bytes = *(u32 *)frame.text;
+    FreeLibrary(library);
+    return free_bytes >> 20;
     return 150;
 }

@@ -1,18 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_0066a430(s32);
-};
-
-s8 T::fn_0066a430(s32 a1)
+s8 KorFaCup2::is_in_second_group(Nation *nation)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    if (*(s32 *)(self + 10) != 0) {
-        v2 = *(s8 *)(a1 + 56) > *(s8 *)self;
-        return v2;
+    if (this->field_a != 0) {
+        s8 result = nation->short_name[0] > *(s8 *)this;
+        return result;
     }
-    v1 = *(s8 *)(a1 + 4) > *(s8 *)self;
-    return v1;
+    s8 result_2 = nation->name[0] > *(s8 *)this;
+    return result_2;
 }

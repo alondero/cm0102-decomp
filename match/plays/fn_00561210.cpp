@@ -1,200 +1,188 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_005e7840(s32, s32, s32, s32, s32, s32);
+}
 
-extern "C" s16 g_00ae31a8;
-extern "C" s32 g_00b67a14;
-extern "C" s32 g_00b67a20;
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b67a38;
-s32 fn_005e2eb0(s32, s32, s32, s32);
-void fn_005e3b50(s32, s32, s32, s32, s32, s32);
-s32 fn_005e3dd0(s32, s32, s32, s32, s32);
-void fn_005e3fd0(s32, s32, s32);
-void fn_005e42b0(s32);
-void fn_005e7840(s32, s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_00561210();
-};
-
-u32 T::fn_00561210()
+u32 Display::drag_widget()
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s16 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s16 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    v16 = g_00b67a20;
-    v15 = g_00b67a14;
-    v40 = v16 - *(s32 *)(self + 0x12f509);
-    v36 = v15 - *(s32 *)(self + 0x12f50d);
-    v46 = g_00b67a38;
+    s32 count;
+    s32 value;
+    s32 *pointer;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s16 value_5;
+    s16 value_6;
+    s16 *pointer_2;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 value_11;
+    s32 mouse_y_2;
+    s32 mouse_x_2;
+    s32 value_12;
+    s16 *pointer_3;
+    s32 value_13;
+    s32 value_14;
+    s16 index;
+    s32 value_15;
+    s32 *pointer_4;
+    s32 value_16;
+    s32 value_17;
+    s32 value_18;
+    s16 value_19;
+    s32 value_20;
+    s32 value_21;
+    s32 value_22;
+    s32 value_23;
+    s32 value_24;
+    char *image;
+    char *result;
+    s32 bottom;
+    s32 delta_y;
+    s32 value_25;
+    s32 value_26;
+    s32 right;
+    s32 delta_x;
+    s32 value_27;
+    s32 value_28;
+    s32 top;
+    s32 left;
+    char *image_2;
+    s32 released;
+    mouse_x_2 = mouse_x;
+    mouse_y_2 = mouse_y;
+    delta_x = mouse_x_2 - *(s32 *)(self + 0x12f509);
+    delta_y = mouse_y_2 - *(s32 *)(self + 0x12f50d);
+    released = right_button_down;
     if ((*(s32 *)(self + *(s16 *)(self + 0x12f531) * 396 + 0xba96a) & 256) == 0) {
-        v46 = *(s32 *)g_00b67a34;
+        released = left_button_down;
     }
-    if (v46 != 0) {
-        if (v36 == 0 && v40 == 0) {
-            v34 = *(s32 *)(self + 0x12f521);
-            if (v34 != 0) {
+    if (released != 0) {
+        if (delta_y == 0 && delta_x == 0) {
+            result = (char *)*(s32 *)(self + 0x12f521);
+            if (result != 0) {
                 goto L24_l;
             }
         }
-        v42 = *(s32 *)(self + 0x12f511);
-        if (v42 + v40 < 0) {
-            v40 = -v42;
+        value_28 = *(s32 *)(self + 0x12f511);
+        if (value_28 + delta_x < 0) {
+            delta_x = -value_28;
         }
-        v41 = *(s32 *)(self + 0x12f519);
-        if (v41 + v40 > 799) {
-            v40 = -v41 + 799;
+        value_27 = *(s32 *)(self + 0x12f519);
+        if (value_27 + delta_x > 799) {
+            delta_x = -value_27 + 799;
         }
-        v38 = *(s32 *)(self + 0x12f515);
-        if (v38 + v36 < 0) {
-            v36 = -v38;
+        value_26 = *(s32 *)(self + 0x12f515);
+        if (value_26 + delta_y < 0) {
+            delta_y = -value_26;
         }
-        v37 = *(s32 *)(self + 0x12f51d);
-        if (v37 + v36 > 599) {
-            v36 = -v37 + 599;
+        value_25 = *(s32 *)(self + 0x12f51d);
+        if (value_25 + delta_y > 599) {
+            delta_y = -value_25 + 599;
         }
-        if (v40 == 0 && v36 == 0) {
-            v34 = *(s32 *)(self + 0x12f521);
-            if (v34 != 0) {
+        if (delta_x == 0 && delta_y == 0) {
+            result = (char *)*(s32 *)(self + 0x12f521);
+            if (result != 0) {
                 goto L23_l;
             }
         }
-        v45 = *(s32 *)(self + 0x12f521);
-        if (v45 != 0) {
-            fn_005e3fd0(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), v45);
-            fn_005e2eb0(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d));
-            fn_005e42b0(*(s32 *)(self + 0x12f521));
+        image_2 = (char *)*(s32 *)(self + 0x12f521);
+        if (image_2 != 0) {
+            draw_saved_image(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), image_2);
+            present_screen_area(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d));
+            free_image((char *)*(s32 *)(self + 0x12f521));
             *(s32 *)(self + 0x12f521) = 0;
         }
-        v44 = *(s32 *)(self + 0x12f511) + v40;
-        v43 = *(s32 *)(self + 0x12f515) + v36;
-        *(s32 *)(self + 0x12f511) = v44;
-        v39 = *(s32 *)(self + 0x12f519) + v40;
-        v35 = *(s32 *)(self + 0x12f51d) + v36;
-        *(s32 *)(self + 0x12f515) = v43;
-        *(s32 *)(self + 0x12f519) = v39;
-        *(s32 *)(self + 0x12f51d) = v35;
-        *(s32 *)(self + 0x12f521) = fn_005e3dd0(v44, v43, v39, v35, 0);
+        left = *(s32 *)(self + 0x12f511) + delta_x;
+        top = *(s32 *)(self + 0x12f515) + delta_y;
+        *(s32 *)(self + 0x12f511) = left;
+        right = *(s32 *)(self + 0x12f519) + delta_x;
+        bottom = *(s32 *)(self + 0x12f51d) + delta_y;
+        *(s32 *)(self + 0x12f515) = top;
+        *(s32 *)(self + 0x12f519) = right;
+        *(s32 *)(self + 0x12f51d) = bottom;
+        *(s32 *)(self + 0x12f521) = (s32)copy_screen_area(left, top, right, bottom, 0);
         if ((*(s32 *)(self + *(s16 *)(self + 0x12f531) * 396 + 0xba996) & 0x10000) != 0) {
-            fn_005e7840(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d), 1, g_00ae31a8);
+            here::fn_005e7840(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d), 1, red_colour);
         } else {
-            fn_005e3b50(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d), 1, g_00ae31a8);
+            draw_box(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d), 1, red_colour);
         }
-        v34 = fn_005e2eb0(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d));
+        result = present_screen_area(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d));
     L23_l:;
         ;
-        *(s32 *)(self + 0x12f509) = v16;
-        *(s32 *)(self + 0x12f50d) = v15;
+        *(s32 *)(self + 0x12f509) = mouse_x_2;
+        *(s32 *)(self + 0x12f50d) = mouse_y_2;
     L24_l:;
         ;
         return 0xffff;
     }
-    v33 = *(s32 *)(self + 0x12f521);
-    if (v33 != 0) {
-        fn_005e3fd0(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), v33);
-        fn_005e2eb0(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d));
-        fn_005e42b0(*(s32 *)(self + 0x12f521));
+    image = (char *)*(s32 *)(self + 0x12f521);
+    if (image != 0) {
+        draw_saved_image(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), image);
+        present_screen_area(*(s32 *)(self + 0x12f511), *(s32 *)(self + 0x12f515), *(s32 *)(self + 0x12f519), *(s32 *)(self + 0x12f51d));
+        free_image((char *)*(s32 *)(self + 0x12f521));
         *(s32 *)(self + 0x12f521) = 0;
     }
     *(s16 *)(self + *(s16 *)(self + 0x12f531) * 396 + 0xba9dc) = -1;
-    for (v21 = 0; v21 < *(s16 *)(self + 0x12f4f8); v21 = v21 + 1) {
-        v27 = *(s16 *)(self + v21 * 2 + 0x12eb96);
-        v31 = v27 * 396 + self;
-        v32 = *(s32 *)(v31 + 0xba96a);
-        v30 = v31;
-        if ((s8)(v32 & 2) != 0 && (v32 & 512) == 0 && v16 >= *(s32 *)(v30 + 0xba96e) && v16 <= *(s32 *)(v30 + 0xba976) && v15 >= *(s32 *)(v30 + 0xba972) && v15 <= *(s32 *)(v30 + 0xba97a)) {
-            v29 = *(s16 *)(self + 0x12f531) * 396 + self;
-            v28 = v29 + 0xba9dc;
-            if (*(s16 *)(v29 + 0xba9dc) == -1) {
-                *(s16 *)v28 = v27;
-                v26 = *(s32 *)(self + 0x12f515);
-                v25 = *(s32 *)(self + 0x12f519);
-                v22 = *(s32 *)(self + 0x12f51d);
-                v24 = *(s16 *)(self + 0x12f531) * 396 + self;
-                v23 = v24 + 0xba9be;
-                *(s32 *)(v24 + 0xba9be) = *(s32 *)(self + 0x12f511);
-                *(s32 *)(v23 + 4) = v26;
-                *(s32 *)(v23 + 8) = v25;
-                *(s32 *)(v23 + 12) = v22;
+    for (index = 0; index < *(s16 *)(self + 0x12f4f8); index++) {
+        value_19 = ((s16 *)self)[index + 619979];
+        value_23 = value_19 * 396 + self;
+        value_24 = *(s32 *)(value_23 + 0xba96a);
+        value_22 = value_23;
+        if ((s8)(value_24 & 2) != 0 && (value_24 & 512) == 0 && mouse_x_2 >= *(s32 *)(value_22 + 0xba96e) && mouse_x_2 <= *(s32 *)(value_22 + 0xba976) && mouse_y_2 >= *(s32 *)(value_22 + 0xba972) && mouse_y_2 <= *(s32 *)(value_22 + 0xba97a)) {
+            value_21 = *(s16 *)(self + 0x12f531) * 396 + self;
+            value_20 = value_21 + 0xba9dc;
+            if (*(s16 *)(value_21 + 0xba9dc) == -1) {
+                *(s16 *)value_20 = value_19;
+                value_18 = *(s32 *)(self + 0x12f515);
+                value_17 = *(s32 *)(self + 0x12f519);
+                value_15 = *(s32 *)(self + 0x12f51d);
+                value_16 = *(s16 *)(self + 0x12f531) * 396 + self;
+                pointer_4 = (s32 *)(value_16 + 0xba9be);
+                *(s32 *)(value_16 + 0xba9be) = *(s32 *)(self + 0x12f511);
+                pointer_4[1] = value_18;
+                pointer_4[2] = value_17;
+                pointer_4[3] = value_15;
             }
         }
     }
     if (*(s16 *)(self + 0x12f4f6) > 0) {
-        v1 = 0;
+        count = 0;
         do {
-            v11 = (s16)v1;
-            v20 = *(s16 *)(self + v11 * 2 + 0x12e9a2);
-            v10 = self + v11 * 2 + 0x12e9a2;
-            v19 = self + v20 * 3056;
-            v18 = v20 + v19;
-            if (*(s32 *)(v20 + v19 + 3053) != 0 && *(s16 *)(v18 + 530) == -1) {
-                *(s16 *)(v18 + 2940) = *(s16 *)(v18 + 2938);
+            value_8 = (s16)count;
+            value_14 = ((s16 *)self)[value_8 + 619729];
+            value_7 = self + value_8 * 2 + 0x12e9a2;
+            value_13 = self + value_14 * 3056;
+            pointer_3 = (s16 *)(value_14 + value_13);
+            if (*(s32 *)(value_14 + value_13 + 3053) != 0 && pointer_3[265] == -1) {
+                pointer_3[1470] = pointer_3[1469];
                 while (1) {
-                    v9 = *(s16 *)v10 * 3057 + self + 4;
-                    v8 = *(s16 *)(v9 + 2936);
-                    if (v8 < *(s16 *)(v9 + 2932)) {
-                        v7 = *(s16 *)(v9 + v8 * 2 + 530);
-                        *(s16 *)(v9 + 2936) = v8 + 1;
-                        if (v7 != -1) {
-                            v14 = self + v7 * 396;
-                            if (*(s32 *)(v14 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)v10 * 3057 + self + *(s16 *)(*(s16 *)v10 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)v10 * 3057 + self + 2992) - 1) {
-                                v17 = *(s32 *)(v14 + 0xba96a);
-                                if ((s8)(v17 & 2) != 0 && (v17 & 512) == 0 && v16 >= *(s32 *)(v14 + 0xba96e) && v16 <= *(s32 *)(v14 + 0xba976) && v15 >= *(s32 *)(v14 + 0xba972) && v15 <= *(s32 *)(v14 + 0xba97a)) {
-                                    v13 = *(s16 *)(self + 0x12f531) * 396 + self;
-                                    v12 = v13 + 0xba9dc;
-                                    if (*(s16 *)(v13 + 0xba9dc) == -1) {
-                                        *(s16 *)v12 = v7;
-                                        v6 = *(s32 *)(self + 0x12f515);
-                                        v5 = *(s32 *)(self + 0x12f519);
-                                        v2 = *(s32 *)(self + 0x12f51d);
-                                        v4 = *(s16 *)(self + 0x12f531) * 396 + self;
-                                        v3 = v4 + 0xba9be;
-                                        *(s32 *)(v4 + 0xba9be) = *(s32 *)(self + 0x12f511);
-                                        *(s32 *)(v3 + 4) = v6;
-                                        *(s32 *)(v3 + 8) = v5;
-                                        *(s32 *)(v3 + 12) = v2;
+                    pointer_2 = (s16 *)(*(s16 *)value_7 * 3057 + self + 4);
+                    value_6 = pointer_2[1468];
+                    if (value_6 < pointer_2[1466]) {
+                        value_5 = pointer_2[value_6 + 265];
+                        pointer_2[1468] = value_6 + 1;
+                        if (value_5 != -1) {
+                            value_11 = self + value_5 * 396;
+                            if (*(s32 *)(value_11 + 0xba982) - *(s32 *)(self + *(s16 *)(*(s16 *)value_7 * 3057 + self + *(s16 *)(*(s16 *)value_7 * 3057 + self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_7 * 3057 + self + 2992) - 1) {
+                                value_12 = *(s32 *)(value_11 + 0xba96a);
+                                if ((s8)(value_12 & 2) != 0 && (value_12 & 512) == 0 && mouse_x_2 >= *(s32 *)(value_11 + 0xba96e) && mouse_x_2 <= *(s32 *)(value_11 + 0xba976) && mouse_y_2 >= *(s32 *)(value_11 + 0xba972) && mouse_y_2 <= *(s32 *)(value_11 + 0xba97a)) {
+                                    value_10 = *(s16 *)(self + 0x12f531) * 396 + self;
+                                    value_9 = value_10 + 0xba9dc;
+                                    if (*(s16 *)(value_10 + 0xba9dc) == -1) {
+                                        *(s16 *)value_9 = value_5;
+                                        value_4 = *(s32 *)(self + 0x12f515);
+                                        value_3 = *(s32 *)(self + 0x12f519);
+                                        value = *(s32 *)(self + 0x12f51d);
+                                        value_2 = *(s16 *)(self + 0x12f531) * 396 + self;
+                                        pointer = (s32 *)(value_2 + 0xba9be);
+                                        *(s32 *)(value_2 + 0xba9be) = *(s32 *)(self + 0x12f511);
+                                        pointer[1] = value_4;
+                                        pointer[2] = value_3;
+                                        pointer[3] = value;
                                     }
                                 }
                             } else {
@@ -208,10 +196,10 @@ u32 T::fn_00561210()
                     }
                 }
             }
-            v1 = v1 + 1;
-        } while ((s16)v1 < *(s16 *)(self + 0x12f4f6));
+            count++;
+        } while ((s16)count < *(s16 *)(self + 0x12f4f6));
     } else {
-        v1 = 0;
+        count = 0;
     }
     *(s32 *)self = 0;
     return (u16)*(s16 *)(self + 0x12f531);

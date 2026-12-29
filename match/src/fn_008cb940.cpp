@@ -1,22 +1,20 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    u32 fn_008cb940(s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
 
-u32 T::fn_008cb940(s32 a1)
+TransferManager *TransferManager::copy_past_transfer(s32 record)
 {
     s32 self = (s32)this;
-    u8 local_8[8];
-    *(s32 *)self = *(s32 *)a1;
-    *(s32 *)(self + 4) = *(s32 *)(a1 + 4);
-    *(s32 *)(self + 8) = *(s32 *)(a1 + 8);
-    *(s32 *)(self + 12) = *(s32 *)(a1 + 12);
-    *(s32 *)(self + 16) = *(s32 *)(a1 + 16);
-    *(s32 *)(self + 20) = *(s32 *)(a1 + 20);
-    *(s32 *)(self + 24) = *(s32 *)(a1 + 24);
-    *(s8 *)(self + 28) = *(s8 *)(a1 + 28);
-    ((T *)(self + 29))->fn_00417c10((u32)local_8, a1 + 29);
-    return self;
+    char text[8];
+    *(s32 *)self = *(s32 *)record;
+    *(s32 *)(self + 4) = *(s32 *)(record + 4);
+    *(s32 *)(self + 8) = *(s32 *)(record + 8);
+    *(s32 *)(self + 12) = *(s32 *)(record + 12);
+    *(s32 *)(self + 16) = *(s32 *)(record + 16);
+    *(s32 *)(self + 20) = *(s32 *)(record + 20);
+    *(s32 *)(self + 24) = *(s32 *)(record + 24);
+    *(s8 *)(self + 28) = *(s8 *)(record + 28);
+    ((T *)(self + 29))->copy_date((u32)text, record + 29);
+    return (TransferManager *)self;
 }

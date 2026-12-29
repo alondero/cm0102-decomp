@@ -1,66 +1,51 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
-extern "C" u8 g_00b67c30[];
-extern "C" s32 abs(s32);
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    s8 fn_006cb9b0(s32, s32, s32);
-    s8 fn_006cbc00(s32, s32, s32, s32);
-    s8 fn_006f9f90(s32, s8, s8, float, float, s32);
+    s8 is_crossing_position(s32, s32, s32);  // fn_006cb9b0
+    s8 count_players_on_line(s32, s32, s32, s32);  // fn_006cbc00
 };
-
+extern "C" s32 abs(s32);
 #pragma optimize("p", on)
-s8 T::fn_006f9f90(s32 a1, s8 a2, s8 a3, float a4, float a5, s32 a6)
+
+s8 MatchPl::is_square_in_view(s32 column, s8 row, s8 use_vision, float bonus, float nearness, s32 out_blockers)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    double v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s16 v8;
-    s8 v9;
-    v8 = *(s16 *)((u32)g_00b67c30 + ((s8)(a2 - *(s8 *)(self + 259)) * 2 + (s8)(a1 - *(s8 *)(self + 258)) * 48));
-    if (*(s16 *)(self + 410) == v8) {
+    s32 view_angle;
+    double number;
+    s16 direction = *(s16 *)((u32)direction_table + ((s8)(row - this->pitch_row) * 2 + (s8)(column - this->pitch_column) * 48));
+    if (this->facing_direction == direction) {
         return 1;
     }
-    if (a3 != 0) {
-        v9 = ((T *)*(s32 *)(self + 414))->fn_006cb9b0(self, a1, a2);
-        v5 = *(s8 *)(self + 267);
-        if (v9 != 0) {
-            v4 = (double)(v5 * 4) + a4 * 10.0 + 60.0;
+    if (use_vision != 0) {
+        s8 is_crossing_position_2 = ((T *)this->match_engine)->is_crossing_position((s32)this, column, row);
+        s32 value = this->field_10b;
+        if (is_crossing_position_2 != 0) {
+            number = (double)(value * 4) + bonus * 10.0 + 60.0;
         } else {
-            v4 = (double)(v5 * 5) + a4 * 10.0 + 40.0;
+            number = (double)(value * 5) + bonus * 10.0 + 40.0;
         }
-        v3 = (s32)v4 - (s32)(((double)*(float *)((u32)g_00a15e44 + ((s8)abs(*(s8 *)(self + 259) - a2) * 36 + (s8)abs(*(s8 *)(self + 258) - (s8)a1) * 4)) - a5) * 20.0 - 50.0);
-        if ((s16)v3 < 30) {
-            v3 = 30;
-        } else if ((s16)v3 > 135) {
-            v3 = 135;
+        view_angle = (s32)number - (s32)(((double)*(float *)((u32)distance_table + ((s8)abs(this->pitch_row - row) * 36 + (s8)abs(this->pitch_column - (s8)column) * 4)) - nearness) * 20.0 - 50.0);
+        if ((s16)view_angle < 30) {
+            view_angle = 30;
+        } else if ((s16)view_angle > 135) {
+            view_angle = 135;
         }
     } else {
-        v3 = 75;
+        view_angle = 75;
     }
-    v7 = abs(*(s16 *)(self + 410) - v8);
-    v6 = v7;
-    if ((s16)v7 > 180) {
-        v6 = 360 - v7;
+    s32 value_2 = abs(this->facing_direction - direction);
+    s16 angle = value_2;
+    if ((s16)value_2 > 180) {
+        angle = 360 - value_2;
     }
-    if (v6 < (s16)v3) {
-        if (a6 != 0) {
-            v2 = ((T *)*(s32 *)(self + 414))->fn_006cbc00(*(s8 *)(self + 258), *(s8 *)(self + 259), a1, a2);
-            *(s8 *)a6 = v2;
-            v1 = *(s8 *)(self + 267);
-            if (v1 < fn_0090cfc0(v2 * v2)) {
-                goto L17_l;
+    if (angle < (s16)view_angle) {
+        if (out_blockers != 0) {
+            s8 player_count_2 = ((T *)this->match_engine)->count_players_on_line(this->pitch_column, this->pitch_row, column, row);
+            *(s8 *)out_blockers = player_count_2;
+            s8 value_3 = this->field_10b;
+            if (value_3 < random_below(player_count_2 * player_count_2)) {
+                return 0;
             }
         }
         return 1;
     }
-L17_l:;
-    ;
     return 0;
 }

@@ -1,60 +1,51 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2d0c[];
+#include "game.h"
 struct T {
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_004cf6d0(s32);
-    s32 fn_0069c540(s32, s32);
-    s32 fn_0069d1b0(s32, s32, s32, s32);
-    s8 fn_0069f810(s32, s32, s32, s32);
+    s8 would_accept_job(s32, s32, s32, s32);  // fn_0069f810
     s8 fn_0069fc60(s32);
 };
+extern "C" u8 g_00ae23bc[];
 
-s32 T::fn_0069c540(s32 a1, s32 a2)
+s32 ManagerManager::find_best_candidate_score(Club *club, Person *excluded)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v3 = 0;
-    v1 = -0x2710;
-    v4 = *(s32 *)g_00ae23bc;
-    v1 = -0x2710;
-    while (v3 < *(s32 *)g_00ae2364) {
-        if (*(s32 *)(v4 + 105) != 0 && (v3 < *(s32 *)g_00ae2364 - 16 || *(s8 *)(v4 + 95) != 0) && a2 != v4 && (s8)(*(s8 *)(v3 * 79 + *(s32 *)g_00ae2d0c + 11) & 48) == 0 && ((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(v4) == 0 && ((T *)self)->fn_0069fc60(v4) == 0) {
-            v8 = *(s32 *)(a1 + 83);
-            v7 = *(s32 *)(v4 + 26);
-            if ((v8 == v7 || *(s16 *)(*(s32 *)(v4 + 105) + 10) >= 3750) && v8 != 0 && v7 != 0 && (*(s8 *)(v8 + 117) == *(s8 *)(v7 + 117) || *(s16 *)(*(s32 *)(v4 + 105) + 12) >= 0x109a && *(s16 *)(a1 + 128) >= 0x128e)) {
-                if (*(s32 *)(v4 + 97) != 0 && *(s32 *)(v4 + 57) != 0) {
-                    v6 = *(s8 *)(v4 + 61);
-                    if (v6 == 11 || v6 == 12 || v6 == 13 || v6 == 15) {
-                        v5 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v4, a1);
-                        if (v5 != 0 && *(s8 *)(v5 + 73) != 0) {
+    s32 best_score;
+    s32 result;
+    s32 index;
+    Person *person;
+    Club *contract;
+    s8 club_job;
+    Nation *nation;
+    Nation *nation_2;
+    s32 unused;
+    index = 0;
+    best_score = -0x2710;
+    person = (Person *)*(s32 *)g_00ae23bc;
+    best_score = -0x2710;
+    while (index < person_count) {
+        if (person->non_player != 0 && (index < person_count - 16 || person->classification != 0) && excluded != person && (s8)(*(s8 *)(index * 79 + (s32)person_contract_index + 11) & 48) == 0 && contract_manager_2->find_second_contract(person) == 0 && ((T *)this)->fn_0069fc60((s32)person) == 0) {
+            nation_2 = club->nation;
+            nation = person->nation;
+            if ((nation_2 == nation || person->non_player->current_reputation >= 3750) && nation_2 != 0 && nation != 0 && (nation_2->region == nation->region || person->non_player->world_reputation >= 0x109a && club->reputation >= 0x128e)) {
+                if (person->player != 0 && person->club != 0) {
+                    club_job = person->club_job;
+                    if (club_job == 11 || club_job == 12 || club_job == 13 || club_job == 15) {
+                        contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
+                        if (contract != 0 && contract->short_name[17] != 0) {
                             goto L27_l;
                         }
                     }
                 }
-                if (((T *)self)->fn_0069f810(v4, a1, 0, 0x400c0000) != 0) {
-                    v2 = ((T *)self)->fn_0069d1b0(v4, a1, 0, 5);
-                    if (v2 > v1) {
-                        v1 = v2;
+                if (((T *)this)->would_accept_job((s32)person, (s32)club, 0, 0x400c0000) != 0) {
+                    result = rate_manager_candidate(person, club, 0, 5);
+                    if (result > best_score) {
+                        best_score = result;
                     }
                 }
             }
         }
     L27_l:;
         ;
-        v3 = v3 + 1;
-        v4 = v4 + 110;
+        index++;
+        person++;
     }
-    return v1;
+    return best_score;
 }

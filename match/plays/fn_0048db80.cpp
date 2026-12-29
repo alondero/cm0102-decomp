@@ -1,54 +1,45 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-struct T {
-    u8 fn_0048db80(s32);
-};
-
-u8 T::fn_0048db80(s32 a1)
+u8 Comp::can_club_play_in(Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    if (*(s32 *)a1 >= *(s32 *)g_00ae235c - *(s32 *)g_00ae2350) {
-        v15 = *(s32 *)(*(s32 *)(self + 4) + 89);
-        if (v15 != 0) {
-            v16 = *(s32 *)(a1 + 83);
-            if ((v16 == 0 || v15 != *(s32 *)(v16 + 113)) && v15 != 0) {
+    s32 last_stage;
+    s32 stage_index;
+    s16 unused;
+    Comp *knockout_stage;
+    Comp *stage;
+    s16 i;
+    s32 unused_2;
+    s16 unused_3;
+    Comp *league_stage;
+    s16 j;
+    s32 unused_4;
+    Nation *club_nation;
+    Competition *competition;
+    Competition *division;
+    Continent *continent;
+    Nation *nation;
+    if (*(s32 *)club >= club_count - nation_count) {
+        continent = this->competition->continent;
+        if (continent != 0) {
+            nation = club->nation;
+            if ((nation == 0 || continent != nation->continent) && continent != 0) {
                 return 0;
             }
-            goto L13_l;
         }
         goto L13_l;
     }
-    v12 = *(s32 *)(a1 + 83);
-    if (v12 != 0) {
-        v13 = *(s32 *)(self + 4);
-        if (v12 == *(s32 *)(v13 + 93)) {
-            v14 = *(s32 *)(a1 + 87);
-            if (v14 != 0 && v14 == v13) {
+    club_nation = club->nation;
+    if (club_nation != 0) {
+        competition = this->competition;
+        if (club_nation == competition->nation) {
+            division = club->division;
+            if (division != 0 && division == competition) {
                 goto L10_l;
             }
         }
-        if (v12 != 0 && *(s32 *)(v12 + 113) != *(s32 *)(*(s32 *)(self + 4) + 89)) {
-            goto L33_l;
+        if (club_nation != 0 && club_nation->continent != this->competition->continent) {
+            return 0;
         }
-        goto L13_l;
     }
     goto L13_l;
 L10_l:;
@@ -56,43 +47,41 @@ L10_l:;
     return 1;
 L13_l:;
     ;
-    v1 = *(s32 *)(self + 48);
-    v9 = 0;
-    v2 = -1;
-    v4 = 0;
-    if (v1 >= -1) {
+    last_stage = this->last_stage_index;
+    league_stage = 0;
+    stage_index = -1;
+    knockout_stage = 0;
+    if (last_stage >= -1) {
         do {
-            if (v2 == -1) {
-                if (*(s8 *)(self + 67) == 2) {
-                    v9 = self;
+            if (stage_index == -1) {
+                if (this->stage_kind == 2) {
+                    league_stage = this;
                 } else {
-                    v4 = self;
+                    knockout_stage = this;
                 }
             } else {
-                v5 = *(s32 *)(*(s32 *)(self + 12) + v2 * 4);
-                if (*(s8 *)(v5 + 67) == 2) {
-                    v9 = v5;
+                stage = (Comp *)((s32 *)this->stages)[stage_index];
+                if (stage->stage_kind == 2) {
+                    league_stage = stage;
                 } else {
-                    v4 = v5;
+                    knockout_stage = stage;
                 }
             }
-            if (v9 != 0) {
-                for (v10 = 0; v10 < *(s16 *)(v9 + 62); v10 = v10 + 1) {
-                    if (*(s32 *)(v10 * 59 + *(s32 *)(v9 + 177)) == a1) {
+            if (league_stage != 0) {
+                for (j = 0; j < league_stage->team_count; j++) {
+                    if (*(s32 *)(j * 59 + league_stage->table) == (s32)club) {
                         goto L10_l;
                     }
                 }
             } else {
-                for (v6 = 0; v6 < *(s16 *)(v4 + 62); v6 = v6 + 1) {
-                    if (*(s32 *)(*(s32 *)(v4 + 167) + v6 * 6) == a1) {
+                for (i = 0; i < knockout_stage->team_count; i++) {
+                    if (*(s32 *)(knockout_stage->matches_per_team + i * 6) == (s32)club) {
                         goto L10_l;
                     }
                 }
             }
-            v2 = v2 + 1;
-        } while (v2 <= v1);
+            stage_index++;
+        } while (stage_index <= last_stage);
     }
-L33_l:;
-    ;
     return 0;
 }

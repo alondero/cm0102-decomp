@@ -1,39 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ad4e24[];
-s32 fn_0090cba0(s32, s32);
-extern "C" s32 fn_00946fd8(s32, s32, s32, s32);
-struct T {
-    u8 fn_00922c40(s32, s32);
-    s8 fn_00922d20(s32, s32);
-};
-
-u8 T::fn_00922c40(s32 a1, s32 a2)
+u8 Weather::read_climate(char *file, s32 climate)
 {
-    s32 self = (s32)this;
-    u8 local_7d0[2000];
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s8 v4;
-    if (fn_0090cba0(a1, (u32)local_7d0) == 0) {
+    char out_line[2000];
+    if (read_text_line(file, out_line) == 0) {
         return 0;
     }
-    if (fn_00946fd8((u32)local_7d0, (u32)g_00ad4e24, a2, a2 + 4) != 2) {
+    if (fn_00946fd8(out_line, g_00ad4e24, climate, climate + 4) != 2) {
         return 0;
     }
-    v4 = ((T *)self)->fn_00922d20(a1, a2 + 30);
-    if (v4 == 0) {
-        return v4;
+    s8 first_ok = read_season(file, climate + 30);
+    if (first_ok == 0) {
+        return first_ok;
     }
-    v3 = ((T *)self)->fn_00922d20(a1, a2 + 49);
-    if (v3 == 0) {
-        return v3;
+    s8 second_ok = read_season(file, climate + 49);
+    if (second_ok == 0) {
+        return second_ok;
     }
-    v2 = ((T *)self)->fn_00922d20(a1, a2 + 68);
-    if (v2 == 0) {
-        return v2;
+    s8 third_ok = read_season(file, climate + 68);
+    if (third_ok == 0) {
+        return third_ok;
     }
-    v1 = ((T *)self)->fn_00922d20(a1, a2 + 87) != 0;
-    return v1;
+    s8 result = read_season(file, climate + 87) != 0;
+    return result;
 }

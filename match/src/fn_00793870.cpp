@@ -1,39 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2c92[];
-struct T {
-    s8 fn_004d45f0(s32);
-    s8 fn_0054cfb0();
-    void fn_00793870(s32, u32, s32, s32, s32, s32, u32);
-};
-
-void T::fn_00793870(s32 a1, u32 a2, s32 a3, s32 a4, s32 a5, s32 a6, u32 a7)
+void NorwayAwards::get_contract_end_dates(Club *club, u32 unused_value, s32 end_month, s32 end_year, s32 club_month, s32 club_year, u32 extra)
 {
-    s32 self = (s32)this;
-    u16 v1;
-    u16 v2;
-    s8 v3;
-    s8 v4;
-    *(s8 *)a3 = ((T *)(u32)g_00ae2c90)->fn_0054cfb0() + 3;
-    *(s16 *)a4 = *(s16 *)g_00ae2c92;
-    v4 = *(s8 *)a3;
-    if (v4 > 11) {
-        *(s8 *)a3 = v4 - 12;
-        *(s16 *)a4 += 1;
+    *(s8 *)end_month = ((DbFiles *)&game_date)->month_index() + 3;
+    *(s16 *)end_year = game_year;
+    s8 month = *(s8 *)end_month;
+    if (month > 11) {
+        *(s8 *)end_month = month - 12;
+        *(s16 *)end_year += 1;
     }
-    v3 = ((T *)*(s32 *)g_00ae1050)->fn_004d45f0(a1);
-    *(s8 *)a5 = v3;
-    if (*(s8 *)a3 < v3) {
-        *(s16 *)a6 = *(s16 *)a4;
+    s8 season_end_month = contract_manager_2->get_days_of_contract_period(club);
+    *(s8 *)club_month = season_end_month;
+    if (*(s8 *)end_month < season_end_month) {
+        *(s16 *)club_year = *(s16 *)end_year;
     } else {
-        *(s16 *)a6 = *(s16 *)g_00ae2c92 + 1;
+        *(s16 *)club_year = game_year + 1;
     }
-    v2 = *(u16 *)a4;
-    v1 = *(u16 *)a6;
-    if (v2 > v1 || v2 == v1 && *(s8 *)a3 > *(s8 *)a5) {
-        *(s8 *)a3 = *(s8 *)a5;
-        *(s16 *)a4 = *(s16 *)a6;
+    u16 first_year = *(u16 *)end_year;
+    u16 second_year = *(u16 *)club_year;
+    if (first_year > second_year || first_year == second_year && *(s8 *)end_month > *(s8 *)club_month) {
+        *(s8 *)end_month = *(s8 *)club_month;
+        *(s16 *)end_year = *(s16 *)club_year;
     }
 }

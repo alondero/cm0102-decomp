@@ -1,13 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0066f4d0();
-
-u8 fn_00617780(s8 a1)
+u8 get_region_gender(s8 region)
 {
-    u32 v1;
-    if (fn_0066f4d0() == 9) {
-        v1 = a1 - 1;
-        switch ((s32)v1) {
+    if (get_current_language() == 9) {
+        u32 value = region - 1;
+        switch ((s32)value) {
         case 0:
             return 4;
         case 1:
@@ -40,7 +37,7 @@ u8 fn_00617780(s8 a1)
             break;
         }
     } else {
-        fn_0066f4d0();
+        get_current_language();
     }
     return 0;
 }

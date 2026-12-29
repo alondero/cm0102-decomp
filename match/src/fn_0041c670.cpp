@@ -1,62 +1,49 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00989858[];
-extern "C" u8 g_009899e0[];
-extern "C" u8 g_00989adc[];
-extern "C" u8 g_00b74450[];
-void fn_0041bfb0();
-s32 fn_0041c9d0(s32, s32);
-s32 fn_0041cdd0(s32, s32);
-s32 fn_0090bde0(s32, s32);
-struct T {
-    s32 fn_007fee80();
-    void fn_007feeb0(s32);
-};
-
-u32 fn_0041c670(s32 a1, s32 a2, s32 a3)
+u32 set_stadium_background(Stadium *stadium, s32 variant, s32 no_fallback)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    if (*(s8 *)((T *)(u32)g_00b74450)->fn_007fee80() != 92 && *(s8 *)((T *)(u32)g_00b74450)->fn_007fee80() != 0) {
+    char *stadium_picture;
+    char *nation_picture;
+    Nation *name;
+    City *city;
+    char *stadium_picture_2;
+    if (*screens.get_page_caption() != 92 && *screens.get_page_caption() != 0) {
         return 0;
     }
-    if (*(s32 *)g_00989858 == 0) {
-        ((T *)(u32)g_00b74450)->fn_007feeb0((u32)g_00989adc);
+    if (g_00989858 == 0) {
+        screens.set_page_caption(g_00989adc);
         return 1;
     }
-    if (a1 != 0) {
-        v5 = fn_0041cdd0(a1, a2);
-        if (v5 != 0) {
-            ((T *)(u32)g_00b74450)->fn_007feeb0(fn_0090bde0((u32)g_009899e0, v5));
+    if (stadium != 0) {
+        stadium_picture_2 = find_stadium_picture(stadium, variant);
+        if (stadium_picture_2 != 0) {
+            screens.set_page_caption(build_file_path(pictures_folder, stadium_picture_2));
             return 1;
         }
-        if (a3 != 0) {
+        if (no_fallback != 0) {
             return 0;
         }
-        v4 = *(s32 *)(a1 + 56);
-        if (v4 != 0) {
-            v3 = *(s32 *)(v4 + 31);
-            if (v3 != 0) {
-                v2 = fn_0041c9d0(v3, a2);
-                if (v2 != 0) {
-                    ((T *)(u32)g_00b74450)->fn_007feeb0(fn_0090bde0((u32)g_009899e0, v2));
+        city = stadium->city;
+        if (city != 0) {
+            name = (Nation *)*(s32 *)&city->name[27];
+            if (name != 0) {
+                nation_picture = find_nation_picture(name, variant);
+                if (nation_picture != 0) {
+                    screens.set_page_caption(build_file_path(pictures_folder, nation_picture));
                     return 1;
                 }
             }
         }
     } else {
-        if (a3 != 0) {
+        if (no_fallback != 0) {
             return 0;
         }
     }
-    v1 = fn_0041cdd0(0, a2);
-    if (v1 != 0) {
-        ((T *)(u32)g_00b74450)->fn_007feeb0(fn_0090bde0((u32)g_009899e0, v1));
+    stadium_picture = find_stadium_picture(0, variant);
+    if (stadium_picture != 0) {
+        screens.set_page_caption(build_file_path(pictures_folder, stadium_picture));
         return 1;
     }
-    fn_0041bfb0();
+    show_random_background();
     return 1;
 }

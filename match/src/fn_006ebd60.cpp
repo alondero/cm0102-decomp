@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_006ebd60();
-};
-
-void T::fn_006ebd60()
+void MatchOfficial::clear_match_engine_pointer()
 {
-    s32 self = (s32)this;
-    *(s32 *)(self + 414) = 0;
+    this->field_19e = 0;
 }

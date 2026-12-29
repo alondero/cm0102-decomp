@@ -1,65 +1,50 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" __declspec(dllimport) s32 __stdcall HeapAlloc(s32, s32, s32);
-extern "C" u32 g_00ad8d7c;
-extern "C" s32 g_00de3008;
-extern "C" u32 g_00de43fc;
 extern "C" s32 g_00de4400;
-extern "C" s32 g_00de4404;
-extern "C" s32 fn_0094895b(s32);
-extern "C" s32 fn_00948ee4(s32);
-extern "C" s32 fn_00949987(s32);
-extern "C" void fn_0094a640(s32, s32, s32);
 
-extern "C" s32 fn_00945501(s32 a1, s32 a2)
+extern "C" s32 absolute_value(s32 value, s32 value_2)
 {
-    s32 v1;
-    u32 v2;
-    s32 v3;
-    u32 v4;
-    s32 v5;
-    v4 = a1 * a2;
-    v2 = v4;
-    if (v4 <= 0xffffffe0u) {
-        v3 = v4;
-        if (v4 == 0) {
-            v3 = 1;
+    char *result;
+    u32 small_block_threshold_2 = value * value_2;
+    u32 value_3 = small_block_threshold_2;
+    if (small_block_threshold_2 <= 0xffffffe0u) {
+        s32 value_4 = small_block_threshold_2;
+        if (small_block_threshold_2 == 0) {
+            value_4 = 1;
         }
-        v2 = v3 + 15 & 0xfffffff0u;
+        value_3 = value_4 + 15 & 0xfffffff0u;
     }
     while (1) {
-        v1 = 0;
-        if (v2 <= 0xffffffe0u) {
-            v5 = g_00de4404;
-            if (v5 == 3) {
-                if (v4 <= g_00de43fc) {
-                    v1 = fn_00948ee4(v4);
-                    if (v1 == 0) {
-                    } else {
-                        fn_0094a640(v1, 0, v4);
+        result = 0;
+        if (value_3 <= 0xffffffe0u) {
+            s32 active_heap_kind_2 = active_heap_kind;
+            if (active_heap_kind_2 == 3) {
+                if (small_block_threshold_2 <= small_block_threshold) {
+                    result = fn_00948ee4(small_block_threshold_2);
+                    if (result != 0) {
+                        fn_0094a640((u8 *)result, 0, small_block_threshold_2);
                         break;
                     }
                 }
-            } else if (v5 == 2 && v2 <= g_00ad8d7c) {
-                v1 = fn_00949987(v2 >> 4);
-                if (v1 != 0) {
-                    fn_0094a640(v1, 0, v2);
+            } else if (active_heap_kind_2 == 2 && value_3 <= g_00ad8d7c) {
+                result = fn_00949987(value_3 >> 4);
+                if (result != 0) {
+                    fn_0094a640((u8 *)result, 0, value_3);
                     break;
                 }
             }
-            v1 = HeapAlloc(g_00de4400, 8, v2);
-            if (v1 != 0) {
+            result = (char *)(HeapAlloc(g_00de4400, 8, value_3));
+            if (result != 0) {
                 break;
             }
         }
-        if (g_00de3008 != 0) {
-            if (fn_0094895b(v2) != 0) {
-            } else {
+        if (new_handler_mode != 0) {
+            if (fn_0094895b(value_3) == 0) {
                 return 0;
             }
         } else {
             break;
         }
     }
-    return v1;
+    return (s32)result;
 }

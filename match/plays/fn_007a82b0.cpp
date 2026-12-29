@@ -1,41 +1,33 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_007a82b0(s32);
-};
-
-void T::fn_007a82b0(s32 a1)
+void PlayerRegen::remove_pooled_staff(char *staff_index)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v6 = *(s32 *)(self + 32);
-    v7 = *(s32 *)(self + 28);
-    for (v1 = 0; v1 < v6; v1 = v1 + 1, v7 = v7 + 16) {
-        if (*(s32 *)v7 == a1) {
-            if (v1 < v6 - 1) {
-                v4 = v1 * 16;
+    s32 *pointer;
+    char *staff_pool;
+    s32 *pointer_2;
+    char **entry;
+    s32 count = this->staff_pool_count;
+    entry = (char **)this->staff_pool;
+    for (s32 i = 0; i < count; i = i + 1, entry = entry + 4) {
+        if (*entry == staff_index) {
+            if (i < count - 1) {
+                s32 value = i * 16;
                 do {
-                    v3 = *(s32 *)(self + 28);
-                    v2 = v4 + v3 + 16;
-                    v5 = v3 + v4;
-                    v1 = v1 + 1;
-                    v4 = v4 + 16;
-                    *(s32 *)v5 = *(s32 *)v2;
-                    *(s32 *)(v5 + 4) = *(s32 *)(v2 + 4);
-                    *(s32 *)(v5 + 8) = *(s32 *)(v2 + 8);
-                    *(s32 *)(v5 + 12) = *(s32 *)(v2 + 12);
-                } while (v1 < *(s32 *)(self + 32) - 1);
+                    staff_pool = this->staff_pool;
+                    pointer = (s32 *)(value + (s32)staff_pool + 16);
+                    pointer_2 = (s32 *)((s32)staff_pool + value);
+                    i++;
+                    value += 16;
+                    *pointer_2 = *pointer;
+                    pointer_2[1] = pointer[1];
+                    pointer_2[2] = pointer[2];
+                    pointer_2[3] = pointer[3];
+                } while (i < this->staff_pool_count - 1);
             }
-            *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) - 16) = -1;
-            *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) - 12) = -1;
-            *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) - 8) = -1;
-            *(s32 *)(self + 32) -= 1;
+            *(s32 *)(this->staff_pool_count * 16 + (s32)this->staff_pool - 16) = -1;
+            *(s32 *)(this->staff_pool_count * 16 + (s32)this->staff_pool - 12) = -1;
+            *(s32 *)(this->staff_pool_count * 16 + (s32)this->staff_pool - 8) = -1;
+            this->staff_pool_count--;
             return;
         }
     }

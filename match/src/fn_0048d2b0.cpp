@@ -1,74 +1,57 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099b80c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_004b01d0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_0048d2b0(s32);
-};
-
-u32 T::fn_0048d2b0(s32 a1)
+u32 Comp::find_first_stage_of_group(s32 index)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 >= -1 && a1 <= *(s32 *)(self + 48)) {
-        if (a1 == -1) {
-            v4 = self;
+    Comp *previous_stage;
+    Comp *stage;
+    if (index >= -1 && index <= this->last_stage_index) {
+        if (index == -1) {
+            stage = this;
         } else {
-            v4 = *(s32 *)(*(s32 *)(self + 12) + a1 * 4);
+            stage = (Comp *)((s32 *)this->stages)[index];
         }
     } else {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_0099b80c, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 878);
+                char file_name[256];
+                split_path(comp_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 878);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        v4 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        stage = 0;
     }
-    v1 = fn_004b01d0(*(s16 *)(v4 + 58));
-    if (v1 > -1 && a1 > -1) {
-        v3 = a1 - 1;
+    s32 group_id = get_stage_group_name_id(stage->competition_name_id);
+    if (group_id > -1 && index > -1) {
+        s32 previous_index = index - 1;
         do {
-            if (v3 >= -1 && v3 <= *(s32 *)(self + 48)) {
-                if (v3 == -1) {
-                    v2 = self;
+            if (previous_index >= -1 && previous_index <= this->last_stage_index) {
+                if (previous_index == -1) {
+                    previous_stage = this;
                 } else {
-                    v2 = *(s32 *)(*(s32 *)(self + 12) + v3 * 4);
+                    previous_stage = (Comp *)((s32 *)this->stages)[previous_index];
                 }
             } else {
                 {
-                    u8 local_200_1[256];
+                    char file_name_2[256];
                     {
-                        u8 local_100_2[256];
-                        fn_00944cff((u32)g_0099b80c, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 878);
+                        char file_type_2[256];
+                        split_path(comp_source, 0, 0, file_name_2, file_type_2);
+                        print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 878);
                     }
                 }
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                v2 = 0;
-                *(s32 *)g_00b67a34 = 0;
+                show_message(error_title, message_text, 0);
+                previous_stage = 0;
+                left_button_down = 0;
             }
-            if (fn_004b01d0(*(s16 *)(v2 + 58)) != v1) {
+            if (get_stage_group_name_id(previous_stage->competition_name_id) != group_id) {
                 break;
             }
-            a1 = a1 - 1;
-            v3 = v3 - 1;
-        } while (a1 > -1);
+            index--;
+            previous_index--;
+        } while (index > -1);
     }
-    return a1;
+    return index;
 }

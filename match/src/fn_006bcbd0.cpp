@@ -22,13 +22,13 @@ struct Man {
     s16 s198;
     s16 s19a;
     s16 s19c;
-    s8 fn_00714d30();
-    s8 fn_00714c60(Man *);
-    s8 fn_006f4600();
-    s16 fn_00717410();
+    s8 fn_00714d30();  // get_team_index
+    s8 fn_00714c60(Man *);  // has_marker
+    s8 fn_006f4600();  // get_marking_attribute
+    s16 fn_00717410();  // get_player_flags
 };
 struct News {
-    void fn_0068d0d0(Man *, s32);
+    void fn_0068d0d0(Man *, s32);  // append_item
 };
 struct T {
     char pad[0x215e];

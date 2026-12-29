@@ -1,122 +1,108 @@
-#include "match.h"
-
-extern "C" u8 g_00ae23d0[];
-s8 fn_0048dd70(s32, s32);
+#include "game.h"
 struct T {
-    s32 fn_005abf10(u16, u16, s16, s8);
-    u32 fn_005ac920(s32, s32, s32, s32, s32, s32, s32, s32, u32, u32, u32);
-    s32 fn_0068d1b0();
+    s32 get_fixture_list(u16, u16, s16, s8);  // fn_005abf10
 };
 
-u32 T::fn_005ac920(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, u32 a9, u32 a10, u32 a11)
+u32 FixMan::find_fixture_in_window(s32 year, s32 day, s32 slot, s32 search_forward, s32 competition, s32 round, s32 club_a, s32 club_b, s32 venue, s32 extra_a, s32 extra_b)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v3 = *(s16 *)a1;
-    v4 = *(s16 *)a2;
-    v2 = *(u8 *)a3;
-    v7 = fn_0048dd70(a5 * 107 + *(s32 *)g_00ae23d0, 0);
-    if (a4 != 0) {
+    LinkedList *fixture_list;
+    LinkedList *fixture_list_2;
+    s16 year_2 = *(s16 *)year;
+    s16 day_2 = *(s16 *)day;
+    s16 slot_2 = *(u8 *)slot;
+    s8 competition_detail_level = get_competition_detail_level(&competitions[competition], 0);
+    if (search_forward != 0) {
         do {
-            if (v4 < 366) {
+            if (day_2 < 366) {
                 do {
-                    if (v2 < 3) {
+                    if (slot_2 < 3) {
                         do {
-                            v9 = ((T *)self)->fn_005abf10(v3, v4, v2, v7);
-                            if (v9 != 0) {
-                                *(s32 *)(v9 + 10) = *(s32 *)(v9 + 2);
-                                v8 = ((T *)v9)->fn_0068d1b0();
-                                if (v8 != 0) {
+                            fixture_list_2 = (LinkedList *)((T *)this)->get_fixture_list(year_2, day_2, slot_2, competition_detail_level);
+                            if (fixture_list_2 != 0) {
+                                fixture_list_2->field_a = fixture_list_2->field_2;
+                                s32 item = fixture_list_2->next_item();
+                                if (item != 0) {
                                     do {
-                                        v10 = 1;
-                                        if (a5 != -1) {
-                                            v10 = 1;
-                                            if (a5 != *(s32 *)v8) {
-                                                v10 = 0;
+                                        s32 value = 1;
+                                        if (competition != -1) {
+                                            value = 1;
+                                            if (competition != *(s32 *)item) {
+                                                value = 0;
                                             }
                                         }
-                                        if (a6 != -1 && a6 != *(s16 *)(v8 + 52)) {
-                                            v10 = 0;
+                                        if (round != -1 && round != *(s16 *)(item + 52)) {
+                                            value = 0;
                                         }
-                                        if (a7 != -1 && a7 != *(s32 *)(v8 + 12) && a7 != *(s32 *)(v8 + 16)) {
-                                            v10 = 0;
+                                        if (club_a != -1 && club_a != *(s32 *)(item + 12) && club_a != *(s32 *)(item + 16)) {
+                                            value = 0;
                                         }
-                                        if ((a8 == -1 || a8 == *(s32 *)(v8 + 12) || a8 == *(s32 *)(v8 + 16)) && v10 == 1) {
-                                            *(s16 *)a2 = v4;
-                                            *(s16 *)a1 = v3;
-                                            *(s8 *)a3 = v2;
-                                            return v8;
+                                        if ((club_b == -1 || club_b == *(s32 *)(item + 12) || club_b == *(s32 *)(item + 16)) && value == 1) {
+                                            *(s16 *)day = day_2;
+                                            *(s16 *)year = year_2;
+                                            *(s8 *)slot = slot_2;
+                                            return item;
                                         }
-                                        v8 = ((T *)v9)->fn_0068d1b0();
-                                    } while (v8 != 0);
+                                        item = fixture_list_2->next_item();
+                                    } while (item != 0);
                                 }
                             }
-                            v2 = v2 + 1;
-                        } while (v2 < 3);
+                            slot_2++;
+                        } while (slot_2 < 3);
                     }
-                    v2 = 0;
-                    v2 = 0;
-                    v4 = v4 + 1;
-                } while (v4 < 366);
+                    slot_2 = 0;
+                    slot_2 = 0;
+                    day_2++;
+                } while (day_2 < 366);
             }
-            v3 = v3 + 1;
-            v4 = 0;
-        } while (v3 - *(u16 *)a1 < 5);
+            year_2++;
+            day_2 = 0;
+        } while (year_2 - *(u16 *)year < 5);
     } else {
         do {
-            if (v4 >= 0) {
+            if (day_2 >= 0) {
                 do {
-                    if (v2 >= 0) {
+                    if (slot_2 >= 0) {
                         do {
-                            v5 = ((T *)self)->fn_005abf10(v3, v4, v2, v7);
-                            if (v5 != 0) {
-                                *(s32 *)(v5 + 10) = *(s32 *)(v5 + 2);
-                                v1 = ((T *)v5)->fn_0068d1b0();
-                                if (v1 != 0) {
+                            fixture_list = (LinkedList *)((T *)this)->get_fixture_list(year_2, day_2, slot_2, competition_detail_level);
+                            if (fixture_list != 0) {
+                                fixture_list->field_a = fixture_list->field_2;
+                                s32 item_2 = fixture_list->next_item();
+                                if (item_2 != 0) {
                                     do {
-                                        v6 = 1;
-                                        if (a5 != -1) {
-                                            v6 = 1;
-                                            if (a5 != *(s32 *)v1) {
-                                                v6 = 0;
+                                        s32 value_2 = 1;
+                                        if (competition != -1) {
+                                            value_2 = 1;
+                                            if (competition != *(s32 *)item_2) {
+                                                value_2 = 0;
                                             }
                                         }
-                                        if (a6 != -1 && a6 != *(s16 *)(v1 + 52)) {
-                                            v6 = 0;
+                                        if (round != -1 && round != *(s16 *)(item_2 + 52)) {
+                                            value_2 = 0;
                                         }
-                                        if (a7 != -1 && a7 != *(s32 *)(v1 + 12) && a7 != *(s32 *)(v1 + 16)) {
-                                            v6 = 0;
+                                        if (club_a != -1 && club_a != *(s32 *)(item_2 + 12) && club_a != *(s32 *)(item_2 + 16)) {
+                                            value_2 = 0;
                                         }
-                                        if ((a8 == -1 || a8 == *(s32 *)(v1 + 12) || a8 == *(s32 *)(v1 + 16)) && v6 == 1) {
-                                            *(s16 *)a2 = v4;
-                                            *(s16 *)a1 = v3;
-                                            *(s8 *)a3 = v2;
-                                            return v1;
+                                        if ((club_b == -1 || club_b == *(s32 *)(item_2 + 12) || club_b == *(s32 *)(item_2 + 16)) && value_2 == 1) {
+                                            *(s16 *)day = day_2;
+                                            *(s16 *)year = year_2;
+                                            *(s8 *)slot = slot_2;
+                                            return item_2;
                                         }
-                                        v1 = ((T *)v5)->fn_0068d1b0();
-                                    } while (v1 != 0);
+                                        item_2 = fixture_list->next_item();
+                                    } while (item_2 != 0);
                                 }
                             }
-                            v2 = v2 - 1;
-                        } while (v2 >= 0);
+                            slot_2--;
+                        } while (slot_2 >= 0);
                     }
-                    v2 = 2;
-                    v2 = 2;
-                    v4 = v4 - 1;
-                } while (v4 >= 0);
+                    slot_2 = 2;
+                    slot_2 = 2;
+                    day_2--;
+                } while (day_2 >= 0);
             }
-            v3 = v3 - 1;
-            v4 = 365;
-        } while (*(s16 *)a1 - v3 < 5);
+            year_2--;
+            day_2 = 365;
+        } while (*(s16 *)year - year_2 < 5);
     }
     return 0;
 }

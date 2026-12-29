@@ -1,182 +1,176 @@
-#include "match.h"
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00ae2350[];
-extern "C" s32 g_00ae2390;
 extern "C" s32 g_00ae23a8;
-extern "C" s32 g_00ae23e8;
-s32 fn_0090cfc0(s32);
-struct T {
-    s32 fn_00549f70(s32, s32, s32, s32);
-};
+#pragma pack(1)
 
-void fn_0079caa0()
+void repair_official_records()
 {
-    u8 whole_frame[16];
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    s16 v7;
-    s8 v8;
-    s8 v9;
-    s16 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s16 v16;
-    s8 v17;
-    s8 v18;
-    s8 v19;
-    s16 v20;
-    s8 v21;
-    s8 v22;
-    s8 v23;
-    s16 v24;
-    s16 v25;
-    s16 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    v3 = g_00ae23e8;
-    v2 = v3;
-    for (v1 = 0; v1 < g_00ae2390; v1 = v1 + 1, v2 = v2 + 43) {
-        if (*(s32 *)(v2 + 22) == 0) {
-            v28 = *(s32 *)(v2 + 22 - 18);
-            if (*(s32 *)(v28 + 55) >= 0) {
-                v27 = *(s32 *)(v28 + 55);
+    struct Frame {
+        char text[8];
+        char text_2[8];
+    } frame;
+    s32 i;
+    s32 official;
+    char *records;
+    s8 value;
+    s8 value_2;
+    s8 value_3;
+    s16 value_4;
+    s8 value_5;
+    s8 value_6;
+    s16 value_7;
+    s8 value_8;
+    s8 value_9;
+    s8 value_10;
+    s8 value_11;
+    s8 result;
+    s16 value_12;
+    s8 value_13;
+    s8 value_14;
+    s8 result_2;
+    s16 value_15;
+    s8 value_16;
+    s8 value_17;
+    s8 attribute;
+    s16 value_18;
+    s16 value_19;
+    s16 age_field;
+    s32 result_3;
+    s32 value_20;
+    s32 value_21;
+    records = officials;
+    official = (s32)records;
+    for (i = 0; i < official_count; i = i + 1, official = official + 43) {
+        if (*(s32 *)(official + 22) == 0) {
+            value_20 = *(s32 *)(official + 22 - 18);
+            if (*(s32 *)(value_20 + 55) >= 0) {
+                result_3 = *(s32 *)(value_20 + 55);
             } else {
-                v29 = *(s32 *)(v2 + 22 - 14);
-                if (*(s32 *)(v29 + 55) >= 0) {
-                    *(s32 *)(v2 + 22) = g_00ae23a8 + *(s32 *)(v29 + 55) * 290;
+                value_21 = *(s32 *)(official + 22 - 14);
+                if (*(s32 *)(value_21 + 55) >= 0) {
+                    *(s32 *)(official + 22) = g_00ae23a8 + *(s32 *)(value_21 + 55) * 290;
                     goto L9_l;
                 }
-                v27 = fn_0090cfc0(*(s32 *)g_00ae2350);
+                result_3 = random_below(nation_count);
             }
-            *(s32 *)(v2 + 22) = g_00ae23a8 + v27 * 290;
+            *(s32 *)(official + 22) = g_00ae23a8 + result_3 * 290;
         }
     L9_l:;
         ;
-        v26 = *(s16 *)(v2 + 22 + 12);
-        if (v26 <= 0 || v26 > 200) {
-            if (*(s32 *)(v2 + 22) != 0) {
-                *(s16 *)(v2 + 22 + 12) = (s8)(fn_0090cfc0(80) + *(s8 *)(*(s32 *)(v2 + 22) + 142) + 1);
+        age_field = *(s16 *)(official + 22 + 12);
+        if (age_field <= 0 || age_field > 200) {
+            if (*(s32 *)(official + 22) != 0) {
+                *(s16 *)(official + 22 + 12) = (s8)(random_below(80) + *(s8 *)(*(s32 *)(official + 22) + 142) + 1);
             } else {
-                *(s16 *)(v2 + 22 + 12) = (s8)(fn_0090cfc0(80) + 1);
+                *(s16 *)(official + 22 + 12) = (s8)(random_below(80) + 1);
             }
         }
-        v25 = *(s16 *)(v2 + 22 + 8);
-        if (v25 <= 0 || v25 > 200) {
-            if (*(s32 *)(v2 + 22) != 0) {
-                *(s16 *)(v2 + 22 + 8) = (s8)(fn_0090cfc0(80) + *(s8 *)(*(s32 *)(v2 + 22) + 142) * 4 + 1);
+        value_19 = *(s16 *)(official + 22 + 8);
+        if (value_19 <= 0 || value_19 > 200) {
+            if (*(s32 *)(official + 22) != 0) {
+                *(s16 *)(official + 22 + 8) = (s8)(random_below(80) + *(s8 *)(*(s32 *)(official + 22) + 142) * 4 + 1);
             } else {
-                *(s16 *)(v2 + 22 + 8) = (s8)(fn_0090cfc0(80) + 1);
+                *(s16 *)(official + 22 + 8) = (s8)(random_below(80) + 1);
             }
         }
-        v24 = *(s16 *)(v2 + 22 + 10);
-        if (v24 <= 0 || v24 > 200) {
-            if (*(s32 *)(v2 + 22) != 0) {
-                *(s16 *)(v2 + 22 + 10) = (s8)(fn_0090cfc0(80) + *(s8 *)(*(s32 *)(v2 + 22) + 142) * 4 + 1);
+        value_18 = *(s16 *)(official + 22 + 10);
+        if (value_18 <= 0 || value_18 > 200) {
+            if (*(s32 *)(official + 22) != 0) {
+                *(s16 *)(official + 22 + 10) = (s8)(random_below(80) + *(s8 *)(*(s32 *)(official + 22) + 142) * 4 + 1);
             } else {
-                *(s16 *)(v2 + 22 + 10) = (s8)(fn_0090cfc0(80) + 1);
+                *(s16 *)(official + 22 + 10) = (s8)(random_below(80) + 1);
             }
-            if (*(s16 *)(v2 + 22 + 10) < *(s16 *)(v2 + 22 + 8)) {
-                *(s16 *)(v2 + 22 + 10) = *(s16 *)(v2 + 22 + 8);
+            if (*(s16 *)(official + 22 + 10) < *(s16 *)(official + 22 + 8)) {
+                *(s16 *)(official + 22 + 10) = *(s16 *)(official + 22 + 8);
             }
         }
-        v23 = *(s8 *)(v2 + 22 + 14);
-        if (v23 <= 0 || v23 > 20) {
-            if (*(s16 *)(v2 + 22 + 8) > 100) {
-                v22 = fn_0090cfc0(12) + 7;
+        attribute = *(s8 *)(official + 22 + 14);
+        if (attribute <= 0 || attribute > 20) {
+            if (*(s16 *)(official + 22 + 8) > 100) {
+                value_17 = random_below(12) + 7;
             } else {
-                v22 = fn_0090cfc0(10) + 5;
+                value_17 = random_below(10) + 5;
             }
-            *(s8 *)(v2 + 22 + 14) = v22;
+            *(s8 *)(official + 22 + 14) = value_17;
         }
-        v21 = *(s8 *)(v2 + 22 + 15);
-        if (v21 <= 0 || v21 > 20) {
-            v20 = *(s16 *)(v2 + 22 + 8);
-            if (v20 > 120) {
-                v18 = fn_0090cfc0(14) + 7;
+        value_16 = *(s8 *)(official + 22 + 15);
+        if (value_16 <= 0 || value_16 > 20) {
+            value_15 = *(s16 *)(official + 22 + 8);
+            if (value_15 > 120) {
+                value_14 = random_below(14) + 7;
             } else {
-                if (v20 > 80) {
-                    v19 = fn_0090cfc0(15);
+                if (value_15 > 80) {
+                    result_2 = random_below(15);
                 } else {
-                    v19 = fn_0090cfc0(10);
+                    result_2 = random_below(10);
                 }
-                v18 = v19 + 5;
+                value_14 = result_2 + 5;
             }
-            *(s8 *)(v2 + 22 + 15) = v18;
+            *(s8 *)(official + 22 + 15) = value_14;
         }
-        v17 = *(s8 *)(v2 + 22 + 16);
-        if (v17 <= 0 || v17 > 20) {
-            v16 = *(s16 *)(v2 + 22 + 8);
-            if (v16 > 120) {
-                v14 = fn_0090cfc0(11) + 10;
+        value_13 = *(s8 *)(official + 22 + 16);
+        if (value_13 <= 0 || value_13 > 20) {
+            value_12 = *(s16 *)(official + 22 + 8);
+            if (value_12 > 120) {
+                value_11 = random_below(11) + 10;
             } else {
-                if (v16 > 80) {
-                    v15 = fn_0090cfc0(15);
+                if (value_12 > 80) {
+                    result = random_below(15);
                 } else {
-                    v15 = fn_0090cfc0(10);
+                    result = random_below(10);
                 }
-                v14 = v15 + 5;
+                value_11 = result + 5;
             }
-            *(s8 *)(v2 + 22 + 16) = v14;
+            *(s8 *)(official + 22 + 16) = value_11;
         }
-        v13 = *(s8 *)(v2 + 22 + 17);
-        if (v13 <= 0 || v13 > 20) {
-            if (*(s16 *)(v2 + 22 + 8) > 80) {
-                v12 = fn_0090cfc0(15) + 6;
+        value_10 = *(s8 *)(official + 22 + 17);
+        if (value_10 <= 0 || value_10 > 20) {
+            if (*(s16 *)(official + 22 + 8) > 80) {
+                value_9 = random_below(15) + 6;
             } else {
-                v12 = fn_0090cfc0(20) + 1;
+                value_9 = random_below(20) + 1;
             }
-            *(s8 *)(v2 + 22 + 17) = v12;
+            *(s8 *)(official + 22 + 17) = value_9;
         }
-        v11 = *(s8 *)(v2 + 22 + 18);
-        if (v11 <= 0 || v11 > 20) {
-            v10 = *(s16 *)(v2 + 22 + 8);
-            if (v10 > 120) {
-                v9 = fn_0090cfc0(10) + 11;
-            } else if (v10 > 80) {
-                v9 = fn_0090cfc0(15) + 5;
+        value_8 = *(s8 *)(official + 22 + 18);
+        if (value_8 <= 0 || value_8 > 20) {
+            value_7 = *(s16 *)(official + 22 + 8);
+            if (value_7 > 120) {
+                value_6 = random_below(10) + 11;
+            } else if (value_7 > 80) {
+                value_6 = random_below(15) + 5;
             } else {
-                v9 = fn_0090cfc0(10) + 7;
+                value_6 = random_below(10) + 7;
             }
-            *(s8 *)(v2 + 22 + 18) = v9;
+            *(s8 *)(official + 22 + 18) = value_6;
         }
-        v8 = *(s8 *)(v2 + 22 + 19);
-        if (v8 <= 0 || v8 > 20) {
-            v7 = *(s16 *)(v2 + 22 + 8);
-            if (v7 > 120) {
-                v6 = fn_0090cfc0(13) + 8;
-            } else if (v7 > 80) {
-                v6 = fn_0090cfc0(14) + 7;
+        value_5 = *(s8 *)(official + 22 + 19);
+        if (value_5 <= 0 || value_5 > 20) {
+            value_4 = *(s16 *)(official + 22 + 8);
+            if (value_4 > 120) {
+                value_3 = random_below(13) + 8;
+            } else if (value_4 > 80) {
+                value_3 = random_below(14) + 7;
             } else {
-                v6 = fn_0090cfc0(15) + 6;
+                value_3 = random_below(15) + 6;
             }
-            *(s8 *)(v2 + 22 + 19) = v6;
+            *(s8 *)(official + 22 + 19) = value_3;
         }
-        v5 = *(s8 *)(v2 + 22 + 20);
-        if (v5 <= 0 || v5 > 20) {
-            if (fn_0090cfc0(100) == 0) {
-                v4 = fn_0090cfc0(10) + 5;
+        value_2 = *(s8 *)(official + 22 + 20);
+        if (value_2 <= 0 || value_2 > 20) {
+            if (random_below(100) == 0) {
+                value = random_below(10) + 5;
             } else {
-                v4 = fn_0090cfc0(10) + 11;
+                value = random_below(10) + 11;
             }
-            *(s8 *)(v2 + 22 + 20) = v4;
+            *(s8 *)(official + 22 + 20) = value;
         }
-        *(Words2 *)(*(u8 (*)[8])(whole_frame + 0)) = *(Words2 *)((T *)(u32)(*(u8 (*)[8])(whole_frame + 8)))->fn_00549f70(1, 1, 1910, -1);
-        if (date_later((u32)(*(u8 (*)[8])(whole_frame + 0)), v2 + 22 - 10) != 0) {
-            *(s16 *)(v2 + 22 - 8) = fn_0090cfc0(10) + 1960;
-            *(s16 *)(v2 + 22 - 10) = fn_0090cfc0(300) + 1;
+        *(Words2 *)(s32)frame.text = *(Words2 *)(s32)((Date *)frame.text_2)->set_date(1, 1, 1910, -1);
+        if (date_later((u32)frame.text, official + 22 - 10) != 0) {
+            *(s16 *)(official + 22 - 8) = random_below(10) + 1960;
+            *(s16 *)(official + 22 - 10) = random_below(300) + 1;
         }
     }
 }

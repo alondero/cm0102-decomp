@@ -1,12 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009a7f28[];
-extern "C" u8 g_00de1f64[];
-extern "C" u32 fn_00945b00(u32, u32);
-extern "C" void fn_00945b13(u32, u32, u32, u32, u32);
-
-u32 fn_0054d5b0(u32 directory, u32 name)
+char *open_file_for_writing(char *directory, char *name)
 {
-    fn_00945b13((u32)g_00de1f64, 0, directory, name, 0);
-    return fn_00945b00((u32)g_00de1f64, (u32)g_009a7f28);
+    fn_00945b13(text_buffer, 0, directory, name, 0);
+    return open_file(text_buffer, g_009a7f28);
 }

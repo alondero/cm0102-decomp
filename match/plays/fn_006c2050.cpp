@@ -1,101 +1,83 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
-struct T {
-    u8 fn_006c2050(s32, s8);
-    s16 fn_00717410();
-};
-
+#include "game.h"
 #pragma optimize("p", on)
-u8 T::fn_006c2050(s32 a1, s8 a2)
+
+u8 MatchEng::pick_weighted_shooter(s32 team, s8 from_set_piece)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    float v3;
-    double v4;
-    double v5;
-    float v6;
-    double v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    double v11;
-    s32 v12;
-    s16 v13;
-    s16 v14;
-    v10 = self + (s8)a1 * 0x22d8 + 0x4796;
-    v1 = 255;
-    v2 = 0;
-    v3 = 0.0;
-    v6 = *(float *)&a1;         // the game keeps it in the argument's place, and not every player sets it
+    double result;
+    double number;
+    Player *player;
+    double result_2;
+    s32 player_2 = (s32)this + (s8)team * 0x22d8 + 0x4796;
+    s32 best_index = 255;
+    s8 i = 0;
+    float best_score = 0.0;
+    float weight = *(float *)&team;         // the game keeps it in the argument's place, and not every player sets it
     do {
-        if (*(s8 *)(v10 + 25) >= 0) {
-            v14 = ((T *)v10)->fn_00717410();
-            if ((s8)(v14 & 1) == 0) {
-                if ((s8)(v14 & 2) != 0) {
-                    v6 = 0.4000000059604645;
-                } else if ((s8)(v14 & 4) != 0) {
-                    v6 = 0.44999998807907104;
-                } else if ((s8)(v14 & 8) != 0) {
-                    v6 = 0.5;
-                } else if ((s8)(v14 & 16) != 0) {
-                    v6 = 0.75;
-                } else if ((s8)(v14 & 32) != 0) {
-                    v6 = 0.8500000238418579;
+        if (*(s8 *)(player_2 + 25) >= 0) {
+            s16 player_flags = ((MatchScreens *)player_2)->get_player_flags();
+            if ((s8)(player_flags & 1) == 0) {
+                if ((s8)(player_flags & 2) != 0) {
+                    weight = 0.4000000059604645;
+                } else if ((s8)(player_flags & 4) != 0) {
+                    weight = 0.44999998807907104;
+                } else if ((s8)(player_flags & 8) != 0) {
+                    weight = 0.5;
+                } else if ((s8)(player_flags & 16) != 0) {
+                    weight = 0.75;
+                } else if ((s8)(player_flags & 32) != 0) {
+                    weight = 0.8500000238418579;
                 } else {
-                    v13 = v14 & 64;
-                    if (v13 != 0) {
-                        if ((s16)(v14 & 256) == 0 && (s16)(v14 & 512) == 0 && (s16)(v14 & 1024) == 0) {
-                            if (v13 != 0) {
-                                v6 = 1.0;
+                    s16 value = player_flags & 64;
+                    if (value != 0) {
+                        if ((s16)(player_flags & 256) == 0 && (s16)(player_flags & 512) == 0 && (s16)(player_flags & 1024) == 0) {
+                            if (value != 0) {
+                                weight = 1.0;
                             }
                         } else {
-                            v6 = 1.100000023841858;
+                            weight = 1.100000023841858;
                         }
                     }
                 }
-                v9 = *(s32 *)(v10 + 109);
-                if (v9 != 0) {
-                    v8 = *(s16 *)(v9 + 5);
-                    if (v8 > 140) {
-                        v7 = v6 * 1.399999976158142;
-                    } else if (v8 < 60) {
-                        v7 = v6 * 0.6000000238418579;
+                player = (Player *)*(s32 *)(player_2 + 109);
+                if (player != 0) {
+                    s16 current_ability = player->current_ability;
+                    if (current_ability > 140) {
+                        number = weight * 1.399999976158142;
+                    } else if (current_ability < 60) {
+                        number = weight * 0.6000000238418579;
                     } else {
-                        v7 = v6 * ((double)v8 * 0.01);
+                        number = weight * ((double)current_ability * 0.01);
                     }
-                    v6 = v7;
-                    v12 = fn_0090cfc0(*(s8 *)(v9 + 33));
-                    if (v12 < fn_0090cfc0(20)) {
-                        v6 = v6 * 0.699999988079071;
+                    weight = number;
+                    s32 result_3 = random_below(player->consistency);
+                    if (result_3 < random_below(20)) {
+                        weight = weight * 0.699999988079071;
                     }
                 }
-                if (a2 != 0) {
-                    v5 = (double)fn_0090cfc0((s32)*(float *)(v10 + 201));
-                } else if (fn_0090cfc0(7) == 0) {
-                    v5 = (double)fn_0090cfc0((s32)(*(float *)(v10 + 161) + 15.0));
+                if (from_set_piece != 0) {
+                    result = (double)random_below((s32)*(float *)(player_2 + 201));
+                } else if (random_below(7) == 0) {
+                    result = (double)random_below((s32)(*(float *)(player_2 + 161) + 15.0));
                 } else {
-                    if (fn_0090cfc0(3) != 0) {
-                        v11 = (double)fn_0090cfc0((s32)(((((*(float *)(v10 + 157) * 0.1 + *(float *)(v10 + 149) * 0.45) + *(float *)(v10 + 177) * 0.35) + *(float *)(v10 + 125) * 0.35) + *(float *)(v10 + 153)) + 18.0));
+                    if (random_below(3) != 0) {
+                        result_2 = (double)random_below((s32)(((((*(float *)(player_2 + 157) * 0.1 + *(float *)(player_2 + 149) * 0.45) + *(float *)(player_2 + 177) * 0.35) + *(float *)(player_2 + 125) * 0.35) + *(float *)(player_2 + 153)) + 18.0));
                     } else {
-                        v11 = (double)fn_0090cfc0((s32)(((*(float *)(v10 + 217) * 0.25 + *(float *)(v10 + 173) * 0.75) + *(float *)(v10 + 169)) + 10.0));
+                        result_2 = (double)random_below((s32)(((*(float *)(player_2 + 217) * 0.25 + *(float *)(player_2 + 173) * 0.75) + *(float *)(player_2 + 169)) + 10.0));
                     }
-                    v5 = v11 * v6;
+                    result = result_2 * weight;
                 }
-                v4 = v5;
-                if (v5 > 25.0) {
-                    v4 = (float)v5 - (double)fn_0090cfc0(5);
+                double number_2 = result;
+                if (result > 25.0) {
+                    number_2 = (float)result - (double)random_below(5);
                 }
-                if ((s8)v1 != -1 && v4 <= v3) {
-                } else {
-                    v3 = v4;
-                    v1 = (u8)v2;
+                if ((s8)best_index == -1 || number_2 > best_score) {
+                    best_score = number_2;
+                    best_index = (u8)i;
                 }
             }
         }
-        v2 = v2 + 1;
-        v10 = v10 + 446;
-    } while (v2 < 20);
-    return v1;
+        i++;
+        player_2 += 446;
+    } while (i < 20);
+    return best_index;
 }

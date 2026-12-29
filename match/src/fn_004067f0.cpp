@@ -2,8 +2,8 @@
 
 extern "C" s32 g_009cf658;
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae23d0[];
+extern "C" u8 contract_manager_2[];  // g_00ae1050
+extern "C" u8 competitions[];  // g_00ae23d0
 #pragma pack(push, 1)
 struct Man { s32 id; u8 p[51]; s8 kind; u8 q[3]; };
 struct Club { u8 b[107]; };
@@ -14,14 +14,14 @@ struct T {
     s16 count;
     u8 p1[113];
     Man *men;
-    void fn_004067f0(s32);
-    s8 fn_004cced0(s32, s32);
-    s8 fn_006830b0(s32, s32, s32);
-    s8 fn_006831a0(s32, Club *, s32);
+    void expire_contracts(s32);  // fn_004067f0
+    s8 review_squad_listing_requests(s32, s32);  // fn_004cced0
+    s8 move_club_to_division(s32, s32, s32);  // fn_006830b0
+    s8 relegate_club(s32, Club *, s32);  // fn_006831a0
 };
 #pragma pack(pop)
 
-void T::fn_004067f0(s32 a1)
+void T::expire_contracts(s32 value)
 {
     T *o = ((T **)*(s32 *)g_00adadfc)[g_009cf658];
     call();
@@ -29,14 +29,14 @@ void T::fn_004067f0(s32 a1)
     for (s16 i = 0; i < o->count; i++) {
         Man *m = &o->men[i];
         if (m->kind != 0 && m->kind != 5) {
-            ((T *)*(s32 *)g_00ae1050)->fn_004cced0(o->men[i].id, o->other);
+            ((T *)*(s32 *)contract_manager_2)->review_squad_listing_requests(o->men[i].id, o->other);
         } else {
-            fn_006830b0(m->id, other, 0);
+            move_club_to_division(m->id, other, 0);
         }
     }
     for (s16 j = 0; j < count; j++) {
         if (men[j].kind == 3) {
-            fn_006831a0(men[j].id, &(*(Club **)g_00ae23d0)[g_009cf658], 0);
+            relegate_club(men[j].id, &(*(Club **)competitions)[g_009cf658], 0);
         }
     }
 }

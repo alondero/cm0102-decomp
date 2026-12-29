@@ -1,38 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ad9c58[];
-extern "C" u8 g_00b67a14[];
-extern "C" u8 g_00b67a20[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b67a3c[];
-
-void __stdcall fn_005621f0(u32 a1, s32 a2)
+void __stdcall fn_005621f0(u32 spot, s32 button)
 {
-    s32 v1;
-    v1 = *(s32 *)g_00ad9c58;
-    if (v1 != 0) {
-        *(s32 *)g_00b67a34 = 1;
-        *(s32 *)g_00b67a3c = a2;
-        switch ((s32)a1) {
+    s32 *rect;
+    rect = (s32 *)saved_images;
+    if (rect != 0) {
+        left_button_down = 1;
+        input_block_timer = button;
+        switch ((s32)spot) {
         case 1:
-            *(s32 *)g_00b67a20 = *(s32 *)v1 + 1;
-            *(s32 *)g_00b67a14 = *(s32 *)(v1 + 4) + 1;
+            mouse_x = *rect + 1;
+            mouse_y = rect[1] + 1;
             return;
         case 0:
-            *(s32 *)g_00b67a20 = *(s32 *)v1 + 1;
-            *(s32 *)g_00b67a14 = *(s32 *)(v1 + 20) + 2;
+            mouse_x = *rect + 1;
+            mouse_y = rect[5] + 2;
             return;
         case 2:
-            *(s32 *)g_00b67a20 = *(s32 *)v1 + 1;
-            *(s32 *)g_00b67a14 = *(s32 *)(v1 + 40) + 2;
+            mouse_x = *rect + 1;
+            mouse_y = rect[10] + 2;
             return;
         case 3:
-            *(s32 *)g_00b67a20 = *(s32 *)v1 + 1;
-            *(s32 *)g_00b67a14 = *(s32 *)(v1 + 16) + 1;
+            mouse_x = *rect + 1;
+            mouse_y = rect[4] + 1;
             return;
         default:
-            *(s32 *)g_00b67a34 = 0;
-            *(s32 *)g_00b67a3c = 0;
+            left_button_down = 0;
+            input_block_timer = 0;
             break;
         }
     }

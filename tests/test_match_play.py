@@ -567,6 +567,9 @@ def test_floating_point_is_calculated_in_the_order_it_is_written(before, after):
     ("s32 v1;\n    fn_00401800((u32)&v1);\n    a1 = v1;", []),
     ("s32 v1;\n    v1++;", ["v1"]),
     ("s32 v1;\n    s32 v12;\n    v12 = 1;\n    if (v1 == 2) {\n    }", ["v1"]),
+    ("s32 total;\n    a1 = total;", ["total"]),
+    ("const char *name;\n    Club **clubs;\n    a1 = (s32)name + (s32)clubs;", ["name", "clubs"]),
+    ("struct {\n        s32 id;\n    } frame;\n    s32 unset32;\n    s32 *place;\n    a1 = unset32 + frame.id + *place;", ["place"]),
 ])
 def test_a_variable_that_nothing_sets_is_named(body, names):
     assert play.never_set("\nvoid fn_00401000(s32 a1)\n{\n    " + body + "\n}\n") == names
@@ -1214,3 +1217,111 @@ def test_two_originals_have_memory_for_both_of_them(monkeypatch, tmp_path):
     monkeypatch.setattr(play.subprocess, "run", run)
     with pytest.raises(KeyboardInterrupt):
         play.reference("any", 1)
+
+
+@pytest.fixture
+def rewritten(monkeypatch, tmp_path):
+    """Stored sources before and after a rewrite; the `machine code` of a text is what stands behind its `@`, with the header's word."""
+    monkeypatch.setattr(match, "HERE", tmp_path / "now")
+    monkeypatch.setattr(match, "game", lambda: None)
+    monkeypatch.setattr(play, "PLAYS", tmp_path / "now/plays")
+    monkeypatch.setattr(play, "settled", lambda va, source: None if "unset" in source else {})
+    monkeypatch.setattr(match, "compile_all", lambda sources: {name: (None, "error") if "broken" in s else ((s.split("@")[1] + match.header("match.h")).encode(), "")
+                                                               for name, s in sources.items()})
+    monkeypatch.setattr(play, "place", lambda va, data, source, at: (data, at, at + len(data)))
+
+    def make(before: dict[int, str], now: dict[int, str], headers=("same", "same")) -> dict[int, dict]:
+        for name, texts, word in (("before", before, headers[0]), ("now", now, headers[1])):
+            (tmp_path / name / "plays").mkdir(parents=True)
+            (tmp_path / name / "match.h").write_text(word)
+            for n, text in texts.items():
+                (tmp_path / name / "plays" / f"fn_{VAS[n]:08x}.cpp").write_text(text, newline="\n")
+        with play.headers_of(tmp_path / "before"):
+            keys = {n: play.Verdicts.key(VAS[n], text) for n, text in before.items()}
+        rows = [f"{key}\tdays@1=plays\temulator@1=different\n" for key in keys.values()] + ["00401000:0000000000000000\t=wrong\n"]
+        (play.PLAYS / "seen.tsv").write_text("".join(rows), newline="\n")
+        (tmp_path / "seen-before.tsv").write_text("".join(rows), newline="\n")
+        play.carry(tmp_path / "before")
+        known = play.seen()
+        assert known.pop("00401000:0000000000000000") == {"": "wrong"}          # what was wrong once is not taken again
+        return {n: known.get(play.Verdicts.key(VAS[n], text), {}) for n, text in now.items()}
+    yield make
+    match.header.cache_clear()
+
+
+SAID = {"days@1": "plays", "emulator@1": "different"}
+
+
+def test_a_rewrite_with_the_same_code_keeps_its_answers(rewritten):
+    assert rewritten({0: "v1 @code", 1: "v1 @code"}, {0: "goals @code", 1: "goals @other"}) == {0: SAID, 1: {}}
+
+
+def test_a_header_that_changes_the_code_ends_the_answers(rewritten):
+    assert rewritten({0: "v1 @code"}, {0: "v1 @code"}, ("old", "new")) == {0: {}}
+
+
+def test_a_rewrite_that_does_not_compile_or_loses_a_pinned_value_has_no_answers(rewritten):
+    assert rewritten(dict.fromkeys(range(3), "v1 @code"), {0: "broken @code", 1: "unset @code", 2: "v1 @code"}) == {0: {}, 1: {}, 2: SAID}
+
+
+def test_a_rewrite_that_loses_the_reason_for_a_difference_has_no_answers(rewritten):
+    reason = "// Emulator: differs, but only past the table\n"
+    assert rewritten({0: reason + "v1 @code", 1: reason + "v1 @code"}, {0: reason + "v2 @code", 1: "v2 @code"}) == {0: SAID, 1: {}}
+
+
+def test_a_changed_reason_for_a_difference_has_no_answers(rewritten):
+    assert rewritten({0: "// Emulator: differs, but only past the table\nv1 @code"}, {0: "// Emulator: differs, but only today\nv1 @code"}) == {0: {}}
+
+
+def test_answers_that_an_earlier_carry_dropped_come_back_from_the_older_copy(rewritten, tmp_path):
+    """The first rewrite was wrong, so its source lost its answers; the corrected one gets them from what the commit knew."""
+    assert rewritten({0: "v1 @code"}, {0: "goals @other"}) == {0: {}}
+    (tmp_path / "before/plays/seen.tsv").write_text((tmp_path / "seen-before.tsv").read_text(), newline="\n")
+    (play.PLAYS / f"fn_{VAS[0]:08x}.cpp").write_text("goals @code", newline="\n")
+    play.carry(tmp_path / "before")
+    assert play.seen()[play.Verdicts.key(VAS[0], "goals @code")] == SAID
+
+
+def test_the_game_is_read_with_the_tables_of_today(rewritten, monkeypatch, tmp_path):
+    folders = []
+    monkeypatch.setattr(match, "game", lambda: folders.append(match.HERE.name))
+    rewritten({0: "v1 @code"}, {0: "v2 @code"})
+    assert folders[0] == "now"
+
+
+def test_nothing_is_carried_past_a_name_with_another_address(rewritten, tmp_path):
+    (tmp_path / "before").mkdir()
+    (tmp_path / "now").mkdir()
+    (tmp_path / "before/classes.tsv").write_text("# address\tsymbol\n00401000\t??_7Cup\n")
+    (tmp_path / "now/classes.tsv").write_text("# address\tsymbol\n00402000\t??_7Cup\n00403000\t??_7League\n")
+    with pytest.raises(SystemExit, match="classes.tsv"):
+        rewritten({0: "v1 @code"}, {0: "v2 @code"})
+
+
+def test_a_header_with_another_include_in_the_older_version_is_read_anew(tmp_path, monkeypatch):
+    """28 Dec: which headers `game.h` reaches was remembered from one version to the other."""
+    before, now = tmp_path / "before", tmp_path / "now"
+    for folder, records in ((before, ""), (now, '#include "classes.h"\n')):
+        folder.mkdir()
+        for name, text in (("match.h", ""), ("game.h", '#include "records.h"\n'), ("records.h", records), ("classes.h", "struct A;\n")):
+            (folder / name).write_text(text)
+    monkeypatch.setattr(match, "HERE", now)
+    match.header.cache_clear()
+    match.reached.cache_clear()
+    source = '#include "game.h"\n'
+    right = match.key(source)
+    match.reached.cache_clear()
+    with play.headers_of(before):
+        match.key(source)
+    assert match.key(source) == right
+    match.header.cache_clear()
+    match.reached.cache_clear()
+
+
+@compiler
+@pytest.mark.parametrize("name, late", [("frame", None), ("record", "record")])
+@pytest.mark.parametrize("tag", ["", "Frame "])
+def test_a_frame_with_named_parts_is_a_buffer_too(name, late, tag):
+    """29 Dec: `u8 whole_frame[8]` became `struct { s32 kind; s32 id; } frame;`, the same bytes; another structure is no buffer."""
+    text = f"s32 fn_00401000(s32 a1)\n{{\n    struct {tag}{{\n        s32 kind;\n        s32 id;\n    }} {name};\n    *(s8 *)&{name}.kind = 51;\n    return {name}.id + {name}.kind + a1;\n}}\n"
+    assert play.set_too_late({0x401000: '#include "match.h"\n' + text}) == ({0x401000: late} if late else {})

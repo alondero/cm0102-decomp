@@ -1,31 +1,20 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_00945667(s32, s32);
-struct T {
-    s8 fn_0054cfb0();
-    void fn_0058dea0(s32, s16, s32);
-};
-
-void T::fn_0058dea0(s32 a1, s16 a2, s32 a3)
+void FifaRankings::add_ranking_result(s32 nation, s16 points, s32 match)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    if (*(s16 *)(*(s32 *)self + *(s32 *)a1 * 44 + 10) == *(s16 *)(*(s32 *)self + *(s32 *)a1 * 44 + 8)) {
-        *(s16 *)(*(s32 *)self + *(s32 *)a1 * 44 + 8) = *(s16 *)(*(s32 *)self + *(s32 *)a1 * 44 + 8) + 5;
-        if (*(s32 *)(*(s32 *)self + *(s32 *)a1 * 44 + 4) != 0) {
-            v2 = fn_00945667(*(s32 *)(*(s32 *)self + *(s32 *)a1 * 44 + 4), *(s16 *)(*(s32 *)self + *(s32 *)a1 * 44 + 8) * 5);
+    s32 allocate_2;
+    if (*(s16 *)(*(s32 *)this + *(s32 *)nation * 44 + 10) == *(s16 *)(*(s32 *)this + *(s32 *)nation * 44 + 8)) {
+        *(s16 *)(*(s32 *)this + *(s32 *)nation * 44 + 8) = *(s16 *)(*(s32 *)this + *(s32 *)nation * 44 + 8) + 5;
+        if (*(s32 *)(*(s32 *)this + *(s32 *)nation * 44 + 4) != 0) {
+            allocate_2 = fn_00945667(*(s32 *)(*(s32 *)this + *(s32 *)nation * 44 + 4), *(s16 *)(*(s32 *)this + *(s32 *)nation * 44 + 8) * 5);
         } else {
-            v2 = fn_00944e46(*(s16 *)(*(s32 *)self + *(s32 *)a1 * 44 + 8) * 5);
+            allocate_2 = allocate(*(s16 *)(*(s32 *)this + *(s32 *)nation * 44 + 8) * 5);
         }
-        *(s32 *)(*(s32 *)self + *(s32 *)a1 * 44 + 4) = v2;
+        *(s32 *)(*(s32 *)this + *(s32 *)nation * 44 + 4) = allocate_2;
     }
-    v1 = *(s16 *)(*(s32 *)self + *(s32 *)a1 * 44 + 10);
-    *(s16 *)(*(s32 *)self + *(s32 *)a1 * 44 + 10) = v1 + 1;
-    *(s16 *)(*(s32 *)(*(s32 *)self + *(s32 *)a1 * 44 + 4) + v1 * 5) = a2;
-    *(s8 *)(*(s32 *)(*(s32 *)self + *(s32 *)a1 * 44 + 4) + v1 * 5 + 2) = ((T *)(u32)&(Date(*(s16 *)(a3 + 42), *(s16 *)(a3 + 40))))->fn_0054cfb0();
-    *(s16 *)(*(s32 *)(*(s32 *)self + *(s32 *)a1 * 44 + 4) + v1 * 5 + 3) = *(s16 *)(a3 + 40);
+    s16 value = *(s16 *)(*(s32 *)this + *(s32 *)nation * 44 + 10);
+    *(s16 *)(*(s32 *)this + *(s32 *)nation * 44 + 10) = value + 1;
+    *(s16 *)(*(s32 *)(*(s32 *)this + *(s32 *)nation * 44 + 4) + value * 5) = points;
+    *(s8 *)(*(s32 *)(*(s32 *)this + *(s32 *)nation * 44 + 4) + value * 5 + 2) = ((DbFiles *)(u32)&Date(*(s16 *)(match + 42), *(s16 *)(match + 40)))->month_index();
+    *(s16 *)(*(s32 *)(*(s32 *)this + *(s32 *)nation * 44 + 4) + value * 5 + 3) = *(s16 *)(match + 40);
 }

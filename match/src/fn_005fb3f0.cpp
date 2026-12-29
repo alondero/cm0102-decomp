@@ -1,14 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_005fb3f0(s32 a1, s32 a2)
+s32 compare_by_year_and_day(s32 left, s32 right)
 {
-    u16 v1;
-    u16 v2;
-    v2 = *(u16 *)(a1 + 4);
-    v1 = *(u16 *)(a2 + 4);
-    if (v2 != v1) {
-        return v2 - v1;
+    u16 value = *(u16 *)(left + 4);
+    u16 value_2 = *(u16 *)(right + 4);
+    if (value != value_2) {
+        return value - value_2;
     }
-    return *(u16 *)(a1 + 31) - *(u16 *)(a2 + 31);
+    return *(u16 *)(left + 31) - *(u16 *)(right + 31);
 }

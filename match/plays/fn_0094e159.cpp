@@ -1,46 +1,37 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" __declspec(dllimport) s32 GetLastError();
 extern "C" __declspec(dllimport) u32 __stdcall GetFullPathNameA(s32, s32, s32, s32);
-extern "C" s32 g_00de2f8c;
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_00946da0(s32, s32);
-extern "C" void fn_0094b2a0(s32);
 
-extern "C" s32 fn_0094e159(s32 a1, s32 a2, u32 a3)
+extern "C" char *fn_0094e159(char *text, char *text_2, u32 value)
 {
-    s32 v1;
-    u32 v2;
-    s32 v3;
-    v3 = *&a2;
-    if (v3 != 0 && *(s8 *)v3 != 0) {
-        v1 = a1;
-        if (a1 == 0) {
-            v1 = fn_00944e46(260);
-            if (v1 == 0) {
-                g_00de2f8c = 12;
-                goto L14_l;
+    char *allocate_2;
+    char *text_3;
+    s32 value_2 = (s32)text_2;
+    if (value_2 != 0 && *(s8 *)value_2 != 0) {
+        allocate_2 = text;
+        if (text == 0) {
+            allocate_2 = (char *)allocate(260);
+            if (allocate_2 == 0) {
+                error_number = 12;
+                return 0;
             }
-            a3 = 260;
+            value = 260;
         }
-        v2 = GetFullPathNameA(v3, a3, v1, (u32)&a2);
-        if (v2 >= a3) {
-            if (a1 == 0) {
-                fn_009452ca(v1);
+        text_3 = (char *)(GetFullPathNameA(value_2, value, (s32)allocate_2, (u32)&text_2));
+        if ((u32)text_3 >= value) {
+            if (text == 0) {
+                free_memory((s32)allocate_2);
             }
-            g_00de2f8c = 34;
-        } else if (v2 == 0) {
-            if (a1 == v2) {
-                fn_009452ca(v1);
+            error_number = 34;
+        } else if (text_3 == 0) {
+            if (text == text_3) {
+                free_memory((s32)allocate_2);
             }
             fn_0094b2a0(GetLastError());
         } else {
-            return v1;
+            return allocate_2;
         }
-    L14_l:;
-        ;
         return 0;
     }
-    return fn_00946da0(a1, a3);
+    return fn_00946da0(text, value);
 }

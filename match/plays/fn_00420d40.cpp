@@ -1,57 +1,46 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_00420d40(s32, s8, s8, u8, u8);
-    s32 fn_004a4850(s32);
-};
-
-s32 T::fn_00420d40(s32 a1, s8 a2, s8 a3, u8 a4, u8 a5)
+char *BelSuper2::record_club_placings(Club *club, s8 stage, s8 group_place, u8 cup_place, u8 final_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s16 v4;
-    s32 v5;
-    s16 v6;
-    v3 = -1;
-    v2 = -1;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    v6 = *(s16 *)(self + 62);
-    v4 = 0;
-    if (v6 > 0) {
-        v5 = *(s32 *)(self + 177);
+    char *stats_entry;
+    s8 value = -1;
+    s8 value_2 = -1;
+    stats_entry = this->field_8->find_club_record(club);
+    s16 value_3 = this->field_3e;
+    s16 count = 0;
+    if (value_3 > 0) {
+        s32 value_4 = this->field_b1;
         do {
-            if (*(s32 *)(v4 * 59 + v5) == a1) {
-                v3 = *(s8 *)(v5 + v4 * 59 + 55);
+            if (*(s32 *)(count * 59 + value_4) == (s32)club) {
+                value = *(s8 *)(value_4 + count * 59 + 55);
                 break;
             }
-            v4 = v4 + 1;
-        } while (v4 < v6);
-        v2 = v3;
+            count++;
+        } while (count < value_3);
+        value_2 = value;
     }
-    if (a2 == -1) {
-        if (v2 != 1) {
-            if (a4 >= 2 && a4 <= 5) {
-                a4 = 2;
+    if (stage == -1) {
+        if (value_2 != 1) {
+            if (cup_place >= 2 && cup_place <= 5) {
+                cup_place = 2;
             }
-            if (a5 >= 2 && a5 <= 5) {
-                *(s8 *)(v1 + 115) = a3;
-                *(s8 *)(v1 + 116) = a4;
-                *(s8 *)(v1 + 117) = 5;
-                return v1;
+            if (final_place >= 2 && final_place <= 5) {
+                stats_entry[115] = group_place;
+                stats_entry[116] = cup_place;
+                stats_entry[117] = 5;
+                return stats_entry;
             }
         } else {
-            return v1;
+            return stats_entry;
         }
-    } else if (a2 == 3) {
-        *(s8 *)(v1 + 115) = a3 + 1;
-        *(s8 *)(v1 + 116) = a4 + 1;
-        *(s8 *)(v1 + 117) = a5 + 1;
-        return v1;
+    } else if (stage == 3) {
+        stats_entry[115] = group_place + 1;
+        stats_entry[116] = cup_place + 1;
+        stats_entry[117] = final_place + 1;
+        return stats_entry;
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    stats_entry[116] = cup_place;
+    stats_entry[115] = group_place;
+    stats_entry[117] = final_place;
+    return stats_entry;
 }

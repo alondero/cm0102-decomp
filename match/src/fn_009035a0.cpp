@@ -1,96 +1,57 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf5bc[];
-extern "C" u8 g_009cf6f8[];
-extern "C" u8 g_00aa1a1c[];
-extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2c92[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b7431c[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
+#include "game.h"
 struct T {
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
     s32 fn_007875e0(s32);
-    void fn_009035a0(s32);
-    void fn_00903b50();
-    void fn_00903cc0();
-    s32 fn_00904040(s32);
-    void fn_00904210(s32, s32);
-    void fn_00904580(s32, s32);
-    void fn_00904e30(s32, s32);
-    void fn_009058e0();
-    void fn_00905f00();
+    s32 build_club_entries(s32);  // fn_00904040
+    void announce_draw_dates();  // fn_009058e0
 };
+extern "C" u8 g_00adadfc[];
+extern "C" u8 g_00b7431c[];
 
-void T::fn_009035a0(s32 a1)
+void UefaSeeding::update_uefa_seeding(s32 is_daily)
 {
-    s32 self = (s32)this;
-    s32 local_2f0;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    v5 = 0;
-    if (a1 != 0) {
-        if (*(s16 *)g_00ae2c90 == 100) {
-            v4 = *(s32 *)g_00adadfc;
-            v3 = *(s32 *)(v4 + *(s32 *)g_009cf5bc * 4);
-            if (v3 == 0) {
+    s32 list;
+    char *objects;
+    s16 i = 0;
+    if (is_daily != 0) {
+        if (game_date.day == 100) {
+            objects = (char *)*(s32 *)g_00adadfc;
+            s32 cup = ((s32 *)objects)[g_009cf5bc];
+            if (cup == 0) {
                 return;
             }
-            if (*(s32 *)(v4 + *(s32 *)g_009cf6f8 * 4) != 0) {
-                Message o_frame(22, 0);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, 0);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(u16 *)(self + 1081));
-                if (*(s16 *)(v3 + 62) > 0) {
+            if (((s32 *)objects)[g_009cf6f8] != 0) {
+                Message message(22, 0);
+                ((NewsObject *)&message)->set_value(0, 0);
+                ((NewsObject *)&message)->set_value(2, this->year);
+                if (*(s16 *)(cup + 62) > 0) {
                     do {
-                        v6 = v5 * 59;
-                        if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(*(s32 *)(*(s32 *)(v3 + 177) + v6)) != 0) {
-                            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)*(s32 *)(*(s32 *)(v3 + 177) + v6));
-                            ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)(*(s32 *)(v3 + 177) + v6));
+                        s32 offset = i * 59;
+                        if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(*(s32 *)(*(s32 *)(cup + 177) + offset)) != 0) {
+                            ((NewsObject *)&message)->set_value(1, *(s32 *)*(s32 *)(*(s32 *)(cup + 177) + offset));
+                            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, (Club *)*(s32 *)(*(s32 *)(cup + 177) + offset));
                         }
-                        v5 = v5 + 1;
-                    } while (v5 < *(s16 *)(v3 + 62));
+                        i++;
+                    } while (i < *(s16 *)(cup + 62));
                 }
             }
         }
-        ((T *)self)->fn_009058e0();
+        ((T *)this)->announce_draw_dates();
     } else {
-        v2 = *(s16 *)g_00ae2c92;
-        if (v2 != *(s16 *)(self + 1081)) {
-            *(s16 *)(self + 1081) = v2;
-            ((T *)self)->fn_00903b50();
-            ((T *)self)->fn_00903cc0();
-            v1 = ((T *)self)->fn_00904040((u32)&local_2f0);
-            if ((s16)v1 == 0) {
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_00aa1a1c, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 695);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+        s16 year = game_year;
+        if (year != *(s16 *)&this->year) {
+            *(s16 *)&this->year = year;
+            rank_nation_coefficients();
+            allocate_nation_places();
+            s32 count = ((T *)this)->build_club_entries((u32)&list);
+            if ((s16)count == 0) {
+                REPORT_ERROR(uefa_seeding_source, 695);
             } else {
-                ((T *)self)->fn_00904210(*&local_2f0, v1);
-                ((T *)self)->fn_00904580(*&local_2f0, v1);
-                ((T *)self)->fn_00904e30(*&local_2f0, v1);
-                fn_009452ca(*&local_2f0);
+                assign_champion_places((char *)list, count);
+                assign_cup_places((char *)list, count);
+                fill_intertoto_places((char *)list, count);
+                free_memory(list);
             }
-            ((T *)self)->fn_00905f00();
+            send_europe_qualifiers_news();
         }
     }
 }

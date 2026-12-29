@@ -1,5 +1,6 @@
-#include "match.h"
+#include "game.h"
 /* Whether this is a Pentium of 1994, which divides these two numbers wrongly. */
+
 extern "C" s32 fn_0094a6aa()
 {
     volatile double by = 3145727.0;

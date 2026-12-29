@@ -1,73 +1,53 @@
-#include "match.h"
-
-extern "C" u8 g_0098a148[];
-extern "C" u8 g_009ccd2c[];
-extern "C" u8 g_009cce90[];
-extern "C" u8 g_009eaa3c[];
-extern "C" u8 g_009eaa94[];
-extern "C" u8 g_009eaae8[];
-extern "C" u8 g_009eab38[];
-extern "C" s32 g_00ae23a8;
-extern "C" u8 g_00de1f64[];
-s32 fn_0053b3d0(s32);
-s32 fn_006181d0(s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
+#include "game.h"
 struct T {
-    void fn_004ae660(s32);
-    s32 fn_004ae8a0(s32, s32, s32);
-    s32 fn_00661b40(s32, s32, s32);
-    s32 fn_00785830(s32);
-    s32 fn_008e91b0(s32, s32, s32);
+    s32 get_value(s32);  // fn_00785830
+    s32 compose_deadline_news(s32, s32, s32);  // fn_008e91b0
 };
+extern "C" s32 g_00ae23a8;
 
-s32 T::fn_00661b40(s32 a1, s32 a2, s32 a3)
+char *AsiaClubChamp::format_window_news(NewsObject *news, s32 part, CompText *out_text)
 {
-    s32 self = (s32)this;
-    u8 local_64[100];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    v4 = ((T *)a1)->fn_00785830(1);
-    v5 = ((T *)a1)->fn_00785830(2);
-    v3 = ((T *)a1)->fn_00785830(5);
-    if (a2 == 0) {
-        return ((T *)self)->fn_008e91b0(a1, 0, a3);
+    char out[100];
+    char *nation_adjective;
+    s8 value = ((T *)news)->get_value(1);
+    s8 value_2 = ((T *)news)->get_value(2);
+    s32 nation_index = ((T *)news)->get_value(5);
+    if (part == 0) {
+        return (char *)((T *)this)->compose_deadline_news((s32)news, 0, (s32)out_text);
     }
-    v2 = v3 * 290;
-    v1 = fn_006181d0(v2 + g_00ae23a8, (u32)local_64, 100, 2);
-    if (v4 == 3) {
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_0098a148, 100, 100, (u32)local_64);
+    s32 value_3 = nation_index * 290;
+    nation_adjective = (char *)get_nation_adjective((Nation *)(value_3 + g_00ae23a8), out, 100, 2);
+    if (value == 3) {
+        format_text(text_buffer, window_news_format_2, 100, 100, out);
     } else {
-        if (v4 == 0) {
-            if (v5 < 2) {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009cce90, 100, 100, (u32)local_64);
+        if (value == 0) {
+            if (value_2 < 2) {
+                format_text(text_buffer, g_009cce90, 100, 100, out);
             } else {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009eab38, 100, 100, (u32)local_64);
+                format_text(text_buffer, g_009eab38, 100, 100, out);
             }
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(v2 + g_00ae23a8));
+            out_text->set_text(text_buffer);
+            return out_text->add_replacement(out, 2005, (s32)get_national_team((Nation *)(value_3 + g_00ae23a8)));
         }
-        if (v4 == 1) {
-            if (v5 < 2) {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009eaae8, 100, 100, (u32)local_64);
+        if (value == 1) {
+            if (value_2 < 2) {
+                format_text(text_buffer, g_009eaae8, 100, 100, out);
             } else {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009eaa94, 100, 100, (u32)local_64);
+                format_text(text_buffer, g_009eaa94, 100, 100, out);
             }
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(v2 + g_00ae23a8));
+            out_text->set_text(text_buffer);
+            return out_text->add_replacement(out, 2005, (s32)get_national_team((Nation *)(value_3 + g_00ae23a8)));
         }
-        if (v4 == 2) {
-            if (v5 < v4) {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009ccd2c, 100, 100, (u32)local_64);
+        if (value == 2) {
+            if (value_2 < value) {
+                format_text(text_buffer, g_009ccd2c, 100, 100, out);
             } else {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009eaa3c, 100, 100, (u32)local_64);
+                format_text(text_buffer, g_009eaa3c, 100, 100, out);
             }
         } else {
-            return v1;
+            return nation_adjective;
         }
     }
-    ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-    return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(v2 + g_00ae23a8));
+    out_text->set_text(text_buffer);
+    return out_text->add_replacement(out, 2005, (s32)get_national_team((Nation *)(value_3 + g_00ae23a8)));
 }

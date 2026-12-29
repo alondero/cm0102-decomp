@@ -1,63 +1,42 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009a7ff8[];
-extern "C" u8 g_009a8108[];
-extern "C" u8 g_009a8120[];
-extern "C" u8 g_00a8d514[];
-extern "C" u8 g_00a8eb04[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae26c4[];
-extern "C" u8 g_00ae28bc[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
-void fn_008e55c0();
-struct T {
-    void fn_008c7070(s32, s32, s16, u32, s32);
-};
-
-void T::fn_008c7070(s32 a1, s32 a2, s16 a3, u32 a4, s32 a5)
+void TransferManager::add_work_permit(Person *person, Nation *nation, s16 year, u32 value, s32 resort)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v3 = *(s32 *)(self + 2370);
-    if (*(s32 *)(self + 2366) == v3) {
-        v4 = *(s32 *)(self + 2362);
-        v2 = v3 + 30;
-        *(s32 *)(self + 2370) = v2;
-        if (v4 != 0) {
-            v1 = fn_00945667(v4, v2 * 14);
+    char file_type[256];
+    char file_name[256];
+    char *allocate_2;
+    char *records;
+    s32 capacity = this->field_942;
+    if (this->work_permit_count == capacity) {
+        records = this->work_permits;
+        s32 new_capacity = capacity + 30;
+        this->field_942 = new_capacity;
+        if (records != 0) {
+            allocate_2 = (char *)fn_00945667((s32)records, new_capacity * 14);
         } else {
-            v1 = fn_00944e46(v2 * 14);
+            allocate_2 = (char *)allocate(new_capacity * 14);
         }
-        *(s32 *)(self + 2362) = v1;
-        if (v1 == 0) {
-            fn_00944cff((u32)g_00a8d514, 0, 0, (u32)local_100, (u32)local_200);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)local_100, (u32)local_200, 0x1b1b, (u32)g_00a8eb04);
-            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108);
-            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0);
-            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+        this->work_permits = allocate_2;
+        if (allocate_2 == 0) {
+            split_path(transfer_manager_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x1b1b, g_00a8eb04);
+            format_text(message_title, error_title_2);
+            format_text(message_body, error_message_format, message_text);
+            show_message(message_title, message_body, 0);
             return;
         }
     }
-    *(s32 *)(*(s32 *)(self + 2362) + *(s32 *)(self + 2366) * 14) = *(s32 *)a1;
-    *(s32 *)(*(s32 *)(self + 2362) + *(s32 *)(self + 2366) * 14 + 10) = *(s32 *)a2;
-    *(s16 *)(*(s32 *)(self + 2362) + *(s32 *)(self + 2366) * 14 + 8) = a3;
-    *(s16 *)(*(s32 *)(self + 2362) + *(s32 *)(self + 2366) * 14 + 6) = 0;
-    *(s16 *)(*(s32 *)(self + 2362) + *(s32 *)(self + 2366) * 14 + 4) = 0;
-    *(s32 *)(self + 2366) += 1;
-    *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8) = *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8) | 32;
-    if (a5 != 0) {
-        fn_00945333(*(s32 *)(self + 2362), *(s32 *)(self + 2366), 14, (u32)fn_008e55c0);
+    *(s32 *)((s32)this->work_permits + this->work_permit_count * 14) = *(s32 *)person;
+    *(s32 *)((s32)this->work_permits + this->work_permit_count * 14 + 10) = *(s32 *)nation;
+    *(s16 *)((s32)this->work_permits + this->work_permit_count * 14 + 8) = year;
+    *(s16 *)((s32)this->work_permits + this->work_permit_count * 14 + 6) = 0;
+    *(s16 *)((s32)this->work_permits + this->work_permit_count * 14 + 4) = 0;
+    this->work_permit_count++;
+    *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) | 32;
+    if (resort != 0) {
+        here::fn_00945333((s32)this->work_permits, this->work_permit_count, 14, (u32)compare_ids_empty_last);
     }
 }

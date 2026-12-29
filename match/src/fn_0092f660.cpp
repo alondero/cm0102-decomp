@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0092f660(s32 a1, s32 a2)
+s32 compare_by_pot(s32 first, s32 second)
 {
-    return *(s8 *)(a1 + 4) - *(s8 *)(a2 + 4);
+    return *(s8 *)(first + 4) - *(s8 *)(second + 4);
 }

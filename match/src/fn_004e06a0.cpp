@@ -1,20 +1,15 @@
-#include "match.h"
-
-extern "C" u8 g_00b74450[];
-extern "C" void fn_00944c94(s32);
+#include "game.h"
 struct T {
-    void fn_005a53c0();
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
+    void do_nothing();  // fn_005a53c0
 };
 
-void fn_004e06a0()
+void release_offer_page()
 {
-    s32 v1;
-    v1 = ((T *)(u32)g_00b74450)->fn_007ff010(2);
-    if (v1 != 0) {
-        ((T *)v1)->fn_005a53c0();
-        fn_00944c94(v1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
+    TrainingScreens *page_value;
+    page_value = (TrainingScreens *)screens.get_page_value(2);
+    if (page_value != 0) {
+        ((T *)page_value)->do_nothing();
+        delete_object((s32)page_value);
+        screens.set_page_value(2, 0, 0);
     }
 }

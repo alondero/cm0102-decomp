@@ -1,84 +1,72 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_004cb0a0(s32, s32, s32);
-    void fn_00867240(s32);
-    void fn_008674e0(s32);
-};
-
-void T::fn_004cb0a0(s32 a1, s32 a2, s32 a3)
+void ContractManager::raise_happiness_after_playing(Person *person, Club *club, StaffContracts *contract)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    float v3;
-    double v4;
-    double v5;
-    s8 v6;
-    if (a3 != 0 && a2 != 0 && a1 != 0 && *(s32 *)(a1 + 97) != 0) {
-        v5 = (float)(*(s16 *)(*(s32 *)(a1 + 97) + 11) - *(s16 *)(a2 + 128)) + (float)*(s8 *)(a1 + 24) * 417.0 - 11680.0;
-        if (v5 < 0.0) {
-            v4 = v5 * 6.6e-05;
+    double number;
+    if (contract != 0 && club != 0 && person != 0 && person->player != 0) {
+        double status_gap = (float)(person->player->current_reputation - club->reputation) + (float)*(s8 *)&person->year_of_birth * 417.0 - 11680.0;
+        if (status_gap < 0.0) {
+            number = status_gap * 6.6e-05;
         } else {
-            v4 = v5 / 15000.0;
+            number = status_gap / 15000.0;
         }
-        v3 = v4 + 1.0;
-        v3 = 0.01 > v3 ? 0.01 : 2.0 < v3 ? 2.0 : v3;
-        v2 = (s32)((float)(*(s8 *)(a3 + 63) + 5) / v3);
-        if (v2 > 10) {
-            v2 = 10;
+        float divisor = number + 1.0;
+        divisor = 0.01 > divisor ? 0.01 : 2.0 < divisor ? 2.0 : divisor;
+        s8 boost = (s32)((float)(contract->field_3f + 5) / divisor);
+        if (boost > 10) {
+            boost = 10;
         }
-        v1 = *(s32 *)(a3 + 69);
-        v6 = 100;
-        if ((s8)(v1 & 2) != 0) {
-            v6 = 50;
+        s32 value = contract->field_45;
+        s8 mood = 100;
+        if ((s8)(value & 2) != 0) {
+            mood = 50;
         }
-        if ((s8)(v1 & 1) != 0) {
-            v6 = v6 - 50;
+        if ((s8)(value & 1) != 0) {
+            mood -= 50;
         }
-        if (v6 >= -50) {
-            if ((s8)(v1 & 8) != 0) {
-                v6 = v6 - 50;
+        if (mood >= -50) {
+            if ((s8)(value & 8) != 0) {
+                mood -= 50;
             }
-            if (v6 >= -50) {
-                if ((s8)(v1 & 32) != 0) {
-                    v6 = v6 - 50;
+            if (mood >= -50) {
+                if ((s8)(value & 32) != 0) {
+                    mood -= 50;
                 }
-                if (v6 >= -50) {
-                    if ((s8)(v1 & 64) != 0) {
-                        v6 = v6 - 50;
+                if (mood >= -50) {
+                    if ((s8)(value & 64) != 0) {
+                        mood -= 50;
                     }
-                    if (v6 >= -50) {
-                        if ((s8)(v1 & 128) != 0) {
-                            v6 = v6 - 50;
+                    if (mood >= -50) {
+                        if ((s8)(value & 128) != 0) {
+                            mood -= 50;
                         }
-                        if (v6 >= -50 && (v1 & 256) != 0) {
-                            v6 = v6 - 50;
+                        if (mood >= -50 && (value & 256) != 0) {
+                            mood -= 50;
                         }
                     }
                 }
             }
         }
-        if (*(s8 *)(a3 + 68) + v2 > 100) {
-            *(s8 *)(a3 + 68) = 100;
+        if (contract->mood + boost > 100) {
+            contract->mood = 100;
         } else {
-            if (*(s8 *)(a3 + 68) + v2 < -100) {
-                *(s8 *)(a3 + 68) = -100;
+            if (contract->mood + boost < -100) {
+                contract->mood = -100;
             } else {
-                *(s8 *)(a3 + 68) = *(s8 *)(a3 + 68) + v2;
+                contract->mood += boost;
             }
         }
-        if (*(s8 *)(a3 + 68) > v6) {
-            *(s8 *)(a3 + 68) = v6;
+        if (contract->mood > mood) {
+            contract->mood = mood;
         }
-        if (*(s8 *)(a3 + 73) == 0 && (v2 > 5 && *(s8 *)(a3 + 68) + v2 > 0 || *(s8 *)(a3 + 61) >= -v2 + 75)) {
-            if ((s8)(v1 & 4) != 0) {
-                ((T *)a3)->fn_008674e0(4);
+        if (contract->field_49 == 0 && (boost > 5 && contract->mood + boost > 0 || contract->happiness >= -boost + 75)) {
+            if ((s8)(value & 4) != 0) {
+                contract->clear_complaint(4);
             }
-            if ((s8)(*(s8 *)(a3 + 69) & 16) != 0) {
-                ((T *)a3)->fn_008674e0(16);
+            if ((s8)(*(s8 *)&contract->field_45 & 16) != 0) {
+                contract->clear_complaint(16);
             }
         }
-        ((T *)a3)->fn_00867240(0);
+        contract->check_transfer_request(0);
     }
 }

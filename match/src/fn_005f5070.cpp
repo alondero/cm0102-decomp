@@ -1,40 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae23b4[];
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-struct T {
-    void fn_005f5070(s32);
-};
-
-void T::fn_005f5070(s32 a1)
+void HolCup::save_entrant_clubs(char *file)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    fn_00945ce6(self + 242, 4, 1, a1);
-    v2 = 0;
-    if (*(s32 *)(self + 242) > 0) {
+    write_file((s32)&this->entrant_count, 4, 1, file);
+    s32 count = 0;
+    if (this->entrant_count > 0) {
         do {
-            if (*(s32 *)(*(s32 *)(self + 238) + v2 * 4) != 0) {
-                *(s32 *)(*(s32 *)(self + 238) + v2 * 4) = *(s32 *)*(s32 *)(*(s32 *)(self + 238) + v2 * 4);
+            if (((s32 *)this->entrant_clubs)[count] != 0) {
+                ((s32 *)this->entrant_clubs)[count] = *(s32 *)((s32 *)this->entrant_clubs)[count];
             } else {
-                *(s32 *)(*(s32 *)(self + 238) + v2 * 4) = -1;
+                ((s32 *)this->entrant_clubs)[count] = -1;
             }
-            v2 = v2 + 1;
-        } while (v2 < *(s32 *)(self + 242));
+            count++;
+        } while (count < this->entrant_count);
     }
-    if (*(s32 *)(self + 238) != 0) {
-        fn_00945ce6(*(s32 *)(self + 238), 4, *(s32 *)(self + 242), a1);
+    if (this->entrant_clubs != 0) {
+        write_file((s32)this->entrant_clubs, 4, this->entrant_count, file);
     }
-    v1 = 0;
-    if (*(s32 *)(self + 242) > 0) {
+    s32 count_2 = 0;
+    if (this->entrant_count > 0) {
         do {
-            if (*(s32 *)(*(s32 *)(self + 238) + v1 * 4) != -1) {
-                *(s32 *)(*(s32 *)(self + 238) + v1 * 4) = *(s32 *)g_00ae23b4 + *(s32 *)(*(s32 *)(self + 238) + v1 * 4) * 581;
+            if (((s32 *)this->entrant_clubs)[count_2] != -1) {
+                ((s32 *)this->entrant_clubs)[count_2] = (s32)&clubs[((s32 *)this->entrant_clubs)[count_2]];
             } else {
-                *(s32 *)(*(s32 *)(self + 238) + v1 * 4) = 0;
+                ((s32 *)this->entrant_clubs)[count_2] = 0;
             }
-            v1 = v1 + 1;
-        } while (v1 < *(s32 *)(self + 242));
+            count_2++;
+        } while (count_2 < this->entrant_count);
     }
 }

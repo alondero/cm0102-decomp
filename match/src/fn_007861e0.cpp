@@ -1,62 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a693ec[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_00785d40(s32, s32, s32);
-    s32 fn_007861e0(s32, s32);
-};
-
-s32 T::fn_007861e0(s32 a1, s32 a2)
+Club *NewsObject::send_to_club(char *news, Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (a1 == 0) {
+    Person *manager;
+    if (news == 0) {
         {
-            u8 local_200[256];
+            char unused[256];
             {
-                u8 local_100[256];
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_00a693ec, a1, a1, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 0x2026);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+                char unused_2[256];
+                REPORT_ERROR(news_source, 0x2026);
                 return 0;
             }
         }
     } else {
-        if (a2 == 0) {
+        if (club == 0) {
             {
-                u8 local_200_2[256];
+                char unused_3[256];
                 {
-                    u8 local_100_2[256];
-                    {
-                        u8 file_name_2[256];
-                        u8 file_type_2[256];
-                        fn_00944cff((u32)g_00a693ec, a2, a2, (s32)file_name_2, (s32)file_type_2);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_2, (s32)file_type_2, 0x202e);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
-                    }
+                    char unused_4[256];
+                    REPORT_ERROR(news_source, 0x202e);
                     return 0;
                 }
             }
         } else {
-            v1 = *(s32 *)(a2 + 207);
-            *(s8 *)(a1 + 222) = 0;
-            if (v1 != 0 && *(s32 *)v1 >= *(s32 *)g_00ae2364 - 16) {
-                return ((T *)self)->fn_00785d40(a1, v1, 0);
+            manager = club->manager;
+            news[222] = 0;
+            if (manager != 0 && *(s32 *)manager >= person_count - 16) {
+                return (Club *)deliver_news(news, manager, 0);
             }
         }
     }

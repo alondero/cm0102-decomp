@@ -1,24 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae23b4[];
-
-s16 fn_00540020(s32 a1, s32 a2)
+s16 compare_club_indexes_by_reputation(s32 left, s32 right)
 {
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    v4 = 0;
-    v5 = *(s32 *)a1;
-    v2 = *(s32 *)a2;
-    v3 = *(s32 *)g_00ae23b4;
-    if (v5 > -1) {
-        v4 = *(s16 *)(v5 * 581 + v3 + 128);
+    Club *clubs_2;
+    s16 reputation = 0;
+    s32 value = *(s32 *)left;
+    s32 value_2 = *(s32 *)right;
+    clubs_2 = clubs;
+    if (value > -1) {
+        reputation = clubs_2[value].reputation;
     }
-    v1 = 0;
-    if (v2 > -1) {
-        v1 = *(s16 *)(v3 + v2 * 581 + 128);
+    s16 reputation_2 = 0;
+    if (value_2 > -1) {
+        reputation_2 = clubs_2[value_2].reputation;
     }
-    return v4 < v1 ? 1 : v4 <= v1 ? 0 : -1;
+    return reputation < reputation_2 ? 1 : reputation <= reputation_2 ? 0 : -1;
 }

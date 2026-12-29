@@ -1,100 +1,67 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b7420[];
-extern "C" u8 g_009b7444[];
-extern "C" u8 g_009b7464[];
-extern "C" u8 g_009b7484[];
-extern "C" u8 g_009b74f8[];
-extern "C" u8 g_009b7528[];
-extern "C" u8 g_009b756c[];
-extern "C" u8 g_009b75b0[];
-extern "C" u8 g_009b75dc[];
-extern "C" u8 g_009b7600[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_009ccaa0[];
-extern "C" u8 g_009ccacc[];
-extern "C" u8 g_009ccad8[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s8 *strcpy(s8 *, s8 *);
-
-u32 fn_005b7ab0(s16 a1, s32 a2, s32 a3)
+u32 describe_single_position(s16 position, char *out, s32 size)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a2 == 0 || a3 < 100) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 3478);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    if (out == 0 || size < 100) {
+        REPORT_ERROR(formation_source, 3478);
         return 0;
     } else {
-        *(s8 *)a2 = 0;
-        if (a1 == 1) {
-            fn_0066f4e0(a2, (u32)g_009b7600);
+        *out = 0;
+        if (position == 1) {
+            format_text(out, g_009b7600);
             return 1;
         }
-        if (a1 == 2) {
-            fn_0066f4e0(a2, (u32)g_009b75dc);
+        if (position == 2) {
+            format_text(out, g_009b75dc);
             return 1;
         }
-        if (a1 == 4) {
-            fn_0066f4e0(a2, (u32)g_009b75b0);
+        if (position == 4) {
+            format_text(out, g_009b75b0);
             return 1;
         }
-        if (a1 == 8) {
-            fn_0066f4e0(a2, (u32)g_009b756c);
+        if (position == 8) {
+            format_text(out, g_009b756c);
             return 1;
         }
-        if (a1 == 16) {
-            fn_0066f4e0(a2, (u32)g_009b74f8);
+        if (position == 16) {
+            format_text(out, g_009b74f8);
             return 1;
         }
-        if (a1 == 32) {
-            fn_0066f4e0(a2, (u32)g_009b7528);
+        if (position == 32) {
+            format_text(out, g_009b7528);
             return 1;
         }
-        if (a1 == 64) {
-            fn_0066f4e0(a2, (u32)g_009b7484, (u32)g_00ad9c64);
+        if (position == 64) {
+            format_text(out, g_009b7484, empty_text);
             return 1;
         }
-        if (a1 == 128) {
-            fn_0066f4e0(a2, (u32)g_009b7444);
+        if (position == 128) {
+            format_text(out, g_009b7444);
             return 1;
         }
-        if (a1 == 256) {
-            fn_0066f4e0(a2, (u32)g_009ccacc);
+        if (position == 256) {
+            format_text(out, g_009ccacc);
             return 1;
         }
-        if (a1 == 512) {
-            fn_0066f4e0(a2, (u32)g_009b7420);
+        if (position == 512) {
+            format_text(out, g_009b7420);
             return 1;
         }
-        if (a1 == 1024) {
-            fn_0066f4e0(a2, (u32)g_009ccaa0);
+        if (position == 1024) {
+            format_text(out, g_009ccaa0);
             return 1;
         }
-        if (a1 == 2048) {
-            fn_0066f4e0(a2, (u32)g_009b7464);
+        if (position == 2048) {
+            format_text(out, g_009b7464);
             return 1;
         }
-        if (a1 == 0x1000) {
-            fn_0066f4e0(a2, (u32)g_009ccad8);
+        if (position == 0x1000) {
+            format_text(out, g_009ccad8);
             return 1;
         }
-        strcpy((s8 *)a2, (s8 *)g_00ad9c64);
+        strcpy(out, empty_text);
         return 1;
     }
 }

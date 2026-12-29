@@ -1,154 +1,132 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_005e7aa0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s16 a8, s32 a9)
+void plot_curve_points(s32 pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    v1 = (s16)(a3 + 1);
-    v12 = (s16)(a2 + 1);
-    v2 = (a6 - a4 + 1) / 2 + a4;
-    v4 = (a7 - a5 + 1) / 2 + a5;
-    if (a2 < v12) {
-        v14 = v4 + a3;
-        v17 = v4 - a3;
-        v19 = a2 + v2;
-        v15 = v2 - a2;
-        v13 = a2;
+    s32 value = (s16)(y_offset + 1);
+    s32 value_2 = (s16)(x_offset + 1);
+    s32 value_3 = (right - left + 1) / 2 + left;
+    s32 value_4 = (bottom - top + 1) / 2 + top;
+    if (x_offset < value_2) {
+        s32 value_5 = value_4 + y_offset;
+        s32 value_6 = value_4 - y_offset;
+        s32 count = x_offset + value_3;
+        s32 count_2 = value_3 - x_offset;
+        s32 count_3 = x_offset;
         do {
-            if (v14 >= a5 - 1 && v14 <= a7 + 1 && v19 >= a4 - 1 && v19 <= a6 + 1) {
-                if (a9 != 0) {
-                    v21 = a3 + v4 - a5;
-                    if (v19 < *(s32 *)(a9 + v21 * 8 + 8)) {
-                        *(s32 *)(a9 + v21 * 8 + 8) = v19;
+            if (value_5 >= top - 1 && value_5 <= bottom + 1 && count >= left - 1 && count <= right + 1) {
+                if (spans != 0) {
+                    s32 value_7 = y_offset + value_4 - top;
+                    if (count < *(s32 *)((s32)spans + value_7 * 8 + 8)) {
+                        *(s32 *)((s32)spans + value_7 * 8 + 8) = count;
                     }
-                    if (v19 > *(s32 *)(a9 + v21 * 8 + 12)) {
-                        *(s32 *)(a9 + v21 * 8 + 12) = v19;
+                    if (count > *(s32 *)((s32)spans + value_7 * 8 + 12)) {
+                        *(s32 *)((s32)spans + value_7 * 8 + 12) = count;
                     }
                 }
-                *(s16 *)(a1 + v14 * 1600 + v13 * 2 + v2 * 2) = a8;
+                *(s16 *)(pixels + value_5 * 1600 + count_3 * 2 + value_3 * 2) = colour;
             }
-            if (v17 >= a5 - 1) {
-                if (v17 <= a7 + 1 && v19 >= a4 - 1 && v19 <= a6 + 1) {
-                    if (a9 != 0) {
-                        v20 = v17 - a5;
-                        if (v19 < *(s32 *)(a9 + v20 * 8 + 8)) {
-                            *(s32 *)(a9 + v20 * 8 + 8) = v19;
+            if (value_6 >= top - 1) {
+                if (value_6 <= bottom + 1 && count >= left - 1 && count <= right + 1) {
+                    if (spans != 0) {
+                        s32 value_8 = value_6 - top;
+                        if (count < *(s32 *)((s32)spans + value_8 * 8 + 8)) {
+                            *(s32 *)((s32)spans + value_8 * 8 + 8) = count;
                         }
-                        if (v19 > *(s32 *)(a9 + v20 * 8 + 12)) {
-                            *(s32 *)(a9 + v20 * 8 + 12) = v19;
+                        if (count > *(s32 *)((s32)spans + value_8 * 8 + 12)) {
+                            *(s32 *)((s32)spans + value_8 * 8 + 12) = count;
                         }
                     }
-                    *(s16 *)(a1 + v17 * 1600 + v13 * 2 + v2 * 2) = a8;
+                    *(s16 *)(pixels + value_6 * 1600 + count_3 * 2 + value_3 * 2) = colour;
                 }
-                if (v17 <= a7 + 1 && v15 >= a4 - 1 && v15 <= a6 + 1) {
-                    if (a9 != 0) {
-                        v18 = v17 - a5;
-                        if (v15 < *(s32 *)(a9 + v18 * 8 + 8)) {
-                            *(s32 *)(a9 + v18 * 8 + 8) = v15;
+                if (value_6 <= bottom + 1 && count_2 >= left - 1 && count_2 <= right + 1) {
+                    if (spans != 0) {
+                        s32 value_9 = value_6 - top;
+                        if (count_2 < *(s32 *)((s32)spans + value_9 * 8 + 8)) {
+                            *(s32 *)((s32)spans + value_9 * 8 + 8) = count_2;
                         }
-                        if (v15 > *(s32 *)(a9 + v18 * 8 + 12)) {
-                            *(s32 *)(a9 + v18 * 8 + 12) = v15;
+                        if (count_2 > *(s32 *)((s32)spans + value_9 * 8 + 12)) {
+                            *(s32 *)((s32)spans + value_9 * 8 + 12) = count_2;
                         }
                     }
-                    *(s16 *)(a1 + v17 * 1600 + v2 * 2 - v13 * 2) = a8;
+                    *(s16 *)(pixels + value_6 * 1600 + value_3 * 2 - count_3 * 2) = colour;
                 }
             }
-            if (v14 >= a5 - 1 && v14 <= a7 + 1 && v15 >= a4 - 1 && v15 <= a6 + 1) {
-                if (a9 != 0) {
-                    v16 = a3 + v4 - a5;
-                    if (v15 < *(s32 *)(a9 + v16 * 8 + 8)) {
-                        *(s32 *)(a9 + v16 * 8 + 8) = v15;
+            if (value_5 >= top - 1 && value_5 <= bottom + 1 && count_2 >= left - 1 && count_2 <= right + 1) {
+                if (spans != 0) {
+                    s32 value_10 = y_offset + value_4 - top;
+                    if (count_2 < *(s32 *)((s32)spans + value_10 * 8 + 8)) {
+                        *(s32 *)((s32)spans + value_10 * 8 + 8) = count_2;
                     }
-                    if (v15 > *(s32 *)(a9 + v16 * 8 + 12)) {
-                        *(s32 *)(a9 + v16 * 8 + 12) = v15;
+                    if (count_2 > *(s32 *)((s32)spans + value_10 * 8 + 12)) {
+                        *(s32 *)((s32)spans + value_10 * 8 + 12) = count_2;
                     }
                 }
-                *(s16 *)(a1 + v14 * 1600 + v2 * 2 - v13 * 2) = a8;
+                *(s16 *)(pixels + value_5 * 1600 + value_3 * 2 - count_3 * 2) = colour;
             }
-            v13 = v13 + 1;
-            v19 = v19 + 1;
-            v15 = v15 - 1;
-        } while (v13 < v12);
+            count_3++;
+            count++;
+            count_2--;
+        } while (count_3 < value_2);
     }
-    if (a3 < v1) {
-        v7 = v4 - a2;
-        v3 = a2 + v4;
-        v5 = v2 - a3;
-        v9 = a3 + v2;
+    if (y_offset < value) {
+        s32 value_11 = value_4 - x_offset;
+        s32 value_12 = x_offset + value_4;
+        s32 count_4 = value_3 - y_offset;
+        s32 count_5 = y_offset + value_3;
         do {
-            if (v3 >= a5 - 1 && v3 <= a7 + 1 && v9 >= a4 - 1 && v9 <= a6 + 1) {
-                if (a9 != 0) {
-                    v11 = v4 + a2 - a5;
-                    if (v9 < *(s32 *)(a9 + v11 * 8 + 8)) {
-                        *(s32 *)(a9 + v11 * 8 + 8) = v9;
+            if (value_12 >= top - 1 && value_12 <= bottom + 1 && count_5 >= left - 1 && count_5 <= right + 1) {
+                if (spans != 0) {
+                    s32 value_13 = value_4 + x_offset - top;
+                    if (count_5 < *(s32 *)((s32)spans + value_13 * 8 + 8)) {
+                        *(s32 *)((s32)spans + value_13 * 8 + 8) = count_5;
                     }
-                    if (v9 > *(s32 *)(a9 + v11 * 8 + 12)) {
-                        *(s32 *)(a9 + v11 * 8 + 12) = v9;
+                    if (count_5 > *(s32 *)((s32)spans + value_13 * 8 + 12)) {
+                        *(s32 *)((s32)spans + value_13 * 8 + 12) = count_5;
                     }
                 }
-                *(s16 *)(a1 + v3 * 1600 + a3 * 2 + v2 * 2) = a8;
+                *(s16 *)(pixels + value_12 * 1600 + y_offset * 2 + value_3 * 2) = colour;
             }
-            if (v7 >= a5 - 1) {
-                if (v7 <= a7 + 1 && v9 >= a4 - 1 && v9 <= a6 + 1) {
-                    if (a9 != 0) {
-                        v10 = v7 - a5;
-                        if (v9 < *(s32 *)(a9 + v10 * 8 + 8)) {
-                            *(s32 *)(a9 + v10 * 8 + 8) = v9;
+            if (value_11 >= top - 1) {
+                if (value_11 <= bottom + 1 && count_5 >= left - 1 && count_5 <= right + 1) {
+                    if (spans != 0) {
+                        s32 value_14 = value_11 - top;
+                        if (count_5 < *(s32 *)((s32)spans + value_14 * 8 + 8)) {
+                            *(s32 *)((s32)spans + value_14 * 8 + 8) = count_5;
                         }
-                        if (v9 > *(s32 *)(a9 + v10 * 8 + 12)) {
-                            *(s32 *)(a9 + v10 * 8 + 12) = v9;
+                        if (count_5 > *(s32 *)((s32)spans + value_14 * 8 + 12)) {
+                            *(s32 *)((s32)spans + value_14 * 8 + 12) = count_5;
                         }
                     }
-                    *(s16 *)(a1 + v7 * 1600 + a3 * 2 + v2 * 2) = a8;
+                    *(s16 *)(pixels + value_11 * 1600 + y_offset * 2 + value_3 * 2) = colour;
                 }
-                if (v7 <= a7 + 1 && v5 >= a4 - 1 && v5 <= a6 + 1) {
-                    if (a9 != 0) {
-                        v8 = v7 - a5;
-                        if (v5 < *(s32 *)(a9 + v8 * 8 + 8)) {
-                            *(s32 *)(a9 + v8 * 8 + 8) = v5;
+                if (value_11 <= bottom + 1 && count_4 >= left - 1 && count_4 <= right + 1) {
+                    if (spans != 0) {
+                        s32 value_15 = value_11 - top;
+                        if (count_4 < *(s32 *)((s32)spans + value_15 * 8 + 8)) {
+                            *(s32 *)((s32)spans + value_15 * 8 + 8) = count_4;
                         }
-                        if (v5 > *(s32 *)(a9 + v8 * 8 + 12)) {
-                            *(s32 *)(a9 + v8 * 8 + 12) = v5;
+                        if (count_4 > *(s32 *)((s32)spans + value_15 * 8 + 12)) {
+                            *(s32 *)((s32)spans + value_15 * 8 + 12) = count_4;
                         }
                     }
-                    *(s16 *)(a1 + v7 * 1600 + v2 * 2 - a3 * 2) = a8;
+                    *(s16 *)(pixels + value_11 * 1600 + value_3 * 2 - y_offset * 2) = colour;
                 }
             }
-            if (v3 >= a5 - 1 && v3 <= a7 + 1 && v5 >= a4 - 1 && v5 <= a6 + 1) {
-                if (a9 != 0) {
-                    v6 = v4 + a2 - a5;
-                    if (v5 < *(s32 *)(a9 + v6 * 8 + 8)) {
-                        *(s32 *)(a9 + v6 * 8 + 8) = v5;
+            if (value_12 >= top - 1 && value_12 <= bottom + 1 && count_4 >= left - 1 && count_4 <= right + 1) {
+                if (spans != 0) {
+                    s32 value_16 = value_4 + x_offset - top;
+                    if (count_4 < *(s32 *)((s32)spans + value_16 * 8 + 8)) {
+                        *(s32 *)((s32)spans + value_16 * 8 + 8) = count_4;
                     }
-                    if (v5 > *(s32 *)(a9 + v6 * 8 + 12)) {
-                        *(s32 *)(a9 + v6 * 8 + 12) = v5;
+                    if (count_4 > *(s32 *)((s32)spans + value_16 * 8 + 12)) {
+                        *(s32 *)((s32)spans + value_16 * 8 + 12) = count_4;
                     }
                 }
-                *(s16 *)(a1 + v3 * 1600 + v2 * 2 - a3 * 2) = a8;
+                *(s16 *)(pixels + value_12 * 1600 + value_3 * 2 - y_offset * 2) = colour;
             }
-            a3 = a3 + 1;
-            v9 = v9 + 1;
-            v5 = v5 - 1;
-        } while (a3 < v1);
+            y_offset++;
+            count_5++;
+            count_4--;
+        } while (y_offset < value);
     }
 }

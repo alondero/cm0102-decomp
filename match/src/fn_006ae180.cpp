@@ -1,10 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-u8 __stdcall fn_006ae180(s32 a1, s8 a2)
+u8 __stdcall fn_006ae180(s32 record, s8 mode)
 {
-    if (a2 == 2) {
-        if (*(s8 *)(a1 + 127) == 20) {
+    if (mode == 2) {
+        if (*(s8 *)(record + 127) == 20) {
             return 0;
         }
     }

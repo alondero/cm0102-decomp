@@ -55,7 +55,7 @@ extern "C" s32 fn_0094d006(u32 file, const u8 *format, u32 *args)
             s32 width = 0;
             s32 is_64 = 0;
             s32 value = 0;
-            s64 value_64 = 0;
+            s64 place_2 = 0;
             u32 place;
             u32 *before;
             do {
@@ -75,7 +75,7 @@ extern "C" s32 fn_0094d006(u32 file, const u8 *format, u32 *args)
                         if (format[1] == '6' && format[2] == '4') {
                             format += 2;
                             is_64++;
-                            value_64 = 0;
+                            place_2 = 0;
                         } else {
                             ready++;
                         }
@@ -328,24 +328,24 @@ extern "C" s32 fn_0094d006(u32 file, const u8 *format, u32 *args)
                                 BACK;
                                 break;
                             }
-                            value_64 <<= 4;
+                            place_2 <<= 4;
                             c = fn_0094da2b(c);
                         } else {
                             if (is(c, DIGIT) == 0 || kind == 'o' && c >= '8') {
                                 BACK;
                                 break;
                             }
-                            value_64 = kind == 'o' ? value_64 << 3 : value_64 * 10;
+                            place_2 = kind == 'o' ? place_2 << 3 : place_2 * 10;
                         }
                         digits++;
-                        value_64 += c - '0';
+                        place_2 += c - '0';
                         if (limited != 0 && --width == 0) {
                             break;
                         }
                         NEXT;
                     }
                     if (negative != 0) {
-                        value_64 = -value_64;
+                        place_2 = -place_2;
                     }
                 } else {
                     while (ready == 0) {
@@ -383,7 +383,7 @@ extern "C" s32 fn_0094d006(u32 file, const u8 *format, u32 *args)
                 filled++;
             store:
                 if (is_64 != 0) {
-                    *(s64 *)place = value_64;
+                    *(s64 *)place = place_2;
                 } else if (is_long != 0) {
                     *(s32 *)place = value;
                 } else {

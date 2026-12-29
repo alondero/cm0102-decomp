@@ -3,8 +3,8 @@
 
 struct RT { s32 num; char *txt; };
 extern "C" RT g_00ad95d8[];
-extern "C" s32 g_00de3000;
-extern "C" s32 g_00ad6c44;
+extern "C" s32 error_output_mode;  // g_00de3000
+extern "C" s32 application_type;  // g_00ad6c44
 extern "C" char g_00971944[];
 extern "C" char g_00a159ac[];
 extern "C" char g_00971928[];
@@ -32,7 +32,7 @@ extern "C" void fn_0094eae4(s32 rterrnum)
         }
     }
     if (rterrnum == g_00ad95d8[tblindx].num) {
-        if (g_00de3000 == 1 || (g_00de3000 == 0 && g_00ad6c44 == 1)) {
+        if (error_output_mode == 1 || (error_output_mode == 0 && application_type == 1)) {
             g_009670e0(g_00967098(0xfffffff4), g_00ad95d8[tblindx].txt, fn_009488e0(g_00ad95d8[tblindx].txt), &bytes_written, 0);
         } else if (rterrnum != 0xfc) {
             char progname[260];

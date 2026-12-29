@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_004c0e10(u8);
-    void fn_004c0e30();
-};
-
-u32 T::fn_004c0e10(u8 flags)
+ConChamp *ConChamp::delete_continental_championship(u8 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_004c0e30();
+    ((ConChamp *)self)->destroy_bra_cup();
     if (flags & 1) {
-        fn_00944c94((void *)self);
+        delete_object((s32)(void *)self);
     }
-    return self;
+    return (ConChamp *)self;
 }

@@ -1,19 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00969084[];
-struct T {
-    float fn_0079d3e0(u32);
-};
-
-float T::fn_0079d3e0(u32 key)
+float OfficialsManager::get_official_rating(u32 key)
 {
     u32 self = (u32)this;
-    u32 index;
-    u32 base;
+    char *base;
     if (key == 0) {
-        return *(float *)g_00969084;
+        return g_00969084;
     }
-    index = *(u32 *)key;
-    base = *(u32 *)self;
-    return *(float *)(base + index * 17u + 4u);
+    u32 index = *(u32 *)key;
+    base = (char *)*(u32 *)self;
+    return *(float *)((u32)base + index * 17u + 4u);
 }

@@ -1,59 +1,44 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009671bc[];
-extern "C" u8 g_009671c0[];
-extern "C" u8 g_009671c8[];
-extern "C" u8 g_009cd804[];
-extern "C" u8 g_00aebe1c[];
-extern "C" u8 g_00aebe20[];
-extern "C" u8 g_00aebe24[];
-
-void fn_005e81e0()
+void refresh_cursor()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v7 = *(s32 *)g_009cd804;
-    switch (v7) {
+    s32 value;
+    s32 value_2;
+    s32 arrow_cursor_2;
+    s32 value_3 = *(s32 *)&g_009cd804;
+    switch (value_3) {
     case 2:
-        v4 = (*(s32 (**)())g_009671c8)();
-        if (v4 != *(s32 *)g_00aebe20) {
-            v10 = *(s32 *)g_009671c0;
-            ((void (__stdcall *)(s32))v10)(0);
-            (*(void (__stdcall **)(s32))g_009671bc)(*(s32 *)g_00aebe20);
-            ((s32 (__stdcall *)(s32))v10)(1);
+        arrow_cursor_2 = (*(s32 (**)())g_009671c8)();
+        if (arrow_cursor_2 != arrow_cursor) {
+            s32 show_cursor_import_2 = show_cursor_import;
+            ((void (__stdcall *)(s32))show_cursor_import_2)(0);
+            (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(arrow_cursor);
+            ((s32 (__stdcall *)(s32))show_cursor_import_2)(1);
             return;
         }
         break;
     case 1:
-        v3 = (*(s32 (**)())g_009671c8)();
-        if (v3 != *(s32 *)g_00aebe1c) {
-            v9 = *(s32 *)g_009671c0;
-            ((void (__stdcall *)(s32))v9)(0);
-            (*(void (__stdcall **)(s32))g_009671bc)(*(s32 *)g_00aebe1c);
-            ((s32 (__stdcall *)(s32))v9)(1);
+        value_2 = (*(s32 (**)())g_009671c8)();
+        if (value_2 != g_00aebe1c) {
+            s32 show_cursor_import_3 = show_cursor_import;
+            ((void (__stdcall *)(s32))show_cursor_import_3)(0);
+            (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(g_00aebe1c);
+            ((s32 (__stdcall *)(s32))show_cursor_import_3)(1);
             return;
         }
-        v3;
+        value_2;
         return;
     case 0:
-        v2 = (*(s32 (**)())g_009671c8)();
-        if (v2 != *(s32 *)g_00aebe24) {
-            v8 = *(s32 *)g_009671c0;
-            ((void (__stdcall *)(s32))v8)(0);
-            (*(void (__stdcall **)(s32))g_009671bc)(*(s32 *)g_00aebe24);
-            v1 = ((s32 (__stdcall *)(s32))v8)(1);
-            v1;
+        value = (*(s32 (**)())g_009671c8)();
+        if (value != g_00aebe24) {
+            s32 show_cursor_import_4 = show_cursor_import;
+            ((void (__stdcall *)(s32))show_cursor_import_4)(0);
+            (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(g_00aebe24);
+            s32 value_4 = ((s32 (__stdcall *)(s32))show_cursor_import_4)(1);
+            value_4;
             return;
         }
-        v2;
+        value;
         return;
     }
 }

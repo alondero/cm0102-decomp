@@ -1,180 +1,121 @@
-#include "match.h"
+#include "game.h"
+SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
+#pragma pack(1)
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c4900[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004c08f0(s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_004a2540(s32, s32);
-    void fn_00586900();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual s32 call(s32, s32, s32, s32); };
-
-void T::fn_00586900()
+void EuropeanCup::rank_entrants()
 {
-    u8 whole_frame[528];
-    s32 self = (s32)this;
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s16 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s32 v11;
-    u8 v12;
-    u8 v13;
-    s16 v14;
-    s16 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s16 v23;
-    s32 v24;
-    s16 v25;
-    s8 v26;
-    s16 v27;
-    s32 v28;
-    s16 v29;
-    s16 v30;
-    v15 = 0;
-    v14 = 0;
-    v26 = 1;
-    v11 = 1;
-    if (*(s32 *)(self + 8) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c4900, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 2075);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        u8 unused[4];
+        s32 value;
+        u8 unused_2[6];
+        s16 part_e;
+        u8 unused_3[512];
+    } frame;
+    s8 kind;
+    s8 kind_2;
+    s16 *pointer;
+    s16 value_2;
+    s16 index = 0;
+    s16 next = 0;
+    s8 kind_3 = 1;
+    s32 place = 1;
+    if (this->history == 0) {
+        REPORT_ERROR(european_cup_source, 2075);
         return;
     }
-    v1 = fn_00944e46(*(s16 *)(self + 54) * 4);
-    if (v1 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009c4900, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 2083);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 clubs_list = allocate(this->qualified_count * 4);
+    if (clubs_list == 0) {
+        REPORT_ERROR(european_cup_source, 2083);
         return;
     }
-    v30 = 0;
-    if (*(s16 *)(self + 54) > 0) {
+    s16 value_3 = 0;
+    if (this->qualified_count > 0) {
         do {
-            v29 = v30 + 1;
-            *(s32 *)(v1 + v30 * 4) = *(s32 *)(*(s32 *)(self + 20) + v30 * 6);
-            v30 = v29;
-        } while (v29 < *(s16 *)(self + 54));
+            value_2 = value_3 + 1;
+            ((s32 *)clubs_list)[value_3] = *(s32 *)(this->qualified + value_3 * 6);
+            value_3 = value_2;
+        } while (value_2 < this->qualified_count);
     }
-    fn_004c08f0(v1, *(s16 *)(self + 54));
-    v20 = ((V3c_0 *)self)->call(12, (u32)&(*(s32 *)(whole_frame + 4)), (u32)&(*(s16 *)(whole_frame + 14)), 0);
-    v23 = *&(*(s32 *)(whole_frame + 4)) - 1;
-    if (v23 >= 0) {
-        v22 = v23;
-        v21 = v22 + 1;
-        v24 = v20 + v22 * 104 + 26;
+    sort_clubs_by_strength(clubs_list, this->qualified_count);
+    s32 value_4 = ((V3c_0 *)(s32)this)->call(12, (u32)&frame.value, (u32)&frame.part_e, 0);
+    s16 value_5 = frame.value - 1;
+    if (value_5 >= 0) {
+        s32 value_6 = value_5;
+        s32 count = value_6 + 1;
+        pointer = (s16 *)(value_4 + value_6 * 104 + 26);
         do {
-            v13 = v11;
-            v28 = v22;
-            if (v22 == *(s16 *)&(*(s32 *)(whole_frame + 4)) - 1) {
-                v27 = 0;
-                v28 = v22;
-                if (*(s16 *)v24 > 0) {
+            u8 count_2 = place;
+            s32 value_7 = value_6;
+            if (value_6 == *(s16 *)&frame.value - 1) {
+                s16 count_3 = 0;
+                value_7 = value_6;
+                if (*pointer > 0) {
                     do {
-                        ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + v15++ * 4), v26);
-                        v13 = v13 + 1;
-                        v11 = v13;
-                        v27 = v27 + 1;
-                    } while (v27 < *(s16 *)v24);
-                    v28 = v22;
+                        this->history->add_club_result((Club *)((s32 *)clubs_list)[index++], kind_3);
+                        count_2++;
+                        place = count_2;
+                        count_3++;
+                    } while (count_3 < *pointer);
+                    value_7 = value_6;
                 }
             }
-            v12 = v11;
-            v26 = v11;
-            v25 = 0;
-            if (*(s16 *)v24 > 0) {
+            u8 count_4 = place;
+            kind_3 = place;
+            s16 count_5 = 0;
+            if (*pointer > 0) {
                 do {
-                    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + v15++ * 4), v26);
-                    v12 = v12 + 1;
-                    v11 = v12;
-                    v25 = v25 + 1;
-                } while (v25 < *(s16 *)v24);
-                v28 = v22;
+                    this->history->add_club_result((Club *)((s32 *)clubs_list)[index++], kind_3);
+                    count_4++;
+                    place = count_4;
+                    count_5++;
+                } while (count_5 < *pointer);
+                value_7 = value_6;
             }
-            v22 = v28 - 1;
-            v24 = v24 - 104;
-            v21 = v21 - 1;
-        } while (v21 != 0);
-        v14 = v15;
+            value_6 = value_7 - 1;
+            pointer -= 52;
+            count--;
+        } while (count != 0);
+        next = index;
     }
-    v10 = v11;
-    fn_009452ca(v20);
-    v18 = 2;
+    s8 kind_4 = place;
+    free_memory(value_4);
+    s32 count_6 = 2;
     do {
-        v19 = 4;
-        v9 = v10 + 4;
-        do {
-            ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + v14++ * 4), v10);
-            v19 = v19 - 1;
-        } while (v19 != 0);
-        v18 = v18 - 1;
-        v10 = v9;
-    } while (v18 != 0);
-    v16 = 2;
+        kind_2 = kind_4 + 4;
+        for (s32 left = 4; left != 0; left--) {
+            this->history->add_club_result((Club *)((s32 *)clubs_list)[next++], kind_4);
+        }
+        count_6--;
+        kind_4 = kind_2;
+    } while (count_6 != 0);
+    s32 count_7 = 2;
     do {
-        v17 = 8;
-        v7 = v9 + 8;
+        kind = kind_2 + 8;
+        for (s32 left_2 = 8; left_2 != 0; left_2--) {
+            this->history->add_club_result((Club *)((s32 *)clubs_list)[next++], kind_2);
+        }
+        count_7--;
+        kind_2 = kind;
+    } while (count_7 != 0);
+    s16 value_8 = this->field_3c - 1;
+    if (value_8 >= 0) {
+        s32 value_9 = value_8;
+        s32 value_10 = value_9 * 104;
+        s32 count_8 = value_9 + 1;
         do {
-            ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + v14++ * 4), v9);
-            v17 = v17 - 1;
-        } while (v17 != 0);
-        v16 = v16 - 1;
-        v9 = v7;
-    } while (v16 != 0);
-    v4 = *(s16 *)(self + 60) - 1;
-    if (v4 >= 0) {
-        v3 = v4;
-        v5 = v3 * 104;
-        v2 = v3 + 1;
-        do {
-            v6 = 0;
-            v8 = v7;
-            if (*(s16 *)(*(s32 *)(self + 163) + v5 + 26) > 0) {
+            s16 count_9 = 0;
+            s8 count_10 = kind;
+            if (*(s16 *)(this->rounds + value_10 + 26) > 0) {
                 do {
-                    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + v14++ * 4), v7);
-                    v8 = v8 + 1;
-                    v6 = v6 + 1;
-                } while (v6 < *(s16 *)(*(s32 *)(self + 163) + v5 + 26));
-                v7 = v8;
+                    this->history->add_club_result((Club *)((s32 *)clubs_list)[next++], kind);
+                    count_10++;
+                    count_9++;
+                } while (count_9 < *(s16 *)(this->rounds + value_10 + 26));
+                kind = count_10;
             }
-            v5 = v5 - 104;
-            v2 = v2 - 1;
-        } while (v2 != 0);
+            value_10 -= 104;
+            count_8--;
+        } while (count_8 != 0);
     }
-    fn_009452ca(v1);
+    free_memory(clubs_list);
 }

@@ -1,25 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00942290(s32 a1, s32 a2)
+u32 find_font_table(Finance *font, s32 tag)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v1 = 0;
-    v3 = *(s32 *)a1;
-    v4 = *(s16 *)(v3 + 8);
-    if (0 < v4) {
-        v2 = *(s32 *)(v3 + 16);
-        v5 = v2;
-        while (v1 < v4) {
-            if (*(s32 *)(*(s32 *)v5 + 4) == a2) {
-                return *(s32 *)(v2 + v1 * 4);
+    s32 *entry;
+    s32 i = 0;
+    s32 directory = *(s32 *)font;
+    s32 table_count = *(s16 *)(directory + 8);
+    if (0 < table_count) {
+        s32 entries = *(s32 *)(directory + 16);
+        entry = (s32 *)entries;
+        while (i < table_count) {
+            if (*(s32 *)(*entry + 4) == tag) {
+                return ((s32 *)entries)[i];
             }
-            v1 = v1 + 1;
-            v5 = v5 + 4;
+            i++;
+            entry++;
         }
     }
     return 0;

@@ -1,45 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4afc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    void fn_00684230();
-    void fn_00687430(u8, s32, u8, s32);
-    u32 fn_0091ec00();
-};
-
-u32 T::fn_0091ec00()
+u32 League::setup_league_table_wc_oceania_league()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    *(s16 *)(self + 62) = 5;
-    v2 = fn_00944e46(295);
-    *(s32 *)(self + 177) = v2;
-    if (v2 == 0) {
-        fn_00944cff((u32)g_00ad4afc, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 587);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    char *memory;
+    this->team_count = 5;
+    memory = (char *)allocate(295);
+    this->table_entries = memory;
+    if (memory == 0) {
+        split_path(wc_oceania_league_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 587);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v1 = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    s8 i = 0;
+    if (this->team_count > 0) {
         do {
-            ((T *)self)->fn_00687430(v1, *(s32 *)(*(s32 *)(self + 239) + v1 * 8), 0, 0);
-            v1 = v1 + 1;
-        } while (v1 < *(s16 *)(self + 62));
+            set_table_entry(i, (Club *)*(s32 *)(*(s32 *)((s32)this + 239) + i * 8), 0, 0);
+            i++;
+        } while (i < this->team_count);
     }
-    ((T *)self)->fn_00684230();
+    send_group_draw_news();
     return 1;
 }

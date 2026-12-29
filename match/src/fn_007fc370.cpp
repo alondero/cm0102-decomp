@@ -1,11 +1,9 @@
-#include "match.h"
-
-extern "C" u8 g_00b74450[];
+#include "game.h"
 struct T {
     void fn_007fc530();
 };
 
-void fn_007fc370()
+void shutdown_screens()
 {
-    ((T *)(u32)g_00b74450)->fn_007fc530();
+    ((T *)&screens)->fn_007fc530();
 }

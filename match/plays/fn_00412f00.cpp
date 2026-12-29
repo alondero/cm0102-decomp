@@ -1,170 +1,149 @@
-#include "match.h"
-
-extern "C" s32 g_00b67a44;
-extern "C" s32 g_00de1f54;
+#include "game.h"
 struct T {
-    s32 fn_00842c00(s32, s32);
+    s32 alert_clubs_to_player(s32, s32);  // fn_00842c00
 };
-
+extern "C" s32 g_00de1f54;
 #pragma optimize("p", on)
-u32 fn_00412f00(s32 a1, s32 a2, s32 a3, s16 a4, s32 a5)
+
+u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floor, s32 is_player)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s16 v14;
-    s32 v15;
-    s32 v16;
-    s16 v17;
-    s16 v18;
-    s32 v19;
-    s16 v20;
-    s16 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s16 v25;
-    s16 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s16 v30;
-    s16 v31;
-    s32 v32;
-    s32 v33;
-    s16 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    v17 = a3;
-    v21 = a3;
-    v31 = a3;
-    v37 = *(s32 *)(a1 + 97);
-    if (v37 != 0 && a5 != 0) {
-        *(s16 *)(v37 + 13) += (s32)((double)a4 * 0.05);
-        v36 = *(s32 *)(a1 + 97);
-        v22 = 0x2710;
-        if (*(s16 *)(v36 + 13) > 0x2710) {
-            *(s16 *)(v36 + 13) = 0x2710;
+    char *manager_manager_2;
+    NonPlayer *non_player;
+    s32 home_reputation;
+    NonPlayer *non_player_2;
+    NonPlayer *non_player_3;
+    NonPlayer *non_player_4;
+    Player *player;
+    s32 value;
+    ManagerManager *manager_manager_3;
+    ShortlistManager *shortlist_manager;
+    Player *player_2;
+    s32 value_2;
+    Player *player_3;
+    Player *player_4;
+    Player *player_5;
+    Player *player_6;
+    Player *player_7;
+    Player *player_8;
+    Player *player_9;
+    s16 current_reputation = reputation;
+    s16 value_3 = reputation;
+    s16 value_4 = reputation;
+    player_9 = (Player *)*(s32 *)(person + 97);
+    if (player_9 != 0 && is_player != 0) {
+        player_9->world_reputation += (s32)((double)world_floor * 0.05);
+        player_8 = (Player *)*(s32 *)(person + 97);
+        s32 current_reputation_2 = 0x2710;
+        if (player_8->world_reputation > 0x2710) {
+            player_8->world_reputation = 0x2710;
         }
-        v35 = *(s32 *)(a1 + 97);
-        v34 = *(s16 *)(v35 + 13);
-        if (v34 > a4) {
+        player_7 = (Player *)*(s32 *)(person + 97);
+        s16 world_reputation = player_7->world_reputation;
+        if (world_reputation <= world_floor) {
+            world_reputation = world_floor;
+        }
+        player_7->world_reputation = world_reputation;
+        if (club != 0 && *(s32 *)(club + 83) == *(s32 *)(person + 26)) {
+            value_2 = (s16)reputation;
+            *(s16 *)(*(s32 *)(person + 97) + 9) += (s32)((double)value_2 * 0.1);
+            player_6 = (Player *)*(s32 *)(person + 97);
+            if (player_6->home_reputation > 0x2710) {
+                player_6->home_reputation = 0x2710;
+            }
+            player_5 = (Player *)*(s32 *)(person + 97);
+            s16 home_reputation_2 = player_5->home_reputation;
+            if (home_reputation_2 <= (s16)reputation) {
+                home_reputation_2 = value_4;
+            }
+            player_5->home_reputation = home_reputation_2;
         } else {
-            v34 = a4;
-        }
-        *(s16 *)(v35 + 13) = v34;
-        if (a2 != 0 && *(s32 *)(a2 + 83) == *(s32 *)(a1 + 26)) {
-            v24 = (s16)a3;
-            *(s16 *)(*(s32 *)(a1 + 97) + 9) += (s32)((double)v24 * 0.1);
-            v33 = *(s32 *)(a1 + 97);
-            if (*(s16 *)(v33 + 9) > 0x2710) {
-                *(s16 *)(v33 + 9) = 0x2710;
+            value_2 = (s16)reputation;
+            *(s16 *)(*(s32 *)(person + 97) + 9) += (s32)((double)(value_2 + world_floor) * 0.025);
+            player_4 = (Player *)*(s32 *)(person + 97);
+            if (player_4->home_reputation > 0x2710) {
+                player_4->home_reputation = 0x2710;
             }
-            v32 = *(s32 *)(a1 + 97);
-            v30 = *(s16 *)(v32 + 9);
-            if (v30 <= (s16)a3) {
-                v30 = v31;
+            player_3 = (Player *)*(s32 *)(person + 97);
+            s32 value_5 = world_floor / 2 + value_2 / 2;
+            s16 home_reputation_3 = value_5;
+            s16 home_reputation_4 = player_3->home_reputation;
+            if (home_reputation_4 > value_5) {
+                home_reputation_3 = home_reputation_4;
             }
-            *(s16 *)(v32 + 9) = v30;
-        } else {
-            v24 = (s16)a3;
-            *(s16 *)(*(s32 *)(a1 + 97) + 9) += (s32)((double)(v24 + a4) * 0.025);
-            v29 = *(s32 *)(a1 + 97);
-            if (*(s16 *)(v29 + 9) > 0x2710) {
-                *(s16 *)(v29 + 9) = 0x2710;
-            }
-            v27 = *(s32 *)(a1 + 97);
-            v28 = a4 / 2 + v24 / 2;
-            v25 = v28;
-            v26 = *(s16 *)(v27 + 9);
-            if (v26 > v28) {
-                v25 = v26;
-            }
-            *(s16 *)(v27 + 9) = v25;
-            v22 = 0x2710;
+            player_3->home_reputation = home_reputation_3;
+            current_reputation_2 = 0x2710;
         }
-        *(s16 *)(*(s32 *)(a1 + 97) + 11) += (s32)((double)v24 * 0.1);
-        v23 = *(s32 *)(a1 + 97);
-        if (*(s16 *)(v23 + 11) > (s16)v22) {
-            *(s16 *)(v23 + 11) = v22;
+        *(s16 *)(*(s32 *)(person + 97) + 11) += (s32)((double)value_2 * 0.1);
+        player_2 = (Player *)*(s32 *)(person + 97);
+        if (player_2->current_reputation > (s16)current_reputation_2) {
+            player_2->current_reputation = current_reputation_2;
         }
-        v12 = *(s32 *)(a1 + 97);
-        v20 = *(s16 *)(v12 + 11);
-        if (v20 <= (s16)a3) {
-            v20 = v21;
+        player = (Player *)*(s32 *)(person + 97);
+        s16 current_reputation_3 = player->current_reputation;
+        if (current_reputation_3 <= (s16)reputation) {
+            current_reputation_3 = value_3;
         }
-        *(s16 *)(v12 + 11) = v20;
-        v19 = *(s32 *)(g_00de1f54 + 2134);
-        if (v19 != 0) {
-            return ((T *)v19)->fn_00842c00(a1, 1);
+        player->current_reputation = current_reputation_3;
+        shortlist_manager = (ShortlistManager *)*(s32 *)(g_00de1f54 + 2134);
+        if (shortlist_manager != 0) {
+            return ((T *)shortlist_manager)->alert_clubs_to_player(person, 1);
         }
-        return v12;
+        return (u32)player;
     }
-    v11 = *(s32 *)(a1 + 105);
-    if (v11 != 0) {
-        if (a5 == 0) {
-            v18 = *(s16 *)(v11 + 12);
-            if (v18 <= a4) {
-                v18 = a4;
+    non_player_4 = (NonPlayer *)*(s32 *)(person + 105);
+    if (non_player_4 != 0) {
+        if (is_player == 0) {
+            s16 world_reputation_2 = non_player_4->world_reputation;
+            if (world_reputation_2 <= world_floor) {
+                world_reputation_2 = world_floor;
             }
-            *(s16 *)(v11 + 12) = v18;
-            if (a2 != 0 && *(s32 *)(a2 + 83) == *(s32 *)(a1 + 26)) {
-                v10 = *(s32 *)(a1 + 105);
-                v9 = *(s16 *)(v10 + 8);
-                v6 = (u16)v9;
-                if (v9 <= (s16)a3) {
-                    v6 = a3;
+            non_player_4->world_reputation = world_reputation_2;
+            if (club != 0 && *(s32 *)(club + 83) == *(s32 *)(person + 26)) {
+                non_player_3 = (NonPlayer *)*(s32 *)(person + 105);
+                s16 home_reputation_5 = non_player_3->home_reputation;
+                home_reputation = (u16)home_reputation_5;
+                if (home_reputation_5 <= (s16)reputation) {
+                    home_reputation = reputation;
                 }
-                *(s16 *)(v10 + 8) = v6;
+                non_player_3->home_reputation = home_reputation;
             } else {
-                v8 = *(s32 *)(a1 + 105);
-                v6 = a4 / 2 + (s16)a3 / 2;
-                v7 = *(s16 *)(v8 + 8);
-                if (v7 > v6) {
-                    v6 = v7;
+                non_player_2 = (NonPlayer *)*(s32 *)(person + 105);
+                home_reputation = world_floor / 2 + (s16)reputation / 2;
+                s32 home_reputation_6 = non_player_2->home_reputation;
+                if (home_reputation_6 > home_reputation) {
+                    home_reputation = home_reputation_6;
                 }
-                *(s16 *)(v8 + 8) = v6;
+                non_player_2->home_reputation = home_reputation;
             }
-            v5 = *(s32 *)(a1 + 105);
-            v4 = *(s16 *)(v5 + 10);
-            if (v4 > (s16)a3) {
-                v17 = v4;
+            non_player = (NonPlayer *)*(s32 *)(person + 105);
+            s16 current_reputation_4 = non_player->current_reputation;
+            if (current_reputation_4 > (s16)reputation) {
+                current_reputation = current_reputation_4;
             }
-            *(s16 *)(v5 + 10) = v17;
-            v16 = g_00b67a44;
-            if (a2 != 0) {
-                *(s16 *)(*(s32 *)a2 * 73 + *(s32 *)v16 + 6) += 1000;
-                v15 = *(s32 *)a2 * 73 + *(s32 *)v16 + 6;
-                v14 = *(s16 *)v15;
-                if (v14 < 1) {
-                    v13 = 1;
-                } else if (v14 > 0x2710) {
-                    v13 = 0x2710;
+            non_player->current_reputation = current_reputation;
+            manager_manager_3 = manager_manager;
+            if (club != 0) {
+                *(s16 *)(*(s32 *)club * 73 + *(s32 *)manager_manager_3 + 6) += 1000;
+                s32 value_6 = *(s32 *)club * 73 + *(s32 *)manager_manager_3 + 6;
+                s16 value_7 = *(s16 *)value_6;
+                if (value_7 < 1) {
+                    value = 1;
+                } else if (value_7 > 0x2710) {
+                    value = 0x2710;
                 } else {
-                    v13 = v14;
+                    value = value_7;
                 }
-                *(s16 *)v15 = v13;
-                v3 = *(s32 *)a2 * 73;
-                v2 = *(s32 *)g_00b67a44;
-                v1 = v3 + v2 + 6;
-                if (*(s16 *)(v3 + v2 + 6) < 0x1964) {
-                    *(s16 *)v1 = 0x1964;
+                *(s16 *)value_6 = value;
+                s32 value_8 = *(s32 *)club * 73;
+                manager_manager_2 = (char *)*(s32 *)manager_manager;
+                s32 result = value_8 + (s32)manager_manager_2 + 6;
+                if (*(s16 *)(value_8 + (s32)manager_manager_2 + 6) < 0x1964) {
+                    *(s16 *)result = 0x1964;
                 }
-                return v1;
+                return result;
             }
-            return (u16)v4;
+            return (u16)current_reputation_4;
         }
     }
-    return v11;
+    return (u32)non_player_4;
 }

@@ -1,43 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00a17be0[];
-struct T {
-    u16 fn_007357c0(s32);
-};
-
-u16 T::fn_007357c0(s32 a1)
+u16 Media::find_person_media_topic(Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    if (a1 != 0 && *(s32 *)(a1 + 57) != 0) {
-        v3 = *(s32 *)(self + 8);
-        v2 = 0;
-        if (v3 > 0) {
-            v1 = *(s32 *)self;
-            v8 = *(s32 *)a1;
-            v7 = v1 + 17;
+    char *entries;
+    s32 value;
+    if (person != 0 && person->club != 0) {
+        s32 count = this->entry_count;
+        s32 i = 0;
+        if (count > 0) {
+            entries = (char *)*(s32 *)this;
+            s32 value_2 = *(s32 *)person;
+            s32 value_3 = (s32)(entries + 17);
             do {
-                if (*(s32 *)(v7 - 9) == v8 && *(s8 *)g_00a17be0 != -1) {
-                    v6 = *(s16 *)v7;
-                    v5 = (u32)g_00a17be0;
+                if (*(s32 *)(value_3 - 9) == value_2 && *(s8 *)g_00a17be0 != -1) {
+                    s16 value_4 = *(s16 *)value_3;
+                    s32 value_5 = (u32)g_00a17be0;
                     do {
-                        v4 = v5 + 1;
-                        if (v6 == *(s8 *)v5) {
-                            return *(s16 *)(v2 * 23 + v1 + 17);
+                        value = value_5 + 1;
+                        if (value_4 == *(s8 *)value_5) {
+                            return *(s16 *)(i * 23 + (s32)entries + 17);
                         }
-                        v5 = v4;
-                    } while (*(s8 *)v4 != -1);
+                        value_5 = value;
+                    } while (*(s8 *)value != -1);
                 }
-                v2 = v2 + 1;
-                v7 = v7 + 23;
-            } while (v2 < v3);
+                i++;
+                value_3 += 23;
+            } while (i < count);
         }
     }
     return 0;

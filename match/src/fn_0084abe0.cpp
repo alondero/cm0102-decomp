@@ -1,118 +1,85 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00b63c98[];
-s32 fn_0053b900(s32);
-s32 fn_0053ca90(s32);
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_00757ea0();
-void fn_00844740();
-struct T {
-    s32 fn_004cf5a0(s32);
-    s32 fn_004d0c60(s32, s32, s32, s32, s32);
-    s32 fn_005fd210(s32);
-    s8 fn_005fea50(s8, s32);
-    s32 fn_0068d1b0();
-    void fn_0083b6e0(s32);
-    void fn_0083cb40(s32, s32, s32, s8);
-    void fn_008420e0(s32, s32);
-    void fn_00844660(s32, s32);
-    void fn_0084abe0(s32);
-};
+namespace here {
+    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-void T::fn_0084abe0(s32 a1)
+void ShortlistManager::rebuild_and_reprice_club(Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    List o_frame;
-    if (fn_0053b900(a1) != 0) {
+    Person *player_2;
+    Person **squad_2;
+    Person *player;
+    Person **squad;
+    Person *contract;
+    char *club_entries;
+    char *text;
+    List list;
+    if (is_human_club(club) != 0) {
         return;
     }
-    ((T *)self)->fn_00844660(a1, *(s32 *)a1 * 9 + *(s32 *)(self + 220));
-    ((T *)self)->fn_008420e0(a1, (u32)(u8 *)&o_frame);
-    *(s32 *)((u8 *)&o_frame + 10) = *(s32 *)((u8 *)&o_frame + 2);
-    v8 = ((T *)(u32)(u8 *)&o_frame)->fn_0068d1b0();
-    if (v8 != 0) {
+    purge_shortlist_targets(club, *(s32 *)club * 9 + (s32)this->club_budgets);
+    collect_club_entries(club, (LinkedList *)&list);
+    *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
+    s32 item = ((LinkedList *)&list)->next_item();
+    if (item != 0) {
         do {
-            v13 = fn_00946464(v8, *(s32 *)self, *(s32 *)(self + 16), 8, (u32)fn_00757ea0);
-            if (v13 != 0) {
-                v12 = (u32)(v13 - *(s32 *)self) >> 3;
-                if (v12 < *(s32 *)(self + 16) - 1) {
+            s32 match = here::fn_00946464(item, *(s32 *)this, this->interest_count, 8, (u32)compare_interest_entries);
+            if (match != 0) {
+                s32 index = (u32)(match - *(s32 *)this) >> 3;
+                if (index < this->interest_count - 1) {
                     do {
-                        v14 = *(s32 *)self;
-                        v12 = v12 + 1;
-                        *(s32 *)(v14 + v12 * 8 - 8) = *(s32 *)(v14 + v12 * 8);
-                        *(s32 *)(v14 + v12 * 8 - 4) = *(s32 *)(v14 + v12 * 8 + 4);
-                    } while (v12 < *(s32 *)(self + 16) - 1);
+                        text = (char *)*(s32 *)this;
+                        index++;
+                        *(s32 *)((s32)text + index * 8 - 8) = *(s32 *)((s32)text + index * 8);
+                        *(s32 *)((s32)text + index * 8 - 4) = *(s32 *)((s32)text + index * 8 + 4);
+                    } while (index < this->interest_count - 1);
                 }
-                *(s32 *)(*(s32 *)self + *(s32 *)(self + 16) * 8 - 4) = 0;
-                *(s32 *)(*(s32 *)self + *(s32 *)(self + 16) * 8 - 8) = 0;
-                *(s32 *)(self + 16) -= 1;
+                *(s32 *)(*(s32 *)this + this->interest_count * 8 - 4) = 0;
+                *(s32 *)(*(s32 *)this + this->interest_count * 8 - 8) = 0;
+                this->interest_count--;
             }
-            v10 = fn_00946464(v8, *(s32 *)(self + 4), *(s32 *)(self + 20), 8, (u32)fn_00844740);
-            if (v10 != 0) {
-                v9 = (u32)(v10 - *(s32 *)(self + 4)) >> 3;
-                if (v9 < *(s32 *)(self + 20) - 1) {
+            s32 match_2 = here::fn_00946464(item, (s32)this->club_entries, this->entry_count, 8, (u32)compare_by_club_then_person);
+            if (match_2 != 0) {
+                s32 index_2 = (u32)(match_2 - (s32)this->club_entries) >> 3;
+                if (index_2 < this->entry_count - 1) {
                     do {
-                        v11 = *(s32 *)(self + 4);
-                        v9 = v9 + 1;
-                        *(s32 *)(v11 + v9 * 8 - 8) = *(s32 *)(v11 + v9 * 8);
-                        *(s32 *)(v11 + v9 * 8 - 4) = *(s32 *)(v11 + v9 * 8 + 4);
-                    } while (v9 < *(s32 *)(self + 20) - 1);
+                        club_entries = this->club_entries;
+                        index_2++;
+                        *(s32 *)((s32)club_entries + index_2 * 8 - 8) = *(s32 *)((s32)club_entries + index_2 * 8);
+                        *(s32 *)((s32)club_entries + index_2 * 8 - 4) = *(s32 *)((s32)club_entries + index_2 * 8 + 4);
+                    } while (index_2 < this->entry_count - 1);
                 }
-                *(s32 *)(*(s32 *)(self + 4) + *(s32 *)(self + 20) * 8 - 4) = 0;
-                *(s32 *)(*(s32 *)(self + 4) + *(s32 *)(self + 20) * 8 - 8) = 0;
-                *(s32 *)(self + 20) -= 1;
+                *(s32 *)((s32)this->club_entries + this->entry_count * 8 - 4) = 0;
+                *(s32 *)((s32)this->club_entries + this->entry_count * 8 - 8) = 0;
+                this->entry_count--;
             }
-            v8 = ((T *)(u32)(u8 *)&o_frame)->fn_0068d1b0();
-        } while (v8 != 0);
+            item = ((LinkedList *)&list)->next_item();
+        } while (item != 0);
     }
-    ((T *)self)->fn_0083cb40(*(s32 *)a1 * 9 + *(s32 *)(self + 220), *(s32 *)g_00ae23b4 + *(s32 *)a1 * 581, 0, 1);
-    if (fn_00600a50(a1, 0, 1, 0, 0) == 0) {
-        ((T *)self)->fn_0083b6e0(a1);
+    fill_club_shortlist(*(s32 *)club * 9 + (s32)this->club_budgets, &clubs[*(s32 *)club], 0, 1);
+    if (is_managed_by_human(club, 0, 1, 0, 0) == 0) {
+        allot_transfer_budget(club);
     }
-    if (fn_00600a50(a1, 1, 1, 0, 0) != 0) {
-        v6 = a1 + 215;
-        v4 = 50;
-        do {
-            v5 = *(s32 *)v6;
-            if (v5 != 0 && *(s32 *)v5 < *(s32 *)g_00ae2364) {
-                v7 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v5);
-                if (((T *)*(s32 *)g_00b63c98)->fn_005fd210(fn_0053ca90(a1)) == 0 || ((T *)*(s32 *)g_00b63c98)->fn_005fea50(0, fn_0053ca90(a1)) == 0 || v7 == 0 || (s8)(*(s8 *)(v7 + 78) & 4) != 0) {
-                    *(s32 *)(v5 + 82) = ((T *)*(s32 *)g_00ae1050)->fn_004d0c60(v5, a1, 0, -1, 1);
+    if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
+        squad = club->squad;
+        for (s32 i = 50; i != 0; i--) {
+            player = *squad;
+            if (player != 0 && *(s32 *)player < person_count) {
+                contract = contract_manager_2->find_contract(player);
+                if (((HumanManager *)*(s32 *)g_00b63c98)->get_holiday_value(get_acting_manager(club)) == 0 || ((HumanManager *)*(s32 *)g_00b63c98)->get_match_option(0, get_acting_manager(club)) == 0 || contract == 0 || (s8)(*(s8 *)&contract->wage & 4) != 0) {
+                    player->value = contract_manager_2->calculate_player_value(player, club, 0, -1, 1);
                 }
             }
-            v6 = v6 + 4;
-            v4 = v4 - 1;
-        } while (v4 != 0);
+            squad++;
+        }
     } else {
-        v3 = a1 + 215;
-        v1 = 50;
-        do {
-            v2 = *(s32 *)v3;
-            if (v2 != 0 && *(s32 *)v2 < *(s32 *)g_00ae2364) {
-                *(s32 *)(v2 + 82) = ((T *)*(s32 *)g_00ae1050)->fn_004d0c60(v2, a1, 0, -1, 0);
+        squad_2 = club->squad;
+        for (s32 j = 50; j != 0; j--) {
+            player_2 = *squad_2;
+            if (player_2 != 0 && *(s32 *)player_2 < person_count) {
+                player_2->value = contract_manager_2->calculate_player_value(player_2, club, 0, -1, 0);
             }
-            v3 = v3 + 4;
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            squad_2++;
+        }
     }
 }

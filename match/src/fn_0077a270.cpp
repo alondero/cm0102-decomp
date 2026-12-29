@@ -1,96 +1,60 @@
-#include "match.h"
-
-extern "C" u8 g_0098e8cc[];
-extern "C" u8 g_0098e8d0[];
-extern "C" u8 g_00990f7c[];
-extern "C" u8 g_00a64620[];
-extern "C" u8 g_00a646f8[];
-extern "C" u8 g_00a647b8[];
-extern "C" u8 g_00a6486c[];
-extern "C" u8 g_00a64908[];
-extern "C" u8 g_00a64918[];
-extern "C" u8 g_00a64968[];
-extern "C" u8 g_00ae317e[];
-extern "C" u8 g_00ae3184[];
-extern "C" u8 g_00aebdf0[];
-extern "C" u8 g_00b74318[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c4c[];
-extern "C" u8 g_00b77c7a[];
-extern "C" u8 g_00de1f64[];
-void fn_0041c250(s32, s32, s32);
-void fn_0053b640(s32, u8, s32, s32);
-void fn_00542100(s32, s32, s32, s32, s8, s32);
-void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, ...);
-void fn_0066f4e0(s32, s32, ...);
-void fn_0075db00(u8, s32);
+#include "game.h"
 struct T {
-    s32 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s8 fn_007754c0(s32, s32);
-    s8 fn_00775520(s32, s32);
-    s32 fn_007ff010(s32);
-    void fn_00803f30(s32, s32, s32);
-    void fn_00803f80(s32, s32);
-    void fn_00804030(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);
-    void fn_008040a0(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);
+    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
 };
 
-void fn_0077a270()
+void draw_squad_update_screen()
 {
-    s16 local_d2;
-    s32 local_d0;
+    s16 layout;
+    s32 second_colour;
     s32 local_cc;
-    u8 local_c8[200];
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    *(s16 *)&local_cc = *(s16 *)g_00aebdf0; *(s16 *)&local_d0 = *(s16 *)g_00ae3184;
-    *(s8 *)&local_d2 = 3;
-    *(s8 *)((u8 *)&local_d2 + 1) = 1;
-    v4 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v5 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    v1 = ((T *)(u32)g_00b74450)->fn_007ff010(4);
-    fn_0041c250(v4, 0, 0);
-    fn_0075db00(4, 0);
-    fn_00542100(v4, v5, (u32)local_c8, 200, 3, 1);
-    fn_0053b640(v4, 1, (u32)&local_cc, (u32)&local_d0);
-    ((T *)(u32)g_00b74450)->fn_00803f30(*&local_d0, *&local_cc, (u32)local_c8);
-    v2 = ((T *)*(s32 *)g_00b74318)->fn_007754c0(v4, v5);
-    v3 = ((T *)*(s32 *)g_00b74318)->fn_00775520(v4, v5);
-    if (v1 <= v2 && v1 >= v3) {
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_00a64968);
-        ((T *)(u32)g_00b74450)->fn_00803f80((u32)g_00de1f64, 1);
-        fn_00542100(v4, v5, (u32)local_c8, 200, 3, 1);
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_00a64918, *(s8 *)(v4 + 82), *(s8 *)(v4 + 82), (u32)local_c8);
-        fn_005ed070(110, 145, 780, 535, 2, 0, 15, 4, *(s16 *)g_00ae3184, (u32)g_00de1f64, 0);
-        v6 = ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055fba0(100, 555, 790, 590, 2, (u32)&local_d2, 1, 0, 1, 0, -1);
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_0098e8cc);
-        ((T *)(u32)g_00b74450)->fn_008040a0(v6, 0, 0, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 1, 0);
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_0098e8d0);
-        ((T *)(u32)g_00b74450)->fn_008040a0(v6, 1, 0, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 2, 0);
+    char squad_name[200];
+    Club *team;
+    *(s16 *)&local_cc = g_00aebdf0; *(s16 *)&second_colour = light_grey_colour;
+    *(s8 *)&layout = 3;
+    *(s8 *)((u8 *)&layout + 1) = 1;
+    team = (Club *)screens.get_page_value(0);
+    s32 is_youth = screens.get_page_value(1);
+    s8 squad_total = screens.get_page_value(4);
+    set_club_background(team, 0, 0);
+    draw_menubar(4, 0);
+    format_team_name(team, is_youth, squad_name, 200, 3, 1);
+    get_club_colours(team, 1, (u32)&local_cc, (u32)&second_colour);
+    screens.draw_title_bar(second_colour, local_cc, squad_name);
+    s8 max_size = competition_manager->get_max_squad_size(team, is_youth);
+    s8 min_size = competition_manager->get_max_squad_size_2(team, is_youth);
+    if (squad_total <= max_size && squad_total >= min_size) {
+        format_text(text_buffer, g_00a64968);
+        screens.draw_heading(text_buffer, 1);
+        format_team_name(team, is_youth, squad_name, 200, 3, 1);
+        format_text(text_buffer, g_00a64918, team->short_name_gender, team->short_name_gender, squad_name);
+        draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
+        s32 button_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
+        format_text(text_buffer, g_0098e8cc);
+        ((T *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+        format_text(text_buffer, g_0098e8d0);
+        ((T *)&screens)->add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
         return;
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a64908);
-    ((T *)(u32)g_00b74450)->fn_00803f80((u32)g_00de1f64, 1);
-    fn_00542100(v4, v5, (u32)local_c8, 200, 2, 1);
-    if (v3 == v2) {
-        if (v1 == 1) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a6486c, *(s8 *)(v4 + 82), *(s8 *)(v4 + 82), (u32)local_c8, v2);
+    format_text(text_buffer, g_00a64908);
+    screens.draw_heading(text_buffer, 1);
+    format_team_name(team, is_youth, squad_name, 200, 2, 1);
+    if (min_size == max_size) {
+        if (squad_total == 1) {
+            format_text(text_buffer, g_00a6486c, team->short_name_gender, team->short_name_gender, squad_name, max_size);
         } else {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a647b8, *(s8 *)(v4 + 82), *(s8 *)(v4 + 82), (u32)local_c8, v2, v1);
+            format_text(text_buffer, g_00a647b8, team->short_name_gender, team->short_name_gender, squad_name, max_size, squad_total);
         }
     } else {
-        if (v1 == 1) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a646f8, *(s8 *)(v4 + 82), *(s8 *)(v4 + 82), (u32)local_c8, v3, v2);
+        if (squad_total == 1) {
+            format_text(text_buffer, g_00a646f8, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size);
         } else {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a64620, *(s8 *)(v4 + 82), *(s8 *)(v4 + 82), (u32)local_c8, v3, v2, v1);
+            format_text(text_buffer, g_00a64620, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size, squad_total);
         }
     }
-    fn_005ed070(110, 145, 780, 535, 2, 0, 15, 4, *(s16 *)g_00ae3184, (u32)g_00de1f64, 0);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00990f7c);
-    ((T *)(u32)g_00b74450)->fn_00804030(110, 555, 780, 590, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 1, 0);
+    draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
+    format_text(text_buffer, g_00990f7c);
+    ((T *)&screens)->draw_button(110, 555, 780, 590, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
 }

@@ -1,54 +1,34 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc27c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_00932e10(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_005b0170(s32);
-};
-
-s32 T::fn_005b0170(s32 a1)
+s32 FogOfWar::write_fog_table(char *file)
 {
-    s32 self = (s32)this;
-    s32 local_204;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    *&local_204 = *(s32 *)*(s32 *)(self + 4);
-    if (fn_00932e10((u32)&local_204, 4, 1, a1) != 1) {
+    s32 person_record = *(s32 *)this->person_record;
+    if (write_buffered((char *)&person_record, 4, 1, file) != 1) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_009cc27c, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 596);
+                char file_name[256];
+                split_path(fog_of_war_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 596);
             }
         }
-        v2 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        return v2;
+        s32 result = show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return result;
     }
-    v3 = fn_00932e10(*(s32 *)self, 9, *(s32 *)g_00ae2364, a1);
-    if (v3 != *(s32 *)g_00ae2364) {
+    s32 result_2 = write_buffered((char *)*(s32 *)this, 9, person_count, file);
+    if (result_2 != person_count) {
         {
-            u8 local_200_2[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_009cc27c, 0, 0, (u32)local_200_2, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_2, (u32)local_100_2, 603);
+                char file_type_2[256];
+                split_path(fog_of_war_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 603);
             }
         }
-        v1 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        return v1;
+        s32 result_3 = show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return result_3;
     }
-    return v3;
+    return result_2;
 }

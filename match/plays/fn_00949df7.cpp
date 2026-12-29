@@ -24,7 +24,7 @@ struct Exception {
     u32 *type;
 };
 extern "C" Exception *g_00de3014;               /* the present exception and its context */
-extern "C" u32 g_00de3018;
+extern "C" u32 current_exception_context;  // g_00de3018
 extern "C" void fn_0094a5e2();                  /* the tables are wrong */
 extern "C" void fn_0094a58c();                  /* terminate */
 extern "C" s32 fn_0094f489(void *, s32);        /* whether memory can be read */
@@ -51,7 +51,7 @@ extern "C" void fn_00949df7(Exception *e, u32 frame, u32 context, u32 dispatcher
             return;
         }
         e = g_00de3014;
-        context = g_00de3018;
+        context = current_exception_context;
         again = 1;
         if (fn_0094f489(e, 1) == 0) {
             fn_0094a5e2();

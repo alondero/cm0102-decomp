@@ -1,14 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae3178[];
-extern "C" u8 g_00ae3188[];
-extern "C" u8 g_00aebde0[];
-
-s32 fn_005e5aa0(s16 a1)
+s32 note_marked_position(s16 position)
 {
-    if (*(s32 *)g_00ae3178 == *(s32 *)g_00aebde0) {
-        *(s32 *)g_00ae3188 = a1;
+    if (g_00ae3178 == g_00aebde0) {
+        g_00ae3188 = position;
     }
-    *(s32 *)g_00ae3178 += 1;
+    g_00ae3178++;
     return 0;
 }

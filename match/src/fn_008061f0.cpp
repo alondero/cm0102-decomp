@@ -1,26 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00806260(s32, s32, s32);
-
-u32 fn_008061f0(s32 a1, s32 a2)
+u32 competition_matches_text(Competition *competition, char *pattern)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (a1 != 0 && a2 != 0) {
-        v3 = a1 + 4;
-        if (v3 == 0 || fn_00806260(v3, a2, 0) == 0) {
-            v2 = a1 + 56;
-            if (v2 == 0 || fn_00806260(v2, a2, 0) == 0) {
-                v1 = a1 + 83;
-                if (v1 == 0 || fn_00806260(v1, a2, 0) == 0) {
-                    goto L9_l;
+    char *code;
+    char *short_name;
+    char *name;
+    if (competition != 0 && pattern != 0) {
+        name = competition->name;
+        if (name == 0 || contains_text(name, pattern, 0) == 0) {
+            short_name = competition->short_name;
+            if (short_name == 0 || contains_text(short_name, pattern, 0) == 0) {
+                code = competition->code;
+                if (code == 0 || contains_text(code, pattern, 0) == 0) {
+                    return 0;
                 }
             }
         }
         return 1;
     }
-L9_l:;
-    ;
     return 0;
 }

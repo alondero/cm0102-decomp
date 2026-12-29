@@ -1,34 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-s16 fn_009415c0(s32);
-s32 fn_009443a0(s32, s32);
-
-u32 fn_00943c80(s32 a1, s32 a2, s32 a3, s32 a4)
+Club *load_glyph_metrics(Finance *memory, Club *stream, s32 glyph_count, s32 metric_count)
 {
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    v1 = fn_009443a0(a1, 20);
-    *(s32 *)v1 = a1;
-    *(s32 *)(v1 + 4) = a3;
-    *(s32 *)(v1 + 8) = a4;
-    *(s32 *)(v1 + 12) = fn_009443a0(a1, a3 * 2);
-    *(s32 *)(v1 + 16) = fn_009443a0(a1, a3 * 2);
-    v2 = 0;
-    if (a4 > 0) {
+    Finance **metrics;
+    metrics = (Finance **)allocate_guarded_memory(memory, 20);
+    *metrics = memory;
+    metrics[1] = (Finance *)glyph_count;
+    metrics[2] = (Finance *)metric_count;
+    metrics[3] = (Finance *)allocate_guarded_memory(memory, glyph_count * 2);
+    metrics[4] = (Finance *)allocate_guarded_memory(memory, glyph_count * 2);
+    s32 i = 0;
+    if (metric_count > 0) {
         do {
-            *(s16 *)(*(s32 *)(v1 + 16) + v2 * 2) = fn_009415c0(a2);
-            *(s16 *)(*(s32 *)(v1 + 12) + v2 * 2) = fn_009415c0(a2);
-            v2 = v2 + 1;
-        } while (v2 < a4);
+            ((s16 *)metrics[4])[i] = read_word(stream);
+            ((s16 *)metrics[3])[i] = read_word(stream);
+            i++;
+        } while (i < metric_count);
     }
-    v3 = *(s16 *)(*(s32 *)(v1 + 16) + v2 * 2 - 2);
-    if (v2 < a3) {
+    s16 last_advance = ((s16 *)metrics[4])[i - 1];
+    if (i < glyph_count) {
         do {
-            *(s16 *)(*(s32 *)(v1 + 16) + v2 * 2) = v3;
-            *(s16 *)(*(s32 *)(v1 + 12) + v2 * 2) = fn_009415c0(a2);
-            v2 = v2 + 1;
-        } while (v2 < a3);
+            ((s16 *)metrics[4])[i] = last_advance;
+            ((s16 *)metrics[3])[i] = read_word(stream);
+            i++;
+        } while (i < glyph_count);
     }
-    return v1;
+    return (Club *)metrics;
 }

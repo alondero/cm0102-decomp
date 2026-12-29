@@ -1,46 +1,34 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00b63d28[];
-struct T {
-    s8 fn_0062c400(s32);
-};
 
-u8 fn_005495b0(s32 a1)
+u8 lacks_aerial_defenders(Club *club)
 {
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    v2 = 0;
-    if (a1 == 0) {
+    Person *person;
+    Person **squad;
+    s8 count = 0;
+    if (club == 0) {
         return 0;
     }
-    v7 = *(s16 *)(a1 + 128) / 75 + 25;
-    if (v7 < 40) {
-        v7 = 40;
+    s16 min_ability = club->reputation / 75 + 25;
+    if (min_ability < 40) {
+        min_ability = 40;
     } else {
-        if (v7 > 135) {
-            v7 = 135;
+        if (min_ability > 135) {
+            min_ability = 135;
         }
     }
-    v4 = *(s16 *)(a1 + 128) / 500 + 5;
-    if (v4 > 13) {
-        v4 = 13;
+    s16 min_jumping = club->reputation / 500 + 5;
+    if (min_jumping > 13) {
+        min_jumping = 13;
     }
-    v6 = a1 + 215;
-    v3 = 50;
-    do {
-        v5 = *(s32 *)v6;
-        if (v5 != 0 && *(s32 *)(v5 + 97) != 0 && *(s8 *)(*(s32 *)(v5 + 97) + 17) == 20 && ((T *)*(s32 *)g_00b63d28)->fn_0062c400(v5) != 2 && *(s32 *)v5 < *(s32 *)g_00ae2364 && *(s16 *)(*(s32 *)(v5 + 97) + 5) > v7 && *(s8 *)(*(s32 *)(v5 + 97) + 46) > v4) {
-            v2 = v2 + 1;
+    squad = club->squad;
+    for (s32 left = 50; left != 0; left--) {
+        person = *squad;
+        if (person != 0 && person->player != 0 && person->player->defender == 20 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && *(s32 *)person < person_count && person->player->current_ability > min_ability && person->player->jumping > min_jumping) {
+            count++;
         }
-        v6 = v6 + 4;
-        v3 = v3 - 1;
-    } while (v3 != 0);
-    v1 = v2 <= 1;
-    return v1;
+        squad++;
+    }
+    s8 result = count <= 1;
+    return result;
 }

@@ -1,36 +1,29 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-s32 fn_00540a50(s32, s32, s32);
 
-s8 fn_00544820(s32 a1)
+s8 is_in_running_competition(Club *club)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    if (v1 != 0) {
-        v3 = *(s32 *)(v1 + 83);
-        if (v3 != 0) {
-            v6 = *(s32 *)v1;
-            if (v6 >= *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2) {
-                if (v6 < *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 && *(s32 *)(v3 + 136) > 150) {
+    Club *club_2;
+    char *text;
+    Nation *nation;
+    if (club_2 != 0) {
+        nation = club_2->nation;
+        if (nation != 0) {
+            s32 value = *(s32 *)club_2;
+            if (value >= club_count - nation_count * 2) {
+                if (value < club_count - nation_count && nation->number_of_staff > 150) {
                     return 1;
                 }
             } else {
-                if (*(s32 *)(v1 + 87) != 0 && (fn_00540a50(v1, (u32)&a1, 1) == 0 || *&a1 != 0)) {
-                    v2 = *(s32 *)g_00adadfc;
-                    if (v2 != 0 && *(s32 *)(v2 + *(s32 *)*(s32 *)(v1 + 87) * 4) != 0 && (s8)(*(s8 *)(*(s32 *)(v1 + 83) + 284) & 2) != 0) {
+                if (club_2->division != 0 && (get_linked_club(club_2, (Person *)&club, 1) == 0 || club != 0)) {
+                    text = (char *)*(s32 *)g_00adadfc;
+                    if (text != 0 && ((s32 *)text)[*(s32 *)club_2->division] != 0 && (s8)(club_2->nation->league_selected & 2) != 0) {
                         return 1;
                     }
                 }
             }
         }
     }
-    v1 = *&a1;
+    club_2 = club;
     return 0;
 }

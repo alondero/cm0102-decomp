@@ -1,71 +1,59 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_005b57c0(s32);
-    s32 fn_005b58e0(s32);
-    s16 fn_006c38c0(s32);
-    s16 fn_006c38f0(s32);
-    u32 fn_007160f0();
-};
-
-u32 T::fn_007160f0()
+MatchPl *MatchPl::get_marking_target()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s16 v6;
-    s16 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    if ((s8)(((T *)(*(s8 *)(self + 39) * 0x18e3 + *(s32 *)(self + 414) + 0x91e2))->fn_005b57c0(*(s8 *)(self + 25)) & 4) != 0) {
-        v13 = ((T *)(*(s8 *)(self + 39) * 0x18e3 + *(s32 *)(self + 414) + 0x91e2))->fn_005b58e0(*(s8 *)(self + 25));
-        v2 = *(s8 *)(self + 39);
-        v3 = *(s32 *)(self + 414);
-        v1 = v3 + (v2 == 0) * 0x22d8 + 0x4796;
-        v12 = 0;
-        while (v12 < 20) {
-            if (*(s8 *)(v1 + 25) >= 0 && *(s32 *)(v1 + 105) == v13) {
-                if ((s8)(((T *)(v3 + v2 * 0x18e3 + 0x91e2))->fn_005b57c0(*(s8 *)(self + 25)) & 16) != 0) {
-                    v10 = *(s32 *)(self + 414);
-                    v11 = *(s8 *)(self + 39) == 0;
-                    if (((*(s32 *)(v10 + v11 * 0x18e3 + 0xaa5d) & 0x10000000) != 0 || *(s8 *)(v11 + v10 + 175) > 1) && *(s8 *)(self + 262) != 0) {
+    MatchPl *opponent;
+    MatchEng *match_engine;
+    s8 outfield_slot_value_2;
+    MatchEng *match_engine_2;
+    s16 outfield_slot_value;
+    s16 outfield_slot_value_2_2;
+    MatchEng *match_engine_3;
+    MatchEng *match_engine_4;
+    MatchEng *match_engine_5;
+    Person *person;
+    if ((s8)(((Formation *)(this->team_side * 0x18e3 + this->match_engine + 0x91e2))->get_man_status(this->position_slot) & 4) != 0) {
+        person = ((Formation *)(this->team_side * 0x18e3 + this->match_engine + 0x91e2))->get_slot_person(this->position_slot);
+        s8 team_side = this->team_side;
+        match_engine = (MatchEng *)this->match_engine;
+        opponent = (MatchPl *)((s32)match_engine + (team_side == 0) * 0x22d8 + 0x4796);
+        s8 count = 0;
+        while (count < 20) {
+            if (opponent->position_slot >= 0 && opponent->person == person) {
+                if ((s8)(((Formation *)((s32)match_engine + team_side * 0x18e3 + 0x91e2))->get_man_status(this->position_slot) & 16) != 0) {
+                    match_engine_5 = (MatchEng *)this->match_engine;
+                    s32 value = this->team_side == 0;
+                    if (((*(s32 *)((s32)match_engine_5 + value * 0x18e3 + 0xaa5d) & 0x10000000) != 0 || *(s8 *)(value + (s32)match_engine_5 + 175) > 1) && this->field_106 != 0) {
                         break;
                     }
-                    v9 = *(s32 *)(v1 + 414);
-                    if (v9 != 0) {
-                        v7 = ((T *)v9)->fn_006c38f0(v1);
+                    match_engine_4 = (MatchEng *)opponent->match_engine;
+                    if (match_engine_4 != 0) {
+                        outfield_slot_value_2_2 = match_engine_4->get_outfield_slot_value_2(opponent);
                     } else {
-                        v7 = 0;
+                        outfield_slot_value_2_2 = 0;
                     }
-                    v8 = *(s32 *)(v1 + 414);
-                    if (v8 != 0) {
-                        v6 = ((T *)v8)->fn_006c38c0(v1);
+                    match_engine_3 = (MatchEng *)opponent->match_engine;
+                    if (match_engine_3 != 0) {
+                        outfield_slot_value = match_engine_3->get_outfield_slot_value(opponent);
                     } else {
-                        v6 = 0;
+                        outfield_slot_value = 0;
                     }
-                    if (v7 != v6) {
-                        v5 = *(s32 *)(v1 + 414);
-                        if (v5 != 0) {
-                            v4 = ((T *)v5)->fn_006c38f0(v1);
+                    if (outfield_slot_value_2_2 != outfield_slot_value) {
+                        match_engine_2 = (MatchEng *)opponent->match_engine;
+                        if (match_engine_2 != 0) {
+                            outfield_slot_value_2 = match_engine_2->get_outfield_slot_value_2(opponent);
                         } else {
-                            v4 = 0;
+                            outfield_slot_value_2 = 0;
                         }
-                        if ((s8)(v4 & 64) == 0 && *(s8 *)(self + 262) != 0) {
+                        if ((s8)(outfield_slot_value_2 & 64) == 0 && this->field_106 != 0) {
                             break;
                         }
                     }
                 }
-                return v1;
+                return opponent;
             }
-            v12 = v12 + 1;
-            v1 = v1 + 446;
+            count++;
+            opponent = (MatchPl *)&opponent->field_1ae[4];
         }
     }
     return 0;

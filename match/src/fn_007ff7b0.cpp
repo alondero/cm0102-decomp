@@ -1,34 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c5a[];
-extern "C" u8 g_00b77c80[];
-struct T {
-    void fn_007ff990(s32, s32);
-};
-
-void fn_007ff7b0(s16 a1)
+void remove_sender_seats(s16 sender)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (*(s32 *)g_00b77c80 != 0) {
-        v1 = 0;
-        v2 = (u32)g_00b77c5a;
-        v3 = (u32)g_00b74c26;
+    s16 *depth;
+    if (g_00b77c80 != 0) {
+        s32 seat = 0;
+        depth = (s16 *)g_00b77c5a;
+        s32 row = (u32)page_managers;
         do {
-            if (*(s16 *)(v3 - 2) == a1) {
-                if (*(s16 *)v2 > 0) {
+            if (*(s16 *)(row - 2) == sender) {
+                if (*depth > 0) {
                     do {
-                        ((T *)(u32)g_00b74450)->fn_007ff990(*(s32 *)v3, v1);
-                    } while (*(s16 *)v2 > 0);
+                        screens.close_player_seat((Person *)*(s32 *)row, seat);
+                    } while (*depth > 0);
                 }
-                *(s16 *)v2 = 0;
+                *depth = 0;
             }
-            v1 = v1 + 1;
-            v3 = v3 + 768;
-            v2 = v2 + 2;
-        } while ((s16)v1 < 16);
+            seat++;
+            row += 768;
+            depth++;
+        } while ((s16)seat < 16);
     }
 }

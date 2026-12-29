@@ -1,48 +1,41 @@
-#include "match.h"
-
-s8 fn_00544410(s32, s32);
-s16 fn_006e1cf0(s32, s32, s32);
-struct T {
-    u32 fn_006e1940(s32, s8);
-};
-
+#include "game.h"
 #pragma optimize("p", on)
-u32 T::fn_006e1940(s32 a1, s8 a2)
+namespace here {
+    s8 fn_00544410(s32, s32);
+}
+
+Person *MatchMan::find_best_captain_person(s32 persons, s8 count)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s16 v6;
-    s32 v7;
-    v1 = 0;
-    v5 = 0;
-    if (a2 > 0) {
-        v4 = a2;
-        v3 = 0;
+    Person *best;
+    Person *person;
+    Person *person_2;
+    NonPlayer *non_player;
+    best = 0;
+    s16 best_score = 0;
+    if (count > 0) {
+        s32 count_2 = count;
+        person_2 = 0;
         do {
-            v2 = *(s32 *)a1;
-            if (v2 != 0 && *(s32 *)(v2 + 97) != 0) {
-                v6 = fn_006e1cf0(v2, 0, *(s32 *)(self + 47));
-                v7 = *(s32 *)(self + 31);
-                if (v7 != 0) {
-                    if (fn_00544410(v7, *(s8 *)(v7 + 23)) < *(s32 *)v2 % 20) {
-                        v6 = (s32)((1.1 - (double)(*(s32 *)(self + 31) % 20) * 0.01) * (double)v6);
+            person = (Person *)*(s32 *)persons;
+            if (person != 0 && person->player != 0) {
+                s16 score = rate_captain_suitability(person, 0, this->club);
+                non_player = this->field_1f;
+                if (non_player != 0) {
+                    if (here::fn_00544410((s32)non_player, non_player->judgement) < *(s32 *)person % 20) {
+                        score = (s32)((1.1 - (double)((s32)this->field_1f % 20) * 0.01) * (double)score);
                     }
-                    v1 = v3;
+                    best = person_2;
                 }
-                if (v1 == 0 || v6 > v5) {
-                    v1 = v2;
-                    v5 = v6;
-                    v3 = v2;
+                if (best == 0 || score > best_score) {
+                    best = person;
+                    best_score = score;
+                    person_2 = person;
                 }
             }
-            a1 = a1 + 4;
-            v4 = v4 - 1;
-        } while (v4 != 0);
-        return v1;
+            persons += 4;
+            count_2--;
+        } while (count_2 != 0);
+        return best;
     }
     return 0;
 }

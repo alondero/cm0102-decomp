@@ -25,22 +25,21 @@ struct fn_008b0a00 : fn_008b0b20 {
 };
 #pragma pack(pop)
 struct fn_008b3410_owner {
-    void fn_008b3410(Club *a, fn_008b0a00 *b);
-    fn_008b4e10 *fn_008b3930(s32 a, s8 b);
-    void fn_008b35a0(s32 a, u8 *b);
+    void list_squad_schedules(Club *a, fn_008b0a00 *b);  // fn_008b3410
+    fn_008b4e10 *fn_008b3930(s32 a, s8 b);  // get_manager_schedule
+    void fn_008b35a0(s32 a, u8 *b);  // copy_coach_assignments
 };
-extern "C" u8 g_00de1f44[];
+extern "C" u8 training_manager[];  // g_00de1f44
 
-fn_008b0a00::fn_008b0a00(Club *a1)
+fn_008b0a00::fn_008b0a00(Club *club)
 {
-    s8 i;
-    m_806 = a1;
-    (*(fn_008b3410_owner **)g_00de1f44)->fn_008b3410(a1, this);
-    for (i = 0; i < 10; i++) {
-        items[i] = *(*(fn_008b3410_owner **)g_00de1f44)->fn_008b3930(m_806->id, i);
+    m_806 = club;
+    (*(fn_008b3410_owner **)training_manager)->list_squad_schedules(club, this);
+    for (s8 i = 0; i < 10; i++) {
+        items[i] = *(*(fn_008b3410_owner **)training_manager)->fn_008b3930(m_806->id, i);
         values[i] = 0;
     }
-    (*(fn_008b3410_owner **)g_00de1f44)->fn_008b35a0(m_806->id, m_7a3);
+    (*(fn_008b3410_owner **)training_manager)->fn_008b35a0(m_806->id, m_7a3);
     m_802 = 0;
     m_7d9 = 0;
 }

@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_00914ca0(u32);
-    void fn_00914cc0();
-};
-
-u32 T::fn_00914ca0(u32 flags)
+WcConcacafCup *WcConcacafCup::delete_this(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_00914cc0();
+    ((WcConcacafCup *)self)->destroy_wc_concacaf_cup();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (WcConcacafCup *)self;
 }

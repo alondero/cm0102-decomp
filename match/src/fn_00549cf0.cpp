@@ -1,39 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2d0c[];
-
-void fn_00549cf0(u32 p1, u32 p2, u32 val)
+void add_person_link(Person *person, Person *other, u32 val)
 {
-    u32 idx1;
-    u32 idx2;
-    u32 count;
-    u32 row;
-    u32 base;
-    if (p1 == 0u) {
+    char *base;
+    if ((u32)person == 0u) {
         return;
     }
-    idx1 = *(u32 *)p1;
-    count = *(u32 *)g_00ae2364;
+    u32 idx1 = *(u32 *)person;
+    u32 count = *(u32 *)&person_count;
     if ((s32)idx1 >= (s32)count) {
         return;
     }
-    if (p2 == 0u) {
+    if ((u32)other == 0u) {
         return;
     }
-    idx2 = *(u32 *)p2;
+    u32 idx2 = *(u32 *)other;
     if ((s32)idx2 >= (s32)count) {
         return;
     }
-    if (*(u32 *)(*(u32 *)g_00ae2d0c + idx1 * 79u + 0x27u) == 0xffffffffu) {
-        *(u32 *)(*(u32 *)g_00ae2d0c + idx1 * 79u + 0x27u) = idx2;
-        idx1 = *(u32 *)p1;
-        base = *(u32 *)g_00ae2d0c;
-        *(u32 *)(base + idx1 * 79u + 0x37u) = val;
+    if (*(u32 *)((u32)person_contract_index + idx1 * 79u + 0x27u) == 0xffffffffu) {
+        *(u32 *)((u32)person_contract_index + idx1 * 79u + 0x27u) = idx2;
+        idx1 = *(u32 *)person;
+        base = person_contract_index;
+        *(u32 *)((u32)base + idx1 * 79u + 0x37u) = val;
         return;
     }
-    *(u32 *)(*(u32 *)g_00ae2d0c + idx1 * 79u + 0x3bu) = idx2;
-    idx1 = *(u32 *)p1;
-    base = *(u32 *)g_00ae2d0c;
-    *(u32 *)(base + idx1 * 79u + 0x4bu) = val;
+    *(u32 *)((u32)person_contract_index + idx1 * 79u + 0x3bu) = idx2;
+    idx1 = *(u32 *)person;
+    base = person_contract_index;
+    *(u32 *)((u32)base + idx1 * 79u + 0x4bu) = val;
 }

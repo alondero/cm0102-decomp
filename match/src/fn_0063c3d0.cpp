@@ -1,48 +1,36 @@
-#include "match.h"
-
-extern "C" u8 g_009c4534[];
-extern "C" u8 g_009ea168[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae1080[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00de1f54[];
-void fn_0066f4e0(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_004cf5a0(s32);
-    u32 fn_0063c3d0(s32, s32, s32, s32);
-};
 
-u32 T::fn_0063c3d0(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 IrelandRules::can_loan_player(Club *club, Person *person, char *reason_text, s32 reason_code)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (*(s8 *)(*(s32 *)a1 * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) >= 5) {
-        if (a3 != 0) {
-            fn_0066f4e0(a3, (u32)g_009c4534, *(s8 *)(a1 + 82), *(s8 *)(a1 + 82), a1 + 56);
+    Club *owner_club;
+    Person *contract;
+    Person *contract_2;
+    if (*(s8 *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) >= 5) {
+        if (reason_text != 0) {
+            format_text(reason_text, g_009c4534, club->short_name_gender, club->short_name_gender, club->short_name);
         }
-        if (a4 != 0) {
-            *(s16 *)a4 = 30;
+        if (reason_code != 0) {
+            *(s16 *)reason_code = 30;
         }
         return 0;
     }
-    v3 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a2);
-    *(s32 *)g_00ae1080 = v3;
-    if (v3 != 0 && *(s32 *)g_00ae23b4 + *(s32 *)(v3 + 4) * 581 != 0) {
-        v2 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a2);
-        *(s32 *)g_00ae1080 = v2;
-        if (v2 != 0) {
-            v1 = *(s32 *)g_00ae23b4 + *(s32 *)(v2 + 4) * 581;
+    contract_2 = contract_manager_2->find_contract(person);
+    found_contract = contract_2;
+    if (contract_2 != 0 && &clubs[(s32)contract_2->first_name] != 0) {
+        contract = contract_manager_2->find_contract(person);
+        found_contract = contract;
+        if (contract != 0) {
+            owner_club = &clubs[(s32)contract->first_name];
         } else {
-            v1 = 0;
+            owner_club = 0;
         }
-        if (*(s32 *)(a1 + 87) == *(s32 *)(v1 + 87)) {
-            if (a3 != 0) {
-                fn_0066f4e0(a3, (u32)g_009ea168, *(s8 *)(*(s32 *)(self + 10) + 55), *(s8 *)(*(s32 *)(self + 10) + 55), *(s32 *)(self + 10) + 4);
+        if (club->division == owner_club->division) {
+            if (reason_text != 0) {
+                format_text(reason_text, g_009ea168, this->field_a->name_gender, this->field_a->name_gender, this->field_a->name);
             }
-            if (a4 != 0) {
-                *(s16 *)a4 = 29;
+            if (reason_code != 0) {
+                *(s16 *)reason_code = 29;
             }
             return 0;
         }

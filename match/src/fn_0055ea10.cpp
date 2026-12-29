@@ -1,97 +1,65 @@
-#include "match.h"
-
-extern "C" u8 g_0098806c[];
-extern "C" u8 g_0098e8cc[];
-extern "C" u8 g_0098e8d0[];
-extern "C" u8 g_009909b8[];
-extern "C" u8 g_009c3584[];
-extern "C" u8 g_009c35d8[];
-extern "C" u8 g_009c364c[];
-extern "C" u8 g_009c36c0[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae317e[];
-extern "C" u8 g_00ae3184[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b74c4c[];
-extern "C" u8 g_00b77c7a[];
-extern "C" u8 g_00de1f64[];
-void fn_0041c790(s32, s32, s32);
-void fn_0053b640(s32, u8, s32, s32);
-void fn_0053dba0(s32, s32, s32, s32);
-void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, ...);
-s32 fn_0066f4d0();
-void fn_0066f4e0(s32, s32, ...);
-void fn_0075db00(u8, s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
+#include "game.h"
 struct T {
-    s32 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_007ff010(s32);
-    void fn_00803f30(s32, s32, s32);
-    void fn_00803f80(s32, s32);
-    void fn_008040a0(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);
+    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
 };
-
+extern "C" u8 g_00ae23bc[];
 #pragma pack(push, 1)
 struct R { u8 p[110]; };
 #pragma pack(pop)
-inline s32 man_of(s32 r) { s32 m = *(s32 *)(r + 57); if (m != 0) return m; return *(s32 *)g_00ae23b4; }
-void fn_0055ea10()
+inline s32 man_of(s32 r) { s32 m = *(s32 *)(r + 57); if (m != 0) return m; return *(s32 *)((u8 *)&clubs); }
+
+void draw_ban_appeal_confirm()
 {
-    s16 local_3f2;
-    s32 local_3f0;
-    s32 local_3ec;
-    u8 local_3e8[500];
-    s32 v1;
-    s16 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    *(s8 *)&local_3f2 = 3;
-    *(s8 *)((u8 *)&local_3f2 + 1) = 1;
-    ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    ((T *)(u32)g_00b74450)->fn_007ff010(2);
-    ((T *)(u32)g_00b74450)->fn_007ff010(3);
-    v4 = ((T *)(u32)g_00b74450)->fn_007ff010(4);
-    v3 = ((T *)(u32)g_00b74450)->fn_007ff010(5);
-    v2 = ((T *)(u32)g_00b74450)->fn_007ff010(6);
-    v5 = (s32)&(*(R **)g_00ae23bc)[v4];
-    v6 = *(s32 *)(v5 + 57) != 0 ? *(s32 *)(v5 + 57) : *(s32 *)g_00ae23b4;
-    fn_0041c790(v5, 0, 0);
-    fn_0075db00(4, 0);
-    fn_0053b640(v6, 1, (u32)&local_3ec, (u32)&local_3f0);
-    fn_0053dba0(*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768), (u32)g_00de1f64, 2000, 1);
-    ((T *)(u32)g_00b74450)->fn_00803f30(*&local_3f0, *&local_3ec, (u32)g_00de1f64);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009909b8);
-    ((T *)(u32)g_00b74450)->fn_00803f80((u32)g_00de1f64, 1);
-    fn_0053dba0(v5, (u32)local_3e8, 500, 1);
-    if (v3 > 0) {
+    s16 button_style;
+    s32 colour_b;
+    s32 colour_a;
+    char person_name[500];
+    Person *person;
+    Club *club;
+    *(s8 *)&button_style = 3;
+    *(s8 *)((u8 *)&button_style + 1) = 1;
+    screens.get_page_value(1);
+    screens.get_page_value(2);
+    screens.get_page_value(3);
+    s32 person_index = screens.get_page_value(4);
+    s8 match_count = screens.get_page_value(5);
+    s16 week_count = screens.get_page_value(6);
+    person = (Person *)(s32)&(*(R **)g_00ae23bc)[person_index];
+    club = person->club != 0 ? person->club : clubs;
+    set_person_background(person, 0, 0);
+    draw_menubar(4, 0);
+    get_club_colours(club, 1, (u32)&colour_a, (u32)&colour_b);
+    format_person_name((Person *)*(s32 *)((u32)page_managers + current_page * 768), text_buffer, 2000, 1);
+    screens.draw_title_bar(colour_b, colour_a, text_buffer);
+    format_text(text_buffer, g_009909b8);
+    screens.draw_heading(text_buffer, 1);
+    format_person_name(person, person_name, 500, 1);
+    if (match_count > 0) {
         {
-            u8 local_1f4[500];
-            fn_00944c9f((u32)local_1f4, (u32)g_0098806c, v3);
-            if (fn_0066f4d0() == 10 && v3 == 1) {
-                fn_00944c9f((u32)g_00de1f64, (u32)g_009c36c0, (u32)local_3e8);
+            char out[500];
+            print_to_text(out, number_format, match_count);
+            if (get_current_language() == 10 && match_count == 1) {
+                print_to_text(text_buffer, g_009c36c0, person_name);
             } else {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009c364c, 100, 100, (u32)local_1f4, (u32)local_3e8);
+                format_text(text_buffer, g_009c364c, 100, 100, out, person_name);
             }
         }
     } else {
-        if (v2 > 0) {
+        if (week_count > 0) {
             {
-                u8 local_1f4_1[500];
-                fn_00944c9f((u32)local_1f4_1, (u32)g_0098806c, v2);
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009c35d8, 100, 100, (u32)local_1f4_1, (u32)local_3e8);
+                char out_2[500];
+                print_to_text(out_2, number_format, week_count);
+                format_text(text_buffer, g_009c35d8, 100, 100, out_2, person_name);
             }
         } else {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_009c3584, 100, (u32)local_3e8);
+            format_text(text_buffer, g_009c3584, 100, person_name);
         }
     }
-    fn_005ed070(110, 145, 780, 535, 2, 0, 16, 4, *(s16 *)g_00ae3184, (u32)g_00de1f64, 0);
-    v1 = ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055fba0(100, 555, 790, 590, 2, (u32)&local_3f2, 1, 0, 1, 0, -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098e8cc);
-    ((T *)(u32)g_00b74450)->fn_008040a0(v1, 0, 0, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 1, 0);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098e8d0);
-    ((T *)(u32)g_00b74450)->fn_008040a0(v1, 1, 0, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 2, 0);
+    draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
+    s32 box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(100, 555, 790, 590, 2, (u32)&button_style, 1, 0, 1, 0, -1);
+    format_text(text_buffer, g_0098e8cc);
+    ((T *)&screens)->add_button(box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+    format_text(text_buffer, g_0098e8d0);
+    ((T *)&screens)->add_button(box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
 }

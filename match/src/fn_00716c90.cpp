@@ -1,80 +1,71 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_006cda20(s32, s8);
-    void fn_006cfd40(s32, s32, s32, s32);
-    void fn_006d6f70(s32, s32, s8, s8, s32, s32, s32);
-    void fn_00716c90();
-};
-
-void T::fn_00716c90()
+void MatchPl::discipline_after_incident()
 {
-    s32 self = (s32)this;
-    s8 local_1;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    u32 v8;
-    s32 v9;
-    s8 v10;
-    s8 v11;
-    v10 = *(s8 *)(self + 39);
-    v11 = *(s8 *)(self + 46);
-    v9 = *(s32 *)(self + 414);
-    *&local_1 = 0;
-    ((T *)*(s32 *)(v9 + 0x8f7a))->fn_006d6f70(0x20dd, v9, v11, v10, -1, -1, 0);
-    ((T *)*(s32 *)(self + 414))->fn_006cfd40(self, (u32)&local_1, 6, 0);
-    v1 = *&local_1;
-    v8 = v1 - 2;
-    switch ((s32)v8) {
+    s8 decision;
+    s8 outcome;
+    s32 event_id;
+    MatchEng *match;
+    s32 favourite_staff;
+    s8 team_side;
+    s32 value;
+    s32 value_2;
+    u32 value_3;
+    MatchEng *fixture;
+    s8 side;
+    s8 player_number;
+    side = this->team_side;
+    player_number = this->squad_index;
+    fixture = (MatchEng *)this->match_engine;
+    decision = 0;
+    fixture->commentary->add_match_event(0x20dd, fixture, player_number, side, -1, -1, 0);
+    ((MatchEng *)this->match_engine)->judge_advantage(this, (u32)&decision, 6, 0);
+    outcome = decision;
+    value_3 = outcome - 2;
+    switch ((s32)value_3) {
     case 1:
-        v2 = 0x1ff7;
+        event_id = 0x1ff7;
         break;
     case 0:
-        v2 = 0x1ff9;
+        event_id = 0x1ff9;
         break;
     case 2:
-        v2 = 0x1ff8;
+        event_id = 0x1ff8;
         break;
     case 7:
-        v2 = 0x210a;
+        event_id = 0x210a;
         break;
     default:
         goto L19_l;
     }
-    if (fn_0090cfc0(8) != 0) {
-        if (fn_0090cfc0(3) != 0) {
-            v3 = *(s32 *)(self + 414);
-            v5 = *(s8 *)(self + 39);
-            v7 = v3 + 0x4792;
-            if (v5 == 0) {
-                v6 = *(s32 *)(*(s32 *)v7 + 32);
+    if (random_below(8) != 0) {
+        if (random_below(3) != 0) {
+            match = (MatchEng *)this->match_engine;
+            team_side = this->team_side;
+            value_2 = (s32)&match->fixture;
+            if (team_side == 0) {
+                value = *(s32 *)(*(s32 *)value_2 + 32);
             } else {
-                v6 = *(s32 *)(*(s32 *)v7 + 28);
+                value = *(s32 *)(*(s32 *)value_2 + 28);
             }
-            if (*(s32 *)(v6 + 83) != 0) {
-                if (v5 == 0) {
-                    v4 = *(s32 *)(*(s32 *)(v3 + 0x4792) + 32);
+            if (*(s32 *)(value + 83) != 0) {
+                if (team_side == 0) {
+                    favourite_staff = (s32)match->fixture->favourite_staff[1];
                 } else {
-                    v4 = *(s32 *)(*(s32 *)(v3 + 0x4792) + 28);
+                    favourite_staff = (s32)match->fixture->favourite_staff[0];
                 }
-                if (*(s8 *)(*(s32 *)(v4 + 83) + 119) == 8) {
-                    ((T *)*(s32 *)(v3 + 0x8f7a))->fn_006d6f70(0x20f5, v3, 0, 0, -1, -1, 0);
+                if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
+                    match->commentary->add_match_event(0x20f5, match, 0, 0, -1, -1, 0);
                 }
             }
         }
-        ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x2109, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
+        ((MatchEng2 *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x2109, (MatchEng *)this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
     }
-    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(v2, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-    v1 = *&local_1;
+    ((MatchEng2 *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(event_id, (MatchEng *)this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+    outcome = decision;
 L19_l:;
     ;
-    if (v1 == 3 || v1 == 4) {
-        ((T *)*(s32 *)(self + 414))->fn_006cda20(self, 0);
+    if (outcome == 3 || outcome == 4) {
+        ((MatchEng *)this->match_engine)->remove_player_from_pitch(this, 0);
     }
 }

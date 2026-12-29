@@ -1,68 +1,51 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4afc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_004b07d0();
-struct T {
-    void fn_004a2540(s32, s32);
-    u32 fn_0091ff30();
-};
+namespace here {
+    s32 fn_009452ca(s32) throw();
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-u32 T::fn_0091ff30()
+u32 WcOceaniaLeague::rank_entrants()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    if (*(s32 *)(self + 8) == 0) {
+    Preferences *sorted;
+    s32 result;
+    if (this->statistics == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4afc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1322);
-            v2 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(wc_oceania_league_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 1322);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v2;
+        return result;
     }
-    v1 = fn_00944e46(*(s32 *)(self + 243) * 4);
-    if (v1 == 0) {
+    sorted = (Preferences *)allocate(this->entrant_count * 4);
+    if (sorted == 0) {
         {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00ad4afc, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1330);
-            v2 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name_1[256];
+            char file_type_2[256];
+            split_path(wc_oceania_league_source, 0, 0, file_name_1, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 1330);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v2;
+        return result;
     }
-    memcpy((s32 *)v1, (s32 *)*(s32 *)(self + 239), *(s32 *)(self + 243) * 4);
-    fn_00945333(v1, *(s32 *)(self + 243), 4, (u32)fn_004b07d0);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)v1, 1);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 4), 2);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 8), 3);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 12), 3);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 16), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 20), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 24), 7);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 28), 7);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 32), 9);
-    if (*(s32 *)(self + 243) == 10) {
-        ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 36), 10);
+    memcpy((s32 *)sorted, (s32 *)this->entrants, this->entrant_count * 4);
+    here::fn_00945333((s32)sorted, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+    this->statistics->add_club_result((Club *)*(s32 *)sorted, 1);
+    this->statistics->add_club_result(sorted->favourite_clubs[0], 2);
+    this->statistics->add_club_result(sorted->favourite_clubs[1], 3);
+    this->statistics->add_club_result(sorted->favourite_clubs[2], 3);
+    this->statistics->add_club_result(sorted->disliked_clubs[0], 5);
+    this->statistics->add_club_result(sorted->disliked_clubs[1], 5);
+    this->statistics->add_club_result(sorted->disliked_clubs[2], 7);
+    this->statistics->add_club_result((Club *)sorted->favourite_staff[0], 7);
+    this->statistics->add_club_result((Club *)sorted->favourite_staff[1], 9);
+    if (this->entrant_count == 10) {
+        this->statistics->add_club_result((Club *)sorted->favourite_staff[2], 10);
     }
-    return fn_009452ca(v1);
+    return here::fn_009452ca((s32)sorted);
 }

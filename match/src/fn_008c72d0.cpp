@@ -1,37 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0068d1b0();
-    u32 fn_008c72d0(u32, u32);
-};
-
-u32 T::fn_008c72d0(u32 first, u32 second)
+ListNode *TransferManager::find_shortlist_entry(Person *first, Club *second)
 {
     u32 self = (u32)this;
-    u32 list;
-    u32 p;
-    u32 a;
-    u32 b;
-    list = *(u32 *)(self + 0x946);
+    LinkedList *list;
+    ListNode *p;
+    char *a;
+    char *b;
+    list = (LinkedList *)*(u32 *)(self + 0x946);
     if (!list) {
         return 0;
     }
-    p = *(u32 *)(list + 2);
-    *(u32 *)(list + 10) = p;
-    list = *(u32 *)(self + 0x946);
-    p = ((T *)list)->fn_0068d1b0();
+    p = list->field_2;
+    list->field_a = p;
+    list = (LinkedList *)*(u32 *)(self + 0x946);
+    p = (ListNode *)list->next_item();
     while (p) {
-        a = *(u32 *)first;
-        b = *(u32 *)p;
+        a = (char *)*(u32 *)first;
+        b = (char *)*(u32 *)p;
         if (a == b) {
-            a = *(u32 *)second;
-            b = *(u32 *)(p + 4);
+            a = (char *)*(u32 *)second;
+            b = (char *)*(u32 *)&p->field_4;
             if (a == b) {
                 return p;
             }
         }
-        list = *(u32 *)(self + 0x946);
-        p = ((T *)list)->fn_0068d1b0();
+        list = (LinkedList *)*(u32 *)(self + 0x946);
+        p = (ListNode *)list->next_item();
     }
     return 0;
 }

@@ -1,107 +1,104 @@
-#include "match.h"
-
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-s32 fn_00545880(s32);
-extern "C" s32 fn_00946fa0(s32, s32, s32);
+namespace here {
+    s32 fn_00946fa0(s32, s32, s32) throw();
+}
 
-u32 fn_007a50f0(s32 a1, s32 a2, s32 a3, s32 a4, s8 a5)
+Person *find_person_by_names(char *first_name, char *common_name, char *second_name, Person *club_name, s8 search_squad)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    if (a4 != 0 && *(s8 *)a4 != 0) {
-        for (v7 = 0; v7 < *(s32 *)g_00ae235c; v7 = v7 + 1) {
-            if (fn_00946fa0(fn_00545880(v7 * 581 + *(s32 *)g_00ae23b4), a4, 51) == 0) {
-                v6 = *(s32 *)g_00ae23b4 + v7 * 581;
-                if (v6 != 0) {
-                    if (a5 == 1) {
-                        v12 = 0;
-                        v14 = v6 + 215;
-                        while (v12 < 50) {
-                            v15 = *(s32 *)v14;
-                            if (v15 != 0 && (*(s8 *)a1 == 0 || fn_00946fa0(*(s32 *)(v15 + 4), a1, 26) == 0) && (*(s8 *)a3 == 0 || fn_00946fa0(*(s32 *)(*(s32 *)v14 + 8), a3, 26) == 0) && (*(s8 *)a2 == 0 || fn_00946fa0(*(s32 *)(*(s32 *)v14 + 12), a2, 26) == 0)) {
-                                return *(s32 *)(v6 + v12 * 4 + 215);
+    Person *person;
+    s32 count;
+    PersonName *common_name_2;
+    PersonName *second_name_2;
+    PersonName *first_name_2;
+    Club *club;
+    s32 i;
+    s32 value;
+    s32 unused;
+    s32 unused_2;
+    Person *manager;
+    s32 slot;
+    Person *manager_2;
+    s32 *entry;
+    s32 player;
+    s32 unused_3;
+    if (club_name != 0 && *(s8 *)club_name != 0) {
+        for (i = 0; i < club_count; i++) {
+            if (here::fn_00946fa0((s32)get_club_name(&clubs[i]), (s32)club_name, 51) == 0) {
+                club = &clubs[i];
+                if (club != 0) {
+                    if (search_squad == 1) {
+                        slot = 0;
+                        entry = (s32 *)club->squad;
+                        while (slot < 50) {
+                            player = *entry;
+                            if (player != 0 && (*first_name == 0 || here::fn_00946fa0(*(s32 *)(player + 4), (s32)first_name, 26) == 0) && (*second_name == 0 || here::fn_00946fa0(*(s32 *)(*entry + 8), (s32)second_name, 26) == 0) && (*common_name == 0 || here::fn_00946fa0(*(s32 *)(*entry + 12), (s32)common_name, 26) == 0)) {
+                                return club->squad[slot];
                             }
-                            v12 = v12 + 1;
-                            v14 = v14 + 4;
+                            slot++;
+                            entry++;
                         }
-                        v13 = *(s32 *)(v6 + 207);
-                        if (v13 == 0 || *(s8 *)a1 != 0 && fn_00946fa0(*(s32 *)(v13 + 4), a1, 26) != 0 || *(s8 *)a3 != 0 && fn_00946fa0(*(s32 *)(*(s32 *)(v6 + 207) + 8), a3, 26) != 0) {
+                        manager_2 = club->manager;
+                        if (manager_2 == 0 || *first_name != 0 && here::fn_00946fa0((s32)manager_2->first_name, (s32)first_name, 26) != 0 || *second_name != 0 && here::fn_00946fa0((s32)club->manager->second_name, (s32)second_name, 26) != 0) {
                             break;
                         }
-                        if (*(s8 *)a2 == 0) {
+                        if (*common_name == 0) {
                             goto L36_l;
                         }
-                        v8 = fn_00946fa0(*(s32 *)(*(s32 *)(v6 + 207) + 12), a2, 26);
+                        value = here::fn_00946fa0((s32)club->manager->common_name, (s32)common_name, 26);
                     } else {
-                        v11 = *(s32 *)(v6 + 207);
-                        if (v11 == 0 || *(s8 *)a1 != 0 && fn_00946fa0(*(s32 *)(v11 + 4), a1, 26) != 0 || *(s8 *)a3 != 0 && fn_00946fa0(*(s32 *)(*(s32 *)(v6 + 207) + 8), a3, 26) != 0) {
+                        manager = club->manager;
+                        if (manager == 0 || *first_name != 0 && here::fn_00946fa0((s32)manager->first_name, (s32)first_name, 26) != 0 || *second_name != 0 && here::fn_00946fa0((s32)club->manager->second_name, (s32)second_name, 26) != 0) {
                             break;
                         }
-                        if (*(s8 *)a2 == 0) {
+                        if (*common_name == 0) {
                             goto L36_l;
                         }
-                        v8 = fn_00946fa0(*(s32 *)(*(s32 *)(v6 + 207) + 12), a2, 26);
+                        value = here::fn_00946fa0((s32)club->manager->common_name, (s32)common_name, 26);
                     }
-                    if (v8 != 0) {
+                    if (value != 0) {
                         break;
                     }
                 L36_l:;
                     ;
-                    return *(s32 *)(v6 + 207);
+                    return club->manager;
                 }
                 break;
             }
         }
     } else {
-        v1 = *(s32 *)g_00ae23bc;
-        v2 = 0;
-        if (*(s32 *)g_00ae2364 > 0) {
+        person = (Person *)*(s32 *)g_00ae23bc;
+        count = 0;
+        if (person_count > 0) {
             do {
-                if (*(s8 *)a1 != 0) {
-                    v5 = *(s32 *)(v1 + 4);
-                    if (v5 != 0 && fn_00946fa0(v5, a1, 26) != 0) {
+                if (*first_name != 0) {
+                    first_name_2 = person->first_name;
+                    if (first_name_2 != 0 && here::fn_00946fa0((s32)first_name_2, (s32)first_name, 26) != 0) {
                         goto L48_l;
                     }
                 }
-                if (*(s8 *)a3 != 0) {
-                    v4 = *(s32 *)(v1 + 8);
-                    if (v4 != 0 && fn_00946fa0(v4, a3, 26) != 0) {
+                if (*second_name != 0) {
+                    second_name_2 = person->second_name;
+                    if (second_name_2 != 0 && here::fn_00946fa0((s32)second_name_2, (s32)second_name, 26) != 0) {
                         goto L48_l;
                     }
                 }
-                if (*(s8 *)a2 == 0) {
+                if (*common_name == 0) {
                     goto L50_l;
                 }
-                v3 = *(s32 *)(v1 + 12);
-                if (v3 == 0 || fn_00946fa0(v3, a2, 26) == 0) {
+                common_name_2 = person->common_name;
+                if (common_name_2 == 0 || here::fn_00946fa0((s32)common_name_2, (s32)common_name, 26) == 0) {
                     goto L50_l;
                 }
             L48_l:;
                 ;
-                v2 = v2 + 1;
-                v1 = v1 + 110;
-            } while (v2 < *(s32 *)g_00ae2364);
+                count++;
+                person++;
+            } while (count < person_count);
             return 0;
         L50_l:;
             ;
-            return v1;
+            return person;
         }
     }
     return 0;

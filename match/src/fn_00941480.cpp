@@ -1,51 +1,48 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009445d0(s32, s32);
-
-void fn_00941480(s32 a1, u32 a2)
+void destroy_rasterizer(s32 raster, u32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    if (a1 != 0) {
-        v6 = *(s32 *)(a1 + 28);
-        if (v6 != 0) {
-            v7 = *(s32 *)(a1 + 0x2222);
-            if (v6 == *(s32 *)(v7 + 100)) {
-                *(s32 *)(v7 + 148) = 1;
+    Finance *memory;
+    Club *row_block;
+    Club *column_rows;
+    Club *table;
+    Club *bitmap;
+    Finance *bitmap_owner;
+    if (raster != 0) {
+        bitmap = (Club *)*(s32 *)(raster + 28);
+        if (bitmap != 0) {
+            bitmap_owner = (Finance *)*(s32 *)(raster + 0x2222);
+            if (bitmap == bitmap_owner->field_64) {
+                bitmap_owner->field_94 = 1;
             } else {
-                fn_009445d0(v7, v6);
+                check_guarded_memory(bitmap_owner, bitmap);
             }
         }
-        v5 = 1;
-        if (*(s32 *)(a1 + 0x21f8) >= 1) {
+        s32 i = 1;
+        if (*(s32 *)(raster + 0x21f8) >= 1) {
             do {
-                fn_009445d0(*(s32 *)(a1 + 0x2222), *(s32 *)(*(s32 *)(a1 + 0x21f0) + v5 * 4));
-                v5 = v5 + 1;
-            } while (v5 <= *(s32 *)(a1 + 0x21f8));
+                check_guarded_memory((Finance *)*(s32 *)(raster + 0x2222), (Club *)((s32 *)*(s32 *)(raster + 0x21f0))[i]);
+                i++;
+            } while (i <= *(s32 *)(raster + 0x21f8));
         }
-        v4 = *(s32 *)(a1 + 0x21f0);
-        if (v4 != a1 + 0x2170) {
-            fn_009445d0(*(s32 *)(a1 + 0x2222), v4);
+        table = (Club *)*(s32 *)(raster + 0x21f0);
+        if ((s32)table != raster + 0x2170) {
+            check_guarded_memory((Finance *)*(s32 *)(raster + 0x2222), table);
         }
-        v3 = *(s32 *)(a1 + 348);
-        *(s32 *)(a1 + 0x21f4) = 0;
-        if (v3 != a1 + 216) {
-            fn_009445d0(*(s32 *)(a1 + 0x2222), v3);
+        column_rows = (Club *)*(s32 *)(raster + 348);
+        *(s32 *)(raster + 0x21f4) = 0;
+        if ((s32)column_rows != raster + 216) {
+            check_guarded_memory((Finance *)*(s32 *)(raster + 0x2222), column_rows);
         }
-        v2 = *(s32 *)(a1 + 204);
-        if (v2 != a1 + 72) {
-            fn_009445d0(*(s32 *)(a1 + 0x2222), v2);
+        row_block = (Club *)*(s32 *)(raster + 204);
+        if ((s32)row_block != raster + 72) {
+            check_guarded_memory((Finance *)*(s32 *)(raster + 0x2222), row_block);
         }
-        v1 = *(s32 *)(a1 + 0x2222);
-        if (a1 == *(s32 *)(v1 + 96)) {
-            *(s32 *)(v1 + 144) = 1;
+        memory = (Finance *)*(s32 *)(raster + 0x2222);
+        if (raster == (s32)memory->field_60) {
+            memory->field_90 = 1;
             return;
         }
-        fn_009445d0(v1, a1);
+        check_guarded_memory(memory, (Club *)raster);
     }
 }

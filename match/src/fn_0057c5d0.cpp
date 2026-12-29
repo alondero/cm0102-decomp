@@ -1,14 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-struct T {
-    void fn_0057c5d0(s32);
-};
-
-void T::fn_0057c5d0(s32 a1)
+void EuroChamp::save_extra_data(char *file)
 {
-    s32 self = (s32)this;
-    fn_00945ce6(self + 238, 5, 16, a1);
-    fn_00945ce6(self + 318, 2, 1, a1);
-    fn_00945ce6(self + 320, 2, 1, a1);
+    write_file((s32)this + 238, 5, 16, file);
+    write_file((s32)this + 318, 2, 1, file);
+    write_file((s32)this + 320, 2, 1, file);
 }

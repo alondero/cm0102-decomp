@@ -1,43 +1,39 @@
-#include "match.h"
-
-
+#include "game.h"
 #pragma optimize("p", on)
-s32 fn_0092b400(s32 a1, s32 a2)
+
+s32 compare_clubs_by_strength(s32 first, s32 second)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    double v7;
-    v1 = *(s32 *)a1;
-    v2 = *(s32 *)a2;
-    v5 = *(s32 *)(v1 + 83);
-    if (v5 == 0 && *(s32 *)(v2 + 83) == 0) {
+    Club *first_club;
+    Club *second_club;
+    Nation *second_nation;
+    Nation *first_nation;
+    first_club = (Club *)*(s32 *)first;
+    second_club = (Club *)*(s32 *)second;
+    first_nation = first_club->nation;
+    if (first_nation == 0 && second_club->nation == 0) {
         return 0;
     }
-    if (v5 == 0) {
+    if (first_nation == 0) {
         return -1;
     }
-    v4 = *(s32 *)(v2 + 83);
-    if (v4 == 0) {
+    second_nation = second_club->nation;
+    if (second_nation == 0) {
         return 1;
     }
-    v7 = *(double *)(*(s32 *)(v4 + 113) + 190) - *(double *)(*(s32 *)(v5 + 113) + 190);
-    if (v7 > 0.0) {
+    double coefficient_diff = second_nation->continent->field_be - first_nation->continent->field_be;
+    if (coefficient_diff > 0.0) {
         return 1;
     }
-    if (v7 < 0.0) {
+    if (coefficient_diff < 0.0) {
         return -1;
     }
-    v6 = *(s16 *)(v4 + 142) - *(s16 *)(v5 + 142);
-    if (v6 == 0) {
-        v3 = *(s32 *)v5 - *(s32 *)v4;
-        if (v3 == 0) {
-            return *(s16 *)(v2 + 128) - *(s16 *)(v1 + 128);
+    s32 reputation_diff = second_nation->reputation - first_nation->reputation;
+    if (reputation_diff == 0) {
+        s32 id_diff = *(s32 *)first_nation - *(s32 *)second_nation;
+        if (id_diff == 0) {
+            return second_club->reputation - first_club->reputation;
         }
-        return v3;
+        return id_diff;
     }
-    return v6;
+    return reputation_diff;
 }

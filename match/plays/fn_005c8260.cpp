@@ -1,157 +1,118 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cd0a0[];
-extern "C" s32 g_009cf668;
-extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00ae2a58;
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00ae2c94;
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b7431c;
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    Date fn_0054c5b0(s32);
+    Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054c8e0(s32);
-    void fn_005ab230(s32);
-    void fn_005abc30(s32);
-    s32 fn_005ac7a0(s32);
-    void fn_005acbe0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_005c8260(s32, s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
 };
+extern "C" s32 g_00adadfc;
+extern "C" s32 g_00b7431c;
 struct V0_0 {  virtual void call(s32); };
-
+void before() {}
 inline void *operator new(unsigned int, void *place) { return place; }
 
-void T::fn_005c8260(s32 a1, s32 a2)
+void Friendly::cancel_friendly_match(s32 record, s32 notify)
 {
-    u8 record_0[16];
-    s32 self = (s32)this;
-    u8 frame__118[16];
-    u8 local_100020[16];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cd0a0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x10ad);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char text[16];
+    char frame__118[16];
+    s32 values[4];
+    Competition *club;
+    Club *game_date_2;
+    Person *person;
+    Date *date;
+    LinkedList *list_b;
+    s32 index;
+    Club *club_2;
+    Club **club_3;
+    Club *club_4;
+    s8 *count;
+    s32 *pointer;
+    if (record == 0) {
+        REPORT_ERROR(friendly_source, 0x10ad);
     } else {
-        Date o_frame_30 = ((T *)(u32)g_00ae2c90)->fn_0054c8e0(7);
-        v17 = (u32)&o_frame_30;
-        v16 = *(s32 *)(v17 + 4);
-        v8 = a1 + 4;
-        *(s32 *)&frame__118 = *(s32 *)v17;
-        *(s32 *)((u8 *)&frame__118 + 4) = v16;
-        if (date_earlier((u32)(u8 *)&frame__118, v8) != 0) {
-            Message o_frame_38(11, 0);
-            ((T *)(u32)(u8 *)&o_frame_38)->fn_00785790(0, *(s32 *)*(s32 *)a1);
-            ((T *)(u32)(u8 *)&o_frame_38)->fn_00785790(1, *(s16 *)v8);
-            ((T *)(u32)(u8 *)&o_frame_38)->fn_00785790(2, *(u16 *)(a1 + 6));
-            v15 = a1 + 37;
-            v13 = a1 + 21;
-            *(s32 *)local_100020 = 4;
+        Date date_2 = ((T *)&game_date)->fn_0054c8e0(7);
+        pointer = (s32 *)&date_2;
+        s32 value = pointer[1];
+        date = (Date *)(record + 4);
+        *(s32 *)&frame__118 = *pointer;
+        *(s32 *)((u8 *)&frame__118 + 4) = value;
+        if (date_earlier((u32)(u8 *)&frame__118, (s32)date) != 0) {
+            Message message(11, 0);
+            ((NewsObject *)&message)->set_value(0, *(s32 *)*(s32 *)record);
+            ((NewsObject *)&message)->set_value(1, (*date).day);
+            ((NewsObject *)&message)->set_value(2, *(u16 *)(record + 6));
+            count = (s8 *)(record + 37);
+            club_3 = (Club **)(record + 21);
+            values[0] = 4;
             do {
-                v12 = *(s32 *)v13;
-                if (v12 != 0) {
-                    v14 = *(s32 *)a1;
-                    if ((v12 != v14 || a2 == 0) && (*(s8 *)v15 != 1 || v12 == v14)) {
-                        ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame_38, v12);
+                club_2 = *club_3;
+                if (club_2 != 0) {
+                    club_4 = (Club *)*(s32 *)record;
+                    if ((club_2 != club_4 || notify == 0) && (*count != 1 || club_2 == club_4)) {
+                        ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&message, club_2);
                     }
                 }
-                v15 = v15 + 1;
-                v13 = v13 + 4;
-                v11 = *(s32 *)local_100020 -= 1;
-            } while (v11 != 0);
+                count++;
+                club_3++;
+                index = values[0] -= 1;
+            } while (index != 0);
         }
-        v10 = *(s32 *)(self + 0x34d0);
-        if (v10 != 0) {
-            *(s32 *)(v10 + 10) = *(s32 *)(v10 + 2);
-            v9 = ((T *)*(s32 *)(self + 0x34d0))->fn_0068d1b0();
-            if (v9 != 0) {
+        list_b = this->match_list;
+        if (list_b != 0) {
+            list_b->field_a = list_b->field_2;
+            s32 list = this->match_list->next_item();
+            if (list != 0) {
                 do {
-                    if (a1 == *(s32 *)v9) {
-                        ((T *)*(s32 *)(self + 0x34d0))->fn_0068d1f0(v9);
-                        *(s32 *)(*(s32 *)(self + 0x34d0) + 10) = *(s32 *)(*(s32 *)(self + 0x34d0) + 2);
+                    if (record == *(s32 *)list) {
+                        this->match_list->remove_matching_item((char *)list);
+                        this->match_list->field_a = this->match_list->field_2;
                     }
-                    v9 = ((T *)*(s32 *)(self + 0x34d0))->fn_0068d1b0();
-                } while (v9 != 0);
+                    list = this->match_list->next_item();
+                } while (list != 0);
             }
         }
-        Date o_frame_20 = ((T *)v8)->fn_0054c8e0(7);
-        Date o_frame_28 = ((T *)v8)->fn_0054c5b0(10);
+        Date date_3 = ((T *)date)->fn_0054c8e0(7);
+        Date result = ((T *)date)->add_days_to_date(10);
         {
-        List o_frame_10;
-        v7 = *(s32 *)(a1 + 101);
-        if (v7 != 0) {
-            ((T *)g_00ae2a58)->fn_005acbe0(*(s32 *)&o_frame_20, *(s32 *)((u8 *)&o_frame_20 + 2), *(s32 *)&o_frame_28, *(s32 *)((u8 *)&o_frame_28 + 2), -1, (u32)(u8 *)&o_frame_10, *(s32 *)*(s32 *)(v7 + 4), -2, -1);
-            *(s32 *)((u8 *)&o_frame_10 + 10) = *(s32 *)((u8 *)&o_frame_10 + 2);
-            v2 = ((T *)(u32)(u8 *)&o_frame_10)->fn_0068d1b0();
-            if (v2 != 0) {
+        List list_2;
+        s32 slot = *(s32 *)(record + 101);
+        if (slot != 0) {
+            fixture_manager->collect_club_fixtures(*(s32 *)&date_3, *(s32 *)&date_3.year, *(s32 *)&result, *(s32 *)&result.year, -1, (LinkedList *)&list_2, *(s32 *)*(s32 *)(slot + 4), -2, -1);
+            *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
+            s32 entry = ((LinkedList *)&list_2)->next_item();
+            if (entry != 0) {
                 do {
-                    Date &o_frame_0 = *new (record_0) Date(*(s16 *)(v2 + 42), *(s16 *)(v2 + 40));
-                    v5 = *(s32 *)g_00ae2c90;
-                    v6 = g_00ae2c94;
-                    *(s32 *)&(*(u8 (*)[8])(record_0 + 8)) = v5;
-                    *(s32 *)((u8 *)&(*(u8 (*)[8])(record_0 + 8)) + 4) = v6;
-                    if (*(s16 *)((u8 *)&(*(u8 (*)[8])(record_0 + 8)) + 2) == *(s16 *)((u8 *)&o_frame_0 + 2) && (s16)v5 == *(s16 *)&o_frame_0) {
-                        v3 = ((T *)g_00ae2a58)->fn_005ac7a0(v2);
-                        if (v3 != 0) {
-                            v4 = *(s32 *)(self + 4);
-                            *(s8 *)(v3 + 66) = -1;
-                            *(s32 *)(v3 + 20) = v4;
-                            *(s32 *)v3 = g_009cf668;
+                    Date &date_4 = *(new (text) Date(*(s16 *)(entry + 42), *(s16 *)(entry + 40)));
+                    game_date_2 = (Club *)*(s32 *)&game_date;
+                    person = g_00ae2c94;
+                    *(s32 *)(u8 (*)[8])(s32)&text[8] = (s32)game_date_2;
+                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 4) = (s32)person;
+                    if (*(s16 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 2) == *(s16 *)((u8 *)&date_4 + 2) && (s16)(s32)game_date_2 == *(s16 *)&date_4) {
+                        s32 fixture = fixture_manager->find_fixture(entry);
+                        if (fixture != 0) {
+                            club = this->competition;
+                            *(s8 *)(fixture + 66) = -1;
+                            *(s32 *)(fixture + 20) = (s32)club;
+                            *(s32 *)fixture = g_009cf668;
                         }
                     } else {
-                        ((T *)g_00ae2a58)->fn_005abc30(v2);
-                        if (*(s8 *)(v2 + 67) != -1) {
-                            *(s8 *)(v2 + 66) = -1;
-                            *(s32 *)(v2 + 20) = *(s32 *)(self + 4);
-                            *(s32 *)v2 = g_009cf668;
-                            ((T *)g_00ae2a58)->fn_005ab230(v2);
+                        fixture_manager->remove_fixture((Preferences *)entry);
+                        if (*(s8 *)(entry + 67) != -1) {
+                            *(s8 *)(entry + 66) = -1;
+                            *(s32 *)(entry + 20) = (s32)this->competition;
+                            *(s32 *)entry = g_009cf668;
+                            fixture_manager->add_fixture_to_day(entry);
                         }
                     }
-                    v2 = ((T *)(u32)(u8 *)&o_frame_10)->fn_0068d1b0();
-                } while (v2 != 0);
+                    entry = ((LinkedList *)&list_2)->next_item();
+                } while (entry != 0);
             }
-            v1 = *(s32 *)(a1 + 101);
-            if (v1 != 0) {
-                ((V0_0 *)v1)->call(1);
+            s32 value_2 = *(s32 *)(record + 101);
+            if (value_2 != 0) {
+                ((V0_0 *)value_2)->call(1);
             }
-            *(s32 *)(a1 + 101) = 0;
+            *(s32 *)(record + 101) = 0;
         }
-        *(s32 *)(g_00adadfc + *(s16 *)(self + 175) * 4 + *(s8 *)(a1 + 100) * 4) = 0;
-        *(s32 *)a1 = 0;
+        *(s32 *)(g_00adadfc + this->field_af * 4 + *(s8 *)(record + 100) * 4) = 0;
+        *(s32 *)record = 0;
         }
     }
 }

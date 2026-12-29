@@ -1,24 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u16 fn_00803d50();
-};
-
-u16 T::fn_00803d50()
+u16 Scrman::count_modal_pages()
 {
     u32 self = (u32)this;
-    u32 cursor;
-    u32 outer;
-    u16 sum;
-    u32 inner;
-    outer = 16;
-    sum = 0;
-    cursor = self + 0x7e6u;
+    u16 *cursor;
+    u32 outer = 16;
+    u16 sum = 0;
+    cursor = (u16 *)(self + 0x7e6u);
     do {
-        inner = 16;
+        u32 inner = 16;
         do {
-            sum = (u16)(sum + *(u16 *)cursor);
-            cursor += 0x30u;
+            sum = (u16)(sum + *cursor);
+            cursor += 24;
             --inner;
         } while (inner != 0);
         --outer;

@@ -1,14 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0093d780(u32 *arg1, s32 arg2, s32 arg3, s16 *arg4)
+void sift_heap(u32 *items, s32 start, s32 last, s16 *keys)
 {
     u32 *arr;
     s16 *table;
-    s32 i;
-    s32 j;
-    s32 m;
-    s32 p;
     u32 saved;
     u32 ptr_a;
     u32 ptr_b;
@@ -16,13 +11,13 @@ void fn_0093d780(u32 *arg1, s32 arg2, s32 arg3, s16 *arg4)
     s32 val_b;
     s16 key_a;
     s16 key_b;
-    arr = arg1;
-    table = arg4;
-    i = arg2;
-    j = i + i + 1;
-    while (j <= arg3) {
-        m = j + 1;
-        if (m <= arg3) {
+    arr = items;
+    table = keys;
+    s32 i = start;
+    s32 j = i + i + 1;
+    while (j <= last) {
+        s32 m = j + 1;
+        if (m <= last) {
             ptr_a = arr[m];
             ptr_b = arr[j];
             val_a = *(s16 *)ptr_a;
@@ -39,8 +34,8 @@ void fn_0093d780(u32 *arg1, s32 arg2, s32 arg3, s16 *arg4)
         i = j;
         j = j + j + 1;
     }
-    p = i - 1 >> 1;
-    while (p >= arg2 && p != i) {
+    s32 p = i - 1 >> 1;
+    while (p >= start && p != i) {
         ptr_a = arr[p];
         ptr_b = arr[i];
         val_a = *(s16 *)ptr_a;

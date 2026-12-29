@@ -1,119 +1,95 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u16 fn_00942a40(s32, s32);
+}
 
-void fn_0093c5e0(s32);
-s32 fn_00942350(s32, s32, s32, s32, s32);
-u16 fn_00942a40(s32, s32);
-void fn_009446a0(s32, s32);
-
-s16 fn_0093ba30(s32 a1, s32 a2, s16 a3)
+s16 measure_reference_height(Finance *font, char *characters, s16 want_highest)
 {
-    u8 whole_frame[80];
-
-
-
-    s16 v1;
-    s16 v2;
-    s16 v3;
-    s32 v4;
-    s16 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s16 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s16 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    u16 v23;
-    u8 v24;
-    v3 = 0;
-    v1 = 0;
-    v2 = 0;
-    while (v3 < 32) {
-        v24 = *(u8 *)(v3 + a2);
-        if (v24 == 0) {
+    s16 whole_frame[40];
+    s16 extreme;
+    s16 *count;
+    s16 *count_2;
+    s16 *y_ptr;
+    s16 *ends;
+    s16 i = 0;
+    s16 count_3 = 0;
+    s16 total = 0;
+    while (i < 32) {
+        u8 character = *(u8 *)(i + (s32)characters);
+        if (character == 0) {
             break;
         }
-        v4 = fn_00942350(a1, fn_00942a40(a1, v24), 0, (u32)&(*(s16 *)(whole_frame + 2)), (u32)&(*(s16 *)(whole_frame + 0)));
-        if (*(s16 *)(v4 + 52) < 0) {
-            v23 = *(u16 *)(*(s32 *)(v4 + 84) + 2);
-            fn_0093c5e0(v4);
-            v4 = fn_00942350(a1, v23, 0, (u32)&(*(s16 *)(whole_frame + 2)), (u32)&(*(s16 *)(whole_frame + 0)));
+        s32 glyph = load_font_glyph(font, here::fn_00942a40((s32)font, character), 0, (u32)&whole_frame[1], (u32)whole_frame);
+        if (*(s16 *)(glyph + 52) < 0) {
+            u16 component = *(u16 *)(*(s32 *)(glyph + 84) + 2);
+            destroy_glyph((u32 *)glyph);
+            glyph = load_font_glyph(font, component, 0, (u32)&whole_frame[1], (u32)whole_frame);
         }
-        v17 = *(s16 *)(v4 + 52);
-        if (v17 != 0 && *(s16 *)(v4 + 54) > 0) {
-            if (a3 != 0) {
-                v20 = v17;
-                v5 = -0x8000;
-                v5 = -0x8000;
-                if (v20 > 0) {
-                    v15 = *(s32 *)(v4 + 60);
-                    v14 = *(s32 *)(v4 + 56) - v15;
+        s16 contours = *(s16 *)(glyph + 52);
+        if (contours != 0 && *(s16 *)(glyph + 54) > 0) {
+            if (want_highest != 0) {
+                s32 remaining = contours;
+                extreme = -0x8000;
+                extreme = -0x8000;
+                if (remaining > 0) {
+                    ends = (s16 *)*(s32 *)(glyph + 60);
+                    s32 starts_offset = *(s32 *)(glyph + 56) - (s32)ends;
                     do {
-                        v13 = *(s16 *)(v15 + v14);
-                        v22 = *(s16 *)v15;
-                        if (v13 < v22) {
-                            v21 = v22 - v13 + 1;
-                            v12 = *(s32 *)(v4 + 68) + v13 * 2;
+                        s32 start = *(s16 *)((s32)ends + starts_offset);
+                        s32 end = *ends;
+                        if (start < end) {
+                            s32 points_left = end - start + 1;
+                            y_ptr = (s16 *)(*(s32 *)(glyph + 68) + start * 2);
                             do {
-                                v11 = *(s16 *)v12;
-                                if (v11 > v5) {
-                                    v5 = v11;
+                                s16 value = *y_ptr;
+                                if (value > extreme) {
+                                    extreme = value;
                                 }
-                                v12 = v12 + 2;
-                                v21 = v21 - 1;
-                            } while (v21 != 0);
+                                y_ptr++;
+                                points_left--;
+                            } while (points_left != 0);
                         }
-                        v15 = v15 + 2;
-                        v20 = v20 - 1;
-                    } while (v20 != 0);
+                        ends++;
+                        remaining--;
+                    } while (remaining != 0);
                 }
             } else {
-                v16 = v17;
-                v5 = 0x7fff;
-                v5 = 0x7fff;
-                if (v16 > 0) {
-                    v10 = *(s32 *)(v4 + 60);
-                    v9 = *(s32 *)(v4 + 56) - v10;
+                s32 low_remaining = contours;
+                extreme = 0x7fff;
+                extreme = 0x7fff;
+                if (low_remaining > 0) {
+                    count_2 = (s16 *)*(s32 *)(glyph + 60);
+                    s32 value_2 = *(s32 *)(glyph + 56) - (s32)count_2;
                     do {
-                        v8 = *(s16 *)(v10 + v9);
-                        v19 = *(s16 *)v10;
-                        if (v8 < v19) {
-                            v18 = v19 - v8 + 1;
-                            v7 = *(s32 *)(v4 + 68) + v8 * 2;
+                        s32 value_3 = *(s16 *)((s32)count_2 + value_2);
+                        s32 value_4 = *count_2;
+                        if (value_3 < value_4) {
+                            s32 count_4 = value_4 - value_3 + 1;
+                            count = (s16 *)(*(s32 *)(glyph + 68) + value_3 * 2);
                             do {
-                                v6 = *(s16 *)v7;
-                                if (v6 < v5) {
-                                    v5 = v6;
+                                s16 value_5 = *count;
+                                if (value_5 < extreme) {
+                                    extreme = value_5;
                                 }
-                                v7 = v7 + 2;
-                                v18 = v18 - 1;
-                            } while (v18 != 0);
+                                count++;
+                                count_4--;
+                            } while (count_4 != 0);
                         }
-                        v10 = v10 + 2;
-                        v16 = v16 - 1;
-                    } while (v16 != 0);
+                        count_2++;
+                        low_remaining--;
+                    } while (low_remaining != 0);
                 }
             }
-            v1 = v2 + 1;
-            *(s16 *)((u32)(*(u8 (*)[64])(whole_frame + 16)) + v2 * 2) = v5;
-            v2 = v1;
+            count_3 = total + 1;
+            *(s16 *)((u32)*(u8 (*)[64])(s32)&whole_frame[8] + total * 2) = extreme;
+            total = count_3;
         }
-        fn_0093c5e0(v4);
-        v3 = v3 + 1;
+        destroy_glyph((u32 *)glyph);
+        i++;
     }
-    if (v1 == 0) {
+    if (count_3 == 0) {
         return 0;
     }
-    fn_009446a0((u32)(*(u8 (*)[64])(whole_frame + 16)), v1);
-    return *(s16 *)((u32)(*(u8 (*)[64])(whole_frame + 16)) + (v1 >> 1) * 2);
+    sort_shorts_ascending((u32)*(u8 (*)[64])(s32)&whole_frame[8], count_3);
+    return *(s16 *)((u32)*(u8 (*)[64])(s32)&whole_frame[8] + (count_3 >> 1) * 2);
 }

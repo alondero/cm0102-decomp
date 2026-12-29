@@ -1,26 +1,26 @@
-#include "match.h"
-
-extern "C" void fn_00944c94(s32);
+#include "game.h"
+namespace here {
+    void fn_00944c94(s32) throw();
+}
 struct T {
-    void fn_0068d040();
-    void fn_007da690();
+    void delete_all_items();  // fn_0068d040
 };
-
 inline void destroy(T *list)
 {
     if (list != 0) {
-        list->fn_0068d040();
-        fn_00944c94((s32)list);
+        list->delete_all_items();
+        delete_object((s32)list);
     }
 }
-void T::fn_007da690()
+
+void Printouts::free_pundit_lists()
 {
-    if (*(T **)this != 0) {
-        destroy(*(T **)this);
-        *(T **)this = 0;
+    if (*(T **)(s32)this != 0) {
+        destroy(*(T **)(s32)this);
+        *(T **)(s32)this = 0;
     }
-    if (((T **)this)[1] != 0) {
-        destroy(((T **)this)[1]);
-        ((T **)this)[1] = 0;
+    if (((T **)(s32)this)[1] != 0) {
+        destroy(((T **)(s32)this)[1]);
+        ((T **)(s32)this)[1] = 0;
     }
 }

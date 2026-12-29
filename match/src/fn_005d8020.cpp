@@ -1,151 +1,133 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2d28[];
-extern "C" u8 g_00ae2d2c[];
-extern "C" u8 g_00ae3138[];
-extern "C" u8 g_00ae313c[];
-extern "C" u8 g_00b74450[];
-s32 fn_005b1fc0();
-void fn_005b2040(s32, s32, s32);
-void fn_005e4a60(s32);
-s32 fn_0066ea50(s32);
-void fn_0066eb40(s32, s32);
-extern "C" s32 strcmp(s8 *, s8 *);
-struct T {
-    u32 fn_005d8020(s32);
-    void fn_005d8310();
-    void fn_00802d00(s32, s32);
-};
-
-u32 T::fn_005d8020(s32 a1)
+u32 GameConfig::set_language(s32 language)
 {
-    s32 self = (s32)this;
-    s32 v1_2;
-    u8 local_c8[100];
-    u8 local_64[100];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    v14 = fn_0066ea50(a1);
-    if (v14 == 0) {
-        return v14;
+    s32 unused;
+    char text[100];
+    char text_2[100];
+    s32 font_charset;
+    Person *person;
+    s32 value;
+    s32 *font_table_end_2;
+    s32 value_2;
+    s32 *u32_2;
+    s32 font_count_2;
+    s32 value_3;
+    s32 *u32_3;
+    s32 value_4;
+    s32 *font_table_end_3;
+    s32 value_5;
+    s32 *u32_4;
+    s32 has_language_2;
+    has_language_2 = has_language(language);
+    if (has_language_2 == 0) {
+        return has_language_2;
     }
-    *(s32 *)(self + 8) = a1;
-    ((T *)self)->fn_005d8310();
-    fn_005b2040(*(s32 *)(self + 535), (u32)local_c8, 100);
-    v12 = 0;
-    v13 = (u32)g_00ae2d28;
-    while (v12 == 0) {
-        if (v13 >= (s32)(u32)g_00ae3138) {
-            if (v12 != 0) {
+    this->language = language;
+    set_region_for_language();
+    get_font_name(this->font_charset, text, 100);
+    value_5 = 0;
+    u32_4 = (s32 *)g_00ae2d28;
+    while (value_5 == 0) {
+        if ((s32)u32_4 >= (s32)(u32)&game_settings) {
+            if (value_5 != 0) {
                 break;
             }
             goto L53_l;
         }
-        if (*(s32 *)v13 == a1) {
-            v12 = 1;
+        if (*u32_4 == language) {
+            value_5 = 1;
         }
-        v13 = v13 + 104;
+        u32_4 += 26;
     }
-    v10 = 0;
-    v11 = (u32)g_00ae2d2c;
-    while (v10 == 0) {
-        if (v11 >= (s32)(u32)g_00ae313c) {
-            if (v10 == 0) {
-                v1 = -2;
-                v8 = 0;
-                v9 = (u32)g_00ae2d28;
-                while (v8 == 0) {
-                    if (v9 >= (s32)(u32)g_00ae3138) {
-                        if (v8 != 0) {
+    value_4 = 0;
+    font_table_end_3 = (s32 *)g_00ae2d2c;
+    while (value_4 == 0) {
+        if ((s32)font_table_end_3 >= (s32)(u32)font_table_end) {
+            if (value_4 == 0) {
+                font_charset = -2;
+                value_3 = 0;
+                u32_3 = (s32 *)g_00ae2d28;
+                while (value_3 == 0) {
+                    if ((s32)u32_3 >= (s32)(u32)&game_settings) {
+                        if (value_3 != 0) {
                             break;
                         }
                         goto L52_l;
                     }
-                    if (*(s32 *)v9 == a1) {
-                        v8 = 1;
+                    if (*u32_3 == language) {
+                        value_3 = 1;
                     }
-                    v9 = v9 + 104;
+                    u32_3 += 26;
                 }
-                v7 = fn_005b1fc0();
-                if (v7 >= 20) {
-                    v7 = 20;
-                } else if (v7 <= 0) {
+                font_count_2 = get_font_count();
+                if (font_count_2 >= 20) {
+                    font_count_2 = 20;
+                } else if (font_count_2 <= 0) {
                     goto L52_l;
                 }
-                v2 = 0;
-                while (v1 == -2) {
-                    if (v2 >= v7) {
+                person = 0;
+                while (font_charset == -2) {
+                    if ((s32)person >= font_count_2) {
                         break;
                     }
-                    fn_005b2040(v2, (u32)local_64, 100);
-                    v5 = 0;
-                    v6 = (u32)g_00ae2d28;
-                    while (v5 == 0) {
-                        if (v6 >= (s32)(u32)g_00ae3138) {
-                            if (v5 != 0) {
+                    get_font_name(person, text_2, 100);
+                    value_2 = 0;
+                    u32_2 = (s32 *)g_00ae2d28;
+                    while (value_2 == 0) {
+                        if ((s32)u32_2 >= (s32)(u32)&game_settings) {
+                            if (value_2 != 0) {
                                 break;
                             }
                             goto L49_l;
                         }
-                        if (*(s32 *)v6 == a1) {
-                            v5 = 1;
+                        if (*u32_2 == language) {
+                            value_2 = 1;
                         }
-                        v6 = v6 + 104;
+                        u32_2 += 26;
                     }
-                    v3 = 0;
-                    v4 = (u32)g_00ae2d2c;
-                    while (v3 == 0) {
-                        if (v4 >= (s32)(u32)g_00ae313c) {
-                            if (v3 != 0) {
+                    value = 0;
+                    font_table_end_2 = (s32 *)g_00ae2d2c;
+                    while (value == 0) {
+                        if ((s32)font_table_end_2 >= (s32)(u32)font_table_end) {
+                            if (value != 0) {
                                 break;
                             }
                             goto L50_l;
                         }
-                        if (*(s32 *)(v4 - 4) == a1) {
-                            if (strcmp((s8 *)v4, (s8 *)local_64) == 0) {
-                                v3 = 1;
+                        if (font_table_end_2[-1] == language) {
+                            if (strcmp((char *)font_table_end_2, text_2) == 0) {
+                                value = 1;
                             }
                         }
-                        v4 = v4 + 104;
+                        font_table_end_2 += 26;
                     }
                 L49_l:;
                     ;
-                    v1 = v2;
+                    font_charset = (s32)person;
                 L50_l:;
                     ;
-                    v2 = v2 + 1;
+                    person = (Person *)((s32)person + 1);
                 }
             L52_l:;
                 ;
-                *(s32 *)(self + 535) = v1;
-                fn_005b2040(v1, self + 539, 256);
-                fn_005e4a60(v1);
+                this->font_charset = (Person *)font_charset;
+                get_font_name((Person *)font_charset, (char *)((s32)this + 539), 256);
+                load_fonts((Person *)font_charset);
                 break;
             }
             break;
         }
-        if (*(s32 *)(v11 - 4) == a1) {
-            if (strcmp((s8 *)v11, (s8 *)local_c8) == 0) {
-                v10 = 1;
+        if (font_table_end_3[-1] == language) {
+            if (strcmp((char *)font_table_end_3, text) == 0) {
+                value_4 = 1;
             }
         }
-        v11 = v11 + 104;
+        font_table_end_3 += 26;
     }
 L53_l:;
     ;
-    fn_0066eb40(*(s32 *)(self + 8), 1);
-    ((T *)(u32)g_00b74450)->fn_00802d00(1, 1);
+    load_language(this->language, 1);
+    screens.send_refresh_packet(1, 1);
     return 1;
 }

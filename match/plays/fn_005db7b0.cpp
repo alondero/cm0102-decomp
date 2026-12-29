@@ -1,92 +1,55 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cd414[];
-extern "C" s32 g_009cf550;
-extern "C" s32 g_009cf564;
+#include "game.h"
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" s32 g_00ae23d0;
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004afbd0(s32, s32, s32);
-s32 fn_00540a50(s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_005db7b0();
-    s32 fn_006826d0(s32);
-    void fn_006830b0(s32, s32, s32);
-    void fn_006831a0(s32, s32, s32);
-};
+#pragma pack(1)
+namespace here {
+    void fn_004afbd0(s32, s32, s32);
+}
 
-void T::fn_005db7b0()
+void League::promote_regional_clubs()
 {
-    u8 whole_frame[520];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v8 = 0;
-    v2 = *(s32 *)(g_00adadfc + g_009cf550 * 4);
-    v7 = 0;
-    v1 = fn_00944e46(*(s32 *)g_00ae235c * 4);
-    if (v1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cd414, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 852);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        u8 unused[4];
+        s32 out_info;
+        u8 unused_2[512];
+    } frame;
+    Competition *competition;
+    Club **club;
+    Club *club_2;
+    Competition *division;
+    s32 index = 0;
+    s32 regional_league = *(s32 *)(g_00adadfc + g_009cf550 * 4);
+    s32 candidate_count = 0;
+    s32 candidates = allocate(club_count * 4);
+    if (candidates == 0) {
+        REPORT_ERROR(ger_first_source, 852);
         return;
     }
-    v9 = *(s32 *)g_00ae23b4;
-    if (*(s32 *)g_00ae235c > 0) {
+    club_2 = clubs;
+    if (club_count > 0) {
         do {
-            v10 = *(s32 *)(v9 + 87);
-            if (v10 != 0 && *(s32 *)(v9 + 83) != 0 && *(s32 *)v10 == g_009cf564 && (fn_00540a50(v9, (u32)&(*(s32 *)(whole_frame + 4)), 1) == 0 || *&(*(s32 *)(whole_frame + 4)) != 0)) {
-                *(s32 *)(v1 + (s16)v7++ * 4) = v9;
+            division = club_2->division;
+            if (division != 0 && club_2->nation != 0 && *(s32 *)division == g_009cf564 && (get_linked_club(club_2, (Person *)&frame.out_info, 1) == 0 || frame.out_info != 0)) {
+                ((s32 *)candidates)[(s16)candidate_count++] = (s32)club_2;
             }
-            v8 = v8 + 1;
-            v9 = v9 + 581;
-        } while (v8 < *(s32 *)g_00ae235c);
-        if ((s16)v7 == 0) {
-        } else {
-            fn_004afbd0(v1, v7, 4);
-            v5 = 4;
-            v6 = v1;
-            do {
-                ((T *)self)->fn_006830b0(*(s32 *)v6, g_009cf550 * 107 + g_00ae23d0, 1);
-                v6 = v6 + 4;
-                v5 = v5 - 1;
-            } while (v5 != 0);
-            for (v3 = 0; v3 < *(s16 *)(v2 + 62); v3 = v3 + 1) {
-                if (*(s8 *)(((T *)v2)->fn_006826d0(v3) + 55) == 3) {
-                    v4 = g_009cf564 * 107 + g_00ae23d0;
-                    ((T *)self)->fn_006831a0(*(s32 *)((T *)v2)->fn_006826d0(v3), v4, 1);
+            index++;
+            club_2++;
+        } while (index < club_count);
+        if ((s16)candidate_count != 0) {
+            here::fn_004afbd0(candidates, candidate_count, 4);
+            club = (Club **)candidates;
+            for (s32 left = 4; left != 0; left--) {
+                move_club_to_division(*club, &competitions[g_009cf550], 1);
+                club++;
+            }
+            for (s32 i = 0; i < *(s16 *)(regional_league + 62); i++) {
+                if (*(s8 *)(((WcAsiaLeague *)regional_league)->get_team_entry(i) + 55) == 3) {
+                    competition = &competitions[g_009cf564];
+                    relegate_club((Club *)*(s32 *)((WcAsiaLeague *)regional_league)->get_team_entry(i), competition, 1);
                 }
             }
-            fn_009452ca(v1);
+            free_memory(candidates);
             return;
         }
     }
-    fn_009452ca(v1);
+    free_memory(candidates);
 }

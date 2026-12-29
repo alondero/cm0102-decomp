@@ -1,13 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0054a110();
-    u32 fn_005ef120();
-};
-
-u32 T::fn_005ef120()
+HallOfFame *HallOfFame::construct_entry()
 {
     u32 self = (u32)this;
-    ((T *)(self + 0x70u))->fn_0054a110();
-    return self;
+    ((Date *)(self + 0x70u))->init_default_date_2();
+    return (HallOfFame *)self;
 }

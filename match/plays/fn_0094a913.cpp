@@ -1,71 +1,66 @@
-#include "match.h"
-
-extern "C" s8 g_00ad91e0;
+#include "game.h"
 extern "C" s32 g_00de3024;
-extern "C" s8 g_00de3028;
-extern "C" s32 g_00de302c;
-extern "C" void fn_0094a640(s32, s32, s32);
-extern "C" void fn_0094ab27(s32, s32);
-extern "C" void fn_0094facd(s32, s32, s32);
-extern "C" s32 fn_0094fb44(double);
-
 #pragma optimize("p", on)
-extern "C" s32 fn_0094a913(s32 a1, s32 a2, s32 a3)
+namespace here {
+    void fn_0094facd(s32, s32, s32) throw();
+}
+
+extern "C" char *fn_0094a913(s32 value, char *result, s32 value_2)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    if (g_00de3028 != 0) {
-        v9 = g_00de302c;
-        v3 = g_00de3024;
-        if (v9 == a3) {
-            v8 = (*(s32 *)v3 == 45) + v9 + a2;
-            *(s8 *)v8 = 48;
-            *(s8 *)(v8 + 1) = 0;
+    s32 value_3;
+    s32 value_4;
+    s32 *pointer;
+    char *text;
+    char *text_2;
+    s32 value_5;
+    char *text_3;
+    s8 *pointer_2;
+    s32 value_6;
+    if (is_general_format != 0) {
+        value_6 = g_00de302c;
+        pointer = (s32 *)(g_00de3024);
+        if (value_6 == value_2) {
+            pointer_2 = (s8 *)((*pointer == 45) + value_6 + (s32)result);
+            *pointer_2 = 48;
+            pointer_2[1] = 0;
         }
     } else {
-        v3 = fn_0094fb44(*(double *)a1);
-        fn_0094facd((*(s32 *)v3 == 45) + a2, *(s32 *)(v3 + 4) + a3, v3);
+        pointer = fn_0094fb44(*(double *)value);
+        here::fn_0094facd((*pointer == 45) + (s32)result, pointer[1] + value_2, (s32)pointer);
     }
-    v7 = a2;
-    if (*(s32 *)v3 == 45) {
-        *(s8 *)a2 = 45;
-        v7 = a2 + 1;
+    text_3 = result;
+    if (*pointer == 45) {
+        *result = 45;
+        text_3 = result + 1;
     }
-    v6 = *(s32 *)(v3 + 4);
-    if (v6 <= 0) {
-        fn_0094ab27(v7, 1);
-        *(s8 *)v7 = 48;
-        v5 = v7 + 1;
+    value_5 = pointer[1];
+    if (value_5 <= 0) {
+        fn_0094ab27(text_3, 1);
+        *text_3 = 48;
+        text_2 = text_3 + 1;
     } else {
-        v5 = v7 + v6;
+        text_2 = (char *)((s32)text_3 + value_5);
     }
-    if (a3 > 0) {
-        fn_0094ab27(v5, 1);
-        *(s8 *)v5 = g_00ad91e0;
-        v2 = *(s32 *)(v3 + 4);
-        v4 = v5 + 1;
-        if (v2 < 0) {
-            if (g_00de3028 != 0) {
-                v1 = -v2;
+    if (value_2 > 0) {
+        fn_0094ab27(text_2, 1);
+        *text_2 = decimal_point;
+        value_4 = pointer[1];
+        text = text_2 + 1;
+        if (value_4 < 0) {
+            if (is_general_format != 0) {
+                value_3 = -value_4;
             } else {
-                v1 = -v2;
-                if (a3 < v1) {
+                value_3 = -value_4;
+                if (value_2 < value_3) {
                     goto L15_l;
                 }
             }
-            a3 = v1;
+            value_2 = value_3;
         L15_l:;
             ;
-            fn_0094ab27(v4, a3);
-            fn_0094a640(v4, 48, a3);
+            fn_0094ab27(text, value_2);
+            fn_0094a640((u8 *)text, 48, value_2);
         }
     }
-    return a2;
+    return result;
 }

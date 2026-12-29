@@ -1,63 +1,35 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098f0b8[];
-extern "C" u8 g_0098f6ac[];
-extern "C" u8 g_0099ec1c[];
-extern "C" u8 g_009b5ac8[];
-extern "C" u8 g_009b7408[];
-extern "C" u8 g_009b7410[];
-extern "C" u8 g_009b7418[];
-extern "C" s32 g_009cf488;
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s8 *strcpy(s8 *, s8 *);
-extern "C" u32 strlen(s8 *);
-
-u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
+u32 format_record_name(s32 record, char *out_name, s16 size, u8 style)
 {
     u8 whole_frame[512];
-
-
-    s32 v1;
-    s32 v2;
-    u32 v3;
-    s32 v4;
-    if (a1 == 0 || a2 == 0 || a3 < 105) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009b5ac8, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x3dc7);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char *first;
+    char *second;
+    u32 value;
+    s32 value_2;
+    if (record == 0 || out_name == 0 || size < 105) {
+        REPORT_ERROR(database_source, 0x3dc7);
         return 0;
     }
-    v1 = *(s32 *)(a1 + 4);
-    v2 = *(s32 *)(a1 + 8);
-    *(s8 *)a2 = 0;
-    v4 = *(s32 *)(a1 + 22);
-    if (v4 == 0 || *(s32 *)v4 != g_009cf488) {
-        v3 = a4 - 1;
-        switch ((s32)v3) {
+    first = (char *)*(s32 *)(record + 4);
+    second = (char *)*(s32 *)(record + 8);
+    *out_name = 0;
+    value_2 = *(s32 *)(record + 22);
+    if (value_2 == 0 || *(s32 *)value_2 != g_009cf488) {
+        value = style - 1;
+        switch ((s32)value) {
         case 0:
-            if (v1 != 0) {
-                switch (strlen((s8 *)v1) + 1) {
+            if (first != 0) {
+                switch (strlen(first) + 1) {
                 case 1:
                     break;
                 default:
-                    if (v2 != 0) {
-                        switch (strlen((s8 *)v2) + 1) {
+                    if (second != 0) {
+                        switch (strlen(second) + 1) {
                         case 1:
                             break;
                         default:
-                            fn_00944c9f(a2, (u32)g_0098f0b8, v1, v2);
+                            print_to_text(out_name, two_text_format_2, first, second);
                             return 1;
                         }
                     } else {
@@ -68,17 +40,17 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
             }
             break;
         case 1:
-            if (v1 != 0) {
-                switch (strlen((s8 *)v1) + 1) {
+            if (first != 0) {
+                switch (strlen(first) + 1) {
                 case 1:
                     break;
                 default:
-                    if (v2 != 0) {
-                        switch (strlen((s8 *)v2) + 1) {
+                    if (second != 0) {
+                        switch (strlen(second) + 1) {
                         case 1:
                             break;
                         default:
-                            fn_00944c9f(a2, (u32)g_009b7410, *(s8 *)v1, v2);
+                            print_to_text(out_name, g_009b7410, *first, second);
                             return 1;
                         }
                     } else {
@@ -89,17 +61,17 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
             }
             break;
         case 2:
-            if (v1 != 0) {
-                switch (strlen((s8 *)v1) + 1) {
+            if (first != 0) {
+                switch (strlen(first) + 1) {
                 case 1:
                     break;
                 default:
-                    if (v2 != 0) {
-                        switch (strlen((s8 *)v2) + 1) {
+                    if (second != 0) {
+                        switch (strlen(second) + 1) {
                         case 1:
                             break;
                         default:
-                            fn_00944c9f(a2, (u32)g_0098f6ac, v2, v1);
+                            print_to_text(out_name, paired_text_format, second, first);
                             return 1;
                         }
                     } else {
@@ -110,17 +82,17 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
             }
             break;
         case 3:
-            if (v1 != 0) {
-                switch (strlen((s8 *)v1) + 1) {
+            if (first != 0) {
+                switch (strlen(first) + 1) {
                 case 1:
                     break;
                 default:
-                    if (v2 != 0) {
-                        switch (strlen((s8 *)v2) + 1) {
+                    if (second != 0) {
+                        switch (strlen(second) + 1) {
                         case 1:
                             break;
                         default:
-                            fn_00944c9f(a2, (u32)g_009b7408, v2, *(s8 *)v1);
+                            print_to_text(out_name, g_009b7408, second, *first);
                             return 1;
                         }
                     } else {
@@ -131,8 +103,8 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
             }
             break;
         case 4:
-            if (v2 != 0) {
-                switch (strlen((s8 *)v2) + 1) {
+            if (second != 0) {
+                switch (strlen(second) + 1) {
                 default:
                     goto L32_l;
                 case 1:
@@ -143,13 +115,13 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
             }
             break;
         case 5:
-            if (v1 != 0) {
-                switch (strlen((s8 *)v1) + 1) {
+            if (first != 0) {
+                switch (strlen(first) + 1) {
                 default:
-                    if (v2 != 0) {
-                        switch (strlen((s8 *)v2) + 1) {
+                    if (second != 0) {
+                        switch (strlen(second) + 1) {
                         default:
-                            fn_00944c9f(a2, (u32)g_009b7418, *(s8 *)v1, *(s8 *)v2);
+                            print_to_text(out_name, g_009b7418, *first, *second);
                             return 1;
                         case 1:
                             break;
@@ -162,10 +134,10 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
                     break;
                 }
             }
-            if (v2 != 0) {
-                switch (strlen((s8 *)v2) + 1) {
+            if (second != 0) {
+                switch (strlen(second) + 1) {
                 default:
-                    fn_00944c9f(a2, (u32)g_0099ec1c, *(s8 *)v2);
+                    print_to_text(out_name, character_format, *second);
                     return 1;
                 case 1:
                     break;
@@ -173,10 +145,10 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
             }
         L45_l:;
             ;
-            if (v1 != 0) {
-                switch (strlen((s8 *)v1) + 1) {
+            if (first != 0) {
+                switch (strlen(first) + 1) {
                 default:
-                    fn_00944c9f(a2, (u32)g_0099ec1c, *(s8 *)v1);
+                    print_to_text(out_name, character_format, *first);
                     return 1;
                 case 1:
                     break;
@@ -184,19 +156,12 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
             }
             return 1;
         default:
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_009b5ac8, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x3e29);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+            REPORT_ERROR(database_source, 0x3e29);
             return 0;
         }
     }
-    if (v2 != 0) {
-        switch (strlen((s8 *)v2) + 1) {
+    if (second != 0) {
+        switch (strlen(second) + 1) {
         default:
             break;
         case 1:
@@ -207,14 +172,14 @@ u32 fn_0053eab0(s32 a1, s32 a2, s16 a3, u8 a4)
     }
 L32_l:;
     ;
-    strcpy((s8 *)a2, (s8 *)v2);
+    strcpy(out_name, second);
     return 1;
 L33_l:;
     ;
-    if (v1 != 0) {
-        switch (strlen((s8 *)v1) + 1) {
+    if (first != 0) {
+        switch (strlen(first) + 1) {
         default:
-            strcpy((s8 *)a2, (s8 *)v1);
+            strcpy(out_name, first);
             break;
         case 1:
             break;

@@ -1,91 +1,83 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_005481a0(s32 a1)
+u32 get_position_flags(Person *person)
 {
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    if (a1 == 0) {
+    Player *player;
+    if (person == 0) {
         return 0;
     }
-    v3 = *(s32 *)(a1 + 97);
-    if (v3 == 0) {
+    player = person->player;
+    if (player == 0) {
         return 0;
     }
-    if (*(s8 *)(v3 + 15) == 20) {
+    if (player->goalkeeper == 20) {
         return 1;
     }
-    v1 = 0;
-    if (*(s8 *)(v3 + 24) == 20) {
-        v1 = 128;
-        if (*(s8 *)(v3 + 25) > 10) {
-            v1 = 384;
+    s32 flags = 0;
+    if (player->left_side == 20) {
+        flags = 128;
+        if (player->central > 10) {
+            flags = 384;
         }
     }
-    if (*(s8 *)(v3 + 23) == 20) {
-        v1 = v1 | 2048;
-        if (*(s8 *)(v3 + 25) > 10) {
-            v1 = v1 | 1024;
+    if (player->right_side == 20) {
+        flags = flags | 2048;
+        if (player->central > 10) {
+            flags = flags | 1024;
         }
     }
-    if (*(s8 *)(v3 + 25) == 20) {
-        v1 = v1 | 1792;
+    if (player->central == 20) {
+        flags = flags | 1792;
     }
-    v2 = *(s8 *)(v3 + 16);
-    if (v2 == 20) {
-        v1 = v1 | 2;
+    s8 sweeper = player->sweeper;
+    if (sweeper == 20) {
+        flags = flags | 2;
     }
-    v4 = *(s8 *)(v3 + 17);
-    if (v4 == 20) {
-        v1 = v1 | 4;
+    s8 defender = player->defender;
+    if (defender == 20) {
+        flags = flags | 4;
     }
-    v5 = *(s8 *)(v3 + 18);
-    if (v5 == 20) {
-        v1 = v1 | 24;
+    s8 defensive_midfielder = player->defensive_midfielder;
+    if (defensive_midfielder == 20) {
+        flags = flags | 24;
     }
-    v6 = *(s8 *)(v3 + 19);
-    if (v6 == 20) {
-        v1 = v1 | 56;
+    s8 midfielder = player->midfielder;
+    if (midfielder == 20) {
+        flags = flags | 56;
     }
-    v7 = *(s8 *)(v3 + 20);
-    if (v7 == 20) {
-        v1 = v1 | 48;
+    s8 attacking_midfielder = player->attacking_midfielder;
+    if (attacking_midfielder == 20) {
+        flags = flags | 48;
     }
-    v8 = *(s8 *)(v3 + 21);
-    if (v8 == 20) {
-        v1 = v1 | 64;
-        if (v7 != v8 && v6 != v8 && v5 != v8 && v4 != v8 && v2 != v8) {
-            v1 = v1 | 1792;
+    s8 attacker = player->attacker;
+    if (attacker == 20) {
+        flags = flags | 64;
+        if (attacking_midfielder != attacker && midfielder != attacker && defensive_midfielder != attacker && defender != attacker && sweeper != attacker) {
+            flags = flags | 1792;
         }
     }
-    if (v1 == 0) {
-        if (v2 >= 15) {
+    if (flags == 0) {
+        if (sweeper >= 15) {
             return 2;
         }
-        if (v4 >= 15) {
+        if (defender >= 15) {
             return 4;
         }
-        if (v5 >= 15) {
+        if (defensive_midfielder >= 15) {
             return 24;
         }
-        if (v6 >= 15) {
+        if (midfielder >= 15) {
             return 56;
         }
-        if (v7 >= 15) {
+        if (attacking_midfielder >= 15) {
             return 48;
         }
-        if (v8 >= 15) {
-            if (v7 != 20) {
-                if (v6 != 20) {
-                    if (v5 != 20) {
-                        if (v4 != 20) {
-                            if (v2 != 20) {
+        if (attacker >= 15) {
+            if (attacking_midfielder != 20) {
+                if (midfielder != 20) {
+                    if (defensive_midfielder != 20) {
+                        if (defender != 20) {
+                            if (sweeper != 20) {
                                 return 1856;
                             }
                         }
@@ -96,5 +88,5 @@ u32 fn_005481a0(s32 a1)
         }
         return 16;
     }
-    return v1;
+    return flags;
 }

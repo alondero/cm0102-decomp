@@ -1,129 +1,120 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a6bf9c[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae2364[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 player_regen_source[];  // g_00a6bf9c
+extern "C" u8 nation_count[];  // g_00ae2350
+extern "C" u8 person_count[];  // g_00ae2364
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 random_below(s32);  // fn_0090cfc0
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 fn_00945667(s32, s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
-    void fn_007a87d0(s32);
+    void queue_person_for_rebirth(s32);  // fn_007a87d0
 };
 
-void T::fn_007a87d0(s32 a1)
+void T::queue_person_for_rebirth(s32 entry)
 {
     s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v2 = *(s32 *)a1;
-    if (v2 < 0 || v2 > *(s32 *)g_00ae2364) {
+    u8 unused[256];
+    u8 unused_2[256];
+    s32 person_id = *(s32 *)entry;
+    if (person_id < 0 || person_id > *(s32 *)person_count) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_00a6bf9c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 2717);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)player_regen_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 2717);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
     } else {
-        v1 = *(s32 *)g_00ae23bc + v2 * 110;
-        v9 = *(s32 *)(self + 24);
-        if (*(s32 *)(self + 20) == v9 - 1) {
-            v8 = fn_00945667(*(s32 *)(self + 16), v9 * 12 + 3000);
-            *(s32 *)(self + 16) = v8;
+        s32 person = *(s32 *)g_00ae23bc + person_id * 110;
+        s32 value = *(s32 *)(self + 24);
+        if (*(s32 *)(self + 20) == value - 1) {
+            s32 drive = fn_00945667(*(s32 *)(self + 16), value * 12 + 3000);
+            *(s32 *)(self + 16) = drive;
             *(s32 *)(self + 24) += 250;
-            if (v8 == 0) {
+            if (drive == 0) {
                 {
                     u8 file_name_2[256];
                     u8 file_type_2[256];
-                    fn_00944cff((u32)g_00a6bf9c, v8, v8, (s32)file_name_2, (s32)file_type_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_2, file_type_2, 2732);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
+                    split_path((u32)player_regen_source, drive, drive, (s32)file_name_2, (s32)file_type_2);
+                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_2, file_type_2, 2732);
+                    show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)left_button_down = 0;
                 }
-                fn_005cc7d0();
-                fn_005a8f60();
-                fn_00945934(-1);
+                shut_down_game();
+                do_nothing_finland_awards();
+                exit_program(-1);
             }
         }
-        *(s32 *)(*(s32 *)(self + 16) + *(s32 *)(self + 20) * 12) = *(s32 *)a1;
-        *(s16 *)(*(s32 *)(self + 16) + *(s32 *)(self + 20) * 12 + 4) = *(s16 *)(a1 + 4);
-        *(s16 *)(*(s32 *)(self + 16) + *(s32 *)(self + 20) * 12 + 6) = *(s16 *)(a1 + 6);
+        *(s32 *)(*(s32 *)(self + 16) + *(s32 *)(self + 20) * 12) = *(s32 *)entry;
+        *(s16 *)(*(s32 *)(self + 16) + *(s32 *)(self + 20) * 12 + 4) = *(s16 *)(entry + 4);
+        *(s16 *)(*(s32 *)(self + 16) + *(s32 *)(self + 20) * 12 + 6) = *(s16 *)(entry + 6);
         *(s32 *)(self + 20) += 1;
-        if (*(s32 *)(v1 + 105) != 0) {
-            v7 = *(s32 *)(self + 36);
-            if (*(s32 *)(self + 32) == v7 - 1) {
-                v6 = fn_00945667(*(s32 *)(self + 28), v7 * 16 + 4000);
-                *(s32 *)(self + 28) = v6;
+        if (*(s32 *)(person + 105) != 0) {
+            s32 value_2 = *(s32 *)(self + 36);
+            if (*(s32 *)(self + 32) == value_2 - 1) {
+                s32 value_3 = fn_00945667(*(s32 *)(self + 28), value_2 * 16 + 4000);
+                *(s32 *)(self + 28) = value_3;
                 *(s32 *)(self + 36) += 250;
-                if (v6 == 0) {
+                if (value_3 == 0) {
                     {
                         u8 file_name_3[256];
                         u8 file_type_3[256];
-                        fn_00944cff((u32)g_00a6bf9c, 0, 0, (s32)file_name_3, (s32)file_type_3);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_3, 2757);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
+                        split_path((u32)player_regen_source, 0, 0, (s32)file_name_3, (s32)file_type_3);
+                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_3, 2757);
+                        show_message((u32)error_title, (u32)message_text, 0);
+                        *(s32 *)left_button_down = 0;
                     }
-                    fn_005cc7d0();
-                    fn_005a8f60();
-                    fn_00945934(-1);
+                    shut_down_game();
+                    do_nothing_finland_awards();
+                    exit_program(-1);
                 }
             }
-            *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28)) = *(s32 *)*(s32 *)(v1 + 105);
-            v5 = *(s32 *)(v1 + 26);
-            if (v5 != 0) {
-                *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) + 4) = *(s32 *)v5;
+            *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28)) = *(s32 *)*(s32 *)(person + 105);
+            s32 value_4 = *(s32 *)(person + 26);
+            if (value_4 != 0) {
+                *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) + 4) = *(s32 *)value_4;
             } else {
-                *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) + 4) = fn_0090cfc0(*(s32 *)g_00ae2350);
+                *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) + 4) = random_below(*(s32 *)nation_count);
             }
-            *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) + 12) = *(s32 *)v1;
+            *(s32 *)(*(s32 *)(self + 32) * 16 + *(s32 *)(self + 28) + 12) = *(s32 *)person;
             *(s32 *)(self + 32) += 1;
         }
-        if (*(s32 *)(v1 + 97) != 0) {
-            v4 = *(s32 *)(self + 68);
-            v3 = *(s32 *)(self + 64);
-            if (v3 == v4 - 1) {
-                *(s32 *)(self + 60) = fn_00945667(*(s32 *)(self + 60), v4 * 16 + 4000);
-                v3 = *(s32 *)(self + 64);
+        if (*(s32 *)(person + 97) != 0) {
+            s32 value_5 = *(s32 *)(self + 68);
+            s32 value_6 = *(s32 *)(self + 64);
+            if (value_6 == value_5 - 1) {
+                *(s32 *)(self + 60) = fn_00945667(*(s32 *)(self + 60), value_5 * 16 + 4000);
+                value_6 = *(s32 *)(self + 64);
                 *(s32 *)(self + 68) += 250;
-                if (v3 == 0) {
+                if (value_6 == 0) {
                     {
                         u8 file_name_4[256];
                         u8 file_type_4[256];
-                        fn_00944cff((u32)g_00a6bf9c, 0, 0, (s32)file_name_4, (s32)file_type_4);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_4, file_type_4, 2793);
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        *(s32 *)g_00b67a34 = 0;
+                        split_path((u32)player_regen_source, 0, 0, (s32)file_name_4, (s32)file_type_4);
+                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_4, file_type_4, 2793);
+                        show_message((u32)error_title, (u32)message_text, 0);
+                        *(s32 *)left_button_down = 0;
                     }
-                    fn_005cc7d0();
-                    fn_005a8f60();
-                    fn_00945934(-1);
+                    shut_down_game();
+                    do_nothing_finland_awards();
+                    exit_program(-1);
                 }
             }
-            *(s32 *)(v3 * 16 + *(s32 *)(self + 60)) = *(s32 *)*(s32 *)(v1 + 97);
-            *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60) + 4) = *(s32 *)*(s32 *)(v1 + 26);
-            *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60) + 12) = *(s32 *)v1;
+            *(s32 *)(value_6 * 16 + *(s32 *)(self + 60)) = *(s32 *)*(s32 *)(person + 97);
+            *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60) + 4) = *(s32 *)*(s32 *)(person + 26);
+            *(s32 *)(*(s32 *)(self + 64) * 16 + *(s32 *)(self + 60) + 12) = *(s32 *)person;
             *(s32 *)(self + 64) += 1;
             return;
         }

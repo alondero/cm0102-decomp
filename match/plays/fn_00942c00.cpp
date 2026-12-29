@@ -1,189 +1,180 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u16 fn_00941580(s32);
+}
 
-u16 fn_00941580(s32);
-s16 fn_009415c0(s32);
-void fn_009415e0(s32, s32, s32);
-s32 fn_00941620(s32);
-void fn_00941730(s32);
-void fn_00944180(s32, s32);
-s32 fn_009443a0(s32, s32);
-
-u32 fn_00942c00(s32 a1, s16 a2, s16 a3, s32 a4)
+Club *load_character_map(Finance *memory, s16 platform_id, s16 encoding_id, Club *stream)
 {
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s16 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    u16 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    u16 v16;
-    u16 v17;
-    s32 v18;
-    u16 v19;
-    u16 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s16 v25;
-    s16 v26;
-    s32 v27;
-    s32 v28;
-    s16 v29;
-    s32 v30;
-    s32 v31;
-    s16 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s16 v39;
-    v1 = fn_009443a0(a1, 44);
-    *(s32 *)v1 = a1;
-    *(s16 *)(v1 + 4) = fn_009415c0(a4);
-    v39 = fn_009415c0(a4);
-    *(s16 *)(v1 + 6) = v39;
-    v38 = fn_009443a0(a1, v39 * 4);
-    v36 = 0;
-    v37 = v1 + 6;
-    *(s32 *)(v1 + 8) = v38;
-    if (*(s16 *)v37 > 0) {
+    s32 char_map;
+    s8 digit;
+    s16 *digit_slot;
+    s16 glyph;
+    s16 delta;
+    u8 *delta_ptr;
+    s32 stride;
+    u16 segment_bytes;
+    s32 segments_ptr;
+    s32 data_base;
+    s32 record_offset;
+    u8 *start_ptr;
+    s32 next_end;
+    s32 end_low;
+    s32 end_ptr;
+    u16 entry_index;
+    u16 segment_start;
+    u8 *range_ptr;
+    u16 range_offset;
+    u16 offset;
+    s32 first_low;
+    s32 trimmed_table;
+    s32 count_low;
+    s32 first_ptr;
+    s16 map_format;
+    s16 chosen_format;
+    s32 pass;
+    s32 record_index;
+    s16 format;
+    s32 record;
+    s32 *record_ptr;
+    s16 record_encoding;
+    s32 length_ptr;
+    s32 guarded_memory;
+    s32 data_length;
+    s32 i;
+    s32 count_ptr;
+    s32 record_block;
+    s16 record_count;
+    char_map = allocate_guarded_memory(memory, 44);
+    *(s32 *)char_map = (s32)memory;
+    *(s16 *)(char_map + 4) = read_word(stream);
+    record_count = read_word(stream);
+    *(s16 *)(char_map + 6) = record_count;
+    record_block = allocate_guarded_memory(memory, record_count * 4);
+    i = 0;
+    count_ptr = char_map + 6;
+    *(s32 *)(char_map + 8) = record_block;
+    if (*(s16 *)count_ptr > 0) {
         do {
-            *(s32 *)(*(s32 *)(v1 + 8) + v36 * 4) = fn_009443a0(a1, 8);
-            *(s16 *)*(s32 *)(*(s32 *)(v1 + 8) + v36 * 4) = fn_009415c0(a4);
-            *(s16 *)(*(s32 *)(*(s32 *)(v1 + 8) + v36 * 4) + 2) = fn_009415c0(a4);
-            *(s32 *)(*(s32 *)(*(s32 *)(v1 + 8) + v36++ * 4) + 4) = fn_00941580(a4);
-        } while (v36 < *(s16 *)(v1 + 6));
+            ((s32 *)*(s32 *)(char_map + 8))[i] = allocate_guarded_memory(memory, 8);
+            *(s16 *)((s32 *)*(s32 *)(char_map + 8))[i] = read_word(stream);
+            *(s16 *)(((s32 *)*(s32 *)(char_map + 8))[i] + 2) = read_word(stream);
+            *(s32 *)(((s32 *)*(s32 *)(char_map + 8))[i++] + 4) = here::fn_00941580((s32)stream);
+        } while (i < *(s16 *)(char_map + 6));
     }
-    fn_00941730(a4);
-    v35 = fn_00941620(a4);
-    *(s32 *)(v1 + 16) = v35;
-    v34 = fn_009443a0(a1, v35);
-    v33 = v1 + 16;
-    *(s32 *)(v1 + 12) = v34;
-    fn_009415e0(a4, v34, *(s32 *)v33);
-    v27 = 0;
-    *(s16 *)(v1 + 20) = 0;
-    while (v27 <= 3) {
-        v28 = 0;
-        if (*(s16 *)(v1 + 6) > 0) {
-            v31 = *(s32 *)(v1 + 8);
+    rewind_stream(stream);
+    data_length = get_stream_length(stream);
+    *(s32 *)(char_map + 16) = data_length;
+    guarded_memory = allocate_guarded_memory(memory, data_length);
+    length_ptr = char_map + 16;
+    *(s32 *)(char_map + 12) = guarded_memory;
+    copy_stream_bytes(stream, guarded_memory, *(s32 *)length_ptr);
+    pass = 0;
+    *(s16 *)(char_map + 20) = 0;
+    while (pass <= 3) {
+        record_index = 0;
+        if (*(s16 *)(char_map + 6) > 0) {
+            record_ptr = (s32 *)*(s32 *)(char_map + 8);
             do {
-                v30 = *(s32 *)v31;
-                v29 = *(u8 *)(*(s32 *)(v30 + 4) + *(s32 *)(v1 + 12) + 1) | *(u8 *)(*(s32 *)(v30 + 4) + *(s32 *)(v1 + 12)) * 256;
-                if (v27 == 0) {
-                    if (v29 == 0 || v29 == 4 || v29 == 6) {
-                        v32 = *(s16 *)(v30 + 2);
-                        if (*(s16 *)v30 == a2) {
-                            if (v32 != a3 && a3 != -1) {
-                            } else {
+                record = *record_ptr;
+                format = *(u8 *)(*(s32 *)(record + 4) + *(s32 *)(char_map + 12) + 1) | *(u8 *)(*(s32 *)(record + 4) + *(s32 *)(char_map + 12)) * 256;
+                if (pass == 0) {
+                    if (format == 0 || format == 4 || format == 6) {
+                        record_encoding = *(s16 *)(record + 2);
+                        if (*(s16 *)record == platform_id) {
+                            if (record_encoding == encoding_id || encoding_id == -1) {
                                 goto L26_l;
                             }
-                        } else if (v32 == a3) {
-                            if (a2 != -1) {
-                            } else {
+                        } else if (record_encoding == encoding_id) {
+                            if (platform_id == -1) {
                                 goto L26_l;
                             }
                         }
                     }
-                } else if (v27 == 1) {
-                    if (v29 != 0) {
-                    } else {
+                } else if (pass == 1) {
+                    if (format == 0) {
                         goto L26_l;
                     }
-                } else if (v27 == 2) {
-                    if (v29 != 6) {
-                    } else {
+                } else if (pass == 2) {
+                    if (format == 6) {
                         goto L26_l;
                     }
-                } else if (v27 == 3 && v29 == 4) {
+                } else if (pass == 3 && format == 4) {
                     goto L26_l;
                 }
-                v28 = v28 + 1;
-                v31 = v31 + 4;
-            } while (v28 < *(s16 *)(v1 + 6));
+                record_index++;
+                record_ptr++;
+            } while (record_index < *(s16 *)(char_map + 6));
             goto L27_l;
         L26_l:;
             ;
-            v27 = 999;
-            *(s16 *)(v1 + 20) = v28;
+            pass = 999;
+            *(s16 *)(char_map + 20) = record_index;
         }
     L27_l:;
         ;
-        v27 = v27 + 1;
+        pass++;
     }
-    v26 = *(u8 *)(*(s32 *)(*(s32 *)(*(s32 *)(v1 + 8) + *(s16 *)(v1 + 20) * 4) + 4) + *(s32 *)(v1 + 12) + 1) | *(u8 *)(*(s32 *)(*(s32 *)(*(s32 *)(v1 + 8) + *(s16 *)(v1 + 20) * 4) + 4) + *(s32 *)(v1 + 12)) * 256;
-    *(s16 *)(v1 + 22) = v26;
-    if (v26 != 0 && v26 != 6 && v26 != 4) {
-        fn_00944180(a1, 0x2725);
+    chosen_format = *(u8 *)(*(s32 *)(((s32 *)*(s32 *)(char_map + 8))[*(s16 *)(char_map + 20)] + 4) + *(s32 *)(char_map + 12) + 1) | *(u8 *)(*(s32 *)(((s32 *)*(s32 *)(char_map + 8))[*(s16 *)(char_map + 20)] + 4) + *(s32 *)(char_map + 12)) * 256;
+    *(s16 *)(char_map + 22) = chosen_format;
+    if (chosen_format != 0 && chosen_format != 6 && chosen_format != 4) {
+        raise_font_error(memory, 0x2725);
     }
-    v2 = 48;
-    v3 = v1 + 24;
+    digit = 48;
+    digit_slot = (s16 *)(char_map + 24);
     do {
-        v25 = *(s16 *)(v1 + 22);
-        v4 = 0;
-        if (v25 == 0) {
-            if ((u16)v2 < 256) {
-                v4 = *(u8 *)(*(s32 *)(*(s32 *)(*(s32 *)(v1 + 8) + *(s16 *)(v1 + 20) * 4) + 4) + (u16)v2 + *(s32 *)(v1 + 12) + 6);
+        map_format = *(s16 *)(char_map + 22);
+        glyph = 0;
+        if (map_format == 0) {
+            if ((u16)digit < 256) {
+                glyph = *(u8 *)(*(s32 *)(((s32 *)*(s32 *)(char_map + 8))[*(s16 *)(char_map + 20)] + 4) + (u16)digit + *(s32 *)(char_map + 12) + 6);
             }
-        } else if (v25 == 6) {
-            v4 = 0;
-            v22 = *(s32 *)(*(s32 *)(*(s32 *)(v1 + 8) + *(s16 *)(v1 + 20) * 4) + 4) + *(s32 *)(v1 + 12) + 6;
-            v21 = v22 + 1;
-            v24 = v21 + 1;
-            v20 = v2 - (*(u8 *)v22 * 256 | *(u8 *)v21);
-            v23 = v24 + 1;
-            if (v20 < (u16)(*(u8 *)v24 * 256 | *(u8 *)v23)) {
-                v4 = *(u8 *)(v23 + v20 * 2 + 1) * 256 | *(u8 *)(v23 + v20 * 2 + 2);
+        } else if (map_format == 6) {
+            glyph = 0;
+            trimmed_table = *(s32 *)(((s32 *)*(s32 *)(char_map + 8))[*(s16 *)(char_map + 20)] + 4) + *(s32 *)(char_map + 12) + 6;
+            first_low = trimmed_table + 1;
+            first_ptr = first_low + 1;
+            offset = digit - (*(u8 *)trimmed_table * 256 | *(u8 *)first_low);
+            count_low = first_ptr + 1;
+            if (offset < (u16)(*(u8 *)first_ptr * 256 | *(u8 *)count_low)) {
+                glyph = *(u8 *)(count_low + offset * 2 + 1) * 256 | *(u8 *)(count_low + offset * 2 + 2);
             }
-        } else if (v25 == 4) {
-            v10 = *(s32 *)(v1 + 12);
-            v11 = *(s32 *)(*(s32 *)(*(s32 *)(v1 + 8) + *(s16 *)(v1 + 20) * 4) + 4);
-            v9 = v11 + v10 + 7;
-            v8 = *(u8 *)(v11 + v10 + 6) * 256 | *(u8 *)v9;
-            v15 = v9 + 7;
+        } else if (map_format == 4) {
+            data_base = *(s32 *)(char_map + 12);
+            record_offset = *(s32 *)(((s32 *)*(s32 *)(char_map + 8))[*(s16 *)(char_map + 20)] + 4);
+            segments_ptr = record_offset + data_base + 7;
+            segment_bytes = *(u8 *)(record_offset + data_base + 6) * 256 | *(u8 *)segments_ptr;
+            end_ptr = segments_ptr + 7;
             while (1) {
-                v14 = v15 + 1;
-                v13 = v14 + 1;
-                if ((u16)v2 <= (u16)(*(u8 *)v15 * 256 | *(u8 *)v14)) {
+                end_low = end_ptr + 1;
+                next_end = end_low + 1;
+                if ((u16)digit <= (u16)(*(u8 *)end_ptr * 256 | *(u8 *)end_low)) {
                     break;
                 }
-                v15 = v13;
+                end_ptr = next_end;
             }
-            v7 = v8;
-            v12 = v13 + v7;
-            v4 = 0;
-            v17 = *(u8 *)v12 * 256 | *(u8 *)(v12 + 1);
-            if ((u16)v2 >= v17) {
-                v6 = v12 + v7;
-                v16 = v2 - v17;
-                v5 = *(u8 *)v6 * 256 | *(u8 *)(v6 + 1);
-                v18 = v6 + v7;
-                v19 = *(u8 *)v18 * 256 | *(u8 *)(v18 + 1);
-                if (v19 == 0) {
-                    v4 = v5 + v2;
+            stride = segment_bytes;
+            start_ptr = (u8 *)(next_end + stride);
+            glyph = 0;
+            segment_start = *start_ptr * 256 | start_ptr[1];
+            if ((u16)digit >= segment_start) {
+                delta_ptr = (u8 *)((s32)start_ptr + stride);
+                entry_index = digit - segment_start;
+                delta = *delta_ptr * 256 | delta_ptr[1];
+                range_ptr = (u8 *)((s32)delta_ptr + stride);
+                range_offset = *range_ptr * 256 | range_ptr[1];
+                if (range_offset == 0) {
+                    glyph = delta + digit;
                 } else {
-                    v4 = (*(u8 *)(v19 + v18 + v16 * 2) * 256 | *(u8 *)(v19 + v18 + v16 * 2 + 1)) + v5;
+                    glyph = (*(u8 *)(range_offset + (s32)range_ptr + entry_index * 2) * 256 | *(u8 *)(range_offset + (s32)range_ptr + entry_index * 2 + 1)) + delta;
                 }
             }
         }
-        *(s16 *)v3 = v4;
-        if (v4 == 0) {
-            *(s16 *)v3 = -1;
+        *digit_slot = glyph;
+        if (glyph == 0) {
+            *digit_slot = -1;
         }
-        v3 = v3 + 2;
-        v2 = v2 + 1;
-    } while (v2 <= 57);
-    return v1;
+        digit_slot++;
+        digit++;
+    } while (digit <= 57);
+    return (Club *)char_map;
 }

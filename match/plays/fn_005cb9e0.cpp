@@ -2,46 +2,46 @@
 #include "classes.h"
 void before() {}
 
-extern "C" s32 g_00ae2a58;
-s32 fn_0053b4f0(s32);
+extern "C" s32 fixture_manager;  // g_00ae2a58
+s32 get_national_team_database(s32);  // fn_0053b4f0
 struct Plain { s16 day, year; s32 leap; Plain fn_0054c8e0(s32); };
 struct T {
-    Date fn_00417c10(s32);
+    Date copy_date(s32);  // fn_00417c10
     Date fn_0054c8e0(s32);
-    void fn_005abc30(s32);
-    void fn_005acbe0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_005cb9e0(s32);
-    s32 fn_0068d1b0();
+    void remove_fixture(s32);  // fn_005abc30
+    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void cancel_friendly_slot(s32);  // fn_005cb9e0
+    s32 next_item();  // fn_0068d1b0
 };
 
-void T::fn_005cb9e0(s32 a1)
+void T::cancel_friendly_slot(s32 record)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    List o_frame_18;
-    v4 = *(s16 *)(a1 + 77) & 768;
-    if (v4 == 256) {
-        v3 = *(s32 *)(a1 + 28);
-    } else if (v4 == 512) {
-        v3 = fn_0053b4f0(*(s32 *)(*(s32 *)(a1 + 28) + 83));
+    s32 list;
+    s32 id;
+    s32 club;
+    s16 flags;
+    List list_2;
+    flags = *(s16 *)(record + 77) & 768;
+    if (flags == 256) {
+        club = *(s32 *)(record + 28);
+    } else if (flags == 512) {
+        club = get_national_team_database(*(s32 *)(*(s32 *)(record + 28) + 83));
     } else {
         goto L8_l;
     }
-    v2 = *(s32 *)v3;
-    if (v2 != -1) {
-        Date o_frame_0(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40));
-        ((T *)(u32)(u8 *)&o_frame_0)->fn_00417c10((u32)&(((Plain *)(u32)(u8 *)&o_frame_0)->fn_0054c8e0(1)));
-        ((T *)g_00ae2a58)->fn_005acbe0(*(s32 *)&o_frame_0, *(s32 *)((u8 *)&o_frame_0 + 2), *(s32 *)&o_frame_0, *(s32 *)((u8 *)&o_frame_0 + 2), v2, (u32)(u8 *)&o_frame_18, -1, -2, -1);
-        *(s32 *)((u8 *)&o_frame_18 + 10) = *(s32 *)((u8 *)&o_frame_18 + 2);
-        v1 = ((T *)(u32)(u8 *)&o_frame_18)->fn_0068d1b0();
-        if (v1 != 0) {
-            ((T *)g_00ae2a58)->fn_005abc30(v1);
+    id = *(s32 *)club;
+    if (id != -1) {
+        Date date(*(s16 *)(record + 42), *(s16 *)(record + 40));
+        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c8e0(1)));
+        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)&date, *(s32 *)((u8 *)&date + 2), id, (u32)(u8 *)&list_2, -1, -2, -1);
+        *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
+        list = ((T *)(u32)(u8 *)&list_2)->next_item();
+        if (list != 0) {
+            ((T *)fixture_manager)->remove_fixture(list);
         }
     }
 L8_l:;
     ;
-    ((T *)g_00ae2a58)->fn_005abc30(a1);
+    ((T *)fixture_manager)->remove_fixture(record);
 }

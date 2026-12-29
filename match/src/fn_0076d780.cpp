@@ -1,19 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_005409b0(s32);
-struct T {
-    s8 fn_0076d780(s32, s32);
-};
-
-s8 T::fn_0076d780(s32 a1, s32 a2)
+s8 NationalTeams::get_squad_type(Club *club, s32 is_second_team)
 {
-    s32 self = (s32)this;
-    if (fn_005409b0(a1) == 0) {
-        if (a2 == 0) {
+    if (is_youth_national_team(club) == 0) {
+        if (is_second_team == 0) {
             return 0;
         }
     } else {
-        switch (a2) {
+        switch (is_second_team) {
         case 0:
             return 2;
         }

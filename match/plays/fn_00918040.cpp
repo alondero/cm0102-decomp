@@ -1,129 +1,122 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_00918040(s32, s8, u8, u8, u8);
-};
-
-s32 T::fn_00918040(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 second_place, u8 last_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    u32 v5;
-    u32 v6;
-    u32 v7;
-    s8 v8;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 != -1) {
-        if (a2 == 0) {
-            if (*(s8 *)(self + 188) < 2) {
+    char *record;
+    s32 last;
+    s32 place_limit;
+    s32 last_zone;
+    u32 value;
+    u32 value_2;
+    u32 value_3;
+    s8 first_value;
+    record = this->statistics->find_club_record(club);
+    if (stage != -1) {
+        if (stage == 0) {
+            if (this->field_bc < 2) {
                 goto L1_l;
             }
-        } else if (a2 < 4 && *(s8 *)(self + 188) < 2) {
+        } else if (stage < 4 && this->field_bc < 2) {
             goto L11_l;
         }
-        if (a2 >= 3 || *(s8 *)(self + 188) != 2) {
-            if (a2 == 4) {
-                if (*(s8 *)(self + 188) < 2) {
+        if (stage >= 3 || this->field_bc != 2) {
+            if (stage == 4) {
+                if (this->field_bc < 2) {
                     goto L34_l;
                 }
-            } else if (a2 == 3 && *(s8 *)(self + 188) == 2) {
+            } else if (stage == 3 && this->field_bc == 2) {
                 goto L34_l;
             }
             goto L31_l;
         L34_l:;
             ;
-            v3 = -*(s8 *)(self + 186) + 3;
-            if (a4 > v3) {
-            } else {
-                a4 = 1;
+            place_limit = -this->rounds + 3;
+            if (second_place <= place_limit) {
+                second_place = 1;
             }
-            v2 = 1;
-            if (a5 > v3) {
-                v2 = a5;
+            last = 1;
+            if (last_place > place_limit) {
+                last = last_place;
             }
-            a5 = v2;
-            if (a3 <= v3) {
-                *(s8 *)(v1 + 116) = a4;
-                *(s8 *)(v1 + 115) = 1;
-                *(s8 *)(v1 + 117) = v2;
-                return v1;
+            last_place = last;
+            if (top_place <= place_limit) {
+                record[116] = second_place;
+                record[115] = 1;
+                record[117] = last;
+                return record;
             }
             goto L31_l;
         }
     L11_l:;
         ;
-        v7 = a4 - 1;
-        switch ((s32)v7) {
+        value_3 = second_place - 1;
+        switch ((s32)value_3) {
         case 0:
         case 1:
-            a4 = 1;
+            second_place = 1;
             break;
         case 2:
-            a4 = 7;
+            second_place = 7;
             break;
         case 3:
-            a4 = 10;
+            second_place = 10;
             break;
         default:
             break;
         }
-        v6 = a5 - 1;
-        switch ((s32)v6) {
+        value_2 = last_place - 1;
+        switch ((s32)value_2) {
         case 0:
         case 1:
-            v4 = 6;
+            last_zone = 6;
             break;
         case 2:
-            v4 = 7;
+            last_zone = 7;
             break;
         case 3:
-            v4 = 10;
+            last_zone = 10;
             break;
         default:
-            v4 = a5;
+            last_zone = last_place;
             break;
         }
-        a5 = v4;
-        v5 = a3 - 1;
-        switch ((s32)v5) {
+        last_place = last_zone;
+        value = top_place - 1;
+        switch ((s32)value) {
         case 0:
         case 1:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 6;
-            *(s8 *)(v1 + 117) = v4;
-            return v1;
+            record[116] = second_place;
+            record[115] = 6;
+            record[117] = last_zone;
+            return record;
         case 2:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 7;
-            *(s8 *)(v1 + 117) = v4;
-            return v1;
+            record[116] = second_place;
+            record[115] = 7;
+            record[117] = last_zone;
+            return record;
         case 3:
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = 10;
-            *(s8 *)(v1 + 117) = v4;
-            return v1;
+            record[116] = second_place;
+            record[115] = 10;
+            record[117] = last_zone;
+            return record;
         }
     L31_l:;
         ;
-        *(s8 *)(v1 + 116) = a4;
-        *(s8 *)(v1 + 115) = a3;
-        *(s8 *)(v1 + 117) = a5;
-        return v1;
+        record[116] = second_place;
+        record[115] = top_place;
+        record[117] = last_place;
+        return record;
     }
 L1_l:;
     ;
-    v8 = 13;
-    switch (a4) {
+    first_value = 13;
+    switch (second_place) {
     case 1:
-        v8 = 1;
+        first_value = 1;
         break;
     }
-    *(s8 *)(v1 + 116) = v8;
-    *(s8 *)(v1 + 115) = 13;
-    *(s8 *)(v1 + 117) = 13;
-    return v1;
+    record[116] = first_value;
+    record[115] = 13;
+    record[117] = 13;
+    return record;
 }

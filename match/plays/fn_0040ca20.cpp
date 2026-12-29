@@ -1,63 +1,57 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0040ca20(s32, s8, u8, s8, u8);
-    s32 fn_004a4850(s32);
-};
-
-s32 T::fn_0040ca20(s32 a1, s8 a2, u8 a3, s8 a4, u8 a5)
+char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, u8 final_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s8 v10;
-    s8 v11;
-    u32 v12;
-    u32 v13;
-    u32 v14;
-    s8 v15;
-    s8 v16;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 1) {
-        switch ((u8)a4) {
+    char *stats_entry;
+    s8 value;
+    s32 value_2;
+    s8 value_3;
+    s8 value_4;
+    s32 value_5;
+    s8 value_6;
+    s8 value_7;
+    s32 value_8;
+    s8 value_9;
+    s8 value_10;
+    u32 value_11;
+    u32 value_12;
+    u32 value_13;
+    s8 value_14;
+    s8 value_15;
+    stats_entry = this->history->find_club_record(club);
+    if (stage < 1) {
+        switch ((u8)cup_place) {
         case 3:
-            v9 = 17;
+            value_8 = 17;
             break;
         case 2:
-            v9 = 9;
+            value_8 = 9;
             break;
         case 1:
-            v9 = 1;
+            value_8 = 1;
             break;
         default:
-            v9 = a4;
+            value_8 = cup_place;
             break;
         }
-        a4 = v9;
-        v11 = v9;
-        v16 = v9;
-        v4 = v9;
-        switch (a5) {
+        cup_place = value_8;
+        value_10 = value_8;
+        value_15 = value_8;
+        value_3 = value_8;
+        switch (final_place) {
         case 3:
-            a5 = 17;
+            final_place = 17;
             break;
         case 2:
-            a5 = 9;
+            final_place = 9;
             break;
         case 1:
-            a5 = 7;
+            final_place = 7;
             break;
         default:
             break;
         }
-        switch (a3) {
+        switch (group_place) {
         case 3:
             break;
         case 2:
@@ -67,98 +61,98 @@ s32 T::fn_0040ca20(s32 a1, s8 a2, u8 a3, s8 a4, u8 a5)
         default:
             goto L39_l;
         }
-    } else if (a2 < 3) {
-        v14 = (u8)a4 - 1;
-        switch ((s32)v14) {
+    } else if (stage < 3) {
+        value_13 = (u8)cup_place - 1;
+        switch ((s32)value_13) {
         case 0:
         case 1:
-            v6 = 1;
+            value_5 = 1;
             break;
         case 2:
-            v6 = 5;
+            value_5 = 5;
             break;
         case 3:
-            v6 = 7;
+            value_5 = 7;
             break;
         default:
-            v6 = a4;
+            value_5 = cup_place;
             break;
         }
-        v5 = v6;
-        v7 = v6;
-        v8 = v6;
-        v4 = v6;
-        v13 = a5 - 1;
-        switch ((s32)v13) {
+        value_4 = value_5;
+        value_6 = value_5;
+        value_7 = value_5;
+        value_3 = value_5;
+        value_12 = final_place - 1;
+        switch ((s32)value_12) {
         case 0:
-            v3 = 4;
+            value_2 = 4;
             goto L34_l;
         case 1:
-            v3 = 9;
-            v4 = v8;
+            value_2 = 9;
+            value_3 = value_7;
             goto L34_l;
         case 2:
-            v3 = 17;
-            v4 = v7;
+            value_2 = 17;
+            value_3 = value_6;
             goto L34_l;
         case 3:
-            v5 = 7;
+            value_4 = 7;
             break;
         }
-        v3 = a5;
-        v4 = v5;
+        value_2 = final_place;
+        value_3 = value_4;
     L34_l:;
         ;
-        v2 = v3;
-        v10 = v3;
-        v15 = v3;
-        a5 = v3;
-        v12 = a3 - 1;
-        a4 = v4;
-        if (v12 > 3) {
-            a5 = v2;
+        value = value_2;
+        value_9 = value_2;
+        value_14 = value_2;
+        final_place = value_2;
+        value_11 = group_place - 1;
+        cup_place = value_3;
+        if (value_11 > 3) {
+            final_place = value;
             goto L39_l;
         }
-        v11 = v4;
-        v16 = v4;
-        switch ((s32)v12) {
+        value_10 = value_3;
+        value_15 = value_3;
+        switch ((s32)value_11) {
         case 2:
             break;
         case 0:
-            a5 = v10;
+            final_place = value_9;
             goto L36_l;
         case 1:
-            a5 = v15;
+            final_place = value_14;
             goto L19_l;
         case 3:
-            *(s8 *)(v1 + 116) = 7;
-            *(s8 *)(v1 + 115) = a3;
-            *(s8 *)(v1 + 117) = v3;
-            return v1;
+            stats_entry[116] = 7;
+            stats_entry[115] = group_place;
+            stats_entry[117] = value_2;
+            return stats_entry;
         }
     } else {
         goto L39_l;
     }
-    *(s8 *)(v1 + 116) = v4;
-    *(s8 *)(v1 + 115) = 17;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    stats_entry[116] = value_3;
+    stats_entry[115] = 17;
+    stats_entry[117] = final_place;
+    return stats_entry;
 L19_l:;
     ;
-    *(s8 *)(v1 + 116) = v16;
-    *(s8 *)(v1 + 115) = 9;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    stats_entry[116] = value_15;
+    stats_entry[115] = 9;
+    stats_entry[117] = final_place;
+    return stats_entry;
 L36_l:;
     ;
-    *(s8 *)(v1 + 116) = v11;
-    *(s8 *)(v1 + 115) = 1;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    stats_entry[116] = value_10;
+    stats_entry[115] = 1;
+    stats_entry[117] = final_place;
+    return stats_entry;
 L39_l:;
     ;
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    stats_entry[116] = cup_place;
+    stats_entry[115] = group_place;
+    stats_entry[117] = final_place;
+    return stats_entry;
 }

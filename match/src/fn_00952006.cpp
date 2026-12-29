@@ -1,4 +1,4 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
 extern "C" void fn_00952006(u32 *p)

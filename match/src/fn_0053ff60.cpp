@@ -1,23 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-void fn_0053dba0(s32, s32, s32, s32);
-void fn_0090c1d0(s32, s32, s32, s32);
-
-void fn_0053ff60(s32 a1, s32 a2)
+void compare_people_by_surname(s32 left, s32 right)
 {
-    u8 local_fa0[2000];
-    u8 local_7d0[2000];
-    s32 v1;
-    s32 v2;
-    *(s8 *)local_7d0 = 0;
-    v2 = *(s32 *)a1;
-    v1 = *(s32 *)a2;
-    if (v2 != 0) {
-        fn_0053dba0(v2, (u32)local_7d0, 2000, 4);
+    char out[2000];
+    char out_2[2000];
+    Person *person;
+    Person *person_2;
+    out_2[0] = 0;
+    person_2 = (Person *)*(s32 *)left;
+    person = (Person *)*(s32 *)right;
+    if (person_2 != 0) {
+        format_person_name(person_2, out_2, 2000, 4);
     }
-    *(s8 *)local_fa0 = 0;
-    if (v1 != 0) {
-        fn_0053dba0(v1, (u32)local_fa0, 2000, 4);
+    out[0] = 0;
+    if (person != 0) {
+        format_person_name(person, out, 2000, 4);
     }
-    fn_0090c1d0((u32)local_7d0, (u32)local_fa0, 1, 0);
+    compare_text_folded(out_2, out, 1, 0);
 }

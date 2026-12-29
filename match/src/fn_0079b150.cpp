@@ -1,19 +1,14 @@
-#include "match.h"
-
-extern "C" u8 g_00ae23e8[];
+#include "game.h"
 #pragma pack(push, 1)
 struct R { u8 p[8]; s32 name; u8 q[31]; };
 #pragma pack(pop)
-s32 fn_0090c1d0(s32, s32, s32, s32);
 
-s32 fn_0079b150(s32 a1, s32 a2)
+s32 compare_officials_most_games(s32 first, s32 second)
 {
-    s16 v1;
-    s16 v2;
-    v1 = *(s16 *)(a1 + 12);
-    v2 = *(s16 *)(a2 + 12);
-    if (v1 == v2) {
-        { R *x = (R *)*(s32 *)g_00ae23e8 + *(s32 *)a1; R *y = (R *)*(s32 *)g_00ae23e8 + *(s32 *)a2; return fn_0090c1d0(x->name, y->name, 1, 0); }
+    s16 first_games = *(s16 *)(first + 12);
+    s16 second_games = *(s16 *)(second + 12);
+    if (first_games == second_games) {
+        { R *x = (R *)(s32)officials + *(s32 *)first; R *y = (R *)(s32)officials + *(s32 *)second; return compare_text_folded((char *)(x->name), (char *)(y->name), 1, 0); }
     }
-    return v2 - v1;
+    return second_games - first_games;
 }

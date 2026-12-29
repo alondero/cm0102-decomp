@@ -1,15 +1,9 @@
-#include "match.h"
-
-extern "C" u8 g_00ae31aa[];
-extern "C" u8 g_00aebdea[];
-extern "C" u8 g_00aebdec[];
+#include "game.h"
 struct T {
-    u32 fn_00456890(s32, s32, s32, s32);
-    s32 fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 
-u32 T::fn_00456890(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 ClubScreens::add_menu_item(s32 area, char *text, s32 param_b, s32 param_c)
 {
-    s32 self = (s32)this;
-    return ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055f990(0x2002, 0, 0, 0, 0, 0, 0, 16, *(s16 *)g_00ae31aa, *(s16 *)g_00aebdec, 1, 1, *(s16 *)g_00aebdea, a2, 0, a3, a4, a1);
+    return ((T *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (s32)text, 0, param_b, param_c, area);
 }

@@ -1,57 +1,49 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    double fn_004a2e10(s32, s32);
-    s8 fn_0092fb40(s32);
-};
-
-s8 T::fn_0092fb40(s32 a1)
+s8 WorldCupAwards::get_change_for_history(Club *club)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    v1 = (s32)((T *)*(s32 *)(self + 8))->fn_004a2e10(a1, 19);
-    v2 = (s32)((T *)*(s32 *)(self + 8))->fn_004a2e10(a1, 18);
-    if (v2 < 3) {
-        if (v1 < 5) {
+    s8 expected = (s32)this->statistics->get_club_stat(club, 19);
+    s8 finish = (s32)this->statistics->get_club_stat(club, 18);
+    if (finish < 3) {
+        if (expected < 5) {
             return 0;
         }
-        if (v1 < 9) {
+        if (expected < 9) {
             return -1;
         }
-        if (v1 >= 17) {
+        if (expected >= 17) {
             return -3;
         }
         return -2;
     }
-    if (v2 < 9) {
-        if (v1 < 5) {
+    if (finish < 9) {
+        if (expected < 5) {
             return 2;
         }
-        if (v1 < 9) {
+        if (expected < 9) {
             return 0;
         }
-        if (v1 >= 17) {
+        if (expected >= 17) {
             return -2;
         }
         return -1;
     }
-    if (v2 < 17) {
-        if (v1 < 5) {
+    if (finish < 17) {
+        if (expected < 5) {
             return 3;
         }
-        if (v1 < 9) {
+        if (expected < 9) {
             return 2;
         }
-        if (v1 >= 17) {
+        if (expected >= 17) {
             return -1;
         }
         return 0;
     }
-    if (v1 < 9) {
+    if (expected < 9) {
         return 3;
     }
-    if (v1 < 17) {
+    if (expected < 17) {
         return 2;
     }
     return 0;

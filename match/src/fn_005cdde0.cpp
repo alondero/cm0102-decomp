@@ -1,18 +1,11 @@
-#include "match.h"
-
+#include "game.h"
 inline s16 clampv(s16 v) { if (v < 1) return 1; if (v > 0x2710) return 0x2710; return v; }
-struct T {
-    void fn_005cdde0(s32, s16);
-};
 
-void T::fn_005cdde0(s32 a1, s16 a2)
+void ManagerManager::adjust_club_rating(Club *club, s16 delta)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    if (a1 != 0) {
-        *(s16 *)(*(s32 *)a1 * 73 + *(s32 *)self + 6) += a2;
-        v2 = *(s32 *)a1 * 73 + *(s32 *)self + 6;
-        v1 = *(s16 *)v2; *(s16 *)v2 = v1 < 1 ? 1 : v1 > 0x2710 ? 0x2710 : v1;
+    if (club != 0) {
+        *(s16 *)(*(s32 *)club * 73 + *(s32 *)this + 6) += delta;
+        s32 slot = *(s32 *)club * 73 + *(s32 *)this + 6;
+        s16 rating = *(s16 *)slot; *(s16 *)slot = rating < 1 ? 1 : rating > 0x2710 ? 0x2710 : rating;
     }
 }

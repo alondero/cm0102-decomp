@@ -1,115 +1,108 @@
-#include "match.h"
-
-extern "C" u8 g_00b74450[];
-void fn_005e2eb0(s32, s32, s32, s32);
-void fn_005e3fd0(s32, s32, s32);
+#include "game.h"
 struct T {
-    void fn_00403ee0(s32);
-    void fn_005ee590(s32);
-    void fn_00800330(s32, s32);
+    void send_value_pair_packet(s32, s32);  // fn_00800330
 };
 
-void T::fn_00403ee0(s32 a1)
+void Area::scroll_by_lines(s32 delta)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    if (*(s8 *)(self + 2988) != 0 && *(s16 *)(self + 2932) > 0) {
-        v19 = *(s32 *)(self + 512);
-        if (v19 != 0) {
-            fn_005e3fd0(*(s32 *)self, *(s32 *)(self + 4), v19);
+    s16 row_index;
+    s16 value;
+    s16 row_count;
+    s32 value_2;
+    s32 value_3;
+    s32 top;
+    s32 value_4;
+    s32 value_5;
+    s32 rows;
+    s32 *pointer;
+    s32 value_6;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 value_11;
+    s32 rows_2;
+    s32 row_order;
+    char *saved_image;
+    if (*(s8 *)&this->visible_lines != 0 && this->row_count > 0) {
+        saved_image = this->saved_image;
+        if (saved_image != 0) {
+            draw_saved_image(*(s32 *)this, this->top, saved_image);
         }
-        v1 = *(s16 *)(self + 2934);
-        v17 = *(s32 *)(self + 520);
-        v18 = *(s16 *)(self + v1 * 2 + 530);
-        if (a1 > 0) {
-            if (*(s32 *)(v17 + *(s16 *)(self + v1 * 2 + 530) * 396 + 36) - *(s32 *)(v17 + v18 * 396 + 36) < a1) {
+        row_index = this->first_row;
+        rows_2 = this->rows;
+        row_order = this->row_order[row_index];
+        if (delta > 0) {
+            if (*(s32 *)(rows_2 + this->row_order[row_index] * 396 + 36) - *(s32 *)(rows_2 + row_order * 396 + 36) < delta) {
                 do {
-                    v3 = v1 + 1;
-                    if (v3 >= *(s16 *)(self + 2932)) {
+                    row_count = row_index + 1;
+                    if (row_count >= this->row_count) {
                         goto L18_l;
                     }
-                    v1 = v3;
-                } while (*(s32 *)(v17 + *(s16 *)(self + v3 * 2 + 530) * 396 + 36) - *(s32 *)(v17 + *(s16 *)(self + *(s16 *)(self + 2934) * 2 + 530) * 396 + 36) < a1);
-                v1 = v3;
+                    row_index = row_count;
+                } while (*(s32 *)(rows_2 + this->row_order[row_count] * 396 + 36) - *(s32 *)(rows_2 + this->row_order[this->first_row] * 396 + 36) < delta);
+                row_index = row_count;
             }
         } else {
-            if (*(s32 *)(v17 + *(s16 *)(self + v1 * 2 + 530) * 396 + 36) - *(s32 *)(v17 + v18 * 396 + 36) > a1) {
+            if (*(s32 *)(rows_2 + this->row_order[row_index] * 396 + 36) - *(s32 *)(rows_2 + row_order * 396 + 36) > delta) {
                 do {
-                    v2 = v1 - 1;
-                    if (v2 < 0) {
+                    value = row_index - 1;
+                    if (value < 0) {
                         goto L15_l;
                     }
-                    v1 = v2;
-                } while (*(s32 *)(v17 + *(s16 *)(self + v2 * 2 + 530) * 396 + 36) - *(s32 *)(v17 + *(s16 *)(self + *(s16 *)(self + 2934) * 2 + 530) * 396 + 36) > a1);
-                v1 = v2;
+                    row_index = value;
+                } while (*(s32 *)(rows_2 + this->row_order[value] * 396 + 36) - *(s32 *)(rows_2 + this->row_order[this->first_row] * 396 + 36) > delta);
+                row_index = value;
             }
         L15_l:;
             ;
-            v16 = v1;
-            if (v16 - 1 != -1) {
+            value_11 = row_index;
+            if (value_11 - 1 != -1) {
                 do {
-                    if (*(s32 *)(v17 + *(s16 *)(self + v16 * 2 + 528) * 396 + 36) != *(s32 *)(v17 + *(s16 *)(self + v16 * 2 + 530) * 396 + 36)) {
+                    if (*(s32 *)(rows_2 + ((s16 *)this)[value_11 + 264] * 396 + 36) != *(s32 *)(rows_2 + this->row_order[value_11] * 396 + 36)) {
                         break;
                     }
-                    v1 = v1 - 1;
-                    v16 = v1;
-                } while (v16 - 1 != -1);
+                    row_index--;
+                    value_11 = row_index;
+                } while (value_11 - 1 != -1);
             }
         }
     L18_l:;
         ;
-        *(s16 *)(self + 2934) = v1;
-        if (v1 != -1) {
+        this->first_row = row_index;
+        if (row_index != -1) {
             while (1) {
-                if (v1 < *(s16 *)(self + 2932)) {
-                    v9 = *(s32 *)(self + 520);
-                    v4 = self + v1 * 2 + 530;
-                    v10 = v9 + *(s16 *)v4 * 396;
-                    v8 = *(s32 *)(v10 + 36) - *(s32 *)(v9 + *(s16 *)(self + *(s16 *)(self + 2934) * 2 + 530) * 396 + 36);
-                    if (v8 <= *(u8 *)(self + 2988) - 1) {
-                        v15 = *(s32 *)(v10 + 40);
-                        if (v15 != 0) {
-                            v12 = *(s32 *)(v10 + 44);
+                if (row_index < this->row_count) {
+                    rows = this->rows;
+                    value_2 = (s32)&this->row_order[row_index];
+                    pointer = (s32 *)(rows + *(s16 *)value_2 * 396);
+                    value_5 = pointer[9] - *(s32 *)(rows + this->row_order[this->first_row] * 396 + 36);
+                    if (value_5 <= this->visible_lines - 1) {
+                        value_10 = pointer[10];
+                        if (value_10 != 0) {
+                            value_7 = pointer[11];
                         } else {
-                            v14 = *(s32 *)(v10 + 32);
-                            v13 = *(s32 *)self;
-                            v15 = *(s32 *)(self + v14 * 4 + 28) + v13;
-                            v12 = *(s32 *)(self + v14 * 4 + 268) + v13;
+                            value_9 = pointer[8];
+                            value_8 = *(s32 *)this;
+                            value_10 = this->field_1c[value_9] + value_8;
+                            value_7 = this->column_edges[value_9] + value_8;
                         }
-                        v11 = *(s32 *)(v10 + 48);
-                        if (v11 != 0) {
-                            v5 = *(s32 *)(v10 + 52);
+                        value_6 = pointer[12];
+                        if (value_6 != 0) {
+                            value_3 = pointer[13];
                         } else {
-                            v6 = *(s32 *)(self + 4);
-                            v7 = *(s32 *)(self + 16) + v8;
-                            v11 = *(s32 *)(self + v7 * 4 + 148) + v6;
-                            v5 = *(s32 *)(self + v7 * 4 + 388) + v6;
+                            top = this->top;
+                            value_4 = this->field_10 + value_5;
+                            value_6 = this->field_94[value_4] + top;
+                            value_3 = this->column_edges[value_4 + 30] + top;
                         }
-                        *(s32 *)(v10 + 16) = v15;
-                        *(s32 *)(v10 + 24) = v12;
-                        *(s32 *)(v10 + 20) = v11;
-                        *(s32 *)(v10 + 28) = v5;
-                        ((T *)(*(s32 *)(self + 520) + *(s16 *)v4 * 396))->fn_005ee590(0);
-                        v1 = v1 + 1;
-                        if (v1 == -1) {
+                        pointer[4] = value_10;
+                        pointer[6] = value_7;
+                        pointer[5] = value_6;
+                        pointer[7] = value_3;
+                        ((Guio *)(this->rows + *(s16 *)value_2 * 396))->draw_widget(0);
+                        row_index++;
+                        if (row_index == -1) {
                             break;
                         }
                     } else {
@@ -120,7 +113,7 @@ void T::fn_00403ee0(s32 a1)
                 }
             }
         }
-        fn_005e2eb0(*(s32 *)self, *(s32 *)(self + 4), *(s32 *)(self + 8) - 22, *(s32 *)(self + 12));
-        ((T *)(u32)g_00b74450)->fn_00800330(*(s16 *)(self + 2930), *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + *(s16 *)(self + 2934) * 2 + 530) * 396 + 36));
+        present_screen_area(*(s32 *)this, this->top, this->field_8 - 22, this->field_c);
+        ((T *)&screens)->send_value_pair_packet(this->field_b72, *(s32 *)(this->rows + this->row_order[this->first_row] * 396 + 36));
     }
 }

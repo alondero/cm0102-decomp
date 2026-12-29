@@ -1,240 +1,217 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
+struct T {
+    u32 get_past_transfers(s8, s32, s8, u16, s32, s32);  // fn_008cc030
+};
 struct Held1d { u8 gap[0x1d]; Date date; Held1d() {} ~Held1d() {} };
-
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00987da0[];
-extern "C" u8 g_0098f928[];
-extern "C" u8 g_009a7ff8[];
-extern "C" u8 g_009a8108[];
-extern "C" u8 g_009a8120[];
-extern "C" u8 g_00a8d514[];
-extern "C" u8 g_00a8ea38[];
-extern "C" u8 g_00a8ecb8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae26c4[];
-extern "C" u8 g_00ae28bc[];
-extern "C" u8 g_00de1f64[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_00945667(s32, s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-struct T {
-    Date fn_00417c10(s32);
-    s8 fn_0054cfb0();
-    u32 fn_008cc030(s8, s32, s8, u16, s32, s32);
-};
+#pragma pack(1)
+void before() {}
 
-u32 T::fn_008cc030(s8 a1, s32 a2, s8 a3, u16 a4, s32 a5, s32 a6)
+u32 T::get_past_transfers(s8 first_month, s32 first_year, s8 last_month, u16 last_year, s32 records, s32 capacity)
 {
-    u8 whole_frame[584];
+    struct Frame {
+        u8 unused[4];
+        char text[8];
+        u8 unused_2[48];
+        char file_type[256];
+        char file_name[256];
+        u8 unused_3[12];
+    } frame;
     s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    u16 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    u16 v28;
-    s32 v29;
-    s32 v30;
-    u16 v31;
-    s32 v32;
-    u16 v33;
-    u16 v34;
-    s32 v35;
-    s32 v36;
-    v6 = 0;
-    v5 = 0;
-    Held1d o_frame_8;
-    if (*(s32 *)a5 == 0) {
-        *(s32 *)a6 = 0;
-        if (*(s32 *)a5 == 0) {
+    s32 result;
+    s32 years_left;
+    s16 value;
+    s32 date_2;
+    s32 count;
+    char *file;
+    s32 out_record;
+    s32 offset;
+    s32 new_out;
+    s32 new_room;
+    s32 room;
+    s32 old_out;
+    u16 file_year;
+    s32 season;
+    s32 total_now;
+    s32 next;
+    s32 target;
+    s32 out_offset;
+    s32 source_date;
+    s32 source;
+    s32 source_offset;
+    s32 allocate_2;
+    s32 new_capacity;
+    s32 old_capacity;
+    s32 old_buffer;
+    s32 source_record;
+    char *base;
+    u16 source_year;
+    s32 record;
+    char *records_base;
+    u16 record_year;
+    s32 total;
+    u16 old_year;
+    u16 year;
+    s32 first_record;
+    s32 unused_4;
+    file = 0;
+    count = 0;
+    Held1d held1d;
+    if (*(s32 *)records == 0) {
+        *(s32 *)capacity = 0;
+        if (*(s32 *)records == 0) {
             goto L10_l;
         }
     }
-    if (*(s32 *)a6 > 0) {
-        *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)(u32)&(Date(1, a1, a2, -1));
-        v35 = *(s32 *)a5;
-        if (date_later((u32)(*(u8 (*)[8])(whole_frame + 4)), v35 + 29) != 0) {
-            *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)(u32)&(Date(28, a3, a4, -1));
-            v4 = *(s32 *)(*(u8 (*)[8])(whole_frame + 4));
-            v34 = *(u16 *)((*(u8 (*)[8])(whole_frame + 4)) + 2);
-            v1 = *(s32 *)a6 * 37 + *(s32 *)a5 - 8;
-            v33 = *(u16 *)(v1 + 2);
-            if (v34 >= v33) {
-                if (v34 <= v33) {
-                    v3 = *(s16 *)v1;
-                    v1 = (s16)v4 < v3;
-                    if ((s16)v4 < v3) {
-                        return v1;
+    if (*(s32 *)capacity > 0) {
+        *(Words2 *)(s32)frame.text = *(Words2 *)(u32)&Date(1, first_month, first_year, -1);
+        first_record = *(s32 *)records;
+        if (date_later((u32)frame.text, first_record + 29) != 0) {
+            *(Words2 *)(s32)frame.text = *(Words2 *)(u32)&Date(28, last_month, last_year, -1);
+            date_2 = *(s32 *)frame.text;
+            year = *(u16 *)&frame.text[2];
+            result = *(s32 *)capacity * 37 + *(s32 *)records - 8;
+            old_year = *(u16 *)(result + 2);
+            if (year >= old_year) {
+                if (year <= old_year) {
+                    value = *(s16 *)result;
+                    result = (s16)date_2 < value;
+                    if ((s16)date_2 < value) {
+                        return result;
                     }
                 }
             } else {
-                return v1;
+                return result;
             }
         }
     }
 L10_l:;
     ;
-    v32 = *(s32 *)(self + 2154);
-    *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) = 0;
-    if (v32 > 0) {
-        v18 = 0;
-        v21 = 0;
-        v5 = 0;
+    total = *(s32 *)(self + 2154);
+    *(s32 *)frame.text = 0;
+    if (total > 0) {
+        out_offset = 0;
+        source_offset = 0;
+        count = 0;
         do {
-            v30 = *(s32 *)(self + 2146);
-            v31 = *(u16 *)(v21 + v30 + 31);
-            v29 = v21 + v30;
-            if (v31 > a4 || v31 == a4 && ((T *)(v29 + 29))->fn_0054cfb0() > a3) {
+            records_base = (char *)*(s32 *)(self + 2146);
+            record_year = *(u16 *)(source_offset + (s32)records_base + 31);
+            record = source_offset + (s32)records_base;
+            if (record_year > last_year || record_year == last_year && ((DbFiles *)(record + 29))->month_index() > last_month) {
                 break;
             }
-            v27 = *(s32 *)(self + 2146);
-            v26 = v21 + v27;
-            v28 = *(u16 *)(v21 + v27 + 31);
-            if (v28 > (u16)a2 || v28 == (u16)a2 && ((T *)(v26 + 29))->fn_0054cfb0() >= a1) {
-                v24 = *(s32 *)a6;
-                if (v5 == v24) {
-                    v23 = v24 + 100;
-                    *(s32 *)a6 = v23;
-                    v25 = *(s32 *)a5;
-                    if (v25 != 0) {
-                        v22 = fn_00945667(v25, v23 * 37);
+            base = (char *)*(s32 *)(self + 2146);
+            source_record = source_offset + (s32)base;
+            source_year = *(u16 *)(source_offset + (s32)base + 31);
+            if (source_year > (u16)first_year || source_year == (u16)first_year && ((DbFiles *)(source_record + 29))->month_index() >= first_month) {
+                old_capacity = *(s32 *)capacity;
+                if (count == old_capacity) {
+                    new_capacity = old_capacity + 100;
+                    *(s32 *)capacity = new_capacity;
+                    old_buffer = *(s32 *)records;
+                    if (old_buffer != 0) {
+                        allocate_2 = fn_00945667(old_buffer, new_capacity * 37);
                     } else {
-                        v22 = fn_00944e46(v23 * 37);
+                        allocate_2 = allocate(new_capacity * 37);
                     }
-                    *(s32 *)a5 = v22;
-                    if (v22 == 0) {
-                        fn_00944cff((u32)g_00a8d514, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 316)), (u32)(*(u8 (*)[256])(whole_frame + 60)));
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 316)), (u32)(*(u8 (*)[256])(whole_frame + 60)), 0x291f, (u32)g_00a8ecb8);
-                        fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108);
-                        fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0);
-                        fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+                    *(s32 *)records = allocate_2;
+                    if (allocate_2 == 0) {
+                        split_path(transfer_manager_source, 0, 0, frame.file_name, frame.file_type);
+                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x291f, g_00a8ecb8);
+                        format_text(message_title, error_title_2);
+                        format_text(message_body, error_message_format, message_text);
+                        show_message(message_title, message_body, 0);
                     }
                 }
-                v20 = v21 + *(s32 *)(self + 2146);
-                v17 = v18 + *(s32 *)a5;
-                v5 = v5 + 1;
-                v19 = v20 + 29;
-                *(s32 *)v17 = *(s32 *)v20;
-                *(s32 *)(v17 + 4) = *(s32 *)(v19 - 25);
-                *(s32 *)(v17 + 8) = *(s32 *)(v19 - 21);
-                *(s32 *)(v17 + 12) = *(s32 *)(v19 - 17);
-                *(s32 *)(v17 + 16) = *(s32 *)(v19 - 13);
-                *(s32 *)(v17 + 20) = *(s32 *)(v19 - 9);
-                *(s32 *)(v17 + 24) = *(s32 *)(v19 - 5);
-                *(s8 *)(v17 + 28) = *(s8 *)(v19 - 1);
-                v18 = v18 + 37;
-                ((T *)(v17 + 29))->fn_00417c10(v19);
+                source = source_offset + *(s32 *)(self + 2146);
+                target = out_offset + *(s32 *)records;
+                count++;
+                source_date = source + 29;
+                *(s32 *)target = *(s32 *)source;
+                *(s32 *)(target + 4) = *(s32 *)(source_date - 25);
+                *(s32 *)(target + 8) = *(s32 *)(source_date - 21);
+                *(s32 *)(target + 12) = *(s32 *)(source_date - 17);
+                *(s32 *)(target + 16) = *(s32 *)(source_date - 13);
+                *(s32 *)(target + 20) = *(s32 *)(source_date - 9);
+                *(s32 *)(target + 24) = *(s32 *)(source_date - 5);
+                *(s8 *)(target + 28) = *(s8 *)(source_date - 1);
+                out_offset += 37;
+                ((ClubRecords2 *)(target + 29))->copy_date((Date *)source_date);
             }
-            v15 = *(s32 *)(self + 2154);
-            v16 = *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) + 1;
-            v21 = v21 + 37;
-            *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) = v16;
-        } while (v16 < v15);
+            total_now = *(s32 *)(self + 2154);
+            next = *(s32 *)frame.text + 1;
+            source_offset += 37;
+            *(s32 *)frame.text = next;
+        } while (next < total_now);
     }
-    if ((u16)a2 <= a4) {
-        v14 = (u16)a2;
-        *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) = a4 - v14 + 1;
+    if ((u16)first_year <= last_year) {
+        season = (u16)first_year;
+        *(s32 *)frame.text = last_year - season + 1;
         do {
-            if (v6 != 0) {
-                fn_00945a09(v6);
+            if (file != 0) {
+                close_file((s32)file);
             }
-            fn_00944c9f((u32)g_00de1f64, (u32)g_00a8ea38, v14);
-            v6 = fn_00945b00(fn_0090bde0((u32)g_00987da0, (u32)g_00de1f64), (u32)g_0098f928);
-            if (v6 != 0) {
-                if (fn_00945bfe((u32)(u8 *)&o_frame_8, 37, 1, v6) == 1) {
-                    v8 = v5 * 37;
+            print_to_text(text_buffer, g_00a8ea38, season);
+            file = open_file(build_file_path(data_folder, text_buffer), binary_read_mode);
+            if (file != 0) {
+                if (read_file((u32)&held1d, 37, 1, file) == 1) {
+                    offset = count * 37;
                     do {
-                        v13 = *(u16 *)((u8 *)&o_frame_8 + 31);
-                        if (v13 > a4) {
+                        file_year = *(u16 *)((u8 *)&held1d + 31);
+                        if (file_year > last_year) {
                             break;
                         }
-                        if (v13 == a4) {
-                            if (((T *)(u32)((u8 *)&o_frame_8 + 29))->fn_0054cfb0() <= a3) {
-                            } else {
+                        if (file_year == last_year) {
+                            if (((DbFiles *)(u32)((u8 *)&held1d + 29))->month_index() > last_month) {
                                 break;
                             }
                         }
-                        if (*(u16 *)((u8 *)&o_frame_8 + 31) > (u16)a2 || *(s16 *)((u8 *)&o_frame_8 + 31) == (s16)a2 && ((T *)(u32)((u8 *)&o_frame_8 + 29))->fn_0054cfb0() >= a1) {
-                            v11 = *(s32 *)a6;
-                            if (v5 == v11) {
-                                v10 = v11 + 100;
-                                *(s32 *)a6 = v10;
-                                v12 = *(s32 *)a5;
-                                if (v12 != 0) {
-                                    v9 = fn_00945667(v12, v10 * 37);
+                        if (*(u16 *)((u8 *)&held1d + 31) > (u16)first_year || *(s16 *)((u8 *)&held1d + 31) == (s16)first_year && ((DbFiles *)(u32)((u8 *)&held1d + 29))->month_index() >= first_month) {
+                            room = *(s32 *)capacity;
+                            if (count == room) {
+                                new_room = room + 100;
+                                *(s32 *)capacity = new_room;
+                                old_out = *(s32 *)records;
+                                if (old_out != 0) {
+                                    new_out = fn_00945667(old_out, new_room * 37);
                                 } else {
-                                    v9 = fn_00944e46(v10 * 37);
+                                    new_out = allocate(new_room * 37);
                                 }
-                                *(s32 *)a5 = v9;
-                                if (v9 == 0) {
-                                    fn_00944cff((u32)g_00a8d514, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 60)), (u32)(*(u8 (*)[256])(whole_frame + 316)));
-                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 60)), (u32)(*(u8 (*)[256])(whole_frame + 316)), 0x295f, (u32)g_00a8ecb8);
-                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108);
-                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0);
-                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
+                                *(s32 *)records = new_out;
+                                if (new_out == 0) {
+                                    split_path(transfer_manager_source, 0, 0, frame.file_type, frame.file_name);
+                                    print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 0x295f, g_00a8ecb8);
+                                    format_text(message_title, error_title_2);
+                                    format_text(message_body, error_message_format, message_text);
+                                    show_message(message_title, message_body, 0);
                                 }
                             }
-                            v7 = v8 + *(s32 *)a5;
-                            v5 = v5 + 1;
-                            v8 = v8 + 37;
-                            *(s32 *)v7 = *(s32 *)&o_frame_8;
-                            *(s32 *)(v7 + 4) = *(s32 *)((u8 *)&o_frame_8 + 4);
-                            *(s32 *)(v7 + 8) = *(s32 *)((u8 *)&o_frame_8 + 8);
-                            *(s32 *)(v7 + 12) = *(s32 *)((u8 *)&o_frame_8 + 12);
-                            *(s32 *)(v7 + 16) = *(s32 *)((u8 *)&o_frame_8 + 16);
-                            *(s32 *)(v7 + 20) = *(s32 *)((u8 *)&o_frame_8 + 20);
-                            *(s32 *)(v7 + 24) = *(s32 *)((u8 *)&o_frame_8 + 24);
-                            *(s8 *)(v7 + 28) = *(s8 *)((u8 *)&o_frame_8 + 28);
-                            ((T *)(v7 + 29))->fn_00417c10((u32)((u8 *)&o_frame_8 + 29));
+                            out_record = offset + *(s32 *)records;
+                            count++;
+                            offset += 37;
+                            *(s32 *)out_record = *(s32 *)&held1d;
+                            *(s32 *)(out_record + 4) = *(s32 *)((u8 *)&held1d + 4);
+                            *(s32 *)(out_record + 8) = *(s32 *)((u8 *)&held1d + 8);
+                            *(s32 *)(out_record + 12) = *(s32 *)((u8 *)&held1d + 12);
+                            *(s32 *)(out_record + 16) = *(s32 *)((u8 *)&held1d + 16);
+                            *(s32 *)(out_record + 20) = *(s32 *)((u8 *)&held1d + 20);
+                            *(s32 *)(out_record + 24) = *(s32 *)((u8 *)&held1d + 24);
+                            *(s8 *)(out_record + 28) = *(s8 *)((u8 *)&held1d + 28);
+                            ((ClubRecords2 *)(out_record + 29))->copy_date((Date *)(u32)((u8 *)&held1d + 29));
                         }
-                    } while (fn_00945bfe((u32)(u8 *)&o_frame_8, 37, 1, v6) == 1);
+                    } while (read_file((u32)&held1d, 37, 1, file) == 1);
                 }
-                fn_00945a09(v6);
-                v6 = 0;
+                close_file((s32)file);
+                file = 0;
             }
-            v14 = v14 + 1;
-            v2 = *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) -= 1;
-        } while (v2 != 0);
-        a2 = v2;
+            season++;
+            years_left = *(s32 *)frame.text -= 1;
+        } while (years_left != 0);
+        first_year = years_left;
     }
-    *(s32 *)a6 = v5;
-    v1 = a2;
-    return v1;
+    *(s32 *)capacity = count;
+    result = first_year;
+    return result;
 }

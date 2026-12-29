@@ -1,67 +1,55 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae2364[];
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_00945501(s32, s32);
+#include "game.h"
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct T {
-    u32 fn_00418440(s32);
-    s8 fn_00418670(s32);
-    void fn_0068d040();
-};
 
-u32 T::fn_00418440(s32 a1)
+AwardShortlist *AwardShortlist::construct_awol_manager(char *save_file)
 {
-    s32 self = (s32)this;
-    u8 frame[12];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    *(s32 *)(self + 12) = 0;
-    *(s32 *)self = 0;
-    *(s32 *)(self + 4) = 0;
-    *(s32 *)(self + 8) = 0;
-    if (a1 != 0) {
-        if (((T *)self)->fn_00418670(a1) != 0) {
-            return self;
+    s32 *self = (s32 *)this;
+    char frame[12];
+    LinkedList *linked_list;
+    s32 unused;
+    s32 unused_2;
+    s32 unused_3;
+    s32 unused_4;
+    s32 unused_5;
+    s32 unused_6;
+    s32 unused_7;
+    s32 unused_8;
+    s32 unused_9;
+    s32 unused_10;
+    CompScreens *comp_screens;
+    char *text;
+    self[3] = 0;
+    *self = 0;
+    self[1] = 0;
+    self[2] = 0;
+    if (save_file != 0) {
+        if (((AwardShortlist *)self)->load_awol(save_file) != 0) {
+            return (AwardShortlist *)self;
         }
-        v13 = *(s32 *)(self + 12);
-        if (v13 != 0) {
-            fn_009452ca(v13);
-            *(s32 *)(self + 12) = 0;
+        text = (char *)self[3];
+        if (text != 0) {
+            free_memory((s32)text);
+            self[3] = 0;
         }
-        v12 = *(s32 *)self;
-        if (v12 != 0) {
-            ((T *)v12)->fn_0068d040();
-            fn_00944c94(v12);
-            *(s32 *)self = 0;
+        comp_screens = (CompScreens *)*self;
+        if (comp_screens != 0) {
+            comp_screens->delete_all_items();
+            delete_object((s32)comp_screens);
+            *self = 0;
         }
-        *(s32 *)(self + 12) = fn_00945501(*(s32 *)g_00ae2364, 1);
-        *(s32 *)self = (s32)(u32)new fn_0068d020();
-        *(s32 *)(self + 4) = (s32)(u32)new fn_0068d020();
-        v1 = (u32)new fn_0068d020();
+        self[3] = absolute_value(person_count, 1);
+        *self = (s32)(u32)(new fn_0068d020());
+        self[1] = (s32)(u32)(new fn_0068d020());
+        linked_list = (LinkedList *)(u32)(new fn_0068d020());
     } else {
-        *(s32 *)(self + 12) = fn_00945501(*(s32 *)g_00ae2364, 1);
-        *(s32 *)self = (s32)(u32)new fn_0068d020();
-        *(s32 *)(self + 4) = (s32)(u32)new fn_0068d020();
-        v1 = (u32)new fn_0068d020();
+        self[3] = absolute_value(person_count, 1);
+        *self = (s32)(u32)(new fn_0068d020());
+        self[1] = (s32)(u32)(new fn_0068d020());
+        linked_list = (LinkedList *)(u32)(new fn_0068d020());
     }
 L23_l:;
     ;
-    *(s32 *)(self + 8) = v1;
-    v1 = 0;
-    return self;
+    self[2] = (s32)linked_list;
+    linked_list = 0;
+    return (AwardShortlist *)self;
 }

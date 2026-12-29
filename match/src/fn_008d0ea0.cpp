@@ -1,26 +1,19 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_008b4e00();
-struct T {
-    s32 fn_008d0ea0(s32);
-};
-
-s32 T::fn_008d0ea0(s32 a1)
+s32 TransferManager::find_person_entry(Person *person)
 {
-    s32 self = (s32)this;
-    u8 local_10[16];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)a1;
-    if ((s8)(*(s8 *)(*(s32 *)(self + 2158) + v3 * 8) & 2) != 0) {
-        *(s32 *)local_10 = v3;
-        v1 = fn_00946464((u32)local_10, *(s32 *)(self + 2188), *(s32 *)(self + 2196), 13, (u32)fn_008b4e00);
-        if (v1 != 0) {
-            return v1;
+    s32 key[4];
+    s32 person_id = *(s32 *)person;
+    if ((s8)(*(s8 *)((s32)this->person_flags + person_id * 8) & 2) != 0) {
+        key[0] = person_id;
+        s32 found = here::fn_00946464((u32)key, (s32)this->appearance_clauses, this->appearance_clause_count, 13, (u32)compare_person_ids);
+        if (found != 0) {
+            return found;
         }
-        *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8) -= 2;
+        *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) -= 2;
     }
     return 0;
 }

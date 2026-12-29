@@ -1,151 +1,139 @@
-#include "match.h"
-
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf45c;
-extern "C" s32 g_009cf510;
-extern "C" s32 g_009d0430;
-extern "C" s32 g_009d0434;
-extern "C" s32 g_009d043c;
+#include "game.h"
 extern "C" s32 g_00adadfc;
-extern "C" s32 g_00ae2d14;
 extern "C" s32 abs(s32);
-s8 fn_00544410(s32, s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    s32 fn_007ad220(s32, s32, s8);
-};
+namespace here {
+    s8 fn_00544410(s32, s32);
+}
 
-s32 T::fn_007ad220(s32 a1, s32 a2, s8 a3)
+s32 PlayerRegen::rate_youth_club(Person *person, Club *club, s8 squad_size)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s8 v2;
-    s16 v3;
-    s8 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s16 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s8 v19;
-    v1 = *(s16 *)(a2 + 128) - abs(*(s16 *)(*(s32 *)(a1 + 97) + 11) - *(s16 *)(a2 + 128)) - abs((s16)(*(s16 *)(*(s32 *)(a1 + 97) + 7) * 50) - *(s16 *)(a2 + 128)) - abs((s16)(*(s16 *)(*(s32 *)(a1 + 97) + 5) * 50) - *(s16 *)(a2 + 128)) + 0x1388;
-    if (*(s16 *)(*(s32 *)(a1 + 97) + 7) > fn_0090cfc0(20) + 100) {
-        v19 = *(s8 *)(a2 + 127);
-        if (v19 == 20) {
-            v1 = v1 + *(s16 *)(a2 + 128) / 2 + 0x1b58;
+    s16 score;
+    s8 training;
+    s16 reputation;
+    s8 value;
+    s16 reputation_2;
+    s32 value_2;
+    s32 value_3;
+    Nation *person_nation;
+    s32 value_4;
+    Nation *club_nation;
+    s32 value_5;
+    s32 value_6;
+    Person *manager;
+    s16 reputation_3;
+    s8 value_7;
+    char *text;
+    Competition *division;
+    s32 result;
+    s8 training_2;
+    score = club->reputation - abs(person->player->current_reputation - club->reputation) - abs((s16)(person->player->potential_ability * 50) - club->reputation) - abs((s16)(person->player->current_ability * 50) - club->reputation) + 0x1388;
+    if (person->player->potential_ability > random_below(20) + 100) {
+        training_2 = club->training;
+        if (training_2 == 20) {
+            score = score + club->reputation / 2 + 0x1b58;
         } else {
-            v18 = fn_0090cfc0(v19);
-            if (v18 > fn_0090cfc0(20)) {
-                v1 = *(s16 *)(a2 + 128) / 2 + v1 + *(s8 *)(a2 + 127) * 50 + 0x1388;
+            result = random_below(training_2);
+            if (result > random_below(20)) {
+                score = club->reputation / 2 + score + club->training * 50 + 0x1388;
             }
         }
     }
-    if (*(s16 *)(*(s32 *)(a1 + 97) + 7) > 50) {
-        v17 = *(s32 *)(a2 + 87);
-        if (v17 != 0 && *(s32 *)(g_00adadfc + *(s32 *)v17 * 4) != 0) {
-            if (fn_00600a50(a2, 1, 1, 0, 0) != 0) {
-                v16 = g_00ae2d14;
-                if (v16 != 0 && *(s16 *)(*(s32 *)(a1 + 97) + 7) > 120) {
-                    v15 = *(s8 *)(v16 + *(s32 *)a2 * 6 + 4);
-                    if (v15 < 0) {
-                        v1 = v1 + 500;
-                    } else if (v15 == 0) {
-                        v1 = v1 + 250;
+    if (person->player->potential_ability > 50) {
+        division = club->division;
+        if (division != 0 && *(s32 *)(g_00adadfc + *(s32 *)division * 4) != 0) {
+            if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
+                text = g_00ae2d14;
+                if (text != 0 && person->player->potential_ability > 120) {
+                    value_7 = *(s8 *)((s32)text + *(s32 *)club * 6 + 4);
+                    if (value_7 < 0) {
+                        score += 500;
+                    } else if (value_7 == 0) {
+                        score += 250;
                     }
                 }
             }
-            v14 = *(s16 *)(a2 + 128);
-            if (v14 > 0x1676) {
-                if (a3 < 40) {
-                    v1 = v1 + 1000;
+            reputation_3 = club->reputation;
+            if (reputation_3 > 0x1676) {
+                if (squad_size < 40) {
+                    score += 1000;
                     goto L26_l;
                 }
-                if (a3 < 45) {
-                    v1 = v1 + 750;
+                if (squad_size < 45) {
+                    score += 750;
                     goto L26_l;
                 }
-            } else if (v14 > 0x109a) {
-                if (a3 < 35) {
-                    v1 = v1 + 750;
+            } else if (reputation_3 > 0x109a) {
+                if (squad_size < 35) {
+                    score += 750;
                     goto L26_l;
                 }
-                if (a3 < 40) {
-                    v1 = v1 + 500;
+                if (squad_size < 40) {
+                    score += 500;
                     goto L26_l;
                 }
             }
-            v1 = v1 + 250;
+            score += 250;
         }
     }
 L26_l:;
     ;
-    v13 = *(s32 *)(a2 + 207);
-    if (v13 != 0 && *(s32 *)(v13 + 105) != 0 && fn_00600a50(a2, 1, 1, 0, 0) == 0) {
-        v1 = v1 + *(s8 *)(*(s32 *)(*(s32 *)(a2 + 207) + 105) + 34) * 30 - 300;
-        if (*(s16 *)(*(s32 *)(a1 + 97) + 7) > fn_0090cfc0(75) + 100) {
-            v4 = fn_00544410(*(s32 *)(*(s32 *)(a2 + 207) + 105), *(s8 *)(*(s32 *)(*(s32 *)(a2 + 207) + 105) + 24));
-            v1 = v1 + v4 * 60 - 600;
+    manager = club->manager;
+    if (manager != 0 && manager->non_player != 0 && is_managed_by_human(club, 1, 1, 0, 0) == 0) {
+        score = score + club->manager->non_player->youngsters * 30 - 300;
+        if (person->player->potential_ability > random_below(75) + 100) {
+            value = here::fn_00544410((s32)club->manager->non_player, club->manager->non_player->judging_potential);
+            score = score + value * 60 - 600;
         }
-        if (fn_00544410(*(s32 *)(*(s32 *)(a2 + 207) + 105), *(s8 *)(*(s32 *)(*(s32 *)(a2 + 207) + 105) + 24)) + *(s8 *)(*(s32 *)(*(s32 *)(a2 + 207) + 105) + 34) + *(s8 *)(a2 + 127) > 40) {
-            v5 = *(s16 *)(a2 + 128);
-            if (v5 > 0x109a && *(s16 *)(*(s32 *)(a1 + 97) + 7) > 80) {
-                if (v1 < v5) {
-                    v1 = v5;
+        if (here::fn_00544410((s32)club->manager->non_player, club->manager->non_player->judging_potential) + club->manager->non_player->youngsters + club->training > 40) {
+            reputation_2 = club->reputation;
+            if (reputation_2 > 0x109a && person->player->potential_ability > 80) {
+                if (score < reputation_2) {
+                    score = reputation_2;
                 } else {
-                    v1 = v1 + 250;
+                    score += 250;
                 }
             }
         }
-    } else if (fn_00600a50(a2, 1, 1, 0, 0) != 0) {
-        v1 = v1 + 200;
-        if (*(s16 *)(*(s32 *)(a1 + 97) + 7) > 120) {
-            v2 = *(s8 *)(a2 + 127);
-            if (v2 == 20) {
-                v3 = *(s16 *)(a2 + 128);
-                if (v1 < v3) {
-                    v1 = v3;
+    } else if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
+        score += 200;
+        if (person->player->potential_ability > 120) {
+            training = club->training;
+            if (training == 20) {
+                reputation = club->reputation;
+                if (score < reputation) {
+                    score = reputation;
                 }
             }
-            v1 = v2 * 25 + v1;
+            score = training * 25 + score;
         }
     }
-    v8 = *(s32 *)(a1 + 26);
-    v10 = *(s32 *)(a2 + 83);
-    if (v8 == v10) {
-        v1 = v1 + 1000;
+    person_nation = person->nation;
+    club_nation = club->nation;
+    if (person_nation == club_nation) {
+        score += 1000;
     }
-    v12 = *(s32 *)a2;
-    v9 = g_009cf510;
-    if (v12 == g_009d0430 || v12 == g_009d0434 || v12 == g_009d043c && v8 != 0) {
-        v11 = *(s32 *)v8;
-        if (v11 == v9) {
-            v1 = v1 + 1000;
-        } else if (v11 == g_009cf2e4) {
-            v1 = v1 - 750;
-        }
-    }
-    v6 = g_009cf45c;
-    if (*(s32 *)v10 == v6) {
-        v7 = *(s32 *)v8;
-        if (v7 == v9) {
-            return fn_0090cfc0((s16)(v1 - 750));
-        }
-        if (v7 == g_009cf2e4) {
-            return fn_0090cfc0((s16)(v1 - 750));
-        }
-        if (v7 == v6) {
-            v1 = v1 + 1000;
+    value_6 = *(s32 *)club;
+    value_4 = g_009cf510;
+    if (value_6 == g_009d0430 || value_6 == g_009d0434 || value_6 == g_009d043c && person_nation != 0) {
+        value_5 = *(s32 *)person_nation;
+        if (value_5 == value_4) {
+            score += 1000;
+        } else if (value_5 == g_009cf2e4) {
+            score -= 750;
         }
     }
-    return fn_0090cfc0(v1);
+    value_2 = g_009cf45c;
+    if (*(s32 *)club_nation == value_2) {
+        value_3 = *(s32 *)person_nation;
+        if (value_3 == value_4) {
+            return random_below((s16)(score - 750));
+        }
+        if (value_3 == g_009cf2e4) {
+            return random_below((s16)(score - 750));
+        }
+        if (value_3 == value_2) {
+            score += 1000;
+        }
+    }
+    return random_below(score);
 }

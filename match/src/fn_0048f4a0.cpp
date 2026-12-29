@@ -1,95 +1,80 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00b74450[];
-void fn_0048fcd0();
-void fn_004965d0();
-void fn_004985e0();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-};
 
-void fn_0048f4a0(s32 a1, s32 a2, s32 a3, s32 a4)
+void open_competition_screen(Competition *competition, s32 stage_index, s32 round_index, s32 keep_settings)
 {
-    u8 local_f0[240];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a4 != 0) {
-        v4 = 0;
-        v2 = 60;
-        v3 = (u32)local_f0;
-        do {
-            *(s32 *)v3 = ((T *)(u32)g_00b74450)->fn_007ff010(v4);
-            v4 = v4 + 1;
-            v3 = v3 + 4;
-            v2 = v2 - 1;
-        } while (v2 != 0);
-    }
-    v1 = *(s32 *)(*(s32 *)g_00adadfc + *(s32 *)a1 * 4);
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0048fcd0, (u32)fn_004965d0, 0, (u32)fn_004985e0, 0) != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, v1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, 1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, a3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(8, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(9, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(10, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(11, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(12, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(13, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(14, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(15, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(16, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(17, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(18, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(19, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(20, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(21, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(22, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(23, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(24, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(25, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(26, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(27, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(28, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(29, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(35, 3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(36, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(37, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(38, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(39, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(30, 17, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(31, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(32, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(33, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(34, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(40, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(41, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(42, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(43, 0, 0);
-        if (a4 != 0) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(1, *(s32 *)(local_f0 + 4), 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(30, *(s32 *)(local_f0 + 120), 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(35, *(s32 *)(local_f0 + 140), 0);
+    s32 values[60];
+    s32 *count;
+    if (keep_settings != 0) {
+        s32 count_2 = 0;
+        count = values;
+        for (s32 left = 60; left != 0; left--) {
+            *count = screens.get_page_value(count_2);
+            count_2++;
+            count++;
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(44, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(45, 1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(46, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(47, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(48, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(49, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(50, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(51, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(52, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(53, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(54, -1, 0);
+    }
+    s32 comp = ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)competition];
+    if (screens.open_page((u32)draw_competition_screen, (char *)(u32)click_competition_screen, 0, (char *)(u32)close_competition_screen, 0) != 0) {
+        screens.set_page_value(0, comp, 0);
+        screens.set_page_value(1, 1, 0);
+        screens.set_page_value(2, stage_index, 0);
+        screens.set_page_value(3, round_index, 0);
+        screens.set_page_value(4, 0, 0);
+        screens.set_page_value(5, 0, 0);
+        screens.set_page_value(6, 0, 0);
+        screens.set_page_value(7, 0, 0);
+        screens.set_page_value(8, 0, 0);
+        screens.set_page_value(9, 0, 0);
+        screens.set_page_value(10, 0, 0);
+        screens.set_page_value(11, 0, 0);
+        screens.set_page_value(12, 0, 0);
+        screens.set_page_value(13, 0, 0);
+        screens.set_page_value(14, 0, 0);
+        screens.set_page_value(15, 0, 0);
+        screens.set_page_value(16, 0, 0);
+        screens.set_page_value(17, 0, 0);
+        screens.set_page_value(18, 0, 0);
+        screens.set_page_value(19, 0, 0);
+        screens.set_page_value(20, 0, 0);
+        screens.set_page_value(21, 0, 0);
+        screens.set_page_value(22, 0, 0);
+        screens.set_page_value(23, 0, 0);
+        screens.set_page_value(24, 0, 0);
+        screens.set_page_value(25, 0, 0);
+        screens.set_page_value(26, 0, 0);
+        screens.set_page_value(27, 0, 0);
+        screens.set_page_value(28, 0, 0);
+        screens.set_page_value(29, 0, 0);
+        screens.set_page_value(35, 3, 0);
+        screens.set_page_value(36, 0, 0);
+        screens.set_page_value(37, 0, 0);
+        screens.set_page_value(38, 0, 0);
+        screens.set_page_value(39, 0, 0);
+        screens.set_page_value(30, 17, 0);
+        screens.set_page_value(31, 0, 0);
+        screens.set_page_value(32, 0, 0);
+        screens.set_page_value(33, 0, 0);
+        screens.set_page_value(34, 0, 0);
+        screens.set_page_value(40, 0, 0);
+        screens.set_page_value(41, 0, 0);
+        screens.set_page_value(42, -1, 0);
+        screens.set_page_value(43, 0, 0);
+        if (keep_settings != 0) {
+            screens.set_page_value(1, values[1], 0);
+            screens.set_page_value(30, values[30], 0);
+            screens.set_page_value(35, values[35], 0);
+        }
+        screens.set_page_value(44, 0, 0);
+        screens.set_page_value(45, 1, 0);
+        screens.set_page_value(46, 0, 0);
+        screens.set_page_value(47, 0, 0);
+        screens.set_page_value(48, 0, 0);
+        screens.set_page_value(49, 0, 0);
+        screens.set_page_value(50, -1, 0);
+        screens.set_page_value(51, 0, 0);
+        screens.set_page_value(52, 0, 0);
+        screens.set_page_value(53, 0, 0);
+        screens.set_page_value(54, -1, 0);
     }
 }

@@ -1,34 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00521d60(s32, s32);
-};
-
-void T::fn_00521d60(s32 a1, s32 a2)
+void Cup::set_tie_match_rules(s32 match, s32 tie)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    v4 = *(s16 *)(a1 + 52);
-    *(s16 *)(a1 + 56) = *(s16 *)(a1 + 56) | *(s16 *)(*(s32 *)(self + 163) + v4 * 104 + 15);
-    v1 = *(u16 *)(a1 + 56);
-    if ((s16)(v1 & 2048) != 0) {
-        v3 = *(s32 *)(*(s32 *)(self + 173) + v4 * 4) + a2 * 53;
-        v5 = *(s32 *)(self + 167);
-        v6 = *(s8 *)(v5 + *(s16 *)v3 * 6 + 4);
-        v2 = *(s8 *)(v5 + *(s16 *)(v3 + 2) * 6 + 4);
-        if (v6 < v2) {
-            *(s16 *)(a1 + 56) = v1 ^ 2048 | 0x1000;
+    s16 *pointer;
+    char *entrants;
+    s32 value = *(s16 *)(match + 52);
+    *(s16 *)(match + 56) = *(s16 *)(match + 56) | *(s16 *)(this->round_table + value * 104 + 15);
+    s16 value_2 = *(u16 *)(match + 56);
+    if ((s16)(value_2 & 2048) != 0) {
+        pointer = (s16 *)(((s32 *)this->round_ties)[value] + tie * 53);
+        entrants = this->entrants;
+        s8 home_seed = *(s8 *)((s32)entrants + *pointer * 6 + 4);
+        s8 away_seed = *(s8 *)((s32)entrants + pointer[1] * 6 + 4);
+        if (home_seed < away_seed) {
+            *(s16 *)(match + 56) = value_2 ^ 2048 | 0x1000;
             return;
         }
-        if (v6 > v2) {
-            *(s16 *)(a1 + 56) = v1 | 8 * 256;
+        if (home_seed > away_seed) {
+            *(s16 *)(match + 56) = value_2 | 8 * 256;
             return;
         }
-        *(s16 *)(a1 + 56) = v1 ^ 2048 | 1;
+        *(s16 *)(match + 56) = value_2 ^ 2048 | 1;
     }
 }

@@ -1,43 +1,24 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7b094[];
-extern "C" u8 g_00ae24d0[];
+#include "game.h"
 extern "C" u8 g_00ae2a38[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_005a0590(s32);
-    u32 fn_007f9190(s32, s32);
-};
 
-u32 T::fn_007f9190(s32 a1, s32 a2)
+u32 ScoutManager::can_club_afford_scouting(Nation *nation, Club *club)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    if (a2 == 0) {
-        a2 = *(s32 *)(*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) + 57);
-        if (a2 == 0) {
-            fn_00944cff((u32)g_00a7b094, a2, a2, (u32)local_100, (u32)local_200);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1723);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a2);
-            *(s32 *)g_00b67a34 = a2;
+    char file_type[256];
+    char file_name[256];
+    if (club == 0) {
+        club = (Club *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57);
+        if (club == 0) {
+            split_path(scout_manager_source, (char *)club, (char *)club, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 1723);
+            show_message(error_title, message_text, (s32)club);
+            left_button_down = (s32)club;
             return 0;
         }
     }
-    v1 = ((T *)*(s32 *)g_00ae2a38)->fn_005a0590(a2);
-    if (v1 != 0) {
-        v2 = *(s32 *)(v1 + 4);
-        if (v2 <= 0 && (v2 < 0 || *(u32 *)v1 < 0xf4240) && *(s16 *)(a2 + 128) < 0x1388 && *(s8 *)(*(s32 *)(a2 + 83) + 118) != *(s8 *)(a1 + 118)) {
+    s32 balance = ((Finance *)*(s32 *)g_00ae2a38)->get_club_finances(club);
+    if (balance != 0) {
+        s32 high_part = *(s32 *)(balance + 4);
+        if (high_part <= 0 && (high_part < 0 || *(u32 *)balance < 0xf4240) && club->reputation < 0x1388 && club->nation->actual_region != nation->actual_region) {
             return 0;
         }
     }

@@ -1,43 +1,35 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_005c64e0(s32);
-    s32 fn_0068d1b0();
-};
-
-void T::fn_005c64e0(s32 a1)
+void Friendly::clear_friendly_club(Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    switch (*(s32 *)(self + 0x34d8)) {
+    s32 index;
+    switch ((s32)this->release_dates) {
     case 0:
         break;
     default:
-        v2 = 0;
-        if (*(s32 *)(self + 0x34e0) > 0) {
-            v3 = 0;
+        index = 0;
+        if (this->release_date_count > 0) {
+            s32 offset = 0;
             do {
-                if (*(s32 *)(v3 + *(s32 *)(self + 0x34d8) + 8) == *(s32 *)a1) {
-                    *(s32 *)(v3 + *(s32 *)(self + 0x34d8) + 8) = -1;
+                if (*(s32 *)(offset + (s32)this->release_dates + 8) == *(s32 *)club) {
+                    *(s32 *)(offset + (s32)this->release_dates + 8) = -1;
                 }
-                v2 = v2 + 1;
-                v3 = v3 + 20;
-            } while (v2 < *(s32 *)(self + 0x34e0));
+                index++;
+                offset += 20;
+            } while (index < this->release_date_count);
         }
         break;
     }
-    if (*(s32 *)(self + 0x34c8) != 0) {
-        *(s32 *)(*(s32 *)(self + 0x34c8) + 10) = *(s32 *)(*(s32 *)(self + 0x34c8) + 2);
-        v1 = ((T *)*(s32 *)(self + 0x34c8))->fn_0068d1b0();
-        if (v1 != 0) {
+    if (this->friendly_records != 0) {
+        this->friendly_records->field_a = this->friendly_records->field_2;
+        s32 entry = this->friendly_records->next_item();
+        if (entry != 0) {
             do {
-                if (*(s32 *)(v1 + 12) == a1) {
-                    *(s32 *)(v1 + 12) = 0;
+                if (*(s32 *)(entry + 12) == (s32)club) {
+                    *(s32 *)(entry + 12) = 0;
                 }
-                v1 = ((T *)*(s32 *)(self + 0x34c8))->fn_0068d1b0();
-            } while (v1 != 0);
+                entry = this->friendly_records->next_item();
+            } while (entry != 0);
         }
     }
 }

@@ -1,29 +1,27 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_009467ce(s32, s32) throw();
+    s32 fn_00946898(s32, s32) throw();
+}
 
-extern "C" void fn_009466d0(s32, s32, s32);
-extern "C" s32 fn_009467ce(s32, s32);
-extern "C" s32 fn_00946898(s32, s32);
-
-u32 fn_004c0aa0(s32 a1, s32 a2, s32 a3)
+u32 find_first_matching_file(char *pattern, s32 search, s32 attribute)
 {
-    u8 local_118[20];
-    u8 local_104[260];
-    s32 v1;
-    s32 v2;
-    *(s32 *)(a2 + 272) = a3;
-    v2 = fn_009467ce(a1, (u32)local_118);
-    *(s32 *)a2 = v2;
-    if (v2 != -1) {
+    s32 values[5];
+    char text[260];
+    *(s32 *)(search + 272) = attribute;
+    s32 value = here::fn_009467ce((s32)pattern, (u32)values);
+    *(s32 *)search = value;
+    if (value != -1) {
         do {
-            if (*(s32 *)(a2 + 272) == 16 && (s8)(*(s32 *)local_118 & 16) != 0 || *(s32 *)(a2 + 272) == 0 && (s8)(*(s32 *)local_118 & 16) == 0) {
-                v1 = *(s32 *)(local_118 + 16);
-                *(s32 *)(a2 + 8) = *(s32 *)local_118;
-                *(s32 *)(a2 + 4) = v1;
-                fn_009466d0(a2 + 16, (u32)local_104, 255);
-                *(s8 *)(a2 + 271) = 0;
+            if (*(s32 *)(search + 272) == 16 && (s8)(values[0] & 16) != 0 || *(s32 *)(search + 272) == 0 && (s8)(values[0] & 16) == 0) {
+                s32 value_2 = values[4];
+                *(s32 *)(search + 8) = values[0];
+                *(s32 *)(search + 4) = value_2;
+                fn_009466d0((char *)(search + 16), text, 255);
+                *(s8 *)(search + 271) = 0;
                 return 0;
             }
-        } while (fn_00946898(*(s32 *)a2, (u32)local_118) != -1);
+        } while (here::fn_00946898(*(s32 *)search, (u32)values) != -1);
     }
     return -1;
 }

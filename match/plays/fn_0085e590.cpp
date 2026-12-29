@@ -1,90 +1,61 @@
-#include "match.h"
-
+#include "game.h"
+struct T {
+    void copy_date(s32, s32);  // fn_00417c10
+};
 struct Bits0_4 {
     u8 field : 4;
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8360c[];
-extern "C" u8 g_00ae1050[];
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00b67a34[];
-extern "C" s32 g_00b74350;
-void fn_00549c90(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_004cf5a0(s32);
-    s8 fn_007c6830(s32, s32, s32, s32);
-    void fn_0085e590(s32, s32, s32, s8, s8, s8);
-};
+#pragma pack(1)
 
-void T::fn_0085e590(s32 a1, s32 a2, s32 a3, s8 a4, s8 a5, s8 a6)
+void StaffContracts::set_loan_contract(Person *person, Club *club, Date *end_date, s8 wage_percent, s8 non_promotion, s8 minimum_fee)
 {
-    u8 whole_frame[520];
+    struct Frame {
+        char text[8];
+        u8 unused[512];
+    } frame;
     s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    v8 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1);
-    if (v8 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a8360c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 245);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    Nation *nation;
+    Person *current;
+    Club *club_2;
+    current = contract_manager_2->find_contract(person);
+    if (current == 0) {
+        REPORT_ERROR(staff_contracts_source, 245);
         return;
     }
-    *(s32 *)self = *(s32 *)a1;
-    v9 = *(s32 *)a2;
+    *(s32 *)self = *(s32 *)person;
+    club_2 = (Club *)*(s32 *)club;
     *(s32 *)(self + 8) = 0;
-    *(s32 *)(self + 4) = v9;
-    *(s32 *)(self + 12) = *(s32 *)(v8 + 12) * a4 / 100;
-    ((T *)(self + 37))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 0)), (u32)g_00ae2c90);
-    ((T *)(self + 45))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 0)), a3);
-    v6 = *(s32 *)self;
-    v7 = *(s8 *)(self + 53) & 198 | 6;
+    *(s32 *)(self + 4) = (s32)club_2;
+    *(s32 *)(self + 12) = (s32)current->common_name * wage_percent / 100;
+    ((T *)(self + 37))->copy_date((u32)frame.text, (u32)&game_date);
+    ((T *)(self + 45))->copy_date((u32)frame.text, (s32)end_date);
+    s32 value = *(s32 *)self;
+    s8 value_2 = *(s8 *)(self + 53) & 198 | 6;
     *(s32 *)(self + 54) = *(s32 *)(self + 12);
-    *(s8 *)(self + 53) = v7;
-    v5 = v6 * 5;
+    *(s8 *)(self + 53) = value_2;
+    s32 value_3 = value * 5;
     *(s8 *)(self + 58) = 0;
     *(s8 *)(self + 73) = 0;
-    v4 = v6 + v5 * 2;
+    s32 value_4 = value + value_3 * 2;
     *(s32 *)(self + 74) = -1;
     *(s8 *)(self + 68) = 0;
     *(s8 *)(self + 78) = 0;
     *(s32 *)(self + 69) = 0;
-    fn_00549c90(*(s32 *)g_00ae23bc + v4 * 10);
+    clear_person_links((Person *)(*(s32 *)g_00ae23bc + value_4 * 10));
     *(s32 *)(self + 64) = 0;
     *(s8 *)(self + 78) = 4;
     *(s8 *)(self + 63) = 0;
     *(s8 *)(self + 62) = 0;
-    if (a2 != 0) {
-        v3 = *(s32 *)(a2 + 83);
-        if (v3 != 0) {
-            v2 = ((T *)g_00b74350)->fn_007c6830(a1, a2, *(s8 *)(v3 + 119), 0);
-            v1 = 10;
-            if (v2 <= 10) {
-                v1 = v2;
+    if (club != 0) {
+        nation = club->nation;
+        if (nation != 0) {
+            s8 ability = ((PlayerStats *)player_stats)->get_language_level(person, club, nation->first_language, 0);
+            s32 value_5 = 10;
+            if (ability <= 10) {
+                value_5 = ability;
             }
-            ((Bits0_4 *)(self + 79))->field = v1;
+            ((Bits0_4 *)(self + 79))->field = value_5;
         }
     }
     *(s16 *)(self + 59) = 0;
@@ -97,6 +68,6 @@ void T::fn_0085e590(s32 a1, s32 a2, s32 a3, s8 a4, s8 a5, s8 a6)
     *(s32 *)(self + 20) = -1;
     *(s32 *)(self + 24) = -1;
     *(s32 *)(self + 33) = 0;
-    *(s8 *)(self + 28) = a5;
-    *(s8 *)(self + 29) = a6;
+    *(s8 *)(self + 28) = non_promotion;
+    *(s8 *)(self + 29) = minimum_fee;
 }

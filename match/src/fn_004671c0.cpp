@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void *fn_004671c0();
-};
-
-void *T::fn_004671c0()
+void *ClubScreens::get_settings_two()
 {
     void *self = (void *)this;
     return (void *)((u32)self + 0x70u);

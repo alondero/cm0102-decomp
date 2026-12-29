@@ -124,8 +124,72 @@ class Symbol:
     default: int | None = None  # of a weak symbol: the symbol that stands in for it
 
 
+NAMED = re.compile(r"(\w+)(?:\([^;]*\)(?: throw\(\))?|\[\w*\])?; /[/*] ((?:fn|g)_[0-9a-f]{8})(?: \*/ *\\?)?$")
+
+
+@functools.cache
+def by_address(*headers: str):
+    """A function that gives a symbol its address back: a header line `s32 count_teams(s8); // fn_00401000` names that function of the
+    class it stands in, and everything that works on objects goes on seeing `?fn_00401000@League@@QAEHC@Z`."""
+    names: dict[tuple[str, str], str] = {}
+    for text in headers:
+        owner, macro = "", False
+        for line in text.splitlines():
+            last = macro and not line.endswith("\\")
+            if m := re.match(r"struct (\w+)[^;]*\{$", line):
+                owner = m[1]
+            elif m := re.match(r"#define (\w+)_METHODS\b", line):        # those of a class that stands in another header
+                owner, macro = m[1].capitalize(), True
+            elif line.startswith("}"):
+                owner = ""
+            elif m := NAMED.search(line):
+                if names.setdefault((owner, m[1]), m[2]) != m[2]:
+                    raise ValueError(f"{owner}::{m[1]} stands for two addresses: {names[owner, m[1]]} and {m[2]}")
+            if last:
+                owner, macro = "", False
+
+    alone = addresses(*headers)
+
+    def known(m: re.Match) -> str:                                      # `T` stands for any class, so there a name must have one address
+        found = names.get((m[2] or "", m[1])) or (alone.get(m[1]) if m[2] == "T" else None)
+        return found + m[0][len(m[1]):] if found else m[0]
+
+    def told(symbol: str) -> str:
+        if symbol.startswith("_") and (m := re.fullmatch(r"_(\w+)(@\d+)?", symbol)) and ("", m[1]) in names:
+            return f"_{names['', m[1]]}{m[2] or ''}"
+        return re.sub(r"(?<=\?)(\w+)@(?:(\w+)@)?(?=@)", known, symbol)
+    return told
+
+
+def headers() -> list[str]:
+    return [header(name) for name in ("records.h", "functions.h", "globals.h") if (HERE / name).exists()]
+
+
+@functools.cache
+def addresses(*texts: str) -> dict[str, str]:
+    """name -> `fn_...` or `g_...`, for names that stand for one thing in all classes together"""
+    out: dict[str, set[str]] = {}
+    for text in texts:
+        for line in text.splitlines():
+            if m := NAMED.search(line):
+                out.setdefault(m[1], set()).add(m[2])
+    return {name: next(iter(found)) for name, found in out.items() if len(found) == 1}
+
+
+def addressed(source: str) -> str:
+    """A source with the addresses in place of the names, for rules that look for the use of one function or variable"""
+    known = addresses(*headers())
+
+    def told(m: re.Match) -> str:
+        found = known.get(m[2], "")
+        field = m[1] and not source.startswith("(", m.end())
+        return m[0] if not found or field else m[1] + found
+    return re.sub(r"(->|\.|)\b([A-Za-z_]\w*)\b", told, source)
+
+
 class Coff:
     def __init__(self, data: bytes):
+        told = by_address(*headers())
         _, count, _, symtab, nsyms, opt, _ = struct.unpack_from("<HHIIIHH", data)
         strings = symtab + 18 * nsyms
         self.sections, self.symbols = [], {}
@@ -143,15 +207,15 @@ class Coff:
                 name = data[at:at + 8].rstrip(b"\0")
             else:
                 name = data[strings + offset:data.index(b"\0", strings + offset)]
-            self.symbols[i] = Symbol(name.decode("latin-1"), value, section,
+            self.symbols[i] = Symbol(told(name.decode("latin-1")), value, section,
                                      struct.unpack_from("<I", data, at + 18)[0] if storage == 105 and aux else None)
             i += 1 + aux
 
     def function(self, va: int) -> Symbol | None:
-        for s in self.symbols.values():
-            if s.section > 0 and f"fn_{va:08x}" in s.name and not s.name.startswith("??_") and self.sections[s.section - 1].name == ".text":
-                return s
-        return None
+        """The function with this address, if one alone has it: a helper by the same name could hide a wrong one"""
+        found = {s.name: s for s in self.symbols.values()
+                 if s.section > 0 and f"fn_{va:08x}" in s.name and not s.name.startswith("??_") and self.sections[s.section - 1].name == ".text"}
+        return next(iter(found.values())) if len(found) == 1 else None
 
 
 # --- comparison ------------------------------------------------------------------------------------------------------
@@ -365,12 +429,39 @@ def detail():
 
 # --- compiling -------------------------------------------------------------------------------------------------------
 
-HEADERS = ("match.h", "classes.h", "disc.h", "never_set.h")
+HEADERS = ("match.h", "classes.h", "disc.h", "never_set.h", "game.h", "records.h", "functions.h", "globals.h")
+
+
+@functools.cache
+def reached(text: str, *known: str) -> frozenset[str]:
+    """The names of the headers that a text includes, also through one another"""
+    out, todo = set(), [text]
+    while todo:
+        text = todo.pop()
+        for name in known:
+            if name not in out and f'"{name}"' in text:
+                out.add(name)
+                todo.append(header(name))
+    return frozenset(out)
+
+
+OWN = re.compile(r"\b(\w+)(?:\(.*\)(?: throw\(\))?|\[\w*\])?;  // (?:fn|g)_[0-9a-f]{8}$", re.M)
+
+
+def own_names(source: str) -> list[str]:
+    """`name address` of what a source declares itself by a name of the headers, which it may not include"""
+    if not OWN.search(source):
+        return []
+    known = addresses(*headers())
+    return [f"{name} {known.get(name)}" for name in OWN.findall(source.replace("__declspec(noreturn) ", ""))]
 
 
 def key(source: str, flags=FLAGS) -> str:
-    used = [header(name) for name in HEADERS if f'"{name}"' in source or name == "match.h"]
-    return hashlib.sha256("\0".join([source, *used, *flags]).encode("latin-1", "replace")).hexdigest()
+    known = tuple(name for name in HEADERS if (HERE / name).exists())
+    names = {name for name in known if f'"{name}"' in source}
+    names = names.union({"match.h"}, *(reached(header(name), *known) for name in names))
+    used = [header(name) for name in HEADERS if name in names]
+    return hashlib.sha256("\0".join([source, *used, *own_names(source), *flags]).encode("latin-1", "replace")).hexdigest()
 
 
 COMPILE_RULES = "1"     # what `run_compiler` refuses: another number compiles every source again, and changes no answer about a source
@@ -448,7 +539,8 @@ def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str
         for name, source in sources.items():
             Path(work, name + ".cpp").write_text(source, encoding="latin-1", errors="replace", newline="\n")
         for name in HEADERS:
-            Path(work, name).write_text(header(name), newline="\n")
+            if (HERE / name).exists():
+                Path(work, name).write_text(header(name), newline="\n")
         code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-W3", *flags, *(n + ".cpp" for n in sources)], work, environment, limit)
         errors: dict[str, str] = {}
         rounded: dict[str, str] = {}

@@ -1,13 +1,10 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s32 fn_005dff40();
-    s32 fn_00767150(s32, s32);
+    s32 pick_month_winner(s32, s32);  // fn_00767150
 };
 
-s32 T::fn_005dff40()
+s32 GermanyRules::refresh_monthly_awards()
 {
-    s32 self = (s32)this;
-    ((T *)*(s32 *)(*(s32 *)(self + 4) + 28))->fn_00767150(*(s32 *)(self + 10), -1);
-    return ((T *)*(s32 *)(*(s32 *)(self + 4) + 44))->fn_00767150(*(s32 *)(self + 10), 20);
+    ((T *)*(s32 *)(this->field_4 + 28))->pick_month_winner((s32)this->field_a, -1);
+    return ((T *)*(s32 *)(this->field_4 + 44))->pick_month_winner((s32)this->field_a, 20);
 }

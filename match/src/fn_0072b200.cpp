@@ -1,26 +1,23 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    void fn_0072b200();
-};
-
-void T::fn_0072b200()
+void Media::free_media_lists()
 {
-    u32 self = (u32)this;
-    u32 pointer;
-    u32 result;
-    pointer = *(u32 *)(self + 0xc);
+    u32 *self = (u32 *)this;
+    char *pointer;
+    pointer = (char *)self[3];
     if (pointer) {
-        fn_009452ca(pointer);
-        *(u32 *)(self + 0xc) = 0;
+        here::fn_009452ca((u32)pointer);
+        self[3] = 0;
     }
-    pointer = *(u32 *)self;
+    pointer = (char *)*self;
     if (!pointer) {
         0;
         return;
     }
-    result = fn_009452ca(pointer);
-    *(u32 *)self = 0;
+    u32 result = here::fn_009452ca((u32)pointer);
+    *self = 0;
     result;
 }

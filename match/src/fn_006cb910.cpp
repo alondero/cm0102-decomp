@@ -1,10 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-u8 __stdcall fn_006cb910(s8 a1)
+u8 __stdcall fn_006cb910(s8 column)
 {
-    if (a1 >= 2) {
-        if (a1 <= 6) {
+    if (column >= 2) {
+        if (column <= 6) {
             return 0;
         }
     }

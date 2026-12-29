@@ -1,36 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-struct T {
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-    void fn_00795660(s32, s32);
-};
-
-void T::fn_00795660(s32 a1, s32 a2)
+void Notes::remove_staff_note(Person *manager, Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v1 = *(s32 *)g_00ae2364 - *(s32 *)a1 - 1;
-    if (v1 >= 0 && v1 < 16) {
-        v4 = 0;
-        *(s32 *)(*(s32 *)(self + v1 * 8) + 10) = *(s32 *)(*(s32 *)(self + v1 * 8) + 2);
-        v3 = *(s32 *)(self + v1 * 8);
-        if (*(s16 *)v3 > 0) {
+    LinkedList *list;
+    s32 manager_slot = person_count - *(s32 *)manager - 1;
+    if (manager_slot >= 0 && manager_slot < 16) {
+        s32 i = 0;
+        *(s32 *)(*(s32 *)((s32)this + manager_slot * 8) + 10) = *(s32 *)(*(s32 *)((s32)this + manager_slot * 8) + 2);
+        list = (LinkedList *)*(s32 *)((s32)this + manager_slot * 8);
+        if (*(s16 *)list > 0) {
             while (1) {
-                v2 = ((T *)v3)->fn_0068d1b0();
-                if (v2 != 0) {
-                    if (*(s32 *)v2 != *(s32 *)a2) {
-                        v3 = *(s32 *)(self + v1 * 8);
-                        v4 = v4 + 1;
-                        if (v4 >= *(s16 *)v3) {
+                s32 note = list->next_item();
+                if (note != 0) {
+                    if (*(s32 *)note != *(s32 *)person) {
+                        list = (LinkedList *)*(s32 *)((s32)this + manager_slot * 8);
+                        i++;
+                        if (i >= *(s16 *)list) {
                             return;
                         }
                     } else {
-                        ((T *)*(s32 *)(self + v1 * 8))->fn_0068d1f0(v2);
+                        ((LinkedList *)*(s32 *)((s32)this + manager_slot * 8))->remove_matching_item((char *)note);
                         break;
                     }
                 } else {

@@ -1,40 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf54c[];
-extern "C" u8 g_009cf550[];
-extern "C" u8 g_00ae23d0[];
-struct T {
-    s32 fn_005d9930(s32, s32);
-};
-
-s32 T::fn_005d9930(s32 a1, s32 a2)
+s32 GerFirst::choose_winner(s32 first_club, s32 second_club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v2 = *(s32 *)g_00ae23d0;
-    v4 = *(s32 *)g_009cf54c * 107 + v2;
-    v1 = *(s32 *)g_009cf550 * 107 + v2;
-    v5 = *(s32 *)(a1 + 87);
-    if (v5 == v4 || v5 == v1) {
-        v6 = *(s32 *)(a2 + 87);
-        if (v6 == v4 || v6 == v1) {
+    Competition *second_division;
+    Competition *competitions_2;
+    Competition *competition;
+    Competition *top_division;
+    Competition *competition_2;
+    Competition *competition_3;
+    competitions_2 = competitions;
+    top_division = &competitions_2[g_009cf54c];
+    second_division = &competitions_2[g_009cf550];
+    competition_2 = (Competition *)*(s32 *)(first_club + 87);
+    if (competition_2 == top_division || competition_2 == second_division) {
+        competition_3 = (Competition *)*(s32 *)(second_club + 87);
+        if (competition_3 == top_division || competition_3 == second_division) {
             goto L10_l;
         }
     }
-    if (v5 == v4 || v5 == v1) {
-        return a2;
+    if (competition_2 == top_division || competition_2 == second_division) {
+        return second_club;
     }
-    v3 = *(s32 *)(a2 + 87);
-    if (v3 == v4) {
-        return a1;
+    competition = (Competition *)*(s32 *)(second_club + 87);
+    if (competition == top_division) {
+        return first_club;
     }
-    if (v3 == v1) {
-        return a1;
+    if (competition == second_division) {
+        return first_club;
     }
 L10_l:;
     ;

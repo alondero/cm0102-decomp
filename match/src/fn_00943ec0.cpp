@@ -1,25 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-void fn_009445d0(s32, s32);
-
-void fn_00943ec0(s32 a1, u32 a2)
+void destroy_character_map(s32 font, u32 value)
 {
-    s32 v1;
-    s32 v2;
-    v1 = *(s32 *)(a1 + 40);
-    if (v1 != 0) {
-        v2 = 0;
-        if (*(s16 *)(v1 + 6) > 0) {
+    s32 char_map = *(s32 *)(font + 40);
+    if (char_map != 0) {
+        s32 i = 0;
+        if (*(s16 *)(char_map + 6) > 0) {
             do {
-                fn_009445d0(*(s32 *)v1, *(s32 *)(*(s32 *)(v1 + 8) + v2 * 4));
-                v2 = v2 + 1;
-            } while (v2 < *(s16 *)(v1 + 6));
+                check_guarded_memory((Finance *)*(s32 *)char_map, (Club *)((s32 *)*(s32 *)(char_map + 8))[i]);
+                i++;
+            } while (i < *(s16 *)(char_map + 6));
         }
-        fn_009445d0(*(s32 *)v1, *(s32 *)(v1 + 8));
-        fn_009445d0(*(s32 *)v1, *(s32 *)(v1 + 12));
-        fn_009445d0(*(s32 *)v1, v1);
-        *(s32 *)(a1 + 40) = 0;
+        check_guarded_memory((Finance *)*(s32 *)char_map, (Club *)*(s32 *)(char_map + 8));
+        check_guarded_memory((Finance *)*(s32 *)char_map, (Club *)*(s32 *)(char_map + 12));
+        check_guarded_memory((Finance *)*(s32 *)char_map, (Club *)char_map);
+        *(s32 *)(font + 40) = 0;
         return;
     }
-    *(s32 *)(a1 + 40) = 0;
+    *(s32 *)(font + 40) = 0;
 }

@@ -1,278 +1,218 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4850[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_00521e60(s32, s32, s32, s32, s32, s32, s32);
-void fn_00521eb0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-void fn_0068a160(s32, s32, s32, s32, s32, s32, s32, u16, s32);
-void fn_0068a1c0(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    u32 fn_00914de0(s8, s32, s32, s32);
-};
-
-u32 T::fn_00914de0(s8 a1, s32 a2, s32 a3, s32 a4)
+u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s8 v9;
-    if (a1 == -1) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 0;
+    char unused[256];
+    char unused_2[256];
+    s32 value;
+    s32 rounds;
+    if (stage == -1) {
+        value = 0;
+        if (out_is_knockout != 0) {
+            *(s32 *)out_is_knockout = 0;
         }
-        *(s16 *)a2 = 3;
-        *(s16 *)a3 = 1039;
-        v8 = fn_00944e46(312);
-        if (v8 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00ad4850, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 212);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)out_rounds = 3;
+        *(s16 *)out_name_id = 1039;
+        s32 first_stage = allocate(312);
+        if (first_stage == 0) {
+            REPORT_ERROR(wc_concacaf_cup_source, 212);
             return 0;
         }
-        fn_00521e60(v8, 0, 10, 1, 0, 4, *(s16 *)(self + 64));
-        fn_00521eb0(v8, 0, 4, 2, 0, 5, 1, *(s16 *)(self + 64), 0);
-        *(s16 *)(v8 + 7) = 10;
-        *(s16 *)(v8 + 9) = 0;
-        *(s16 *)(v8 + 11) = 0;
+        set_round_day(first_stage, 0, 10, 1, 0, 4, *(s16 *)(self + 64));
+        set_round_dates_with_time(first_stage, 0, 4, 2, 0, 5, 1, *(s16 *)(self + 64), 0);
+        *(s16 *)(first_stage + 7) = 10;
+        *(s16 *)(first_stage + 9) = 0;
+        *(s16 *)(first_stage + 11) = 0;
         if (*(s16 *)(self + 64) == 2000) {
-            *(s16 *)(v8 + 13) = 512;
+            *(s16 *)(first_stage + 13) = 512;
         } else {
-            *(s16 *)(v8 + 13) = 0;
+            *(s16 *)(first_stage + 13) = 0;
         }
-        *(s8 *)(v8 + 23) = 10;
-        *(s16 *)(v8 + 24) = (12 - *(s8 *)(self + 187)) * 2;
-        *(s16 *)(v8 + 26) = 12 - *(s8 *)(self + 187);
-        *(s16 *)(v8 + 28) = (12 - *(s8 *)(self + 187)) * 2;
-        *(s16 *)(v8 + 15) = 3;
-        *(s16 *)(v8 + 30) = 0;
-        *(s8 *)(v8 + 32) = 0;
-        *(s8 *)(v8 + 33) = 2;
-        *(s8 *)(v8 + 34) = 14;
-        *(s32 *)(v8 + 92) = 0;
-        *(s32 *)(v8 + 96) = 0;
-        *(s32 *)(v8 + 100) = 0;
-        fn_00521e60(v8, 1, 19, 2, 0, 6, *(s16 *)(self + 64));
-        fn_00521eb0(v8, 1, 2, 3, 0, 5, 1, *(s16 *)(self + 64), 0);
-        *(s16 *)(v8 + 111) = 20;
-        *(s16 *)(v8 + 113) = 1;
-        *(s16 *)(v8 + 115) = 0;
+        *(s8 *)(first_stage + 23) = 10;
+        *(s16 *)(first_stage + 24) = (12 - *(s8 *)(self + 187)) * 2;
+        *(s16 *)(first_stage + 26) = 12 - *(s8 *)(self + 187);
+        *(s16 *)(first_stage + 28) = (12 - *(s8 *)(self + 187)) * 2;
+        *(s16 *)(first_stage + 15) = 3;
+        *(s16 *)(first_stage + 30) = 0;
+        *(s8 *)(first_stage + 32) = 0;
+        *(s8 *)(first_stage + 33) = 2;
+        *(s8 *)(first_stage + 34) = 14;
+        *(s32 *)(first_stage + 92) = 0;
+        *(s32 *)(first_stage + 96) = 0;
+        *(s32 *)(first_stage + 100) = 0;
+        set_round_day(first_stage, 1, 19, 2, 0, 6, *(s16 *)(self + 64));
+        set_round_dates_with_time(first_stage, 1, 2, 3, 0, 5, 1, *(s16 *)(self + 64), 0);
+        *(s16 *)(first_stage + 111) = 20;
+        *(s16 *)(first_stage + 113) = 1;
+        *(s16 *)(first_stage + 115) = 0;
         if (*(s16 *)(self + 64) == 2000) {
-            *(s16 *)(v8 + 117) = 512;
+            *(s16 *)(first_stage + 117) = 512;
         } else {
-            *(s16 *)(v8 + 117) = 0;
+            *(s16 *)(first_stage + 117) = 0;
         }
-        *(s16 *)(v8 + 119) = 3;
-        *(s8 *)(v8 + 127) = 10;
-        *(s16 *)(v8 + 128) = 12;
-        *(s16 *)(v8 + 130) = 6;
-        *(s16 *)(v8 + 132) = *(s8 *)(self + 187);
-        v9 = *(s8 *)(self + 187);
-        *(s16 *)(v8 + 134) = (12 - v9) * 2;
-        *(s8 *)(v8 + 136) = 0;
-        *(s8 *)(v8 + 137) = 2;
-        *(s8 *)(v8 + 138) = 14;
-        *(s32 *)(v8 + 196) = 0;
-        *(s32 *)(v8 + 200) = 0;
-        *(s32 *)(v8 + 204) = 0;
-        fn_00521e60(v8, 2, 17, 3, 0, 6, *(s16 *)(self + 64));
-        fn_00521eb0(v8, 2, 7, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
-        *(s16 *)(v8 + 215) = 30;
-        *(s16 *)(v8 + 217) = 2;
-        *(s16 *)(v8 + 219) = 0;
+        *(s16 *)(first_stage + 119) = 3;
+        *(s8 *)(first_stage + 127) = 10;
+        *(s16 *)(first_stage + 128) = 12;
+        *(s16 *)(first_stage + 130) = 6;
+        *(s16 *)(first_stage + 132) = *(s8 *)(self + 187);
+        s8 guest_count = *(s8 *)(self + 187);
+        *(s16 *)(first_stage + 134) = (12 - guest_count) * 2;
+        *(s8 *)(first_stage + 136) = 0;
+        *(s8 *)(first_stage + 137) = 2;
+        *(s8 *)(first_stage + 138) = 14;
+        *(s32 *)(first_stage + 196) = 0;
+        *(s32 *)(first_stage + 200) = 0;
+        *(s32 *)(first_stage + 204) = 0;
+        set_round_day(first_stage, 2, 17, 3, 0, 6, *(s16 *)(self + 64));
+        set_round_dates_with_time(first_stage, 2, 7, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
+        *(s16 *)(first_stage + 215) = 30;
+        *(s16 *)(first_stage + 217) = 2;
+        *(s16 *)(first_stage + 219) = 0;
         if (*(s16 *)(self + 64) == 2000) {
-            *(s16 *)(v8 + 221) = 512;
+            *(s16 *)(first_stage + 221) = 512;
         } else {
-            *(s16 *)(v8 + 221) = 0;
+            *(s16 *)(first_stage + 221) = 0;
         }
-        *(s16 *)(v8 + 223) = 3;
-        *(s8 *)(v8 + 231) = 10;
-        *(s16 *)(v8 + 232) = 6;
-        *(s16 *)(v8 + 234) = 3;
-        *(s16 *)(v8 + 236) = 0;
-        *(s16 *)(v8 + 238) = 0;
-        *(s8 *)(v8 + 240) = 0;
-        *(s8 *)(v8 + 241) = 2;
-        *(s8 *)(v8 + 242) = 14;
-        *(s32 *)(v8 + 300) = 0;
-        *(s32 *)(v8 + 304) = 0;
-        *(s32 *)(v8 + 308) = 0;
-        return v8;
+        *(s16 *)(first_stage + 223) = 3;
+        *(s8 *)(first_stage + 231) = 10;
+        *(s16 *)(first_stage + 232) = 6;
+        *(s16 *)(first_stage + 234) = 3;
+        *(s16 *)(first_stage + 236) = 0;
+        *(s16 *)(first_stage + 238) = 0;
+        *(s8 *)(first_stage + 240) = 0;
+        *(s8 *)(first_stage + 241) = 2;
+        *(s8 *)(first_stage + 242) = 14;
+        *(s32 *)(first_stage + 300) = 0;
+        *(s32 *)(first_stage + 304) = 0;
+        *(s32 *)(first_stage + 308) = 0;
+        return first_stage;
     }
-    if (a1 < 2) {
-        v7 = *(s8 *)(self + 188);
-        if (v7 == 1 && a1 == v7 || v7 == 2) {
-            v6 = 2;
+    if (stage < 2) {
+        s8 format = *(s8 *)(self + 188);
+        if (format == 1 && stage == format || format == 2) {
+            rounds = 2;
         } else {
-            v6 = 6;
+            rounds = 6;
         }
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 1;
+        value = 0;
+        if (out_is_knockout != 0) {
+            *(s32 *)out_is_knockout = 1;
         }
-        *(s16 *)a2 = v6;
-        *(s16 *)a3 = a1 != 0 ? 1140 : 1139;
-        v3 = fn_00944e46((s16)v6 * 65);
-        if (v3 == 0) {
-            {
-                u8 file_name_2[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_00ad4850, 0, 0, (s32)file_name_2, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_2, file_type_2, 310);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)out_rounds = rounds;
+        *(s16 *)out_name_id = stage != 0 ? 1140 : 1139;
+        s32 central_groups = allocate((s16)rounds * 65);
+        if (central_groups == 0) {
+            REPORT_ERROR(wc_concacaf_cup_source, 310);
             return 0;
         }
-        fn_0068a160(v3, 0, 5, 2, 0, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v3, 0, 0, -1, -1, -1, 0);
-        fn_0068a160(v3, 1, 19, 2, 0, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v3, 1, 0, -1, -1, -1, 0);
-        if ((s16)v6 > 2) {
-            fn_0068a160(v3, 2, 2, 3, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v3, 2, 0, -1, -1, -1, 0);
-            fn_0068a160(v3, 3, 16, 3, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v3, 3, 0, -1, -1, -1, 0);
-            fn_0068a160(v3, 4, 7, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v3, 4, 0, -1, -1, -1, 0);
-            fn_0068a160(v3, 5, 19, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v3, 5, 0, -1, -1, -1, 0);
+        set_round_date(central_groups, 0, 5, 2, 0, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(central_groups, 0, 0, -1, -1, -1, 0);
+        set_round_date(central_groups, 1, 19, 2, 0, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(central_groups, 1, 0, -1, -1, -1, 0);
+        if ((s16)rounds > 2) {
+            set_round_date(central_groups, 2, 2, 3, 0, 6, 1, *(s16 *)(self + 64), 0);
+            set_round_draw(central_groups, 2, 0, -1, -1, -1, 0);
+            set_round_date(central_groups, 3, 16, 3, 0, 6, 1, *(s16 *)(self + 64), 0);
+            set_round_draw(central_groups, 3, 0, -1, -1, -1, 0);
+            set_round_date(central_groups, 4, 7, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
+            set_round_draw(central_groups, 4, 0, -1, -1, -1, 0);
+            set_round_date(central_groups, 5, 19, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
+            set_round_draw(central_groups, 5, 0, -1, -1, -1, 0);
         }
-        return v3;
+        return central_groups;
     }
-    if (a1 == 2) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 0;
+    if (stage == 2) {
+        value = 0;
+        if (out_is_knockout != 0) {
+            *(s32 *)out_is_knockout = 0;
         }
-        *(s16 *)a2 = 1;
-        *(s16 *)a3 = 0;
-        v5 = fn_00944e46(104);
-        if (v5 == 0) {
-            {
-                u8 file_name_3[256];
-                u8 file_type_3[256];
-                fn_00944cff((u32)g_00ad4850, 0, 0, (s32)file_name_3, (s32)file_type_3);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_3, 354);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)out_rounds = 1;
+        *(s16 *)out_name_id = 0;
+        s32 playoff = allocate(104);
+        if (playoff == 0) {
+            REPORT_ERROR(wc_concacaf_cup_source, 354);
             return 0;
         }
-        fn_00521e60(v5, 0, 20, 4, 0, 0, *(s16 *)(self + 64));
-        fn_00521eb0(v5, 0, 3, 5, 0, 5, 1, *(s16 *)(self + 64), 0);
-        *(s16 *)(v5 + 24) = 6;
-        *(s16 *)(v5 + 28) = 6;
-        *(s16 *)(v5 + 7) = 370;
-        *(s16 *)(v5 + 9) = 0;
-        *(s16 *)(v5 + 11) = 0;
-        *(s16 *)(v5 + 13) = 0;
-        *(s8 *)(v5 + 23) = 10;
-        *(s16 *)(v5 + 26) = 3;
-        *(s16 *)(v5 + 15) = 3;
-        *(s16 *)(v5 + 30) = 0;
-        *(s8 *)(v5 + 32) = 0;
-        *(s8 *)(v5 + 33) = 2;
-        *(s8 *)(v5 + 34) = 14;
-        *(s32 *)(v5 + 92) = 0;
-        *(s32 *)(v5 + 96) = 0;
-        *(s32 *)(v5 + 100) = 0;
-        return v5;
+        set_round_day(playoff, 0, 20, 4, 0, 0, *(s16 *)(self + 64));
+        set_round_dates_with_time(playoff, 0, 3, 5, 0, 5, 1, *(s16 *)(self + 64), 0);
+        *(s16 *)(playoff + 24) = 6;
+        *(s16 *)(playoff + 28) = 6;
+        *(s16 *)(playoff + 7) = 370;
+        *(s16 *)(playoff + 9) = 0;
+        *(s16 *)(playoff + 11) = 0;
+        *(s16 *)(playoff + 13) = 0;
+        *(s8 *)(playoff + 23) = 10;
+        *(s16 *)(playoff + 26) = 3;
+        *(s16 *)(playoff + 15) = 3;
+        *(s16 *)(playoff + 30) = 0;
+        *(s8 *)(playoff + 32) = 0;
+        *(s8 *)(playoff + 33) = 2;
+        *(s8 *)(playoff + 34) = 14;
+        *(s32 *)(playoff + 92) = 0;
+        *(s32 *)(playoff + 96) = 0;
+        *(s32 *)(playoff + 100) = 0;
+        return playoff;
     }
-    if (a1 < 6) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 1;
+    if (stage < 6) {
+        value = 0;
+        if (out_is_knockout != 0) {
+            *(s32 *)out_is_knockout = 1;
         }
-        *(s16 *)a2 = 6;
-        *(s16 *)a3 = a1 + 1033;
-        v4 = fn_00944e46(390);
-        if (v4 == 0) {
-            {
-                u8 file_name_4[256];
-                u8 file_type_4[256];
-                fn_00944cff((u32)g_00ad4850, 0, 0, (s32)file_name_4, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_4, file_type_4, 396);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)out_rounds = 6;
+        *(s16 *)out_name_id = stage + 1033;
+        s32 semi_groups = allocate(390);
+        if (semi_groups == 0) {
+            REPORT_ERROR(wc_concacaf_cup_source, 396);
             return 0;
         }
-        fn_0068a160(v4, 0, 12, 6, 0, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 0, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 1, 26, 6, 0, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 1, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 2, 16, 7, 0, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 2, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 3, 2, 8, 0, 5, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 3, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 4, 11, 9, 0, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 4, 0, -1, -1, -1, 0);
-        fn_0068a160(v4, 5, 15, 10, 0, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v4, 5, 0, -1, -1, -1, 0);
-        return v4;
+        set_round_date(semi_groups, 0, 12, 6, 0, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_draw(semi_groups, 0, 0, -1, -1, -1, 0);
+        set_round_date(semi_groups, 1, 26, 6, 0, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_draw(semi_groups, 1, 0, -1, -1, -1, 0);
+        set_round_date(semi_groups, 2, 16, 7, 0, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_draw(semi_groups, 2, 0, -1, -1, -1, 0);
+        set_round_date(semi_groups, 3, 2, 8, 0, 5, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(semi_groups, 3, 0, -1, -1, -1, 0);
+        set_round_date(semi_groups, 4, 11, 9, 0, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_draw(semi_groups, 4, 0, -1, -1, -1, 0);
+        set_round_date(semi_groups, 5, 15, 10, 0, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_draw(semi_groups, 5, 0, -1, -1, -1, 0);
+        return semi_groups;
     }
-    if (a1 == 6) {
-        v2 = 0;
-        if (a4 != 0) {
-            *(s32 *)a4 = 1;
+    if (stage == 6) {
+        value = 0;
+        if (out_is_knockout != 0) {
+            *(s32 *)out_is_knockout = 1;
         }
-        *(s16 *)a2 = 10;
-        *(s16 *)a3 = 150;
-        v1 = fn_00944e46(650);
-        if (v1 == 0) {
-            {
-                u8 file_name_5[256];
-                u8 file_type_5[256];
-                fn_00944cff((u32)g_00ad4850, 0, 0, (s32)file_name_5, (s32)file_type_5);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_5, 437);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v2;
-            }
+        *(s16 *)out_rounds = 10;
+        *(s16 *)out_name_id = 150;
+        s32 final_group = allocate(650);
+        if (final_group == 0) {
+            REPORT_ERROR(wc_concacaf_cup_source, 437);
             return 0;
         }
-        fn_0068a160(v1, 0, 2, 2, 1, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 0, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 1, 16, 2, 1, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 1, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 2, 23, 2, 1, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 2, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 3, 20, 3, 1, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 3, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 4, 29, 5, 1, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 4, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 5, 9, 8, 1, 2, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 5, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 6, 1, 9, 1, 2, 2, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 6, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 7, 2, 10, 1, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 7, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 8, 9, 10, 1, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 8, 0, -1, -1, -1, 0);
-        fn_0068a160(v1, 9, 16, 10, 1, 6, 1, *(s16 *)(self + 64), 0);
-        fn_0068a1c0(v1, 9, 0, -1, -1, -1, 0);
-        return v1;
+        set_round_date(final_group, 0, 2, 2, 1, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 0, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 1, 16, 2, 1, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 1, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 2, 23, 2, 1, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 2, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 3, 20, 3, 1, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 3, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 4, 29, 5, 1, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 4, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 5, 9, 8, 1, 2, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 5, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 6, 1, 9, 1, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 6, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 7, 2, 10, 1, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 7, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 8, 9, 10, 1, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 8, 0, -1, -1, -1, 0);
+        set_round_date(final_group, 9, 16, 10, 1, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_draw(final_group, 9, 0, -1, -1, -1, 0);
+        return final_group;
     }
     return 0;
 }

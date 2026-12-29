@@ -1,128 +1,107 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 g_009cf684[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00ae28f0[];
 extern "C" u8 g_00ae2c74[];
-s32 fn_0053b900(s32);
-s32 fn_005409b0(s32);
-struct T {
-    s32 fn_004cf5a0(s32);
-    void fn_00556e90(s32, s8, s32);
-    void fn_00557120(s32);
-    s32 fn_0055e300(s32, s32, s32);
-    s32 fn_005c6710(s32);
-    void fn_007e7ff0(s32, s32, s32, s32, s32);
-};
-struct V8_0 { virtual void v0(); virtual void v1(); virtual void call(s32, s32); };
+SLOT(2, V8_0, void, (s32, s32));
 
-void T::fn_007e7ff0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+void RuleBook::record_fixture_discipline(Preferences *fixture, char *stats, s32 home_counts, s32 away_counts, s32 apply)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    v15 = 0;
-    v4 = 0;
-    v8 = 0;
-    if (((T *)*(s32 *)g_00ae2c74)->fn_005c6710(*(s32 *)(a1 + 20)) == 0) {
-        if (*(s32 *)a1 != *(s32 *)g_009cf684) {
+    s8 side;
+    s8 j;
+    s32 entry;
+    s32 use_filter;
+    Person *player_contract;
+    s32 person_id;
+    Person *people;
+    s32 human;
+    s32 k;
+    Person *away_player;
+    s32 unused;
+    Person *away_contract;
+    s32 i;
+    Person *player;
+    s32 offset;
+    Person *contract;
+    offset = 0;
+    use_filter = 0;
+    human = 0;
+    if (((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)fixture->disliked_clubs[1]) == 0) {
+        if (*(s32 *)fixture != g_009cf684) {
             goto L3_l;
         }
     }
-    v4 = 1;
+    use_filter = 1;
 L3_l:;
     ;
-    if (fn_0053b900(*(s32 *)(a1 + 28)) != 0) {
-        v8 = 1;
+    if (is_human_club((Club *)fixture->favourite_staff[0]) != 0) {
+        human = 1;
     }
-    if (a3 != 0 && a5 != 0) {
-        if (fn_0053b900(*(s32 *)(a1 + 28)) != 0 && fn_005409b0(*(s32 *)(a1 + 28)) == 0 && *(s8 *)(a1 + 64) != 0) {
-            ((T *)*(s32 *)g_00ae28f0)->fn_00557120(*(s32 *)(a1 + 28));
+    if (home_counts != 0 && apply != 0) {
+        if (is_human_club((Club *)fixture->favourite_staff[0]) != 0 && is_youth_national_team((Club *)fixture->favourite_staff[0]) == 0 && *(s8 *)((s32)fixture + 64) != 0) {
+            ((Discipline *)*(s32 *)g_00ae28f0)->serve_nation_bans((s32)fixture->favourite_staff[0]);
         } else {
-            v13 = 50;
-            do {
-                v14 = *(s32 *)(*(s32 *)(a1 + 28) + v15 + 215);
-                if ((*(s32 *)(*(s32 *)(a1 + 28) + v15 + 215)) != 0 && *(s32 *)(*(s32 *)(*(s32 *)(a1 + 28) + v15 + 215)) < *(s32 *)g_00ae2364) {
-                    v16 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v14);
-                    if (v16 == 0 || ((Bits0_6 *)(v16 + 53))->field != 5) {
-                        ((T *)*(s32 *)g_00ae28f0)->fn_00556e90(*(s32 *)v14, *(s8 *)(self + 5), 1);
+            for (i = 50; i != 0; i--) {
+                player = (Person *)*(s32 *)((s32)fixture->favourite_staff[0] + offset + 215);
+                if (*(s32 *)((s32)fixture->favourite_staff[0] + offset + 215) != 0 && *(s32 *)*(s32 *)((s32)fixture->favourite_staff[0] + offset + 215) < person_count) {
+                    contract = contract_manager_2->find_contract(player);
+                    if (contract == 0 || ((Bits0_6 *)(s32)&contract->nation_contract_expires.leap)->field != 5) {
+                        ((Discipline *)*(s32 *)g_00ae28f0)->serve_ban_match(*(s32 *)player, this->field_5, 1);
                     }
                 }
-                v15 = v15 + 4;
-                v13 = v13 - 1;
-            } while (v13 != 0);
+                offset += 4;
+            }
         }
     }
-    if (a4 != 0 && a5 != 0) {
-        if (fn_0053b900(*(s32 *)(a1 + 32)) != 0 && fn_005409b0(*(s32 *)(a1 + 32)) == 0 && *(s8 *)(a1 + 65) != 0) {
-            ((T *)*(s32 *)g_00ae28f0)->fn_00557120(*(s32 *)(a1 + 32));
+    if (away_counts != 0 && apply != 0) {
+        if (is_human_club((Club *)fixture->favourite_staff[1]) != 0 && is_youth_national_team((Club *)fixture->favourite_staff[1]) == 0 && *(s8 *)((s32)fixture + 65) != 0) {
+            ((Discipline *)*(s32 *)g_00ae28f0)->serve_nation_bans((s32)fixture->favourite_staff[1]);
         } else {
-            for (v15 = 0, v9 = 50; v9 != 0; v9--, v15 += 4) {
-                { s32 base = *(s32 *)(a1 + 32); v10 = *(s32 *)(base + v15 + 215); }
-                if (v10 != 0 && *(s32 *)v10 < *(s32 *)g_00ae2364) {
-                    v12 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v10);
-                    if (v12 == 0 || ((Bits0_6 *)(v12 + 53))->field != 5) {
-                        ((T *)*(s32 *)g_00ae28f0)->fn_00556e90(*(s32 *)v10, *(s8 *)(self + 5), 1);
+            for (offset = 0, k = 50; k != 0; k--, offset += 4) {
+                { s32 base = (s32)fixture->favourite_staff[1]; away_player = (Person *)*(s32 *)(base + offset + 215); }
+                if (away_player != 0 && *(s32 *)away_player < person_count) {
+                    away_contract = contract_manager_2->find_contract(away_player);
+                    if (away_contract == 0 || ((Bits0_6 *)(s32)&away_contract->nation_contract_expires.leap)->field != 5) {
+                        ((Discipline *)*(s32 *)g_00ae28f0)->serve_ban_match(*(s32 *)away_player, this->field_5, 1);
                     }
                 }
             }
         }
     }
-    v1 = 0;
-    do {
-        if (v1 == 0) {
-            if (a3 == 0) {
-                goto L58_l;
+    for (side = 0; side < 2; side++) {
+        if (side == 0) {
+            if (home_counts == 0) {
+                continue;
             }
         } else {
-            if (v1 == 1 && a4 == 0) {
-                goto L58_l;
+            if (side == 1 && away_counts == 0) {
+                continue;
             }
         }
-        v2 = 0;
-        v3 = a2 + v1 * 1573 + 450;
+        j = 0;
+        entry = (s32)stats + side * 1573 + 450;
         do {
-            v6 = *(s32 *)(v3 - 50);
-            if (v6 != -1 && *(s32 *)(v3 - 46) != -1 && (v2 <= 10 || *(s8 *)v3 != -1)) {
-                v7 = *(s32 *)g_00ae23bc;
-                if ((v7 + v6 * 110 == 0 || *(s32 *)(v7 + v6 * 110) < *(s32 *)g_00ae2364) && ((T *)*(s32 *)g_00ae28f0)->fn_0055e300(v3 - 50, a1, self) == 0) {
-                    if (v8 == 0) {
-                        v5 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v7 + v6 * 110);
-                        if (v5 != 0 && ((Bits0_6 *)(v5 + 53))->field == 5) {
+            person_id = *(s32 *)(entry - 50);
+            if (person_id != -1 && *(s32 *)(entry - 46) != -1 && (j <= 10 || *(s8 *)entry != -1)) {
+                people = (Person *)*(s32 *)g_00ae23bc;
+                if ((&people[person_id] == 0 || *(s32 *)&people[person_id] < person_count) && ((Discipline *)*(s32 *)g_00ae28f0)->ban_for_misconduct(entry - 50, fixture, this) == 0) {
+                    if (human == 0) {
+                        player_contract = contract_manager_2->find_contract(&people[person_id]);
+                        if (player_contract != 0 && ((Bits0_6 *)(s32)&player_contract->nation_contract_expires.leap)->field == 5) {
                             goto L56_l;
                         }
                     }
-                    if (v4 == 0 || *(s32 *)a1 == *(s32 *)g_009cf684 && *(s8 *)(v3 - 5) != 0 && *(u8 *)(v3 - 6) < 2 && (*(u8 *)(v3 - 4) >= 10 || *(u8 *)(v3 - 3) >= 10)) {
-                        ((V8_0 *)self)->call(v3 - 50, a1);
+                    if (use_filter == 0 || *(s32 *)fixture == g_009cf684 && *(s8 *)(entry - 5) != 0 && *(u8 *)(entry - 6) < 2 && (*(u8 *)(entry - 4) >= 10 || *(u8 *)(entry - 3) >= 10)) {
+                        ((V8_0 *)(s32)this)->call(entry - 50, (s32)fixture);
                     }
                 }
             }
         L56_l:;
             ;
-            v3 = v3 + 73;
-            v2 = v2 + 1;
-        } while (v2 < 20);
-    L58_l:;
-        ;
-        v1 = v1 + 1;
-    } while (v1 < 2);
+            entry += 73;
+            j++;
+        } while (j < 20);
+    }
 }

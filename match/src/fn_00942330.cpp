@@ -1,16 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00942330(u32 self)
+u32 get_last_glyph_index(Preferences *self)
 {
-    u32 first;
-    u32 second;
-    u32 result;
-    u32 count;
-    first = *(u32 *)(self + 0x10u);
-    result = *(u16 *)(first + 8u);
-    if (*(u32 *)(self + 0x14u) != 0) {
-        count = *(u32 *)(*(u32 *)(self + 0x14u) + 8u);
+    u32 first = (u32)self->disliked_clubs[0];
+    u32 result = *(u16 *)(first + 8u);
+    if (self->disliked_clubs[1] != 0) {
+        u32 count = *(u32 *)&self->disliked_clubs[1]->name[4];
         if ((s32)count <= (s32)result) {
             result = count - 1u;
         }

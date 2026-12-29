@@ -1,55 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7b094[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_007f8500(s32);
-};
-
-u32 T::fn_007f8500(s32 a1)
+u32 ScoutManager::is_club_searched(Club *club)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    v5 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-    if (v5 != 0) {
-        v4 = *(s8 *)v5 - *(s8 *)g_00ae2364 + 16;
-        if (v4 < 0 || v4 > 15) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00a7b094, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1152);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+    char unused[256];
+    char unused_2[256];
+    s8 slot;
+    s32 manager = *(s32 *)((u32)page_managers + current_page * 768);
+    if (manager != 0) {
+        s8 index = *(s8 *)manager - *(s8 *)&person_count + 16;
+        if (index < 0 || index > 15) {
+            REPORT_ERROR(scout_manager_source, 1152);
         } else {
-            v3 = *(s32 *)(self + v4 * 4 + 12);
-            if (v3 != 0) {
-                v2 = *(s32 *)a1;
-                for (v1 = 0; v1 < 10; v1 = v1 + 1) {
-                    if (v1 == -1) {
-                        v6 = *(s8 *)v3;
+            s32 session = this->search_sessions[index];
+            if (session != 0) {
+                s32 club_id = *(s32 *)club;
+                for (s8 i = 0; i < 10; i++) {
+                    if (i == -1) {
+                        slot = *(s8 *)session;
                     } else {
-                        v6 = v1;
+                        slot = i;
                     }
-                    if (*(s32 *)(v6 * 688 + v3 + 401) == v2) {
+                    if (*(s32 *)(slot * 688 + session + 401) == club_id) {
                         return 1;
                     }
                 }

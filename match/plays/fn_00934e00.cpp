@@ -1,120 +1,92 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-void fn_00935080(s32, s32);
-
-void fn_00934e00(s32 a1)
+void compute_point_directions(s32 hinter)
 {
-    u8 whole_frame[48];
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s16 v16;
-    s16 v17;
-    s32 v18;
-    s32 v19;
-    s16 v20;
-    s32 v21;
-    s32 v22;
-    s16 v23;
-    s32 v24;
-    s16 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    v26 = *(s32 *)(a1 + 14);
-    v22 = *(s32 *)(a1 + 18);
-    v11 = *(s32 *)(a1 + 22);
-    for (v1 = 0; v1 < *(s16 *)(a1 + 4); v1 = v1 + 1) {
-        v2 = *(s16 *)(*(s32 *)(a1 + 10) + v1 * 2);
-        v4 = *(s16 *)(*(s32 *)(a1 + 6) + v1 * 2);
-        if (v4 < v2) {
-            v16 = *(s16 *)(v11 + v2 * 2);
-            v25 = *(s16 *)(v22 + v2 * 2);
-            if (v4 <= v2) {
-                v21 = v22 - v11;
-                v29 = v2;
+    struct Frame {
+        s32 value;
+        s32 value_2;
+        s32 value_3;
+        s32 part_c;
+        u8 unused[32];
+    } frame;
+    s16 middle_y;
+    s16 middle_x;
+    s32 on_curve = *(s32 *)(hinter + 14);
+    s32 x_coords = *(s32 *)(hinter + 18);
+    s32 y_coords = *(s32 *)(hinter + 22);
+    for (s32 contour = 0; contour < *(s16 *)(hinter + 4); contour++) {
+        s32 last = ((s16 *)*(s32 *)(hinter + 10))[contour];
+        s32 point = ((s16 *)*(s32 *)(hinter + 6))[contour];
+        if (point < last) {
+            s16 previous_y = ((s16 *)y_coords)[last];
+            s16 previous_x = ((s16 *)x_coords)[last];
+            if (point <= last) {
+                s32 axis_offset = x_coords - y_coords;
+                s32 previous_point = last;
                 while (1) {
-                    v10 = v11 + v4 * 2;
-                    v13 = *(s16 *)(*(s32 *)(a1 + 28) + v4 * 2);
-                    v20 = *(s16 *)(v10 + v21);
-                    v9 = *(s16 *)v10;
-                    v12 = *(s16 *)(v11 + v13 * 2);
-                    v23 = *(s16 *)(v22 + v13 * 2);
-                    if (*(s8 *)(v4 + v26) != 0) {
-                        v31 = v20 - v25;
-                        *&(*(s32 *)(whole_frame + 0)) = v23 - v20;
-                        *&(*(s32 *)(whole_frame + 8)) = v31;
-                        v30 = v9 - v16;
-                        *&(*(s32 *)(whole_frame + 4)) = v12 - v9;
-                        *&(*(s32 *)(whole_frame + 12)) = v30;
-                        v17 = v20;
-                        v5 = v9;
+                    s32 y_ptr = y_coords + point * 2;
+                    s32 next_point = ((s16 *)*(s32 *)(hinter + 28))[point];
+                    s16 current_x = *(s16 *)(y_ptr + axis_offset);
+                    s16 current_y = *(s16 *)y_ptr;
+                    s16 next_y = ((s16 *)y_coords)[next_point];
+                    s16 next_x = ((s16 *)x_coords)[next_point];
+                    if (*(s8 *)(point + on_curve) != 0) {
+                        s32 in_dx = current_x - previous_x;
+                        frame.value = next_x - current_x;
+                        frame.value_3 = in_dx;
+                        s32 in_dy = current_y - previous_y;
+                        frame.value_2 = next_y - current_y;
+                        frame.part_c = in_dy;
+                        middle_x = current_x;
+                        middle_y = current_y;
                     } else {
-                        if (*(s8 *)(v13 + v26) == 0) {
-                            v23 = (s16)(v23 + v20 + 1) >> 1;
-                            v12 = (s16)(v12 + v9 + 1) >> 1;
+                        if (*(s8 *)(next_point + on_curve) == 0) {
+                            next_x = (s16)(next_x + current_x + 1) >> 1;
+                            next_y = (s16)(next_y + current_y + 1) >> 1;
                         }
-                        if (*(s8 *)(v29 + v26) == 0) {
-                            v25 = (s16)(v25 + v20 + 1) >> 1;
-                            v16 = (s16)(v9 + v16 + 1) >> 1;
+                        if (*(s8 *)(previous_point + on_curve) == 0) {
+                            previous_x = (s16)(previous_x + current_x + 1) >> 1;
+                            previous_y = (s16)(current_y + previous_y + 1) >> 1;
                         }
-                        v15 = v16 + v9 + 1;
-                        v8 = v12 + v9 + 1;
-                        v19 = (s16)(v23 + v20 + 1 >> 1);
-                        v24 = (s16)(v25 + v20 + 1 >> 1);
-                        v28 = v19 - v24;
-                        *&(*(s32 *)(whole_frame + 0)) = v28;
-                        *&(*(s32 *)(whole_frame + 8)) = v28;
-                        v7 = (s16)(v8 >> 1);
-                        v18 = v24 + v19 + 1;
-                        v14 = (s16)(v15 >> 1);
-                        v27 = v7 - v14;
-                        v6 = v14 + v7 + 1;
-                        *&(*(s32 *)(whole_frame + 4)) = v27;
-                        v17 = v18 >> 1;
-                        *&(*(s32 *)(whole_frame + 12)) = v27;
-                        v5 = v6 >> 1;
+                        s32 sum_y_before = previous_y + current_y + 1;
+                        s32 sum_y_after = next_y + current_y + 1;
+                        s32 mid_x_after = (s16)(next_x + current_x + 1 >> 1);
+                        s32 mid_x_before = (s16)(previous_x + current_x + 1 >> 1);
+                        s32 chord_x = mid_x_after - mid_x_before;
+                        frame.value = chord_x;
+                        frame.value_3 = chord_x;
+                        s32 mid_y_after = (s16)(sum_y_after >> 1);
+                        s32 sum_x = mid_x_before + mid_x_after + 1;
+                        s32 mid_y_before = (s16)(sum_y_before >> 1);
+                        s32 chord_y = mid_y_after - mid_y_before;
+                        s32 sum_y = mid_y_before + mid_y_after + 1;
+                        frame.value_2 = chord_y;
+                        middle_x = sum_x >> 1;
+                        frame.part_c = chord_y;
+                        middle_y = sum_y >> 1;
                     }
-                    fn_00935080((u32)&(*(s32 *)(whole_frame + 0)), (u32)&(*(s32 *)(whole_frame + 4)));
-                    *(s32 *)(*(s32 *)(a1 + 64) + v4 * 4) = *&(*(s32 *)(whole_frame + 0));
-                    *(s32 *)(*(s32 *)(a1 + 68) + v4 * 4) = *&(*(s32 *)(whole_frame + 4));
-                    if (*(s8 *)(v4 + v26) != 0 && (*&(*(s32 *)(whole_frame + 8)) != 0 || *&(*(s32 *)(whole_frame + 0)) != 0) && (*&(*(s32 *)(whole_frame + 12)) != 0 || *&(*(s32 *)(whole_frame + 4)) != 0)) {
-                        fn_00935080((u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 12)));
-                        *(s32 *)(*(s32 *)(a1 + 72) + v4 * 4) = *&(*(s32 *)(whole_frame + 8));
-                        *(s32 *)(*(s32 *)(a1 + 76) + v4 * 4) = *&(*(s32 *)(whole_frame + 12));
+                    normalize_vector((u32)&frame.value, (u32)&frame.value_2);
+                    ((s32 *)*(s32 *)(hinter + 64))[point] = frame.value;
+                    ((s32 *)*(s32 *)(hinter + 68))[point] = frame.value_2;
+                    if (*(s8 *)(point + on_curve) != 0 && (frame.value_3 != 0 || frame.value != 0) && (frame.part_c != 0 || frame.value_2 != 0)) {
+                        normalize_vector((u32)&frame.value_3, (u32)&frame.part_c);
+                        ((s32 *)*(s32 *)(hinter + 72))[point] = frame.value_3;
+                        ((s32 *)*(s32 *)(hinter + 76))[point] = frame.part_c;
                     } else {
-                        *(s32 *)(*(s32 *)(a1 + 72) + v4 * 4) = *(s32 *)(*(s32 *)(a1 + 64) + v4 * 4);
-                        *(s32 *)(*(s32 *)(a1 + 76) + v4 * 4) = *(s32 *)(*(s32 *)(a1 + 68) + v4 * 4);
+                        ((s32 *)*(s32 *)(hinter + 72))[point] = ((s32 *)*(s32 *)(hinter + 64))[point];
+                        ((s32 *)*(s32 *)(hinter + 76))[point] = ((s32 *)*(s32 *)(hinter + 68))[point];
                     }
-                    *(s16 *)(*(s32 *)(a1 + 44) + v4 * 2) = v17;
-                    *(s16 *)(*(s32 *)(a1 + 48) + v4 * 2) = v5;
-                    v3 = v4 + 1;
-                    if (v3 > v2) {
+                    ((s16 *)*(s32 *)(hinter + 44))[point] = middle_x;
+                    ((s16 *)*(s32 *)(hinter + 48))[point] = middle_y;
+                    s32 following = point + 1;
+                    if (following > last) {
                         break;
                     }
-                    v16 = v9;
-                    v25 = v20;
-                    v29 = v4;
-                    v4 = v3;
+                    previous_y = current_y;
+                    previous_x = current_x;
+                    previous_point = point;
+                    point = following;
                 }
             }
         }

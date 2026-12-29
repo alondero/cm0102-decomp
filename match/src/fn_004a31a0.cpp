@@ -1,37 +1,19 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00968970[];
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099ca94[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(u32, u32, u32);
-u32 fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, u32, u32);
-struct T {
-    double fn_004a31a0(u32, u32);
-    double fn_004a3250(u32, s8);
-    u32 fn_004a4a30(u32);
-};
-
-double T::fn_004a31a0(u32 param_1, u32 param_2)
+double CompStats::get_player_stat(Player *player, u32 stat)
 {
     u32 self = (u32)this;
-    u8 scratch[512];
-    u32 uVar1;
-    u32 iVar2;
-    if (param_1 == 0) {
-        fn_00944cff((u32)g_0099ca94, 0, 0, (u32)(scratch + 0x100), (u32)scratch);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), scratch + 0x100, scratch, 0x9b5);
-        fn_005e8290((u32)(s8 *)g_009870e0, (u32)(s8 *)g_00ae24d0, 0);
-        *(u32 *)g_00b67a34 = 0;
+    char scratch[512];
+    if (player == 0) {
+        split_path(comp_stats_source, 0, 0, &scratch[256], scratch);
+        print_to_text(message_text, error_format, version_text(), &scratch[256], scratch, 0x9b5);
+        show_message(error_title, message_text, 0);
+        *(u32 *)&left_button_down = 0;
     } else {
-        iVar2 = ((T *)self)->fn_004a4a30(param_1);
+        u32 iVar2 = ((CompStats *)self)->find_player_record(player);
         if (iVar2 != 0) {
-            return ((T *)self)->fn_004a3250(iVar2, param_2);
+            return ((CompStats *)self)->get_player_record_stat(iVar2, stat);
         }
     }
-    return (double)*(float *)g_00968970;
+    return (double)g_00968970;
 }

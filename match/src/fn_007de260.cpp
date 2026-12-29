@@ -1,5 +1,4 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_1 {
     u8 field : 1;
 };
@@ -31,18 +30,14 @@ struct Bits7_1 {
     u8 before : 7;
     u8 field : 1;
 };
-struct T {
-    s32 fn_007de260(s32, s32, s32, s32);
-};
 
-s32 T::fn_007de260(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 RbFrance::is_france_near_ban(s32 record, s32 out_count, s32 out_extra, s32 value)
 {
-    s32 self = (s32)this;
-    if (a2 != 0) {
-        *(s8 *)a2 = 1;
+    if (out_count != 0) {
+        *(s8 *)out_count = 1;
     }
-    if (a3 != 0) {
-        *(s8 *)a3 = -1;
+    if (out_extra != 0) {
+        *(s8 *)out_extra = -1;
     }
-    return (s8)(((Bits6_1 *)(a1 + 10))->field + ((Bits5_1 *)(a1 + 10))->field + ((Bits4_1 *)(a1 + 10))->field + ((Bits3_1 *)(a1 + 10))->field + ((Bits2_1 *)(a1 + 10))->field + ((Bits1_1 *)(a1 + 10))->field + ((Bits7_1 *)(a1 + 10))->field + ((Bits0_1 *)(a1 + 12))->field + ((Bits0_1 *)(a1 + 11))->field) >= 2;
+    return (s8)(((Bits6_1 *)(record + 10))->field + ((Bits5_1 *)(record + 10))->field + ((Bits4_1 *)(record + 10))->field + ((Bits3_1 *)(record + 10))->field + ((Bits2_1 *)(record + 10))->field + ((Bits1_1 *)(record + 10))->field + ((Bits7_1 *)(record + 10))->field + ((Bits0_1 *)(record + 12))->field + ((Bits0_1 *)(record + 11))->field) >= 2;
 }

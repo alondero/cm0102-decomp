@@ -1,20 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_0083bd00(s16);
-};
-
-u8 T::fn_0083bd00(s16 a1)
+u8 ShortlistManager::position_mask_to_index(s16 mask)
 {
-    s32 self = (s32)this;
-    u32 v1;
-    u32 v2;
-    if (a1 <= 320) {
-        if (a1 != 320) {
-            if (a1 <= 132) {
-                if (a1 != 132) {
-                    v2 = a1 - 1;
-                    switch ((s32)v2) {
+    u32 high;
+    u32 low;
+    if (mask <= 320) {
+        if (mask != 320) {
+            if (mask <= 132) {
+                if (mask != 132) {
+                    low = mask - 1;
+                    switch ((s32)low) {
                     case 0:
                         return 0;
                     case 1:
@@ -36,8 +31,8 @@ u8 T::fn_0083bd00(s16 a1)
                     return 2;
                 }
             } else {
-                v1 = a1 - 136;
-                switch ((s32)v1) {
+                high = mask - 136;
+                switch ((s32)high) {
                 case 0:
                     return 5;
                 case 8:
@@ -51,7 +46,7 @@ u8 T::fn_0083bd00(s16 a1)
                 case 136:
                     goto L32_l;
                 case 152:
-                    goto L39_l;
+                    return 12;
                 default:
                     goto L43_l;
                 }
@@ -59,10 +54,10 @@ u8 T::fn_0083bd00(s16 a1)
         } else {
             goto L43_l;
         }
-    } else if (a1 <= 1040) {
-        if (a1 != 1040) {
-            if (a1 <= 544) {
-                switch (a1) {
+    } else if (mask <= 1040) {
+        if (mask != 1040) {
+            if (mask <= 544) {
+                switch (mask) {
                 default:
                     return 14;
                 case 520:
@@ -72,10 +67,10 @@ u8 T::fn_0083bd00(s16 a1)
                 case 528:
                     goto L32_l;
                 case 544:
-                    goto L39_l;
+                    return 12;
                 }
             } else {
-                switch (a1) {
+                switch (mask) {
                 case 1032:
                     break;
                 case 1028:
@@ -89,12 +84,12 @@ u8 T::fn_0083bd00(s16 a1)
         } else {
             goto L32_l;
         }
-    } else if (a1 <= 2056) {
-        switch (a1) {
+    } else if (mask <= 2056) {
+        switch (mask) {
         case 2052:
             return 3;
         case 1056:
-            goto L39_l;
+            return 12;
         case 2056:
             return 7;
         case 1088:
@@ -103,7 +98,7 @@ u8 T::fn_0083bd00(s16 a1)
             goto L43_l;
         }
     } else {
-        switch (a1) {
+        switch (mask) {
         default:
             goto L43_l;
         case 2080:
@@ -119,8 +114,6 @@ L31_l:;
 L32_l:;
     ;
     return 9;
-L39_l:;
-    ;
     return 12;
 L43_l:;
     ;

@@ -1,67 +1,35 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a78798[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    void fn_007d2b80(s32, s32);
-};
-
-void T::fn_007d2b80(s32 a1, s32 a2)
+void PorSecondB::list_clubs(s32 out_list, s32 out_count)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s16 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s16 v6;
-    s16 v7;
-    s32 v8;
-    *(s16 *)a2 = 60;
-    v8 = fn_00944e46(240);
-    *(s32 *)a1 = v8;
-    if (v8 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a78798, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 656);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        *(s16 *)a2 = 0;
+    char unused[256];
+    char unused_2[256];
+    *(s16 *)out_count = 60;
+    s32 list = allocate(240);
+    *(s32 *)out_list = list;
+    if (list == 0) {
+        REPORT_ERROR(por_second_b_source, 656);
+        *(s16 *)out_count = 0;
         return;
     }
-    v7 = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    s16 i = 0;
+    if (this->team_count > 0) {
         do {
-            *(s32 *)(*(s32 *)a1 + v7 * 4) = *(s32 *)(v7 * 59 + *(s32 *)(self + 177));
-            v7++;
-        } while (v7 < *(s16 *)(self + 62));
+            ((s32 *)*(s32 *)out_list)[i] = *(s32 *)(i * 59 + this->field_b1);
+            i++;
+        } while (i < this->team_count);
     }
-    v5 = 0;
-    v1 = 2;
-    do {
-        v2 = *(s16 *)(self + 62);
-        v4 = 0;
-        if (v2 > 0) {
+    s32 offset = 0;
+    for (s32 left = 2; left != 0; left--) {
+        s16 size = this->team_count;
+        s16 j = 0;
+        if (size > 0) {
             do {
-                *(s32 *)(*(s32 *)a1 + v2 * 4 + v4 * 4) = *(s32 *)(*(s32 *)(*(s32 *)(*(s32 *)(self + 12) + v5) + 177) + v4 * 59);
-                v2 = *(s16 *)(self + 62);
-                v4++;
-            } while (v4 < v2);
+                *(s32 *)(*(s32 *)out_list + size * 4 + j * 4) = *(s32 *)(*(s32 *)(*(s32 *)(this->stages + offset) + 177) + j * 59);
+                size = this->team_count;
+                j++;
+            } while (j < size);
         }
-        v5 = v5 + 4;
-        v1 = v1 - 1;
-    } while (v1 != 0);
+        offset += 4;
+    }
 }

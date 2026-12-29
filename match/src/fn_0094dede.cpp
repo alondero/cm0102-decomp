@@ -1,19 +1,17 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
+namespace here {
+    s32 fn_00951756(s32, s32, s32, s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_00de4408[];
-extern "C" u8 g_00de4624[];
-extern "C" s32 fn_00951756(s32, s32, s32, s32, s32, s32, s32);
-
-extern "C" u32 fn_0094dede(s32 a1, s32 a2, s32 a3)
+extern "C" u32 fn_0094dede(char *text, char *text_2, s32 value)
 {
-    s32 v1;
-    if (a3 == 0) {
+    if (value == 0) {
         return 0;
     }
-    v1 = fn_00951756(*(s32 *)g_00de4624, 1, a1, a3, a2, a3, *(s32 *)g_00de4408);
-    if (v1 == 0) {
+    s32 value_2 = here::fn_00951756(multibyte_locale, 1, (s32)text, value, (s32)text_2, value, multibyte_codepage);
+    if (value_2 == 0) {
         return 0x7fffffff;
     }
-    return v1 - 2;
+    return value_2 - 2;
 }

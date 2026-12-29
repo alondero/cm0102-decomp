@@ -1,14 +1,11 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    void fn_0077ac00(s16);
-    void fn_008ae340(s16);
+    void close_connection(s16);  // fn_008ae340
 };
 
-void T::fn_0077ac00(s16 a1)
+void NewTransferRuleScreens::disconnect_client(s16 client_number)
 {
-    s32 self = (s32)this;
-    if (a1 > 0 && a1 <= 16) {
-        ((T *)self)->fn_008ae340(*(s16 *)(self + a1 * 2 + 1208));
+    if (client_number > 0 && client_number <= 16) {
+        ((T *)this)->close_connection(((s16 *)this)[client_number + 604]);
     }
 }

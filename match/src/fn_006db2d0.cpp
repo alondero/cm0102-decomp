@@ -1,40 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae23b4[];
-void fn_0053e140(s32, s32, s32, s32, s32, s32, s32);
-void fn_00541f90(s32, s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-s32 fn_0090cfc0(s32);
-
-void fn_006db2d0(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s8 a6, u32 a7, s32 a8)
+void format_team_player_name(s32 teams, s8 player, s8 team, s32 out, s32 out_size, s8 allow_short, u32 font, s32 name_style_2)
 {
-    u8 local_258[200];
-    u8 local_190[400];
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    if (a6 != 0 && fn_0090cfc0(5) == 0) {
-        fn_0053e140(*(s32 *)(a2 * 73 + a1 + a3 * 1573 + 408), *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 412), *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 416), a4, a5, 1, *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 400));
+    char second[200];
+    s32 out_players[100];
+    s32 value;
+    if (allow_short != 0 && random_below(5) == 0) {
+        format_name_by_indexes((Club *)*(s32 *)(player * 73 + teams + team * 1573 + 408), (Club *)*(s32 *)(player * 73 + teams + team * 1573 + 412), (char *)*(s32 *)(player * 73 + teams + team * 1573 + 416), (char *)out, out_size, 1, *(s32 *)(player * 73 + teams + team * 1573 + 400));
         return;
     }
-    fn_0053e140(*(s32 *)(a2 * 73 + a1 + a3 * 1573 + 408), *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 412), *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 416), a4, a5, 5, *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 400));
-    for (v1 = 0; v1 <= 1; v1 = v1 + 1) {
-        if (v1 == 0) {
-            v3 = *(s32 *)a1;
+    format_name_by_indexes((Club *)*(s32 *)(player * 73 + teams + team * 1573 + 408), (Club *)*(s32 *)(player * 73 + teams + team * 1573 + 412), (char *)*(s32 *)(player * 73 + teams + team * 1573 + 416), (char *)out, out_size, 5, *(s32 *)(player * 73 + teams + team * 1573 + 400));
+    for (s16 i = 0; i <= 1; i++) {
+        if (i == 0) {
+            value = *(s32 *)teams;
         } else {
-            v3 = *(s32 *)(a1 + 4);
+            value = *(s32 *)(teams + 4);
         }
-        fn_00541f90(*(s32 *)g_00ae23b4 + v3 * 581, (u32)local_190, 1);
-        v2 = 0;
-        while (v2 < 100) {
-            if (*(s32 *)((u32)local_190 + v2 * 4) != 0 && (*(s32 *)*(s32 *)((u32)local_190 + v2 * 4) != *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 400) || *(s32 *)(*(s32 *)(*(s32 *)((u32)local_190 + v2 * 4) + 4) + 51) != *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 408) || *(s32 *)(*(s32 *)(*(s32 *)((u32)local_190 + v2 * 4) + 8) + 51) != *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 412) || *(s32 *)(*(s32 *)(*(s32 *)((u32)local_190 + v2 * 4) + 12) + 51) != *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 416))) {
-                fn_0053e140(*(s32 *)(*(s32 *)(*(s32 *)((u32)local_190 + v2 * 4) + 4) + 51), *(s32 *)(*(s32 *)(*(s32 *)((u32)local_190 + v2 * 4) + 8) + 51), *(s32 *)(*(s32 *)(*(s32 *)((u32)local_190 + v2 * 4) + 12) + 51), (u32)local_258, 200, 5, *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 400));
-                if (fn_0090c1d0(a4, (u32)local_258, 1, 0) == 0) {
-                    fn_0053e140(*(s32 *)(a2 * 73 + a1 + a3 * 1573 + 408), *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 412), *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 416), a4, a5, a8, *(s32 *)(a2 * 73 + a1 + a3 * 1573 + 400));
+        get_combined_squad(&clubs[value], (u32)out_players, 1);
+        s16 count = 0;
+        while (count < 100) {
+            if (out_players[count] != 0 && (*(s32 *)out_players[count] != *(s32 *)(player * 73 + teams + team * 1573 + 400) || *(s32 *)(*(s32 *)(out_players[count] + 4) + 51) != *(s32 *)(player * 73 + teams + team * 1573 + 408) || *(s32 *)(*(s32 *)(out_players[count] + 8) + 51) != *(s32 *)(player * 73 + teams + team * 1573 + 412) || *(s32 *)(*(s32 *)(out_players[count] + 12) + 51) != *(s32 *)(player * 73 + teams + team * 1573 + 416))) {
+                format_name_by_indexes((Club *)*(s32 *)(*(s32 *)(out_players[count] + 4) + 51), (Club *)*(s32 *)(*(s32 *)(out_players[count] + 8) + 51), (char *)*(s32 *)(*(s32 *)(out_players[count] + 12) + 51), second, 200, 5, *(s32 *)(player * 73 + teams + team * 1573 + 400));
+                if (compare_text_folded((char *)out, second, 1, 0) == 0) {
+                    format_name_by_indexes((Club *)*(s32 *)(player * 73 + teams + team * 1573 + 408), (Club *)*(s32 *)(player * 73 + teams + team * 1573 + 412), (char *)*(s32 *)(player * 73 + teams + team * 1573 + 416), (char *)out, out_size, name_style_2, *(s32 *)(player * 73 + teams + team * 1573 + 400));
                     return;
                 }
             }
-            v2 = v2 + 1;
+            count++;
         }
     }
 }

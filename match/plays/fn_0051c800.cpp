@@ -2,154 +2,154 @@
 #include "classes.h"
 void before() {}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b55ac[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 cup_source[];  // g_009b55ac
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void delete_object(s32);  // fn_00944c94
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct fn_00549ef0 { u8 body[0x8]; fn_00549ef0(s16, s16); };
 struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
 struct T {
-    Date fn_00417c10(s32);
-    void fn_0051c410(s32);
-    u32 fn_0051c800(s32);
-    void fn_0051cb90(s32, s32, s32);
-    void fn_0051ebe0(s32, s32);
-    Date fn_0054c5b0(s32);
+    Date copy_date(s32);  // fn_00417c10
+    void draw_round(s32);  // fn_0051c410
+    u32 advance_to_round(s32);  // fn_0051c800
+    void schedule_tie_match(s32, s32, s32);  // fn_0051cb90
+    void move_clashing_matches(s32, s32);  // fn_0051ebe0
+    Date fn_0054c5b0(s32);  // add_days_to_date
 };
 
-u32 T::fn_0051c800(s32 a1)
+u32 T::advance_to_round(s32 round)
 {
     s32 self = (s32)this;
-    s32 local_100028;
-    s32 local_100020;
-    s32 local_100010;
-    s32 local_100008;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s16 v16;
-    s32 v17;
-    s16 v18;
-    s32 v19;
-    v19 = *(s32 *)(self + 69);
-    *&local_100020 = *(s32 *)*(s32 *)(self + 4);
-    if (v19 == 0) {
-        v1 = 1;
-    } else if (a1 > *(s16 *)(self + 60) - 1 || a1 < 0) {
+    s32 value;
+    s32 value_2;
+    s32 unused;
+    s32 value_3;
+    s32 result;
+    s8 value_4;
+    s32 value_5;
+    s32 current_round;
+    s32 draw_date;
+    s16 count;
+    s32 value_6;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 unused_2;
+    s32 tie;
+    s32 unused_3;
+    s32 tie_count;
+    s32 value_10;
+    s16 value_11;
+    s32 value_12;
+    s16 value_13;
+    s32 value_14;
+    value_14 = *(s32 *)(self + 69);
+    *&value_2 = *(s32 *)*(s32 *)(self + 4);
+    if (value_14 == 0) {
+        result = 1;
+    } else if (round > *(s16 *)(self + 60) - 1 || round < 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009b55ac, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 2660);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)cup_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 2660);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
-        v1 = -1;
+        result = -1;
     } else {
-        if (*(s8 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + 52) == 0) {
-            ((T *)self)->fn_0051c410(a1);
+        if (*(s8 *)(*(s32 *)(*(s32 *)(self + 173) + round * 4) + 52) == 0) {
+            ((T *)self)->draw_round(round);
         }
-        v4 = *(s8 *)(self + 171);
-        *&local_100028 = 0;
-        v10 = *(s32 *)(self + 163);
-        v3 = v4 * 104;
-        v14 = *(s16 *)(v10 + v3 + 26);
-        *&local_100008 = v14;
-        if (v14 > 0) {
-            v17 = *(s32 *)(*(s32 *)(self + 173) + v4 * 4);
+        current_round = *(s8 *)(self + 171);
+        *&value = 0;
+        value_9 = *(s32 *)(self + 163);
+        value_5 = current_round * 104;
+        tie_count = *(s16 *)(value_9 + value_5 + 26);
+        *&value_3 = tie_count;
+        if (tie_count > 0) {
+            value_12 = *(s32 *)(*(s32 *)(self + 173) + current_round * 4);
             do {
-                v18 = *(s16 *)v17;
-                if (v18 != -1 && *(s32 *)(*(s32 *)(self + 167) + v18 * 6) == 0) {
+                value_13 = *(s16 *)value_12;
+                if (value_13 != -1 && *(s32 *)(*(s32 *)(self + 167) + value_13 * 6) == 0) {
                     goto L22_l;
                 }
-                v16 = *(s16 *)(v17 + 2);
-                if (v16 != -1 && *(s32 *)(*(s32 *)(self + 167) + v16 * 6) == 0) {
+                value_11 = *(s16 *)(value_12 + 2);
+                if (value_11 != -1 && *(s32 *)(*(s32 *)(self + 167) + value_11 * 6) == 0) {
                     goto L22_l;
                 }
-                v14 = *&local_100008;
-                v15 = *&local_100028 + 1;
-                v17 = v17 + 53;
-                *&local_100028 = v15;
-            } while (v15 < v14);
+                tie_count = *&value_3;
+                value_10 = *&value + 1;
+                value_12 += 53;
+                *&value = value_10;
+            } while (value_10 < tie_count);
             goto L13_l;
         L22_l:;
             ;
-            v9 = a1 * 104;
-            Date o_frame_0(*(s16 *)(v9 + v10), (s16)(*(s8 *)(v9 + v10 + 2) + *(s16 *)(self + 64)));
-            ((T *)(u32)(u8 *)&o_frame_0)->fn_00417c10((u32)&(((Plain *)(u32)(u8 *)&o_frame_0)->fn_0054c5b0(1)));
-            *(s16 *)(v9 + *(s32 *)(self + 163)) = *(s16 *)&o_frame_0;
-            v6 = a1 + 1;
-            *(s8 *)(v9 + *(s32 *)(self + 163) + 2) = *(s8 *)((u8 *)&o_frame_0 + 2) - *(s8 *)(self + 64);
-            if (v6 < *(s16 *)(self + 60)) {
+            value_8 = round * 104;
+            Date date(*(s16 *)(value_8 + value_9), (s16)(*(s8 *)(value_8 + value_9 + 2) + *(s16 *)(self + 64)));
+            ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
+            *(s16 *)(value_8 + *(s32 *)(self + 163)) = *(s16 *)&date;
+            count = round + 1;
+            *(s8 *)(value_8 + *(s32 *)(self + 163) + 2) = *(s8 *)((u8 *)&date + 2) - *(s8 *)(self + 64);
+            if (count < *(s16 *)(self + 60)) {
                 do {
-                    v7 = v6 * 104;
-                    Date o_frame_1c(*(s16 *)(v7 + *(s32 *)(self + 163)), (s16)(*(s8 *)(v7 + *(s32 *)(self + 163) + 2) + *(s16 *)(self + 64)));
-                    v8 = *(s32 *)&o_frame_0;
-                    if (date_later((u32)(u8 *)&o_frame_0, (u32)(u8 *)&o_frame_1c) != 0) {
-                        *(s16 *)(v7 + *(s32 *)(self + 163)) = v8;
-                        *(s8 *)(v7 + *(s32 *)(self + 163) + 2) = *(s8 *)((u8 *)&o_frame_0 + 2) - *(s8 *)(self + 64);
+                    value_6 = count * 104;
+                    Date o_frame_1c(*(s16 *)(value_6 + *(s32 *)(self + 163)), (s16)(*(s8 *)(value_6 + *(s32 *)(self + 163) + 2) + *(s16 *)(self + 64)));
+                    value_7 = *(s32 *)&date;
+                    if (date_later((u32)(u8 *)&date, (u32)(u8 *)&o_frame_1c) != 0) {
+                        *(s16 *)(value_6 + *(s32 *)(self + 163)) = value_7;
+                        *(s8 *)(value_6 + *(s32 *)(self + 163) + 2) = *(s8 *)((u8 *)&date + 2) - *(s8 *)(self + 64);
                     }
-                    v6 = v6 + 1;
-                } while (v6 < *(s16 *)(self + 60));
+                    count++;
+                } while (count < *(s16 *)(self + 60));
             }
-            v1 = 1;
-            return v1;
+            result = 1;
+            return result;
         }
     L13_l:;
         ;
-        v12 = 0;
-        if (v14 > 0) {
+        tie = 0;
+        if (tie_count > 0) {
             do {
-                if (*(s8 *)(*(s32 *)(*(s32 *)(self + 173) + v4 * 4) + v12 * 53 + 52) == 1) {
-                    ((T *)self)->fn_0051cb90(v4, v12, 1);
+                if (*(s8 *)(*(s32 *)(*(s32 *)(self + 173) + current_round * 4) + tie * 53 + 52) == 1) {
+                    ((T *)self)->schedule_tie_match(current_round, tie, 1);
                 }
-                if (*(s8 *)(*(s32 *)(*(s32 *)(self + 173) + v4 * 4) + v12 * 53 + 52) == 2) {
-                    ((T *)self)->fn_0051cb90(v4, v12, 0);
-                    if (*(s32 *)(g_00adadfc + *&local_100020 * 4) == 0) {
+                if (*(s8 *)(*(s32 *)(*(s32 *)(self + 173) + current_round * 4) + tie * 53 + 52) == 2) {
+                    ((T *)self)->schedule_tie_match(current_round, tie, 0);
+                    if (*(s32 *)(g_00adadfc + *&value_2 * 4) == 0) {
                         goto L38_l;
                     }
                 }
-                v12 = v12 + 1;
-            } while (v12 < *(s16 *)(v3 + *(s32 *)(self + 163) + 26));
+                tie++;
+            } while (tie < *(s16 *)(value_5 + *(s32 *)(self + 163) + 26));
         }
-        v5 = (u32)new fn_00549ef0(*(s16 *)(v3 + *(s32 *)(self + 163) + 3), (s16)(*(s8 *)(v3 + *(s32 *)(self + 163) + 5) + *(s16 *)(self + 64)));
-        ((T *)self)->fn_0051ebe0(v5, v4);
-        if (v5 != 0) {
-            fn_00944c94(v5);
+        draw_date = (u32)new fn_00549ef0(*(s16 *)(value_5 + *(s32 *)(self + 163) + 3), (s16)(*(s8 *)(value_5 + *(s32 *)(self + 163) + 5) + *(s16 *)(self + 64)));
+        ((T *)self)->move_clashing_matches(draw_date, current_round);
+        if (draw_date != 0) {
+            delete_object(draw_date);
         }
-        if (*(s32 *)(g_00adadfc + *&local_100020 * 4) == 0) {
-            v1 = 1;
-            return v1;
+        if (*(s32 *)(g_00adadfc + *&value_2 * 4) == 0) {
+            result = 1;
+            return result;
         }
-        if (*(s16 *)(v3 + *(s32 *)(self + 163) + 7) != 140) {
+        if (*(s16 *)(value_5 + *(s32 *)(self + 163) + 7) != 140) {
             *(s8 *)(self + 171) += 1;
         }
-        v2 = *(s8 *)(self + 171);
-        if (*(s8 *)(self + 172) < v2) {
-            *(s8 *)(self + 172) = v2;
+        value_4 = *(s8 *)(self + 171);
+        if (*(s8 *)(self + 172) < value_4) {
+            *(s8 *)(self + 172) = value_4;
         }
     L38_l:;
         ;
-        v1 = 1;
+        result = 1;
     }
-    return v1;
+    return result;
 }

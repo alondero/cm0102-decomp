@@ -1,62 +1,40 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099ca94[];
-extern "C" u8 g_00adae10[];
-extern "C" u8 g_00ae23c4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s16 fn_004ae4f0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_004ad1a0();
-void fn_004ad250();
+#include "game.h"
 struct T {
-    float fn_004a3250(s32, s8);
-    s32 fn_004a4dc0(s8, s32, s32, s16);
+    s32 get_sorted_player_records(s8, s32, s32, s16);  // fn_004a4dc0
 };
+extern "C" s32 *memcpy(s32 *, s32 *, u32);
+namespace here {
+    s16 fn_004ae4f0(s32);
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-s32 T::fn_004a4dc0(s8 a1, s32 a2, s32 a3, s16 a4)
+s32 T::get_sorted_player_records(s8 stat, s32 out_count, s32 limit, s16 position_mask)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    if (*(s32 *)(((s32)this) + 25) == 0) {
-        *(s32 *)a2 = 0;
+    char unused[256];
+    char unused_2[256];
+    if (*(s32 *)((s32)this + 25) == 0) {
+        *(s32 *)out_count = 0;
     } else {
-        if (a3 < 0) {
-            a3 = *(s32 *)(((s32)this) + 33);
+        if (limit < 0) {
+            limit = *(s32 *)((s32)this + 33);
         }
-        if (*(s8 *)(((s32)this) + 37) != a1) {
-            if (a1 == 17 && *(s8 *)(((s32)this) + 24) != -1) {
-                *(s8 *)(((s32)this) + 24) = -1;
-                *(s32 *)g_00adae10 = ((s32)this);
-                fn_00945333(*(s32 *)(((s32)this) + 12), *(s32 *)(((s32)this) + 20), 118, (u32)fn_004ad1a0);
+        if (*(s8 *)((s32)this + 37) != stat) {
+            if (stat == 17 && *(s8 *)((s32)this + 24) != -1) {
+                *(s8 *)((s32)this + 24) = -1;
+                sorting_stats = (CompStats *)this;
+                here::fn_00945333(*(s32 *)((s32)this + 12), *(s32 *)((s32)this + 20), 118, (u32)compare_club_records);
             }
-            *(s8 *)(((s32)this) + 37) = a1;
-            *(s32 *)g_00adae10 = ((s32)this);
-            fn_00945333(*(s32 *)(((s32)this) + 25), *(s32 *)(((s32)this) + 33), 45, (u32)fn_004ad250);
+            *(s8 *)((s32)this + 37) = stat;
+            sorting_stats = (CompStats *)this;
+            here::fn_00945333(*(s32 *)((s32)this + 25), *(s32 *)((s32)this + 33), 45, (u32)compare_player_records);
         }
-        v8 = *(s32 *)(((s32)this) + 33);
-        *(s32 *)a2 = v8;
-        if (v8 > 0) {
+        s32 value = *(s32 *)((s32)this + 33);
+        *(s32 *)out_count = value;
+        if (value > 0) {
             while (1) {
-                if (((T *)((s32)this))->fn_004a3250(*(s32 *)a2 * 45 + *(s32 *)(((s32)this) + 25) - 45, a1) == 0.0f) {
-                    v7 = *(s32 *)a2 -= 1;
-                    if (v7 <= 0) {
+                if (((CompStats *)this)->get_player_record_stat(*(s32 *)out_count * 45 + *(s32 *)((s32)this + 25) - 45, stat) == 0.0f) {
+                    s32 value_2 = *(s32 *)out_count -= 1;
+                    if (value_2 <= 0) {
                         break;
                     }
                 } else {
@@ -64,38 +42,31 @@ s32 T::fn_004a4dc0(s8 a1, s32 a2, s32 a3, s16 a4)
                 }
             }
         }
-        v6 = *(s32 *)a2;
-        if (v6 != 0) {
-            v1 = fn_00944e46(v6 * 45);
-            if (v1 == 0) {
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_0099ca94, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 3526);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
-                *(s32 *)a2 = 0;
+        s32 value_3 = *(s32 *)out_count;
+        if (value_3 != 0) {
+            s32 copy = allocate(value_3 * 45);
+            if (copy == 0) {
+                REPORT_ERROR(comp_stats_source, 3526);
+                *(s32 *)out_count = 0;
                 return 0;
             }
-            v2 = 0;
-            v3 = 0;
-            v2 = 0;
-            v3 = 0;
-            if (*(s32 *)a2 > 0) {
-                v4 = 0;
-                v5 = v1;
+            s32 kept = 0;
+            s32 index = 0;
+            kept = 0;
+            index = 0;
+            if (*(s32 *)out_count > 0) {
+                s32 value_4 = 0;
+                s32 value_5 = copy;
                 while (1) {
-                    if (v2 < a3) {
-                        if ((a4 == -1 || (s16)(fn_004ae4f0(*(s32 *)g_00ae23c4 + *(s32 *)(v4 + *(s32 *)(((s32)this) + 25)) * 70) & a4) != 0) && ((T *)((s32)this))->fn_004a3250(v4 + *(s32 *)(((s32)this) + 25), a1) != 0.0f) {
-                            memcpy((s32 *)v5, (s32 *)(v4 + *(s32 *)(((s32)this) + 25)), 45);
-                            v2 = v2 + 1;
-                            v5 = v5 + 45;
+                    if (kept < limit) {
+                        if ((position_mask == -1 || (s16)(here::fn_004ae4f0((s32)&players[*(s32 *)(value_4 + *(s32 *)((s32)this + 25))]) & position_mask) != 0) && ((CompStats *)this)->get_player_record_stat(value_4 + *(s32 *)((s32)this + 25), stat) != 0.0f) {
+                            memcpy((s32 *)value_5, (s32 *)(value_4 + *(s32 *)((s32)this + 25)), 45);
+                            kept++;
+                            value_5 += 45;
                         }
-                        v3 = v3 + 1;
-                        v4 = v4 + 45;
-                        if (v3 >= *(s32 *)a2) {
+                        index++;
+                        value_4 += 45;
+                        if (index >= *(s32 *)out_count) {
                             break;
                         }
                     } else {
@@ -103,8 +74,8 @@ s32 T::fn_004a4dc0(s8 a1, s32 a2, s32 a3, s16 a4)
                     }
                 }
             }
-            *(s32 *)a2 = v2;
-            return v1;
+            *(s32 *)out_count = kept;
+            return copy;
         }
     }
     return 0;

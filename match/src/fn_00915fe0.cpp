@@ -1,12 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_00915fe0();
-};
-
-s32 T::fn_00915fe0()
+s32 WcConcacafCup::reset_draw_flag()
 {
-    s32 self = (s32)this;
-    *(s8 *)(self + 177) = 0;
+    this->field_b1 = 0;
     return 1;
 }

@@ -1,14 +1,11 @@
 #include "match.h"
 
 
-void fn_009387f0(s32 a1)
+void fn_009387f0(s32 context)
 {
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    v1 = *(s32 *)(a1 + 40);
-    v3 = *(s32 *)(a1 + 32) -= 4;
-    v2 = *(s16 *)v3;
-    *(s16 *)(v1 + 136) = v2;
-    *(s32 *)(v1 + 96) = ((s32 (*)(s32, s32))*(s32 *)(v1 + 152))(v1, v2);
+    s32 graphics = *(s32 *)(context + 40);
+    s32 stack_top = *(s32 *)(context + 32) -= 4;
+    s16 width = *(s16 *)stack_top;
+    *(s16 *)(graphics + 136) = width;
+    *(s32 *)(graphics + 96) = ((s32 (*)(s32, s32))*(s32 *)(graphics + 152))(graphics, width);
 }

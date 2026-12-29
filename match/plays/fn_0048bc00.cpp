@@ -1,72 +1,58 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" u8 g_00b74450[];
-s32 fn_00540a50(s32, s32, s32);
-void fn_0048bd20();
-void fn_0048c290();
-void fn_005a8f60();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
-
-void fn_0048bc00(s32 a1, s32 a2)
+void open_coach_report_screen(Person *coach, Person *player)
 {
-    u8 whole_frame[32];
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v3 = 0;
-    if (a1 != 0 && a2 != 0) {
-        v1 = *(s32 *)(a2 + 57);
-        if (v1 != 0 && ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0048bd20, (u32)fn_0048c290, 1, (u32)fn_005a8f60, 0) != 0) {
-            v11 = *(s32 *)(v1 + 211);
-            v6 = 0;
-            if (v11 != 0) {
-                v6 = 0;
-                if (*(s32 *)(v11 + 105) != 0) {
-                    v6 = 0;
-                    if (a1 != v11) {
-                        *(s32 *)(*(u8 (*)[24])(whole_frame + 8)) = v11;
-                        v6 = 1;
+    struct Frame {
+        u8 unused[4];
+        s32 out_info;
+        s32 values[6];
+    } frame;
+    Club *club;
+    Club *linked_club;
+    Person **person;
+    Person *coach_slot;
+    Person **coach_slots;
+    Person *assistant;
+    s32 selected_mask = 0;
+    if (coach != 0 && player != 0) {
+        club = player->club;
+        if (club != 0 && screens.open_page((u32)draw_coach_report_page, (char *)(u32)click_coach_report_page, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
+            assistant = club->assistant_manager;
+            s32 value = 0;
+            if (assistant != 0) {
+                value = 0;
+                if (assistant->non_player != 0) {
+                    value = 0;
+                    if (coach != assistant) {
+                        frame.values[0] = (s32)assistant;
+                        value = 1;
                     }
                 }
             }
-            v5 = v6;
-            v10 = v1 + 415;
-            v8 = 5;
-            do {
-                v9 = *(s32 *)v10;
-                if (v9 != 0 && *(s32 *)(v9 + 105) != 0 && a1 != v9) {
-                    *(s32 *)((u32)(*(u8 (*)[24])(whole_frame + 8)) + v5++ * 4) = v9;
+            s8 coach_count = value;
+            coach_slots = club->coaches;
+            for (s32 left = 5; left != 0; left--) {
+                coach_slot = *coach_slots;
+                if (coach_slot != 0 && coach_slot->non_player != 0 && coach != coach_slot) {
+                    frame.values[coach_count++] = (s32)coach_slot;
                 }
-                v10 = v10 + 4;
-                v8 = v8 - 1;
-            } while (v8 != 0);
-            if (v5 != 0) {
-                v7 = (u32)(*(u8 (*)[24])(whole_frame + 8));
-                for (v4 = 0; v4 < v5; v4 = v4 + 1, v7 = v7 + 4) {
-                    if (a2 == *(s32 *)v7) {
-                        v3 = 1 << v4;
+                coach_slots++;
+            }
+            if (coach_count != 0) {
+                person = (Person **)frame.values;
+                for (s32 index = 0; index < coach_count; index = index + 1, person = person + 1) {
+                    if (player == *person) {
+                        selected_mask = 1 << index;
                     }
                 }
-                ((T *)(u32)g_00b74450)->fn_007ff270(0, *(s32 *)a1, 0);
-                ((T *)(u32)g_00b74450)->fn_007ff270(1, v3, 0);
-                v2 = fn_00540a50(v1, (u32)&(*(s32 *)(whole_frame + 4)), 1);
-                if (v2 != 0 && *&(*(s32 *)(whole_frame + 4)) == 0) {
-                    v1 = v2;
+                screens.set_page_value(0, *(s32 *)coach, 0);
+                screens.set_page_value(1, selected_mask, 0);
+                linked_club = get_linked_club(club, (Person *)&frame.out_info, 1);
+                if (linked_club != 0 && frame.out_info == 0) {
+                    club = linked_club;
                 }
-                ((T *)(u32)g_00b74450)->fn_007ff270(2, *(s32 *)v1, 0);
+                screens.set_page_value(2, *(s32 *)club, 0);
             }
         }
     }

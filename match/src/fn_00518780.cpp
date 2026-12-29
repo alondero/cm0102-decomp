@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00518780();
-};
-
-void T::fn_00518780()
+void Cup::start_new_season_2()
 {
-    s32 self = (s32)this;
-    *(s8 *)(self + 177) = 0;
+    *(s8 *)&this->table_entries = 0;
 }

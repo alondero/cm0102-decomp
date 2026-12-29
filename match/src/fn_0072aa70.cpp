@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0072aa70()
+void exit_nothing()
 {
-
 }

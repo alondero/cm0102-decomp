@@ -1,104 +1,92 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 struct Held4 { u8 gap[0x4]; Date date; Held4() {} ~Held4() {} };
 struct Held4td { u8 gap[0x4]; Date date; u8 rest[0x1]; Held4td() {} ~Held4td() {} };
 struct Held8t11 { u8 gap[0x8]; Date date; u8 rest[0x1]; Held8t11() {} ~Held8t11() {} };
-
-extern "C" u8 g_009880e8[];
-extern "C" s32 g_00dd7110;
 extern "C" s32 abs(s32);
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932c30(s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct T {
-    u8 fn_00418670(s32);
-    void fn_0068d0d0(s32, s32);
-};
+void before() {}
 
-u8 T::fn_00418670(s32 a1)
+u8 AwardShortlist::load_awol(char *save_file)
 {
-    s32 self = (s32)this;
-    u8 frame__0[8];
-    s32 local_48;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    Held4 o_frame_8;
-    Held4td o_frame_14;
-    Held8t11 o_frame_24;
-    if (a1 != 0) {
-        *&local_48 = fn_009326e0(a1, (u32)g_009880e8, 0, 22, 4);
-        if (*&local_48 != 0) {
-            if (fn_00932c30((u32)((u8 *)&frame__0 + 4), 4, 1, *&local_48) != 1) {
-                fn_00932b00((u32)&local_48);
+    s32 *self = (s32 *)this;
+    char frame__0[8];
+    s32 result;
+    s32 i;
+    LinkedList *linked_list;
+    s32 unused;
+    s32 j;
+    LinkedList *linked_list_2;
+    s32 unused_2;
+    s32 k;
+    s32 value;
+    s32 unused_3;
+    s32 buffered;
+    char *allocate_2;
+    s32 value_2;
+    Held4 held4;
+    Held4td held4td;
+    Held8t11 held8t11;
+    if (save_file != 0) {
+        result = (s32)open_zip_entry(save_file, g_009880e8, 0, 22, 4);
+        if (result != 0) {
+            if (read_buffered((char *)(u32)((u8 *)&frame__0 + 4), 4, 1, (char *)result) != 1) {
+                flush_buffered((u32)&result);
                 return 0;
             }
-            v12 = *(s32 *)((u8 *)&frame__0 + 4);
-            if (v12 != 0) {
-                v11 = fn_00944e46(v12);
-                *(s32 *)(self + 12) = v11;
-                if (v11 != 0) {
-                    v10 = fn_00932c30(v11, 1, *(s32 *)((u8 *)&frame__0 + 4), *&local_48);
-                    if (v10 == *(s32 *)((u8 *)&frame__0 + 4) && fn_00932c30((u32)(u8 *)&frame__0, 4, 1, *&local_48) == 1) {
-                        v8 = (u32)new fn_0068d020();
-                        *(s32 *)self = v8;
-                        for (v7 = 0; v7 < *(s32 *)&frame__0; v7 = v7 + 1) {
-                            if (fn_00932c30((u32)(u8 *)&o_frame_8, 12, 1, *&local_48) != 1) {
+            value_2 = *(s32 *)((u8 *)&frame__0 + 4);
+            if (value_2 != 0) {
+                allocate_2 = (char *)allocate(value_2);
+                self[3] = (s32)allocate_2;
+                if (allocate_2 != 0) {
+                    buffered = read_buffered(allocate_2, 1, *(s32 *)((u8 *)&frame__0 + 4), (char *)result);
+                    if (buffered == *(s32 *)((u8 *)&frame__0 + 4) && read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) == 1) {
+                        value = (u32)(new fn_0068d020());
+                        *self = value;
+                        for (k = 0; k < *(s32 *)&frame__0; k++) {
+                            if (read_buffered((char *)&held4, 12, 1, (char *)result) != 1) {
                                 goto L16_l;
                             }
-                            ((T *)*(s32 *)self)->fn_0068d0d0((u32)(u8 *)&o_frame_8, 12);
+                            ((LinkedList *)*self)->append_item((u32)&held4, 12);
                         }
-                        if (fn_00932c30((u32)(u8 *)&frame__0, 4, 1, *&local_48) == 1) {
-                            v5 = (u32)new fn_0068d020();
-                            *(s32 *)(self + 4) = v5;
-                            for (v4 = 0; v4 < *(s32 *)&frame__0; v4 = v4 + 1) {
-                                if (fn_00932c30((u32)(u8 *)&o_frame_14, 13, 1, *&local_48) != 1) {
+                        if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) == 1) {
+                            linked_list_2 = (LinkedList *)(u32)(new fn_0068d020());
+                            self[1] = (s32)linked_list_2;
+                            for (j = 0; j < *(s32 *)&frame__0; j++) {
+                                if (read_buffered((char *)&held4td, 13, 1, (char *)result) != 1) {
                                     goto L28_l;
                                 }
-                                ((T *)*(s32 *)(self + 4))->fn_0068d0d0((u32)(u8 *)&o_frame_14, 13);
+                                ((LinkedList *)self[1])->append_item((u32)&held4td, 13);
                             }
-                            v2 = (u32)new fn_0068d020();
-                            *(s32 *)(self + 8) = v2;
-                            if (abs(g_00dd7110) > 0x3e005) {
-                                if (fn_00932c30((u32)(u8 *)&frame__0, 4, 1, *&local_48) != 1) {
+                            linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                            self[2] = (s32)linked_list;
+                            if (abs(save_version) > 0x3e005) {
+                                if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)result) != 1) {
                                     goto L28_l;
                                 }
-                                for (v1 = 0; v1 < *(s32 *)&frame__0; v1 = v1 + 1) {
-                                    if (fn_00932c30((u32)(u8 *)&o_frame_24, 17, 1, *&local_48) != 1) {
+                                for (i = 0; i < *(s32 *)&frame__0; i++) {
+                                    if (read_buffered((char *)&held8t11, 17, 1, (char *)result) != 1) {
                                         goto L8_l;
                                     }
-                                    ((T *)*(s32 *)(self + 8))->fn_0068d0d0((u32)(u8 *)&o_frame_24, 17);
+                                    ((LinkedList *)self[2])->append_item((u32)&held8t11, 17);
                                 }
                             }
-                            fn_00932b00((u32)&local_48);
+                            flush_buffered((u32)&result);
                             return 1;
                         }
                     L16_l:;
                         ;
-                        fn_00932b00((u32)&local_48);
+                        flush_buffered((u32)&result);
                         return 0;
                     }
                 }
             L8_l:;
                 ;
-                fn_00932b00((u32)&local_48);
+                flush_buffered((u32)&result);
                 return 0;
             }
         L28_l:;
             ;
-            fn_00932b00((u32)&local_48);
+            flush_buffered((u32)&result);
         }
     }
     return 0;

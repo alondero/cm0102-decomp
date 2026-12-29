@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_005961c0();
-};
-
-s32 T::fn_005961c0()
+Finance *Finance::get_self()
 {
-    s32 self = (s32)this;
-    return self;
+    return this;
 }

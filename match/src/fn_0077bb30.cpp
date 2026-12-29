@@ -1,30 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    void fn_007ff270(s32, s32, s32);
-};
-
-s32 fn_0077bb30(s32 a1)
+s32 run_transfer_rules_click(s32 widget)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    v5 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v5 == 1) {
-        v3 = row_second((u32)g_00b74450, (s16)a1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, v3, 0);
+    s32 command = row_first_or_usual((u32)&screens, (s16)widget);
+    if (command == 1) {
+        s32 tab = row_second((u32)&screens, (s16)widget);
+        screens.set_page_value(0, tab, 0);
         return -11;
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 menu_result = run_menubar_action(widget);
+    if (menu_result == 0) {
+        s32 link_result = follow_screen_link(widget);
+        return link_result;
     }
-    return v2;
+    return menu_result;
 }

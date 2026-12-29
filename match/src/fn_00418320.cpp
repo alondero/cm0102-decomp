@@ -1,13 +1,8 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_00418320();
-};
 
-void T::fn_00418320()
+void AwardShortlist2::clear_nominees()
 {
-    s32 self = (s32)this;
-    *(s16 *)(self + 4) = 0;
-    memset((s32 *)(self + 8), -1, 32);
+    this->nominee_count = 0;
+    memset((s32 *)this->manager_votes, -1, 32);
 }

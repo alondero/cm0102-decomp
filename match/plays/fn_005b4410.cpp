@@ -1,76 +1,63 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
+#pragma pack(1)
 struct T {
     s32 fn_005b3c70(s32, s32, s32, s32);
-    u32 fn_005b4410(s8, u32, u32);
 };
 
-u32 T::fn_005b4410(s8 a1, u32 a2, u32 a3)
+u32 Formation::find_man_at_place(s8 half, u32 point, u32 place)
 {
-    u8 whole_frame[520];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v2 = 0;
-    if (a1 < 0 || a1 > 1) {
+    struct Frame {
+        u8 unused[4];
+        s32 value;
+        u8 unused_2[512];
+    } frame;
+    s32 result;
+    s32 result_2 = 0;
+    if (half < 0 || half > 1) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1107);
-            v1 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(formation_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 1107);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
         return 0;
     }
-    if ((s16)a2 >= 0 && (s16)a2 <= 2) {
-        v4 = a2 >> 16;
-        if ((s16)v4 >= 0 && (s16)v4 <= 3) {
-            if ((s16)a3 >= 0 && (s16)a3 <= 26) {
-                v3 = a3 >> 16;
-                if ((s16)v3 >= 0 && (s16)v3 <= 35) {
+    if ((s16)point >= 0 && (s16)point <= 2) {
+        s32 value_2 = point >> 16;
+        if ((s16)value_2 >= 0 && (s16)value_2 <= 3) {
+            if ((s16)place >= 0 && (s16)place <= 26) {
+                s32 value_3 = place >> 16;
+                if ((s16)value_3 >= 0 && (s16)value_3 <= 35) {
                     do {
-                        ((T *)self)->fn_005b3c70(v2, a1, a2, (u32)&(*(s32 *)(whole_frame + 4)));
-                        if (*(s16 *)&(*(s32 *)(whole_frame + 4)) == (s16)a3 && *(s16 *)((u8 *)&(*(s32 *)(whole_frame + 4)) + 2) == (s16)(a3 >> 16)) {
-                            return (u8)v2;
+                        ((T *)this)->fn_005b3c70(result_2, half, point, (u32)&frame.value);
+                        if (*(s16 *)&frame.value == (s16)place && *(s16 *)((u8 *)&frame.value + 2) == (s16)(place >> 16)) {
+                            return (u8)result_2;
                         }
-                        v2 = v2 + 1;
-                    } while (v2 < 11);
+                        result_2++;
+                    } while (result_2 < 11);
                     return 255;
                 }
             }
             {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1125);
-                v1 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+                char file_name_1[256];
+                char file_type_2[256];
+                split_path(formation_source, 0, 0, file_name_1, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 1125);
+                result = show_message(error_title, message_text, 0);
+                left_button_down = 0;
             }
             return 0;
         }
     }
     {
-        u8 file_name_3[256];
-        u8 file_type_4[256];
-        fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name_3, (s32)file_type_4);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 1116);
-        v1 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        char file_name_3[256];
+        char file_type_4[256];
+        split_path(formation_source, 0, 0, file_name_3, file_type_4);
+        print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 1116);
+        result = show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
     return 0;
 }

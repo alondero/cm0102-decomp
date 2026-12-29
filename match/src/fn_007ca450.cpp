@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf814[];
-
-s32 fn_007ca450(s32 a1, s32 a2)
+s32 compare_top_division_first(s32 first, s32 second)
 {
-    return (s8)(*(s32 *)*(s32 *)(*(s32 *)a1 + 96) != *(s32 *)g_009cf814 ? 2 : 1) - (s8)(*(s32 *)*(s32 *)(*(s32 *)a2 + 96) != *(s32 *)g_009cf814 ? 2 : 1);
+    return (s8)(*(s32 *)*(s32 *)(*(s32 *)first + 96) != g_009cf814 ? 2 : 1) - (s8)(*(s32 *)*(s32 *)(*(s32 *)second + 96) != g_009cf814 ? 2 : 1);
 }

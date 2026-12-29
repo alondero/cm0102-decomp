@@ -1,24 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_005f2c00();
-void fn_005f31c0();
-void fn_005f33d0();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    s32 fn_007ff270(s32, s32, s32);
-};
-
-u32 fn_005f2b80(s32 a1)
+u32 open_history_index(s32 category)
 {
-    s32 v1;
-    v1 = ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_005f2c00, (u32)fn_005f31c0, 0, (u32)fn_005f33d0, 0);
-    if (v1 != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, a1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, 0, 0);
-        v1 = ((T *)(u32)g_00b74450)->fn_007ff270(4, 0, 0);
+    s32 result = screens.open_page((u32)draw_history_index, (char *)(u32)respond_history_index_input, 0, (char *)(u32)close_history_index, 0);
+    if (result != 0) {
+        screens.set_page_value(0, category, 0);
+        screens.set_page_value(1, 0, 0);
+        screens.set_page_value(2, 0, 0);
+        screens.set_page_value(3, 0, 0);
+        result = screens.set_page_value(4, 0, 0);
     }
-    return v1;
+    return result;
 }

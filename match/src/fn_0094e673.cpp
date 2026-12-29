@@ -1,64 +1,53 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
-extern "C" u8 g_00de2fb4[];
-extern "C" u8 g_00de2ff8[];
-extern "C" u8 g_00de462c[];
-extern "C" u8 g_00de4630[];
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00947b09(s32);
-extern "C" void fn_00948835();
-extern "C" s32 fn_009488e0(s32);
-extern "C" void fn_0094c3a0(s32, s32);
+namespace here {
+    void fn_0094c3a0(s32, s32) throw();
+}
 
 extern "C" void fn_0094e673()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    if (*(s32 *)g_00de4630 == 0) {
+    char **allocate_2;
+    char *text;
+    char *allocate_3;
+    char *text_2;
+    if (is_termination_done == 0) {
         fn_00948835();
     }
-    v6 = *(s32 *)g_00de2ff8;
-    v5 = 0;
+    text_2 = g_00de2ff8;
+    s32 count = 0;
     while (1) {
-        v7 = *(s8 *)v6;
-        if (v7 == 0) {
+        s8 value = *text_2;
+        if (value == 0) {
             break;
         }
-        if (v7 != 61) {
-            v5 = v5 + 1;
+        if (value != 61) {
+            count++;
         }
-        v6 = v6 + fn_009488e0(v6) + 1;
+        text_2 = (char *)((s32)text_2 + fn_009488e0(text_2) + 1);
     }
-    v1 = fn_00944e46(v5 * 4 + 4);
-    *(s32 *)g_00de2fb4 = v1;
-    if (v1 == 0) {
+    allocate_2 = (char **)allocate(count * 4 + 4);
+    environment_table = (s32)allocate_2;
+    if (allocate_2 == 0) {
         fn_00947b09(9);
     }
-    v2 = *(s32 *)g_00de2ff8;
-    if (*(s8 *)v2 != 0) {
+    text = g_00de2ff8;
+    if (*text != 0) {
         do {
-            v3 = fn_009488e0(v2) + 1;
-            if (*(s8 *)v2 != 61) {
-                v4 = fn_00944e46(v3);
-                *(s32 *)v1 = v4;
-                if (v4 == 0) {
+            s32 value_2 = fn_009488e0(text) + 1;
+            if (*text != 61) {
+                allocate_3 = (char *)allocate(value_2);
+                *allocate_2 = allocate_3;
+                if (allocate_3 == 0) {
                     fn_00947b09(9);
                 }
-                fn_0094c3a0(*(s32 *)v1, v2);
-                v1 = v1 + 4;
+                here::fn_0094c3a0((s32)*allocate_2, (s32)text);
+                allocate_2++;
             }
-            v2 = v2 + v3;
-        } while (*(s8 *)v2 != 0);
+            text = (char *)((s32)text + value_2);
+        } while (*text != 0);
     }
-    fn_009452ca(*(s32 *)g_00de2ff8);
-    *(s32 *)g_00de2ff8 = 0;
-    *(s32 *)v1 = 0;
-    *(s32 *)g_00de462c = 1;
+    free_memory((s32)g_00de2ff8);
+    g_00de2ff8 = 0;
+    *allocate_2 = 0;
+    g_00de462c = 1;
 }

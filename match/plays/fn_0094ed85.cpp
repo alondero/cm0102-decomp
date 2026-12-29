@@ -12,7 +12,7 @@ extern "C" u16 g_009715f8[];                    /* a letter, to try them with */
 extern "C" s8 g_009715f4[];
 extern "C" s32 g_00de3258;                      /* 1: Windows has the form with two bytes, 2: with one */
 extern "C" u32 g_00de3048;                      /* the present language and code page */
-extern "C" u32 g_00de3058;
+extern "C" u32 locale_codepage;  // g_00de3058
 extern "C" void fn_0094a640(void *, s32, u32);  /* memset */
 
 extern "C" s32 fn_0094ed85(u32 kind, const s8 *text, s32 length, u16 *types, u32 page, u32 locale, s32 strict)
@@ -34,7 +34,7 @@ extern "C" s32 fn_0094ed85(u32 kind, const s8 *text, s32 length, u16 *types, u32
         return 0;
     }
     if (page == 0) {
-        page = g_00de3058;
+        page = locale_codepage;
     }
     s32 count = g_009670ac(page, strict != 0 ? 9 : 1, text, length, 0, 0);
     if (count == 0) {

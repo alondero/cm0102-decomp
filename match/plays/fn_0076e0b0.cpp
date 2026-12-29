@@ -1,128 +1,118 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" s32 g_00b7431c;
-extern "C" void fn_00944c94(s32);
+#include "game.h"
 struct T {
-    void fn_0068d040();
-    s32 fn_0068d1b0();
-    s32 fn_0076d560(s32, s32);
-    void fn_0076e0b0(s32, s32, s32, s32, s32, s32, s8);
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
     s32 fn_007875e0(s32);
 };
+extern "C" s32 g_00b7431c;
+void before() {}
 
-void T::fn_0076e0b0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s8 a7)
+void NationalTeams::add_club_call_up_news(Club *team, s32 is_youth, s32 fixture, s32 competition_id, s32 is_announcement, LinkedList *opponents, s8 opponent_total)
 {
-    s32 self = (s32)this;
-    u8 local_f8[12];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s8 v12;
-    s32 v13;
-    s8 v14;
-    s16 v15;
-    s8 v16;
-    s8 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    v2 = 0;
-    v8 = 0;
-    if (a6 != 0) {
-        v15 = a7;
-        v2 = a6;
+    Person *club_players[3];
+    s32 list;
+    LinkedList *opponent_list;
+    s32 slots_left;
+    Club *player_club;
+    Person *member;
+    Person **slot;
+    s32 left;
+    s8 player_count_2;
+    s32 *player;
+    s32 *entry;
+    s8 name_index;
+    s8 value;
+    s32 opponent;
+    s8 value_index;
+    s16 opponent_count;
+    s8 mask;
+    s8 squad_mask;
+    Person *next_member;
+    s32 slot_number;
+    Club *club;
+    opponent_list = 0;
+    player_count_2 = 0;
+    if (opponents != 0) {
+        opponent_count = opponent_total;
+        opponent_list = opponents;
     }
-    v17 = a2 != 0 ? 8 : 4;
-    v19 = 1;
-    v6 = a1 + 219;
-    v3 = 50;
-    v16 = v17;
-    v1 = v2;
-    while (v3 != 0) {
-        v5 = *(s32 *)(v6 - 4);
-        if (v5 != 0 && (s8)(*(s8 *)(v5 + 94) & v16) != 0) {
-            v20 = *(s32 *)(v5 + 57);
-            if (v20 != 0 && ((T *)g_00b7431c)->fn_007875e0(v20) != 0) {
-                if (v1 == 0 && a5 == 0 && a3 != 0) {
-                    v2 = ((T *)self)->fn_0076d560(a1, a3);
-                    v15 = *(s16 *)v2;
-                    v1 = v2;
+    squad_mask = is_youth != 0 ? 8 : 4;
+    slot_number = 1;
+    slot = &team->squad[1];
+    slots_left = 50;
+    mask = squad_mask;
+    list = (s32)opponent_list;
+    while (slots_left != 0) {
+        member = slot[-1];
+        if (member != 0 && (s8)(member->playing_squad & mask) != 0) {
+            club = member->club;
+            if (club != 0 && ((T *)g_00b7431c)->fn_007875e0((s32)club) != 0) {
+                if (list == 0 && is_announcement == 0 && fixture != 0) {
+                    opponent_list = find_nearby_opponents(team, fixture);
+                    opponent_count = *(s16 *)opponent_list;
+                    list = (s32)opponent_list;
                 }
-                if (v8 < 3) {
-                    *(s32 *)((u32)local_f8 + v8 * 4) = v5;
+                if (player_count_2 < 3) {
+                    club_players[player_count_2] = member;
                 }
-                v4 = *(s32 *)(v5 + 57);
-                v8 = v8 + 1;
-                if (v19 < 50) {
-                    v18 = *(s32 *)v6;
-                    if (v18 != 0 && *(s32 *)(v18 + 57) == v4 && (s8)(*(s8 *)(v18 + 94) & v16) != 0) {
+                player_club = member->club;
+                player_count_2++;
+                if (slot_number < 50) {
+                    next_member = *slot;
+                    if (next_member != 0 && next_member->club == player_club && (s8)(next_member->playing_squad & mask) != 0) {
                         goto L29_l;
                     }
                 }
-                Message o_frame(29, 0);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)v4);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, a5);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, a4);
-                v7 = v8;
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, v7);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, a2);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, v15);
-                if (v15 < 4 && v1 != 0) {
-                    v14 = 7;
-                    *(s32 *)(v1 + 10) = *(s32 *)(v1 + 2);
-                    v13 = ((T *)v1)->fn_0068d1b0();
-                    if (v13 != 0) {
+                Message message(29, 0);
+                ((NewsObject *)&message)->set_value(0, *(s32 *)team);
+                ((NewsObject *)&message)->set_value(1, *(s32 *)player_club);
+                ((NewsObject *)&message)->set_value(2, is_announcement);
+                ((NewsObject *)&message)->set_value(3, competition_id);
+                left = player_count_2;
+                ((NewsObject *)&message)->set_value(4, left);
+                ((NewsObject *)&message)->set_value(5, is_youth);
+                ((NewsObject *)&message)->set_value(6, opponent_count);
+                if (opponent_count < 4 && list != 0) {
+                    value_index = 7;
+                    *(s32 *)(list + 10) = *(s32 *)(list + 2);
+                    opponent = ((LinkedList *)list)->next_item();
+                    if (opponent != 0) {
                         do {
-                            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v14++, *(s32 *)*(s32 *)v13);
-                            v13 = ((T *)v1)->fn_0068d1b0();
-                        } while (v13 != 0);
+                            ((NewsObject *)&message)->set_value(value_index++, *(s32 *)*(s32 *)opponent);
+                            opponent = ((LinkedList *)list)->next_item();
+                        } while (opponent != 0);
                     }
-                    v16 = v17;
+                    mask = squad_mask;
                 }
-                if (v8 <= 3) {
-                    v11 = 10;
-                    if (v8 > 0) {
-                        v10 = (u32)local_f8;
+                if (player_count_2 <= 3) {
+                    name_index = 10;
+                    if (player_count_2 > 0) {
+                        entry = (s32 *)club_players;
                         do {
-                            v9 = *(s32 *)v10;
-                            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v11, *(s32 *)v9);
-                            ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v11 + 1), *(s32 *)(*(s32 *)(v9 + 4) + 51));
-                            ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v11 + 2), *(s32 *)(*(s32 *)(v9 + 8) + 51));
-                            v12 = v11 + 4;
-                            ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v11 + 3), *(s32 *)(*(s32 *)(v9 + 12) + 51));
-                            v10 = v10 + 4;
-                            v7 = v7 - 1;
-                            v11 = v12;
-                        } while (v7 != 0);
-                        v1 = v2;
+                            player = (s32 *)*entry;
+                            ((NewsObject *)&message)->set_value(name_index, *player);
+                            ((NewsObject *)&message)->set_value((s8)(name_index + 1), *(s32 *)(player[1] + 51));
+                            ((NewsObject *)&message)->set_value((s8)(name_index + 2), *(s32 *)(player[2] + 51));
+                            value = name_index + 4;
+                            ((NewsObject *)&message)->set_value((s8)(name_index + 3), *(s32 *)(player[3] + 51));
+                            entry++;
+                            left--;
+                            name_index = value;
+                        } while (left != 0);
+                        list = (s32)opponent_list;
                     }
-                    v16 = v17;
+                    mask = squad_mask;
                 }
-                ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v4);
-                v8 = 0;
+                ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&message, player_club);
+                player_count_2 = 0;
             }
         }
     L29_l:;
         ;
-        v19 = v19 + 1;
-        v6 = v6 + 4;
-        v3 = v3 - 1;
+        slot_number++;
+        slot++;
+        slots_left--;
     }
-    if (v1 != 0 && a6 == 0) {
-        ((T *)v1)->fn_0068d040();
-        fn_00944c94(v1);
+    if (list != 0 && opponents == 0) {
+        ((CompScreens *)list)->delete_all_items();
+        delete_object(list);
     }
 }

@@ -1,172 +1,170 @@
 #include "match.h"
 
 extern "C" __declspec(dllimport) s32 __stdcall VirtualAlloc(s32, s32, s32, s32);
-extern "C" u8 g_00ad6d58[];
+extern "C" u8 small_heap_list[];  // g_00ad6d58
 extern "C" s32 g_00ad8d78;
 extern "C" s32 fn_0094968f();
 extern "C" s32 fn_00949b8f(s32, s32, s32);
 extern "C" void fn_0094a640(s32, s32, s32);
 
-extern "C" u32 fn_00949987(s32 a1)
+extern "C" u32 fn_00949987(s32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    u32 v8;
-    u32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    u32 v14;
-    s32 v15;
-    u32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    v15 = g_00ad8d78;
+    s32 result;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    u32 value_8;
+    u32 value_9;
+    s32 count;
+    s32 value_10;
+    s32 value_11;
+    s32 value_12;
+    u32 value_13;
+    s32 value_14;
+    u32 value_15;
+    s32 value_16;
+    s32 value_17;
+    s32 value_18;
+    s32 value_19;
+    s32 value_20;
+    value_14 = g_00ad8d78;
     while (1) {
-        v21 = *(s32 *)(v15 + 16);
-        if (v21 != -1) {
-            v14 = *(s32 *)(v15 + 8);
-            v20 = (v14 - v15 - 24 >> 3) * 0x1000 + v21;
-            if (v14 < (u32)(v15 + 0x2018)) {
+        value_20 = *(s32 *)(value_14 + 16);
+        if (value_20 != -1) {
+            value_13 = *(s32 *)(value_14 + 8);
+            value_19 = (value_13 - value_14 - 24 >> 3) * 0x1000 + value_20;
+            if (value_13 < (u32)(value_14 + 0x2018)) {
                 do {
-                    v19 = *(s32 *)v14;
-                    if (v19 >= a1 && *(u32 *)(v14 + 4) > (u32)a1) {
-                        v1 = fn_00949b8f(v20, v19, a1);
-                        if (v1 == 0) {
-                            *(s32 *)(v14 + 4) = a1;
+                    value_18 = *(s32 *)value_13;
+                    if (value_18 >= value && *(u32 *)(value_13 + 4) > (u32)value) {
+                        result = fn_00949b8f(value_19, value_18, value);
+                        if (result == 0) {
+                            *(s32 *)(value_13 + 4) = value;
                         } else {
                             goto L20_l;
                         }
                     }
-                    v14 = v14 + 8;
-                    v20 = v20 + 0x1000;
-                } while (v14 < (u32)(v15 + 0x2018));
+                    value_13 += 8;
+                    value_19 += 0x1000;
+                } while (value_13 < (u32)(value_14 + 0x2018));
             }
-            v16 = *(u32 *)(v15 + 8);
-            v18 = *(s32 *)(v15 + 16);
-            v14 = v15 + 24;
-            if (v14 < v16) {
+            value_15 = *(u32 *)(value_14 + 8);
+            value_17 = *(s32 *)(value_14 + 16);
+            value_13 = value_14 + 24;
+            if (value_13 < value_15) {
                 do {
-                    v17 = *(s32 *)v14;
-                    if (v17 >= a1 && *(u32 *)(v14 + 4) > (u32)a1) {
-                        v1 = fn_00949b8f(v18, v17, a1);
-                        if (v1 == 0) {
-                            *(s32 *)(v14 + 4) = a1;
+                    value_16 = *(s32 *)value_13;
+                    if (value_16 >= value && *(u32 *)(value_13 + 4) > (u32)value) {
+                        result = fn_00949b8f(value_17, value_16, value);
+                        if (result == 0) {
+                            *(s32 *)(value_13 + 4) = value;
                         } else {
                             goto L20_l;
                         }
                     }
-                    v18 = v18 + 0x1000;
-                    v14 = v14 + 8;
-                } while (v14 < v16);
+                    value_17 += 0x1000;
+                    value_13 += 8;
+                } while (value_13 < value_15);
             }
         }
-        v15 = *(s32 *)v15;
-        if (v15 != g_00ad8d78) {
-        } else {
-            v5 = (u32)g_00ad6d58;
-            while (*(s32 *)(v5 + 16) == -1 || *(s32 *)(v5 + 12) == 0) {
-                v5 = *(s32 *)v5;
-                if (v5 != (u32)g_00ad6d58) {
-                } else {
-                    v3 = fn_0094968f();
-                    if (v3 != 0) {
-                        v2 = *(s32 *)(v3 + 16);
-                        *(s8 *)(v2 + 8) = a1;
-                        v7 = v2 + a1 + 8;
-                        g_00ad8d78 = v3;
-                        *(s32 *)v2 = v7;
-                        *(s32 *)(v2 + 4) = -a1 + 240;
-                        *(s32 *)(v3 + 24) -= (u8)a1;
-                        v1 = v2 + 256;
+        value_14 = *(s32 *)value_14;
+        if (value_14 == g_00ad8d78) {
+            value_5 = (u32)small_heap_list;
+            while (*(s32 *)(value_5 + 16) == -1 || *(s32 *)(value_5 + 12) == 0) {
+                value_5 = *(s32 *)value_5;
+                if (value_5 == (u32)small_heap_list) {
+                    value_3 = fn_0094968f();
+                    if (value_3 != 0) {
+                        value_2 = *(s32 *)(value_3 + 16);
+                        *(s8 *)(value_2 + 8) = value;
+                        value_7 = value_2 + value + 8;
+                        g_00ad8d78 = value_3;
+                        *(s32 *)value_2 = value_7;
+                        *(s32 *)(value_2 + 4) = -value + 240;
+                        *(s32 *)(value_3 + 24) -= (u8)value;
+                        result = value_2 + 256;
                         goto L43_l;
                     }
                     goto L42_l;
                 }
             }
-            v6 = *(s32 *)(v5 + 12);
-            v4 = (v6 - v5 - 24 >> 3) * 0x1000 + *(s32 *)(v5 + 16);
-            v13 = v6;
-            if (*(s32 *)v6 == -1) {
-                v10 = 0;
+            value_6 = *(s32 *)(value_5 + 12);
+            value_4 = (value_6 - value_5 - 24 >> 3) * 0x1000 + *(s32 *)(value_5 + 16);
+            value_12 = value_6;
+            if (*(s32 *)value_6 == -1) {
+                count = 0;
                 do {
-                    if (v10 >= 16) {
+                    if (count >= 16) {
                         break;
                     }
-                    v13 = v13 + 8;
-                    v10 = v10 + 1;
-                } while (*(s32 *)v13 == -1);
+                    value_12 += 8;
+                    count++;
+                } while (*(s32 *)value_12 == -1);
             } else {
-                v10 = 0;
+                count = 0;
             }
-            v12 = v10 * 0x1000;
-            if (VirtualAlloc(v4, v12, 0x1000, 4) == v4) {
-                fn_0094a640(v4, v12, 0);
-                v8 = v6;
-                if (v10 > 0) {
-                    v11 = v4 + 4;
-                    v8 = v6;
+            value_11 = count * 0x1000;
+            if (VirtualAlloc(value_4, value_11, 0x1000, 4) == value_4) {
+                fn_0094a640(value_4, value_11, 0);
+                value_8 = value_6;
+                if (count > 0) {
+                    value_10 = value_4 + 4;
+                    value_8 = value_6;
                     do {
-                        *(s8 *)(v11 + 244) = -1;
-                        *(s32 *)(v11 - 4) = v11 + 4;
-                        *(s32 *)v11 = 240;
-                        *(s32 *)v8 = 240;
-                        *(s32 *)(v8 + 4) = 241;
-                        v11 = v11 + 0x1000;
-                        v8 = v8 + 8;
-                        v10 = v10 - 1;
-                    } while (v10 != 0);
+                        *(s8 *)(value_10 + 244) = -1;
+                        *(s32 *)(value_10 - 4) = value_10 + 4;
+                        *(s32 *)value_10 = 240;
+                        *(s32 *)value_8 = 240;
+                        *(s32 *)(value_8 + 4) = 241;
+                        value_10 += 0x1000;
+                        value_8 += 8;
+                        count--;
+                    } while (count != 0);
                 }
-                g_00ad8d78 = v5;
-                v9 = v5 + 0x2018;
+                g_00ad8d78 = value_5;
+                value_9 = value_5 + 0x2018;
                 while (1) {
-                    if (v8 < v9) {
-                        if (*(s32 *)v8 != -1) {
-                            v8 = v8 + 8;
+                    if (value_8 < value_9) {
+                        if (*(s32 *)value_8 != -1) {
+                            value_8 += 8;
                         } else {
-                            *(s32 *)(v5 + 12) = v8 < v9 ? v8 : 0;
-                            *(s8 *)(v4 + 8) = a1;
-                            *(s32 *)(v5 + 8) = v6;
-                            *(s32 *)v6 -= a1;
-                            *(s32 *)(v4 + 4) -= a1;
-                            v1 = v4 + 256;
-                            *(s32 *)v4 = v4 + a1 + 8;
+                            *(s32 *)(value_5 + 12) = value_8 < value_9 ? value_8 : 0;
+                            *(s8 *)(value_4 + 8) = value;
+                            *(s32 *)(value_5 + 8) = value_6;
+                            *(s32 *)value_6 -= value;
+                            *(s32 *)(value_4 + 4) -= value;
+                            result = value_4 + 256;
+                            *(s32 *)value_4 = value_4 + value + 8;
                             goto L43_l;
                         }
                     } else {
                         break;
                     }
                 }
-                *(s32 *)(v5 + 12) = v8 < v9 ? v8 : 0;
-                *(s8 *)(v4 + 8) = a1;
-                *(s32 *)(v5 + 8) = v6;
-                *(s32 *)v6 -= a1;
-                *(s32 *)(v4 + 4) -= a1;
-                v1 = v4 + 256;
-                *(s32 *)v4 = v4 + a1 + 8;
+                *(s32 *)(value_5 + 12) = value_8 < value_9 ? value_8 : 0;
+                *(s8 *)(value_4 + 8) = value;
+                *(s32 *)(value_5 + 8) = value_6;
+                *(s32 *)value_6 -= value;
+                *(s32 *)(value_4 + 4) -= value;
+                result = value_4 + 256;
+                *(s32 *)value_4 = value_4 + value + 8;
                 goto L43_l;
             }
         L42_l:;
             ;
-            v1 = 0;
+            result = 0;
             goto L43_l;
         }
     }
 L20_l:;
     ;
-    g_00ad8d78 = v15;
-    *(s32 *)v14 -= a1;
-    *(s32 *)(v15 + 8) = v14;
+    g_00ad8d78 = value_14;
+    *(s32 *)value_13 -= value;
+    *(s32 *)(value_14 + 8) = value_13;
 L43_l:;
     ;
-    return v1;
+    return result;
 }

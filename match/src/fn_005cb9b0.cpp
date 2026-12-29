@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_005cb9b0(u32, u32, u32, u32, u32, u32);
-};
-
-u32 T::fn_005cb9b0(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
+u32 Friendly::set_friendly_slot(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
 {
     u32 self = (u32)this;
     *(u8 *)self = (u8)a;

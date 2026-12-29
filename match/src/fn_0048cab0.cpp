@@ -1,64 +1,34 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099b7b4[];
-extern "C" u8 g_0099b7c4[];
-extern "C" u8 g_0099b7d0[];
-extern "C" u8 g_0099b7d8[];
-extern "C" u8 g_0099b800[];
-extern "C" u8 g_0099b80c[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_004b01d0(s32);
-void fn_004bffc0(s32, s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_0048cab0(s32, s32, s16, s16, s8, s32);
-};
-
-void T::fn_0048cab0(s32 a1, s32 a2, s16 a3, s16 a4, s8 a5, s32 a6)
+void Comp::format_finish_description(char *out, s32 out_size, s16 stage_id, s16 round_id, s8 position, s32 entry)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a2 < 30) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_0099b80c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 469);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    if (out_size < 30) {
+        REPORT_ERROR(comp_source, 469);
         return;
     }
-    if (fn_004b01d0(a3) != -1) {
-        if (a5 != 0 && a5 != 6 && a5 != 7 && a5 != 8) {
-            fn_0066f4e0(a1, (u32)g_0099b800);
+    if (get_stage_group_name_id(stage_id) != -1) {
+        if (position != 0 && position != 6 && position != 7 && position != 8) {
+            format_text(out, stage_name_format_2);
             return;
         }
-        fn_0066f4e0(a1, (u32)g_0099b7d8, *(s8 *)(a6 + 55), (u32)g_00ad9c64);
+        format_text(out, g_0099b7d8, *(s8 *)(entry + 55), empty_text);
         return;
     }
-    if (a5 == 1) {
-        fn_0066f4e0(a1, (u32)g_0099b7d0);
+    if (position == 1) {
+        format_text(out, stage_name_format);
         return;
     }
-    if (a3 == 0 && a4 == 0) {
-        if (a5 == 2) {
-            fn_0066f4e0(a1, (u32)g_0099b7c4);
+    if (stage_id == 0 && round_id == 0) {
+        if (position == 2) {
+            format_text(out, g_0099b7c4);
             return;
         }
-        if (a5 == 3) {
-            fn_0066f4e0(a1, (u32)g_0099b7b4);
+        if (position == 3) {
+            format_text(out, g_0099b7b4);
             return;
         }
     }
-    fn_004bffc0(a3, a4, a1, a2, 0);
+    format_stage_and_round(stage_id, round_id, out, out_size, 0);
 }

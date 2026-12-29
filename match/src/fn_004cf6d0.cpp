@@ -1,32 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2d0c[];
-struct T {
-    u32 fn_004cf6d0(u32);
-};
-
-u32 T::fn_004cf6d0(u32 argument)
+u32 ContractManager::find_second_contract(Person *argument)
 {
     u32 self = (u32)this;
-    u32 index;
-    u32 limit;
-    u32 table;
-    u32 entry;
-    u32 base;
+    char *table;
+    char *base;
     if (!argument) {
         return 0;
     }
-    index = *(u32 *)argument;
-    limit = *(u32 *)g_00ae2364;
+    u32 index = *(u32 *)argument;
+    u32 limit = *(u32 *)&person_count;
     if ((s32)index >= (s32)limit) {
         return 0;
     }
-    table = *(u32 *)g_00ae2d0c;
-    entry = *(u32 *)(table + index * 79u + 4u);
+    table = person_contract_index;
+    u32 entry = *(u32 *)((u32)table + index * 79u + 4u);
     if ((s32)entry < 0) {
         return 0;
     }
-    base = *(u32 *)self;
-    return base + entry * 80u;
+    base = (char *)*(u32 *)self;
+    return (u32)base + entry * 80u;
 }

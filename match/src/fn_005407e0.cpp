@@ -1,43 +1,39 @@
-#include "match.h"
+#include "game.h"
 
-s8 fn_005408c0(s32, s32);
-
-s16 fn_005407e0(s32 a1, s32 a2, s32 a3)
+s16 get_reputation_seen_by(Person *person, Person *viewer, s32 use_staff)
 {
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    if (a3 != 0) {
-        v3 = fn_005408c0(a1, a2);
-        if (v3 == 4) {
-            return *(s16 *)(*(s32 *)(a1 + 105) + 12);
+    s32 world_reputation;
+    if (use_staff != 0) {
+        s8 reputation_scope = get_reputation_scope(person, viewer);
+        if (reputation_scope == 4) {
+            return person->non_player->world_reputation;
         }
-        if (v3 == 2) {
-            return *(s16 *)(*(s32 *)(a1 + 105) + 8);
+        if (reputation_scope == 2) {
+            return person->non_player->home_reputation;
         }
-        if (v3 == 0) {
-            return *(s16 *)(*(s32 *)(a1 + 105) + 10);
+        if (reputation_scope == 0) {
+            return person->non_player->current_reputation;
         }
-        if (v3 == 3) {
-            return *(s16 *)(*(s32 *)(a1 + 105) + 12) / 2 + *(s16 *)(*(s32 *)(a1 + 105) + 8) / 2;
+        if (reputation_scope == 3) {
+            return person->non_player->world_reputation / 2 + person->non_player->home_reputation / 2;
         }
-        return *(s16 *)(*(s32 *)(a1 + 105) + 10) / 2 + *(s16 *)(*(s32 *)(a1 + 105) + 8) / 2;
+        return person->non_player->current_reputation / 2 + person->non_player->home_reputation / 2;
     }
-    v2 = fn_005408c0(a1, a2);
-    if (v2 == 4) {
-        return *(s16 *)(*(s32 *)(a1 + 97) + 13);
+    s8 reputation_scope_2 = get_reputation_scope(person, viewer);
+    if (reputation_scope_2 == 4) {
+        return person->player->world_reputation;
     }
-    if (v2 == 2) {
-        return *(s16 *)(*(s32 *)(a1 + 97) + 9);
+    if (reputation_scope_2 == 2) {
+        return person->player->home_reputation;
     }
-    if (v2 == 0) {
-        return *(s16 *)(*(s32 *)(a1 + 97) + 11);
+    if (reputation_scope_2 == 0) {
+        return person->player->current_reputation;
     }
-    if (v2 == 3) {
-        v1 = *(s16 *)(*(s32 *)(a1 + 97) + 13);
-        return v1 / 2 + *(s16 *)(*(s32 *)(a1 + 97) + 9) / 2;
+    if (reputation_scope_2 == 3) {
+        world_reputation = person->player->world_reputation;
+        return world_reputation / 2 + person->player->home_reputation / 2;
     } else {
-        v1 = *(s16 *)(*(s32 *)(a1 + 97) + 11);
-        return v1 / 2 + *(s16 *)(*(s32 *)(a1 + 97) + 9) / 2;
+        world_reputation = person->player->current_reputation;
+        return world_reputation / 2 + person->player->home_reputation / 2;
     }
 }

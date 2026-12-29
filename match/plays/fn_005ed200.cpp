@@ -1,30 +1,26 @@
-#include "match.h"
-
-extern "C" u8 g_00b74c4c[];
-extern "C" s16 g_00b77c7a;
-s32 fn_005e5ad0(s32, s32);
-extern "C" s32 fn_00946540(s32, s32);
+#include "game.h"
 struct T {
-    void fn_004aeaf0(s32, s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
 };
+namespace here {
+    s32 fn_00946540(s32, s32) throw();
+}
 
-u32 fn_005ed200(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, u32 a6, u32 a7, u32 a8, u16 a9, u32 a10)
+u32 draw_text_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, u32 style, u32 window_colour, u32 font, u16 text_colour, u32 text_object)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v2 = *(s32 *)((u8 *)&a6 + 4);
-    v3 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(a1, a2, a3, a4, 1, 0, v2, 0, a5, *(s32 *)&a6, -1);
-    v1 = *(s32 *)((u8 *)&a6 + 16);
-    if (v1 != 0) {
-        if (fn_005e5ad0(*(s32 *)((u8 *)&a6 + 8), *(s32 *)v1) <= a3 - a1 - 9 && fn_00946540(*(s32 *)v1, 10) == 0) {
-            *(s32 *)&a6 = (v2 - 1) / 2;
-            ((T *)v1)->fn_004aeaf0(v3, a1 + 5, a3 - 5, (u32)&a6, *(s32 *)((u8 *)&a6 + 8), *(s32 *)((u8 *)&a6 + 12), 1, 0);
+    CompText *comp_text;
+    char *columns;
+    columns = (char *)*(s32 *)(&style + 1);
+    s32 result = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(left, top, right, bottom, 1, 0, (s32)columns, 0, colour, *(s32 *)&style, -1);
+    comp_text = (CompText *)*(s32 *)(&style + 4);
+    if (comp_text != 0) {
+        if (get_text_width(*(s32 *)(&style + 2), (char *)*(s32 *)comp_text) <= right - left - 9 && here::fn_00946540(*(s32 *)comp_text, 10) == 0) {
+            *(s32 *)&style = (s32)(columns - 1) / 2;
+            comp_text->draw_wrapped_text(result, left + 5, right - 5, (u32)&style, *(s32 *)(&style + 2), *(s32 *)(&style + 3), 1, 0);
             return 1;
         }
-        *(s32 *)&a6 = 0;
-        ((T *)v1)->fn_004aeaf0(v3, a1 + 5, a3 - 5, (u32)&a6, *(s32 *)((u8 *)&a6 + 8), *(s32 *)((u8 *)&a6 + 12), 0, v2);
+        *(s32 *)&style = 0;
+        comp_text->draw_wrapped_text(result, left + 5, right - 5, (u32)&style, *(s32 *)(&style + 2), *(s32 *)(&style + 3), 0, columns);
     }
     return 1;
 }

@@ -1,160 +1,141 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_009cf62c;
-extern "C" s32 g_009cf630;
-extern "C" s32 g_009cf634;
-extern "C" s32 g_009cf638;
-extern "C" s32 g_00dd7f00;
-struct T {
-    s32 fn_00857b70(s32, s32, s8, s32, s32, s32);
-    void fn_00869480(s32, s32, s32);
-    void fn_0086a1c0(s32, s32);
-    void fn_0086bdd0(s32, s32, s32, s32, s32);
-};
-
-s32 T::fn_00857b70(s32 a1, s32 a2, s8 a3, s32 a4, s32 a5, s32 a6)
+s32 SpaSecondB::award_club_outcome(Club *club, SpaSecondB *outcome, s8 stage, s32 value, s32 value_2, s32 value_3)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s32 v14;
-    s16 v15;
-    s32 v16;
-    s32 v17;
-    if (a3 < 3) {
-        if ((s8)a2 == 1) {
-            ((T *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 1080, 1052, 40);
+    s32 value_4;
+    s16 j;
+    s32 teams;
+    SpaSecondB *league_2;
+    s16 i;
+    SpaSecondB *league;
+    s16 team_count;
+    s32 value_5;
+    Competition *reserve_division;
+    s16 count;
+    s32 value_6;
+    s16 value_7;
+    s32 value_8;
+    Competition *reserve_division_2;
+    s16 team_count_2;
+    s32 value_9;
+    Competition *reserve_division_3;
+    if (stage < 3) {
+        if ((s8)(s32)outcome == 1) {
+            staff_records->record_individual_award(club, (Competition *)*(s32 *)(self + 4), 1080, 1052, 40);
             return 0;
         }
     } else {
-        if (a3 < 7) {
-            v17 = *(s32 *)(a1 + 96);
-            if (v17 != 0) {
-                v16 = *(s32 *)v17;
-                if (v16 == g_009cf62c) {
-                    v6 = self;
-                } else if (v16 == g_009cf630) {
-                    v6 = *(s32 *)*(s32 *)(self + 12);
-                } else if (v16 == g_009cf634) {
-                    v6 = *(s32 *)(*(s32 *)(self + 12) + 4);
-                } else if (v16 == g_009cf638) {
-                    v6 = *(s32 *)(*(s32 *)(self + 12) + 8);
+        if (stage < 7) {
+            reserve_division_3 = club->reserve_division;
+            if (reserve_division_3 != 0) {
+                value_9 = *(s32 *)reserve_division_3;
+                if (value_9 == g_009cf62c) {
+                    league = (SpaSecondB *)self;
+                } else if (value_9 == g_009cf630) {
+                    league = (SpaSecondB *)*(s32 *)*(s32 *)(self + 12);
+                } else if (value_9 == g_009cf634) {
+                    league = (SpaSecondB *)*(s32 *)(*(s32 *)(self + 12) + 4);
+                } else if (value_9 == g_009cf638) {
+                    league = (SpaSecondB *)*(s32 *)(*(s32 *)(self + 12) + 8);
                 } else {
-                    v6 = a2;
+                    league = outcome;
                 }
-                v15 = *(s16 *)(v6 + 62);
-                v5 = 0;
-                if (v15 > 0) {
-                    v3 = *(s32 *)(v6 + 177);
+                team_count_2 = league->team_count;
+                i = 0;
+                if (team_count_2 > 0) {
+                    teams = league->table;
                     do {
-                        if (*(s32 *)(v5 * 59 + v3) == a1) {
-                            v1 = v5;
-                            if ((s8)a2 == 0) {
-                                *(s8 *)(v3 + v1 * 59 + 55) = 0;
-                                ((T *)g_00dd7f00)->fn_00869480(a1, *(s32 *)(self + 4), 100);
+                        if (*(s32 *)(i * 59 + teams) == (s32)club) {
+                            value_4 = i;
+                            if ((s8)(s32)outcome == 0) {
+                                *(s8 *)(teams + value_4 * 59 + 55) = 0;
+                                staff_records->record_promotion(club, (Competition *)*(s32 *)(self + 4), 100);
                                 return 0;
                             }
                             goto L56_l;
                         }
-                        v5 = v5 + 1;
-                    } while (v5 < v15);
+                        i++;
+                    } while (i < team_count_2);
                     return 0;
                 }
-                goto L60_l;
             }
-            goto L60_l;
+            return 0;
         }
-        if (a3 == 7) {
-            if ((s8)a2 == 1) {
-                v14 = *(s32 *)(a1 + 96);
-                if (v14 != 0) {
-                    v13 = *(s32 *)v14;
-                    if (v13 == g_009cf62c) {
-                    } else if (v13 == g_009cf630) {
+        if (stage == 7) {
+            if ((s8)(s32)outcome == 1) {
+                reserve_division_2 = club->reserve_division;
+                if (reserve_division_2 != 0) {
+                    value_8 = *(s32 *)reserve_division_2;
+                    if (value_8 != g_009cf62c) {
+                        if (value_8 == g_009cf630) {
                         self = *(s32 *)*(s32 *)(self + 12);
-                    } else if (v13 == g_009cf634) {
+                    } else if (value_8 == g_009cf634) {
                         self = *(s32 *)(*(s32 *)(self + 12) + 4);
-                    } else if (v13 == g_009cf638) {
+                    } else if (value_8 == g_009cf638) {
                         self = *(s32 *)(*(s32 *)(self + 12) + 8);
                     } else {
-                        self = a2;
+                        self = (s32)outcome;
                     }
-                    v12 = *(s16 *)(self + 62);
-                    v10 = 0;
-                    if (v12 > 0) {
-                        v11 = *(s32 *)(self + 177);
+                    }
+                    value_7 = *(s16 *)(self + 62);
+                    count = 0;
+                    if (value_7 > 0) {
+                        value_6 = *(s32 *)(self + 177);
                         do {
-                            if (*(s32 *)(v10 * 59 + v11) == a1) {
-                                *(s8 *)(v11 + v10 * 59 + 55) = -2;
+                            if (*(s32 *)(count * 59 + value_6) == (s32)club) {
+                                *(s8 *)(value_6 + count * 59 + 55) = -2;
                                 return 0;
                             }
-                            v10 = v10 + 1;
-                        } while (v10 < v12);
+                            count++;
+                        } while (count < value_7);
                         return 0;
                     }
-                    goto L60_l;
                 }
-                goto L60_l;
             }
-            goto L60_l;
+            return 0;
         }
-        if (a3 == 8) {
-            v9 = *(s32 *)(a1 + 96);
-            if (v9 != 0) {
-                v8 = *(s32 *)v9;
-                if (v8 == g_009cf62c) {
-                    v4 = self;
-                } else if (v8 == g_009cf630) {
-                    v4 = *(s32 *)*(s32 *)(self + 12);
-                } else if (v8 == g_009cf634) {
-                    v4 = *(s32 *)(*(s32 *)(self + 12) + 4);
-                } else if (v8 == g_009cf638) {
-                    v4 = *(s32 *)(*(s32 *)(self + 12) + 8);
+        if (stage == 8) {
+            reserve_division = club->reserve_division;
+            if (reserve_division != 0) {
+                value_5 = *(s32 *)reserve_division;
+                if (value_5 == g_009cf62c) {
+                    league_2 = (SpaSecondB *)self;
+                } else if (value_5 == g_009cf630) {
+                    league_2 = (SpaSecondB *)*(s32 *)*(s32 *)(self + 12);
+                } else if (value_5 == g_009cf634) {
+                    league_2 = (SpaSecondB *)*(s32 *)(*(s32 *)(self + 12) + 4);
+                } else if (value_5 == g_009cf638) {
+                    league_2 = (SpaSecondB *)*(s32 *)(*(s32 *)(self + 12) + 8);
                 } else {
-                    v4 = a2;
+                    league_2 = outcome;
                 }
-                v7 = *(s16 *)(v4 + 62);
-                v2 = 0;
-                if (v7 > 0) {
-                    v3 = *(s32 *)(v4 + 177);
+                team_count = league_2->team_count;
+                j = 0;
+                if (team_count > 0) {
+                    teams = league_2->table;
                     do {
-                        if (*(s32 *)(v2 * 59 + v3) == a1) {
-                            v1 = v2;
-                            if ((s8)a2 == 1) {
+                        if (*(s32 *)(j * 59 + teams) == (s32)club) {
+                            value_4 = j;
+                            if ((s8)(s32)outcome == 1) {
                                 goto L56_l;
                             }
-                            *(s8 *)(v3 + v1 * 59 + 55) = 3;
+                            *(s8 *)(teams + value_4 * 59 + 55) = 3;
                             break;
                         }
-                        v2 = v2 + 1;
-                    } while (v2 < v7);
+                        j++;
+                    } while (j < team_count);
                 }
-                if ((s8)a2 == 2) {
-                    ((T *)g_00dd7f00)->fn_0086a1c0(a1, *(s32 *)(self + 4));
-                    goto L60_l;
+                if ((s8)(s32)outcome == 2) {
+                    staff_records->record_relegation(club, (Competition *)*(s32 *)(self + 4));
                 }
-                goto L60_l;
             }
-            goto L60_l;
         }
-        goto L60_l;
+        return 0;
     L56_l:;
         ;
-        *(s8 *)(v3 + v1 * 59 + 55) = -2;
+        *(s8 *)(teams + value_4 * 59 + 55) = -2;
         return 0;
     }
-L60_l:;
-    ;
     return 0;
 }

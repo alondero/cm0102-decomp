@@ -1,29 +1,25 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2c74[];
-s32 fn_004b0700(s32);
+#include "game.h"
 struct T {
-    u32 fn_004a54c0(s8);
-    s32 fn_005c6710(s32);
+    u32 is_record_available(s8);  // fn_004a54c0
 };
+extern "C" u8 g_00ae2c74[];
 
-u32 T::fn_004a54c0(s8 a1)
+u32 T::is_record_available(s8 record_type)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (((T *)*(s32 *)g_00ae2c74)->fn_005c6710(*(s32 *)(*(s32 *)(self + 1282) + 4)) != 0) {
+    s32 has_club_league_table_2;
+    if (((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(*(s32 *)((s32)this + 1282) + 4)) != 0) {
         return 0;
     }
-    switch (a1) {
+    switch (record_type) {
     case 8:
-        if (*(s8 *)(*(s32 *)(self + 1282) + 66) == 4) {
+        if (*(s8 *)(*(s32 *)((s32)this + 1282) + 66) == 4) {
             return 0;
         }
         break;
     case 2:
-        v1 = fn_004b0700(*(s32 *)*(s32 *)(*(s32 *)(self + 1282) + 4));
-        if (v1 == 0) {
-            return v1;
+        has_club_league_table_2 = has_club_league_table(*(s32 *)*(s32 *)(*(s32 *)((s32)this + 1282) + 4));
+        if (has_club_league_table_2 == 0) {
+            return has_club_league_table_2;
         }
         break;
     }

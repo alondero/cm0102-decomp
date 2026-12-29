@@ -1,40 +1,31 @@
-#include "match.h"
+#include "game.h"
+SLOT(1, V4_0, void, (s32, s32));
 
-struct T {
-    s32 fn_005f65b0(s32, s32);
-    void fn_005f6ad0(s8);
-    void fn_00685d30(s32, s32);
-};
-struct V4_0 { virtual void v0(); virtual void call(s32, s32); };
-
-s32 T::fn_005f65b0(s32 a1, s32 a2)
+s32 League::record_match_result_hol_first(s32 fixture, s32 context)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    ((T *)self)->fn_00685d30(a1, a2);
-    if (*(s8 *)(a1 + 66) == -1) {
-        v3 = *(s16 *)(a1 + 52);
-        if (v3 < 8) {
-            *(s8 *)(a1 + 66) = 0;
+    CompStats *stats;
+    apply_result(fixture, context);
+    if (*(s8 *)(fixture + 66) == -1) {
+        s16 round = *(s16 *)(fixture + 52);
+        if (round < 8) {
+            *(s8 *)(fixture + 66) = 0;
         } else {
-            if (v3 < 16) {
-                *(s8 *)(a1 + 66) = 1;
+            if (round < 16) {
+                *(s8 *)(fixture + 66) = 1;
             } else {
-                *(s8 *)(a1 + 66) = v3 >= 26 ? 3 : 2;
+                *(s8 *)(fixture + 66) = round >= 26 ? 3 : 2;
             }
         }
-        if (*(s32 *)(self + 48) < *(s8 *)(a1 + 66)) {
+        if ((s32)this->current_stage < *(s8 *)(fixture + 66)) {
             do {
-                ((T *)self)->fn_005f6ad0((s8)(*(s8 *)(self + 48) + 1));
-            } while (*(s32 *)(self + 48) < *(s8 *)(a1 + 66));
+                create_period_group((s8)(*(s8 *)&this->current_stage + 1));
+            } while ((s32)this->current_stage < *(s8 *)(fixture + 66));
         }
-        v1 = *(s32 *)(self + 8);
-        *(s32 *)(self + 8) = 0;
-        ((V4_0 *)*(s32 *)(*(s32 *)(self + 12) + *(s8 *)(a1 + 66) * 4))->call(a1, a2);
-        *(s32 *)(self + 8) = v1;
-        *(s8 *)(a1 + 66) = -1;
+        stats = this->stats;
+        this->stats = 0;
+        ((V4_0 *)((s32 *)this->child_stages)[*(s8 *)(fixture + 66)])->call(fixture, context);
+        this->stats = stats;
+        *(s8 *)(fixture + 66) = -1;
     }
     return 1;
 }

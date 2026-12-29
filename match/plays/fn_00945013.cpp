@@ -1,8 +1,9 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_00949d5c(s32, s32, s32, s32, s32, s32, s32, s32) throw();
+}
 
-extern "C" s32 fn_00949d5c(s32, s32, s32, s32, s32, s32, s32, s32);
-
-extern "C" u32 fn_00945013(s32 a1, s32 a2, s32 a3)
+extern "C" u32 fn_00945013(char *text, s32 value, s32 value_2)
 {
-    return fn_00949d5c(a1, *(s32 *)(a2 + 12), a3, 0, *(s32 *)(a2 + 8), *(s32 *)(a2 + 16), a2, 0);
+    return here::fn_00949d5c((s32)text, *(s32 *)(value + 12), value_2, 0, *(s32 *)(value + 8), *(s32 *)(value + 16), value, 0);
 }

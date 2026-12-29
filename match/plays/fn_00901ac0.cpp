@@ -1,74 +1,67 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s8 fn_00901ac0(s32, s8, u8, s8, u8);
-};
-
-s8 T::fn_00901ac0(s32 a1, s8 a2, u8 a3, s8 a4, u8 a5)
+s8 TurSecondB::set_club_status(Club *club, s8 stage, u8 seed_group, s8 country_key, u8 finish_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s8 v5;
-    u32 v6;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 4) {
-        a5 = a5 < 3 ? 7 : 46;
-        v4 = 1;
-        a3 = a3 * 5 - 4;
+    char *entry;
+    s8 key;
+    s8 middle_key;
+    s32 first_key;
+    s8 result;
+    u32 place_index;
+    entry = this->statistics->find_club_record(club);
+    if (stage < 4) {
+        finish_place = finish_place < 3 ? 7 : 46;
+        first_key = 1;
+        seed_group = seed_group * 5 - 4;
     } else {
-        if (a2 == 4) {
-            v6 = a5 - 1;
-            switch ((s32)v6) {
+        if (stage == 4) {
+            place_index = finish_place - 1;
+            switch ((s32)place_index) {
             case 0:
             case 1:
-                a5 = 1;
+                finish_place = 1;
                 break;
             case 2:
             case 3:
             case 4:
-                a5 = 5;
+                finish_place = 5;
                 break;
             default:
                 break;
             }
-            if (a3 < 3) {
-                a3 = 1;
-                goto L12_l;
+            if (seed_group < 3) {
+                seed_group = 1;
             }
             goto L12_l;
         }
-        v4 = a4;
+        first_key = country_key;
     }
-    v3 = v4;
-    v2 = v4;
-    if (a2 >= 10) {
-        if (a2 == 10) {
-            if ((s8)v4 != 1) {
-                v3 = 11;
+    middle_key = first_key;
+    key = first_key;
+    if (stage >= 10) {
+        if (stage == 10) {
+            if ((s8)first_key != 1) {
+                middle_key = 11;
             }
-            if (a3 != 1) {
-                a3 = 11;
+            if (seed_group != 1) {
+                seed_group = 11;
             }
-            v2 = v3;
-            if (a5 != 1) {
-                a5 = 11;
-                v2 = v3;
+            key = middle_key;
+            if (finish_place != 1) {
+                finish_place = 11;
+                key = middle_key;
             }
         }
-        *(s8 *)(v1 + 115) = a3;
-        *(s8 *)(v1 + 116) = v2;
-        *(s8 *)(v1 + 117) = a5;
-        return a2;
+        entry[115] = seed_group;
+        entry[116] = key;
+        entry[117] = finish_place;
+        return stage;
     }
 L12_l:;
     ;
-    *(s8 *)(v1 + 116) = 1;
-    v5 = a3 * 5 + 1;
-    *(s8 *)(v1 + 117) = a5 * 5 + 1;
-    *(s8 *)(v1 + 115) = v5;
-    return v5;
+    entry[116] = 1;
+    result = seed_group * 5 + 1;
+    entry[117] = finish_place * 5 + 1;
+    entry[115] = result;
+    return result;
 }

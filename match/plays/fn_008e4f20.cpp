@@ -1,111 +1,82 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
+struct T {
 
+};
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 g_00ae23b4[];
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00ae2a38;
-extern "C" s32 g_00ae2d0c;
 extern "C" s32 g_00b7431c;
-struct T {
-    void fn_00599800(s64);
-    s32 fn_005a0590(s32);
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
-    u32 fn_008e4f20(s32);
-};
+void before() {}
 
-u32 T::fn_008e4f20(s32 a1)
+u32 TransferManager::pay_training_compensation(TransferOffer *offer)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    v16 = 0;
-    v4 = *(s32 *)g_00ae23bc;
-    v3 = *(s32 *)(a1 + 12) * 110 + v4;
-    v10 = v3;
-    v2 = *(s8 *)(v3 + 24);
-    v1 = (u8)v2;
-    if (v2 >= 23) {
-        Message o_frame(4035, 0);
-        v19 = *(s32 *)v10;
-        v18 = v19 * 79 + g_00ae2d0c + 18;
-        v24 = 5;
-        do {
-            if (*(s32 *)(v18 - 4) != -1) {
-                v17 = (u16)*(s8 *)v18;
-                v16 = v16 + v17;
+    Person *person;
+    Person *person_2;
+    Club *club;
+    char *person_contract_index_2;
+    Person *person_3;
+    Club *clubs_2;
+    s32 share;
+    s32 value;
+    s32 total_years = 0;
+    person_2 = (Person *)*(s32 *)g_00ae23bc;
+    person = &person_2[(s32)offer->person_id];
+    person_3 = person;
+    s8 age = *(s8 *)&person->year_of_birth;
+    s32 left = (u8)age;
+    if (age >= 23) {
+        Message news(4035, 0);
+        s32 value_2 = *(s32 *)person_3;
+        s32 value_3 = value_2 * 79 + (s32)person_contract_index + 18;
+        for (s32 left_2 = 5; left_2 != 0; left_2--) {
+            if (*(s32 *)(value_3 - 4) != -1) {
+                s32 years = (u16)*(s8 *)value_3;
+                total_years += years;
             }
-            v18 = v18 + 5;
-            v24 = v24 - 1;
-        } while (v24 != 0);
-        v20 = *(s32 *)(a1 + 27);
-        if ((s16)v16 == 0) {
-            v16 = 1;
+            value_3 += 5;
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, v19);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(v10 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(v10 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(v10 + 12) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)(a1 + 8));
-        if (club_unless_5(v10) != 0) {
-            v21 = *(s32 *)club_unless_5(v10);
+        s32 fee = (s32)offer->fee;
+        if ((s16)total_years == 0) {
+            total_years = 1;
+        }
+        ((NewsObject *)&news)->set_value(0, value_2);
+        ((NewsObject *)&news)->set_value(1, person_3->first_name->id);
+        ((NewsObject *)&news)->set_value(2, person_3->second_name->id);
+        ((NewsObject *)&news)->set_value(3, person_3->common_name->id);
+        ((NewsObject *)&news)->set_value(4, (s32)offer->buying_club_id);
+        if (club_unless_5(person_3) != 0) {
+            value = *(s32 *)club_unless_5(person_3);
         } else {
-            v21 = -1;
+            value = -1;
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, v21);
-        v9 = 0;
-        v1 = 5;
-        do {
-            v7 = g_00ae2d0c;
-            v8 = *(s32 *)v10 * 79 + v9;
-            v15 = v8 + v7;
-            v6 = *(s32 *)(v8 + v7 + 14);
-            if (v6 != -1) {
-                v11 = *(s32 *)g_00ae23b4;
-                v14 = *(s8 *)(v15 + 18);
-                v5 = v6 * 581 + v11;
-                if (v14 < 1) {
-                    v13 = 1;
+        ((NewsObject *)&news)->set_value(7, value);
+        s32 offset = 0;
+        for (left = 5; left != 0; left--) {
+            person_contract_index_2 = person_contract_index;
+            s32 value_4 = *(s32 *)person_3 * 79 + offset;
+            s32 value_5 = value_4 + (s32)person_contract_index_2;
+            s32 club_id = *(s32 *)(value_4 + (s32)person_contract_index_2 + 14);
+            if (club_id != -1) {
+                clubs_2 = clubs;
+                s8 value_6 = *(s8 *)(value_5 + 18);
+                club = &clubs_2[club_id];
+                if (value_6 < 1) {
+                    share = 1;
                 } else {
-                    v13 = v14;
+                    share = value_6;
                 }
-                v12 = v20 / 20 / (s16)v16 * v13;
-                ((T *)((T *)g_00ae2a38)->fn_005a0590(v11 + *(s32 *)(a1 + 8) * 581))->fn_00599800(v12);
-                if (v12 > *(s16 *)(v5 + 128) * 11 - 0x2710) {
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, v12);
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, *(s32 *)v5);
-                    ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v5);
+                s32 amount = fee / 20 / (s16)total_years * share;
+                ((Finance2 *)((Finance *)(T *)g_00ae2a38)->get_club_finances(&clubs_2[(s32)offer->buying_club_id]))->add_large_income(amount);
+                if (amount > club->reputation * 11 - 0x2710) {
+                    ((NewsObject *)&news)->set_value(5, amount);
+                    ((NewsObject *)&news)->set_value(6, *(s32 *)club);
+                    ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, club);
                 }
             }
-            v9 = v9 + 5;
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            offset += 5;
+        }
     }
-    return v1;
+    return left;
 }

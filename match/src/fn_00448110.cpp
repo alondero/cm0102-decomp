@@ -1,15 +1,15 @@
 #include "match.h"
 
 struct T {
-    void fn_00417c10(u32 *, u16 *);
-    u32 fn_00448110(u32);
+    void copy_date(u32 *, u16 *);  // fn_00417c10
+    u32 copy_match_record(u32);  // fn_00448110
 };
 
-u32 T::fn_00448110(u32 src)
+u32 T::copy_match_record(u32 src)
 {
     u32 self = (u32)this;
     u32 scratch[2];
-    ((T *)(u32 *)self)->fn_00417c10(scratch, (u16 *)src);
+    ((T *)(u32 *)self)->copy_date(scratch, (u16 *)src);
     *(u32 *)(self + 0x08u) = *(u32 *)(src + 0x08u);
     *(u16 *)(self + 0x0cu) = *(u16 *)(src + 0x0cu);
     *(u16 *)(self + 0x0eu) = *(u16 *)(src + 0x0eu);

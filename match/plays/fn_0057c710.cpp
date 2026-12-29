@@ -1,143 +1,104 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c4638[];
-extern "C" s32 g_009cf7a4;
-extern "C" s32 g_00ae23a8;
-extern "C" s32 g_00ae23d0;
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00b5e134;
-extern "C" u8 g_00b67a34[];
-s32 fn_004afd80(s32, s32);
-s32 fn_0053b3d0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_004b07b0();
+#include "game.h"
 struct T {
-    void fn_0057c710();
-    void fn_005fa730(s32, s32, s32, s32, s32);
+    void get_host_nations(s32, s32, s32, s32, s32);  // fn_005fa730
 };
+extern "C" s32 g_00ae23a8;
+extern "C" s32 *memcpy(s32 *, s32 *, u32);
+#pragma pack(1)
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-void T::fn_0057c710()
+void League::seed_finals_draw()
 {
-    u8 whole_frame[520];
-    s32 self = (s32)this;
-
-
-
-
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s16 v14;
-    s32 v15;
-    s32 v16;
-    s16 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    v4 = 0;
-    v1 = fn_00944e46(*(s16 *)(self + 54) * 6);
-    if (v1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c4638, v1, v1, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1122);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v1);
-            *(s32 *)g_00b67a34 = v1;
-        }
+    struct Frame {
+        s32 value;
+        s32 value_2;
+        u8 unused[512];
+    } frame;
+    League *league;
+    Club *holder;
+    Club *host_a;
+    Club *host_b;
+    Club *club;
+    Club *club_2;
+    Club *club_3;
+    s8 seeded_count = 0;
+    s32 seeds = allocate(this->qualified_count * 6);
+    if (seeds == 0) {
+        REPORT_ERROR(euro_champ_source, 1122);
         return;
     }
-    memcpy((s32 *)v1, (s32 *)*(s32 *)(self + 20), *(s16 *)(self + 54) * 6);
-    fn_00945333(v1, *(s16 *)(self + 54), 6, (u32)fn_004b07b0);
-    ((T *)g_00b5e134)->fn_005fa730(g_009cf7a4, *(s16 *)(self + 64), (u32)&(*(s32 *)(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 0)), 1);
-    v20 = *&(*(s32 *)(whole_frame + 4));
-    if (v20 != -1) {
-        v6 = fn_0053b3d0(g_00ae23a8 + v20 * 290);
+    memcpy((s32 *)seeds, (s32 *)this->qualified, this->qualified_count * 6);
+    here::fn_00945333(seeds, this->qualified_count, 6, (u32)compare_listed_reputation_descending);
+    ((T *)host_countries)->get_host_nations(g_009cf7a4, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
+    s32 value_3 = frame.value_2;
+    if (value_3 != -1) {
+        host_a = get_national_team((Nation *)(g_00ae23a8 + value_3 * 290));
     } else {
-        v6 = 0;
+        host_a = 0;
     }
-    v19 = *&(*(s32 *)(whole_frame + 0));
-    if (v19 != -1) {
-        v7 = fn_0053b3d0(g_00ae23a8 + v19 * 290);
+    s32 value_4 = frame.value;
+    if (value_4 != -1) {
+        host_b = get_national_team((Nation *)(g_00ae23a8 + value_4 * 290));
     } else {
-        v7 = 0;
+        host_b = 0;
     }
-    v5 = fn_004afd80(g_009cf7a4 * 107 + g_00ae23d0, 0);
-    v11 = 0;
-    v8 = 16;
-    do {
-        v10 = v11 + v1;
-        if (*(s32 *)(v11 + v1) == v6) {
-            v18 = *(s32 *)v10;
-            v17 = *(s16 *)(v10 + 4);
-            *(s32 *)v10 = *(s32 *)v1;
-            *(s16 *)(v10 + 4) = *(s16 *)(v1 + 4);
-            *(s32 *)v1 = v18;
-            *(s16 *)(v1 + 4) = v17;
-            if (v4 < 2) {
-                v4 = 2;
+    holder = get_latest_placed_club(&competitions[g_009cf7a4], 0);
+    s32 value_5 = 0;
+    for (s32 left = 16; left != 0; left--) {
+        s32 value_6 = value_5 + seeds;
+        if (*(s32 *)(value_5 + seeds) == (s32)host_a) {
+            club_3 = (Club *)*(s32 *)value_6;
+            s16 value_7 = *(s16 *)(value_6 + 4);
+            *(s32 *)value_6 = *(s32 *)seeds;
+            *(s16 *)(value_6 + 4) = *(s16 *)(seeds + 4);
+            *(s32 *)seeds = (s32)club_3;
+            *(s16 *)(seeds + 4) = value_7;
+            if (seeded_count < 2) {
+                seeded_count = 2;
             }
         }
-        if (*(s32 *)v10 == v7) {
-            v16 = *(s32 *)v10;
-            v15 = v1 + 6;
-            v14 = *(s16 *)(v10 + 4);
-            *(s32 *)v10 = *(s32 *)v15;
-            *(s16 *)(v10 + 4) = *(s16 *)(v15 + 4);
-            *(s32 *)v15 = v16;
-            *(s16 *)(v15 + 4) = v14;
-            if (v4 < 3) {
-                v4 = 3;
+        if (*(s32 *)value_6 == (s32)host_b) {
+            club_2 = (Club *)*(s32 *)value_6;
+            s32 value_8 = seeds + 6;
+            s16 value_9 = *(s16 *)(value_6 + 4);
+            *(s32 *)value_6 = *(s32 *)value_8;
+            *(s16 *)(value_6 + 4) = *(s16 *)(value_8 + 4);
+            *(s32 *)value_8 = (s32)club_2;
+            *(s16 *)(value_8 + 4) = value_9;
+            if (seeded_count < 3) {
+                seeded_count = 3;
             }
         }
-        if (*(s32 *)v10 == v5) {
-            v13 = *(s32 *)v10;
-            v9 = *(s16 *)(v10 + 4);
-            v12 = v1 + 12;
-            *(s32 *)v10 = *(s32 *)v12;
-            *(s16 *)(v10 + 4) = *(s16 *)(v12 + 4);
-            *(s32 *)v12 = v13;
-            *(s16 *)(v12 + 4) = v9;
-            if (v4 < 1) {
-                v4 = 1;
+        if (*(s32 *)value_6 == (s32)holder) {
+            club = (Club *)*(s32 *)value_6;
+            s16 value_10 = *(s16 *)(value_6 + 4);
+            s32 value_11 = seeds + 12;
+            *(s32 *)value_6 = *(s32 *)value_11;
+            *(s16 *)(value_6 + 4) = *(s16 *)(value_11 + 4);
+            *(s32 *)value_11 = (s32)club;
+            *(s16 *)(value_11 + 4) = value_10;
+            if (seeded_count < 1) {
+                seeded_count = 1;
             }
         }
-        v11 = v11 + 6;
-        v8 = v8 - 1;
-    } while (v8 != 0);
-    if (v7 == v6 || v7 == v5) {
-        v4 = 2;
+        value_5 += 6;
     }
-    if (v6 == v5) {
-        v4 = 1;
+    if (host_b == host_a || host_b == holder) {
+        seeded_count = 2;
     }
-    fn_00945333(v1 + v4 * 6, *(s16 *)(self + 54) - v4, 6, (u32)fn_004b07b0);
-    v2 = 0;
-    if (*(s16 *)(self + 54) > 0) {
+    if (host_a == holder) {
+        seeded_count = 1;
+    }
+    here::fn_00945333(seeds + seeded_count * 6, this->qualified_count - seeded_count, 6, (u32)compare_listed_reputation_descending);
+    s16 count = 0;
+    if (this->qualified_count > 0) {
         do {
-            v3 = v2 * 5 + self;
-            *(s32 *)(v3 + 238) = *(s32 *)*(s32 *)(v1 + v2 * 6);
-            *(s8 *)(v3 + 242) = v2++ / 4;
-        } while (v2 < *(s16 *)(self + 54));
+            league = (League *)(count * 5 + (s32)this);
+            league->entry_list = (char *)*(s32 *)*(s32 *)(seeds + count * 6);
+            *(s8 *)&league->entrant_count = count++ / 4;
+        } while (count < this->qualified_count);
     }
-    fn_009452ca(v1);
+    free_memory(seeds);
 }

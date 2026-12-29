@@ -1,53 +1,47 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_005f5390(s32, s8, u8, u8, u8);
-    s32 fn_004a4850(s32);
-};
-
-void T::fn_005f5390(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+void HolFirst::set_club_expectations(Club *club, s8 stage, u8 first, u8 second, u8 third)
 {
-    s32 self = (s32)this;
-    s32 v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 19) {
-        switch (a4) {
+    u8 *entry = (u8 *)this->statistics->find_club_record(club);
+    if (stage < 19) {
+        switch (second) {
         case 1:
         case 2:
-            a4 = 1;
+            second = 1;
             break;
         case 3:
-            a4 = 47;
+            second = 47;
             break;
         case 4:
-            a4 = 77;
+            second = 77;
             break;
         }
-        switch (a5) {
+        switch (third) {
         case 1:
-            a5 = 27;
+            third = 27;
             break;
         case 2:
         case 3:
-            a5 = 47;
+            third = 47;
             break;
         case 4:
-            a5 = 77;
+            third = 77;
             break;
         }
-        switch (a3) {
+        switch (first) {
         case 1:
         case 2:
-            a3 = 17;
+            first = 17;
             break;
         case 3:
-            a3 = 47;
+            first = 47;
             break;
         case 4:
-            a3 = 77;
+            first = 77;
             break;
         }
     }
-    *(u8 *)(v1 + 116) = a4;
-    *(u8 *)(v1 + 115) = a3;
-    *(u8 *)(v1 + 117) = a5;
+    entry[116] = second;
+    entry[115] = first;
+    entry[117] = third;
 }

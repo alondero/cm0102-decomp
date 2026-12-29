@@ -1,115 +1,105 @@
-#include "match.h"
-
-extern "C" s32 g_009cf2e4;
+#include "game.h"
 extern "C" s32 g_00ae23a8;
-extern "C" u16 g_00ae2c92;
-s32 fn_0053b900(s32);
-s32 fn_0090cfc0(s32);
 extern "C" double fabs(double);
 extern "C" double sqrt(double);
-struct T {
-    u32 fn_0085da00(s32, s8, s32, s32, s32);
-};
 
-u32 T::fn_0085da00(s32 a1, s8 a2, s32 a3, s32 a4, s32 a5)
+u32 StadiumObject::score_stadium(Stadium *stadium, s8 choice, Club *home_club, s32 away_club, Preferences *fixture)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    double v2;
-    double v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    double v7;
-    s32 v8;
-    double v9;
-    double v10;
-    s32 v11;
-    double v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    double v17;
-    s32 v18;
-    double v19;
-    s32 v20;
-    double v21;
-    double v22;
-    s32 v23;
-    double v24;
-    double v25;
-    double v26;
-    if (a1 == *(s32 *)(g_00ae23a8 + g_009cf2e4 * 290 + 128) && g_00ae2c92 < 2004) {
+    s32 score;
+    double number;
+    double number_2;
+    s32 expected_crowd;
+    s32 value;
+    s32 value_2;
+    double number_3;
+    s32 capacity;
+    double number_4;
+    double number_5;
+    s32 team_distance;
+    double number_6;
+    s32 away_city;
+    s32 value_3;
+    City *home_city;
+    Stadium *stadium_2;
+    double number_7;
+    s32 away_distance;
+    double number_8;
+    City *ground_city;
+    double number_9;
+    double number_10;
+    s32 home_distance;
+    double number_11;
+    double number_12;
+    double number_13;
+    if ((s32)stadium == *(s32 *)(g_00ae23a8 + g_009cf2e4 * 290 + 128) && *(u16 *)&game_year < 2004) {
         return 0;
     }
-    v1 = 0x186a0;
-    if ((s8)(a2 & 8) != 0) {
-        v16 = *(s32 *)(a3 + 105);
-        v1 = 0x186a0;
-        if (v16 != 0) {
-            v15 = *(s32 *)(v16 + 56);
-            v1 = 0x186a0;
-            if (v15 != 0) {
-                v14 = *(s32 *)(a4 + 105);
-                v1 = 0x186a0;
-                if (v14 != 0) {
-                    v13 = *(s32 *)(v14 + 56);
-                    v1 = 0x186a0;
-                    if (v13 != 0) {
-                        v20 = *(s32 *)(a1 + 56);
-                        v1 = 0x186a0;
-                        if (v20 != 0) {
-                            v1 = 0x186a0;
-                            if (*(s32 *)(a1 + 60) > 0x2710) {
-                                v12 = fabs(*(double *)(v15 + 35) - *(double *)(v13 + 35));
-                                v17 = fabs(*(double *)(v15 + 43) - *(double *)(v13 + 43));
-                                v11 = (s32)(sqrt(v17 * v17 + v12 * v12) * 44.44444444444444);
-                                v24 = fabs(*(double *)(v15 + 35) - *(double *)(v20 + 35));
-                                v25 = fabs(*(double *)(v15 + 43) - *(double *)(v20 + 43));
-                                v23 = (s32)(sqrt(v25 * v25 + v24 * v24) * 44.44444444444444);
-                                v19 = fabs(*(double *)(v13 + 35) - *(double *)(v20 + 35));
-                                v21 = fabs(*(double *)(v13 + 43) - *(double *)(v20 + 43));
-                                v18 = (s32)(sqrt(v21 * v21 + v19 * v19) * 44.44444444444444);
-                                if (v11 < 30) {
-                                    if (v23 < 15 && v18 < 15) {
-                                        v1 = 0x30d40;
+    score = 0x186a0;
+    if ((s8)(choice & 8) != 0) {
+        stadium_2 = home_club->stadium;
+        score = 0x186a0;
+        if (stadium_2 != 0) {
+            home_city = stadium_2->city;
+            score = 0x186a0;
+            if (home_city != 0) {
+                value_3 = *(s32 *)(away_club + 105);
+                score = 0x186a0;
+                if (value_3 != 0) {
+                    away_city = *(s32 *)(value_3 + 56);
+                    score = 0x186a0;
+                    if (away_city != 0) {
+                        ground_city = stadium->city;
+                        score = 0x186a0;
+                        if (ground_city != 0) {
+                            score = 0x186a0;
+                            if (stadium->capacity > 0x2710) {
+                                number_6 = fabs(*(double *)&home_city->name[31] - *(double *)(away_city + 35));
+                                number_7 = fabs(*(double *)&home_city->name[39] - *(double *)(away_city + 43));
+                                team_distance = (s32)(sqrt(number_7 * number_7 + number_6 * number_6) * 44.44444444444444);
+                                number_11 = fabs(*(double *)&home_city->name[31] - *(double *)&ground_city->name[31]);
+                                number_12 = fabs(*(double *)&home_city->name[39] - *(double *)&ground_city->name[39]);
+                                home_distance = (s32)(sqrt(number_12 * number_12 + number_11 * number_11) * 44.44444444444444);
+                                number_8 = fabs(*(double *)(away_city + 35) - *(double *)&ground_city->name[31]);
+                                number_9 = fabs(*(double *)(away_city + 43) - *(double *)&ground_city->name[39]);
+                                away_distance = (s32)(sqrt(number_9 * number_9 + number_8 * number_8) * 44.44444444444444);
+                                if (team_distance < 30) {
+                                    if (home_distance < 15 && away_distance < 15) {
+                                        score = 0x30d40;
                                         goto L30_l;
                                     }
-                                    if (v23 < 30 && v18 < 30) {
-                                        v1 = 0x2bf20;
+                                    if (home_distance < 30 && away_distance < 30) {
+                                        score = 0x2bf20;
                                         goto L30_l;
                                     }
-                                    if (v23 < 50 && v18 < 50) {
-                                        v1 = 0x222e0;
+                                    if (home_distance < 50 && away_distance < 50) {
+                                        score = 0x222e0;
                                         goto L30_l;
                                     }
-                                    if (v23 < 100) {
-                                        v1 = 0x186a0;
-                                        if (v18 >= 100) {
-                                        } else {
+                                    if (home_distance < 100) {
+                                        score = 0x186a0;
+                                        if (away_distance < 100) {
                                             goto L30_l;
                                         }
                                     }
                                 } else {
-                                    v22 = (double)v23;
-                                    v10 = (double)v11;
-                                    v26 = v10 * 0.5882352941176471;
-                                    if (v22 < v26) {
-                                        if (v26 > (double)v18) {
-                                            v1 = 0x30d40;
+                                    number_10 = (double)home_distance;
+                                    number_5 = (double)team_distance;
+                                    number_13 = number_5 * 0.5882352941176471;
+                                    if (number_10 < number_13) {
+                                        if (number_13 > (double)away_distance) {
+                                            score = 0x30d40;
                                             goto L30_l;
                                         }
                                     }
-                                    v9 = v10 * 0.8333333333333334;
-                                    if (v22 < v9) {
-                                        v1 = 0x186a0;
-                                        if ((double)v18 < v9) {
+                                    number_4 = number_5 * 0.8333333333333334;
+                                    if (number_10 < number_4) {
+                                        score = 0x186a0;
+                                        if ((double)away_distance < number_4) {
                                             goto L30_l;
                                         }
                                     }
                                 }
-                                v1 = 0xc350;
+                                score = 0xc350;
                             }
                         }
                     }
@@ -119,54 +109,53 @@ u32 T::fn_0085da00(s32 a1, s8 a2, s32 a3, s32 a4, s32 a5)
     }
 L30_l:;
     ;
-    if ((s8)(a2 & 32) != 0) {
-        v4 = 0x2710;
-        if (a5 != 0) {
-            if (fn_0053b900(*(s32 *)(a5 + 28)) != 0) {
-                v5 = 0xea60;
+    if ((s8)(choice & 32) != 0) {
+        expected_crowd = 0x2710;
+        if (fixture != 0) {
+            if (is_human_club((Club *)fixture->favourite_staff[0]) != 0) {
+                value = 0xea60;
             } else {
-                v5 = *(s32 *)(*(s32 *)(a5 + 32) + 115);
-                v6 = *(s32 *)(*(s32 *)(a5 + 28) + 115);
-                v4 = v6 + v5;
-                if (v4 < 0x1388) {
-                    v5 = 0x1388;
-                } else if (v4 > 0x9c40) {
-                    v4 = v4 / 2;
-                    if (v4 <= v6) {
-                        v4 = v6;
+                value = *(s32 *)((s32)fixture->favourite_staff[1] + 115);
+                value_2 = *(s32 *)((s32)fixture->favourite_staff[0] + 115);
+                expected_crowd = value_2 + value;
+                if (expected_crowd < 0x1388) {
+                    value = 0x1388;
+                } else if (expected_crowd > 0x9c40) {
+                    expected_crowd = expected_crowd / 2;
+                    if (expected_crowd <= value_2) {
+                        expected_crowd = value_2;
                     }
-                    if (v4 <= v5) {
-                    } else {
+                    if (expected_crowd > value) {
                         goto L42_l;
                     }
                 } else {
                     goto L42_l;
                 }
             }
-            v4 = v5;
+            expected_crowd = value;
         }
     L42_l:;
         ;
-        v8 = *(s32 *)(a1 + 60);
-        if (v8 > v4) {
-            v1 = (s32)((double)v1 * 1.2);
+        capacity = stadium->capacity;
+        if (capacity > expected_crowd) {
+            score = (s32)((double)score * 1.2);
         }
-        v7 = (double)v8;
-        v3 = (double)v4;
-        v2 = v3 * 1.5;
-        if (v7 > v2) {
-            v1 = (s32)((double)v1 / ((v7 - v2) * 8.333333333333333e-05 + 1.0));
-        } else if (v7 < v3 * 0.3) {
-            v1 = (s32)((double)v1 * 0.1);
-        } else if (v7 < v3 * 0.5) {
-            v1 = (s32)((double)v1 * 0.3);
-        } else if (v7 < v3 * 0.7) {
-            v1 = (s32)((double)v1 * 0.7);
-        } else if (v7 < v3 * 0.9) {
-            v1 = (s32)((double)v1 * 0.9);
+        number_3 = (double)capacity;
+        number_2 = (double)expected_crowd;
+        number = number_2 * 1.5;
+        if (number_3 > number) {
+            score = (s32)((double)score / ((number_3 - number) * 8.333333333333333e-05 + 1.0));
+        } else if (number_3 < number_2 * 0.3) {
+            score = (s32)((double)score * 0.1);
+        } else if (number_3 < number_2 * 0.5) {
+            score = (s32)((double)score * 0.3);
+        } else if (number_3 < number_2 * 0.7) {
+            score = (s32)((double)score * 0.7);
+        } else if (number_3 < number_2 * 0.9) {
+            score = (s32)((double)score * 0.9);
         }
-    } else if ((s8)(a2 & 4) != 0) {
-        v1 = fn_0090cfc0(*(s32 *)(a1 + 60));
+    } else if ((s8)(choice & 4) != 0) {
+        score = random_below(stadium->capacity);
     }
-    return (s32)(((double)fn_0090cfc0(100) * 0.004 + 0.8) * (double)v1);
+    return (s32)(((double)random_below(100) * 0.004 + 0.8) * (double)score);
 }

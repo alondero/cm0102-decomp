@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_007ccae0(u8);
-    void fn_007ccb00();
-};
-
-u32 T::fn_007ccae0(u8 flags)
+PolSuper *PolSuper::delete_this(u8 flags)
 {
     u32 self = (u32)this;
-    ((T *)(void *)self)->fn_007ccb00();
+    ((PolSuper *)(void *)self)->free_cup_data();
     if ((flags & 1u) != 0) {
-        fn_00944c94((void *)self);
+        delete_object((s32)(void *)self);
     }
-    return self;
+    return (PolSuper *)self;
 }

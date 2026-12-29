@@ -2,7 +2,7 @@
 /* The `__finally` block of fn_0094a1bc: it works on that function's stack frame. */
 /* esi is the frame, edi the exception, ebx 0. */
 extern "C" u32 g_00de3014;
-extern "C" u32 g_00de3018;
+extern "C" u32 current_exception_context;  // g_00de3018
 extern "C" s32 fn_00945286();
 extern "C" void fn_0094a4b6(u32, s32);
 
@@ -14,7 +14,7 @@ extern "C" __declspec(naked) void fn_0094a282()
         mov eax, [ebp - 1ch]
         mov g_00de3014, eax
         mov eax, [ebp - 20h]
-        mov g_00de3018, eax
+        mov current_exception_context, eax
         cmp dword ptr [edi], 0e06d7363h
         jne done
         cmp dword ptr [edi + 10h], 3

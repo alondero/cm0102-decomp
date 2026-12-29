@@ -1,151 +1,150 @@
-#include "match.h"
+#include "game.h"
 // number 0x00800000
 
-
-s32 fn_008adbb0(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 get_bit_number(s32 low_mask, s32 high_mask, s32 value, s32 value_2)
 {
-    if (a1 == 1 && a2 == 0) {
+    if (low_mask == 1 && high_mask == 0) {
         return 0;
     }
-    if (a1 == 2 && a2 == 0) {
+    if (low_mask == 2 && high_mask == 0) {
         return 1;
     }
-    if (a1 == 4 && a2 == 0) {
+    if (low_mask == 4 && high_mask == 0) {
         return 2;
     }
-    if (a1 == 8 && a2 == 0) {
+    if (low_mask == 8 && high_mask == 0) {
         return 3;
     }
-    if (a1 == 16 && a2 == 0) {
+    if (low_mask == 16 && high_mask == 0) {
         return 4;
     }
-    if (a1 == 32 && a2 == 0) {
+    if (low_mask == 32 && high_mask == 0) {
         return 5;
     }
-    if (a1 == 64 && a2 == 0) {
+    if (low_mask == 64 && high_mask == 0) {
         return 6;
     }
-    if (a1 == 128 && a2 == 0) {
+    if (low_mask == 128 && high_mask == 0) {
         return 7;
     }
-    if (a1 == 256 && a2 == 0) {
+    if (low_mask == 256 && high_mask == 0) {
         return 8;
     }
-    if (a1 == 512 && a2 == 0) {
+    if (low_mask == 512 && high_mask == 0) {
         return 9;
     }
-    if (a1 == 1024 && a2 == 0) {
+    if (low_mask == 1024 && high_mask == 0) {
         return 10;
     }
-    if (a1 == 2048 && a2 == 0) {
+    if (low_mask == 2048 && high_mask == 0) {
         return 11;
     }
-    if (a1 == 0x1000 && a2 == 0) {
+    if (low_mask == 0x1000 && high_mask == 0) {
         return 12;
     }
-    if (a1 == 0x2000 && a2 == 0) {
+    if (low_mask == 0x2000 && high_mask == 0) {
         return 13;
     }
-    if (a1 == 0x4000 && a2 == 0) {
+    if (low_mask == 0x4000 && high_mask == 0) {
         return 14;
     }
-    if (a1 == 0x8000 && a2 == 0) {
+    if (low_mask == 0x8000 && high_mask == 0) {
         return 15;
     }
-    if (a1 == 0x10000 && a2 == 0) {
+    if (low_mask == 0x10000 && high_mask == 0) {
         return 16;
     }
-    if (a1 == 0x20000 && a2 == 0) {
+    if (low_mask == 0x20000 && high_mask == 0) {
         return 17;
     }
-    if (a1 == 0x40000 && a2 == 0) {
+    if (low_mask == 0x40000 && high_mask == 0) {
         return 18;
     }
-    if (a1 == 0x80000 && a2 == 0) {
+    if (low_mask == 0x80000 && high_mask == 0) {
         return 19;
     }
-    if (a1 == 0x100000 && a2 == 0) {
+    if (low_mask == 0x100000 && high_mask == 0) {
         return 20;
     }
-    if (a1 == 0x200000 && a2 == 0) {
+    if (low_mask == 0x200000 && high_mask == 0) {
         return 21;
     }
-    if (a1 == 0x400000 && a2 == 0) {
+    if (low_mask == 0x400000 && high_mask == 0) {
         return 22;
     }
-    if (a1 == 0x800000 && a2 == 0) {
+    if (low_mask == 0x800000 && high_mask == 0) {
         return 23;
     }
-    if (a1 == 0x1000000 && a2 == 0) {
+    if (low_mask == 0x1000000 && high_mask == 0) {
         return 24;
     }
-    if (a1 == 0x2000000 && a2 == 0) {
+    if (low_mask == 0x2000000 && high_mask == 0) {
         return 25;
     }
-    if (a1 == 0x4000000 && a2 == 0) {
+    if (low_mask == 0x4000000 && high_mask == 0) {
         return 26;
     }
-    if (a1 == 0x8000000 && a2 == 0) {
+    if (low_mask == 0x8000000 && high_mask == 0) {
         return 27;
     }
-    if (a1 == 0x10000000 && a2 == 0) {
+    if (low_mask == 0x10000000 && high_mask == 0) {
         return 28;
     }
-    if (a1 == 0x20000000 && a2 == 0) {
+    if (low_mask == 0x20000000 && high_mask == 0) {
         return 29;
     }
-    if (a1 == 0x40000000 && a2 == 0) {
+    if (low_mask == 0x40000000 && high_mask == 0) {
         return 30;
     }
-    if (a1 == 0x80000000u && a2 == 0) {
+    if (low_mask == 0x80000000u && high_mask == 0) {
         return 31;
     }
-    if (a1 == 0 && a2 == 1) {
+    if (low_mask == 0 && high_mask == 1) {
         return 32;
     }
-    if (a1 == 0 && a2 == 2) {
+    if (low_mask == 0 && high_mask == 2) {
         return 33;
     }
-    if (a1 == 0 && a2 == 4) {
+    if (low_mask == 0 && high_mask == 4) {
         return 34;
     }
-    if (a1 == 0 && a2 == 8) {
+    if (low_mask == 0 && high_mask == 8) {
         return 35;
     }
-    if (a1 == 0 && a2 == 16) {
+    if (low_mask == 0 && high_mask == 16) {
         return 36;
     }
-    if (a1 == 0 && a2 == 32) {
+    if (low_mask == 0 && high_mask == 32) {
         return 37;
     }
-    if (a1 == 0 && a2 == 64) {
+    if (low_mask == 0 && high_mask == 64) {
         return 38;
     }
-    if (a1 == 0 && a2 == 128) {
+    if (low_mask == 0 && high_mask == 128) {
         return 39;
     }
-    if (a1 == 0 && a2 == 256) {
+    if (low_mask == 0 && high_mask == 256) {
         return 40;
     }
-    if (a1 == 0 && a2 == 512) {
+    if (low_mask == 0 && high_mask == 512) {
         return 41;
     }
-    if (a1 == 0 && a2 == 1024) {
+    if (low_mask == 0 && high_mask == 1024) {
         return 42;
     }
-    if (a1 == 0 && a2 == 2048) {
+    if (low_mask == 0 && high_mask == 2048) {
         return 43;
     }
-    if (a1 == 0 && a2 == 0x1000) {
+    if (low_mask == 0 && high_mask == 0x1000) {
         return 44;
     }
-    if (a1 == 0 && a2 == 0x2000) {
+    if (low_mask == 0 && high_mask == 0x2000) {
         return 45;
     }
-    if (a1 == 0 && a2 == 0x4000) {
+    if (low_mask == 0 && high_mask == 0x4000) {
         return 46;
     }
-    if (a1 == 0 && a2 == 0x8000) {
+    if (low_mask == 0 && high_mask == 0x8000) {
         return 47;
     }
     return 255;

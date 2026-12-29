@@ -1,32 +1,23 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_004e4820();
-void fn_004e4ea0();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
-
-void fn_004e4730(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s8 a6)
+void open_contract_offer_page(s32 offer_ref, s8 offer_slot, s8 kind, s32 amount, s32 start_date, s8 timing)
 {
-    s32 v1;
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_004e4820, (u32)fn_004e4ea0, 1, 0, 0) != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, a1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, a3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, a4, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, a6, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, a5, 0);
-        if (a1 != 0) {
-            v1 = *(s32 *)a1;
-            if (v1 != 0) {
-                ((T *)(u32)g_00b74450)->fn_007ff270(1, *(s32 *)(v1 + 32), 0);
-                ((T *)(u32)g_00b74450)->fn_007ff270(2, *(s32 *)(*(s32 *)a1 + 36), 0);
+    if (screens.open_page((u32)build_contract_offer_page, (char *)(u32)handle_contract_offer_button, 1, 0, 0) != 0) {
+        screens.set_page_value(0, offer_ref, 0);
+        screens.set_page_value(3, offer_slot, 0);
+        screens.set_page_value(4, kind, 0);
+        screens.set_page_value(5, amount, 0);
+        screens.set_page_value(6, timing, 0);
+        screens.set_page_value(7, start_date, 0);
+        if (offer_ref != 0) {
+            s32 value = *(s32 *)offer_ref;
+            if (value != 0) {
+                screens.set_page_value(1, *(s32 *)(value + 32), 0);
+                screens.set_page_value(2, *(s32 *)(*(s32 *)offer_ref + 36), 0);
                 return;
             }
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, -1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, -1, 0);
+        screens.set_page_value(1, -1, 0);
+        screens.set_page_value(2, -1, 0);
     }
 }

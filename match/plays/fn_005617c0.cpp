@@ -1,90 +1,61 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" s32 g_009c36e8;
-extern "C" u8 g_009c36ec[];
-extern "C" u8 g_009c375c[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae24d0[];
-extern "C" s32 g_00b67a04;
-extern "C" s32 g_00b67a14;
-extern "C" s32 g_00b67a20;
-extern "C" s8 g_00b67a24;
-extern "C" u8 g_00b67a34[];
+#include "game.h"
 extern "C" s32 abs(s32);
-void fn_005e2eb0(s32, s32, s32, s32);
-void fn_005e3fd0(s32, s32, s32);
-s32 fn_005e5ad0(s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s8 *strcpy(s8 *, s8 *);
-extern "C" u32 strlen(s8 *);
-struct T {
-    u32 fn_005617c0(s16);
-    void fn_005ee590(s32);
-    void fn_005eed50(s32, s32);
-};
+#pragma pack(1)
+namespace here {
+    s32 fn_005e5ad0(s32, s32);
+}
 
-u32 T::fn_005617c0(s16 a1)
+u32 Display::edit_text_field(s16 item)
 {
-    u8 whole_frame[776];
-    s32 self = (s32)this;
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s16 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    v2 = a1 * 396 + self;
-    v1 = v2;
-    if ((s8)(*(s8 *)(v2 + 0xba96a) & 8) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c36ec, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1518);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        u8 unused[7];
+        s8 value;
+        s8 arguments;
+        char text[255];
+        char out[256];
+        u8 unused_2[256];
+    } frame;
+    s32 widget;
+    s32 value_2;
+    char *image;
+    s32 length;
+    s32 insert_at;
+    s32 count;
+    s32 value_3;
+    s32 value_4;
+    s8 value_5;
+    s32 cursor;
+    char *zero;
+    char *image_2;
+    s32 key;
+    char *image_3;
+    s32 count_2;
+    char *image_4;
+    char *image_5;
+    Guio *guio;
+    char *image_6;
+    char *image_7;
+    s16 value_6;
+    Guio *guio_2;
+    char *image_8;
+    char *image_9;
+    s32 value_7;
+    char *image_10;
+    s32 mouse_y_2;
+    s32 mouse_x_2;
+    value_2 = item * 396 + (s32)this;
+    widget = value_2;
+    if ((s8)(*(s8 *)(value_2 + 0xba96a) & 8) == 0) {
+        REPORT_ERROR(display_source, 1518);
         return 0;
     }
-    strcpy(&(*(s8 *)(whole_frame + 8)), (s8 *)(v1 + 0xba9de));
-    v28 = g_00b67a20;
-    if (v28 >= *(s32 *)(v1 + 0xba96e) && v28 <= *(s32 *)(v1 + 0xba976)) {
-        v27 = g_00b67a14;
-        if (v27 >= *(s32 *)(v1 + 0xba972) && v27 <= *(s32 *)(v1 + 0xba97a)) {
-            v25 = 1;
-            g_009c36e8 = 2;
+    strcpy((char *)&frame.arguments, (char *)(s8 *)(widget + 0xba9de));
+    mouse_x_2 = mouse_x;
+    if (mouse_x_2 >= *(s32 *)(widget + 0xba96e) && mouse_x_2 <= *(s32 *)(widget + 0xba976)) {
+        mouse_y_2 = mouse_y;
+        if (mouse_y_2 >= *(s32 *)(widget + 0xba972) && mouse_y_2 <= *(s32 *)(widget + 0xba97a)) {
+            value_7 = 1;
+            pending_cursor_kind = 2;
         } else {
             goto L13_l;
         }
@@ -93,205 +64,197 @@ u32 T::fn_005617c0(s16 a1)
     }
 L7_l:;
     ;
-    if (*(s32 *)g_00b67a34 != 0) {
-        if (v25 != 0 && *(s32 *)(v1 + 0xba9a2) == -1) {
-            *(s32 *)(v1 + 0xba9a2) = strlen(&(*(s8 *)(whole_frame + 8)));
-            *(s32 *)(v1 + 0xbaade) = 0;
-            v26 = *(s32 *)(v1 + 0xba9aa);
-            if (v26 != 0) {
-                fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v26);
+    if (left_button_down != 0) {
+        if (value_7 != 0 && *(s32 *)(widget + 0xba9a2) == -1) {
+            *(s32 *)(widget + 0xba9a2) = strlen((char *)&frame.arguments);
+            *(s32 *)(widget + 0xbaade) = 0;
+            image_10 = (char *)*(s32 *)(widget + 0xba9aa);
+            if (image_10 != 0) {
+                draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_10);
             }
-            ((T *)(v1 + 0xba95e))->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
+            ((Guio *)(widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
             goto L102_l;
         }
-        if (v25 == 0) {
-            if (*(s32 *)(v1 + 0xba9a2) > -1) {
-                *(s32 *)(v1 + 0xba9a2) = -1;
-                v24 = *(s32 *)(v1 + 0xba9aa);
-                if (v24 != 0) {
-                    fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v24);
+        if (value_7 == 0) {
+            if (*(s32 *)(widget + 0xba9a2) > -1) {
+                *(s32 *)(widget + 0xba9a2) = -1;
+                image_9 = (char *)*(s32 *)(widget + 0xba9aa);
+                if (image_9 != 0) {
+                    draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_9);
                 }
-                ((T *)(v1 + 0xba95e))->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
-                g_00b67a04 = 0;
+                ((Guio *)(widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
+                last_key_pressed = 0;
                 g_00b67a24 = 0;
-                return *(s32 *)(v1 + 0xbaade) != 0;
+                return *(s32 *)(widget + 0xbaade) != 0;
             }
         }
     }
-    v13 = g_00b67a04;
-    if ((v13 == 9 || v13 == 13) && *(s32 *)(v1 + 0xba9a2) > -1) {
-        *(s32 *)(v1 + 0xba9a2) = -1;
-        v23 = *(s32 *)(v1 + 0xba9aa);
-        if (v23 != 0) {
-            fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v23);
+    key = last_key_pressed;
+    if ((key == 9 || key == 13) && *(s32 *)(widget + 0xba9a2) > -1) {
+        *(s32 *)(widget + 0xba9a2) = -1;
+        image_8 = (char *)*(s32 *)(widget + 0xba9aa);
+        if (image_8 != 0) {
+            draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_8);
         }
-        v22 = v1 + 0xba95e;
-        ((T *)v22)->fn_005ee590(0);
-        fn_005e2eb0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), *(s32 *)(v1 + 0xba976), *(s32 *)(v1 + 0xba97a));
-        if ((s8)(*(s8 *)(v1 + 0xba96a) & 32) == 0) {
-            *(s16 *)(self + 0x12f533) = a1;
+        guio_2 = (Guio *)(widget + 0xba95e);
+        guio_2->draw_widget(0);
+        present_screen_area(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), *(s32 *)(widget + 0xba976), *(s32 *)(widget + 0xba97a));
+        if ((s8)(*(s8 *)(widget + 0xba96a) & 32) == 0) {
+            this->field_12f533 = item;
         }
-        g_00b67a04 = 0;
+        last_key_pressed = 0;
         g_00b67a24 = 0;
-        ((T *)v22)->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
-        return *(s32 *)(v1 + 0xbaade) != 0;
+        guio_2->set_widget_text((char *)&frame.arguments, 1);
+        return *(s32 *)(widget + 0xbaade) != 0;
     }
-    v21 = *(s16 *)(self + 0x12f533);
-    if (v21 != -1 && a1 != v21 && *(s32 *)(v1 + 0xba9a2) == -1) {
-        *(s32 *)(v1 + 0xba9a2) = strlen(&(*(s8 *)(whole_frame + 8)));
-        *(s32 *)(v1 + 0xbaade) = 0;
-        v20 = *(s32 *)(v1 + 0xba9aa);
-        if (v20 != 0) {
-            fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v20);
+    value_6 = this->field_12f533;
+    if (value_6 != -1 && item != value_6 && *(s32 *)(widget + 0xba9a2) == -1) {
+        *(s32 *)(widget + 0xba9a2) = strlen((char *)&frame.arguments);
+        *(s32 *)(widget + 0xbaade) = 0;
+        image_7 = (char *)*(s32 *)(widget + 0xba9aa);
+        if (image_7 != 0) {
+            draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_7);
         }
-        ((T *)(v1 + 0xba95e))->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
-        *(s16 *)(self + 0x12f533) = -1;
+        ((Guio *)(widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
+        this->field_12f533 = -1;
     } else {
-        v10 = *(s32 *)(v1 + 0xba9a2);
-        if (v10 > -1) {
-            v11 = 0;
-            v11 = 0;
-            if (v13 != 0 && *(s32 *)(v1 + 0xba99e) < 0) {
-                v18 = v1 + 0xba95e;
-                ((T *)v18)->fn_005eed50((u32)g_00ad9c64, 0);
-                *(s32 *)(v1 + 0xba9a2) = 0;
-                *(s32 *)(v1 + 0xbaade) = 1;
-                *(s32 *)(v1 + 0xba99e) = abs(*(s32 *)(v1 + 0xba99e));
-                v19 = *(s32 *)(v1 + 0xba9aa);
-                if (v19 != 0) {
-                    fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v19);
+        cursor = *(s32 *)(widget + 0xba9a2);
+        if (cursor > -1) {
+            zero = 0;
+            zero = 0;
+            if (key != 0 && *(s32 *)(widget + 0xba99e) < 0) {
+                guio = (Guio *)(widget + 0xba95e);
+                guio->set_widget_text(empty_text, 0);
+                *(s32 *)(widget + 0xba9a2) = 0;
+                *(s32 *)(widget + 0xbaade) = 1;
+                *(s32 *)(widget + 0xba99e) = abs(*(s32 *)(widget + 0xba99e));
+                image_6 = (char *)*(s32 *)(widget + 0xba9aa);
+                if (image_6 != 0) {
+                    draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_6);
                 }
-                ((T *)v18)->fn_005ee590(0);
-                fn_005e2eb0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), *(s32 *)(v1 + 0xba976), *(s32 *)(v1 + 0xba97a));
+                guio->draw_widget(0);
+                present_screen_area(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), *(s32 *)(widget + 0xba976), *(s32 *)(widget + 0xba97a));
                 return 0;
             }
         } else {
-            v11 = 0;
+            zero = 0;
         }
-        if (v10 > v11 && v13 == 37) {
-            *(s32 *)(v1 + 0xba9a2) = v10 - 1;
-            v17 = *(s32 *)(v1 + 0xba9aa);
-            if (v17 != v11) {
-                fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v17);
+        if (cursor > (s32)zero && key == 37) {
+            *(s32 *)(widget + 0xba9a2) = cursor - 1;
+            image_5 = (char *)*(s32 *)(widget + 0xba9aa);
+            if (image_5 != zero) {
+                draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_5);
             }
-        } else if (v10 > -1 && v10 < (s32)strlen(&(*(s8 *)(whole_frame + 8))) && v13 == 39) {
-            *(s32 *)(v1 + 0xba9a2) = v10 + 1;
-            v16 = *(s32 *)(v1 + 0xba9aa);
-            if (v16 != v11) {
-                fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v16);
-                ((T *)(v1 + 0xba95e))->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
+        } else if (cursor > -1 && cursor < (s32)strlen((char *)&frame.arguments) && key == 39) {
+            *(s32 *)(widget + 0xba9a2) = cursor + 1;
+            image_4 = (char *)*(s32 *)(widget + 0xba9aa);
+            if (image_4 != zero) {
+                draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_4);
+                ((Guio *)(widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                 goto L69_l;
             }
         } else {
-            if (v10 > v11 && v13 == 8) {
-                v15 = v10;
-                if (v10 <= (s32)strlen(&(*(s8 *)(whole_frame + 8)))) {
+            if (cursor > (s32)zero && key == 8) {
+                count_2 = cursor;
+                if (cursor <= (s32)strlen((char *)&frame.arguments)) {
                     do {
-                        *(s8 *)((u32)&(*(s8 *)(whole_frame + 7)) + v15) = *(s8 *)((u32)&(*(s8 *)(whole_frame + 8)) + v15);
-                        v15 = v15 + 1;
-                    } while (v15 <= (s32)strlen(&(*(s8 *)(whole_frame + 8))));
+                        *(s8 *)((u32)&frame.value + count_2) = *(s8 *)((u32)&frame.arguments + count_2);
+                        count_2++;
+                    } while (count_2 <= (s32)strlen((char *)&frame.arguments));
                 }
-                *(s32 *)(v1 + 0xba9a2) = v10 - 1;
-                *(s32 *)(v1 + 0xbaade) = 1;
-                v14 = *(s32 *)(v1 + 0xba9aa);
-                if (v14 != v11) {
-                    fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v14);
+                *(s32 *)(widget + 0xba9a2) = cursor - 1;
+                *(s32 *)(widget + 0xbaade) = 1;
+                image_3 = (char *)*(s32 *)(widget + 0xba9aa);
+                if (image_3 != zero) {
+                    draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_3);
                 }
-                ((T *)(v1 + 0xba95e))->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
+                ((Guio *)(widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                 goto L69_l;
             }
-            if (v10 > -1) {
-                if (v10 < (s32)strlen(&(*(s8 *)(whole_frame + 8))) && v13 == 46) {
-                    if (v10 <= (s32)strlen(&(*(s8 *)(whole_frame + 8))) - 1) {
+            if (cursor > -1) {
+                if (cursor < (s32)strlen((char *)&frame.arguments) && key == 46) {
+                    if (cursor <= (s32)strlen((char *)&frame.arguments) - 1) {
                         do {
-                            *(s8 *)((u32)&(*(s8 *)(whole_frame + 8)) + v10) = *(s8 *)((u32)(*(u8 (*)[255])(whole_frame + 9)) + v10);
-                            v10 = v10 + 1;
-                        } while (v10 <= (s32)strlen(&(*(s8 *)(whole_frame + 8))) - 1);
+                            *(s8 *)((u32)&frame.arguments + cursor) = *(s8 *)((u32)frame.text + cursor);
+                            cursor++;
+                        } while (cursor <= (s32)strlen((char *)&frame.arguments) - 1);
                     }
-                    *(s32 *)(v1 + 0xbaade) = 1;
-                    v12 = *(s32 *)(v1 + 0xba9aa);
-                    if (v12 != v11) {
-                        fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v12);
+                    *(s32 *)(widget + 0xbaade) = 1;
+                    image_2 = (char *)*(s32 *)(widget + 0xba9aa);
+                    if (image_2 != zero) {
+                        draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image_2);
                     }
-                    ((T *)(v1 + 0xba95e))->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
+                    ((Guio *)(widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                     goto L69_l;
                 }
-                if (v10 > -1 && (s32)strlen(&(*(s8 *)(whole_frame + 8))) < *(s32 *)(v1 + 0xba99e)) {
-                    v9 = g_00b67a24;
-                    if ((u8)v9 >= 32 && v9 != 34 && v9 != 42 && v9 != 47) {
-                        if (v9 == 58) {
-                            if ((*(s32 *)(v1 + 0xba96a) & 0x8000) != 0) {
-                            } else {
-                                goto L104_l;
+                if (cursor > -1 && (s32)strlen((char *)&frame.arguments) < *(s32 *)(widget + 0xba99e)) {
+                    value_5 = g_00b67a24;
+                    if ((u8)value_5 >= 32 && value_5 != 34 && value_5 != 42 && value_5 != 47) {
+                        if (value_5 == 58) {
+                            if ((*(s32 *)(widget + 0xba96a) & 0x8000) == 0) {
+                                return 0;
                             }
-                        } else if (v9 != 60 && v9 != 62) {
-                            if (v9 == 63) {
-                                if ((*(s32 *)(v1 + 0xba96a) & 0x10000) != 0) {
-                                } else {
-                                    goto L104_l;
+                        } else if (value_5 != 60 && value_5 != 62) {
+                            if (value_5 == 63) {
+                                if ((*(s32 *)(widget + 0xba96a) & 0x10000) == 0) {
+                                    return 0;
                                 }
-                            } else if (v9 == 92) {
-                                if ((*(s32 *)(v1 + 0xba96a) & 0x8000) != 0) {
-                                } else {
-                                    goto L104_l;
+                            } else if (value_5 == 92) {
+                                if ((*(s32 *)(widget + 0xba96a) & 0x8000) == 0) {
+                                    return 0;
                                 }
-                            } else if (v9 == 124 || v9 == 123 || v9 == 125 || v9 == 91 || v9 == 93 || v9 == 126) {
-                                goto L104_l;
+                            } else if (value_5 == 124 || value_5 == 123 || value_5 == 125 || value_5 == 91 || value_5 == 93 || value_5 == 126) {
+                                return 0;
                             }
                         } else {
-                            goto L104_l;
+                            return 0;
                         }
-                        v4 = strlen(&(*(s8 *)(whole_frame + 8)));
-                        fn_00944c9f((u32)(*(u8 (*)[256])(whole_frame + 264)), (u32)g_009c375c, (u32)&(*(s8 *)(whole_frame + 8)), v9);
-                        v8 = *(s32 *)(v1 + 0xba976);
-                        v7 = *(s32 *)(v1 + 0xba96e);
-                        if (fn_005e5ad0(*(s16 *)(v1 + 0xba9d4), (u32)(*(u8 (*)[256])(whole_frame + 264))) <= v8 - v7 - 10) {
-                            v5 = *(s32 *)(v1 + 0xba9a2);
-                            if (v5 < v4) {
-                                v6 = v4 - 1;
-                                if (v6 >= v5) {
+                        length = strlen((char *)&frame.arguments);
+                        print_to_text(frame.out, g_009c375c, &frame.arguments, value_5);
+                        value_4 = *(s32 *)(widget + 0xba976);
+                        value_3 = *(s32 *)(widget + 0xba96e);
+                        if (here::fn_005e5ad0(*(s16 *)(widget + 0xba9d4), (u32)frame.out) <= value_4 - value_3 - 10) {
+                            insert_at = *(s32 *)(widget + 0xba9a2);
+                            if (insert_at < length) {
+                                count = length - 1;
+                                if (count >= insert_at) {
                                     do {
-                                        *(s8 *)((u32)(*(u8 (*)[255])(whole_frame + 9)) + v6) = *(s8 *)((u32)&(*(s8 *)(whole_frame + 8)) + v6);
-                                        v6 = v6 - 1;
-                                    } while (v6 >= v5);
+                                        *(s8 *)((u32)frame.text + count) = *(s8 *)((u32)&frame.arguments + count);
+                                        count--;
+                                    } while (count >= insert_at);
                                 }
                             }
-                            *(s8 *)((u32)&(*(s8 *)(whole_frame + 8)) + v5) = g_00b67a24;
-                            *(s32 *)(v1 + 0xba9a2) = v5 + 1;
-                            *(s32 *)(v1 + 0xbaade) = 1;
-                            v3 = *(s32 *)(v1 + 0xba9aa);
-                            *(s8 *)((u32)(*(u8 (*)[255])(whole_frame + 9)) + v4) = 0;
-                            if (v3 != 0) {
-                                fn_005e3fd0(*(s32 *)(v1 + 0xba96e), *(s32 *)(v1 + 0xba972), v3);
+                            *(s8 *)((u32)&frame.arguments + insert_at) = g_00b67a24;
+                            *(s32 *)(widget + 0xba9a2) = insert_at + 1;
+                            *(s32 *)(widget + 0xbaade) = 1;
+                            image = (char *)*(s32 *)(widget + 0xba9aa);
+                            *(s8 *)((u32)frame.text + length) = 0;
+                            if (image != 0) {
+                                draw_saved_image(*(s32 *)(widget + 0xba96e), *(s32 *)(widget + 0xba972), image);
                             }
-                            ((T *)(v1 + 0xba95e))->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
-                            goto L102_l;
+                            ((Guio *)(widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                         }
                         goto L102_l;
                     }
-                    goto L104_l;
                 }
-                goto L104_l;
             }
-            goto L104_l;
+            return 0;
         }
-        ((T *)(v1 + 0xba95e))->fn_005eed50((u32)&(*(s8 *)(whole_frame + 8)), 1);
+        ((Guio *)(widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
     L69_l:;
         ;
-        g_00b67a04 = v11;
+        last_key_pressed = (s32)zero;
         goto L103_l;
     }
 L102_l:;
     ;
-    g_00b67a04 = 0;
+    last_key_pressed = 0;
 L103_l:;
     ;
     g_00b67a24 = 0;
-L104_l:;
-    ;
     return 0;
 L13_l:;
     ;
-    v25 = 0;
+    value_7 = 0;
     goto L7_l;
 }

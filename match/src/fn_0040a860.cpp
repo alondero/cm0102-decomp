@@ -1,28 +1,20 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00de1f54[];
-struct T {
-    s32 fn_0040a860(s32, s32, s32, s32, s32);
-    s32 fn_008e8560(s32, s32, s32, s32, s32);
-    s32 fn_008e8e50(s32, s32);
-};
 
-s32 T::fn_0040a860(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s32 ItalyRules::check_transfer_allowed(Club *club, Person *person, Club *other_club, Date *date, s32 reason)
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    *&local_4 = 0;
-    if (((T *)self)->fn_008e8e50(a4, (u32)&local_4) != 0) {
-        if (*(s8 *)(*&local_4 + 1) != 1 || *(s8 *)(*(s32 *)a1 * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) < 2) {
-            return ((T *)self)->fn_008e8560(a1, a2, a3, a4, a5);
+    s32 value = 0;
+    if (is_window_open(date, (u32)&value) != 0) {
+        if (*(s8 *)(value + 1) != 1 || *(s8 *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332)) < 2) {
+            return can_register_signing(club, person, other_club, date, reason);
         }
-        if (a5 != 0) {
-            *(s16 *)a5 = 14;
+        if (reason != 0) {
+            *(s16 *)reason = 14;
             return 0;
         }
     } else {
-        if (a5 != 0) {
-            *(s16 *)a5 = 9;
+        if (reason != 0) {
+            *(s16 *)reason = 9;
         }
     }
     return 0;

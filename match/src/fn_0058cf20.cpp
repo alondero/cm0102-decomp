@@ -1,27 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2350[];
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_0058cf20();
-};
-
-void T::fn_0058cf20()
+void FifaRankings::destroy_fifa_rankings()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (*(s32 *)self != 0) {
-        v1 = 0;
-        if (*(s32 *)g_00ae2350 > 0) {
+    if (*(s32 *)this != 0) {
+        s32 index = 0;
+        if (nation_count > 0) {
             do {
-                v2 = *(s32 *)(v1 * 44 + *(s32 *)self + 4);
-                if (v2 != 0) {
-                    fn_009452ca(v2);
+                s32 value = *(s32 *)(index * 44 + *(s32 *)this + 4);
+                if (value != 0) {
+                    free_memory(value);
                 }
-                v1 = v1 + 1;
-            } while (v1 < *(s32 *)g_00ae2350);
+                index++;
+            } while (index < nation_count);
         }
-        fn_009452ca(*(s32 *)self);
+        free_memory(*(s32 *)this);
     }
 }

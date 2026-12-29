@@ -1,14 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090cfc0(s32);
-
-u32 fn_00757f30(u32 object)
+u32 pick_club_media_source(Club *object)
 {
     s32 random;
-    s8 low;
-    if (*(s16 *)(object + 0x80) > 0x186a) {
-        random = fn_0090cfc0(100);
-        low = (s8)random;
+    if (object->reputation > 0x186a) {
+        random = random_below(100);
+        s8 low = (s8)random;
         if (low == 0) {
             return 6;
         }
@@ -23,6 +20,6 @@ u32 fn_00757f30(u32 object)
         }
         return low >= 60;
     }
-    random = fn_0090cfc0(4);
+    random = random_below(4);
     return random >= 0 && random <= 2 ? 2 : 4;
 }

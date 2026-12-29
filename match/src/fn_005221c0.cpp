@@ -1,16 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_005221c0(s32 a1, s32 a2)
+s32 compare_entrants_cup(s32 left, s32 right)
 {
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    v3 = *(s8 *)(a1 + 4) - *(s8 *)(a2 + 4);
-    if (v3 == 0) {
-        v2 = *(s16 *)(*(s32 *)a1 + 128);
-        v1 = *(s16 *)(*(s32 *)a2 + 128);
-        return v2 - v1;
+    s32 result = *(s8 *)(left + 4) - *(s8 *)(right + 4);
+    if (result == 0) {
+        s16 value = *(s16 *)(*(s32 *)left + 128);
+        s16 value_2 = *(s16 *)(*(s32 *)right + 128);
+        return value - value_2;
     }
-    return v3;
+    return result;
 }

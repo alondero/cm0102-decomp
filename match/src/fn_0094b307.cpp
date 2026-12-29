@@ -1,63 +1,51 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
-extern "C" u8 g_00ad91f0[];
 extern "C" u8 g_00de42e0[];
-extern "C" s32 fn_0094b3e0(s32, s32, s32);
-extern "C" void fn_0094ec37(s32);
 
-extern "C" s32 fn_0094b307(s32 a1)
+extern "C" s32 fn_0094b307(s32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v9 = *(s32 *)(a1 + 12);
-    if ((s8)(v9 & 131) != 0 && (s8)(v9 & 64) == 0) {
-        if ((s8)(v9 & 2) != 0) {
-            *(s32 *)(a1 + 12) = v9 | 32;
+    char *text;
+    s32 value_2 = *(s32 *)(value + 12);
+    if ((s8)(value_2 & 131) != 0 && (s8)(value_2 & 64) == 0) {
+        if ((s8)(value_2 & 2) != 0) {
+            *(s32 *)(value + 12) = value_2 | 32;
         } else {
-            v8 = v9 | 1;
-            *(s32 *)(a1 + 12) = v8;
-            if ((s16)(v8 & 268) == 0) {
-                fn_0094ec37(a1);
+            s32 value_3 = value_2 | 1;
+            *(s32 *)(value + 12) = value_3;
+            if ((s16)(value_3 & 268) == 0) {
+                fn_0094ec37(value);
             } else {
-                *(s32 *)a1 = *(s32 *)(a1 + 8);
+                *(s32 *)value = *(s32 *)(value + 8);
             }
-            v1 = fn_0094b3e0(*(s32 *)(a1 + 16), *(s32 *)(a1 + 8), *(s32 *)(a1 + 24));
-            *(s32 *)(a1 + 4) = v1;
-            if (v1 != 0 && v1 != -1) {
-                v5 = *(s32 *)(a1 + 12);
-                if ((s8)(v5 & 130) == 0) {
-                    v7 = *(s32 *)(a1 + 16);
-                    if (v7 != -1) {
-                        v6 = *(s32 *)((u32)g_00de42e0 + (v7 >> 5) * 4) + (v7 & 31) * 8;
+            s32 value_4 = fn_0094b3e0(*(s32 *)(value + 16), (void *)*(s32 *)(value + 8), *(s32 *)(value + 24));
+            *(s32 *)(value + 4) = value_4;
+            if (value_4 != 0 && value_4 != -1) {
+                s32 value_5 = *(s32 *)(value + 12);
+                if ((s8)(value_5 & 130) == 0) {
+                    s32 value_6 = *(s32 *)(value + 16);
+                    if (value_6 != -1) {
+                        text = (char *)(*(s32 *)((u32)g_00de42e0 + (value_6 >> 5) * 4) + (value_6 & 31) * 8);
                     } else {
-                        v6 = (u32)g_00ad91f0;
+                        text = g_00ad91f0;
                     }
-                    if ((s8)(*(s8 *)(v6 + 4) & 130) == -126) {
-                        *(s32 *)(a1 + 12) = v5 | 0x2000;
-                    }
-                }
-                if (*(s32 *)(a1 + 24) == 512) {
-                    v4 = *(s32 *)(a1 + 12);
-                    if ((s8)(v4 & 8) != 0 && (v4 & 1024) == 0) {
-                        *(s32 *)(a1 + 24) = 0x1000;
+                    if ((s8)(text[4] & 130) == -126) {
+                        *(s32 *)(value + 12) = value_5 | 0x2000;
                     }
                 }
-                v3 = *(s32 *)a1;
-                *(s32 *)(a1 + 4) = v1 - 1;
-                v2 = *(u8 *)v3;
-                *(s32 *)a1 = v3 + 1;
-                return v2;
+                if (*(s32 *)(value + 24) == 512) {
+                    s32 value_7 = *(s32 *)(value + 12);
+                    if ((s8)(value_7 & 8) != 0 && (value_7 & 1024) == 0) {
+                        *(s32 *)(value + 24) = 0x1000;
+                    }
+                }
+                s32 value_8 = *(s32 *)value;
+                *(s32 *)(value + 4) = value_4 - 1;
+                s32 result = *(u8 *)value_8;
+                *(s32 *)value = value_8 + 1;
+                return result;
             }
-            *(s32 *)(a1 + 12) = *(s32 *)(a1 + 12) | (v1 != 0 ? 32 : 16);
-            *(s32 *)(a1 + 4) = 0;
+            *(s32 *)(value + 12) = *(s32 *)(value + 12) | (value_4 != 0 ? 32 : 16);
+            *(s32 *)(value + 4) = 0;
         }
     }
     return -1;

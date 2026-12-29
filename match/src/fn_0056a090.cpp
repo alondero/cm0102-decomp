@@ -1,27 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0056a090(s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-};
-
-void T::fn_0056a090(s32 a1)
+void Dispute::remove_dispute(Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (a1 != 0 && *(s32 *)(self + 4) != 0 && *(s8 *)(*(s32 *)(self + 4) + *(s32 *)a1) != 0) {
-        *(s8 *)(*(s32 *)(self + 4) + *(s32 *)a1) = 0;
-        if (*(s32 *)self != 0) {
-            *(s32 *)(*(s32 *)self + 10) = *(s32 *)(*(s32 *)self + 2);
-            for (v2 = 0; v2 < *(s16 *)*(s32 *)self; v2 = v2 + 1) {
-                v1 = ((T *)*(s32 *)self)->fn_0068d1b0();
-                if (v1 == 0) {
+    if (person != 0 && this->dispute_flags != 0 && *(s8 *)((s32)this->dispute_flags + *(s32 *)person) != 0) {
+        *(s8 *)((s32)this->dispute_flags + *(s32 *)person) = 0;
+        if (*(s32 *)this != 0) {
+            *(s32 *)(*(s32 *)this + 10) = *(s32 *)(*(s32 *)this + 2);
+            for (s32 index = 0; index < *(s16 *)*(s32 *)this; index++) {
+                s32 entry = ((LinkedList *)*(s32 *)this)->next_item();
+                if (entry == 0) {
                     break;
                 }
-                if (*(s32 *)v1 == *(s32 *)a1) {
-                    ((T *)*(s32 *)self)->fn_0068d1f0(v1);
+                if (*(s32 *)entry == *(s32 *)person) {
+                    ((LinkedList *)*(s32 *)this)->remove_matching_item((char *)entry);
                     break;
                 }
             }

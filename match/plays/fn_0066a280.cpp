@@ -1,60 +1,44 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b63d60[];
-struct T {
-    s32 fn_0066a280(s32, s32, s32);
-};
-
-s32 T::fn_0066a280(s32 a1, s32 a2, s32 a3)
+KeyNation *KeyNation::init_nation_group(s32 main_only, s32 slots, s32 use_short_name)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    v3 = 0;
-    v4 = 0;
-    *(s32 *)(self + 5) = a1;
-    *(s32 *)(self + 1) = a2;
+    Nation *nation;
+    s32 *nation_season_table_2;
+    s8 total = 0;
+    s8 seen = 0;
+    *(s32 *)(self + 5) = main_only;
+    *(s32 *)(self + 1) = slots;
     *(s8 *)self = 0;
-    *(s32 *)(self + 10) = a3;
-    v9 = (u32)g_00b63d60;
-    v6 = 35;
-    do {
-        v8 = *(s32 *)v9;
-        if (v8 != 0) {
-            v7 = *(s8 *)(v8 + 284);
-            if (v7 != 0 && (a1 == 0 || (s8)(v7 & 2) != 0)) {
-                v3 = v3 + 1;
+    *(s32 *)(self + 10) = use_short_name;
+    nation_season_table_2 = (s32 *)nation_season_table;
+    for (s32 left = 35; left != 0; left--) {
+        s32 value = *nation_season_table_2;
+        if (value != 0) {
+            s8 value_2 = *(s8 *)(value + 284);
+            if (value_2 != 0 && (main_only == 0 || (s8)(value_2 & 2) != 0)) {
+                total++;
             }
         }
-        v9 = v9 + 72;
-        v6 = v6 - 1;
-    } while (v6 != 0);
-    *(s8 *)(self + 9) = v3;
-    v1 = 35;
-    do {
-        if (*(s32 *)((u32)g_00b63d60 + *(s8 *)a2 * 72) != 0) {
-            v2 = *(s32 *)((u32)g_00b63d60 + *(s8 *)a2 * 72);
-            v5 = *(s8 *)(v2 + 284);
-            if (v5 != 0 && (a1 == 0 || (s8)(v5 & 2) != 0)) {
-                v4 = v4 + 1;
-                if (v4 == (v3 + 1) / 2) {
-                    if (a3 != 0) {
-                        *(s8 *)self = *(s8 *)(v2 + 56);
+        nation_season_table_2 += 18;
+    }
+    *(s8 *)(self + 9) = total;
+    for (s32 left_2 = 35; left_2 != 0; left_2--) {
+        if (*(s32 *)((u32)nation_season_table + *(s8 *)slots * 72) != 0) {
+            nation = (Nation *)*(s32 *)((u32)nation_season_table + *(s8 *)slots * 72);
+            s8 league_selected = nation->league_selected;
+            if (league_selected != 0 && (main_only == 0 || (s8)(league_selected & 2) != 0)) {
+                seen++;
+                if (seen == (total + 1) / 2) {
+                    if (use_short_name != 0) {
+                        *(s8 *)self = nation->short_name[0];
                     } else {
-                        *(s8 *)self = *(s8 *)(v2 + 4);
+                        *(s8 *)self = nation->name[0];
                     }
                 }
             }
         }
-        a2 = a2 + 1;
-        v1 = v1 - 1;
-    } while (v1 != 0);
-    return self;
+        slots++;
+    }
+    return (KeyNation *)self;
 }

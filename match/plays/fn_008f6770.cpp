@@ -1,76 +1,61 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-extern "C" u8 g_00ae1050[];
 extern "C" s32 g_00ae2a38;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" s16 g_00b77c7a;
-s32 fn_005444a0(s32, s32);
-s32 fn_00544590(s32, s32);
-void fn_008f6a10();
-void fn_008f7640();
+namespace here {
+    void fn_008f7640();
+}
 struct T {
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_004d0c60(s32, s32, s32, s32, s32);
-    s32 fn_005a0590(s32);
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
+
 };
 
-void fn_008f6770(s32 a1, s32 a2, s32 a3, s32 a4)
+void open_status_screen(Person *person, Person *news_owner, s32 news_id, s32 is_news)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_008f6a10, (u32)fn_008f7640, 1, 0, 0) != 0) {
-        v1 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a1, *(s32 *)(*(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768) + 57));
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, *(s32 *)a1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, *(s32 *)(a1 + 82), 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(8, a3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(9, a4, 0);
-        v7 = *(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768);
-        ((T *)(u32)g_00b74450)->fn_007ff270(11, *(s32 *)(v7 + 57), 0);
-        v6 = *(s32 *)(v7 + 57);
-        if (v6 != 0 && *(s8 *)(((T *)g_00ae2a38)->fn_005a0590(v6) + 357) == 1) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(12, 1, 0);
+    StaffContracts *contract;
+    Club *club;
+    if (screens.open_page((u32)draw_status_screen, (char *)(u32)here::fn_008f7640, 1, 0, 0) != 0) {
+        contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, (Club *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57));
+        screens.set_page_value(0, *(s32 *)person, 0);
+        screens.set_page_value(1, person->value, 0);
+        screens.set_page_value(2, 0, 0);
+        screens.set_page_value(7, (s32)news_owner, 0);
+        screens.set_page_value(8, news_id, 0);
+        screens.set_page_value(9, is_news, 0);
+        s32 value = *(s32 *)((u32)page_managers + current_page * 768);
+        screens.set_page_value(11, *(s32 *)(value + 57), 0);
+        club = (Club *)*(s32 *)(value + 57);
+        if (club != 0 && *(s8 *)(((Finance *)(T *)g_00ae2a38)->get_club_finances(club) + 357) == 1) {
+            screens.set_page_value(12, 1, 0);
         } else {
-            ((T *)(u32)g_00b74450)->fn_007ff270(12, 0, 0);
+            screens.set_page_value(12, 0, 0);
         }
-        if (v1 != 0) {
-            v2 = *(s32 *)(v1 + 69);
-            v3 = (u8)(*(s8 *)(v1 + 78) & 8) >> 3;
-            v5 = fn_005444a0(a1, 0);
-            v4 = fn_00544590(a1, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(4, v5, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(5, v4, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(6, v3, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(13, v3, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(14, v2 != 0, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(3, (s8)((Bits4_4 *)(v1 + 79))->field, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(10, (u8)(*(s8 *)(v1 + 78) & 4) >> 2, 0);
+        if (contract != 0) {
+            s32 asking_price = contract->field_45;
+            s32 listed_flag = (u8)(contract->flags & 8) >> 3;
+            s32 transfer_listed = has_first_contract_flag(person, 0);
+            s32 loan_listed = has_contract_status_flags_database(person, 0);
+            screens.set_page_value(4, transfer_listed, 0);
+            screens.set_page_value(5, loan_listed, 0);
+            screens.set_page_value(6, listed_flag, 0);
+            screens.set_page_value(13, listed_flag, 0);
+            screens.set_page_value(14, asking_price != 0, 0);
+            screens.set_page_value(3, (s8)((Bits4_4 *)(s32)&contract->squad_status)->field, 0);
+            screens.set_page_value(10, (u8)(contract->flags & 4) >> 2, 0);
         } else {
-            ((T *)(u32)g_00b74450)->fn_007ff270(3, 7, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(4, 0, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(5, 0, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(6, 0, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(13, 0, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(14, 0, 0);
-            ((T *)(u32)g_00b74450)->fn_007ff270(10, 0, 0);
+            screens.set_page_value(3, 7, 0);
+            screens.set_page_value(4, 0, 0);
+            screens.set_page_value(5, 0, 0);
+            screens.set_page_value(6, 0, 0);
+            screens.set_page_value(13, 0, 0);
+            screens.set_page_value(14, 0, 0);
+            screens.set_page_value(10, 0, 0);
         }
-        if (*(s32 *)(a1 + 97) != 0) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(15, ((T *)*(s32 *)g_00ae1050)->fn_004d0c60(a1, *(s32 *)(*(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768) + 57), 0, -1, 1), 0);
+        if (person->player != 0) {
+            screens.set_page_value(15, contract_manager_2->calculate_player_value(person, (Club *)*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57), 0, -1, 1), 0);
             return;
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(15, 0, 0);
+        screens.set_page_value(15, 0, 0);
     }
 }

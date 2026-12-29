@@ -1,18 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2a5c[];
-extern "C" u8 g_00ae2c92[];
-struct T {
-    u16 fn_005aee60(s32);
-};
-
-u16 T::fn_005aee60(s32 a1)
+u16 FixMan::get_club_fixture_year(Club *club)
 {
-    s32 self = (s32)this;
-    u16 v1;
-    v1 = *(u16 *)(*(s32 *)g_00ae2a5c + *(s32 *)a1 * 2);
-    if (v1 & 0xfffe) {
-        v1 >>= 1; return v1;
+    u16 club_date = ((u16 *)club_dates)[*(s32 *)club];
+    if (club_date & 0xfffe) {
+        club_date >>= 1; return club_date;
     }
-    return *(s16 *)g_00ae2c92;
+    return game_year;
 }

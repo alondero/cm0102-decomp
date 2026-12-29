@@ -1,39 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae23b4[];
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-struct T {
-    void fn_00914410(s32);
-};
-
-void T::fn_00914410(s32 a1)
+void WcAsiaLeague::save_extra_data(char *file)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    fn_00945ce6(self + 238, 1, 1, a1);
-    fn_00945ce6(self + 243, 4, 1, a1);
-    v2 = 0;
-    if (*(s32 *)(self + 243) > 0) {
+    write_file((s32)&this->host_count, 1, 1, file);
+    write_file((s32)&this->entrant_count, 4, 1, file);
+    s32 i = 0;
+    if (this->entrant_count > 0) {
         do {
-            if (*(s32 *)(*(s32 *)(self + 239) + v2 * 4) != 0) {
-                *(s32 *)(*(s32 *)(self + 239) + v2 * 4) = *(s32 *)*(s32 *)(*(s32 *)(self + 239) + v2 * 4);
+            if (((s32 *)this->entrants)[i] != 0) {
+                ((s32 *)this->entrants)[i] = *(s32 *)((s32 *)this->entrants)[i];
             } else {
-                *(s32 *)(*(s32 *)(self + 239) + v2 * 4) = -1;
+                ((s32 *)this->entrants)[i] = -1;
             }
-            v2 = v2 + 1;
-        } while (v2 < *(s32 *)(self + 243));
+            i++;
+        } while (i < this->entrant_count);
     }
-    fn_00945ce6(*(s32 *)(self + 239), 4, *(s32 *)(self + 243), a1);
-    v1 = 0;
-    if (*(s32 *)(self + 243) > 0) {
+    write_file((s32)this->entrants, 4, this->entrant_count, file);
+    s32 j = 0;
+    if (this->entrant_count > 0) {
         do {
-            if (*(s32 *)(*(s32 *)(self + 239) + v1 * 4) != -1) {
-                *(s32 *)(*(s32 *)(self + 239) + v1 * 4) = *(s32 *)g_00ae23b4 + *(s32 *)(*(s32 *)(self + 239) + v1 * 4) * 581;
+            if (((s32 *)this->entrants)[j] != -1) {
+                ((s32 *)this->entrants)[j] = (s32)&clubs[((s32 *)this->entrants)[j]];
             } else {
-                *(s32 *)(*(s32 *)(self + 239) + v1 * 4) = 0;
+                ((s32 *)this->entrants)[j] = 0;
             }
-            v1 = v1 + 1;
-        } while (v1 < *(s32 *)(self + 243));
+            j++;
+        } while (j < this->entrant_count);
     }
 }

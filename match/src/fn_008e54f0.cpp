@@ -1,27 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_008e54f0(s32 a1, s32 a2)
+s32 compare_person_club_entries(s32 first, s32 second)
 {
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    v4 = *(s32 *)(a1 + 24);
-    v3 = *(s32 *)(a2 + 24);
-    if (v4 > v3) {
+    s32 first_key = *(s32 *)(first + 24);
+    s32 second_key = *(s32 *)(second + 24);
+    if (first_key > second_key) {
         return -1;
     }
-    if (v4 < v3) {
+    if (first_key < second_key) {
         return 1;
     }
-    v2 = *(s8 *)(a1 + 28);
-    v1 = *(s8 *)(a2 + 28);
-    if (v2 == v1) {
+    s8 first_type = *(s8 *)(first + 28);
+    s8 second_type = *(s8 *)(second + 28);
+    if (first_type == second_type) {
         return 0;
     }
-    if (v2 == 2) {
+    if (first_type == 2) {
         return 1;
     }
-    return v1 != 2 ? 0 : -1;
+    return second_type != 2 ? 0 : -1;
 }

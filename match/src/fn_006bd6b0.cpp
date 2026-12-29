@@ -1,47 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_006bd6b0(s8);
-};
-
-void T::fn_006bd6b0(s8 a1)
+void MatchEng::set_crowded_half_flag(s8 team)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s8 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    v1 = a1 + self + 6;
-    v2 = 0;
-    *(s8 *)v1 = 0;
-    if (a1 == 0) {
-        v5 = 5;
-        v7 = self + 0x2379;
+    s32 value = team + (s32)this + 6;
+    s16 weight = 0;
+    *(s8 *)value = 0;
+    if (team == 0) {
+        s8 count = 5;
+        s32 value_2 = (s32)this + 0x2379;
         do {
-            v6 = 0;
-            do {
-                v2 = v2 + *(s8 *)(v7 + v6 * 1080) * (6 - v5);
-                v6 = v6 + 1;
-            } while (v6 < 9);
-            v5 = v5 - 1;
-            v7 = v7 - 90;
-        } while (v5 >= 0);
+            for (s32 i = 0; i < 9; i++) {
+                weight += *(s8 *)(value_2 + i * 1080) * (6 - count);
+            }
+            count--;
+            value_2 -= 90;
+        } while (count >= 0);
     } else {
-        v3 = 6;
-        do {
-            v4 = 0;
+        for (s8 j = 6; j < 12; j++) {
+            s32 count_2 = 0;
             do {
-                v2 = v2 + *(s8 *)(self + v3 * 90 + v4 * 1080 + 0x21b6) * (v3 - 5);
-                v4 = v4 + 1;
-            } while (v4 < 9);
-            v3 = v3 + 1;
-        } while (v3 < 12);
+                weight += *(s8 *)((s32)this + j * 90 + count_2 * 1080 + 0x21b6) * (j - 5);
+                count_2++;
+            } while (count_2 < 9);
+        }
     }
-    if (v2 > fn_0090cfc0(15) + 30) {
-        *(s8 *)v1 = 1;
+    if (weight > random_below(15) + 30) {
+        *(s8 *)value = 1;
     }
 }

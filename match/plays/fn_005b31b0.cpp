@@ -1,143 +1,117 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    u32 fn_005b31b0(s32, s32);
-};
+#pragma pack(1)
 
-u32 T::fn_005b31b0(s32 a1, s32 a2)
+u32 Formation::assign_slots_by_position(s32 club, s32 count)
 {
-    u8 whole_frame[1072];
-    s32 self = (s32)this;
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    if (a1 == 0) {
+    struct Frame {
+        u8 unused[4];
+        s32 values[11];
+        u8 unused_2[512];
+        char file_type[256];
+        char file_name[256];
+    } frame;
+    s32 count_2;
+    s32 count_3;
+    s32 value;
+    s32 count_4;
+    s16 value_2;
+    s16 *slot_positions;
+    s16 value_3;
+    s32 *count_5;
+    if (club == 0) {
         {
-
             {
-
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 545);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+                REPORT_ERROR(formation_source, 545);
                 return 0;
             }
         }
     }
-    if (a2 < 11) {
+    if (count < 11) {
         {
-            u8 local_400_1[256];
+            char unused_3[256];
             {
-                u8 local_300_2[256];
-                {
-                    u8 file_name_3[256];
-                    u8 file_type_4[256];
-                    fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 553);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+                char unused_4[256];
+                REPORT_ERROR(formation_source, 553);
                 return 0;
             }
         }
     }
-    v1 = 0;
-    memset((s32 *)(*(u8 (*)[44])(whole_frame + 4)), 0, 44);
+    count_2 = 0;
+    memset(frame.values, 0, 44);
     do {
-        v3 = 1000;
-        v2 = 0;
-        v6 = self + 301;
-        v8 = (u32)(*(u8 (*)[44])(whole_frame + 4));
-        while (v2 < 11) {
-            if (*(s32 *)v8 == 0) {
-                v5 = *(s16 *)v6;
-                v7 = v5 & 1;
-                if (v7 != 0) {
-                    v4 = 0;
-                } else if ((s8)(v5 & 2) != 0) {
-                    v4 = 10;
-                } else if ((s8)(v5 & 4) != 0) {
-                    v4 = 20;
-                } else if ((s8)(v5 & 8) != 0) {
-                    v4 = 30;
-                } else if ((s8)(v5 & 16) != 0) {
-                    v4 = 40;
-                } else if ((s8)(v5 & 32) != 0) {
-                    v4 = 50;
-                } else if ((s8)(v5 & 64) != 0) {
-                    v4 = 60;
+        value = 1000;
+        count_3 = 0;
+        slot_positions = this->slot_positions;
+        count_5 = frame.values;
+        while (count_3 < 11) {
+            if (*count_5 == 0) {
+                value_2 = *slot_positions;
+                value_3 = value_2 & 1;
+                if (value_3 != 0) {
+                    count_4 = 0;
+                } else if ((s8)(value_2 & 2) != 0) {
+                    count_4 = 10;
+                } else if ((s8)(value_2 & 4) != 0) {
+                    count_4 = 20;
+                } else if ((s8)(value_2 & 8) != 0) {
+                    count_4 = 30;
+                } else if ((s8)(value_2 & 16) != 0) {
+                    count_4 = 40;
+                } else if ((s8)(value_2 & 32) != 0) {
+                    count_4 = 50;
+                } else if ((s8)(value_2 & 64) != 0) {
+                    count_4 = 60;
                 } else {
-                    fn_00944cff((u32)g_009cc3dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 816)), (u32)(*(u8 (*)[256])(whole_frame + 560)));
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 816)), (u32)(*(u8 (*)[256])(whole_frame + 560)), 3664);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+                    split_path(formation_source, 0, 0, frame.file_name, frame.file_type);
+                    print_to_text(message_text, error_format, version_text(), frame.file_name, frame.file_type, 3664);
+                    show_message(error_title, message_text, 0);
                     goto L39_l;
                 }
-                if ((s8)(v5 & 128) == 0) {
-                    if ((s16)(v5 & 256) != 0) {
-                        v4 = v4 + 2;
-                        goto L40_l;
-                    }
-                    if ((s16)(v5 & 512) == 0 && v7 == 0) {
-                        if ((s16)(v5 & 1024) != 0) {
-                            v4 = v4 + 4;
-                            goto L40_l;
-                        }
-                        if ((s16)(v5 & 2048) != 0) {
-                            v4 = v4 + 1;
-                            goto L40_l;
-                        }
-                        {
-                            u8 local_400_5[256];
-                            {
-                                u8 local_300_6[256];
-                                fn_00944cff((u32)g_009cc3dc, 0, 0, (u32)local_300_6, (u32)local_400_5);
-                                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_300_6, (u32)local_400_5, 3705);
+                if ((s8)(value_2 & 128) == 0) {
+                    if ((s16)(value_2 & 256) != 0) {
+                        count_4 += 2;
+                    } else {
+                        if ((s16)(value_2 & 512) == 0 && value_3 == 0) {
+                            if ((s16)(value_2 & 1024) != 0) {
+                                count_4 += 4;
+                                goto L40_l;
                             }
+                            if ((s16)(value_2 & 2048) != 0) {
+                                count_4++;
+                                goto L40_l;
+                            }
+                            {
+                                char file_type_2[256];
+                                {
+                                    char file_name_2[256];
+                                    split_path(formation_source, 0, 0, file_name_2, file_type_2);
+                                    print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 3705);
+                                }
+                            }
+                            show_message(error_title, message_text, 0);
+                            goto L39_l;
                         }
-                        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                        goto L39_l;
+                        count_4 += 3;
                     }
-                    v4 = v4 + 3;
                 }
                 goto L40_l;
             L39_l:;
                 ;
-                *(s32 *)g_00b67a34 = 0;
-                v4 = 0;
+                left_button_down = 0;
+                count_4 = 0;
             L40_l:;
                 ;
-                if ((s16)v4 < (s16)v3) {
-                    *(s8 *)(v1 + a1) = v2;
-                    v3 = v4;
+                if ((s16)count_4 < (s16)value) {
+                    *(s8 *)(count_2 + club) = count_3;
+                    value = count_4;
                 }
             }
-            v2 = v2 + 1;
-            v8 = v8 + 4;
-            v6 = v6 + 2;
+            count_3++;
+            count_5++;
+            slot_positions++;
         }
-        *(s32 *)((u32)(*(u8 (*)[44])(whole_frame + 4)) + *(s8 *)(v1++ + a1) * 4) = 1;
-    } while (v1 < 11);
+        frame.values[*(s8 *)(count_2++ + club)] = 1;
+    } while (count_2 < 11);
     return 1;
 }

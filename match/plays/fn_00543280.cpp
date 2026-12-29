@@ -1,69 +1,62 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s8 g_009cc270;
-extern "C" s32 g_00ae2a60;
-struct T {
-    s32 fn_005afde0(s32);
-    s8 fn_005b02f0(s32);
-};
-
-s8 fn_00543280(s32 a1, s32 a2, s8 a3)
+s8 is_attribute_known(s32 viewer, s32 person, s8 attribute)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    if (a1 != 0 && a2 != 0) {
-        v10 = g_00ae2a60;
-        if (v10 != 0 && g_009cc270 != 0) {
-            v9 = ((T *)v10)->fn_005afde0(a1);
-            if (v9 != 0) {
-                v7 = ((T *)v9)->fn_005b02f0(a2);
-                if (v7 != 3) {
-                    if (v7 == 2) {
-                        if (a3 != 1 && a3 != 17 && a3 != 21 && a3 != 26 && a3 != 27) {
-                            v8 = *(s32 *)a2 % 4;
-                            switch (v8) {
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s8 fog_level;
+    s32 value_7;
+    Person *fog_entry;
+    FogOfWar *fog_of_war_2;
+    if (viewer != 0 && person != 0) {
+        fog_of_war_2 = (FogOfWar *)*(s32 *)&fog_of_war;
+        if (fog_of_war_2 != 0 && g_009cc270 != 0) {
+            fog_entry = fog_of_war_2->get_fog_entry((Person *)viewer);
+            if (fog_entry != 0) {
+                fog_level = fog_entry->get_fog_level((Person *)person);
+                if (fog_level != 3) {
+                    if (fog_level == 2) {
+                        if (attribute != 1 && attribute != 17 && attribute != 21 && attribute != 26 && attribute != 27) {
+                            value_7 = *(s32 *)person % 4;
+                            switch (value_7) {
                             default:
-                                v1 = a3 + 3;
-                                v5 = v1 & 0x80000001u;
-                                if (v5 < 0) {
-                                    switch (v5 - 1 | 0xfffffffeu) {
+                                value = attribute + 3;
+                                value_5 = value & 0x80000001u;
+                                if (value_5 < 0) {
+                                    switch (value_5 - 1 | 0xfffffffeu) {
                                     default:
                                         goto L47_l;
                                     case -1:
                                         goto L48_l;
                                     }
                                 } else {
-                                    if (v5 != 0) {
+                                    if (value_5 != 0) {
                                         goto L47_l;
                                     }
                                     goto L48_l;
                                 }
                                 break;
                             case 2:
-                                v1 = a3 + 2;
+                                value = attribute + 2;
                                 break;
                             case 1:
-                                v1 = a3 + 1;
+                                value = attribute + 1;
                                 break;
                             case 0:
-                                if (a3 % 2 != 0 && (a3 + 1) % 3 != 0) {
+                                if (attribute % 2 != 0 && (attribute + 1) % 3 != 0) {
                                     return 0;
                                 }
                                 goto L48_l;
                             }
-                            v4 = v1 & 0x80000001u;
-                            if (v4 < 0) {
-                                v2 = v4 - 1 | 0xfffffffeu;
+                            value_4 = value & 0x80000001u;
+                            if (value_4 < 0) {
+                                value_2 = value_4 - 1 | 0xfffffffeu;
                             } else {
-                                if (v4 != 0) {
+                                if (value_4 != 0) {
                                     goto L47_l;
                                 }
                                 goto L48_l;
@@ -71,58 +64,57 @@ s8 fn_00543280(s32 a1, s32 a2, s8 a3)
                         } else {
                             goto L48_l;
                         }
-                    } else if (v7 == 1) {
-                        if (a3 != v7 && a3 != 17 && a3 != 21 && a3 != 26 && a3 != 27) {
-                            v6 = *(s32 *)a2 % 4;
-                            switch (v6) {
+                    } else if (fog_level == 1) {
+                        if (attribute != fog_level && attribute != 17 && attribute != 21 && attribute != 26 && attribute != 27) {
+                            value_6 = *(s32 *)person % 4;
+                            switch (value_6) {
                             default:
-                                v1 = a3 + 3;
-                                v3 = v1 & 0x80000003u;
-                                if (v3 < 0) {
-                                } else {
-                                    if (v3 != 0) {
+                                value = attribute + 3;
+                                value_3 = value & 0x80000003u;
+                                if (value_3 >= 0) {
+                                    if (value_3 != 0) {
                                         goto L47_l;
                                     }
                                     goto L48_l;
                                 }
                                 break;
                             case 2:
-                                v1 = a3 + 2;
-                                v3 = v1 & 0x80000003u;
-                                if (v3 < 0) {
+                                value = attribute + 2;
+                                value_3 = value & 0x80000003u;
+                                if (value_3 < 0) {
                                 } else {
-                                    if (v3 != 0) {
+                                    if (value_3 != 0) {
                                         goto L47_l;
                                     }
                                     goto L48_l;
                                 }
                                 break;
                             case 1:
-                                v1 = a3 + 1;
-                                if (v1 % 4 != 0) {
+                                value = attribute + 1;
+                                if (value % 4 != 0) {
                                     goto L47_l;
                                 }
                                 goto L48_l;
                             case 0:
-                                if (a3 % 4 != 0 && (a3 + 1) % 3 != 0) {
+                                if (attribute % 4 != 0 && (attribute + 1) % 3 != 0) {
                                     goto L51_l;
                                 }
                                 goto L48_l;
                             }
-                            v2 = v3 - 1 | 0xfffffffcu;
+                            value_2 = value_3 - 1 | 0xfffffffcu;
                         } else {
                             goto L48_l;
                         }
                     } else {
                         goto L51_l;
                     }
-                    switch (v2) {
+                    switch (value_2) {
                     case -1:
                         goto L48_l;
                     }
                 L47_l:;
                     ;
-                    if (v1 % 3 == 0) {
+                    if (value % 3 == 0) {
                         goto L48_l;
                     }
                 L51_l:;

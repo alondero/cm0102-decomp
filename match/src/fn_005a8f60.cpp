@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_005a8f60()
+void do_nothing_finland_awards()
 {
-
 }

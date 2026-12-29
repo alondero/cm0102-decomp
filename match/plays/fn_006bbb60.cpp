@@ -1,97 +1,74 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" s32 g_00de1d08;
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_005b5a60(s32);
-    void fn_006bbb60(s8);
-    s8 fn_006ebd70();
-    void fn_006eecb0(s32);
-    s16 fn_00717410();
-    s8 fn_00897590(s32, s32, s32);
+    s32 get_position_mask(s32);  // fn_005b5a60
+    s8 get_leadership_score();  // fn_006ebd70
+    s16 get_player_flags();  // fn_00717410
+    void update_team_morale(s8);  // fn_006bbb60
 };
 
-void T::fn_006bbb60(s8 a1)
+void T::update_team_morale(s8 team)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    *(s16 *)(self + a1 * 2 + 462) = 0;
-    *(s8 *)(a1 + self + 175) = 0;
-    v2 = self + a1 * 0x22d8 + 0x4796;
-    v3 = 20;
-    v19 = 0;
-    v4 = v2;
-    do {
-        if (*(s8 *)(v4 + 25) >= 0) {
-            v18 = ((T *)(self + a1 * 0x18e3 + 0x91e2))->fn_005b5a60(((T *)v4)->fn_00717410());
-            if ((v19 & v18) != 0) {
-                *(s16 *)(self + a1 * 2 + 462) -= 500;
+    MatchPl *player;
+    s8 reserve;
+    Club *club;
+    Person *person;
+    s8 reserve_2;
+    Club *club_2;
+    Club *club_3;
+    ((s16 *)self)[team + 231] = 0;
+    *(s8 *)(team + self + 175) = 0;
+    player = (MatchPl *)(self + team * 0x22d8 + 0x4796);
+    s32 leaders_seen = 0;
+    s32 player_address = (s32)player;
+    for (s32 left = 20; left != 0; left--) {
+        if (*(s8 *)(player_address + 25) >= 0) {
+            s32 position_bits = ((T *)(self + team * 0x18e3 + 0x91e2))->get_position_mask(((T *)player_address)->get_player_flags());
+            if ((leaders_seen & position_bits) != 0) {
+                ((s16 *)self)[team + 231] -= 500;
             }
-            v19 = v19 + v18;
-            v9 = *(s32 *)(v4 + 105);
-            v16 = club_of(v9);
-            v15 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v9, v16);
-            if (v15 != 0 && v16 != 0 && *(s8 *)(*(s32 *)(v4 + 109) + 47) > fn_0090cfc0(20) && *(s16 *)(*(s32 *)(v4 + 109) + 11) > fn_0090cfc0(0x1b58) && *(s8 *)(v9 + 91) < fn_0090cfc0(6) && *(s16 *)(*(s32 *)(v4 + 109) + 11) > (s16)(*(s16 *)(v16 + 128) - 750) && (*(s32 *)(v15 + 69) & 0x17a0b) != 0) {
-                v13 = *(s32 *)(self + 0x4792);
-                if (a1 != 0) {
-                    v14 = *(s32 *)(v13 + 32);
-                    v12 = *(s8 *)(v13 + 65) == 0;
+            leaders_seen += position_bits;
+            person = (Person *)*(s32 *)(player_address + 105);
+            club_3 = club_of(person);
+            s32 contract = contract_manager_2->find_contract_with_club(person, club_3);
+            if (contract != 0 && club_3 != 0 && *(s8 *)(*(s32 *)(player_address + 109) + 47) > random_below(20) && *(s16 *)(*(s32 *)(player_address + 109) + 11) > random_below(0x1b58) && person->professionalism < random_below(6) && *(s16 *)(*(s32 *)(player_address + 109) + 11) > (s16)(club_3->reputation - 750) && (*(s32 *)(contract + 69) & 0x17a0b) != 0) {
+                s32 fixture = *(s32 *)(self + 0x4792);
+                if (team != 0) {
+                    club_2 = (Club *)*(s32 *)(fixture + 32);
+                    reserve_2 = *(s8 *)(fixture + 65) == 0;
                 } else {
-                    v14 = *(s32 *)(v13 + 28);
-                    v12 = *(s8 *)(v13 + 64) == 0;
+                    club_2 = (Club *)*(s32 *)(fixture + 28);
+                    reserve_2 = *(s8 *)(fixture + 64) == 0;
                 }
-                v11 = ((T *)g_00de1d08)->fn_00897590(v14, v12, 0);
-                if (v4 == self + v11 * 446 + a1 * 0x22d8 + 0x4796) {
-                    v10 = ((T *)v4)->fn_006ebd70();
-                    *(s16 *)(self + a1 * 2 + 462) -= v10 * 3;
-                } else if (fn_0090cfc0(*(s8 *)(v9 + 91)) == 0) {
-                    *(s16 *)(self + a1 * 2 + 462) += -((T *)v4)->fn_006ebd70() * 2;
+                s8 captain = tactics_manager->find_own_player_shirt(club_2, reserve_2, 0);
+                if (player_address == self + captain * 446 + team * 0x22d8 + 0x4796) {
+                    s8 leadership_score = ((T *)player_address)->get_leadership_score();
+                    ((s16 *)self)[team + 231] -= leadership_score * 3;
+                } else if (random_below(person->professionalism) == 0) {
+                    ((s16 *)self)[team + 231] += -((T *)player_address)->get_leadership_score() * 2;
                 } else {
-                    *(s16 *)(self + a1 * 2 + 462) -= ((T *)v4)->fn_006ebd70();
+                    ((s16 *)self)[team + 231] -= ((T *)player_address)->get_leadership_score();
                 }
             }
-            v7 = *(s32 *)(self + 0x4792);
-            if (a1 != 0) {
-                v8 = *(s32 *)(v7 + 32);
-                v6 = *(s8 *)(v7 + 65) == 0;
+            s32 value = *(s32 *)(self + 0x4792);
+            if (team != 0) {
+                club = (Club *)*(s32 *)(value + 32);
+                reserve = *(s8 *)(value + 65) == 0;
             } else {
-                v8 = *(s32 *)(v7 + 28);
-                v6 = *(s8 *)(v7 + 64) == 0;
+                club = (Club *)*(s32 *)(value + 28);
+                reserve = *(s8 *)(value + 64) == 0;
             }
-            v5 = ((T *)g_00de1d08)->fn_00897590(v8, v6, 0);
-            if (v4 != self + v5 * 446 + a1 * 0x22d8 + 0x4796) {
-                *(s16 *)(self + a1 * 2 + 462) += ((T *)v4)->fn_006ebd70();
+            s8 own_player_shirt = tactics_manager->find_own_player_shirt(club, reserve, 0);
+            if (player_address != self + own_player_shirt * 446 + team * 0x22d8 + 0x4796) {
+                ((s16 *)self)[team + 231] += ((T *)player_address)->get_leadership_score();
             }
         }
-        v4 = v4 + 446;
-        v3 = v3 - 1;
-    } while (v3 != 0);
-    v1 = 20;
-    do {
-        if (*(s8 *)(v2 + 25) >= 0) {
-            ((T *)v2)->fn_006eecb0(1);
+        player_address += 446;
+    }
+    for (s32 left_2 = 20; left_2 != 0; left_2--) {
+        if (player->position_slot >= 0) {
+            player->update_match_attributes(1);
         }
-        v2 = v2 + 446;
-        v1 = v1 - 1;
-    } while (v1 != 0);
+        player = (MatchPl *)&player->field_1ae[4];
+    }
 }

@@ -1,132 +1,128 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00522610(s16);
-};
-
-void T::fn_00522610(s16 a1)
+void Cup::separate_shared_ground_ties(s16 round)
 {
     s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s16 v13;
-    s16 v14;
-    s32 v15;
-    s16 v16;
-    s16 v17;
-    s32 v18;
-    s32 v19;
-    s16 v20;
-    s16 v21;
-    s16 v22;
-    s16 v23;
-    s32 v24;
-    s16 v25;
-    s32 v26;
-    s32 v27;
-    s16 v28;
-    s32 v29;
-    s16 v30;
-    s32 v31;
-    s16 v32;
-    v2 = a1 * 104;
-    v1 = *(s16 *)(v2 + *(s32 *)(self + 163) + 26);
-    v4 = 0;
-    if (v1 > 0) {
+    s16 tie_count;
+    s32 value;
+    s16 value_2;
+    s16 tie;
+    s16 *pointer;
+    s32 value_3;
+    s32 value_4;
+    s16 other_tie;
+    s32 value_5;
+    s16 value_6;
+    s16 *pointer_2;
+    s32 value_7;
+    s16 value_8;
+    s16 value_9;
+    s32 value_10;
+    s16 value_11;
+    s16 value_12;
+    s16 *pointer_3;
+    s32 value_13;
+    s16 value_14;
+    s16 value_15;
+    s16 value_16;
+    s16 value_17;
+    s32 value_18;
+    s16 value_19;
+    s16 *pointer_4;
+    char *text;
+    s16 value_20;
+    s32 value_21;
+    s16 value_22;
+    char *text_2;
+    s16 value_23;
+    value = round * 104;
+    tie_count = *(s16 *)(value + *(s32 *)(self + 163) + 26);
+    tie = 0;
+    if (tie_count > 0) {
         do {
-            v3 = v4 + 1;
-            if (v3 < v1) {
-                v15 = *(s32 *)(*(s32 *)(self + 173) + a1 * 4);
-                v26 = v4 * 53 + v15;
-                v30 = *(s16 *)v26;
-                v8 = v3;
+            value_2 = tie + 1;
+            if (value_2 < tie_count) {
+                value_10 = ((s32 *)*(s32 *)(self + 173))[round];
+                pointer_4 = (s16 *)(tie * 53 + value_10);
+                value_22 = *pointer_4;
+                other_tie = value_2;
                 do {
-                    if (v30 != -1) {
-                        v32 = *(s16 *)(v8 * 53 + v15);
-                        if (v32 != -1) {
-                            v31 = *(s32 *)(self + 167);
-                            v29 = *(s32 *)(*(s32 *)(v31 + v30 * 6) + 105);
-                            if (v29 == *(s32 *)(*(s32 *)(v31 + v32 * 6) + 105) && v29 != 0) {
-                                v9 = v8 * 53;
-                                v21 = *(s16 *)(v9 + v15 + 10);
-                                v23 = *(s16 *)(v9 + v15);
-                                v22 = *(s16 *)(v9 + v15 + 14);
-                                *(s16 *)(v9 + v15) = *(s16 *)(v9 + v15 + 2);
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v9 + 14) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v9 + 16);
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v9 + 10) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v9 + 12);
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v9 + 2) = v23;
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v9 + 16) = v22;
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v9 + 12) = v21;
-                                v19 = *(s32 *)(self + 173);
-                                v18 = *(s32 *)(v19 + a1 * 4) + v9;
-                                v20 = *(s16 *)(v18 + 14);
-                                if (v20 != -1) {
-                                    *(s16 *)(*(s32 *)(v19 + v20 * 4) + *(s16 *)(v18 + 10) * 53 + 8) = 1;
+                    if (value_22 != -1) {
+                        value_23 = *(s16 *)(other_tie * 53 + value_10);
+                        if (value_23 != -1) {
+                            text_2 = (char *)*(s32 *)(self + 167);
+                            value_21 = *(s32 *)(*(s32 *)((s32)text_2 + value_22 * 6) + 105);
+                            if (value_21 == *(s32 *)(*(s32 *)((s32)text_2 + value_23 * 6) + 105) && value_21 != 0) {
+                                value_5 = other_tie * 53;
+                                value_15 = *(s16 *)(value_5 + value_10 + 10);
+                                value_17 = *(s16 *)(value_5 + value_10);
+                                value_16 = *(s16 *)(value_5 + value_10 + 14);
+                                *(s16 *)(value_5 + value_10) = *(s16 *)(value_5 + value_10 + 2);
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_5 + 14) = *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_5 + 16);
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_5 + 10) = *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_5 + 12);
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_5 + 2) = value_17;
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_5 + 16) = value_16;
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_5 + 12) = value_15;
+                                value_13 = *(s32 *)(self + 173);
+                                pointer_3 = (s16 *)(((s32 *)value_13)[round] + value_5);
+                                value_14 = pointer_3[7];
+                                if (value_14 != -1) {
+                                    *(s16 *)(((s32 *)value_13)[value_14] + pointer_3[5] * 53 + 8) = 1;
                                 }
-                                v6 = *(s32 *)(self + 173);
-                                v5 = v9 + *(s32 *)(v6 + a1 * 4);
-                                v10 = *(s16 *)(v5 + 16);
-                                if (v10 != -1) {
+                                value_3 = *(s32 *)(self + 173);
+                                pointer = (s16 *)(value_5 + ((s32 *)value_3)[round]);
+                                value_6 = pointer[8];
+                                if (value_6 != -1) {
                                     goto L21_l;
                                 }
                                 goto L22_l;
                             }
                         }
                     }
-                    v25 = *(s16 *)(v26 + 2);
-                    if (v25 != -1) {
-                        v28 = *(s16 *)(v15 + v8 * 53 + 2);
-                        if (v28 != -1) {
-                            v27 = *(s32 *)(self + 167);
-                            v24 = *(s32 *)(*(s32 *)(v27 + v25 * 6) + 105);
-                            if (v24 == *(s32 *)(*(s32 *)(v27 + v28 * 6) + 105) && v24 != 0) {
-                                v7 = v8 * 53;
-                                v14 = *(s16 *)(v7 + v15 + 10);
-                                v17 = *(s16 *)(v7 + v15);
-                                v16 = *(s16 *)(v7 + v15 + 14);
-                                *(s16 *)(v7 + v15) = *(s16 *)(v7 + v15 + 2);
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v7 + 14) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v7 + 16);
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v7 + 10) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v7 + 12);
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v7 + 2) = v17;
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v7 + 16) = v16;
-                                *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v7 + 12) = v14;
-                                v12 = *(s32 *)(self + 173);
-                                v11 = *(s32 *)(v12 + a1 * 4) + v7;
-                                v13 = *(s16 *)(v11 + 14);
-                                if (v13 != -1) {
-                                    *(s16 *)(*(s32 *)(v12 + v13 * 4) + *(s16 *)(v11 + 10) * 53 + 8) = 1;
+                    value_19 = pointer_4[1];
+                    if (value_19 != -1) {
+                        value_20 = *(s16 *)(value_10 + other_tie * 53 + 2);
+                        if (value_20 != -1) {
+                            text = (char *)*(s32 *)(self + 167);
+                            value_18 = *(s32 *)(*(s32 *)((s32)text + value_19 * 6) + 105);
+                            if (value_18 == *(s32 *)(*(s32 *)((s32)text + value_20 * 6) + 105) && value_18 != 0) {
+                                value_4 = other_tie * 53;
+                                value_9 = *(s16 *)(value_4 + value_10 + 10);
+                                value_12 = *(s16 *)(value_4 + value_10);
+                                value_11 = *(s16 *)(value_4 + value_10 + 14);
+                                *(s16 *)(value_4 + value_10) = *(s16 *)(value_4 + value_10 + 2);
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_4 + 14) = *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_4 + 16);
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_4 + 10) = *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_4 + 12);
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_4 + 2) = value_12;
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_4 + 16) = value_11;
+                                *(s16 *)(((s32 *)*(s32 *)(self + 173))[round] + value_4 + 12) = value_9;
+                                value_7 = *(s32 *)(self + 173);
+                                pointer_2 = (s16 *)(((s32 *)value_7)[round] + value_4);
+                                value_8 = pointer_2[7];
+                                if (value_8 != -1) {
+                                    *(s16 *)(((s32 *)value_7)[value_8] + pointer_2[5] * 53 + 8) = 1;
                                 }
-                                v6 = *(s32 *)(self + 173);
-                                v5 = v7 + *(s32 *)(v6 + a1 * 4);
-                                v10 = *(s16 *)(v5 + 16);
-                                if (v10 != -1) {
+                                value_3 = *(s32 *)(self + 173);
+                                pointer = (s16 *)(value_4 + ((s32 *)value_3)[round]);
+                                value_6 = pointer[8];
+                                if (value_6 != -1) {
                                     goto L21_l;
                                 }
                                 goto L22_l;
                             }
                         }
                     }
-                    v8 = v8 + 1;
-                } while (v8 < v1);
+                    other_tie++;
+                } while (other_tie < tie_count);
                 goto L22_l;
             L21_l:;
                 ;
-                *(s16 *)(*(s32 *)(v6 + v10 * 4) + *(s16 *)(v5 + 12) * 53 + 8) = 0;
+                *(s16 *)(((s32 *)value_3)[value_6] + pointer[6] * 53 + 8) = 0;
             }
         L22_l:;
             ;
-            v1 = *(s16 *)(v2 + *(s32 *)(self + 163) + 26);
-            v4 = v3;
-        } while (v3 < v1);
+            tie_count = *(s16 *)(value + *(s32 *)(self + 163) + 26);
+            tie = value_2;
+        } while (value_2 < tie_count);
     }
 }

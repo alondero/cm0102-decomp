@@ -1,108 +1,100 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
-struct T {
-    u8 fn_006c2880(s8);
-    s16 fn_00717410();
-};
-
+#include "game.h"
 #pragma optimize("p", on)
-u8 T::fn_006c2880(s8 a1)
+
+u8 MatchEng::pick_weighted_defender(s8 team)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    float v3;
-    double v4;
-    double v6;
-    double v7;
-    double v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s8 v13;
-    s16 v14;
-    s16 v15;
-    v11 = self + a1 * 0x22d8 + 0x4796;
-    float &v5 = *(float *)&a1;
-    v1 = 255;
-    v2 = 0;
-    v3 = 0.0;
-    while (v2 < 20) {
-        if (*(s8 *)(v11 + 25) >= 0) {
-            v15 = ((T *)v11)->fn_00717410();
-            if ((s8)(v15 & 1) == 0) {
-                if ((s8)(v15 & 2) != 0) {
-                    v5 = 1.2000000476837158;
-                } else if ((s8)(v15 & 4) != 0) {
-                    v5 = 1.2000000476837158;
-                } else if ((s8)(v15 & 8) != 0) {
-                    v5 = 0.6499999761581421;
-                } else if ((s8)(v15 & 16) != 0) {
-                    v5 = 0.5;
-                } else if ((s8)(v15 & 32) != 0) {
-                    v5 = 0.3499999940395355;
+    s32 best_index;
+    s8 i;
+    float best_score;
+    double number;
+    double number_2;
+    double number_3;
+    double number_4;
+    s8 value;
+    s8 *pointer;
+    s32 player;
+    s8 value_2;
+    s8 value_3;
+    s16 value_4;
+    s16 player_flags;
+    player = (s32)this + team * 0x22d8 + 0x4796;
+    float &weight = *(float *)&team;
+    best_index = 255;
+    i = 0;
+    best_score = 0.0;
+    while (i < 20) {
+        if (*(s8 *)(player + 25) >= 0) {
+            player_flags = ((MatchScreens *)player)->get_player_flags();
+            if ((s8)(player_flags & 1) == 0) {
+                if ((s8)(player_flags & 2) != 0) {
+                    weight = 1.2000000476837158;
+                } else if ((s8)(player_flags & 4) != 0) {
+                    weight = 1.2000000476837158;
+                } else if ((s8)(player_flags & 8) != 0) {
+                    weight = 0.6499999761581421;
+                } else if ((s8)(player_flags & 16) != 0) {
+                    weight = 0.5;
+                } else if ((s8)(player_flags & 32) != 0) {
+                    weight = 0.3499999940395355;
                 } else {
-                    v14 = v15 & 64;
-                    if (v14 != 0) {
-                        if ((s16)(v15 & 256) == 0 && (s16)(v15 & 512) == 0 && (s16)(v15 & 1024) == 0) {
-                            if (v14 != 0) {
-                                v5 = 0.15000000596046448;
+                    value_4 = player_flags & 64;
+                    if (value_4 != 0) {
+                        if ((s16)(player_flags & 256) == 0 && (s16)(player_flags & 512) == 0 && (s16)(player_flags & 1024) == 0) {
+                            if (value_4 != 0) {
+                                weight = 0.15000000596046448;
                             }
                         } else {
-                            v5 = 0.25;
+                            weight = 0.25;
                         }
                     }
                 }
-                v10 = *(s32 *)(v11 + 109);
-                if (v10 != 0) {
-                    v13 = *(s8 *)(v10 + 68);
-                    if (v13 > 15) {
-                        v8 = v5 * 1.100000023841858;
-                    } else if (v13 > 10) {
-                        v8 = v5 * 1.0499999523162842;
-                    } else if (v13 < 5) {
-                        v8 = v5 * 0.949999988079071;
+                pointer = (s8 *)*(s32 *)(player + 109);
+                if (pointer != 0) {
+                    value_3 = pointer[68];
+                    if (value_3 > 15) {
+                        number_4 = weight * 1.100000023841858;
+                    } else if (value_3 > 10) {
+                        number_4 = weight * 1.0499999523162842;
+                    } else if (value_3 < 5) {
+                        number_4 = weight * 0.949999988079071;
                     } else {
                         goto L28_l;
                     }
-                    v5 = v8;
+                    weight = number_4;
                 L28_l:;
                     ;
-                    v12 = *(s8 *)(v10 + 57);
-                    if (v12 > 15) {
-                        v7 = v5 * 1.100000023841858;
-                    } else if (v12 < 5) {
-                        v7 = v5 * 0.949999988079071;
+                    value_2 = pointer[57];
+                    if (value_2 > 15) {
+                        number_3 = weight * 1.100000023841858;
+                    } else if (value_2 < 5) {
+                        number_3 = weight * 0.949999988079071;
                     } else {
                         goto L33_l;
                     }
-                    v5 = v7;
+                    weight = number_3;
                 L33_l:;
                     ;
-                    v9 = *(s8 *)(v10 + 62);
-                    if (v9 > 15) {
-                        v6 = v5 * 1.100000023841858;
-                    } else if (v9 < 5) {
-                        v6 = v5 * 0.949999988079071;
+                    value = pointer[62];
+                    if (value > 15) {
+                        number_2 = weight * 1.100000023841858;
+                    } else if (value < 5) {
+                        number_2 = weight * 0.949999988079071;
                     } else {
                         goto L38_l;
                     }
-                    v5 = v6;
+                    weight = number_2;
                 }
             L38_l:;
                 ;
-                v4 = (double)fn_0090cfc0(25) * v5;
-                if ((s8)v1 != -1 && v4 <= v3) {
-                } else {
-                    v3 = v4;
-                    v1 = (u8)v2;
+                number = (double)random_below(25) * weight;
+                if ((s8)best_index == -1 || number > best_score) {
+                    best_score = number;
+                    best_index = (u8)i;
                 }
             }
         }
-        v2 = v2 + 1;
-        v11 = v11 + 446;
+        i++;
+        player += 446;
     }
-    return v1;
+    return best_index;
 }

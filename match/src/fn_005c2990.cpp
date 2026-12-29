@@ -1,13 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_005c2990(u32);
-};
-
-u32 T::fn_005c2990(u32 arg)
+u32 Friendly::is_friendly_competition(Competition *arg)
 {
     u32 self = (u32)this;
-    u32 value;
-    value = *(u32 *)(self + 4u);
+    Competition *value;
+    value = (Competition *)*(u32 *)(self + 4u);
     return arg == value;
 }

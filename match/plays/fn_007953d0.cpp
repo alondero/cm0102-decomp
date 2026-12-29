@@ -1,18 +1,7 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2c90[];
-extern "C" void fn_009466d0(s32, s32, s32);
+#include "game.h"
 struct T {
-    Date fn_00417c10(s32);
     Date fn_0054c770(s32);
-    void fn_0068d0d0(s32, s32);
-    void fn_007953d0(s32, s32, s32, s8, s8);
 };
-
-/* A manager's note on a player, as the list of notes keeps it. */
 #pragma pack(push, 1)
 struct Note {
     s32 staff;
@@ -22,30 +11,30 @@ struct Note {
     s8 reason;
 };
 #pragma pack(pop)
+void before() {}
+/* A manager's note on a player, as the list of notes keeps it. */
 
-void T::fn_007953d0(s32 a1, s32 a2, s32 a3, s8 a4, s8 a5)
+void Notes::add_staff_note(Person *manager, Person *person, char *note_text, s8 reminder_period, s8 reason_2)
 {
-    s32 self = (s32)this;
-    s32 v1;
     Note note;
-    v1 = *(s32 *)g_00ae2364 - *(s32 *)a1 - 1;
-    if (v1 >= 0 && v1 < 16) {
-        note.staff = *(s32 *)a2;
-        fn_009466d0((u32)note.text, a3, 255);
+    s32 manager_slot = person_count - *(s32 *)manager - 1;
+    if (manager_slot >= 0 && manager_slot < 16) {
+        note.staff = *(s32 *)person;
+        fn_009466d0((char *)(u32)note.text, note_text, 255);
         note.text[254] = 0;
-        ((T *)&note.made)->fn_00417c10((u32)g_00ae2c90);
-        note.reason = a5;
-        switch (a4) {
+        ((ClubRecords2 *)(T *)&note.made)->copy_date(&game_date);
+        note.reason = reason_2;
+        switch (reminder_period) {
         default:
-            ((T *)&note.reminder)->fn_00417c10((u32)&(Date(23, 7, 1971, -1)));
+            ((ClubRecords2 *)(T *)&note.reminder)->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
             break;
         case 2:
-            ((T *)&note.reminder)->fn_00417c10((u32)&(((T *)(u32)g_00ae2c90)->fn_0054c770(4)));
+            ((ClubRecords2 *)(T *)&note.reminder)->copy_date(&((T *)&game_date)->fn_0054c770(4));
             break;
         case 1:
-            ((T *)&note.reminder)->fn_00417c10((u32)&(((T *)(u32)g_00ae2c90)->fn_0054c770(1)));
+            ((ClubRecords2 *)(T *)&note.reminder)->copy_date(&((T *)&game_date)->fn_0054c770(1));
             break;
         }
-        ((T *)*(s32 *)(self + v1 * 8))->fn_0068d0d0((u32)&note, sizeof note);
+        ((LinkedList *)*(s32 *)((s32)this + manager_slot * 8))->append_item((u32)&note, sizeof note);
     }
 }

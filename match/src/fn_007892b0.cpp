@@ -1,98 +1,84 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    s32 fn_00786fe0(s32, u8);
-    s32 fn_00787350(s32, s32);
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-    s32 fn_007ffe40(s32);
-    s32 fn_00803320(s32);
-};
 
-s32 fn_007892b0(s32 a1)
+s32 on_news_page_click(s32 widget)
 {
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    v5 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-    v30 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v3 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    v12 = ((T *)(u32)g_00b74450)->fn_007ff010(5);
-    v29 = ((T *)(u32)g_00b74450)->fn_007ff010(6);
-    v2 = v3 * 3 + 9;
-    if (v30 != 0 && ((T *)(u32)g_00b74450)->fn_007ffe40(v5) == 0) {
+    s32 result;
+    s32 row_widget;
+    s8 selected_row;
+    s16 unused;
+    Person *manager;
+    s32 value;
+    s16 unused_2;
+    s32 unused_3;
+    s32 value_2;
+    s32 unused_4;
+    s32 callback;
+    s32 news_item;
+    s32 value_3;
+    s32 unused_5;
+    s32 has_more;
+    s32 value_4;
+    s32 unused_6;
+    s32 value_5;
+    s32 unused_7;
+    s32 value_6;
+    s32 unused_8;
+    s32 value_7;
+    s32 unused_9;
+    s32 value_8;
+    s32 unused_10;
+    s32 value_9;
+    s32 action;
+    s32 unused_11;
+    s32 shown_count;
+    s32 close_wanted;
+    manager = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+    close_wanted = screens.get_page_value(0);
+    selected_row = screens.get_page_value(1);
+    news_item = screens.get_page_value(5);
+    shown_count = screens.get_page_value(6);
+    row_widget = selected_row * 3 + 9;
+    if (close_wanted != 0 && screens.get_person_ready_flag(manager) == 0) {
         return -5;
     }
-    if ((s16)a1 != -1) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(v2 + 1, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(v2 + 2)), 0);
+    if ((s16)widget != -1) {
+        screens.set_page_value(row_widget + 1, screens.get_selected_row(screens.get_page_value(row_widget + 2)), 0);
     }
-    if (((T *)*(s32 *)g_00b7431c)->fn_00786fe0(v5, 0) == v29) {
-        v27 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-        if (v27 == 1) {
-            v26 = row_second((u32)g_00b74450, (s16)a1);
-            if ((s8)v26 != v3) {
-                ((T *)(u32)g_00b74450)->fn_007ff270(1, row_second((u32)g_00b74450, (s16)a1), 0);
+    if (((NewsObject *)*(s32 *)g_00b7431c)->count_unread_news(manager, 0) == shown_count) {
+        action = row_first_or_usual((u32)&screens, (s16)widget);
+        if (action == 1) {
+            value_9 = row_second((u32)&screens, (s16)widget);
+            if ((s8)value_9 != selected_row) {
+                screens.set_page_value(1, row_second((u32)&screens, (s16)widget), 0);
                 goto L87_l;
             }
         }
-        v24 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-        if (v24 == 2) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(v2, row_second((u32)g_00b74450, (s16)a1), 0);
+        value_8 = row_first_or_usual((u32)&screens, (s16)widget);
+        if (value_8 == 2) {
+            screens.set_page_value(row_widget, row_second((u32)&screens, (s16)widget), 0);
             return -11;
         }
-        v22 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-        if (v22 == 9) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(v2, 0, 0);
+        value_7 = row_first_or_usual((u32)&screens, (s16)widget);
+        if (value_7 == 9) {
+            screens.set_page_value(row_widget, 0, 0);
             return -11;
         }
-        v20 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-        if (v20 != 5) {
-            v18 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-            if (v18 != 1001) {
-                v16 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-                if (v16 == 1000) {
-                    v15 = ((T *)*(s32 *)g_00b7431c)->fn_00787350(v5, 0);
-                    if (v15 != 0) {
+        value_6 = row_first_or_usual((u32)&screens, (s16)widget);
+        if (value_6 != 5) {
+            value_5 = row_first_or_usual((u32)&screens, (s16)widget);
+            if (value_5 != 1001) {
+                value_4 = row_first_or_usual((u32)&screens, (s16)widget);
+                if (value_4 == 1000) {
+                    has_more = ((NewsObject *)*(s32 *)g_00b7431c)->has_waiting_news(manager, 0);
+                    if (has_more != 0) {
                         goto L64_l;
                     }
                 }
-                v13 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-                if (v13 == 3) {
-                    v11 = row_second((u32)g_00b74450, (s16)a1);
-                    ((void (*)(s32, s32))v11)(v5, *(s32 *)(v12 + 214));
+                value_3 = row_first_or_usual((u32)&screens, (s16)widget);
+                if (value_3 == 3) {
+                    callback = row_second((u32)&screens, (s16)widget);
+                    ((void (*)(s32, s32))callback)((s32)manager, *(s32 *)(news_item + 214));
                     return -4;
                 }
                 goto L71_l;
@@ -100,31 +86,31 @@ s32 fn_007892b0(s32 a1)
         }
     L64_l:;
         ;
-        v9 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-        if (v9 == 1000) {
-            if (((T *)(u32)g_00b74450)->fn_007ff010(59) != 0) {
+        value_2 = row_first_or_usual((u32)&screens, (s16)widget);
+        if (value_2 == 1000) {
+            if (screens.get_page_value(59) != 0) {
                 goto L71_l;
             }
         }
-        v6 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-        if (v6 == 5 && ((T *)*(s32 *)g_00b7431c)->fn_00786fe0(v5, v3) != 0) {
-            ((T *)(u32)g_00b74450)->fn_007ff270(v2, 0, 0);
+        value = row_first_or_usual((u32)&screens, (s16)widget);
+        if (value == 5 && ((NewsObject *)*(s32 *)g_00b7431c)->count_unread_news(manager, selected_row) != 0) {
+            screens.set_page_value(row_widget, 0, 0);
             goto L87_l;
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(9, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(7, 1, 0);
+        screens.set_page_value(1, 0, 0);
+        screens.set_page_value(9, 0, 0);
+        screens.set_page_value(7, 1, 0);
         goto L87_l;
     L71_l:;
         ;
-        v1 = fn_007615d0(a1);
-        if (v1 == 0) {
-            return fn_007643d0(a1);
+        result = run_menubar_action(widget);
+        if (result == 0) {
+            return follow_screen_link(widget);
         }
-        return v1;
+        return result;
     }
 L87_l:;
     ;
-    ((T *)(u32)g_00b74450)->fn_007ff270(4, 1, 0);
+    screens.set_page_value(4, 1, 0);
     return -11;
 }

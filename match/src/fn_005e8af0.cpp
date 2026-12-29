@@ -1,17 +1,14 @@
-#include "match.h"
-
-extern "C" u32 fn_00944c94(void *);
+#include "game.h"
 struct T {
-    u32 fn_005e8af0(u8);
     void fn_005e8b10();
 };
 
-u32 T::fn_005e8af0(u8 param_2)
+char *GreCup::delete_this(u8 value)
 {
-    u32 param_1 = (u32)this;
-    ((T *)(void *)param_1)->fn_005e8b10();
-    if ((param_2 & 1) != 0) {
-        fn_00944c94((void *)param_1);
+    char *result = (char *)this;
+    ((T *)result)->fn_005e8b10();
+    if ((value & 1) != 0) {
+        delete_object((s32)(void *)result);
     }
-    return param_1;
+    return result;
 }

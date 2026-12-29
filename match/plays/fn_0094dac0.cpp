@@ -1,10 +1,9 @@
-#include "match.h"
-/* The quotient of two whole numbers of 64 bits without a sign. */
+#include "game.h"
 struct Halves {
     u32 low;
     u32 high;
 };
-
+/* The quotient of two whole numbers of 64 bits without a sign. */
 /* top:bottom / by, where the quotient fits in 32 bits; `*rest` gets what is left. */
 static u32 divide(u32 top, u32 bottom, u32 by, u32 *rest)
 {

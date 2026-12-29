@@ -1,63 +1,58 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0059b630(s32);
-};
-
-void T::fn_0059b630(s32 a1)
+void Finance::upgrade_training_facilities(Club *club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    s16 v5;
-    s8 v6;
-    s32 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    v8 = *(s8 *)(a1 + 127);
-    v7 = v8 * 0xc350 + 0x124f8;
-    if (v8 < 19) {
-        v11 = v8 + 2;
+    s32 cost;
+    s8 training;
+    s32 value;
+    s8 training_2;
+    s16 reputation;
+    s8 training_3;
+    s32 value_2;
+    s8 training_4;
+    s32 value_3;
+    s32 value_4;
+    s8 training_5;
+    training_4 = club->training;
+    value_2 = training_4 * 0xc350 + 0x124f8;
+    if (training_4 < 19) {
+        training_5 = training_4 + 2;
     } else {
-        v11 = v8 + 1;
+        training_5 = training_4 + 1;
     }
-    *(s8 *)(a1 + 127) = v11;
-    v9 = *(s32 *)a1 * 359 + *(s32 *)self;
-    v10 = *(s32 *)(v9 + 140) + v7;
-    *(s32 *)(v9 + 300) += v7;
-    *(s32 *)(v9 + 140) = v10;
-    *(s64 *)v9 -= v7;
-    v2 = *(s8 *)(a1 + 127);
-    if (v2 < 20 && *(s16 *)(a1 + 128) > 0x203a) {
-        v1 = -(v2 * 0x3d090) + 0x53ec60;
-        if (v1 < 0x1e8480) {
-            v1 = 0x1e8480;
+    club->training = training_5;
+    value_3 = *(s32 *)club * 359 + *(s32 *)this;
+    value_4 = *(s32 *)(value_3 + 140) + value_2;
+    *(s32 *)(value_3 + 300) += value_2;
+    *(s32 *)(value_3 + 140) = value_4;
+    *(s64 *)value_3 -= value_2;
+    training = club->training;
+    if (training < 20 && club->reputation > 0x203a) {
+        cost = -(training * 0x3d090) + 0x53ec60;
+        if (cost < 0x1e8480) {
+            cost = 0x1e8480;
         }
-        *(s8 *)(a1 + 127) = 20;
-    } else if (v2 < 14 && *(s16 *)(a1 + 128) > 0x1482) {
-        v1 = -(v2 * 0x249f0) + 0x3567e0;
-        if (v1 < 0xf4240) {
-            v1 = 0xf4240;
+        club->training = 20;
+    } else if (training < 14 && club->reputation > 0x1482) {
+        cost = -(training * 0x249f0) + 0x3567e0;
+        if (cost < 0xf4240) {
+            cost = 0xf4240;
         }
-        v6 = v2 + 4;
-        *(s8 *)(a1 + 127) = v6;
-        if (v6 < 16) {
-            *(s8 *)(a1 + 127) = 16;
+        training_3 = training + 4;
+        club->training = training_3;
+        if (training_3 < 16) {
+            club->training = 16;
         }
     } else {
-        if (v2 < 16) {
-            v5 = *(s16 *)(a1 + 128);
-            if (v5 > 0x109a) {
+        if (training < 16) {
+            reputation = club->reputation;
+            if (reputation > 0x109a) {
                 goto L18_l;
             }
         }
-        if (v2 < 20) {
-            v5 = *(s16 *)(a1 + 128);
-            if (v5 <= 0x1c52) {
+        if (training < 20) {
+            reputation = club->reputation;
+            if (reputation <= 0x1c52) {
                 goto L24_l;
             }
         } else {
@@ -65,24 +60,24 @@ void T::fn_0059b630(s32 a1)
         }
     L18_l:;
         ;
-        if (v5 > 0x1c52) {
-            *(s8 *)(a1 + 127) = 20;
+        if (reputation > 0x1c52) {
+            club->training = 20;
         } else {
-            v4 = v2 + 2;
-            *(s8 *)(a1 + 127) = v4;
-            if (v4 < 12) {
-                *(s8 *)(a1 + 127) = 12;
+            training_2 = training + 2;
+            club->training = training_2;
+            if (training_2 < 12) {
+                club->training = 12;
             }
         }
-        v1 = *(s8 *)(a1 + 127) * 0xc350 + 0x124f8;
+        cost = club->training * 0xc350 + 0x124f8;
     }
-    v3 = *(s32 *)a1 * 359 + *(s32 *)self;
-    *(s32 *)(v3 + 140) += v1;
-    *(s32 *)(v3 + 300) += v1;
-    *(s64 *)v3 -= v1;
+    value = *(s32 *)club * 359 + *(s32 *)this;
+    *(s32 *)(value + 140) += cost;
+    *(s32 *)(value + 300) += cost;
+    *(s64 *)value -= cost;
 L24_l:;
     ;
-    if (*(s8 *)(a1 + 127) > 20) {
-        *(s8 *)(a1 + 127) = 20;
+    if (club->training > 20) {
+        club->training = 20;
     }
 }

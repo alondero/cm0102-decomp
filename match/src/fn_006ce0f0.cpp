@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_006ce0f0(u32);
-};
-
-void T::fn_006ce0f0(u32 selector)
+void MatchEng::clear_set_piece_keeper(u32 selector)
 {
     u32 self = (u32)this;
     if ((u8)selector == 0) {

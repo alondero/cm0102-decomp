@@ -1,5 +1,4 @@
-#include "match.h"
-
+#include "game.h"
 /* How a side feels about the last score of a match, 1 (best) to 7, from the goals and from how the two clubs' reputations compare. */
 inline s8 level(s8 us, s8 them)
 {
@@ -9,7 +8,6 @@ inline s8 level(s8 us, s8 them)
     if (us - 5 > them) return 5;
     return us - 11 <= them ? 4 : 7;
 }
-
 inline s8 ahead(s8 goals, s8 us, s8 them, s32 far_below, s32 below)
 {
     if (goals < 3 && us < them - far_below || goals > 2 && us < them - below) return 6;
@@ -18,7 +16,6 @@ inline s8 ahead(s8 goals, s8 us, s8 them, s32 far_below, s32 below)
     if (goals < 2 && us < them) return 3;
     return 4;
 }
-
 inline s8 behind(s8 goals, s8 us, s8 them)
 {
     if (goals < 3 && them < us - 7 || goals > 2 && them < us - 2) return 6;
@@ -27,10 +24,10 @@ inline s8 behind(s8 goals, s8 us, s8 them)
     return 4;
 }
 
-s8 fn_004b0890(s32 club, s32 played)
+s8 rate_match_result_for_club(Club *club, s32 played)
 {
-    s32 first = *(s32 *)(played + 0x1c);
-    s8 home = *(s16 *)(first + 0x80) / 500;
+    Club *first = (Club *)*(s32 *)(played + 0x1c);
+    s8 home = first->reputation / 500;
     s8 away = *(s16 *)(*(s32 *)(played + 0x20) + 0x80) / 500;
     s8 scored, conceded;
     if ((scored = *(s8 *)(played + 0x4b)) != -1) {

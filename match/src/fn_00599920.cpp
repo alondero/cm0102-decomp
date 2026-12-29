@@ -1,13 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00599920(s32);
-};
-
-void T::fn_00599920(s32 a1)
+void Finance2::add_expense_2(s32 amount)
 {
     s32 self = (s32)this;
-    *(s32 *)(self + 144) += a1;
-    *(s32 *)(self + 304) += a1;
-    *(s64 *)self -= a1;
+    *(s32 *)(self + 144) += amount;
+    *(s32 *)(self + 304) += amount;
+    *(s64 *)self -= amount;
 }

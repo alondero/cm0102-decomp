@@ -18,19 +18,19 @@ struct Clubs { s32 fn_004cf5a0(s32); };
 struct Views { s32 fn_005afde0(s32); void fn_005b09d0(s32, s32); };
 struct Post { void fn_007bd310(s32, s32); };
 struct T {
-    s32 fn_007b7490(s32);
-    void fn_007b62a0(s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_007b5be0(s32, s32, s32);
+    s32 covers_nation(s32);  // fn_007b7490
+    void report_on_player(s32, s32, s32, s32, s32, s32, s32);  // fn_007b62a0
+    s32 watch_match_players(s32, s32, s32);  // fn_007b5be0
 };
 #pragma pack(pop)
 extern "C" u8 g_00ae2c90[], g_00a701b0[], g_00ae24d0[], g_009870e8[], g_009870e0[], g_009cc270;
 extern "C" s32 g_00ae23bc, g_00ae2364, g_00ae2a60, g_00b74448, g_00b67a34;
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944c9f(s32, s32, ...);
-s32 fn_0090d130();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-s16 fn_005407e0(s32, s32, s32);
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" s32 print_to_text(s32, s32, ...);  // fn_00944c9f
+s32 version_text();  // fn_0090d130
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 matches_person_identity(s32, s32, s32, s32, s32);  // fn_0053e990
+s16 get_reputation_seen_by(s32, s32, s32);  // fn_005407e0
 #define AT(p, n) (*(s32 *)((s32)(p) + (n)))
 #define BYTE(p, n) (*(s8 *)((s32)(p) + (n)))
 #define PERSON(id) (g_00ae23bc + (id) * 110)
@@ -40,7 +40,7 @@ inline s32 before(const Date *a, const Date *b)
     return (u16)a->year < (u16)b->year || (u16)a->year == (u16)b->year && a->day < b->day;
 }
 
-s32 T::fn_007b5be0(s32 played, s32 sheet, s32 reports)
+s32 T::watch_match_players(s32 played, s32 sheet, s32 reports)
 {
     Report report;
     Date other_a, other_b, other_c, other_d;
@@ -49,9 +49,9 @@ s32 T::fn_007b5be0(s32 played, s32 sheet, s32 reports)
     s8 side;
     if (played == 0 || sheet == 0) {
         char name[256], ending[256];
-        fn_00944cff((s32)g_00a701b0, 0, 0, (s32)name, (s32)ending);
-        fn_00944c9f((s32)g_00ae24d0, (s32)g_009870e8, fn_0090d130(), (s32)name, (s32)ending, 0xef1);
-        fn_005e8290((s32)g_009870e0, (s32)g_00ae24d0, 0);
+        split_path((s32)g_00a701b0, 0, 0, (s32)name, (s32)ending);
+        print_to_text((s32)g_00ae24d0, (s32)g_009870e8, version_text(), (s32)name, (s32)ending, 0xef1);
+        show_message((s32)g_009870e0, (s32)g_00ae24d0, 0);
         g_00b67a34 = 0;
         return 0;
     }
@@ -65,7 +65,7 @@ s32 T::fn_007b5be0(s32 played, s32 sheet, s32 reports)
     if (BYTE(this, 10) != 4 || AT(this, 0x180) <= -1) {
         return 0;
     }
-    if (fn_0053e990(PERSON(AT(this, 0x180)), AT(this, 0x174), AT(this, 0x178), AT(this, 0x17c), (s32)this + 0x184) == 0) {
+    if (matches_person_identity(PERSON(AT(this, 0x180)), AT(this, 0x174), AT(this, 0x178), AT(this, 0x17c), (s32)this + 0x184) == 0) {
         return 0;
     }
     s32 model = PERSON(AT(this, 0x180));
@@ -83,7 +83,7 @@ s32 T::fn_007b5be0(s32 played, s32 sheet, s32 reports)
         return 0;
     }
     if (AT(this, 0x195) <= -1 || AT(played, 0) != AT(this, 0x195)) {
-        if (fn_007b7490(nation) == 0) {
+        if (covers_nation(nation) == 0) {
             return 0;
         }
         ((Staff *)g_00b74448)->fn_007f9690(AT(model, 0x39), (s32)&found);
@@ -137,7 +137,7 @@ s32 T::fn_007b5be0(s32 played, s32 sheet, s32 reports)
                 }
             }
             s32 known = ((Staff *)g_00b74448)->fn_007f8d70(person, AT(model, 0x39), 0);
-            if (known == 0 && (AT(this, 0x195) == -1 || AT(played, 0) != AT(this, 0x195)) && fn_005407e0(person, model, 0) >= 4000) {
+            if (known == 0 && (AT(this, 0x195) == -1 || AT(played, 0) != AT(this, 0x195)) && get_reputation_seen_by(person, model, 0) >= 4000) {
                 continue;
             }
             s8 minutes;
@@ -173,7 +173,7 @@ s32 T::fn_007b5be0(s32 played, s32 sheet, s32 reports)
             } else {
                 continue;
             }
-            fn_007b62a0(person, (s32)&report, worth, why, played, sheet, side);
+            report_on_player(person, (s32)&report, worth, why, played, sheet, side);
             if (report.mark > -1) {
                 ((Reports *)reports)->fn_0068d0d0((s32)&report, sizeof(Report));
             }

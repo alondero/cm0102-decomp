@@ -1,23 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-
-u32 fn_008f2800(s32 a1)
+u32 on_okay_click_2(s32 click)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v3 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v3 == 3) {
+    s32 code = row_first_or_usual((u32)&screens, (s16)click);
+    if (code == 3) {
         return -10;
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 result = run_menubar_action(click);
+    if (result == 0) {
+        s32 fallback = follow_screen_link(click);
+        return fallback;
     }
-    return v2;
+    return result;
 }

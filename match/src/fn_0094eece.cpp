@@ -1,9 +1,7 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-extern "C" s32 fn_0094eee5(s32, s32, s32, s32);
-
-extern "C" u32 fn_0094eece(s32 a1, s32 a2, s32 a3)
+extern "C" u32 fn_0094eece(s32 value, s32 value_2, s32 value_3)
 {
-    return fn_0094eee5(a1, a2, a3, 0);
+    return fn_0094eee5((u8 *)value, (u8 **)value_2, value_3, 0);
 }

@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0058e220(s32 a1, s32 a2)
+s32 compare_results_by_points(s32 first, s32 second)
 {
-    return *(s16 *)a2 - *(s16 *)a1;
+    return *(s16 *)second - *(s16 *)first;
 }

@@ -1,13 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_006b28d0();
-void fn_006b2b40();
-struct T {
-    u32 fn_007fe600(u32, u32, u32, u32, u32);
-};
-
-u32 fn_006b28b0()
+u32 open_resign_confirm()
 {
-    return ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_006b28d0, (u32)fn_006b2b40, 1, 0, 0);
+    return screens.open_page((u32)draw_resign_confirm, (char *)(u32)resign_confirm_click, 1, 0, 0);
 }

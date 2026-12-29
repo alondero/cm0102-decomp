@@ -1,33 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_007dcf30(s32, s32, s32, s32);
-};
-
-s32 T::fn_007dcf30(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 RbDenmark::is_denmark_near_ban(s32 record, s32 out_count, s32 out_extra, s32 value)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (a2 != 0) {
-        *(s8 *)a2 = 1;
+    if (out_count != 0) {
+        *(s8 *)out_count = 1;
     }
-    if (a3 != 0) {
-        *(s8 *)a3 = -1;
+    if (out_extra != 0) {
+        *(s8 *)out_extra = -1;
     }
-    v3 = 15;
-    v2 = *(u16 *)(a1 + 8);
-    v1 = v2 + 3;
-    if (v1 >= 15) {
+    s32 threshold = 15;
+    s32 points = *(u16 *)(record + 8);
+    s32 next_points = points + 3;
+    if (next_points >= 15) {
         while (1) {
-            if (v2 >= (s16)v3) {
-                if ((s16)v3 == 15) {
-                    v3 = 30;
+            if (points >= (s16)threshold) {
+                if ((s16)threshold == 15) {
+                    threshold = 30;
                 } else {
-                    v3 = v3 + 14;
+                    threshold += 14;
                 }
-                if ((s16)v3 > v1) {
+                if ((s16)threshold > next_points) {
                     break;
                 }
             } else {

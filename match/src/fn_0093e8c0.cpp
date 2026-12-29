@@ -1,24 +1,23 @@
-#include "match.h"
+#include "game.h"
 extern "C" s32 _setjmp(s32 *);
-void fn_00944180(s32, s32);
-void fn_00944350(s32);
-void fn_0093e970(s32, s32, s32, s32, s32, s32, s32);
-void fn_0093fb70(s32);
+namespace here {
+    void fn_00944350(s32);
+}
 
-extern "C" void fn_0093e8c0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 *a7)
+extern "C" void render_glyph(s32 scaler, s32 code, s32 origin_x, s32 origin_y, s32 sharpness, s32 grey_mode, s32 *out_error)
 {
-    if ((*a7 = _setjmp((s32 *)(*(s32 *)(a1 + 4) + 0x10))) == 0) {
-        if (*(u32 *)(*(s32 *)(a1 + 4) + 0x9c) != 0xaa005501) {
-            fn_00944180(*(s32 *)(a1 + 4), 0x2723);
+    if ((*out_error = _setjmp((s32 *)(*(s32 *)(scaler + 4) + 0x10))) == 0) {
+        if (*(u32 *)(*(s32 *)(scaler + 4) + 0x9c) != 0xaa005501) {
+            raise_font_error((Finance *)*(s32 *)(scaler + 4), 0x2723);
         }
-        *(s32 *)(a1 + 0xe2) = 0;
-        fn_0093e970(a1, a2, 0, a3, a4, a5, a6);
-        *(s32 *)(a1 + 0x90) = 1;
-        *(s32 *)(a1 + 0xac) = 0;
-        if (a6 & 0x100) {
-            fn_0093fb70(a1);
+        *(s32 *)(scaler + 0xe2) = 0;
+        build_glyph_bitmap(scaler, code, 0, origin_x, origin_y, sharpness, grey_mode);
+        *(s32 *)(scaler + 0x90) = 1;
+        *(s32 *)(scaler + 0xac) = 0;
+        if (grey_mode & 0x100) {
+            apply_subpixel_filter(scaler);
         }
     } else {
-        fn_00944350(*(s32 *)(a1 + 4));
+        here::fn_00944350(*(s32 *)(scaler + 4));
     }
 }

@@ -1,30 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c3734[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00560340(s32);
-};
-
-void T::fn_00560340(s32 a1)
+void Display::write_long(s32 value)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    if ((u32)(*(s32 *)(self + 4) + 4) > *(u32 *)(self + 8)) {
-        fn_00944cff((u32)g_009c3734, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 141);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    if ((u32)(this->buffer_position + 4) > this->buffer_size) {
+        split_path(scrman_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 141);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return;
     }
-    *(s32 *)(*(s32 *)(self + 4) + *(s32 *)self) = a1;
-    *(s32 *)(self + 4) += 4;
+    *(s32 *)(this->buffer_position + *(s32 *)this) = value;
+    this->buffer_position += 4;
 }

@@ -1,53 +1,47 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_007a15d0(s32, s8, u8, u8, u8);
-    s32 fn_004a4850(s32);
-};
-
-void T::fn_007a15d0(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+void Olympics::set_club_status(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place)
 {
-    s32 self = (s32)this;
-    s32 v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 3) {
-        switch (a4) {
+    u8 *stats_entry = (u8 *)this->statistics->find_club_record(club);
+    if (stage < 3) {
+        switch (cup_place) {
         case 1:
         case 2:
-            a4 = 1;
+            cup_place = 1;
             break;
         case 3:
-            a4 = 9;
+            cup_place = 9;
             break;
         case 4:
-            a4 = 13;
+            cup_place = 13;
             break;
         }
-        switch (a5) {
+        switch (final_place) {
         case 1:
-            a5 = 5;
+            final_place = 5;
             break;
         case 2:
         case 3:
-            a5 = 9;
+            final_place = 9;
             break;
         case 4:
-            a5 = 13;
+            final_place = 13;
             break;
         }
-        switch (a3) {
+        switch (group_place) {
         case 1:
-            a3 = 5;
+            group_place = 5;
             break;
         case 2:
         case 3:
-            a3 = 9;
+            group_place = 9;
             break;
         case 4:
-            a3 = 13;
+            group_place = 13;
             break;
         }
     }
-    *(u8 *)(v1 + 116) = a4;
-    *(u8 *)(v1 + 115) = a3;
-    *(u8 *)(v1 + 117) = a5;
+    stats_entry[116] = cup_place;
+    stats_entry[115] = group_place;
+    stats_entry[117] = final_place;
 }

@@ -1,43 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4680[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s16 fn_00912db0(s8);
-};
-
-s16 T::fn_00912db0(s8 a1)
+s16 League::get_group_size_wc_asia_league(s8 group)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    v1 = *(s8 *)(self + 238);
-    switch (v1) {
+    char file_type[256];
+    char file_name[256];
+    s8 host_count = *(s8 *)&this->entry_list;
+    switch (host_count) {
     case 1:
-        return a1 != 1 ? 4 : 3;
+        return group != 1 ? 4 : 3;
     case 2:
-        if (a1 == 3 || a1 == 6) {
+        if (group == 3 || group == 6) {
             return 3;
         }
         break;
     case 3:
-        if (a1 == 1 || a1 == 3 || a1 == 5) {
+        if (group == 1 || group == 3 || group == 5) {
             return 3;
         }
         break;
     default:
-        fn_00944cff((u32)g_00ad4680, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 895);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path(wc_asia_league_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 895);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         break;
     case 0:
         break;

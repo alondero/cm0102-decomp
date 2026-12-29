@@ -1,70 +1,61 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    s8 get_injury_category(s8);  // fn_0062ec00
+};
 extern "C" u8 g_00b63d28[];
 extern "C" u8 g_00b7431c[];
-s32 fn_0053b3d0(s32);
-s32 fn_0053b4f0(s32);
-s8 fn_0053c590(s32, u8, s32);
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-struct T {
-    s8 fn_0062ec00(s8);
-    s32 fn_0062ed70(s32);
-    u32 fn_007701f0(s32, s32, s8, s8);
-    void fn_00785790(s32, s32);
-    s32 fn_007861e0(s32, s32);
-};
+namespace here {
+    s8 fn_0053c590(s32, u8, s32);
+}
 
-u32 T::fn_007701f0(s32 a1, s32 a2, s8 a3, s8 a4)
+Club *NationalTeams::add_withdrawal_news(Person *person, Nation *nation, s8 squad_type, s8 extra_value)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    if (a3 == 0) {
-        v3 = fn_0053b3d0(a2);
-        v6 = 0;
+    Club *result;
+    s32 unused;
+    Club *team;
+    s8 squad_mask;
+    s8 unused_2;
+    s32 is_youth;
+    if (squad_type == 0) {
+        team = get_national_team(nation);
+        is_youth = 0;
     } else {
-        if (a3 == 1) {
-            v3 = fn_0053b3d0(a2);
-            v6 = 1;
-            v4 = 8;
+        if (squad_type == 1) {
+            team = get_national_team(nation);
+            is_youth = 1;
+            squad_mask = 8;
             goto L7_l;
         }
-        v3 = fn_0053b4f0(a2);
-        v6 = 0;
+        team = get_national_team_database(nation);
+        is_youth = 0;
     }
-    v4 = 4;
+    squad_mask = 4;
 L7_l:;
     ;
-    Message o_frame(34, 0);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(a1 + 4) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(a1 + 8) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(a1 + 12) + 51));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)v3);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, v6);
-    if (((T *)*(s32 *)g_00b63d28)->fn_0062ed70(a1) != 0) {
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, ((T *)*(s32 *)g_00b63d28)->fn_0062ec00(*(s8 *)((T *)*(s32 *)g_00b63d28)->fn_0062ed70(a1)));
+    Message news(34, 0);
+    ((NewsObject *)&news)->set_value(0, *(s32 *)person);
+    ((NewsObject *)&news)->set_value(1, person->first_name->id);
+    ((NewsObject *)&news)->set_value(2, person->second_name->id);
+    ((NewsObject *)&news)->set_value(3, person->common_name->id);
+    ((NewsObject *)&news)->set_value(4, *(s32 *)team);
+    ((NewsObject *)&news)->set_value(5, is_youth);
+    if (((Injury *)*(s32 *)g_00b63d28)->get_current_injury(person) != 0) {
+        ((NewsObject *)&news)->set_value(6, ((T *)*(s32 *)g_00b63d28)->get_injury_category(*(s8 *)((Injury *)*(s32 *)g_00b63d28)->get_current_injury(person)));
     } else {
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, 0);
+        ((NewsObject *)&news)->set_value(6, 0);
     }
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, 0);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, fn_0053c590(v3, v4, 0));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, a4);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, a3);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(11, *(s32 *)a2);
-    if (fn_00600a50(v3, 0, 1, 0, 0) != 0) {
-        v1 = ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v3);
+    ((NewsObject *)&news)->set_value(7, 0);
+    ((NewsObject *)&news)->set_value(8, here::fn_0053c590((s32)team, squad_mask, 0));
+    ((NewsObject *)&news)->set_value(9, extra_value);
+    ((NewsObject *)&news)->set_value(10, squad_type);
+    ((NewsObject *)&news)->set_value(11, *(s32 *)nation);
+    if (is_managed_by_human(team, 0, 1, 0, 0) != 0) {
+        result = ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, team);
     } else {
-        v1 = fn_00600a50(fn_0053b3d0(a2), 0, 1, 0, 0);
-        if (v1 != 0) {
-            v1 = ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, fn_0053b3d0(a2));
+        result = (Club *)is_managed_by_human(get_national_team(nation), 0, 1, 0, 0);
+        if (result != 0) {
+            result = ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, get_national_team(nation));
         }
     }
-    return v1;
+    return result;
 }

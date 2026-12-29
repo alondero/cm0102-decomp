@@ -1,14 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2908[];
-extern "C" void fn_0094627a(s32);
-void fn_0055ef40();
-struct T {
-    void fn_0077b630(s32);
-};
-
-void fn_0055ef20()
+void init_packet_buffer_b()
 {
-    ((T *)(u32)g_00ae2908)->fn_0077b630(3072);
-    fn_0094627a((u32)fn_0055ef40);
+    ((NewTransferRuleScreens *)&outgoing_packet_buffer)->allocate_network_buffer(3072);
+    at_exit((u32)destroy_packet_buffer_b);
 }

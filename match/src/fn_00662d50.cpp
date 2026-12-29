@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_00662d50(u32);
-    void fn_00662d70();
-};
-
-u32 T::fn_00662d50(u32 flags)
+JapJ1 *JapJ1::delete_this(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_00662d70();
+    ((JapJ1 *)self)->destroy_arg_prm();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (JapJ1 *)self;
 }

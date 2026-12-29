@@ -1,152 +1,133 @@
-#include "match.h"
-
-extern "C" u8 g_009e7ad9[];
-extern "C" u8 g_009e7f05[];
-extern "C" u8 g_009e7f06[];
-extern "C" s32 g_00ad9c6c;
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00dd6ec8;
-extern "C" s32 g_00dd6ecc;
-s32 fn_0090cfc0(s32);
-extern "C" void fn_00944c94(s32);
+#include "game.h"
 struct T {
-    s8 fn_00418f60(s32, s32);
     s32 fn_00456770(s32, s32);
-    s16 fn_0054a3f0();
-    void fn_0062b7b0();
-    void fn_0062c680(s32);
-    s32 fn_0062ce30(s32);
-    s8 fn_0062d140(s32, s32, s32);
+    s16 weekday();  // fn_0054a3f0
+    s8 pick_injury_type(s32, s32, s32);  // fn_0062d140
     void fn_0062d250(s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_0062e010();
-    void fn_0062e9e0();
-    void fn_0068d040();
 };
+extern "C" s32 g_00ad9c6c;
+extern "C" u8 g_00ae23bc[];
 
-void T::fn_0062b7b0()
+void Injury::update_injuries_daily()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s8 v14;
-    s32 v15;
-    s8 v16;
-    s8 v17;
-    s32 v18;
-    s32 v19;
-    s8 v20;
-    s8 v21;
-    u32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s8 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    v36 = *(s32 *)(self + 40);
-    if (v36 != 0) {
-        ((T *)v36)->fn_0068d040();
-        fn_00944c94(v36);
-        *(s32 *)(self + 40) = 0;
+    s32 value;
+    s32 value_2;
+    s32 attempt;
+    s32 value_3;
+    s32 index;
+    s8 injury_type;
+    Person *person;
+    Person *person_2;
+    s8 agility;
+    s8 agility_2;
+    Player *player;
+    Player *player_2;
+    Player *player_3;
+    s8 type;
+    s32 value_4;
+    s8 value_5;
+    s8 acceleration;
+    Player *player_4;
+    Player *player_5;
+    s8 value_6;
+    s8 value_7;
+    u32 value_8;
+    Person *person_3;
+    s32 result;
+    s8 *pointer;
+    char *text;
+    s8 *pointer_2;
+    TransferRules *transfer_rules;
+    s32 result_2;
+    s8 club_job;
+    s32 i;
+    Person *person_4;
+    s32 j;
+    s16 *pointer_3;
+    char *injury_records;
+    s32 match_knocks;
+    match_knocks = (s32)this->match_knocks;
+    if (match_knocks != 0) {
+        ((CompScreens *)match_knocks)->delete_all_items();
+        delete_object(match_knocks);
+        this->match_knocks = 0;
     }
-    v35 = *(s32 *)(self + 4);
-    v34 = v35;
-    for (v33 = 0; v33 < *(s32 *)(self + 8); v33 = v33 + 1, v34 = v34 + 48) {
-        *(s16 *)(v34 + 46 - 2) -= 1;
-        *(s16 *)(v34 + 46) -= 1;
+    injury_records = this->injury_records;
+    pointer_3 = (s16 *)injury_records;
+    for (j = 0; j < this->injury_record_count; j = j + 1, pointer_3 = pointer_3 + 24) {
+        pointer_3[22]--;
+        pointer_3[23]--;
     }
-    if (((T *)(u32)g_00ae2c90)->fn_00456770(g_00dd6ec8, g_00dd6ecc) != 0 && *(s16 *)g_00ae2c90 == 180) {
-        v32 = *(s32 *)g_00ae23bc;
-        for (v31 = 0; v31 < *(s32 *)g_00ae2364; v31 = v31 + 1, v32 = v32 + 110) {
-            ((T *)self)->fn_0062c680(v32);
+    if (((T *)&game_date)->fn_00456770(*(s32 *)&g_00dd6ec8, (s32)g_00dd6ecc) != 0 && game_date.day == 180) {
+        person_4 = (Person *)*(s32 *)g_00ae23bc;
+        for (i = 0; i < person_count; i = i + 1, person_4 = person_4 + 1) {
+            update_player_fitness(person_4);
         }
     }
-    if (((T *)(u32)g_00ae2c90)->fn_0054a3f0() != 6 && ((T *)(u32)g_00ae2c90)->fn_0054a3f0() != 5) {
-        v2 = *(s32 *)g_00ae2364 / 150;
-        if ((s16)v2 < 10) {
-            v2 = 10;
+    if (((T *)&game_date)->weekday() != 6 && ((T *)&game_date)->weekday() != 5) {
+        value_2 = person_count / 150;
+        if ((s16)value_2 < 10) {
+            value_2 = 10;
         }
-        v1 = (s16)v2;
-        for (v3 = 0; v3 < (s16)v2; v3 = v3 + 1) {
-            v5 = fn_0090cfc0(*(s32 *)g_00ae2364);
-            v8 = *(s32 *)g_00ae23bc;
-            v4 = v5 * 110;
-            v7 = v4 + v8;
-            if (*(s32 *)(v4 + v8 + 97) == 0) {
-                v3 = v3 - 1;
+        value = (s16)value_2;
+        for (attempt = 0; attempt < (s16)value_2; attempt++) {
+            index = random_below(person_count);
+            person_2 = (Person *)*(s32 *)g_00ae23bc;
+            value_3 = index * 110;
+            person = (Person *)(value_3 + (s32)person_2);
+            if (*(s32 *)(value_3 + (s32)person_2 + 97) == 0) {
+                attempt--;
             } else {
-                v30 = *(s8 *)(v7 + 61);
-                if ((v30 == 11 || v30 == 15 || v30 == 13) && ((T *)g_00ad9c6c)->fn_00418f60(v7, 0) == 0) {
-                    if (*(s8 *)(*(s32 *)(v7 + 97) + 15) == 20) {
-                        v29 = fn_0090cfc0(5);
-                        if (v29 > fn_0090cfc0(2)) {
-                            goto L81_l;
+                club_job = person->club_job;
+                if ((club_job == 11 || club_job == 15 || club_job == 13) && ((Awol *)(T *)g_00ad9c6c)->is_person_awol(person, 0) == 0) {
+                    if (person->player->goalkeeper == 20) {
+                        result_2 = random_below(5);
+                        if (result_2 > random_below(2)) {
+                            continue;
                         }
                     }
-                    v15 = v5 * 31;
-                    v28 = *(s32 *)self + v15;
-                    if (*(s32 *)(v28 + 14) == -1) {
-                        if (*(s8 *)(v28 + 18) > -1) {
-                            v27 = *(s32 *)self + v15;
-                            if (fn_0090cfc0(100) <= *(s8 *)(*(s32 *)(v7 + 97) + 45) * 10 + *(s8 *)(v27 + 30) * 2 + *(s8 *)(v27 + 19) * 2 - 30) {
+                    value_4 = index * 31;
+                    transfer_rules = (TransferRules *)(*(s32 *)this + value_4);
+                    if (transfer_rules->field_e == -1) {
+                        if (transfer_rules->field_12 > -1) {
+                            pointer_2 = (s8 *)(*(s32 *)this + value_4);
+                            if (random_below(100) <= person->player->injury_proneness * 10 + pointer_2[30] * 2 + pointer_2[19] * 2 - 30) {
                             } else {
-                                goto L81_l;
+                                continue;
                             }
-                        } else if (fn_0090cfc0(160) > *(s8 *)(*(s32 *)(v7 + 97) + 45) * 10 + *(s8 *)(*(s32 *)self + v15 + 30) * 2 - 30) {
-                            goto L81_l;
+                        } else if (random_below(160) > person->player->injury_proneness * 10 + *(s8 *)(*(s32 *)this + value_4 + 30) * 2 - 30) {
+                            continue;
                         }
-                        if (fn_0090cfc0(3) == 0) {
-                            v26 = *(s32 *)self;
-                            v25 = v26 + v15;
-                            if (*(s8 *)(v26 + v15 + 30) >= 20) {
-                                if (*(s8 *)(v25 + 18) > -1) {
-                                    v24 = fn_0090cfc0(*(s8 *)(v25 + 19) + 2);
-                                    if (v24 > fn_0090cfc0(3)) {
-                                        v14 = *(s8 *)((u32)g_009e7ad9 + *(s8 *)(*(s32 *)self + v15 + 18) * 13);
+                        if (random_below(3) == 0) {
+                            text = (char *)*(s32 *)this;
+                            pointer = (s8 *)((s32)text + value_4);
+                            if (*(s8 *)((s32)text + value_4 + 30) >= 20) {
+                                if (pointer[18] > -1) {
+                                    result = random_below(pointer[19] + 2);
+                                    if (result > random_below(3)) {
+                                        type = *(s8 *)((u32)injury_categories + *(s8 *)(*(s32 *)this + value_4 + 18) * 13);
                                         goto L35_l;
                                     }
                                 }
                                 do {
-                                    v14 = fn_0090cfc0(12);
-                                } while (v14 == 0 && fn_0090cfc0(100) != 0 || fn_0090cfc0(*(s8 *)((u32)g_009e7f06 + v14 * 3) - *(s8 *)((u32)g_009e7f05 + v14 * 3) + 2) == 0);
+                                    type = random_below(12);
+                                } while (type == 0 && random_below(100) != 0 || random_below(*(s8 *)((u32)g_009e7f06 + type * 3) - *(s8 *)((u32)g_009e7f05 + type * 3) + 2) == 0);
                             L35_l:;
                                 ;
-                                if (*(s8 *)(*(s32 *)(v7 + 97) + 15) < 15 && v14 == 7) {
-                                    v3 = v3 - 1;
-                                } else if (((T *)self)->fn_0062ce30(v7) == 0) {
-                                    v23 = *(s32 *)g_00ae23bc;
-                                    if (v3 < (s16)(v1 / 14)) {
-                                        v6 = ((T *)self)->fn_0062d140(v14, -1, v4 + v23);
+                                if (person->player->goalkeeper < 15 && type == 7) {
+                                    attempt--;
+                                } else if (is_protected_from_injury(person) == 0) {
+                                    person_3 = (Person *)*(s32 *)g_00ae23bc;
+                                    if (attempt < (s16)(value / 14)) {
+                                        injury_type = ((T *)this)->pick_injury_type(type, -1, value_3 + (s32)person_3);
                                     } else {
-                                        v6 = ((T *)self)->fn_0062d140(v14, 0, v4 + v23);
+                                        injury_type = ((T *)this)->pick_injury_type(type, 0, value_3 + (s32)person_3);
                                     }
-                                    v22 = v6 - 12;
-                                    switch ((s32)v22) {
+                                    value_8 = injury_type - 12;
+                                    switch ((s32)value_8) {
                                     case 16:
-                                        v21 = *(s8 *)(*(s32 *)self + v15 + 18);
-                                        if (v21 > -1 && *(s8 *)((u32)g_009e7ad9 + v21 * 13) == v14 && *(s8 *)(*(s32 *)(v7 + 97) + 27) == 20) {
-                                        } else {
+                                        value_7 = *(s8 *)(*(s32 *)this + value_4 + 18);
+                                        if (value_7 <= -1 || *(s8 *)((u32)injury_categories + value_7 * 13) != type || person->player->acceleration != 20) {
                                             goto L79_l;
                                         }
                                         break;
@@ -155,58 +136,57 @@ void T::fn_0062b7b0()
                                     case 14:
                                     case 15:
                                     case 19:
-                                        v17 = *(s8 *)(*(s32 *)(v7 + 97) + 27);
-                                        if (v17 == 20) {
-                                            v20 = *(s8 *)(*(s32 *)self + v15 + 18);
-                                            if (v20 > -1 && *(s8 *)((u32)g_009e7ad9 + v20 * 13) == v14) {
-                                                v19 = *(s32 *)(v7 + 97);
-                                                *(s8 *)(v19 + 27) += -1 - fn_0090cfc0(3);
-                                            } else if (fn_0090cfc0(3) != 0) {
-                                                v18 = *(s32 *)(v7 + 97);
-                                                *(s8 *)(v18 + 27) += -1 - fn_0090cfc0(2);
+                                        acceleration = person->player->acceleration;
+                                        if (acceleration == 20) {
+                                            value_6 = *(s8 *)(*(s32 *)this + value_4 + 18);
+                                            if (value_6 > -1 && *(s8 *)((u32)injury_categories + value_6 * 13) == type) {
+                                                player_5 = person->player;
+                                                player_5->acceleration += -1 - random_below(3);
+                                            } else if (random_below(3) != 0) {
+                                                player_4 = person->player;
+                                                player_4->acceleration += -1 - random_below(2);
                                             }
-                                        } else if (v17 > 15 && fn_0090cfc0(3) == 0) {
-                                            *(s8 *)(*(s32 *)(v7 + 97) + 27) -= 1;
+                                        } else if (acceleration > 15 && random_below(3) == 0) {
+                                            person->player->acceleration--;
                                         }
-                                        v12 = *(s32 *)(v7 + 97);
-                                        if (*(s8 *)(v12 + 54) == 20) {
-                                            v16 = *(s8 *)(*(s32 *)self + v15 + 18);
-                                            if (v16 > -1 && *(s8 *)((u32)g_009e7ad9 + v16 * 13) == v14) {
-                                                v13 = *(s32 *)(v7 + 97);
-                                                *(s8 *)(v13 + 54) += -1 - fn_0090cfc0(3);
+                                        player_2 = person->player;
+                                        if (player_2->pace == 20) {
+                                            value_5 = *(s8 *)(*(s32 *)this + value_4 + 18);
+                                            if (value_5 > -1 && *(s8 *)((u32)injury_categories + value_5 * 13) == type) {
+                                                player_3 = person->player;
+                                                player_3->pace += -1 - random_below(3);
                                                 goto L79_l;
                                             }
-                                            if (fn_0090cfc0(3) != 0) {
-                                                *(s8 *)(*(s32 *)(v7 + 97) + 54) -= 1;
-                                                goto L79_l;
+                                            if (random_below(3) != 0) {
+                                                person->player->pace--;
                                             }
                                             goto L79_l;
                                         }
-                                        if (*(s8 *)(v12 + 27) <= 17) {
+                                        if (player_2->acceleration <= 17) {
                                             goto L79_l;
                                         }
                                         break;
                                     case 33:
-                                        v11 = *(s32 *)(v7 + 97);
-                                        v10 = *(s8 *)(v11 + 29);
-                                        if (v10 == 20) {
-                                            *(s8 *)(v11 + 29) = 19;
+                                        player = person->player;
+                                        agility_2 = player->agility;
+                                        if (agility_2 == 20) {
+                                            player->agility = 19;
                                             goto L79_l;
                                         }
-                                        if (v10 > 15 && fn_0090cfc0(3) == 0) {
+                                        if (agility_2 > 15 && random_below(3) == 0) {
                                             goto L78_l;
                                         }
                                         goto L79_l;
                                     case 47:
                                     case 48:
-                                        v9 = *(s8 *)(*(s32 *)(v7 + 97) + 29);
-                                        if (v9 == 20) {
-                                            if (fn_0090cfc0(3) != 0) {
+                                        agility = person->player->agility;
+                                        if (agility == 20) {
+                                            if (random_below(3) != 0) {
                                                 goto L78_l;
                                             }
                                             goto L79_l;
                                         }
-                                        if (v9 > 15 && fn_0090cfc0(3) == 0) {
+                                        if (agility > 15 && random_below(3) == 0) {
                                             goto L78_l;
                                         }
                                         goto L79_l;
@@ -215,17 +195,16 @@ void T::fn_0062b7b0()
                                     case 8:
                                         goto L80_l;
                                     }
-                                    if (fn_0090cfc0(3) == 0) {
-                                        *(s8 *)(*(s32 *)(v7 + 97) + 27) -= 1;
-                                        goto L79_l;
+                                    if (random_below(3) == 0) {
+                                        person->player->acceleration--;
                                     }
                                     goto L79_l;
                                 L78_l:;
                                     ;
-                                    *(s8 *)(*(s32 *)(v7 + 97) + 29) -= 1;
+                                    person->player->agility--;
                                 L79_l:;
                                     ;
-                                    ((T *)self)->fn_0062d250(v6, 0, v4 + *(s32 *)g_00ae23bc, 0, 1, -1, 0, 0);
+                                    ((T *)this)->fn_0062d250(injury_type, 0, value_3 + *(s32 *)g_00ae23bc, 0, 1, -1, 0, 0);
                                 }
                             L80_l:;
                                 ;
@@ -234,10 +213,8 @@ void T::fn_0062b7b0()
                     }
                 }
             }
-        L81_l:;
-            ;
         }
     }
-    ((T *)self)->fn_0062e010();
-    ((T *)self)->fn_0062e9e0();
+    process_injury_returns();
+    apply_injury_outbreaks();
 }

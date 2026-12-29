@@ -1,63 +1,51 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0048cc70(s32, s32, s32, s32);
-    s32 fn_006826d0(s32);
-};
-
-void T::fn_0048cc70(s32 a1, s32 a2, s32 a3, s32 a4)
+void Comp::find_club_exit_stage(Club *club, s32 out_stage, s32 out_round, s32 out_status)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    v3 = *(s32 *)(self + 48);
-    while (v3 >= -1) {
-        if (v3 > -1) {
-            v2 = *(s32 *)(*(s32 *)(self + 12) + v3 * 4);
+    s32 stage;
+    s32 stage_index = this->last_stage_index;
+    while (stage_index >= -1) {
+        if (stage_index > -1) {
+            stage = ((s32 *)this->stages)[stage_index];
         } else {
-            v2 = self;
+            stage = (s32)this;
         }
-        if (*(s16 *)(v2 + 58) != 1020) {
-            if (*(s8 *)(v2 + 67) == 2) {
-                for (v4 = 0; v4 < *(s16 *)(v2 + 62); v4 = v4 + 1) {
-                    if (*(s32 *)((T *)v2)->fn_006826d0(v4) == a1) {
-                        *(s16 *)a2 = *(s16 *)(v2 + 58);
-                        *(s8 *)a4 = *(s8 *)(((T *)v2)->fn_006826d0(v4) + 55);
+        if (*(s16 *)(stage + 58) != 1020) {
+            if (*(s8 *)(stage + 67) == 2) {
+                for (s8 index = 0; index < *(s16 *)(stage + 62); index++) {
+                    if (*(s32 *)((WcAsiaLeague *)stage)->get_team_entry(index) == (s32)club) {
+                        *(s16 *)out_stage = *(s16 *)(stage + 58);
+                        *(s8 *)out_status = *(s8 *)(((WcAsiaLeague *)stage)->get_team_entry(index) + 55);
                         return;
                     }
                 }
             } else {
-                v7 = 0;
-                v6 = -1;
-                if (*(s16 *)(v2 + 62) > 0) {
+                s32 team_index = 0;
+                s32 found_team = -1;
+                if (*(s16 *)(stage + 62) > 0) {
                     do {
-                        if (*(s32 *)(*(s32 *)(v2 + 167) + (s16)v7 * 6) == a1) {
-                            *(s16 *)a2 = *(s16 *)(v2 + 58);
-                            *(s8 *)a4 = *(s8 *)(*(s32 *)(v2 + 167) + (s16)v7 * 6 + 5);
-                            v6 = v7;
+                        if (*(s32 *)(*(s32 *)(stage + 167) + (s16)team_index * 6) == (s32)club) {
+                            *(s16 *)out_stage = *(s16 *)(stage + 58);
+                            *(s8 *)out_status = *(s8 *)(*(s32 *)(stage + 167) + (s16)team_index * 6 + 5);
+                            found_team = team_index;
                         }
-                        v7 = v7 + 1;
-                    } while ((s16)v7 < *(s16 *)(v2 + 62));
-                    if ((s16)v6 != -1) {
-                        v1 = *(s8 *)(v2 + 171) - 1;
-                        while (v1 >= 0) {
-                            for (v5 = 0; v5 < *(s16 *)(*(s32 *)(v2 + 163) + v1 * 104 + 26); v5 = v5 + 1) {
-                                if (*(s16 *)(v5 * 53 + *(s32 *)(*(s32 *)(v2 + 173) + v1 * 4)) == (s16)v6 || *(s16 *)(v5 * 53 + *(s32 *)(*(s32 *)(v2 + 173) + v1 * 4) + 2) == (s16)v6) {
-                                    *(s16 *)a3 = *(s16 *)(*(s32 *)(v2 + 163) + v1 * 104 + 7);
+                        team_index++;
+                    } while ((s16)team_index < *(s16 *)(stage + 62));
+                    if ((s16)found_team != -1) {
+                        s16 round_index = *(s8 *)(stage + 171) - 1;
+                        while (round_index >= 0) {
+                            for (s16 tie_index = 0; tie_index < *(s16 *)(*(s32 *)(stage + 163) + round_index * 104 + 26); tie_index++) {
+                                if (*(s16 *)(tie_index * 53 + ((s32 *)*(s32 *)(stage + 173))[round_index]) == (s16)found_team || *(s16 *)(tie_index * 53 + ((s32 *)*(s32 *)(stage + 173))[round_index] + 2) == (s16)found_team) {
+                                    *(s16 *)out_round = *(s16 *)(*(s32 *)(stage + 163) + round_index * 104 + 7);
                                     return;
                                 }
                             }
-                            v1 = v1 - 1;
+                            round_index--;
                         }
                     }
                 }
             }
         }
-        v3 = v3 - 1;
+        stage_index--;
     }
 }

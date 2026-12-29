@@ -1,50 +1,36 @@
-#include "match.h"
-
-extern "C" u8 g_009cf7a4[];
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00b74318[];
-extern "C" u8 g_00dd7f00[];
-struct T {
-    void fn_0057c120(s32);
-    s32 fn_0057d5b0(s32, s8, s8, s32, s32, s32);
-    void fn_00775000(s32);
-    void fn_007779b0(s32, s32);
-    void fn_0086bdd0(s32, s32, s16, s32, s8);
-    void fn_0086c000(s32, s32, s16, s16, s32);
-};
 
-s32 T::fn_0057d5b0(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s32 a6)
+s32 EuroChampQual::award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_out, s32 match_info, s32 param_b)
 {
-    s32 self = (s32)this;
-    if (a3 < *(s8 *)(self + 257)) {
-        if (a2 == 7) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)g_009cf7a4 * 107 + *(s32 *)g_00ae23d0, 0, 0, 100);
-            ((T *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf7a4 * 4))->fn_0057c120(a1);
-            if (a4 != 0) {
-                *(s8 *)a4 = 3;
+    if (event < this->playoff_round) {
+        if (stage == 7) {
+            staff_records->record_individual_award(club, &competitions[g_009cf7a4], 0, 0, 100);
+            ((EuroChamp *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7a4])->add_qualified_club(club);
+            if (flag_out != 0) {
+                *(s8 *)flag_out = 3;
             }
-            ((T *)*(s32 *)g_00b74318)->fn_007779b0(a1, *(s32 *)g_009cf7a4 * 107 + *(s32 *)g_00ae23d0);
+            competition_manager->queue_qualification(club, &competitions[g_009cf7a4]);
             return -1;
         }
-        if (a2 == 1) {
+        if (stage == 1) {
             return -1;
         }
-        if (a2 == -2) {
+        if (stage == -2) {
             return -1;
         }
     } else {
-        if (a2 == 1) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)g_009cf7a4 * 107 + *(s32 *)g_00ae23d0, 0, 0, 40);
-            ((T *)*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)g_009cf7a4 * 4))->fn_0057c120(a1);
-            if (a4 != 0) {
-                *(s8 *)a4 = 3;
+        if (stage == 1) {
+            staff_records->record_individual_award(club, &competitions[g_009cf7a4], 0, 0, 40);
+            ((EuroChamp *)((s32 *)*(s32 *)g_00adadfc)[g_009cf7a4])->add_qualified_club(club);
+            if (flag_out != 0) {
+                *(s8 *)flag_out = 3;
                 return 0;
             }
         } else {
-            if (a2 == 2) {
-                ((T *)*(s32 *)g_00dd7f00)->fn_0086c000(a1, *(s32 *)(self + 4), *(s16 *)(a5 + 50), *(s16 *)(a5 + 48), 40);
-                ((T *)*(s32 *)g_00b74318)->fn_00775000(*(s32 *)(a1 + 83));
+            if (stage == 2) {
+                staff_records->record_monthly_award(club, this->competition, *(s16 *)(match_info + 50), *(s16 *)(match_info + 48), 40);
+                competition_manager->activate_next_competition(club->nation);
             }
         }
     }

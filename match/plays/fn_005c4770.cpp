@@ -1,188 +1,160 @@
-#include "match.h"
-
+#include "game.h"
+struct T {
+    s32 fn_0054cab0(s32, s32);
+    s32 find_friendly_opponent(s32, s32, s32, s32, s32);  // fn_005c4cb0
+};
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cd0a0[];
-extern "C" s32 g_009cf6f8;
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae2c90[];
-extern "C" s16 g_00ae2c92;
-extern "C" u8 g_00b63d60[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_005c5290();
-void fn_00778e90();
-struct T {
-    s32 fn_0054cab0(s32, s32);
-    s32 fn_005c4380(s32, s32, s32);
-    void fn_005c4770(s32, u32, s32);
-    s32 fn_005c4cb0(s32, s32, s32, s32, s32);
-};
-
 #pragma optimize("p", on)
-void T::fn_005c4770(s32 a1, u32 a2, s32 a3)
+#pragma pack(1)
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
+
+void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
 {
-    u8 whole_frame[568];
-    s32 self = (s32)this;
-
-
-
-
-
-
-
-    s32 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    s8 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    u16 v23;
-    u16 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    v27 = *(s32 *)(self + 0x34d8);
-    if (v27 != 0) {
-        fn_009452ca(v27);
+    struct Frame {
+        s32 value;
+        u8 unused[4];
+        char text[8];
+        char text_2[8];
+        char text_3[24];
+        char text_4[8];
+        u8 unused_2[512];
+    } frame;
+    s32 left;
+    u32 value_2;
+    u32 value_3;
+    u32 value_4;
+    s8 value_5;
+    s32 match;
+    s8 range_days;
+    s8 value_6;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    Club *clubs_3;
+    s32 friendly_opponent;
+    s8 count_2;
+    s32 value_11;
+    Club *club;
+    Nation **nation_season_table_2;
+    s32 value_12;
+    Nation *club_b;
+    s32 date;
+    s32 day;
+    u16 year;
+    u16 value_13;
+    Nation *nation;
+    char *table;
+    char *old_table;
+    old_table = this->release_dates;
+    if (old_table != 0) {
+        free_memory((s32)old_table);
     }
-    *(s32 *)(self + 0x34e4) = 100;
-    *(s32 *)(self + 0x34e0) = 0;
-    *(s32 *)(self + 0x34dc) = 0;
-    v26 = fn_00944e46(2000);
-    *(s32 *)(self + 0x34d8) = v26;
-    if (v26 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cd0a0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1777);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    this->field_34e4 = 100;
+    this->release_date_count = 0;
+    this->field_34dc = 0;
+    table = (char *)allocate(2000);
+    this->release_dates = table;
+    if (table == 0) {
+        REPORT_ERROR(friendly_source, 1777);
         return;
     }
-    v23 = g_00ae2c92;
-    v18 = (u32)g_00b63d60;
-    v1 = 35;
-    do {
-        v25 = *(s32 *)v18;
-        if (v25 != 0 && *(s8 *)(v25 + 284) != 0) {
-            *(Words2 *)(*(u8 (*)[8])(whole_frame + 16)) = *(Words2 *)(v18 + 42);
-            v22 = *(s32 *)(*(u8 (*)[8])(whole_frame + 16));
-            v24 = *(u16 *)((*(u8 (*)[8])(whole_frame + 16)) + 2);
-            if (v24 >= v23 && (v24 > v23 || (s16)v22 >= *(s16 *)g_00ae2c90)) {
-                v21 = ((T *)(v18 + 57))->fn_0054cab0((u32)(*(u8 (*)[8])(whole_frame + 48)), 52);
-                v23 = g_00ae2c92;
-                *(Words2 *)(*(u8 (*)[8])(whole_frame + 8)) = *(Words2 *)v21;
-                if (date_later((u32)(*(u8 (*)[8])(whole_frame + 8)), (u32)g_00ae2c90) == 0) {
-                    v20 = *(s32 *)v18;
-                    *(s32 *)(*(u8 (*)[24])(whole_frame + 24)) = 0;
-                    *(s8 *)((*(u8 (*)[24])(whole_frame + 24)) + 4) = 0;
-                    *(s8 *)((*(u8 (*)[24])(whole_frame + 24)) + 5) = -1;
-                    *(s32 *)((*(u8 (*)[24])(whole_frame + 24)) + 6) = *(s32 *)v20;
-                    *(s32 *)((*(u8 (*)[24])(whole_frame + 24)) + 10) = 0;
-                    *(s32 *)((*(u8 (*)[24])(whole_frame + 24)) + 14) = 0;
-                    *(s32 *)((*(u8 (*)[24])(whole_frame + 24)) + 18) = 0;
-                    *&(*(s32 *)(whole_frame + 0)) = (u32)(*(u8 (*)[24])(whole_frame + 24));
-                    v3 = fn_00946464((u32)&(*(s32 *)(whole_frame + 0)), a2, a3, 4, (u32)fn_005c5290);
-                    if (v3 != 0) {
-                        if (v3 > a2) {
-                            v19 = *(s32 *)*(s32 *)v18;
+    year = game_year;
+    nation_season_table_2 = (Nation **)nation_season_table;
+    for (left = 35; left != 0; left--) {
+        nation = *nation_season_table_2;
+        if (nation != 0 && nation->league_selected != 0) {
+            *(Words2 *)(s32)frame.text_2 = *(Words2 *)((s32)nation_season_table_2 + 42);
+            day = *(s32 *)frame.text_2;
+            value_13 = *(u16 *)&frame.text_2[2];
+            if (value_13 >= year && (value_13 > year || (s16)day >= game_date.day)) {
+                date = ((T *)((s32)nation_season_table_2 + 57))->fn_0054cab0((u32)frame.text_4, 52);
+                year = game_year;
+                *(Words2 *)(s32)frame.text = *(Words2 *)date;
+                if (date_later((u32)frame.text, (u32)&game_date) == 0) {
+                    club_b = *nation_season_table_2;
+                    *(s32 *)frame.text_3 = 0;
+                    frame.text_3[4] = 0;
+                    frame.text_3[5] = -1;
+                    *(s32 *)&frame.text_3[6] = *(s32 *)club_b;
+                    *(s32 *)&frame.text_3[10] = 0;
+                    *(s32 *)&frame.text_3[14] = 0;
+                    *(s32 *)&frame.text_3[18] = 0;
+                    frame.value = (u32)frame.text_3;
+                    value_3 = here::fn_00946464((u32)&frame.value, (u32)entries, count, 4, (u32)compare_friendly_by_nation);
+                    if (value_3 != 0) {
+                        if (value_3 > (u32)entries) {
+                            value_12 = *(s32 *)*nation_season_table_2;
                             do {
-                                v4 = v3 - 4;
-                                if (*(s32 *)(*(s32 *)(v3 - 4) + 6) != v19) {
+                                value_4 = value_3 - 4;
+                                if (*(s32 *)(*(s32 *)(value_3 - 4) + 6) != value_12) {
                                     goto L20_l;
                                 }
-                                v3 = v4;
-                            } while (v4 > a2);
-                            v3 = v4;
+                                value_3 = value_4;
+                            } while (value_4 > (u32)entries);
+                            value_3 = value_4;
                         }
                     L20_l:;
                         ;
-                        v2 = a2 + a3 * 4 - 4;
-                        if (v3 < v2) {
+                        value_2 = (u32)entries + count * 4 - 4;
+                        if (value_3 < value_2) {
                             while (1) {
-                                v17 = *(s32 *)g_00ae23b4 + *(s32 *)*(s32 *)v3 * 581;
-                                if (*(s32 *)(v17 + 83) == *(s32 *)v18) {
-                                    if (fn_00600a50(v17, 1, 1, 0, 0) == 0) {
-                                        v6 = *(s32 *)v3;
-                                        v13 = *(s32 *)g_00ae23b4;
-                                        if (*(s32 *)(*(s32 *)v6 * 581 + v13 + 475) != g_009cf6f8) {
-                                            v11 = *(s32 *)v6;
-                                            v12 = v13 + v11;
-                                            v10 = v11 * 580 + v12;
-                                            v16 = *(s32 *)(v10 + 87);
-                                            v9 = v10;
-                                            if (v16 != 0 && *(s32 *)(g_00adadfc + *(s32 *)v16 * 4) != 0) {
-                                                v8 = fn_0090cfc0(3) + 1;
-                                                if (v8 == 3 && fn_0090cfc0(4) == 0) {
-                                                    v8 = 2;
+                                club = &clubs[*(s32 *)*(s32 *)value_3];
+                                if (club->nation == *nation_season_table_2) {
+                                    if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
+                                        match = *(s32 *)value_3;
+                                        clubs_3 = clubs;
+                                        if (clubs_3[*(s32 *)match].euro_flag != g_009cf6f8) {
+                                            value_9 = *(s32 *)match;
+                                            value_10 = (s32)clubs_3 + value_9;
+                                            value_8 = value_9 * 580 + value_10;
+                                            value_11 = *(s32 *)(value_8 + 87);
+                                            value_7 = value_8;
+                                            if (value_11 != 0 && *(s32 *)(g_00adadfc + *(s32 *)value_11 * 4) != 0) {
+                                                value_6 = random_below(3) + 1;
+                                                if (value_6 == 3 && random_below(4) == 0) {
+                                                    value_6 = 2;
                                                 }
-                                                v7 = *(s16 *)(v9 + 128) / 500 + v8;
-                                                v5 = fn_0090cfc0(3) + 4;
-                                                v15 = 0;
-                                                if (*(s8 *)(v6 + 4) < v5) {
+                                                range_days = *(s16 *)(value_7 + 128) / 500 + value_6;
+                                                value_5 = random_below(3) + 4;
+                                                count_2 = 0;
+                                                if (*(s8 *)(match + 4) < value_5) {
                                                     do {
-                                                        if (v15 >= v5) {
+                                                        if (count_2 >= value_5) {
                                                             break;
                                                         }
-                                                        v14 = ((T *)self)->fn_005c4cb0(v6, a1, a3, v7, 0);
-                                                        if (v14 != 0) {
-                                                            if (*(s8 *)(v6 + 5) > *(s8 *)(v14 + 5)) {
-                                                                if (((T *)self)->fn_005c4380(v6, v14, v6) != 0) {
+                                                        friendly_opponent = ((T *)this)->find_friendly_opponent(match, (s32)clubs_2, count, range_days, 0);
+                                                        if (friendly_opponent != 0) {
+                                                            if (*(s8 *)(match + 5) > *(s8 *)(friendly_opponent + 5)) {
+                                                                if (schedule_friendly_match(match, friendly_opponent, match) != 0) {
                                                                 } else {
                                                                     goto L38_l;
                                                                 }
-                                                            } else if (((T *)self)->fn_005c4380(v6, v6, v14) == 0) {
+                                                            } else if (schedule_friendly_match(match, match, friendly_opponent) == 0) {
                                                                 goto L38_l;
                                                             }
                                                         }
-                                                        v7 = (s32)((double)v7 * 0.8);
-                                                        if (v7 < 1) {
-                                                            v7 = 1;
+                                                        range_days = (s32)((double)range_days * 0.8);
+                                                        if (range_days < 1) {
+                                                            range_days = 1;
                                                         }
                                                     L38_l:;
                                                         ;
-                                                        v15 = v15 + 1;
-                                                    } while (*(s8 *)(v6 + 4) < v5);
+                                                        count_2++;
+                                                    } while (*(s8 *)(match + 4) < value_5);
                                                 }
                                             }
                                         }
                                     }
-                                    v3 = v3 + 4;
-                                    if (v3 >= v2) {
-                                        v23 = g_00ae2c92;
+                                    value_3 += 4;
+                                    if (value_3 >= value_2) {
+                                        year = game_year;
                                         goto L43_l;
                                     }
                                 } else {
@@ -191,14 +163,13 @@ void T::fn_005c4770(s32 a1, u32 a2, s32 a3)
                             }
                         }
                     }
-                    v23 = g_00ae2c92;
+                    year = game_year;
                 }
             }
         }
     L43_l:;
         ;
-        v18 = v18 + 72;
-        v1 = v1 - 1;
-    } while (v1 != 0);
-    fn_00945333(*(s32 *)(self + 0x34d8), *(s32 *)(self + 0x34e0), 20, (u32)fn_00778e90);
+        nation_season_table_2 += 18;
+    }
+    here::fn_00945333((s32)this->release_dates, this->release_date_count, 20, (u32)compare_release_dates);
 }

@@ -1,21 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u16 fn_008033c0();
-};
-
-u16 T::fn_008033c0()
+u16 Scrman::count_all_pages()
 {
     u32 self = (u32)this;
-    u16 sum;
-    u32 cursor;
-    u32 count;
-    sum = 0;
-    cursor = self + 0x380au;
-    count = 16;
+    u16 *cursor;
+    u16 sum = 0;
+    cursor = (u16 *)(self + 0x380au);
+    u32 count = 16;
     do {
-        sum = (u16)(sum + *(u16 *)cursor);
-        cursor += 2u;
+        sum = (u16)(sum + *cursor);
+        cursor++;
         --count;
     } while (count != 0);
     return sum;

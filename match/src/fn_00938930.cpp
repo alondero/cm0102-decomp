@@ -1,36 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00936e80();
-void fn_00936eb0();
-void fn_00936ee0();
-void fn_00936f10();
-void fn_00936f40();
-void fn_00936f80();
-
-void fn_00938930(s32 a1)
+void set_rounding_mode(s32 context)
 {
-    s32 v1;
-    u32 v2;
-    v2 = *(s32 *)(a1 + 4) - 24;
-    v1 = *(s32 *)(a1 + 40) + 112;
-    switch ((s32)v2) {
+    u32 variant = *(s32 *)(context + 4) - 24;
+    s32 round_slot = *(s32 *)(context + 40) + 112;
+    switch ((s32)variant) {
     case 0:
-        *(s32 *)v1 = (u32)fn_00936f10;
+        *(s32 *)round_slot = (u32)round_up_to_grid_zipdir;
         return;
     case 1:
-        *(s32 *)v1 = (u32)fn_00936f40;
+        *(s32 *)round_slot = (u32)round_to_pixel_center;
         return;
     case 37:
-        *(s32 *)v1 = (u32)fn_00936e80;
+        *(s32 *)round_slot = (u32)round_to_half_grid;
         return;
     case 98:
-        *(s32 *)v1 = (u32)fn_00936f80;
+        *(s32 *)round_slot = (u32)round_nothing;
         return;
     case 101:
-        *(s32 *)v1 = (u32)fn_00936eb0;
+        *(s32 *)round_slot = (u32)round_down_to_grid;
         return;
     case 100:
-        *(s32 *)v1 = (u32)fn_00936ee0;
+        *(s32 *)round_slot = (u32)round_up_to_grid;
         break;
     }
 }

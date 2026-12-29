@@ -1,159 +1,134 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s8 fn_007bdd70(s32, s32, s32);
+}
 
-extern "C" s32 g_00ae2d0c;
-s8 fn_00543f30(s32, s32);
-s32 fn_0066f4d0();
-s8 fn_007bdd70(s32, s32, s32);
-
-u8 fn_007bd9d0(s32 a1, s32 a2, s32 a3, s32 a4)
+u8 get_personality_flags(Person *person, Person *club_person, s32 out_positive, s32 out_negative)
 {
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s32 v14;
-    s8 v15;
-    s32 v16;
-    s32 v17;
-    s8 v18;
-    s32 v19;
-    s8 v20;
-    s32 v21;
-    s8 v22;
-    s8 v23;
-    s8 v24;
-    s8 v25;
-    s8 v26;
-    s8 v27;
-    s8 v28;
-    s32 v29;
-    v14 = *(s32 *)(a2 + 57);
-    if (v14 == 0) {
-        *(s16 *)a3 = 0;
-        *(s16 *)a4 = 0;
+    s8 variation;
+    Club *club;
+    Player *player;
+    Player *player_2;
+    Player *player_3;
+    Player *player_data;
+    club = club_person->club;
+    if (club == 0) {
+        *(s16 *)out_positive = 0;
+        *(s16 *)out_negative = 0;
         return 0;
     }
-    *(s16 *)a3 = 0;
-    *(s16 *)a4 = 0;
-    if (fn_0066f4d0() != 4 && fn_0066f4d0() != 5) {
-        v6 = fn_00543f30(a2, 5);
-        v4 = *(s32 *)a1;
-        v5 = (s8)(30 - v6);
-        if (v5 < v4 % 30) {
-            v3 = 0;
+    *(s16 *)out_positive = 0;
+    *(s16 *)out_negative = 0;
+    if (get_current_language() != 4 && get_current_language() != 5) {
+        s8 judgement = get_staff_attribute(club_person, 5);
+        s32 person_id = *(s32 *)person;
+        s32 value = (s8)(30 - judgement);
+        if (value < person_id % 30) {
+            variation = 0;
         } else {
-            v3 = v5 % 8 + v4 % 7 - 3;
-            if (v3 % 2 != 0) {
-                v3 = -v3;
+            variation = value % 8 + person_id % 7 - 3;
+            if (variation % 2 != 0) {
+                variation = -variation;
             }
         }
-        v29 = *(s32 *)(a1 + 97);
-        if (v29 == 0) {
+        player_data = person->player;
+        if (player_data == 0) {
             return 0;
         }
-        v28 = *(s8 *)(v29 + 47);
-        v17 = v3 + 14;
-        if (v28 > v17 && fn_007bdd70(a2, a1, v28) != 0) {
-            *(s8 *)a3 = *(s8 *)a3 | 1;
+        s8 leadership = player_data->leadership;
+        s32 work_rate = variation + 14;
+        if (leadership > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, leadership) != 0) {
+            *(s8 *)out_positive = *(s8 *)out_positive | 1;
         }
-        v27 = *(s8 *)(*(s32 *)(a1 + 97) + 33);
-        if (v27 > v3 + 15 && fn_007bdd70(a2, a1, v27) != 0) {
-            *(s8 *)(a3 + 1) = *(s8 *)(a3 + 1) | 16;
+        s8 consistency = person->player->consistency;
+        if (consistency > variation + 15 && here::fn_007bdd70((s32)club_person, (s32)person, consistency) != 0) {
+            *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 16;
         }
-        v26 = *(s8 *)(a1 + 89);
-        if (v26 > v17 && fn_007bdd70(a2, a1, v26) != 0) {
-            *(s8 *)a3 = *(s8 *)a3 | 2;
+        s8 loyalty = person->loyalty;
+        if (loyalty > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, loyalty) != 0) {
+            *(s8 *)out_positive = *(s8 *)out_positive | 2;
         }
-        v25 = *(s8 *)(a1 + 90);
-        if (v25 > v17 && fn_007bdd70(a2, a1, v25) != 0) {
-            *(s8 *)a3 = *(s8 *)a3 | 4;
+        s8 pressure = person->pressure;
+        if (pressure > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, pressure) != 0) {
+            *(s8 *)out_positive = *(s8 *)out_positive | 4;
         }
-        v24 = *(s8 *)(a1 + 88);
-        if (v24 > v17 && fn_007bdd70(a2, a1, v24) != 0) {
-            *(s8 *)a3 = *(s8 *)a3 | 8;
+        s8 determination = person->determination;
+        if (determination > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, determination) != 0) {
+            *(s8 *)out_positive = *(s8 *)out_positive | 8;
         }
-        if (*(s8 *)(*(s32 *)(a1 + 97) + 68) > v17 && fn_007bdd70(a2, a1, *(s8 *)(a1 + 88)) != 0) {
-            *(s8 *)a3 = *(s8 *)a3 | 16;
+        if (person->player->work_rate > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, person->determination) != 0) {
+            *(s8 *)out_positive = *(s8 *)out_positive | 16;
         }
-        if (*(s8 *)(a1 + 91) > v17 && fn_007bdd70(a2, a1, *(s8 *)(a1 + 88)) != 0) {
-            *(s8 *)a3 = *(s8 *)a3 | 32;
+        if (person->professionalism > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, person->determination) != 0) {
+            *(s8 *)out_positive = *(s8 *)out_positive | 32;
         }
-        v23 = *(s8 *)(a1 + 93);
-        if (v23 > v17 && fn_007bdd70(a2, a1, v23) != 0) {
-            *(s8 *)a3 = *(s8 *)a3 | 64;
+        s8 temperament = person->temperament;
+        if (temperament > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, temperament) != 0) {
+            *(s8 *)out_positive = *(s8 *)out_positive | 64;
         }
-        v22 = *(s8 *)(*(s32 *)(a1 + 97) + 32);
-        if (v22 > v17 && fn_007bdd70(a2, a1, v22) != 0) {
-            *(s8 *)a3 = *(s8 *)a3 | 128;
+        s8 bravery = person->player->bravery;
+        if (bravery > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, bravery) != 0) {
+            *(s8 *)out_positive = *(s8 *)out_positive | 128;
         }
-        v21 = *(s32 *)(a1 + 97);
-        if (*(s8 *)(v21 + 15) != 20) {
-            v20 = *(s8 *)(v21 + 34);
-            if (v20 > v17 && fn_007bdd70(a2, a1, v20) != 0) {
-                *(s8 *)(a3 + 1) = *(s8 *)(a3 + 1) | 1;
+        player_3 = person->player;
+        if (player_3->goalkeeper != 20) {
+            s8 corners = player_3->corners;
+            if (corners > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, corners) != 0) {
+                *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 1;
             }
         }
-        v19 = *(s32 *)(a1 + 97);
-        if (*(s8 *)(v19 + 15) != 20) {
-            v18 = *(s8 *)(v19 + 41);
-            if (v18 > v17 && fn_007bdd70(a2, a1, v18) != 0) {
-                *(s8 *)(a3 + 1) = *(s8 *)(a3 + 1) | 4;
+        player_2 = person->player;
+        if (player_2->goalkeeper != 20) {
+            s8 free_kicks = player_2->free_kicks;
+            if (free_kicks > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, free_kicks) != 0) {
+                *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 4;
             }
         }
-        v16 = *(s32 *)(a1 + 97);
-        if (*(s8 *)(v16 + 15) != 20) {
-            v15 = *(s8 *)(v16 + 56);
-            if (v15 > v17 && fn_007bdd70(a2, a1, v15) != 0) {
-                *(s8 *)(a3 + 1) = *(s8 *)(a3 + 1) | 2;
+        player = person->player;
+        if (player->goalkeeper != 20) {
+            s8 penalties = player->penalties;
+            if (penalties > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, penalties) != 0) {
+                *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 2;
             }
         }
-        if ((s8)(*(s8 *)(*(s32 *)a1 * 79 + g_00ae2d0c + 11) & 64) == 0) {
-            *(s16 *)a4 = 0;
+        if ((s8)(*(s8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) & 64) == 0) {
+            *(s16 *)out_negative = 0;
             return 1;
         }
-        if (*(s16 *)(v14 + 128) < 0x128e) {
-            v13 = *(s8 *)(a1 + 89);
-            if (v13 < v3 + 6 && fn_007bdd70(a2, a1, v13) != 0) {
-                *(s8 *)a4 = *(s8 *)a4 | 2;
+        if (club->reputation < 0x128e) {
+            s8 loyalty_2 = person->loyalty;
+            if (loyalty_2 < variation + 6 && here::fn_007bdd70((s32)club_person, (s32)person, loyalty_2) != 0) {
+                *(s8 *)out_negative = *(s8 *)out_negative | 2;
             }
         }
-        v12 = *(s8 *)(*(s32 *)(a1 + 97) + 33);
-        v2 = v3 + 6;
-        if (v12 < v2 && fn_007bdd70(a2, a1, v12) != 0) {
-            *(s8 *)(a4 + 1) = *(s8 *)(a4 + 1) | 8;
+        s8 consistency_2 = person->player->consistency;
+        s32 value_2 = variation + 6;
+        if (consistency_2 < value_2 && here::fn_007bdd70((s32)club_person, (s32)person, consistency_2) != 0) {
+            *(s8 *)(out_negative + 1) = *(s8 *)(out_negative + 1) | 8;
         }
-        v11 = *(s8 *)(a1 + 90);
-        if (v11 < v2 && fn_007bdd70(a2, a1, v11) != 0) {
-            *(s8 *)a4 = *(s8 *)a4 | 4;
+        s8 pressure_2 = person->pressure;
+        if (pressure_2 < value_2 && here::fn_007bdd70((s32)club_person, (s32)person, pressure_2) != 0) {
+            *(s8 *)out_negative = *(s8 *)out_negative | 4;
         }
-        v10 = *(s8 *)(a1 + 88);
-        if (v10 < v2 && fn_007bdd70(a2, a1, v10) != 0) {
-            *(s8 *)a4 = *(s8 *)a4 | 8;
+        s8 determination_2 = person->determination;
+        if (determination_2 < value_2 && here::fn_007bdd70((s32)club_person, (s32)person, determination_2) != 0) {
+            *(s8 *)out_negative = *(s8 *)out_negative | 8;
         }
-        v9 = *(s8 *)(*(s32 *)(a1 + 97) + 68);
-        if (v9 < v2 && fn_007bdd70(a2, a1, v9) != 0) {
-            *(s8 *)a4 = *(s8 *)a4 | 16;
+        s8 work_rate_2 = person->player->work_rate;
+        if (work_rate_2 < value_2 && here::fn_007bdd70((s32)club_person, (s32)person, work_rate_2) != 0) {
+            *(s8 *)out_negative = *(s8 *)out_negative | 16;
         }
-        v8 = *(s8 *)(a1 + 91);
-        if (v8 < v2 && fn_007bdd70(a2, a1, v8) != 0) {
-            *(s8 *)a4 = *(s8 *)a4 | 32;
+        s8 professionalism = person->professionalism;
+        if (professionalism < value_2 && here::fn_007bdd70((s32)club_person, (s32)person, professionalism) != 0) {
+            *(s8 *)out_negative = *(s8 *)out_negative | 32;
         }
-        v7 = *(s8 *)(a1 + 93);
-        if (v7 < v2 && fn_007bdd70(a2, a1, v7) != 0) {
-            *(s8 *)a4 = *(s8 *)a4 | 64;
+        s8 temperament_2 = person->temperament;
+        if (temperament_2 < value_2 && here::fn_007bdd70((s32)club_person, (s32)person, temperament_2) != 0) {
+            *(s8 *)out_negative = *(s8 *)out_negative | 64;
         }
-        v1 = *(s8 *)(*(s32 *)(a1 + 97) + 32);
-        if (v1 < v2 && fn_007bdd70(a2, a1, v1) != 0) {
-            *(s8 *)a4 = *(s8 *)a4 | 128;
+        s8 bravery_2 = person->player->bravery;
+        if (bravery_2 < value_2 && here::fn_007bdd70((s32)club_person, (s32)person, bravery_2) != 0) {
+            *(s8 *)out_negative = *(s8 *)out_negative | 128;
         }
     }
     return 1;

@@ -1,49 +1,37 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00403200(s16);
-};
-
-void T::fn_00403200(s16 a1)
+void Area::insert_row_sorted(s16 row_id)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    if (a1 != -1) {
-        if (*(s16 *)(self + 2932) < 1200 && (*(s32 *)(self + 24) & 0x80000) == 0) {
-            *(s16 *)(self + 2932) = *(s16 *)(self + 2932) + 1;
-            v4 = a1 * 396;
-            v6 = *(s32 *)(self + 520) + v4 + 36;
-            v7 = *(s32 *)(*(s32 *)(self + 520) + v4 + 36);
-            if (v7 < *(s32 *)(self + 16)) {
-                *(s32 *)(self + 16) = v7;
+    if (row_id != -1) {
+        if (this->row_count < 1200 && (this->field_18 & 0x80000) == 0) {
+            this->row_count++;
+            s32 row_offset = row_id * 396;
+            s32 value = this->rows + row_offset + 36;
+            s32 value_2 = *(s32 *)(this->rows + row_offset + 36);
+            if (value_2 < this->field_10) {
+                this->field_10 = value_2;
             }
-            v5 = *(s32 *)v6;
-            if (v5 > *(s32 *)(self + 20)) {
-                *(s32 *)(self + 20) = v5;
+            s32 last_line = *(s32 *)value;
+            if (last_line > this->last_line) {
+                this->last_line = last_line;
             }
-            v1 = *(s16 *)(self + 2932) - 2;
-            if (v1 >= 0) {
+            s16 slot = this->row_count - 2;
+            if (slot >= 0) {
                 while (1) {
-                    v3 = *(s16 *)(self + v1 * 2 + 530);
-                    s32 held = *(s32 *)(self + 520);
-                    if (*(s32 *)(v4 + held + 36) < *(s32 *)(held + v3 * 396 + 36)) {
-                        *(s16 *)(self + v1-- * 2 + 532) = v3;
-                        if (v1 < 0) {
+                    s16 other_row = this->row_order[slot];
+                    s32 held = this->rows;
+                    if (*(s32 *)(row_offset + held + 36) < *(s32 *)(held + other_row * 396 + 36)) {
+                        this->row_order[slot-- + 1] = other_row;
+                        if (slot < 0) {
                             break;
                         }
                     } else {
-                        *(s16 *)(self + v1 * 2 + 532) = a1;
+                        this->row_order[slot + 1] = row_id;
                         return;
                     }
                 }
             }
-            *(s16 *)(self + 530) = a1;
+            this->row_order[0] = row_id;
         }
     }
 }

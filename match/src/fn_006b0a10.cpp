@@ -1,59 +1,48 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_006b0b10();
-void fn_006b1790();
-void fn_006b1980();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    s32 fn_007ff270(s32, s32, s32);
-};
-
-u32 fn_006b0a10()
+u32 open_job_info_screen()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v1 = ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_006b0b10, (u32)fn_006b1790, 0, (u32)fn_006b1980, 0);
-    if (v1 != 0) {
-        v5 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-        if (v5 != 0) {
-            v7 = *(s32 *)(v5 + 57);
-            if (v7 != 0) {
-                v2 = *(s32 *)*(s32 *)(v7 + 83);
+    s32 result;
+    s32 nation_index;
+    s32 value;
+    s32 national_job_nation;
+    Person *person;
+    Nation *nation;
+    Club *club;
+    result = screens.open_page((u32)draw_job_info_screen, (char *)(u32)job_info_screen_click, 0, (char *)(u32)free_job_list_cache, 0);
+    if (result != 0) {
+        person = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+        if (person != 0) {
+            club = person->club;
+            if (club != 0) {
+                nation_index = *(s32 *)club->nation;
                 goto L10_l;
             }
-            v6 = *(s32 *)(v5 + 26);
-            if ((s8)(*(s8 *)(v6 + 284) & 2) != 0) {
-                v2 = *(s32 *)v6;
+            nation = person->nation;
+            if ((s8)(nation->league_selected & 2) != 0) {
+                nation_index = *(s32 *)nation;
                 goto L10_l;
             }
-            v4 = *(s32 *)(v5 + 36);
-            if (v4 != 0) {
-                v3 = *(s32 *)(v4 + 83);
-                if ((s8)(*(s8 *)(v3 + 284) & 2) != 0) {
-                    v2 = *(s32 *)v3;
+            national_job_nation = (s32)person->national_job_nation;
+            if (national_job_nation != 0) {
+                value = *(s32 *)(national_job_nation + 83);
+                if ((s8)(*(s8 *)(value + 284) & 2) != 0) {
+                    nation_index = *(s32 *)value;
                     goto L10_l;
                 }
             }
         }
-        v2 = -1;
+        nation_index = -1;
     L10_l:;
         ;
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, v2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(3, 1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(4, 1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(5, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(6, 0, 0);
-        v1 = ((T *)(u32)g_00b74450)->fn_007ff270(7, 1, 0);
+        screens.set_page_value(0, nation_index, 0);
+        screens.set_page_value(1, 0, 0);
+        screens.set_page_value(2, 0, 0);
+        screens.set_page_value(3, 1, 0);
+        screens.set_page_value(4, 1, 0);
+        screens.set_page_value(5, 0, 0);
+        screens.set_page_value(6, 0, 0);
+        result = screens.set_page_value(7, 1, 0);
     }
-    return v1;
+    return result;
 }

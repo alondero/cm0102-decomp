@@ -1,61 +1,36 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00b67a44[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b77c84[];
-extern "C" u8 g_00dd6be4[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    void fn_006a8810(s32, s32);
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-};
-
-s32 fn_004257f0(s32 a1)
+s32 handle_board_request_click(s32 row)
 {
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v8 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v7 = *(s32 *)g_00ae23b4 + v8 * 581;
-    v6 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    ((T *)(u32)g_00b74450)->fn_007ff010(2);
-    if (*(s32 *)g_00b77c84 != 0) {
-        *(s32 *)g_00dd6be4 = 0;
+    Club *club;
+    s32 page_value = screens.get_page_value(0);
+    club = &clubs[page_value];
+    s32 page_value_2 = screens.get_page_value(1);
+    screens.get_page_value(2);
+    if (g_00b77c84 != 0) {
+        command_argument = 0;
         return -9;
     }
-    v12 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v12 == 100) {
-        v11 = row_second((u32)g_00b74450, (s16)a1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, v11, 0);
+    s32 value = row_first_or_usual((u32)&screens, (s16)row);
+    if (value == 100) {
+        s32 value_2 = row_second((u32)&screens, (s16)row);
+        screens.set_page_value(1, value_2, 0);
         return -11;
     }
-    v9 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v9 == 9) {
-        if (v6 != 0) {
-            ((T *)*(s32 *)g_00b67a44)->fn_006a8810(v7, v6);
+    s32 value_3 = row_first_or_usual((u32)&screens, (s16)row);
+    if (value_3 == 9) {
+        if (page_value_2 != 0) {
+            manager_manager->answer_board_request(club, page_value_2);
         }
         return -9;
     }
-    v2 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v2 == 8) {
+    s32 value_4 = row_first_or_usual((u32)&screens, (s16)row);
+    if (value_4 == 8) {
         return -9;
     }
-    v1 = fn_007615d0(a1);
-    if (v1 == 0) {
-        return fn_007643d0(a1);
+    s32 result = run_menubar_action(row);
+    if (result == 0) {
+        return follow_screen_link(row);
     }
-    return v1;
+    return result;
 }

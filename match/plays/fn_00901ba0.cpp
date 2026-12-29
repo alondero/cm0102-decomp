@@ -1,54 +1,40 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_00901ba0();
-};
-
-s32 T::fn_00901ba0()
+s32 TurkeyAwards::store_final_positions()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v6 = -1;
+    s32 league;
+    s8 group = -1;
     do {
-        if (v6 == -1) {
-            v10 = self;
+        if (group == -1) {
+            league = (s32)this;
         } else {
-            v10 = *(s32 *)(*(s32 *)(self + 12) + v6 * 4);
+            league = ((s32 *)this->stages)[group];
         }
-        v7 = 0;
-        v9 = 0;
+        s8 place = 0;
+        s32 offset = 0;
         do {
-            v7 = v7 + 1;
-            v8 = v9 + 59;
-            *(s32 *)(*(s32 *)(*(s32 *)(v10 + 177) + v9) + 91) = *(s32 *)(self + 4);
-            *(s8 *)(*(s32 *)(*(s32 *)(v10 + 177) + v8 - 59) + 95) = v7;
-            v9 = v8;
-        } while (v7 < 2);
-        v6 = v6 + 1;
-    } while (v6 < 4);
-    v3 = 20;
-    v1 = 5;
+            place = place + 1;
+            s32 next_offset = offset + 59;
+            *(s32 *)(*(s32 *)(*(s32 *)(league + 177) + offset) + 91) = this->competition;
+            *(s8 *)(*(s32 *)(*(s32 *)(league + 177) + next_offset - 59) + 95) = place;
+            offset = next_offset;
+        } while (place < 2);
+        group = group + 1;
+    } while (group < 4);
+    s32 list_offset = 20;
+    s32 remaining = 5;
     do {
-        v2 = *(s32 *)(*(s32 *)(self + 12) + v3);
-        v4 = 0;
-        if (*(s16 *)(v2 + 62) > 0) {
+        s32 division = *(s32 *)(this->stages + list_offset);
+        s8 i = 0;
+        if (*(s16 *)(division + 62) > 0) {
             do {
-                v5 = v4 * 59;
-                *(s32 *)(*(s32 *)(*(s32 *)(v2 + 177) + v5) + 91) = *(s32 *)(self + 4);
-                *(s8 *)(*(s32 *)(*(s32 *)(v2 + 177) + v5) + 95) = v4++ + 3;
-            } while (v4 < *(s16 *)(v2 + 62));
+                s32 row = i * 59;
+                *(s32 *)(*(s32 *)(*(s32 *)(division + 177) + row) + 91) = this->competition;
+                *(s8 *)(*(s32 *)(*(s32 *)(division + 177) + row) + 95) = i++ + 3;
+            } while (i < *(s16 *)(division + 62));
         }
-        v3 = v3 + 4;
-        v1 = v1 - 1;
-    } while (v1 != 0);
-    return v1;
+        list_offset = list_offset + 4;
+        remaining = remaining - 1;
+    } while (remaining != 0);
+    return remaining;
 }

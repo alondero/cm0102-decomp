@@ -1,24 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_009417f0(s32 a1)
+u32 read_variable_integer(Club *stream)
 {
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    v1 = 0;
-    v2 = 0;
-    v6 = *(s32 *)a1;
+    s8 byte;
+    s32 result = 0;
+    s8 shift = 0;
+    s32 base = *(s32 *)stream;
     do {
-        v5 = *(s32 *)(a1 + 4);
-        v3 = v2 + 7;
-        v4 = *(s8 *)(v6 + v5);
-        *(s32 *)(a1 + 4) = v5 + 1;
-        v1 = v1 | (u8)(v4 & 127) << v2;
-        v2 = v3;
-    } while ((s8)(v4 & 128) != 0);
-    return v1;
+        s32 position = *(s32 *)stream->name;
+        s8 next_shift = shift + 7;
+        byte = *(s8 *)(base + position);
+        *(s32 *)stream->name = position + 1;
+        result = result | (u8)(byte & 127) << shift;
+        shift = next_shift;
+    } while ((s8)(byte & 128) != 0);
+    return result;
 }

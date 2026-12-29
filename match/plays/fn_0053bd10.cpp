@@ -1,188 +1,161 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5ac8[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
+#pragma pack(1)
 
-u32 fn_0053bd10(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6)
+u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_fields, s32 is_player_only)
 {
-    u8 whole_frame[520];
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    u32 v16;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009b5ac8, a1, a1, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x35a0);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    struct Frame {
+        char text[8];
+        u8 unused[512];
+    } frame;
+    s32 squad_slot;
+    s32 *count;
+    s32 count_2;
+    s32 *count_3;
+    s32 *count_4;
+    s32 *count_5;
+    s32 *count_6;
+    s32 count_7;
+    s32 *count_8;
+    s32 count_9;
+    s32 *count_10;
+    s32 count_11;
+    s32 *count_12;
+    s32 count_13;
+    s32 *count_14;
+    u32 value;
+    if (club == 0) {
+        REPORT_ERROR(database_source, 0x35a0);
         return 0;
     }
-    if (a2 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009b5ac8, a2, a2, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 0x35a7);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (person == 0) {
+        REPORT_ERROR(database_source, 0x35a7);
         return 0;
     }
-    if (*(s32 *)a2 >= *(s32 *)g_00ae2364 - 16 && (s8)a3 != 5) {
+    if (*(s32 *)person >= person_count - 16 && (s8)job != 5) {
         goto L5_l;
     }
-    if (a4 != 0) {
-        if (*(s32 *)a1 >= *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2) {
+    if (date != 0) {
+        if (*(s32 *)club >= club_count - nation_count * 2) {
             {
-
-                ((T *)(a2 + 41))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 0)), a4);
+                ((T *)(person + 41))->copy_date((u32)frame.text, date);
             }
         } else {
             {
-                u8 local_208_3[8];
-                ((T *)(a2 + 62))->fn_00417c10((u32)local_208_3, a4);
+                char text_2[8];
+                ((T *)(person + 62))->copy_date((u32)text_2, date);
             }
         }
     }
-    if (a6 != 0) {
-        if ((s8)a3 != 11 && (s8)a3 != 12 && (s8)a3 != 13 && (s8)a3 != 15) {
-            a3 = 0;
+    if (is_player_only != 0) {
+        if ((s8)job != 11 && (s8)job != 12 && (s8)job != 13 && (s8)job != 15) {
+            job = 0;
         } else {
-            a3 = 11;
+            job = 11;
         }
     }
-    if (*(s32 *)(a2 + 97) != 0 && fn_00600a50(a1, 0, 1, 0, 0) == 0 && *(s16 *)(*(s32 *)(a2 + 97) + 5) > 85) {
-        if ((s8)a3 == 6) {
-            a3 = 13;
-        } else if ((s8)a3 == 8) {
-            a3 = 15;
+    if (*(s32 *)(person + 97) != 0 && is_managed_by_human((Club *)club, 0, 1, 0, 0) == 0 && *(s16 *)(*(s32 *)(person + 97) + 5) > 85) {
+        if ((s8)job == 6) {
+            job = 13;
+        } else if ((s8)job == 8) {
+            job = 15;
         }
     }
-    v16 = (s8)a3;
-    switch ((s32)v16) {
+    value = (s8)job;
+    switch ((s32)value) {
     default:
         goto L5_l;
     case 1:
-        if (*(s32 *)(a1 + 191) == 0) {
-            *(s32 *)(a1 + 191) = a2;
+        if (*(s32 *)(club + 191) == 0) {
+            *(s32 *)(club + 191) = person;
             goto L68_l;
         }
         goto L5_l;
     case 2:
     case 3:
     case 4:
-        v14 = 0;
-        v15 = a1 + 195;
-        while (v14 < 3) {
-            if (*(s32 *)v15 == 0) {
-                if (v14 < 3) {
-                    *(s32 *)(a1 + v14 * 4 + 195) = a2;
+        count_13 = 0;
+        count_14 = (s32 *)(club + 195);
+        while (count_13 < 3) {
+            if (*count_14 == 0) {
+                if (count_13 < 3) {
+                    *(s32 *)(club + count_13 * 4 + 195) = person;
                     goto L68_l;
                 }
                 goto L5_l;
             }
-            v14 = v14 + 1;
-            v15 = v15 + 4;
+            count_13++;
+            count_14++;
         }
         return 0;
     case 5:
-        if (*(s32 *)(a1 + 207) == 0) {
-            *(s32 *)(a1 + 207) = a2;
+        if (*(s32 *)(club + 207) == 0) {
+            *(s32 *)(club + 207) = person;
             goto L68_l;
         }
         goto L5_l;
     case 6:
     case 7:
-        if (*(s32 *)(a1 + 211) == 0) {
-            *(s32 *)(a1 + 211) = a2;
+        if (*(s32 *)(club + 211) == 0) {
+            *(s32 *)(club + 211) = person;
             goto L68_l;
         }
         goto L5_l;
     case 8:
-        v12 = 0;
-        v13 = a1 + 415;
-        while (v12 < 5) {
-            if (*(s32 *)v13 == 0) {
-                if (v12 < 5) {
-                    *(s32 *)(a1 + v12 * 4 + 415) = a2;
+        count_11 = 0;
+        count_12 = (s32 *)(club + 415);
+        while (count_11 < 5) {
+            if (*count_12 == 0) {
+                if (count_11 < 5) {
+                    *(s32 *)(club + count_11 * 4 + 415) = person;
                     goto L68_l;
                 }
                 goto L5_l;
             }
-            v12 = v12 + 1;
-            v13 = v13 + 4;
+            count_11++;
+            count_12++;
         }
         return 0;
     case 9:
-        v10 = 0;
-        v11 = a1 + 435;
-        while (v10 < 7) {
-            if (*(s32 *)v11 == 0) {
-                if (v10 < 7) {
-                    *(s32 *)(a1 + v10 * 4 + 435) = a2;
+        count_9 = 0;
+        count_10 = (s32 *)(club + 435);
+        while (count_9 < 7) {
+            if (*count_10 == 0) {
+                if (count_9 < 7) {
+                    *(s32 *)(club + count_9 * 4 + 435) = person;
                     goto L68_l;
                 }
                 goto L5_l;
             }
-            v10 = v10 + 1;
-            v11 = v11 + 4;
+            count_9++;
+            count_10++;
         }
         return 0;
     case 10:
-        v8 = 0;
-        v9 = a1 + 463;
-        while (v8 < 3) {
-            if (*(s32 *)v9 == 0) {
-                if (v8 < 3) {
-                    *(s32 *)(a1 + v8 * 4 + 463) = a2;
+        count_7 = 0;
+        count_8 = (s32 *)(club + 463);
+        while (count_7 < 3) {
+            if (*count_8 == 0) {
+                if (count_7 < 3) {
+                    *(s32 *)(club + count_7 * 4 + 463) = person;
                     goto L68_l;
                 }
                 goto L5_l;
             }
-            v8 = v8 + 1;
-            v9 = v9 + 4;
+            count_7++;
+            count_8++;
         }
         return 0;
     case 11:
-        v1 = 0;
-        v7 = a1 + 215;
+        squad_slot = 0;
+        count_6 = (s32 *)(club + 215);
         while (1) {
-            if (*(s32 *)v7 != 0) {
-                v1 = v1 + 1;
-                v7 = v7 + 4;
-                if (v1 >= 50) {
+            if (*count_6 != 0) {
+                squad_slot++;
+                count_6++;
+                if (squad_slot >= 50) {
                     return 0;
                 }
             } else {
@@ -193,86 +166,86 @@ u32 fn_0053bd10(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6)
     case 0:
         goto L68_l;
     case 12:
-        if (*(s32 *)(a1 + 207) != 0) {
+        if (*(s32 *)(club + 207) != 0) {
             goto L5_l;
         }
-        *(s32 *)(a1 + 207) = a2;
-        v1 = 0;
-        v6 = a1 + 215;
-        while (*(s32 *)v6 != 0) {
-            v1 = v1 + 1;
-            v6 = v6 + 4;
-            if (v1 >= 50) {
+        *(s32 *)(club + 207) = person;
+        squad_slot = 0;
+        count_5 = (s32 *)(club + 215);
+        while (*count_5 != 0) {
+            squad_slot++;
+            count_5++;
+            if (squad_slot >= 50) {
                 return 0;
             }
         }
         break;
     case 13:
-        if (*(s32 *)(a1 + 211) == 0) {
-            *(s32 *)(a1 + 211) = a2;
-            v1 = 0;
-            v5 = a1 + 215;
-            while (v1 < 50) {
-                if (*(s32 *)v5 == 0) {
-                    if (v1 >= 50) {
-                        a3 = 6;
+        if (*(s32 *)(club + 211) == 0) {
+            *(s32 *)(club + 211) = person;
+            squad_slot = 0;
+            count_4 = (s32 *)(club + 215);
+            while (squad_slot < 50) {
+                if (*count_4 == 0) {
+                    if (squad_slot >= 50) {
+                        job = 6;
                         goto L68_l;
                     }
                     goto L67_l;
                 }
-                v1 = v1 + 1;
-                v5 = v5 + 4;
+                squad_slot++;
+                count_4++;
             }
-            a3 = 6;
+            job = 6;
             goto L68_l;
         }
         goto L5_l;
     case 15:
-        v3 = 0;
-        v4 = a1 + 415;
-        while (v3 < 5) {
-            if (*(s32 *)v4 == 0) {
-                if (v3 < 5) {
-                    *(s32 *)(a1 + v3 * 4 + 415) = a2;
-                    v1 = 0;
-                    v2 = a1 + 215;
-                    while (v1 < 50) {
-                        if (*(s32 *)v2 == 0) {
-                            if (v1 >= 50) {
-                                a3 = 8;
+        count_2 = 0;
+        count_3 = (s32 *)(club + 415);
+        while (count_2 < 5) {
+            if (*count_3 == 0) {
+                if (count_2 < 5) {
+                    *(s32 *)(club + count_2 * 4 + 415) = person;
+                    squad_slot = 0;
+                    count = (s32 *)(club + 215);
+                    while (squad_slot < 50) {
+                        if (*count == 0) {
+                            if (squad_slot >= 50) {
+                                job = 8;
                                 goto L68_l;
                             }
                             goto L67_l;
                         }
-                        v1 = v1 + 1;
-                        v2 = v2 + 4;
+                        squad_slot++;
+                        count++;
                     }
-                    a3 = 8;
+                    job = 8;
                     goto L68_l;
                 }
                 goto L5_l;
             }
-            v3 = v3 + 1;
-            v4 = v4 + 4;
+            count_2++;
+            count_3++;
         }
         return 0;
     }
-    if (v1 >= 50) {
+    if (squad_slot >= 50) {
         goto L5_l;
     }
 L67_l:;
     ;
-    *(s32 *)(a1 + v1 * 4 + 215) = a2;
+    *(s32 *)(club + squad_slot * 4 + 215) = person;
 L68_l:;
     ;
-    if (a5 != 0) {
-        if (*(s32 *)a1 >= *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2) {
-            *(s32 *)(a2 + 36) = a1;
-            *(s8 *)(a2 + 40) = a3;
+    if (set_person_fields != 0) {
+        if (*(s32 *)club >= club_count - nation_count * 2) {
+            *(s32 *)(person + 36) = club;
+            *(s8 *)(person + 40) = job;
             return 1;
         }
-        *(s32 *)(a2 + 57) = a1;
-        *(s8 *)(a2 + 61) = a3;
+        *(s32 *)(person + 57) = club;
+        *(s8 *)(person + 61) = job;
     }
     return 1;
 L5_l:;

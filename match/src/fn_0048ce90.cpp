@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0048ce90()
+s32 return_true()
 {
     return 1;
 }

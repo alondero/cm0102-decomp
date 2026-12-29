@@ -1,141 +1,127 @@
-#include "match.h"
-#include "never_set.h"
-
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23bc[];
-extern "C" s32 g_00ae2c90;
-extern "C" s32 g_00ae2c94;
-extern "C" u8 g_00dd6ec8[];
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
     s32 fn_00456740(s32, s32);
-    void fn_0062bd10(s32, s32, s32);
-    void fn_0062c080(s32, s32);
-    s8 fn_0062d140(s32, s32, s32);
+    void add_player_fatigue(s32, s32, s32);  // fn_0062bd10
+    s8 pick_injury_type(s32, s32, s32);  // fn_0062d140
     void fn_0062d250(s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_0062e700(s32, s32);
-    s32 fn_0068d1b0();
 };
-
+#include "never_set.h"
+extern "C" u8 g_00ae23bc[];
 #pragma optimize("p", on)
-void T::fn_0062c080(s32 a1, s32 a2)
+
+void Injury::apply_match_fatigue(s32 match, char *team_data)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s32 v12;
-    s32 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    s32 v17;
-    NEVER_SET(v9, 0);
-    v1 = 2;
-    v7 = a2 + 448;
-    do {
-        v2 = 0;
-        v6 = v7;
-        while (v2 < 20) {
-            v5 = *(s32 *)(v6 - 48);
-            if (v5 != -1) {
-                v4 = *(s32 *)g_00ae23bc + v5 * 110;
-                if (v4 == 0 || *(s32 *)v4 < *(s32 *)g_00ae2364) {
-                    if (*(s8 *)(a2 + 76) != 0) {
-                        if (v2 < 11) {
-                            v14 = 90;
+    s32 left;
+    s8 index;
+    s32 item;
+    Person *player;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s8 injury_type;
+    s8 severity;
+    s8 category;
+    s8 value_4;
+    LinkedList *match_knocks;
+    s32 value_5;
+    s8 value_6;
+    s8 value_7;
+    s8 value_8;
+    s32 value_9;
+    NEVER_SET(severity, 0);
+    value_3 = (s32)(team_data + 448);
+    for (left = 2; left != 0; left--) {
+        index = 0;
+        value_2 = value_3;
+        while (index < 20) {
+            value = *(s32 *)(value_2 - 48);
+            if (value != -1) {
+                player = (Person *)(*(s32 *)g_00ae23bc + value * 110);
+                if (player == 0 || *(s32 *)player < person_count) {
+                    if (team_data[76] != 0) {
+                        if (index < 11) {
+                            value_6 = 90;
                             goto L18_l;
                         }
-                    } else if (v2 < 11) {
-                        v14 = *(s8 *)(v6 + 4);
-                        if (v14 <= -1) {
-                            v14 = *(s8 *)v6;
-                            if (v14 <= -1) {
-                                v14 = *(s8 *)(a2 + 77);
-                                goto L18_l;
+                    } else if (index < 11) {
+                        value_6 = *(s8 *)(value_2 + 4);
+                        if (value_6 <= -1) {
+                            value_6 = *(s8 *)value_2;
+                            if (value_6 <= -1) {
+                                value_6 = team_data[77];
                             }
-                            goto L18_l;
                         }
                         goto L18_l;
                     }
-                    v15 = *(s8 *)(v6 + 2);
-                    if (v15 == -1) {
-                        v14 = 0;
+                    value_7 = *(s8 *)(value_2 + 2);
+                    if (value_7 == -1) {
+                        value_6 = 0;
                     } else {
-                        v16 = *(s8 *)(v6 + 4);
-                        if (v16 <= -1) {
-                            v16 = *(s8 *)v6;
-                            if (v16 <= -1) {
-                                v16 = *(s8 *)(a2 + 77);
+                        value_8 = *(s8 *)(value_2 + 4);
+                        if (value_8 <= -1) {
+                            value_8 = *(s8 *)value_2;
+                            if (value_8 <= -1) {
+                                value_8 = team_data[77];
                             }
                         }
-                        v14 = v16 - v15;
+                        value_6 = value_8 - value_7;
                     }
                 L18_l:;
                     ;
-                    v17 = 0x2710 - *(s16 *)(v6 + 6);
-                    v13 = v17 / 100;
-                    *(s16 *)&v17 = v14;
-                    v13 += v17;
-                    if (*(s8 *)(a1 + 64) == 0) {
-                        v13 = (s16)v13 / 2;
-                    } else if (*(s8 *)(v4 + 24) > fn_0090cfc0(3) + 33) {
-                        v13 = (s32)((double)(s16)v13 * 1.25);
-                    } else if (*(s8 *)(v4 + 24) < -fn_0090cfc0(5) + 23) {
-                        v13 = v13 * 2;
+                    value_9 = 0x2710 - *(s16 *)(value_2 + 6);
+                    value_5 = value_9 / 100;
+                    *(s16 *)&value_9 = value_6;
+                    value_5 += value_9;
+                    if (*(s8 *)(match + 64) == 0) {
+                        value_5 = (s16)value_5 / 2;
+                    } else if (*(s8 *)&player->year_of_birth > random_below(3) + 33) {
+                        value_5 = (s32)((double)(s16)value_5 * 1.25);
+                    } else if (*(s8 *)&player->year_of_birth < -random_below(5) + 23) {
+                        value_5 = value_5 * 2;
                     }
-                    if (((T *)(u32)g_00dd6ec8)->fn_00456740(g_00ae2c90, g_00ae2c94) != 0) {
-                        v13 = 0;
+                    if (((T *)&g_00dd6ec8)->fn_00456740(*(s32 *)&game_date, (s32)g_00ae2c94) != 0) {
+                        value_5 = 0;
                     }
-                    ((T *)self)->fn_0062bd10(v4, *(s16 *)(v6 + 6), v13);
-                    if (*(s8 *)(v6 - 17) != 0) {
-                        v12 = *(s32 *)(self + 40);
-                        if (v12 != 0) {
-                            *(s32 *)(v12 + 10) = *(s32 *)(v12 + 2);
-                            v3 = ((T *)*(s32 *)(self + 40))->fn_0068d1b0();
-                            if (v3 != 0) {
+                    ((T *)this)->add_player_fatigue((s32)player, *(s16 *)(value_2 + 6), value_5);
+                    if (*(s8 *)(value_2 - 17) != 0) {
+                        match_knocks = this->match_knocks;
+                        if (match_knocks != 0) {
+                            match_knocks->field_a = match_knocks->field_2;
+                            item = this->match_knocks->next_item();
+                            if (item != 0) {
                                 do {
-                                    if (*(s32 *)v3 == v5) {
-                                        v10 = *(s8 *)(v3 + 4);
-                                        if (v10 != 7 || *(s8 *)(*(s32 *)(v4 + 97) + 15) >= 15) {
-                                            v11 = *(s8 *)(v3 + 5);
-                                            if (v11 > 95) {
-                                                v9 = 2;
-                                            } else if (v11 > 65) {
-                                                v9 = 1;
-                                            } else if (v11 > 50) {
-                                                v9 = 0;
+                                    if (*(s32 *)item == value) {
+                                        category = *(s8 *)(item + 4);
+                                        if (category != 7 || player->player->goalkeeper >= 15) {
+                                            value_4 = *(s8 *)(item + 5);
+                                            if (value_4 > 95) {
+                                                severity = 2;
+                                            } else if (value_4 > 65) {
+                                                severity = 1;
+                                            } else if (value_4 > 50) {
+                                                severity = 0;
                                             }
-                                            v8 = ((T *)self)->fn_0062d140(v10, v9, v4);
-                                            if (v8 > -1) {
-                                                ((T *)self)->fn_0062e700(v4, 0);
-                                                if (*(s32 *)a1 == -2) {
-                                                    ((T *)self)->fn_0062d250(v8, 0, v4, 0, 1, -1, 0, 0);
+                                            injury_type = ((T *)this)->pick_injury_type(category, severity, (s32)player);
+                                            if (injury_type > -1) {
+                                                clear_player_injury(player, 0);
+                                                if (*(s32 *)match == -2) {
+                                                    ((T *)this)->fn_0062d250(injury_type, 0, (s32)player, 0, 1, -1, 0, 0);
                                                 } else {
-                                                    ((T *)self)->fn_0062d250(v8, 0, v4, a1, 1, -1, 0, 0);
+                                                    ((T *)this)->fn_0062d250(injury_type, 0, (s32)player, match, 1, -1, 0, 0);
                                                 }
                                             }
                                         }
                                     }
-                                    v3 = ((T *)*(s32 *)(self + 40))->fn_0068d1b0();
-                                } while (v3 != 0);
+                                    item = this->match_knocks->next_item();
+                                } while (item != 0);
                             }
                         }
                     }
                 }
             }
-            v2 = v2 + 1;
-            v6 = v6 + 73;
+            index++;
+            value_2 += 73;
         }
-        v7 = v7 + 1573;
-        v1 = v1 - 1;
-    } while (v1 != 0);
+        value_3 += 1573;
+    }
 }

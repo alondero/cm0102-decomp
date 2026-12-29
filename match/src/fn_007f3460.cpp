@@ -1,17 +1,14 @@
-#include "match.h"
-
-extern "C" u32 fn_00944c94(void *);
+#include "game.h"
 struct T {
-    u32 fn_007f3460(u8);
     void fn_007f3480();
 };
 
-u32 T::fn_007f3460(u8 param_2)
+char *ScoSecond::delete_this(u8 value)
 {
-    u32 param_1 = (u32)this;
-    ((T *)param_1)->fn_007f3480();
-    if ((param_2 & 1) != 0) {
-        fn_00944c94((void *)param_1);
+    char *result = (char *)this;
+    ((T *)result)->fn_007f3480();
+    if ((value & 1) != 0) {
+        delete_object((s32)(void *)result);
     }
-    return param_1;
+    return result;
 }

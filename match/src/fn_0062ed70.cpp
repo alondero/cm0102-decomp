@@ -1,37 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009e7f28[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_0062c680(s32);
-    u32 fn_0062ed70(s32);
-};
-
-u32 T::fn_0062ed70(s32 a1)
+u32 Injury::get_current_injury(Person *player)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    if (a1 == 0) {
-        fn_00944cff((u32)g_009e7f28, a1, a1, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 3642);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-        *(s32 *)g_00b67a34 = a1;
+    char file_type[256];
+    char file_name[256];
+    if (player == 0) {
+        split_path(injury_source, (char *)player, (char *)player, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 3642);
+        show_message(error_title, message_text, (s32)player);
+        left_button_down = (s32)player;
     } else {
-        if (*(s32 *)a1 < *(s32 *)g_00ae2364) {
-            ((T *)self)->fn_0062c680(a1);
-            v1 = *(s32 *)(*(s32 *)a1 * 31 + *(s32 *)self + 14);
-            if (v1 != -1) {
-                return v1 * 48 + *(s32 *)(self + 4);
+        if (*(s32 *)player < person_count) {
+            update_player_fitness(player);
+            s32 value = *(s32 *)(*(s32 *)player * 31 + *(s32 *)this + 14);
+            if (value != -1) {
+                return value * 48 + (s32)this->injury_records;
             }
         }
     }

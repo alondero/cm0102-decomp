@@ -1,233 +1,219 @@
-#include "match.h"
-
-extern "C" s32 g_00ae2c74;
-s32 fn_0090cfc0(s32);
-extern "C" double pow(double, double);
+#include "game.h"
 struct T {
-    s32 fn_005c6710(s32);
-    s8 fn_006bab90();
-    s8 fn_006cb650(s32);
-    u8 fn_006e9820(s32, s32, s8, s8, s32, s32, s32);
-    s8 fn_006f5b20(s32);
-    s8 fn_00714d30();
-    void fn_00716450(float);
-    s8 fn_007164b0(s32, s32);
-    s16 fn_00717410();
+    s8 is_in_goalmouth(s32);  // fn_006f5b20
+    s16 get_player_flags();  // fn_00717410
 };
-
+extern "C" s32 g_00ae2c74;
+extern "C" double pow(double, double);
 #pragma optimize("p", on)
-u8 T::fn_006e9820(s32 a1, s32 a2, s8 a3, s8 a4, s32 a5, s32 a6, s32 a7)
+
+u8 MatchOfficial::judge_foul_attempt(MatchPl *fouled, MatchPl *fouler, s8 action, s8 extra, s32 out_decision, s32 out_severity, s32 out_was_unnoticed)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s16 v4;
-    double v5;
-    double v6;
-    double v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s32 v16;
-    double v17;
-    double v18;
-    u32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    *(s8 *)a6 = 0;
-    v27 = *(s32 *)self;
-    v5 = 1.0;
-    if (v27 == 0) {
+    s8 result;
+    s8 result_2;
+    s8 minute;
+    s16 value;
+    double leniency;
+    double number;
+    double number_2;
+    s8 value_2;
+    s32 official;
+    s8 *official_2;
+    s8 value_3;
+    s8 sportsmanship;
+    s8 strictness;
+    s8 value_4;
+    s8 result_3;
+    s32 dirtiness;
+    double limit;
+    double limit_2;
+    u32 value_5;
+    Friendly *friendly;
+    Club *disliked_club;
+    Preferences *fixture;
+    MatchEng *match_eng;
+    s32 result_4;
+    MatchPl *match_pl;
+    s32 official_3;
+    MatchEng *match_eng_2;
+    *(s8 *)out_severity = 0;
+    match_eng_2 = (MatchEng *)*(s32 *)this;
+    leniency = 1.0;
+    if (match_eng_2 == 0) {
         return 0;
     }
-    if (((T *)v27)->fn_006bab90() != 0) {
+    if (match_eng_2->check_offside_outcome() != 0) {
         return 0;
     }
-    v26 = *(s32 *)(self + 4);
-    if (v26 != 0 && fn_0090cfc0(*(s8 *)(v26 + 40) + 15) == 0) {
-        *(s16 *)(self + 8) -= 250;
+    official_3 = this->official;
+    if (official_3 != 0 && random_below(*(s8 *)(official_3 + 40) + 15) == 0) {
+        this->rating_points -= 250;
         return 0;
     }
-    v4 = *(s16 *)(*(s32 *)self + 0x8ed0);
-    *(s16 *)(self + 8) += 175;
-    v3 = v4 / 11;
-    if (*(s32 *)(self + 4) != 0 && (a3 == 42 || a3 == 12 || a3 == 21) && ((T *)a1)->fn_006f5b20(0) == 0 && ((T *)a1)->fn_006f5b20(1) == 0 && fn_0090cfc0(-*(s8 *)(*(s32 *)(self + 4) + 36) + 50) == 0) {
-        *(s16 *)(self + 8) += 25;
+    value = *(s16 *)(*(s32 *)this + 0x8ed0);
+    this->rating_points += 175;
+    minute = value / 11;
+    if (this->official != 0 && (action == 42 || action == 12 || action == 21) && ((T *)fouled)->is_in_goalmouth(0) == 0 && ((T *)fouled)->is_in_goalmouth(1) == 0 && random_below(-*(s8 *)(this->official + 36) + 50) == 0) {
+        this->rating_points += 25;
         return 0;
     }
-    if ((((T *)a1)->fn_006f5b20(0) != 0 || ((T *)a1)->fn_006f5b20(1) != 0) && (a3 == 42 || a3 == 12 || a3 == 46 || a3 == 21) && fn_0090cfc0(3) != 0) {
+    if ((((T *)fouled)->is_in_goalmouth(0) != 0 || ((T *)fouled)->is_in_goalmouth(1) != 0) && (action == 42 || action == 12 || action == 46 || action == 21) && random_below(3) != 0) {
         return 0;
     }
-    v25 = *(s32 *)(a2 + 422);
-    v24 = fn_0090cfc0((s32)(((double)(((T *)a1)->fn_006f5b20(*(s8 *)(a1 + 39)) != 0 ? 5 : 20) * pow((double)*(s8 *)(*(s32 *)(a2 + 105) + 92), 1.5)) / (double)(v25 - a1 != 0 ? 1 : 3)));
-    *(s8 *)a7 = v24 == 0;
-    if (v24 == 0) {
-        *(s16 *)(a2 + 49) -= 4;
+    match_pl = fouler->field_1a6;
+    result_4 = random_below((s32)(((double)(((T *)fouled)->is_in_goalmouth(fouled->team_side) != 0 ? 5 : 20) * pow((double)fouler->person->sportsmanship, 1.5)) / (double)((s32)match_pl - (s32)fouled != 0 ? 1 : 3)));
+    *(s8 *)out_was_unnoticed = result_4 == 0;
+    if (result_4 == 0) {
+        fouler->match_mood -= 4;
     }
-    v9 = *(s32 *)(self + 4);
-    if (v9 != 0) {
-        v8 = *(s8 *)(v9 + 37);
-        if (v8 > 10) {
-            v7 = (double)v8 * 0.1;
+    official = this->official;
+    if (official != 0) {
+        value_2 = *(s8 *)(official + 37);
+        if (value_2 > 10) {
+            number_2 = (double)value_2 * 0.1;
         } else {
-            v7 = (double)(v8 - 10) * 0.05 + 1.0;
+            number_2 = (double)(value_2 - 10) * 0.05 + 1.0;
         }
-        v6 = v7;
-        v10 = *(s32 *)(self + 4);
-        v5 = (double)*(s8 *)(((T *)a1)->fn_00714d30() + *(s32 *)self + 429) / ((double)*(s8 *)(v10 + 39) * 0.5 + 3.0) + v6;
-        if (*(s8 *)(a1 + 36) != 0) {
-            *(s8 *)a6 += fn_0090cfc0(-*(s8 *)(v10 + 37) + 21) / -5;
+        number = number_2;
+        official_2 = (s8 *)this->official;
+        leniency = (double)*(s8 *)(fouled->get_team_index() + *(s32 *)this + 429) / ((double)official_2[39] * 0.5 + 3.0) + number;
+        if (fouled->yellow_cards != 0) {
+            *(s8 *)out_severity += random_below(-official_2[37] + 21) / -5;
         }
-        if (*(s8 *)a7 != 0) {
-            v5 = (1.5 - (double)fn_0090cfc0(*(s8 *)(*(s32 *)(self + 4) + 40)) * 0.05) * v5;
+        if (*(s8 *)out_was_unnoticed != 0) {
+            leniency = (1.5 - (double)random_below(*(s8 *)(this->official + 40)) * 0.05) * leniency;
         }
-        v14 = *(s8 *)(*(s32 *)(self + 4) + 37);
-        if (v14 == 20) {
-            v13 = 2;
+        value_4 = *(s8 *)(this->official + 37);
+        if (value_4 == 20) {
+            strictness = 2;
             goto L42_l;
         }
-        if (v14 > 17) {
-            v13 = 1;
+        if (value_4 > 17) {
+            strictness = 1;
             goto L42_l;
         }
-        if (v14 <= 9) {
-            if (v14 > 4) {
-                v13 = -1;
+        if (value_4 <= 9) {
+            if (value_4 > 4) {
+                strictness = -1;
                 goto L42_l;
             }
-            v13 = v14 > 2 ? -2 : -3;
+            strictness = value_4 > 2 ? -2 : -3;
             goto L42_l;
         }
     }
-    v13 = 0;
+    strictness = 0;
 L42_l:;
     ;
-    if (*(s32 *)(self + 4) != 0) {
-        if (*(u8 *)(*(s32 *)self + *(s8 *)(a1 + 39) * 54 + 0xf5c9) > *(s8 *)(*(s32 *)(self + 4) + 39) + 5) {
-            *(s16 *)(self + 8) -= 150;
-            v13 = v13 + 1;
-            v5 = ((6.0 - (double)fn_0090cfc0(4)) * 0.1 + 1.0) * v5;
+    if (this->official != 0) {
+        if (*(u8 *)(*(s32 *)this + fouled->team_side * 54 + 0xf5c9) > *(s8 *)(this->official + 39) + 5) {
+            this->rating_points -= 150;
+            strictness++;
+            leniency = ((6.0 - (double)random_below(4)) * 0.1 + 1.0) * leniency;
         }
     }
-    v23 = *(s32 *)self;
-    if (v23 != 0) {
-        v22 = *(s32 *)(v23 + 0x4792);
-        if (v22 != 0) {
-            v21 = *(s32 *)(v22 + 20);
-            if (v21 != 0) {
-                v20 = g_00ae2c74;
-                if (v20 != 0 && ((T *)v20)->fn_005c6710(v21) != 0) {
-                    v13 = v13 - 1;
+    match_eng = (MatchEng *)*(s32 *)this;
+    if (match_eng != 0) {
+        fixture = match_eng->fixture;
+        if (fixture != 0) {
+            disliked_club = fixture->disliked_clubs[1];
+            if (disliked_club != 0) {
+                friendly = (Friendly *)(g_00ae2c74);
+                if (friendly != 0 && friendly->is_friendly_club_valid((s32)disliked_club) != 0) {
+                    strictness--;
                 }
             }
         }
     }
-    if (0.1 > v5) {
-        v5 = 0.1;
-    } else if (10.0 < v5) {
-        v5 = 10.0;
+    if (0.1 > leniency) {
+        leniency = 0.1;
+    } else if (10.0 < leniency) {
+        leniency = 10.0;
     }
-    v19 = a3 - 1;
-    v1 = 0;
-    if (v19 <= 96) {
-        v1 = 0;
-        switch ((s32)v19) {
+    value_5 = action - 1;
+    result = 0;
+    if (value_5 <= 96) {
+        result = 0;
+        switch ((s32)value_5) {
         case 41:
-            *(s16 *)(a1 + 49) -= 4;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 * 6.0)) != 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + 4;
-                *(s8 *)a5 = 4;
-                if (v3 < 10) {
+            fouled->match_mood -= 4;
+            result = 0;
+            if (random_below((s32)(leniency * 6.0)) != 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + 4;
+                *(s8 *)out_decision = 4;
+                if (minute < 10) {
                     goto L133_l;
                 }
-                v1 = 1;
-                goto L145_l;
+                result = 1;
             }
             goto L145_l;
         case 42:
-            *(s16 *)(a1 + 49) -= 3;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 * 14.0)) != 0) {
-                v1 = 7;
-                v11 = fn_0090cfc0(*(u8 *)(a1 + 20)) + 3;
+            fouled->match_mood -= 3;
+            result = 0;
+            if (random_below((s32)(leniency * 14.0)) != 0) {
+                result = 7;
+                value_3 = random_below(fouled->dirtiness) + 3;
                 goto L130_l;
             }
             goto L145_l;
         case 43:
-            v18 = v5 * 10.0;
-            *(s16 *)(a1 + 49) -= 12;
-            if (v18 <= 50.0) {
-                v18 = 50.0;
+            limit_2 = leniency * 10.0;
+            fouled->match_mood -= 12;
+            if (limit_2 <= 50.0) {
+                limit_2 = 50.0;
             }
-            v1 = 0;
-            if (fn_0090cfc0((s32)v18) != 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20) + 20) + v13 + 9;
-                *(s8 *)a5 = 10;
-                v1 = 1;
-                if (*(s8 *)a7 != 0) {
-                    v1 = 1;
-                    if (a2 != 0) {
-                        v12 = *(s8 *)(*(s32 *)(a2 + 105) + 92);
-                        if (v12 != 1) {
-                            if (v12 < 6) {
-                                v2 = *(s8 *)a6 + 2;
+            result = 0;
+            if (random_below((s32)limit_2) != 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness + 20) + strictness + 9;
+                *(s8 *)out_decision = 10;
+                result = 1;
+                if (*(s8 *)out_was_unnoticed != 0) {
+                    result = 1;
+                    if (fouler != 0) {
+                        sportsmanship = fouler->person->sportsmanship;
+                        if (sportsmanship != 1) {
+                            if (sportsmanship < 6) {
+                                result_2 = *(s8 *)out_severity + 2;
                                 goto L144_l;
                             }
                             goto L123_l;
                         }
                         goto L112_l;
                     }
-                    goto L145_l;
                 }
-                goto L145_l;
             }
             goto L145_l;
         case 44:
-            *(s16 *)(a1 + 49) -= 4;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 * 20.0)) != 0) {
-                if (((T *)a1)->fn_006f5b20(*(s8 *)(a1 + 39)) != 0) {
-                    v1 = 0;
-                    if (fn_0090cfc0(18) != 0) {
+            fouled->match_mood -= 4;
+            result = 0;
+            if (random_below((s32)(leniency * 20.0)) != 0) {
+                if (((T *)fouled)->is_in_goalmouth(fouled->team_side) != 0) {
+                    result = 0;
+                    if (random_below(18) != 0) {
                         goto L74_l;
                     }
                 }
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + v13 + 4;
-                *(s8 *)a5 = 7;
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + strictness + 4;
+                *(s8 *)out_decision = 7;
             L74_l:;
                 ;
-                if (v3 < 6) {
-                    v2 = fn_0090cfc0(*(s8 *)a6);
+                if (minute < 6) {
+                    result_2 = random_below(*(s8 *)out_severity);
                     goto L143_l;
                 }
-                goto L145_l;
             }
             goto L145_l;
         case 45:
-            *(s16 *)(a1 + 49) -= 1;
-            if (fn_0090cfc0((s32)(v5 * 6.0)) == 0) {
-                v1 = 0;
-                if (a2 != 0) {
-                    v1 = 0;
-                    if (((T *)a2)->fn_00717410() == 1) {
-                        v1 = 0;
-                        if (fn_0090cfc0(100) == 0) {
+            fouled->match_mood--;
+            if (random_below((s32)(leniency * 6.0)) == 0) {
+                result = 0;
+                if (fouler != 0) {
+                    result = 0;
+                    if (((T *)fouler)->get_player_flags() == 1) {
+                        result = 0;
+                        if (random_below(100) == 0) {
                             goto L145_l;
                         }
                     } else {
@@ -237,179 +223,169 @@ L42_l:;
                     goto L145_l;
                 }
             }
-            v1 = 1;
-            *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + v13 + 1;
-            *(s8 *)a5 = 4;
-            v1 = 1;
-            if (v3 < 10) {
-                v2 = fn_0090cfc0(*(s8 *)a6);
+            result = 1;
+            *(s8 *)out_severity += random_below(fouled->dirtiness) + strictness + 1;
+            *(s8 *)out_decision = 4;
+            result = 1;
+            if (minute < 10) {
+                result_2 = random_below(*(s8 *)out_severity);
                 goto L143_l;
             }
             goto L145_l;
         case 46:
-            v17 = v5 * 10.0;
-            *(s16 *)(a1 + 49) -= 9;
-            if (v17 <= 100.0) {
-                v17 = 100.0;
+            limit = leniency * 10.0;
+            fouled->match_mood -= 9;
+            if (limit <= 100.0) {
+                limit = 100.0;
             }
-            v1 = 0;
-            if (fn_0090cfc0((s32)v17) != 0) {
-                v1 = 1;
-                v16 = *(u8 *)(a1 + 20);
+            result = 0;
+            if (random_below((s32)limit) != 0) {
+                result = 1;
+                dirtiness = fouled->dirtiness;
             } else {
                 goto L145_l;
             }
             break;
         case 94:
-            *(s16 *)(a1 + 49) -= 12;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 * 10.0)) != 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20) + 7) + v13 + 3;
-                *(s8 *)a5 = 5;
-                goto L145_l;
+            fouled->match_mood -= 12;
+            result = 0;
+            if (random_below((s32)(leniency * 10.0)) != 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness + 7) + strictness + 3;
+                *(s8 *)out_decision = 5;
             }
             goto L145_l;
         case 95:
-            *(s16 *)(a1 + 49) -= 25;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 * 20.0)) != 0) {
-                v1 = 1;
-                v16 = *(u8 *)(a1 + 20) + 20;
+            fouled->match_mood -= 25;
+            result = 0;
+            if (random_below((s32)(leniency * 20.0)) != 0) {
+                result = 1;
+                dirtiness = fouled->dirtiness + 20;
             } else {
                 goto L145_l;
             }
             break;
         case 96:
-            *(s16 *)(a1 + 49) -= 25;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 + v5)) != 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + v13 + 20;
-                *(s8 *)a5 = 5;
-                goto L145_l;
+            fouled->match_mood -= 25;
+            result = 0;
+            if (random_below((s32)(leniency + leniency)) != 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + strictness + 20;
+                *(s8 *)out_decision = 5;
             }
             goto L145_l;
         case 47:
-            *(s16 *)(a1 + 49) -= 100;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 * 500.0)) != 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + v13 + 20;
-                *(s8 *)a5 = 11;
-                goto L145_l;
+            fouled->match_mood -= 100;
+            result = 0;
+            if (random_below((s32)(leniency * 500.0)) != 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + strictness + 20;
+                *(s8 *)out_decision = 11;
             }
             goto L145_l;
         case 48:
-            *(s16 *)(a1 + 49) -= 200;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 * 1000.0)) != 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20) + 10) + v13 + 20;
-                *(s8 *)a5 = 11;
-                goto L145_l;
+            fouled->match_mood -= 200;
+            result = 0;
+            if (random_below((s32)(leniency * 1000.0)) != 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness + 10) + strictness + 20;
+                *(s8 *)out_decision = 11;
             }
             goto L145_l;
         case 49:
-            *(s16 *)(a1 + 49) -= 60;
-            v1 = 0;
-            if (fn_0090cfc0((s32)(v5 * 1000.0)) != 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + v13 + 18;
-                *(s8 *)a5 = 11;
-                goto L145_l;
+            fouled->match_mood -= 60;
+            result = 0;
+            if (random_below((s32)(leniency * 1000.0)) != 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + strictness + 18;
+                *(s8 *)out_decision = 11;
             }
             goto L145_l;
         case 18:
         case 32:
         case 33:
-            if (fn_0090cfc0((s32)(75.0 / v5)) != 0) {
-                v1 = 0;
-                if (a4 == 108) {
-                    v1 = 0;
-                    if (fn_0090cfc0(*(s8 *)a7 != 0 ? 2 : 6) != 0) {
+            if (random_below((s32)(75.0 / leniency)) != 0) {
+                result = 0;
+                if (extra == 108) {
+                    result = 0;
+                    if (random_below(*(s8 *)out_was_unnoticed != 0 ? 2 : 6) != 0) {
                         goto L145_l;
                     }
                 } else {
                     goto L145_l;
                 }
             }
-            if (((T *)a1)->fn_006f5b20(*(s8 *)(a1 + 39)) != 0) {
-                v1 = 0;
-                if (fn_0090cfc0((s32)(18.0 / v5)) != 0) {
+            if (((T *)fouled)->is_in_goalmouth(fouled->team_side) != 0) {
+                result = 0;
+                if (random_below((s32)(18.0 / leniency)) != 0) {
                     goto L145_l;
                 }
             }
-            v1 = 1;
-            v15 = fn_0090cfc0(*(u8 *)(a1 + 20));
-            *(s8 *)a6 += v15 + fn_0090cfc0(5) + v13;
-            *(s8 *)a5 = 7;
-            v1 = 1;
-            if (*(s8 *)a7 != 0) {
-                v1 = 1;
-                if (a2 != 0) {
-                    v12 = *(s8 *)(*(s32 *)(a2 + 105) + 92);
-                    if (v12 == 1) {
-                        v2 = *(s8 *)a6 + 5;
+            result = 1;
+            result_3 = random_below(fouled->dirtiness);
+            *(s8 *)out_severity += result_3 + random_below(5) + strictness;
+            *(s8 *)out_decision = 7;
+            result = 1;
+            if (*(s8 *)out_was_unnoticed != 0) {
+                result = 1;
+                if (fouler != 0) {
+                    sportsmanship = fouler->person->sportsmanship;
+                    if (sportsmanship == 1) {
+                        result_2 = *(s8 *)out_severity + 5;
                         goto L144_l;
                     }
                     goto L111_l;
                 }
-                goto L145_l;
             }
             goto L145_l;
         case 34:
-            v1 = 0;
-            if (fn_0090cfc0((s32)(150.0 / v5)) == 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(s8 *)(a1 + 20)) + 1;
-                *(s8 *)a5 = 4;
-                goto L145_l;
+            result = 0;
+            if (random_below((s32)(150.0 / leniency)) == 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(*(s8 *)&fouled->dirtiness) + 1;
+                *(s8 *)out_decision = 4;
             }
             goto L145_l;
         case 11:
-            v1 = 0;
-            if (fn_0090cfc0((s32)(150.0 / v5)) == 0) {
-                v1 = 7;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + 1;
-                *(s8 *)a5 = 4;
-                goto L145_l;
+            result = 0;
+            if (random_below((s32)(150.0 / leniency)) == 0) {
+                result = 7;
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + 1;
+                *(s8 *)out_decision = 4;
             }
             goto L145_l;
         case 35:
-            v1 = 0;
-            if (fn_0090cfc0((s32)(150.0 / v5)) == 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + 1;
-                *(s8 *)a5 = 4;
-                v1 = 1;
-                if (*(s8 *)a7 != 0) {
-                    v1 = 1;
-                    if (a2 != 0) {
-                        v12 = *(s8 *)(*(s32 *)(a2 + 105) + 92);
-                        if (v12 != 1) {
-                            if (v12 < 6) {
-                                v2 = *(s8 *)a6 + 2;
+            result = 0;
+            if (random_below((s32)(150.0 / leniency)) == 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + 1;
+                *(s8 *)out_decision = 4;
+                result = 1;
+                if (*(s8 *)out_was_unnoticed != 0) {
+                    result = 1;
+                    if (fouler != 0) {
+                        sportsmanship = fouler->person->sportsmanship;
+                        if (sportsmanship != 1) {
+                            if (sportsmanship < 6) {
+                                result_2 = *(s8 *)out_severity + 2;
                                 goto L144_l;
                             }
                             goto L123_l;
                         }
                         goto L112_l;
                     }
-                    goto L145_l;
                 }
-                goto L145_l;
             }
             goto L145_l;
         case 20:
         case 55:
-            if (fn_0090cfc0((s32)(150.0 / v5)) != 0) {
-                v1 = 0;
-                if (a2 != 0) {
-                    v1 = 0;
-                    if (((T *)a2)->fn_00717410() == 1) {
-                        v1 = 0;
-                        if (fn_0090cfc0(5) != 0) {
+            if (random_below((s32)(150.0 / leniency)) != 0) {
+                result = 0;
+                if (fouler != 0) {
+                    result = 0;
+                    if (((T *)fouler)->get_player_flags() == 1) {
+                        result = 0;
+                        if (random_below(5) != 0) {
                             goto L145_l;
                         }
                     } else {
@@ -419,33 +395,31 @@ L42_l:;
                     goto L145_l;
                 }
             }
-            v1 = 1;
-            v11 = fn_0090cfc0(*(u8 *)(a1 + 20)) + 1;
+            result = 1;
+            value_3 = random_below(fouled->dirtiness) + 1;
             goto L130_l;
         case 40:
-            v1 = 0;
-            if (fn_0090cfc0((s32)(100.0 / v5)) == 0) {
-                v1 = 1;
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + 2;
-                *(s8 *)a5 = 7;
-                v1 = 1;
-                if (v3 < 10) {
+            result = 0;
+            if (random_below((s32)(100.0 / leniency)) == 0) {
+                result = 1;
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + 2;
+                *(s8 *)out_decision = 7;
+                result = 1;
+                if (minute < 10) {
                     goto L139_l;
                 }
-                goto L145_l;
             }
             goto L145_l;
         case 0:
-            v1 = 0;
-            if (fn_0090cfc0((s32)(10000.0 / v5)) == 0) {
-                *(s8 *)a6 += fn_0090cfc0(*(u8 *)(a1 + 20)) + 1;
-                *(s8 *)a5 = 4;
-                if (v3 < 10) {
-                    v1 = 1;
+            result = 0;
+            if (random_below((s32)(10000.0 / leniency)) == 0) {
+                *(s8 *)out_severity += random_below(fouled->dirtiness) + 1;
+                *(s8 *)out_decision = 4;
+                if (minute < 10) {
+                    result = 1;
                     goto L139_l;
                 }
-                v1 = 1;
-                goto L145_l;
+                result = 1;
             }
             goto L145_l;
         case 1:
@@ -525,12 +499,12 @@ L42_l:;
         case 93:
             goto L145_l;
         }
-        *(s8 *)a6 += fn_0090cfc0(v16) + v13 + 9;
-        *(s8 *)a5 = 5;
-        if (*(s8 *)a7 != 0 && a2 != 0) {
-            v12 = *(s8 *)(*(s32 *)(a2 + 105) + 92);
-            if (v12 == 1) {
-                v2 = *(s8 *)a6 + 5;
+        *(s8 *)out_severity += random_below(dirtiness) + strictness + 9;
+        *(s8 *)out_decision = 5;
+        if (*(s8 *)out_was_unnoticed != 0 && fouler != 0) {
+            sportsmanship = fouler->person->sportsmanship;
+            if (sportsmanship == 1) {
+                result_2 = *(s8 *)out_severity + 5;
                 goto L144_l;
             }
         } else {
@@ -538,48 +512,48 @@ L42_l:;
         }
     L111_l:;
         ;
-        if (v12 >= 6) {
+        if (sportsmanship >= 6) {
             goto L123_l;
         }
     L112_l:;
         ;
-        v2 = *(s8 *)a6 + 3;
+        result_2 = *(s8 *)out_severity + 3;
         goto L144_l;
     L123_l:;
         ;
-        if (v12 < 10) {
-            v2 = *(s8 *)a6 + 1;
+        if (sportsmanship < 10) {
+            result_2 = *(s8 *)out_severity + 1;
             goto L144_l;
         }
         goto L145_l;
     L130_l:;
         ;
-        *(s8 *)a6 += v11;
-        *(s8 *)a5 = 4;
-        if (v3 >= 15) {
+        *(s8 *)out_severity += value_3;
+        *(s8 *)out_decision = 4;
+        if (minute >= 15) {
             goto L145_l;
         }
     L133_l:;
         ;
     L139_l:;
         ;
-        v2 = fn_0090cfc0(*(s8 *)a6);
+        result_2 = random_below(*(s8 *)out_severity);
     L143_l:;
         ;
     L144_l:;
         ;
-        *(s8 *)a6 = v2;
+        *(s8 *)out_severity = result_2;
     }
 L145_l:;
     ;
-    if (((T *)*(s32 *)self)->fn_006cb650(a3) != 0) {
-        ((T *)a2)->fn_00716450((double)*(s8 *)a6 * 0.2 + 1.0);
-        if (((T *)a2)->fn_007164b0(1, 0) != 0) {
-            *(s8 *)(a2 + 255) += 1;
-            if (((T *)a2)->fn_007164b0(1, 0) != 0) {
-                *(s32 *)(a2 + 422) = a1;
+    if (((MatchEng *)*(s32 *)this)->is_shot_action(action) != 0) {
+        fouler->scale_composure((double)*(s8 *)out_severity * 0.2 + 1.0);
+        if (fouler->roll_composure_check(1, 0) != 0) {
+            fouler->field_ff++;
+            if (fouler->roll_composure_check(1, 0) != 0) {
+                fouler->field_1a6 = fouled;
             }
         }
     }
-    return v1;
+    return result;
 }

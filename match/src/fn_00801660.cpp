@@ -1,114 +1,54 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c3734[];
-extern "C" u8 g_00a7ddbc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00564080(s32, s32, s32);
-    s32 fn_0077ac30(s32, s32, u16);
-    void fn_00801660(s16, s8);
-};
-
-void T::fn_00801660(s16 a1, s8 a2)
+void Scrman::send_control_byte(s16 control, s8 value)
 {
-    s32 self = (s32)this;
-    s32 early_1;
-    u8 local_200[256];
-    u8 local_100[256];
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v4 = self + 0x37fe;
-    *(s32 *)(self + 0x3802) = 0;
-    v10 = *(s32 *)(v4 + 4);
-    if ((u32)(v10 + 1) > *(u32 *)(v4 + 8)) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 133);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char *early_1;
+    char unused[256];
+    char unused_2[256];
+    Display *packet;
+    NewTransferRuleScreens *connection;
+    NewTransferRuleScreens *connection_2;
+    packet = (Display *)&this->packet_buffer;
+    this->field_3802 = 0;
+    s32 buffer_position = packet->buffer_position;
+    if ((u32)(buffer_position + 1) > packet->buffer_size) {
+        REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(*(s32 *)v4 + v10) = 8;
-        *(s32 *)(v4 + 4) += 1;
+        *(s8 *)(*(s32 *)packet + buffer_position) = 8;
+        packet->buffer_position++;
     }
-    v9 = *(s32 *)(v4 + 4);
-    if ((u32)(v9 + 2) > *(u32 *)(v4 + 8)) {
-        {
-            u8 file_name_2[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name_2, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_2, file_type_2, 134);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 buffer_position_2 = packet->buffer_position;
+    if ((u32)(buffer_position_2 + 2) > packet->buffer_size) {
+        REPORT_ERROR(scrman_source, 134);
     } else {
-        *(s16 *)(v9 + *(s32 *)(self + 0x37fe)) = a1;
-        *(s32 *)(v4 + 4) += 2;
+        *(s16 *)(buffer_position_2 + this->packet_buffer) = control;
+        packet->buffer_position += 2;
     }
-    v8 = *(s32 *)(v4 + 4);
-    if ((u32)(v8 + 1) > *(u32 *)(v4 + 8)) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_3[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name_3, (s32)file_type_3);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_3, 133);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 buffer_position_3 = packet->buffer_position;
+    if ((u32)(buffer_position_3 + 1) > packet->buffer_size) {
+        REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(*(s32 *)v4 + v8) = 6;
-        *(s32 *)(v4 + 4) += 1;
+        *(s8 *)(*(s32 *)packet + buffer_position_3) = 6;
+        packet->buffer_position++;
     }
-    if ((u32)((*(s32 *)(v4 + 4)) + 1) > *(u32 *)(v4 + 8)) {
-        {
-            u8 file_name_4[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name_4, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_4, file_type_4, 133);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if ((u32)(packet->buffer_position + 1) > packet->buffer_size) {
+        REPORT_ERROR(scrman_source, 133);
     } else {
-        *(s8 *)(*(s32 *)v4 + (*(s32 *)(v4 + 4))) = a2;
-        *(s32 *)(v4 + 4) += 1;
+        *(s8 *)(*(s32 *)packet + packet->buffer_position) = value;
+        packet->buffer_position++;
     }
-    v1 = *(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2004);
-    if (v1 == 0) {
-        v6 = *(s32 *)(self + 0x3840);
-        ((T *)(self + 0x3844))->fn_00564080(v6, 0, v4);
+    s16 sender = *(s16 *)(this->current_seat * 768 + (s32)this + 2004);
+    if (sender == 0) {
+        connection_2 = this->connection;
+        ((Display *)((s32)this + 0x3844))->receive_screen_message(connection_2, 0, packet);
         return;
     }
-    if (*(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044) + 0x12f53d) != 0) {
-        v5 = *(s32 *)(self + 0x3840);
-        ((T *)(self + 0x132ea5))->fn_00564080(v5, 0, v4);
+    if (*(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2044) + 0x12f53d) != 0) {
+        connection = this->connection;
+        ((Display *)((s32)this + 0x132ea5))->receive_screen_message(connection, 0, packet);
         return;
     }
-    v3 = *(s32 *)v4;
-    early_1 = *(s32 *)(self + 0x3802);
-    if (((T *)*(s32 *)(self + 0x3840))->fn_0077ac30(v3, early_1, v1) == 0) {
-        {
-            u8 file_name_5[256];
-            u8 file_type_5[256];
-            fn_00944cff((u32)g_00a7ddbc, 0, 0, (s32)file_name_5, (s32)file_type_5);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_5, 2817);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-    }
+    s32 value_2 = *(s32 *)packet;
+    early_1 = this->field_3802;
+    if (this->connection->send_packet(value_2, early_1, sender) == 0) REPORT_ERROR(scrman_source_2, 2817);
 }

@@ -1,136 +1,100 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a828f8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s8 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
+#include "game.h"
 struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, u8, u8, u16, u16, s16, s32, u8); };
-struct T {
-    void fn_00857570();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual s32 call(s8, s32, s32, s32); };
+SLOT(15, V3c_0, s32, (s8, s32, s32, s32));
 
-void T::fn_00857570()
+void SpaSecondB::build_playoff_groups()
 {
-    s32 self = (s32)this;
     u8 frame[4];
-    s32 local_260;
-    u8 local_25c[48];
-    s32 local_228;
-    s32 local_220;
-    u8 local_21c[16];
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    *(s8 *)local_25c = 1;
-    *(s8 *)(local_25c + 1) = 0;
-    *(s8 *)(local_25c + 2) = 3;
-    *(s8 *)(local_25c + 3) = 2;
-    *(s8 *)(local_25c + 4) = 3;
-    *(s8 *)(local_25c + 5) = 2;
-    *(s8 *)(local_25c + 6) = 1;
-    *(s8 *)(local_25c + 7) = 0;
-    *(s8 *)(local_25c + 8) = 0;
-    *(s8 *)(local_25c + 9) = 1;
-    *(s8 *)(local_25c + 10) = 2;
-    *(s8 *)(local_25c + 11) = 3;
-    *(s8 *)(local_25c + 12) = 2;
-    *(s8 *)(local_25c + 13) = 3;
-    *(s8 *)(local_25c + 14) = 0;
-    *(s8 *)(local_25c + 15) = 1;
-    *(s8 *)(local_25c + 16) = 2;
-    *(s8 *)(local_25c + 17) = 1;
-    *(s8 *)(local_25c + 18) = 0;
-    *(s8 *)(local_25c + 19) = 3;
-    *(s8 *)(local_25c + 20) = 1;
-    *(s8 *)(local_25c + 21) = 2;
-    *(s8 *)(local_25c + 22) = 3;
-    *(s8 *)(local_25c + 23) = 0;
-    *(s8 *)(local_25c + 24) = 3;
-    *(s8 *)(local_25c + 25) = 0;
-    *(s8 *)(local_25c + 26) = 2;
-    *(s8 *)(local_25c + 27) = 1;
-    *(s8 *)(local_25c + 28) = 0;
-    *(s8 *)(local_25c + 29) = 3;
-    *(s8 *)(local_25c + 30) = 1;
-    *(s8 *)(local_25c + 31) = 2;
-    *(s8 *)(local_25c + 32) = 3;
-    *(s8 *)(local_25c + 33) = 2;
-    *(s8 *)(local_25c + 34) = 0;
-    *(s8 *)(local_25c + 35) = 1;
-    *(s8 *)(local_25c + 36) = 0;
-    *(s8 *)(local_25c + 37) = 1;
-    *(s8 *)(local_25c + 38) = 3;
-    *(s8 *)(local_25c + 39) = 2;
-    *(s8 *)(local_25c + 40) = 1;
-    *(s8 *)(local_25c + 41) = 3;
-    *(s8 *)(local_25c + 42) = 2;
-    *(s8 *)(local_25c + 43) = 0;
-    *(s8 *)(local_25c + 44) = 2;
-    *(s8 *)(local_25c + 45) = 0;
-    *(s8 *)(local_25c + 46) = 1;
-    *(s8 *)(local_25c + 47) = 3;
-    *(s8 *)&local_260 = 1;
-    *(s8 *)((u8 *)&local_260 + 1) = 0;
-    *(s8 *)((u8 *)&local_260 + 2) = 0;
-    *(s8 *)((u8 *)&local_260 + 3) = 0;
-    v12 = fn_0090cfc0(3);
-    v1 = 0;
-    while (v1 < 4) {
-        v6 = 4;
-        v7 = 0;
-        v13 = (u32)local_21c;
-        v11 = (u32)local_25c + v12 * 16 + v1 * 4;
+    s32 value;
+    char seed_orders[48];
+    s32 value_2;
+    s32 value_3;
+    char text[16];
+    SpaSecondB *source;
+    s8 *seed;
+    s32 *count;
+    seed_orders[0] = 1;
+    seed_orders[1] = 0;
+    seed_orders[2] = 3;
+    seed_orders[3] = 2;
+    seed_orders[4] = 3;
+    seed_orders[5] = 2;
+    seed_orders[6] = 1;
+    seed_orders[7] = 0;
+    seed_orders[8] = 0;
+    seed_orders[9] = 1;
+    seed_orders[10] = 2;
+    seed_orders[11] = 3;
+    seed_orders[12] = 2;
+    seed_orders[13] = 3;
+    seed_orders[14] = 0;
+    seed_orders[15] = 1;
+    seed_orders[16] = 2;
+    seed_orders[17] = 1;
+    seed_orders[18] = 0;
+    seed_orders[19] = 3;
+    seed_orders[20] = 1;
+    seed_orders[21] = 2;
+    seed_orders[22] = 3;
+    seed_orders[23] = 0;
+    seed_orders[24] = 3;
+    seed_orders[25] = 0;
+    seed_orders[26] = 2;
+    seed_orders[27] = 1;
+    seed_orders[28] = 0;
+    seed_orders[29] = 3;
+    seed_orders[30] = 1;
+    seed_orders[31] = 2;
+    seed_orders[32] = 3;
+    seed_orders[33] = 2;
+    seed_orders[34] = 0;
+    seed_orders[35] = 1;
+    seed_orders[36] = 0;
+    seed_orders[37] = 1;
+    seed_orders[38] = 3;
+    seed_orders[39] = 2;
+    seed_orders[40] = 1;
+    seed_orders[41] = 3;
+    seed_orders[42] = 2;
+    seed_orders[43] = 0;
+    seed_orders[44] = 2;
+    seed_orders[45] = 0;
+    seed_orders[46] = 1;
+    seed_orders[47] = 3;
+    *(s8 *)&value = 1;
+    *(s8 *)((u8 *)&value + 1) = 0;
+    *(s8 *)((u8 *)&value + 2) = 0;
+    *(s8 *)((u8 *)&value + 3) = 0;
+    s8 order = random_below(3);
+    s8 group = 0;
+    while (group < 4) {
+        s32 count_2 = 4;
+        s32 value_4 = 0;
+        count = (s32 *)text;
+        seed = (s8 *)((u32)seed_orders + order * 16 + group * 4);
         do {
-            v10 = *(s8 *)v11;
-            if (v10 == 0) {
-                v9 = self;
+            s8 value_5 = *seed;
+            if (value_5 == 0) {
+                source = this;
             } else {
-                v9 = *(s32 *)(*(s32 *)(self + 12) + v10 * 4 - 4);
+                source = (SpaSecondB *)((s32 *)this->stages)[value_5 - 1];
             }
-            v11 = v11 + 1;
-            v8 = v7 + 59;
-            *(s32 *)v13 = *(s32 *)(*(s32 *)(v9 + 177) + v7);
-            v6 = v6 - 1;
-            v13 = v13 + 4;
-            v7 = v8;
-        } while (v6 != 0);
-        v2 = v1 + 3;
-        v3 = ((V3c_0 *)self)->call(v2, (u32)&local_220, (u32)&local_228, 0);
-        *(s32 *)(*(s32 *)(self + 12) + v1 * 4 + 12) = (s32)(u32)new fn_0068b100(self, 4, (u32)local_21c, 2, *(s32 *)(self + 4), v3, *&local_220, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, (u32)&local_260, *(s16 *)(self + 64), v2, *&local_228, 20, 1, 0, 34, -1, 0, 2);
-        if (*(s32 *)(*(s32 *)(self + 12) + v1 * 4 + 12) == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00a828f8, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 789);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+            seed++;
+            s32 value_6 = value_4 + 59;
+            *count = *(s32 *)(source->table + value_4);
+            count_2--;
+            count++;
+            value_4 = value_6;
+        } while (count_2 != 0);
+        s8 stage_index = group + 3;
+        s32 rounds = ((V3c_0 *)(s32)this)->call(stage_index, (u32)&value_3, (u32)&value_2, 0);
+        ((s32 *)this->stages)[group + 3] = (s32)(u32)(new fn_0068b100((s32)this, 4, (u32)text, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&value, this->year, stage_index, value_2, 20, 1, 0, 34, -1, 0, 2));
+        if (((s32 *)this->stages)[group + 3] == 0) {
+            REPORT_ERROR(spa_second_b_source, 789);
             break;
         }
-        fn_009452ca(v3);
-        *(s32 *)(self + 48) = v2;
-        v1 = v1 + 1;
+        free_memory(rounds);
+        this->current_stage = stage_index;
+        group++;
     }
 }

@@ -1,67 +1,48 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8278c[];
-extern "C" u8 g_00a827c0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932e10(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_0084c680(s32);
-};
-
-void T::fn_0084c680(s32 a1)
+void SimulatedStats::save(char *path)
 {
-    s32 self = (s32)this;
-    s32 local_204;
-    s32 v1;
-    v1 = fn_009326e0(a1, (u32)g_00a827c0, 1, 22, 4);
-    *&local_204 = v1;
-    if (v1 == 0) {
+    char *file;
+    file = open_zip_entry(path, g_00a827c0, 1, 22, 4);
+    s32 value = (s32)file;
+    if (file == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00a8278c, v1, v1, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 521);
+                char file_name[256];
+                split_path(simulated_stats_source, file, file, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 521);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return;
     }
-    if (fn_00932e10(self, 4, 1, v1) != 1) {
+    if (write_buffered((char *)this, 4, 1, file) != 1) {
         {
-            u8 local_200_1[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_00a8278c, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 528);
+                char file_type_2[256];
+                split_path(simulated_stats_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 528);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return;
     }
-    if (fn_00932e10(*(s32 *)(self + 4), 68, *(s32 *)self, *&local_204) != *(s32 *)self) {
+    if (write_buffered(this->groups, 68, *(s32 *)this, (char *)value) != *(s32 *)this) {
         {
-            u8 local_200_3[256];
+            char file_name_3[256];
             {
-                u8 local_100_4[256];
-                fn_00944cff((u32)g_00a8278c, 0, 0, (u32)local_200_3, (u32)local_100_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_3, (u32)local_100_4, 536);
+                char file_type_3[256];
+                split_path(simulated_stats_source, 0, 0, file_name_3, file_type_3);
+                print_to_text(message_text, error_format, version_text(), file_name_3, file_type_3, 536);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return;
     }
-    fn_00932b00((u32)&local_204);
+    flush_buffered((u32)&value);
 }

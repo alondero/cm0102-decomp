@@ -1,17 +1,13 @@
-#include "match.h"
-
-extern "C" u8 g_00989858[];
-extern "C" u8 g_00989adc[];
-extern "C" u8 g_00b74450[];
+#include "game.h"
 struct T {
-    u32 fn_007feeb0(u32);
+    u32 set_page_caption(u32);  // fn_007feeb0
 };
 
-u32 fn_0041c0d0(u32 source)
+u32 set_background(char *source)
 {
-    if (*(u32 *)g_00989858 != 0 || source == 0) {
-        return ((T *)(u32)g_00b74450)->fn_007feeb0(source);
+    if (*(u32 *)&g_00989858 != 0 || source == 0) {
+        return ((T *)&screens)->set_page_caption((u32)source);
     }
-    source = (u32)g_00989adc;
-    return ((T *)(u32)g_00b74450)->fn_007feeb0(source);
+    source = g_00989adc;
+    return ((T *)&screens)->set_page_caption((u32)source);
 }

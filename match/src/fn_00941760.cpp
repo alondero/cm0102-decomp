@@ -1,23 +1,23 @@
 #include "match.h"
 extern "C" s32 _setjmp(s32 *);
-void fn_00944350(s32);
-void fn_009445d0(s32, s32);
+void free_pool_memory(s32);  // fn_00944350
+void check_guarded_memory(s32, s32);  // fn_009445d0
 
-extern "C" void fn_00941760(s32 a1, s32 *a2)
+extern "C" void fn_00941760(s32 stream, s32 *out_error)
 {
-    if (a1 == 0) {
+    if (stream == 0) {
         return;
     }
-    if (a2 != 0 && (*a2 = _setjmp((s32 *)(*(s32 *)(a1 + 0x11) + 0x10))) != 0) {
-        fn_00944350(*(s32 *)(a1 + 0x11));
+    if (out_error != 0 && (*out_error = _setjmp((s32 *)(*(s32 *)(stream + 0x11) + 0x10))) != 0) {
+        free_pool_memory(*(s32 *)(stream + 0x11));
         return;
     }
-    if (*(u8 *)(a1 + 0x10) == 1) {
-        fn_009445d0(*(s32 *)(a1 + 0x11), *(s32 *)a1);
-        fn_009445d0(*(s32 *)(a1 + 0x11), a1);
-    } else if (a1 == *(s32 *)(*(s32 *)(a1 + 0x11) + 0x58)) {
-        *(s32 *)(*(s32 *)(a1 + 0x11) + 0x88) = 1;
+    if (*(u8 *)(stream + 0x10) == 1) {
+        check_guarded_memory(*(s32 *)(stream + 0x11), *(s32 *)stream);
+        check_guarded_memory(*(s32 *)(stream + 0x11), stream);
+    } else if (stream == *(s32 *)(*(s32 *)(stream + 0x11) + 0x58)) {
+        *(s32 *)(*(s32 *)(stream + 0x11) + 0x88) = 1;
     } else {
-        fn_009445d0(*(s32 *)(a1 + 0x11), a1);
+        check_guarded_memory(*(s32 *)(stream + 0x11), stream);
     }
 }

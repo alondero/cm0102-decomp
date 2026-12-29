@@ -1,37 +1,21 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00989e34[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-u32 fn_005e8290(u32, u32, u32);
-u32 fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, void *, void *);
-extern "C" u32 fn_00944e46(u32);
-struct T {
-    u32 fn_00424c00();
-};
-
-u32 T::fn_00424c00()
+u32 BelgiumRules::create_transfer_windows()
 {
     u32 self = (u32)this;
-    u8 work[512];
-    u32 allocation;
-    u32 version;
+    char work[512];
     u32 result;
     *(u8 *)(self + 8u) = 3;
-    allocation = fn_00944e46(36);
+    u32 allocation = allocate(36);
     *(u32 *)(self + 4u) = allocation;
     if (allocation == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00989e34, 0, 0, (void *)file_name, (void *)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x53u);
-            result = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(u32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(g_00989e34, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x53u);
+            result = show_message(error_title, message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return result;
     }

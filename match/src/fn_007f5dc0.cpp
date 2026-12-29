@@ -1,62 +1,43 @@
-#include "match.h"
-#include "classes.h"
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009cf45c[];
-extern "C" u8 g_009cf5dc[];
-extern "C" u8 g_009cf5e0[];
-extern "C" u8 g_009cf5e4[];
-extern "C" u8 g_009cf5e8[];
-extern "C" u8 g_00b63d75[];
-s8 fn_00669340(s32);
-struct T {
-    s32 fn_00549f70(s16, s8, s16, s16);
-    void fn_007672e0(u16);
-    void fn_00768310(s32);
-    void fn_00768940(s32, s32, s32);
-    void fn_00769380(s32, s32, s32, s32, s32, s32, s8, u16, s32);
-    void fn_007698f0(s32, s32);
-    void fn_007f5dc0(s32);
-};
+namespace here {
+    s8 fn_00669340(s32);
+}
 
-void T::fn_007f5dc0(s32 a1)
+void NationAwards::give_scottish_year_awards(Date *date)
 {
-    s32 self = (s32)this;
-    u8 local_10[8];
-    u8 local_8[8];
-    s16 v1;
-    s32 v2;
-    *(Words2 *)local_10 = *(Words2 *)&Date(23, 4, year_of((Date *)a1), 6);
-
-    if (*(Date *)local_10 == *(Date *)a1) {
-        ((T *)self)->fn_00768940(a1, *(s32 *)(*(s32 *)(self + 4) + 28), *(s32 *)g_009cf5dc);
-        ((T *)self)->fn_00768940(a1, *(s32 *)(*(s32 *)(self + 4) + 52), *(s32 *)g_009cf5e0);
-        ((T *)self)->fn_00768940(a1, *(s32 *)(*(s32 *)(self + 4) + 76), *(s32 *)g_009cf5e4);
-        ((T *)self)->fn_00768940(a1, *(s32 *)(*(s32 *)(self + 4) + 100), *(s32 *)g_009cf5e8);
-        ((T *)self)->fn_00769380(a1, *(s32 *)*(s32 *)(self + 4), *(s32 *)g_009cf45c, -1, -1, -1, -1, 0, 17);
-        ((T *)self)->fn_00769380(a1, *(s32 *)(*(s32 *)(self + 4) + 8), *(s32 *)g_009cf45c, -1, -1, -1, 21, 0, 17);
-        ((T *)self)->fn_00769380(a1, *(s32 *)(*(s32 *)(self + 4) + 4), *(s32 *)g_009cf45c, -1, -1, -1, -1, 0, 2);
-        ((T *)self)->fn_007698f0(*(s32 *)g_009cf5dc, *(s32 *)(*(s32 *)(self + 4) + 32));
-        ((T *)self)->fn_007698f0(*(s32 *)g_009cf5e0, *(s32 *)(*(s32 *)(self + 4) + 56));
-        ((T *)self)->fn_007698f0(*(s32 *)g_009cf5e4, *(s32 *)(*(s32 *)(self + 4) + 80));
-        ((T *)self)->fn_007698f0(*(s32 *)g_009cf5e8, *(s32 *)(*(s32 *)(self + 4) + 104));
+    char text[8];
+    char unused[8];
+    *(Words2 *)(s32)text = *(Words2 *)&Date(23, 4, year_of((Date *)(s32)date), 6);
+    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 28), g_009cf5dc);
+        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 52), g_009cf5e0);
+        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 76), g_009cf5e4);
+        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 100), g_009cf5e8);
+        award_season_best(date, (Club *)*(s32 *)this->awards, g_009cf45c, -1, -1, -1, -1, 0, 17);
+        award_season_best(date, (Club *)*(s32 *)(this->awards + 8), g_009cf45c, -1, -1, -1, 21, 0, 17);
+        award_season_best(date, (Club *)*(s32 *)(this->awards + 4), g_009cf45c, -1, -1, -1, -1, 0, 2);
+        award_league_team(g_009cf5dc, (Club *)*(s32 *)(this->awards + 32));
+        award_league_team(g_009cf5e0, (Club *)*(s32 *)(this->awards + 56));
+        award_league_team(g_009cf5e4, (Club *)*(s32 *)(this->awards + 80));
+        award_league_team(g_009cf5e8, (Club *)*(s32 *)(this->awards + 104));
     }
-    v1 = *(s16 *)a1;
-    if (v1 == *(u16 *)((u32)g_00b63d75 + fn_00669340(*(s32 *)(self + 14)) * 72)) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 16))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 20))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 24))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 40))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 44))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 48))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 64))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 68))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 72))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 88))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 92))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 96))->fn_007672e0(*(s16 *)(a1 + 2));
+    s16 day = (*date).day;
+    if (day == *(u16 *)((u32)g_00b63d75 + here::fn_00669340((s32)this->nation) * 72)) {
+        ((MonthAward *)*(s32 *)(this->awards + 16))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 20))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 24))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 40))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 44))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 48))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 64))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 68))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 72))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 88))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 92))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 96))->start_new_year(date->year);
     }
-    ((T *)self)->fn_00768310(a1);
+    update_month_ratings(date);
 }

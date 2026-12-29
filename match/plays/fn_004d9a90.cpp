@@ -1,213 +1,158 @@
-#include "match.h"
-
-extern "C" u8 g_009ad8b8[];
-extern "C" u8 g_009ad8e8[];
-extern "C" u8 g_009ad990[];
-extern "C" u8 g_009ad9e4[];
-extern "C" u8 g_009ada0c[];
-extern "C" u8 g_009ada5c[];
-extern "C" u8 g_009ada90[];
-extern "C" u8 g_009adad8[];
-extern "C" u8 g_009adb24[];
-extern "C" u8 g_009adb58[];
-extern "C" u8 g_009adb9c[];
-extern "C" u8 g_009adbd8[];
-extern "C" u8 g_009adc00[];
-extern "C" u8 g_009adc50[];
-extern "C" u8 g_009adcb8[];
-extern "C" u8 g_009add24[];
-extern "C" u8 g_009add78[];
-extern "C" u8 g_009adddc[];
-extern "C" u8 g_009ade38[];
-extern "C" u8 g_009ade80[];
-extern "C" u8 g_009aded8[];
-extern "C" u8 g_009adf44[];
-extern "C" u8 g_009adfb4[];
-extern "C" u8 g_009ae00c[];
-extern "C" u8 g_009ae074[];
-extern "C" u8 g_009ae0d4[];
-extern "C" u8 g_009ae120[];
-extern "C" u8 g_009ae174[];
-extern "C" u8 g_009ae1dc[];
-extern "C" u8 g_009ae248[];
-extern "C" u8 g_009ae29c[];
-extern "C" u8 g_009ae2fc[];
-extern "C" u8 g_009ae358[];
-extern "C" u8 g_009ae39c[];
-extern "C" u8 g_009ae3ec[];
-extern "C" u8 g_009ae450[];
-extern "C" u8 g_009ae4b8[];
-extern "C" u8 g_009ae508[];
-extern "C" u8 g_009ae568[];
-extern "C" u8 g_009ae5c0[];
-extern "C" u8 g_009ae604[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00de1f64[];
-void fn_0053e140(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_004ae660(s32);
-    void fn_004ae770(s32);
-    s32 fn_004ae8a0(s32, s32, s32);
-    u32 fn_004d9a90(s32, s32, s32);
-    s32 fn_00785830(s32);
-};
 
-u32 T::fn_004d9a90(s32 a1, s32 a2, s32 a3)
+char *ContractManager::fill_playing_time_text(s32 message, s32 is_signed, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    u32 v11;
-    u32 v12;
-    u32 v13;
-    s32 v14;
-    u32 v15;
-    u32 v16;
-    u32 v17;
-    s32 v18;
-    v7 = ((T *)a1)->fn_00785830(0);
-    v3 = ((T *)a1)->fn_00785830(2);
-    v6 = ((T *)a1)->fn_00785830(3);
-    v5 = ((T *)a1)->fn_00785830(4);
-    v4 = ((T *)a1)->fn_00785830(5);
-    v18 = ((T *)a1)->fn_00785830(6);
-    v8 = ((T *)a1)->fn_00785830(7);
-    v14 = ((T *)a1)->fn_00785830(8);
-    v9 = ((T *)a1)->fn_00785830(9);
-    v10 = ((T *)a1)->fn_00785830(10);
-    ((T *)a1)->fn_00785830(11);
+    char *result;
+    char *result_2;
+    s32 person_index;
+    char *name_id;
+    Club *club_2;
+    Club *club;
+    s32 club_index;
+    s32 status;
+    s32 new_flags;
+    s32 has_reaction;
+    u32 value;
+    u32 value_2;
+    u32 value_3;
+    s32 old_flags;
+    u32 value_4;
+    u32 value_5;
+    u32 value_6;
+    s32 value_7;
+    club_index = ((NewsObject *)message)->get_value(0);
+    person_index = ((NewsObject *)message)->get_value(2);
+    club = (Club *)((NewsObject *)message)->get_value(3);
+    club_2 = (Club *)((NewsObject *)message)->get_value(4);
+    name_id = (char *)((NewsObject *)message)->get_value(5);
+    value_7 = ((NewsObject *)message)->get_value(6);
+    status = ((NewsObject *)message)->get_value(7);
+    old_flags = ((NewsObject *)message)->get_value(8);
+    new_flags = ((NewsObject *)message)->get_value(9);
+    has_reaction = ((NewsObject *)message)->get_value(10);
+    ((NewsObject *)message)->get_value(11);
     {
-        u8 local_12c[300];
-        if (a2 != 0) {
+        char name_text[300];
+        if (is_signed != 0) {
             {
-                fn_0053e140(v6, v5, v4, (u32)local_12c, 300, 1, v3);
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae604, (u32)local_12c);
+                format_name_by_indexes(club, club_2, name_id, name_text, 300, 1, person_index);
+                format_text(text_buffer, g_009ae604, name_text);
             }
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            if (v18 != 0 && v9 != -1) {
-                if (v14 != v9) {
-                    if ((s8)(v9 & 2) != 0) {
-                        v17 = v8 - 1;
-                        switch ((s32)v17) {
+            comp_text->set_text(text_buffer);
+            if (value_7 != 0 && new_flags != -1) {
+                if (old_flags != new_flags) {
+                    if ((s8)(new_flags & 2) != 0) {
+                        value_6 = status - 1;
+                        switch ((s32)value_6) {
                         case 0:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae5c0);
+                            format_text(text_buffer, g_009ae5c0);
                             goto L91_l;
                         case 1:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae568);
+                            format_text(text_buffer, g_009ae568);
                             goto L91_l;
                         case 2:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae508);
+                            format_text(text_buffer, g_009ae508);
                             goto L91_l;
                         case 3:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae4b8);
+                            format_text(text_buffer, g_009ae4b8);
                             goto L91_l;
                         case 4:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae450);
+                            format_text(text_buffer, g_009ae450);
                             goto L91_l;
                         case 5:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae3ec);
+                            format_text(text_buffer, g_009ae3ec);
                             goto L91_l;
                         case 6:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae39c);
+                            format_text(text_buffer, g_009ae39c);
                             goto L91_l;
                         default:
                             goto L92_l;
                         }
-                    } else if ((s8)(v9 & 1) != 0) {
-                        v16 = v8 - 1;
-                        switch ((s32)v16) {
+                    } else if ((s8)(new_flags & 1) != 0) {
+                        value_5 = status - 1;
+                        switch ((s32)value_5) {
                         case 0:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae358);
+                            format_text(text_buffer, g_009ae358);
                             goto L91_l;
                         case 1:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae2fc);
+                            format_text(text_buffer, g_009ae2fc);
                             goto L91_l;
                         case 2:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae29c);
+                            format_text(text_buffer, g_009ae29c);
                             goto L91_l;
                         case 3:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae248);
+                            format_text(text_buffer, g_009ae248);
                             goto L91_l;
                         case 4:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae1dc);
+                            format_text(text_buffer, g_009ae1dc);
                             goto L91_l;
                         case 5:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae174);
+                            format_text(text_buffer, g_009ae174);
                             goto L91_l;
                         case 6:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae120);
+                            format_text(text_buffer, g_009ae120);
                             goto L91_l;
                         default:
                             goto L92_l;
                         }
-                    } else if ((s8)(v14 & 1) != 0) {
-                        v15 = v8 - 1;
-                        switch ((s32)v15) {
+                    } else if ((s8)(old_flags & 1) != 0) {
+                        value_4 = status - 1;
+                        switch ((s32)value_4) {
                         case 0:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae0d4);
+                            format_text(text_buffer, g_009ae0d4);
                             goto L91_l;
                         case 1:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae074);
+                            format_text(text_buffer, g_009ae074);
                             goto L91_l;
                         case 2:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ae00c);
+                            format_text(text_buffer, g_009ae00c);
                             goto L91_l;
                         case 3:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009adfb4);
+                            format_text(text_buffer, g_009adfb4);
                             goto L91_l;
                         case 4:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009adf44);
+                            format_text(text_buffer, g_009adf44);
                             goto L91_l;
                         case 5:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009aded8);
+                            format_text(text_buffer, g_009aded8);
                             goto L91_l;
                         case 6:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ade80);
+                            format_text(text_buffer, g_009ade80);
                             goto L91_l;
                         default:
                             goto L92_l;
                         }
-                    } else if ((s8)(v14 & 2) != 0) {
-                        v13 = v8 - 1;
-                        switch ((s32)v13) {
+                    } else if ((s8)(old_flags & 2) != 0) {
+                        value_3 = status - 1;
+                        switch ((s32)value_3) {
                         case 0:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009ade38);
+                            format_text(text_buffer, g_009ade38);
                             goto L91_l;
                         case 1:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009adddc);
+                            format_text(text_buffer, g_009adddc);
                             goto L91_l;
                         case 2:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009add78);
+                            format_text(text_buffer, g_009add78);
                             goto L91_l;
                         case 3:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009add24);
+                            format_text(text_buffer, g_009add24);
                             goto L91_l;
                         case 4:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009adcb8);
+                            format_text(text_buffer, g_009adcb8);
                             goto L91_l;
                         case 5:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009adc50);
+                            format_text(text_buffer, g_009adc50);
                             goto L91_l;
                         case 6:
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_009adc00);
+                            format_text(text_buffer, g_009adc00);
                             goto L91_l;
                         default:
                             goto L92_l;
                         }
                     } else {
-                        v12 = v8 - 1;
-                        switch ((s32)v12) {
+                        value_2 = status - 1;
+                        switch ((s32)value_2) {
                         case 0:
                             break;
                         case 1:
@@ -227,8 +172,8 @@ u32 T::fn_004d9a90(s32 a1, s32 a2, s32 a3)
                         }
                     }
                 } else {
-                    v11 = v8 - 1;
-                    switch ((s32)v11) {
+                    value = status - 1;
+                    switch ((s32)value) {
                     case 0:
                         break;
                     case 1:
@@ -247,68 +192,67 @@ u32 T::fn_004d9a90(s32 a1, s32 a2, s32 a3)
                         goto L92_l;
                     }
                 }
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009adbd8);
+                format_text(text_buffer, g_009adbd8);
                 goto L91_l;
             L50_l:;
                 ;
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009adb9c);
+                format_text(text_buffer, g_009adb9c);
                 goto L91_l;
             L51_l:;
                 ;
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009adb58);
+                format_text(text_buffer, g_009adb58);
                 goto L91_l;
             L52_l:;
                 ;
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009adb24);
+                format_text(text_buffer, g_009adb24);
                 goto L91_l;
             L53_l:;
                 ;
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009adad8);
+                format_text(text_buffer, g_009adad8);
                 goto L91_l;
             L54_l:;
                 ;
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009ada90);
+                format_text(text_buffer, g_009ada90);
                 goto L91_l;
             L55_l:;
                 ;
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009ada5c);
+                format_text(text_buffer, g_009ada5c);
             L91_l:;
                 ;
             L92_l:;
                 ;
-                ((T *)a3)->fn_004ae770((u32)g_00de1f64);
-                if (v10 != 0) {
-                    if ((s8)(v9 & 1) != 0) {
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009ada0c);
-                    } else if (v8 == 1) {
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009ad9e4);
-                    } else if (v8 != 3 && v8 != 2) {
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009ad990);
+                comp_text->append_text(text_buffer);
+                if (has_reaction != 0) {
+                    if ((s8)(new_flags & 1) != 0) {
+                        format_text(text_buffer, g_009ada0c);
+                    } else if (status == 1) {
+                        format_text(text_buffer, g_009ad9e4);
+                    } else if (status != 3 && status != 2) {
+                        format_text(text_buffer, g_009ad990);
                     } else {
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_009ad8e8);
+                        format_text(text_buffer, g_009ad8e8);
                     }
-                    ((T *)a3)->fn_004ae770((u32)g_00de1f64);
+                    comp_text->append_text(text_buffer);
                 }
             }
-            ((T *)a3)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v7 * 581 + 4, 2005, *(s32 *)g_00ae23b4 + v7 * 581);
-            v2 = fn_0053e990(v3 * 110 + *(s32 *)g_00ae23bc, v6, v5, v4, 0);
-            if (v2 != 0) {
-            } else {
-                return v2;
+            comp_text->add_replacement(clubs[club_index].name, 2005, (s32)&clubs[club_index]);
+            result_2 = (char *)matches_person_identity((Person *)(person_index * 110 + *(s32 *)g_00ae23bc), club, club_2, name_id, 0);
+            if (result_2 == 0) {
+                return result_2;
             }
         } else {
             {
-                fn_0053e140(v6, v5, v4, (u32)local_12c, 300, 5, v3);
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009ad8b8, (u32)local_12c);
+                format_name_by_indexes(club, club_2, name_id, name_text, 300, 5, person_index);
+                format_text(text_buffer, g_009ad8b8, name_text);
             }
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            v1 = fn_0053e990(v3 * 110 + *(s32 *)g_00ae23bc, v6, v5, v4, 0);
-            if (v1 == 0) {
-                return v1;
+            comp_text->set_text(text_buffer);
+            result = (char *)matches_person_identity((Person *)(person_index * 110 + *(s32 *)g_00ae23bc), club, club_2, name_id, 0);
+            if (result == 0) {
+                return result;
             }
         }
         {
-            return ((T *)a3)->fn_004ae8a0((u32)local_12c, 2007, v3 * 110 + *(s32 *)g_00ae23bc);
+            return comp_text->add_replacement(name_text, 2007, person_index * 110 + *(s32 *)g_00ae23bc);
         }
     }
 }

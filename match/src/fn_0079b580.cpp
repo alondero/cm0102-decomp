@@ -1,88 +1,88 @@
 #include "match.h"
 #include "disc.h"
 
-extern "C" u8 g_00ae2390[];
-extern "C" u8 g_00ae23e8[];
-extern "C" s32 fn_00944e46(s32);
+extern "C" u8 official_count[];  // g_00ae2390
+extern "C" u8 officials[];  // g_00ae23e8
+extern "C" s32 allocate(s32);  // fn_00944e46
 struct T {
-    s32 fn_0079b580(s32);
-    s8 fn_0079b850(s32);
-    void fn_0079bf60();
+    s32 set_up_officials(s32);  // fn_0079b580
+    s8 load_officials(s32);  // fn_0079b850
+    void prepare_officials();  // fn_0079bf60
 };
 
-s32 T::fn_0079b580(s32 a1)
+s32 T::set_up_officials(s32 save_file)
 {
     s32 self = (s32)this;
-    u8 local_470[200];
-    u8 local_3a8[200];
-    u8 local_2e0[200];
-    u8 local_218[260];
-    u8 local_114[276];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
+    u8 unused[200];
+    u8 unused_2[200];
+    u8 unused_3[200];
+    u8 unused_4[260];
+    u8 unused_5[276];
+    s32 j;
+    s8 other_strictness;
+    s32 i;
+    s8 strictness;
+    s32 unused_6;
+    s8 unused_7;
+    s32 unused_8;
+    s32 unused_9;
     check_disc();
 L9_l:;
     ;
-    if (a1 != 0) {
-        if (((T *)self)->fn_0079b850(a1) == 0) {
-            ((T *)self)->fn_0079bf60();
-            *(s32 *)self = fn_00944e46(*(s32 *)g_00ae2390 * 17);
-            v3 = 0;
-            if (*(s32 *)g_00ae2390 > 0) {
+    if (save_file != 0) {
+        if (((T *)self)->load_officials(save_file) == 0) {
+            ((T *)self)->prepare_officials();
+            *(s32 *)self = allocate(*(s32 *)official_count * 17);
+            i = 0;
+            if (*(s32 *)official_count > 0) {
                 do {
-                    *(s32 *)(v3 * 17 + *(s32 *)self) = v3;
-                    *(s32 *)(v3 * 17 + *(s32 *)self + 4) = 0;
-                    *(s16 *)(v3 * 17 + *(s32 *)self + 12) = 0;
-                    *(s8 *)(v3 * 17 + *(s32 *)self + 15) = 0;
-                    *(s16 *)(v3 * 17 + *(s32 *)self + 10) = 0;
-                    *(s16 *)(v3 * 17 + *(s32 *)self + 8) = 0;
-                    v4 = *(s8 *)(v3 * 43 + *(s32 *)g_00ae23e8 + 37);
-                    if (v4 > 18) {
-                        *(s8 *)(v3 * 17 + *(s32 *)self + 14) = 1;
+                    *(s32 *)(i * 17 + *(s32 *)self) = i;
+                    *(s32 *)(i * 17 + *(s32 *)self + 4) = 0;
+                    *(s16 *)(i * 17 + *(s32 *)self + 12) = 0;
+                    *(s8 *)(i * 17 + *(s32 *)self + 15) = 0;
+                    *(s16 *)(i * 17 + *(s32 *)self + 10) = 0;
+                    *(s16 *)(i * 17 + *(s32 *)self + 8) = 0;
+                    strictness = *(s8 *)(i * 43 + *(s32 *)officials + 37);
+                    if (strictness > 18) {
+                        *(s8 *)(i * 17 + *(s32 *)self + 14) = 1;
                     } else {
-                        if (v4 > 12) {
-                            *(s8 *)(v3 * 17 + *(s32 *)self + 14) = 2;
+                        if (strictness > 12) {
+                            *(s8 *)(i * 17 + *(s32 *)self + 14) = 2;
                         } else {
-                            if (v4 > 5) {
-                                *(s8 *)(v3 * 17 + *(s32 *)self + 14) = 3;
+                            if (strictness > 5) {
+                                *(s8 *)(i * 17 + *(s32 *)self + 14) = 3;
                             } else {
-                                *(s8 *)(v3 * 17 + *(s32 *)self + 14) = 4;
+                                *(s8 *)(i * 17 + *(s32 *)self + 14) = 4;
                             }
                         }
                     }
-                    v3 = v3 + 1;
-                } while (v3 < *(s32 *)g_00ae2390);
+                    i++;
+                } while (i < *(s32 *)official_count);
                 return self;
             }
         }
     } else {
-        ((T *)self)->fn_0079bf60();
-        *(s32 *)self = fn_00944e46(*(s32 *)g_00ae2390 * 17);
-        for (v1 = 0; v1 < *(s32 *)g_00ae2390; v1 = v1 + 1) {
-            *(s32 *)(v1 * 17 + *(s32 *)self) = v1;
-            *(s32 *)(v1 * 17 + *(s32 *)self + 4) = 0;
-            *(s16 *)(v1 * 17 + *(s32 *)self + 12) = 0;
-            *(s8 *)(v1 * 17 + *(s32 *)self + 15) = 0;
-            *(s16 *)(v1 * 17 + *(s32 *)self + 10) = 0;
-            *(s16 *)(v1 * 17 + *(s32 *)self + 8) = 0;
-            *(s8 *)(v1 * 17 + *(s32 *)self + 16) = -1;
-            v2 = *(s8 *)(v1 * 43 + *(s32 *)g_00ae23e8 + 37);
-            if (v2 > 18) {
-                *(s8 *)(v1 * 17 + *(s32 *)self + 14) = 1;
+        ((T *)self)->prepare_officials();
+        *(s32 *)self = allocate(*(s32 *)official_count * 17);
+        for (j = 0; j < *(s32 *)official_count; j++) {
+            *(s32 *)(j * 17 + *(s32 *)self) = j;
+            *(s32 *)(j * 17 + *(s32 *)self + 4) = 0;
+            *(s16 *)(j * 17 + *(s32 *)self + 12) = 0;
+            *(s8 *)(j * 17 + *(s32 *)self + 15) = 0;
+            *(s16 *)(j * 17 + *(s32 *)self + 10) = 0;
+            *(s16 *)(j * 17 + *(s32 *)self + 8) = 0;
+            *(s8 *)(j * 17 + *(s32 *)self + 16) = -1;
+            other_strictness = *(s8 *)(j * 43 + *(s32 *)officials + 37);
+            if (other_strictness > 18) {
+                *(s8 *)(j * 17 + *(s32 *)self + 14) = 1;
             } else {
-                if (v2 > 12) {
-                    *(s8 *)(v1 * 17 + *(s32 *)self + 14) = 2;
+                if (other_strictness > 12) {
+                    *(s8 *)(j * 17 + *(s32 *)self + 14) = 2;
                 } else {
-                    if (v2 > 5) {
-                        *(s8 *)(v1 * 17 + *(s32 *)self + 14) = 3;
+                    if (other_strictness > 5) {
+                        *(s8 *)(j * 17 + *(s32 *)self + 14) = 3;
                     } else {
-                        *(s8 *)(v1 * 17 + *(s32 *)self + 14) = 4;
+                        *(s8 *)(j * 17 + *(s32 *)self + 14) = 4;
                     }
                 }
             }

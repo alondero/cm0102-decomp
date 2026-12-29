@@ -3,9 +3,9 @@
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-u32 fn_005e7f00(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8)
+u32 fn_005e7f00(s32 left, s32 top, s32 right, s32 bottom, s32 other_left, s32 other_top, s32 other_right, s32 other_bottom)
 {
-    s32 w = MIN(a3, a7) - MAX(a1, a5);
-    s32 h = MIN(a4, a8) - MAX(a2, a6);
+    s32 w = MIN(right, other_right) - MAX(left, other_left);
+    s32 h = MIN(bottom, other_bottom) - MAX(top, other_top);
     return MAX(w, 0) * MAX(h, 0);
 }

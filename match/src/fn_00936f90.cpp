@@ -1,24 +1,23 @@
-#include "match.h"
+#include "game.h"
 struct Ring { u8 p[0x1c]; s32 mask; u8 q[6]; s16 lo, base; };
 
-
-s32 fn_00936f90(s32 a1, s32 a2, s32 a3)
+s32 super_round(s32 context, s32 distance, s32 compensation)
 {
-    Ring *r = (Ring *)(*(s32 *)(a1 + 40) + 0x58);
-    s32 v1 = r->lo;
-    s32 v2;
-    if (a2 >= 0) {
-        v2 = (r->base + a2 + a3 - v1 & r->mask) + v1;
+    Ring *r = (Ring *)(*(s32 *)(context + 40) + 0x58);
+    s32 phase = r->lo;
+    s32 result;
+    if (distance >= 0) {
+        result = (r->base + distance + compensation - phase & r->mask) + phase;
     } else {
-        v2 = -(r->base + a3 - v1 - a2 & r->mask) - v1;
+        result = -(r->base + compensation - phase - distance & r->mask) - phase;
     }
-    if ((v2 ^ a2) < 0) {
-        if (a2 != 0) {
-            if (a2 <= 0) {
-                v1 = -v1;
+    if ((result ^ distance) < 0) {
+        if (distance != 0) {
+            if (distance <= 0) {
+                phase = -phase;
             }
-            return v1;
+            return phase;
         }
     }
-    return v2;
+    return result;
 }

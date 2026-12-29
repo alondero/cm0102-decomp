@@ -1,79 +1,48 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_004afb40(s32, s16);
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009a7de4[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004afb40(s32, s16);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    u32 fn_004c3f40();
-};
-
-u32 T::fn_004c3f40()
+u32 League::pick_competition_entrants_conmebol_liber()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    v1 = 0;
-    *(s32 *)(self + 242) = 32;
-    v4 = fn_00944e46(128);
-    *(s32 *)(self + 238) = v4;
-    if (v4 == 0) {
+    Club *club;
+    char *allocate_2;
+    s32 entered = 0;
+    this->entrant_count = (char *)32;
+    allocate_2 = (char *)allocate(128);
+    this->entry_list = allocate_2;
+    if (allocate_2 == 0) {
         {
-            u8 local_200[256];
+            char unused[256];
             {
-                u8 local_100[256];
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_009a7de4, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 645);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+                char unused_2[256];
+                REPORT_ERROR(conmebol_liber_source, 645);
                 return 0;
             }
         }
     }
-    v3 = *(s32 *)g_00ae23b4;
-    v2 = 0;
-    if (*(s32 *)g_00ae235c > 0) {
+    club = clubs;
+    s16 index = 0;
+    if (club_count > 0) {
         do {
-            if (*(s32 *)(v3 + 475) == *(s32 *)*(s32 *)(self + 4) && v1 < *(s32 *)(self + 242)) {
-                v1 = v1 + 1;
-                *(s32 *)(*(s32 *)(self + 238) + v1 * 4 - 4) = v3;
+            if (club->euro_flag == *(s32 *)this->competition && entered < (s32)this->entrant_count) {
+                entered++;
+                ((s32 *)this->entry_list)[entered - 1] = (s32)club;
             }
-            v2 = v2 + 1;
-            v3 = v3 + 581;
-        } while (v2 < *(s32 *)g_00ae235c);
+            index++;
+            club++;
+        } while (index < club_count);
     }
-    if (v1 != *(s32 *)(self + 242)) {
+    if (entered != (s32)this->entrant_count) {
         {
-            u8 local_200_2[256];
+            char unused_3[256];
             {
-                u8 local_100_2[256];
-                {
-                    u8 file_name_2[256];
-                    u8 file_type_2[256];
-                    fn_00944cff((u32)g_009a7de4, 0, 0, (s32)file_name_2, (s32)file_type_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_2, (s32)file_type_2, 663);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+                char unused_4[256];
+                REPORT_ERROR(conmebol_liber_source, 663);
                 return 0;
             }
         }
     }
-    fn_004afb40(*(s32 *)(self + 238), *(s16 *)(self + 242));
+    here::fn_004afb40((s32)this->entry_list, *(s16 *)&this->entrant_count);
     return 1;
 }

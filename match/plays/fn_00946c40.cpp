@@ -1,97 +1,82 @@
 #include "match.h"
 
-extern "C" s32 g_00ad91f8;
-extern "C" s32 g_00ad91fc;
-extern "C" s32 g_00ad9200;
+extern "C" s32 timezone_offset;  // g_00ad91f8
+extern "C" s32 has_daylight_time;  // g_00ad91fc
+extern "C" s32 daylight_bias;  // g_00ad9200
 extern "C" void fn_0094c9ae();
 extern "C" s32 fn_0094cc21(s32);
 extern "C" s32 fn_0094cf0d(s32);
 
-extern "C" u32 fn_00946c40(u32 a1)
+extern "C" u32 fn_00946c40(u32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    v13 = *(s32 *)&a1;
-    if (*(s32 *)v13 < 0) {
+    s32 result;
+    s32 value_2 = *(s32 *)&value;
+    if (*(s32 *)value_2 < 0) {
         return 0;
     }
     fn_0094c9ae();
-    v14 = *(s32 *)v13;
-    if (v14 > 0x3f480 && v14 < 0x7ffc0b7f) {
-        *(s32 *)&a1 = v14 - g_00ad91f8;
-        v1 = fn_0094cf0d((u32)&a1);
-        if (g_00ad91fc != 0 && fn_0094cc21(v1) != 0) {
-            *(s32 *)&a1 -= g_00ad9200;
-            v1 = fn_0094cf0d((u32)&a1);
-            *(s32 *)(v1 + 32) = 1;
+    s32 value_3 = *(s32 *)value_2;
+    if (value_3 > 0x3f480 && value_3 < 0x7ffc0b7f) {
+        *(s32 *)&value = value_3 - timezone_offset;
+        result = fn_0094cf0d((u32)&value);
+        if (has_daylight_time != 0 && fn_0094cc21(result) != 0) {
+            *(s32 *)&value -= daylight_bias;
+            result = fn_0094cf0d((u32)&value);
+            *(s32 *)(result + 32) = 1;
         }
     } else {
-        v1 = fn_0094cf0d(v13);
-        v12 = fn_0094cc21(v1);
-        v11 = *(s32 *)v1;
-        if (v12 != 0) {
-            v11 = v11 - g_00ad9200;
+        result = fn_0094cf0d(value_2);
+        s32 value_4 = fn_0094cc21(result);
+        s32 value_5 = *(s32 *)result;
+        if (value_4 != 0) {
+            value_5 -= daylight_bias;
         }
-        v10 = v11 - g_00ad91f8;
-        *(s32 *)&a1 = v10;
-        v9 = v10 % 60;
-        *(s32 *)v1 = v9;
-        if (v9 < 0) {
-            *(s32 *)v1 = v9 + 60;
-            *(s32 *)&a1 -= 60;
+        s32 value_6 = value_5 - timezone_offset;
+        *(s32 *)&value = value_6;
+        s32 value_7 = value_6 % 60;
+        *(s32 *)result = value_7;
+        if (value_7 < 0) {
+            *(s32 *)result = value_7 + 60;
+            *(s32 *)&value -= 60;
         }
-        v8 = *(s32 *)&a1 / 60 + *(s32 *)(v1 + 4);
-        *(s32 *)&a1 = v8;
-        v7 = v8 % 60;
-        *(s32 *)(v1 + 4) = v7;
-        if (v7 < 0) {
-            *(s32 *)(v1 + 4) = v7 + 60;
-            *(s32 *)&a1 -= 60;
+        s32 value_8 = *(s32 *)&value / 60 + *(s32 *)(result + 4);
+        *(s32 *)&value = value_8;
+        s32 value_9 = value_8 % 60;
+        *(s32 *)(result + 4) = value_9;
+        if (value_9 < 0) {
+            *(s32 *)(result + 4) = value_9 + 60;
+            *(s32 *)&value -= 60;
         }
-        v6 = *(s32 *)&a1 / 60 + *(s32 *)(v1 + 8);
-        *(s32 *)&a1 = v6;
-        v5 = v6 % 24;
-        *(s32 *)(v1 + 8) = v5;
-        if (v5 < 0) {
-            *(s32 *)(v1 + 8) = v5 + 24;
-            *(s32 *)&a1 -= 24;
+        s32 value_10 = *(s32 *)&value / 60 + *(s32 *)(result + 8);
+        *(s32 *)&value = value_10;
+        s32 value_11 = value_10 % 24;
+        *(s32 *)(result + 8) = value_11;
+        if (value_11 < 0) {
+            *(s32 *)(result + 8) = value_11 + 24;
+            *(s32 *)&value -= 24;
         }
-        v4 = *(s32 *)&a1 / 24;
-        *(s32 *)&a1 = v4;
-        if (v4 > 0) {
-            *(s32 *)(v1 + 24) = (*(s32 *)(v1 + 24) + v4) % 7;
-            *(s32 *)(v1 + 12) += *(s32 *)&a1;
+        s32 value_12 = *(s32 *)&value / 24;
+        *(s32 *)&value = value_12;
+        if (value_12 > 0) {
+            *(s32 *)(result + 24) = (*(s32 *)(result + 24) + value_12) % 7;
+            *(s32 *)(result + 12) += *(s32 *)&value;
         } else {
-            if (v4 >= 0) {
-                goto L18_l;
+            if (value_12 >= 0) {
+                return result;
             }
-            *(s32 *)(v1 + 24) = (*(s32 *)(v1 + 24) + v4 + 7) % 7;
-            *(s32 *)(v1 + 12) += *(s32 *)&a1;
-            v3 = *(s32 *)(v1 + 12);
-            if (v3 <= 0) {
-                v2 = v3 + 31;
-                *(s32 *)(v1 + 20) -= 1;
-                *(s32 *)(v1 + 12) = v2;
-                *(s32 *)(v1 + 28) = 364;
-                *(s32 *)(v1 + 16) = 11;
-                goto L18_l;
+            *(s32 *)(result + 24) = (*(s32 *)(result + 24) + value_12 + 7) % 7;
+            *(s32 *)(result + 12) += *(s32 *)&value;
+            s32 value_13 = *(s32 *)(result + 12);
+            if (value_13 <= 0) {
+                s32 value_14 = value_13 + 31;
+                *(s32 *)(result + 20) -= 1;
+                *(s32 *)(result + 12) = value_14;
+                *(s32 *)(result + 28) = 364;
+                *(s32 *)(result + 16) = 11;
+                return result;
             }
         }
-        *(s32 *)(v1 + 28) += *(s32 *)&a1;
+        *(s32 *)(result + 28) += *(s32 *)&value;
     }
-L18_l:;
-    ;
-    return v1;
+    return result;
 }

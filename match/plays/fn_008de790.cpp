@@ -1,76 +1,63 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    void post_transfer_collapsed_news(s32, s32, s16);  // fn_008de790
+};
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae23b4[];
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00b7431c;
-struct T {
-    s32 fn_004cf5a0(s32);
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
-    s8 fn_008d1130(s32, s32, s32, s32);
-    void fn_008de790(s32, s32, s16);
-};
+void before() {}
 
-void T::fn_008de790(s32 a1, s32 a2, s16 a3)
+void T::post_transfer_collapsed_news(s32 offer, s32 club, s16 reason)
 {
     s32 self = (s32)this;
-    u8 local_84[120];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    v6 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110;
-    v10 = club_unless_5(v6);
-    v7 = *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 8) * 581;
-    v2 = ((T *)self)->fn_008d1130(a1, 47, (u32)local_84, 30);
-    if (v2 != 0) {
-        if (v10 != 0 && ((Bits0_6 *)(((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v6) + 53))->field == 5) {
-            v10 = 0;
+    char clubs_2[120];
+    Club *club_slot;
+    Club **club_2;
+    s32 value;
+    Person *person;
+    Club *buying_club;
+    s32 value_2;
+    person = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110);
+    s32 own_club = (s32)club_unless_5(person);
+    buying_club = &clubs[*(s32 *)(offer + 8)];
+    s8 club_count_2 = ((TransferManager *)self)->collect_interested_clubs((TransferOffer *)offer, 47, (u32)clubs_2, 30);
+    if (club_count_2 != 0) {
+        if (own_club != 0 && ((Bits0_6 *)(s32)&contract_manager_2->find_contract(person)->nation_contract_expires.leap)->field == 5) {
+            own_club = 0;
         }
-        Message o_frame(4016, 0);
-        if (v10 != 0) {
-            v9 = *(s32 *)v10;
+        Message news(4016, 0);
+        if (own_club != 0) {
+            value_2 = *(s32 *)own_club;
         } else {
-            v9 = -1;
+            value_2 = -1;
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, v9);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)v7);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)v6);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(v6 + 4) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)(*(s32 *)(v6 + 8) + 51));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(s32 *)(*(s32 *)(v6 + 12) + 51));
-        if (a2 != 0) {
-            v5 = *(s32 *)a2;
+        ((NewsObject *)&news)->set_value(0, value_2);
+        ((NewsObject *)&news)->set_value(1, *(s32 *)buying_club);
+        ((NewsObject *)&news)->set_value(2, *(s32 *)person);
+        ((NewsObject *)&news)->set_value(3, person->first_name->id);
+        ((NewsObject *)&news)->set_value(4, person->second_name->id);
+        ((NewsObject *)&news)->set_value(5, person->common_name->id);
+        if (club != 0) {
+            value = *(s32 *)club;
         } else {
-            v5 = -1;
+            value = -1;
         }
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, v5);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, a3);
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s8 *)(a1 + 31));
-        if (v2 > 0) {
-            v1 = v2;
-            v4 = (u32)local_84;
+        ((NewsObject *)&news)->set_value(6, value);
+        ((NewsObject *)&news)->set_value(7, reason);
+        ((NewsObject *)&news)->set_value(8, *(s8 *)(offer + 31));
+        if (club_count_2 > 0) {
+            s32 left = club_count_2;
+            club_2 = (Club **)clubs_2;
             do {
-                v3 = *(s32 *)v4;
-                if (v3 != a2 || a3 != 11) {
-                    ((T *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v3);
+                club_slot = *club_2;
+                if ((s32)club_slot != club || reason != 11) {
+                    ((NewsObject *)(T *)g_00b7431c)->send_to_club((char *)&news, club_slot);
                 }
-                v4 = v4 + 4;
-                v1 = v1 - 1;
-            } while (v1 != 0);
+                club_2++;
+                left--;
+            } while (left != 0);
         }
     }
 }

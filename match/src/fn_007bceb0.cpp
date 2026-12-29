@@ -1,13 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_007bceb0(s32 a1, s32 a2)
+s32 compare_entry_ids_2(s32 first, s32 second)
 {
-    if (a1 == 0) {
+    if (first == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return -1;
     }
-    return *(s32 *)(a2 + 37) - *(s32 *)(a1 + 37);
+    return *(s32 *)(second + 37) - *(s32 *)(first + 37);
 }

@@ -1,23 +1,17 @@
-#include "match.h"
-
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae2d1c[];
-extern "C" s32 fn_00945333(s32, s32, s32, s32);
-void fn_00540020();
-
+#include "game.h"
 #pragma pack(push, 1)
 struct R { s32 id; u8 p[577]; };
 #pragma pack(pop)
-u32 fn_0053db40(s8 a1)
+namespace here {
+    s32 fn_00945333(s32, s32, s32, s32) throw();
+}
+
+u32 sort_club_id_list(s8 refill)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (a1 != 0) {
-        for (v1 = 0; v1 < *(s32 *)g_00ae235c; v1++) {
-            (*(s32 **)g_00ae2d1c)[v1] = (*(R **)g_00ae23b4)[v1].id;
+    if (refill != 0) {
+        for (s32 i = 0; i < club_count; i++) {
+            (*(s32 **)(s32)&sorted_club_ids)[i] = (*(R **)(s32)&clubs)[i].id;
         }
     }
-    return fn_00945333(*(s32 *)g_00ae2d1c, *(s32 *)g_00ae235c, 4, (u32)fn_00540020);
+    return here::fn_00945333((s32)sorted_club_ids, club_count, 4, (u32)compare_club_indexes_by_reputation);
 }

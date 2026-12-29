@@ -1,21 +1,15 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    s32 fn_0086fc20(s32);
-};
 
-s32 T::fn_0086fc20(s32 a1)
+s32 StaffRecords::clear_staff_record(NonPlayer *non_player)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 8) + *(s32 *)a1 * 210;
-    memset((s32 *)v1, 0, 210);
-    *(s32 *)(v1 + 134) = -1;
-    *(s32 *)(v1 + 194) = -1;
-    *(s32 *)(v1 + 198) = -1;
-    *(s32 *)(v1 + 74) = -1;
-    *(s32 *)(v1 + 94) = -1;
-    *(s32 *)(v1 + 114) = -1;
+    s32 record = (s32)this->staff_records + *(s32 *)non_player * 210;
+    memset((s32 *)record, 0, 210);
+    *(s32 *)(record + 134) = -1;
+    *(s32 *)(record + 194) = -1;
+    *(s32 *)(record + 198) = -1;
+    *(s32 *)(record + 74) = -1;
+    *(s32 *)(record + 94) = -1;
+    *(s32 *)(record + 114) = -1;
     return -1;
 }

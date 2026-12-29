@@ -1,68 +1,62 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_6 {
     u8 field : 6;
 };
 extern "C" u8 g_00ae23bc[];
-struct T {
-    void fn_0068d0d0(s32, s32);
-    u32 fn_008c6100(s32, s32);
-};
 
-u32 T::fn_008c6100(s32 a1, s32 a2)
+u32 TransferManager::list_incoming_club_offers(Club *club, LinkedList *out_list)
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    v1 = 0;
-    v3 = 0;
-    v8 = *(s32 *)(self + 4);
-    *&local_4 = 0;
-    if (v8 > 0) {
+    s32 value;
+    s32 count;
+    s32 total;
+    s32 i;
+    Club *selling_club;
+    s32 unused;
+    s32 offer;
+    s8 stage;
+    s32 offer_count;
+    count = 0;
+    i = 0;
+    offer_count = this->offer_total;
+    value = 0;
+    if (offer_count > 0) {
         do {
-            v6 = *(s32 *)(*(s32 *)self + v3 * 4);
-            if (v6 != 0) {
-                v7 = *(s8 *)(v6 + 44);
-                if (v7 != 2 && v7 != 3 && v7 != 20) {
-                    if (v7 != 15) {
-                        if (v7 != 16 && v7 != 4) {
+            offer = ((s32 *)*(s32 *)this)[i];
+            if (offer != 0) {
+                stage = *(s8 *)(offer + 44);
+                if (stage != 2 && stage != 3 && stage != 20) {
+                    if (stage != 15) {
+                        if (stage != 16 && stage != 4) {
                             goto L11_l;
                         }
                     } else {
                         goto L10_l;
                     }
                 }
-                if (v7 != 15) {
+                if (stage != 15) {
                     goto L19_l;
                 }
             L10_l:;
                 ;
-                if (*(u8 *)(v6 + 46) >= 3) {
+                if (*(u8 *)(offer + 46) >= 3) {
                     goto L19_l;
                 }
             L11_l:;
                 ;
-                v4 = club_unless_5(*(s32 *)g_00ae23bc + *(s32 *)(v6 + 12) * 110);
-                if (v4 == a1) {
-                    if (a2 != 0) {
-                        ((T *)a2)->fn_0068d0d0((u32)&local_4, 4);
+                selling_club = club_unless_5((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110));
+                if (selling_club == club) {
+                    if (out_list != 0) {
+                        out_list->append_item((u32)&value, 4);
                     }
-                    v1 = v1 + 1;
+                    count++;
                 }
             }
         L19_l:;
             ;
-            v2 = *(s32 *)(self + 4);
-            v3 = *&local_4 += 1;
-        } while (v3 < v2);
-        return v1;
+            total = this->offer_total;
+            i = value += 1;
+        } while (i < total);
+        return count;
     }
     return 0;
 }

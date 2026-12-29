@@ -1,36 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00ae2c92[];
-struct T {
-    s8 fn_004d45f0(s32);
-    s8 fn_0054cfb0();
-    void fn_0090f1a0(s32, s32, s32, s32, s32, s32, s32);
-};
-
-void T::fn_0090f1a0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+void WcAfricanCup::get_release_date(Club *club, s32 unused_value, s32 out_month, s32 out_year, s32 out_end_month, s32 out_end_year, s32 unused_extra)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s8 v2;
-    s8 v3;
-    *(s8 *)a3 = ((T *)(u32)g_00ae2c90)->fn_0054cfb0() + 1;
-    *(s16 *)a4 = *(s16 *)g_00ae2c92;
-    v3 = *(s8 *)a3;
-    if (v3 > 11) {
-        *(s8 *)a3 = v3 - 12;
-        *(s16 *)a4 += 1;
+    s16 year;
+    *(s8 *)out_month = ((DbFiles *)&game_date)->month_index() + 1;
+    *(s16 *)out_year = game_year;
+    s8 month = *(s8 *)out_month;
+    if (month > 11) {
+        *(s8 *)out_month = month - 12;
+        *(s16 *)out_year += 1;
     }
-    v2 = ((T *)*(s32 *)g_00ae1050)->fn_004d45f0(a1);
-    *(s8 *)a5 = v2;
-    if (*(s8 *)a3 < v2) {
-        v1 = *(s16 *)a4;
-        *(s16 *)a6 = v1;
+    s8 release_month = contract_manager_2->get_days_of_contract_period(club);
+    *(s8 *)out_end_month = release_month;
+    if (*(s8 *)out_month < release_month) {
+        year = *(s16 *)out_year;
+        *(s16 *)out_end_year = year;
     } else {
-        v1 = *(s16 *)g_00ae2c92 + 1;
-        *(s16 *)a6 = v1;
+        year = game_year + 1;
+        *(s16 *)out_end_year = year;
     }
-    *(s8 *)a3 = *(s8 *)a5;
-    *(s16 *)a4 = *(s16 *)a6;
+    *(s8 *)out_month = *(s8 *)out_end_month;
+    *(s16 *)out_year = *(s16 *)out_end_year;
 }

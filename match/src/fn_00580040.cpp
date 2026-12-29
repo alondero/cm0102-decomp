@@ -1,35 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00580040();
-    s32 fn_006826d0(s32);
-};
-
-void T::fn_00580040()
+void League::mark_playoff_winners_qualified()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v3_2;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    if (*(s32 *)(self + 251) == 0) {
-        *(s32 *)(self + 251) = 1;
-        for (v1 = -1; v1 <= *(s8 *)(self + 255); v1++) {
-            if (v1 == -1) {
-                v4 = self;
+    s32 child_stage;
+    if (this->has_marked_runners_up == 0) {
+        this->has_marked_runners_up = 1;
+        for (s32 i = -1; i <= this->last_group_index; i++) {
+            if (i == -1) {
+                child_stage = (s32)this;
             } else {
-                v4 = *(s32 *)(*(s32 *)(self + 12) + v1 * 4);
+                child_stage = ((s32 *)this->child_stages)[i];
             }
-            for (v3 = 0; v3 < *(s16 *)((*(s32 *)(*(s32 *)(self + 12) + *(s8 *)(self + 257) * 4)) + 62); v3++) {
-                v6 = *(s32 *)((*(s32 *)(*(s32 *)(self + 12) + *(s8 *)(self + 257) * 4)) + 167) + v3 * 6;
-                if (*(s8 *)(v6 + 5) == 1) {
-                    for (v5 = 0; v5 < *(s16 *)(v4 + 62); v5++) {
-                        if (*(s32 *)((T *)v4)->fn_006826d0(v5) == *(s32 *)v6) {
-                            *(s8 *)(((T *)v4)->fn_006826d0(v5) + 55) = 7;
+            for (s32 j = 0; j < *(s16 *)(((s32 *)this->child_stages)[this->playoff_stage] + 62); j++) {
+                s32 value = *(s32 *)(((s32 *)this->child_stages)[this->playoff_stage] + 167) + j * 6;
+                if (*(s8 *)(value + 5) == 1) {
+                    for (s32 k = 0; k < *(s16 *)(child_stage + 62); k++) {
+                        if (*(s32 *)((WcAsiaLeague *)child_stage)->get_team_entry(k) == *(s32 *)value) {
+                            *(s8 *)(((WcAsiaLeague *)child_stage)->get_team_entry(k) + 55) = 7;
                             break;
                         }
                     }

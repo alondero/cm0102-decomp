@@ -1,48 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098a3bc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_00521e60(s32, s16, u32, u32, s32, u32, s32);
-void fn_00521eb0(s32, s16, u32, u32, s32, u32, u8, s32, u32);
-void fn_005e8290(s8 *, s8 *, s32);
-s8 *fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, void *, void *);
-extern "C" u32 fn_00944e46(u32);
-struct T {
-    void *fn_00427700(s8, u16 *, u16 *, u32 *);
-};
-
-void *T::fn_00427700(s8 param_2, u16 *param_3, u16 *param_4, u32 *param_5)
+void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 *has_groups)
 {
-    u32 param_1 = (u32)this;
+    u32 value = (u32)this;
     void *pvVar1;
-    u32 uVar2;
-    u8 scratch[512];
-    u8 *local_200;
-    u8 *local_100;
-    if (param_2 == -1) {
-        if (param_5 != (u32 *)0x0) {
-            *param_5 = 0;
+    char scratch[512];
+    u8 *unused;
+    u8 *unused_2;
+    if (stage == -1) {
+        if (has_groups != (u32 *)0x0) {
+            *has_groups = 0;
         }
-        *param_3 = 7;
-        *param_4 = 0;
-        pvVar1 = (void *)fn_00944e46(0x2d8);
+        *team_total = 7;
+        *name_id = 0;
+        pvVar1 = (void *)allocate(0x2d8);
         if (pvVar1 == (void *)0x0) {
             {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)(s8 *)g_0098a3bc, 0, 0, (void *)file_name, (void *)file_type);
-                fn_00944c9f((u32)(u8 *)g_00ae24d0, (u32)(s8 *)g_009870e8, (u32)fn_0090d130(), file_name, file_type, 0xa4);
-                fn_005e8290((s8 *)g_009870e0, (s8 *)(u8 *)g_00ae24d0, 0);
-                *(u32 *)g_00b67a34 = 0;
+                char file_name[256];
+                char file_type[256];
+                split_path(bra_cup_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 0xa4);
+                show_message(error_title, message_text, 0);
+                *(u32 *)&left_button_down = 0;
             }
         } else {
-            fn_00521e60((u32)pvVar1, 0, 0x12, 0, 0, 6, (s32)*(s16 *)(param_1 + 0x40));
-            fn_00521eb0((u32)pvVar1, 0, 0x17, 1, 0, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            set_round_day((u32)pvVar1, 0, 0x12, 0, 0, 6, (s32)*(s16 *)(value + 0x40));
+            set_round_dates_with_time((u32)pvVar1, 0, 0x17, 1, 0, 2, 2, (s32)*(s16 *)(value + 0x40), 0);
             *(u16 *)((u32)pvVar1 + 7) = 10;
             *(u16 *)((u32)pvVar1 + 9) = 0;
             *(u16 *)((u32)pvVar1 + 0xb) = 0;
@@ -59,8 +42,8 @@ void *T::fn_00427700(s8 param_2, u16 *param_3, u16 *param_4, u32 *param_5)
             *(u32 *)((u32)pvVar1 + 0x5c) = 0;
             *(u32 *)((u32)pvVar1 + 0x60) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 100) = 0;
-            fn_00521e60((u32)pvVar1, 1, 9, 2, 0, 3, (s32)*(s16 *)(param_1 + 0x40));
-            fn_00521eb0((u32)pvVar1, 1, 0x16, 2, 0, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            set_round_day((u32)pvVar1, 1, 9, 2, 0, 3, (s32)*(s16 *)(value + 0x40));
+            set_round_dates_with_time((u32)pvVar1, 1, 0x16, 2, 0, 2, 2, (s32)*(s16 *)(value + 0x40), 0);
             *(u16 *)((u32)pvVar1 + 0x6f) = 0x14;
             *(u16 *)((u32)pvVar1 + 0x71) = 1;
             *(u16 *)((u32)pvVar1 + 0x73) = 0;
@@ -77,8 +60,8 @@ void *T::fn_00427700(s8 param_2, u16 *param_3, u16 *param_4, u32 *param_5)
             *(u32 *)((u32)pvVar1 + 0xc4) = 0;
             *(u32 *)((u32)pvVar1 + 200) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0xcc) = 0;
-            fn_00521e60((u32)pvVar1, 2, 6, 3, 0, 3, (s32)*(s16 *)(param_1 + 0x40));
-            fn_00521eb0((u32)pvVar1, 2, 0x1a, 3, 0, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            set_round_day((u32)pvVar1, 2, 6, 3, 0, 3, (s32)*(s16 *)(value + 0x40));
+            set_round_dates_with_time((u32)pvVar1, 2, 0x1a, 3, 0, 2, 2, (s32)*(s16 *)(value + 0x40), 0);
             *(u16 *)((u32)pvVar1 + 0xd7) = 0x1e;
             *(u16 *)((u32)pvVar1 + 0xd9) = 2;
             *(u16 *)((u32)pvVar1 + 0xdb) = 0;
@@ -95,8 +78,8 @@ void *T::fn_00427700(s8 param_2, u16 *param_3, u16 *param_4, u32 *param_5)
             *(u32 *)((u32)pvVar1 + 300) = 0;
             *(u32 *)((u32)pvVar1 + 0x130) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0x134) = 0;
-            fn_00521e60((u32)pvVar1, 3, 0x12, 4, 0, 3, (s32)*(s16 *)(param_1 + 0x40));
-            fn_00521eb0((u32)pvVar1, 3, 7, 5, 0, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            set_round_day((u32)pvVar1, 3, 0x12, 4, 0, 3, (s32)*(s16 *)(value + 0x40));
+            set_round_dates_with_time((u32)pvVar1, 3, 7, 5, 0, 2, 2, (s32)*(s16 *)(value + 0x40), 0);
             *(u16 *)((u32)pvVar1 + 0x13f) = 0x28;
             *(u16 *)((u32)pvVar1 + 0x141) = 3;
             *(u16 *)((u32)pvVar1 + 0x143) = 0;
@@ -113,8 +96,8 @@ void *T::fn_00427700(s8 param_2, u16 *param_3, u16 *param_4, u32 *param_5)
             *(u32 *)((u32)pvVar1 + 0x194) = 0;
             *(u32 *)((u32)pvVar1 + 0x198) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0x19c) = 0;
-            fn_00521e60((u32)pvVar1, 4, 0xf, 5, 0, 3, (s32)*(s16 *)(param_1 + 0x40));
-            fn_00521eb0((u32)pvVar1, 4, 0x11, 5, 0, 5, 1, (s32)*(s16 *)(param_1 + 0x40), 0);
+            set_round_day((u32)pvVar1, 4, 0xf, 5, 0, 3, (s32)*(s16 *)(value + 0x40));
+            set_round_dates_with_time((u32)pvVar1, 4, 0x11, 5, 0, 5, 1, (s32)*(s16 *)(value + 0x40), 0);
             *(u16 *)((u32)pvVar1 + 0x1a7) = 0x78;
             *(u16 *)((u32)pvVar1 + 0x1a9) = 4;
             *(u16 *)((u32)pvVar1 + 0x1ab) = 0;
@@ -131,8 +114,8 @@ void *T::fn_00427700(s8 param_2, u16 *param_3, u16 *param_4, u32 *param_5)
             *(u32 *)((u32)pvVar1 + 0x1fc) = 0;
             *(u32 *)((u32)pvVar1 + 0x200) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0x204) = 0;
-            fn_00521e60((u32)pvVar1, 5, 0x16, 5, 0, 3, (s32)*(s16 *)(param_1 + 0x40));
-            fn_00521eb0((u32)pvVar1, 5, 0x18, 5, 0, 5, 1, (s32)*(s16 *)(param_1 + 0x40), 0);
+            set_round_day((u32)pvVar1, 5, 0x16, 5, 0, 3, (s32)*(s16 *)(value + 0x40));
+            set_round_dates_with_time((u32)pvVar1, 5, 0x18, 5, 0, 5, 1, (s32)*(s16 *)(value + 0x40), 0);
             *(u16 *)((u32)pvVar1 + 0x20f) = 0x82;
             *(u16 *)((u32)pvVar1 + 0x211) = 5;
             *(u16 *)((u32)pvVar1 + 0x213) = 0;
@@ -149,8 +132,8 @@ void *T::fn_00427700(s8 param_2, u16 *param_3, u16 *param_4, u32 *param_5)
             *(u32 *)((u32)pvVar1 + 0x264) = 0;
             *(u32 *)((u32)pvVar1 + 0x268) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 0x26c) = 0;
-            fn_00521e60((u32)pvVar1, 6, 0x1d, 5, 0, 3, (s32)*(s16 *)(param_1 + 0x40));
-            fn_00521eb0((u32)pvVar1, 6, 1, 6, 0, 5, 1, (s32)*(s16 *)(param_1 + 0x40), 0);
+            set_round_day((u32)pvVar1, 6, 0x1d, 5, 0, 3, (s32)*(s16 *)(value + 0x40));
+            set_round_dates_with_time((u32)pvVar1, 6, 1, 6, 0, 5, 1, (s32)*(s16 *)(value + 0x40), 0);
             *(u16 *)((u32)pvVar1 + 0x277) = 0x96;
             *(u16 *)((u32)pvVar1 + 0x279) = 6;
             *(u16 *)((u32)pvVar1 + 0x27b) = 0;

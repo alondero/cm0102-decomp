@@ -1,85 +1,46 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf11c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae2a58[];
-extern "C" u8 g_00b64738[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_005ae6a0(s32, s8, s8);
-    u32 fn_005fe700(s32, s32);
-    s32 fn_0068d1b0();
-};
-
-u32 T::fn_005fe700(s32 a1, s32 a2)
+u32 HumanManager::is_fixture_valid_to_pend(s32 fixture, Person *person)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cf11c, a1, a1, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 1799);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, a1);
-            *(s32 *)g_00b67a34 = a1;
-        }
+    LinkedList *fixtures;
+    if (fixture == 0) {
+        REPORT_ERROR(human_manager_source, 1799);
     } else {
-        if (a2 == 0) {
-            a2 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-            if (a2 == 0) {
-                goto L2_l;
+        if (person == 0) {
+            person = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+            if (person == 0) {
+                return 0;
             }
         }
-        if (*(s8 *)(a1 + 67) <= -1) {
-            v7 = fn_00600a50(*(s32 *)(a1 + 28), 0, *(s8 *)(a1 + 64), a2, 0);
-            if (v7 == 0) {
-                v2 = fn_00600a50(*(s32 *)(a1 + 32), v7, *(s8 *)(a1 + 65), a2, v7);
-                if (v2 == 0) {
-                    v1 = v2;
-                    if (*(s8 *)g_00b64738 > 0) {
+        if (*(s8 *)(fixture + 67) <= -1) {
+            s32 is_managed_by_human_2 = is_managed_by_human((Club *)*(s32 *)(fixture + 28), 0, *(s8 *)(fixture + 64), person, 0);
+            if (is_managed_by_human_2 == 0) {
+                s32 is_managed_by_human_3 = is_managed_by_human((Club *)*(s32 *)(fixture + 32), is_managed_by_human_2, *(s8 *)(fixture + 65), person, is_managed_by_human_2);
+                if (is_managed_by_human_3 == 0) {
+                    s8 competition = is_managed_by_human_3;
+                    if (active_nation_count > 0) {
                         do {
-                            v4 = ((T *)*(s32 *)g_00ae2a58)->fn_005ae6a0((s32)(u32)&(Date(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40))), *(s8 *)(a1 + 63), v1);
-                            if (v4 != 0) {
-                                *(s32 *)(v4 + 10) = *(s32 *)(v4 + 2);
-                                v3 = ((T *)v4)->fn_0068d1b0();
-                                if (v3 != 0) {
+                            fixtures = fixture_manager->get_fixtures_on_date((Date *)(s32)(u32)&Date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40)), *(s8 *)(fixture + 63), competition);
+                            if (fixtures != 0) {
+                                fixtures->field_a = fixtures->field_2;
+                                s32 item = fixtures->next_item();
+                                if (item != 0) {
                                     do {
-                                        v5 = fn_00600a50(*(s32 *)(v3 + 28), 0, *(s8 *)(v3 + 64), a2, 0);
-                                        if (v5 != 0 || fn_00600a50(*(s32 *)(v3 + 32), v5, *(s8 *)(v3 + 65), a2, v5) != 0) {
-                                            goto L2_l;
+                                        s32 is_managed_by_human_4 = is_managed_by_human((Club *)*(s32 *)(item + 28), 0, *(s8 *)(item + 64), person, 0);
+                                        if (is_managed_by_human_4 != 0 || is_managed_by_human((Club *)*(s32 *)(item + 32), is_managed_by_human_4, *(s8 *)(item + 65), person, is_managed_by_human_4) != 0) {
+                                            return 0;
                                         }
-                                        v3 = ((T *)v4)->fn_0068d1b0();
-                                    } while (v3 != 0);
+                                        item = fixtures->next_item();
+                                    } while (item != 0);
                                 }
                             }
-                            v1 = v1 + 1;
-                        } while (v1 < *(s8 *)g_00b64738);
+                            competition++;
+                        } while (competition < active_nation_count);
                     }
                     return 1;
                 }
             }
         }
     }
-L2_l:;
-    ;
     return 0;
 }

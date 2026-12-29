@@ -1,59 +1,35 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8b94c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    s8 fn_005b57c0(s32);
-    s32 fn_005b58e0(s32);
-    s32 fn_008aa9d0(s32, s32, s32);
-    s32 fn_008ab480(s32, s32);
-    s8 fn_008aba70(s32, s32);
-    u32 fn_008abb50(s32, s32);
+    s32 get_shirt_person(s32, s32);  // fn_008ab480
 };
 
-u32 T::fn_008abb50(s32 a1, s32 a2)
+Person *TacticsScreens::get_marking_target(s32 shirt, s32 opponent)
 {
-    s32 self = (s32)this;
-    u8 local_208[8];
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s8 v2;
-    if ((s8)a1 < 0 || (s8)a1 > 19) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a8b94c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 0x1f11);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    u8 out_position[8];
+    char unused[256];
+    char unused_2[256];
+    s8 instructions;
+    if ((s8)shirt < 0 || (s8)shirt > 19) {
+        REPORT_ERROR(tactics_screens_source, 0x1f11);
     } else {
-        if (*(s32 *)(self + 3557) != 0 && ((T *)self)->fn_008aa9d0(a1, (u32)local_208, a2) != 0 && ((T *)self)->fn_008ab480(a1, a2) != 0) {
-            if (a2 == 0) {
-                v2 = ((T *)(self + 3652))->fn_005b57c0(*(s32 *)local_208);
+        if (this->opponent_club != 0 && get_shirt_position(shirt, (u32)out_position, opponent) != 0 && ((T *)this)->get_shirt_person(shirt, opponent) != 0) {
+            if (opponent == 0) {
+                instructions = ((Formation *)((s32)this + 3652))->get_man_status(*(s32 *)out_position);
             } else {
-                v2 = ((T *)(*(s8 *)(self + 3562) * 0x18e3 + *(s32 *)(self + 4) + 0x91e2))->fn_005b57c0(*(s32 *)local_208);
+                instructions = ((Formation *)(this->field_dea * 0x18e3 + (s32)this->match_engine + 0x91e2))->get_man_status(*(s32 *)out_position);
             }
-            if ((s8)(v2 & 4) != 0) {
-                if ((s8)(v2 & 8) != 0) {
-                    if (a2 == 0) {
-                        return ((T *)(self + 3652))->fn_005b58e0(*(s32 *)local_208);
+            if ((s8)(instructions & 4) != 0) {
+                if ((s8)(instructions & 8) != 0) {
+                    if (opponent == 0) {
+                        return ((Formation *)((s32)this + 3652))->get_slot_person(*(s32 *)out_position);
                     }
-                    return ((T *)(*(s8 *)(self + 3562) * 0x18e3 + *(s32 *)(self + 4) + 0x91e2))->fn_005b58e0(*(s32 *)local_208);
+                    return ((Formation *)(this->field_dea * 0x18e3 + (s32)this->match_engine + 0x91e2))->get_slot_person(*(s32 *)out_position);
                 }
-                if ((s8)(v2 & 16) != 0) {
-                    v1 = ((T *)self)->fn_008aba70(a1, a2);
-                    *(s8 *)(local_208 + 4) = v1;
-                    if (v1 > -1) {
-                        return ((T *)self)->fn_008ab480(*(s32 *)(local_208 + 4), a2 == 0);
+                if ((s8)(instructions & 16) != 0) {
+                    s8 opposite = get_opposite_shirt(shirt, opponent);
+                    *(s8 *)&out_position[4] = opposite;
+                    if (opposite > -1) {
+                        return (Person *)((T *)this)->get_shirt_person(*(s32 *)&out_position[4], opponent == 0);
                     }
                 }
             }

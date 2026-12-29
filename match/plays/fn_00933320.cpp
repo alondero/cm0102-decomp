@@ -1,154 +1,122 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098f928[];
-extern "C" u8 g_009a7f28[];
-extern "C" u8 g_00ad6ab0[];
-extern "C" u8 g_00ad6ad8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932c30(s32, s32, s32, s32);
-s32 fn_00933a00(s32, s32);
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" s32 fn_00944cf1(s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" void fn_00945b13(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-extern "C" s8 *strcpy(s8 *, s8 *);
-
-u32 fn_00933320(s32 a1, s32 a2, s32 a3)
+u32 extract_matching_files(char *zip_path, char *out_folder, char *pattern)
 {
-    u8 whole_frame[792];
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    v1 = 0;
-    v2 = 0;
-    *&(*(s32 *)(whole_frame + 4)) = 0;
-    v3 = fn_00944e46(0x3f7a0);
-    if (v3 != 0) {
-        v4 = fn_00944cf1(0x416ec);
-        if (v4 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00ad6ab0, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 642);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+    struct Frame {
+        u8 unused[4];
+        s32 result;
+        u8 unused_2[524];
+        char text[260];
+    } frame;
+    s32 zero;
+    char *out_file;
+    char *names;
+    s32 *header;
+    s32 found;
+    s32 j;
+    s32 read_count;
+    char *current;
+    s32 i;
+    char *name;
+    char *entry;
+    char *name_slot;
+    char *next_slot;
+    s32 format;
+    char *file;
+    s32 converted;
+    zero = 0;
+    out_file = 0;
+    frame.result = 0;
+    names = (char *)allocate(0x3f7a0);
+    if (names != 0) {
+        header = (s32 *)allocate_object(0x416ec);
+        if (header == 0) {
+            REPORT_ERROR(zipdir_source, 642);
         } else {
-            v15 = fn_00945b00(a1, (u32)g_0098f928);
-            if (v15 != 0) {
-                if (fn_00945bfe(v4, 12, 1, v15) != 0) {
-                    v16 = 0;
-                    if (*(s32 *)v4 == 1) {
-                        *(s32 *)v4 = 3;
-                        v16 = 1;
+            file = open_file(zip_path, binary_read_mode);
+            if (file != 0) {
+                if (read_file((s32)header, 12, 1, file) != 0) {
+                    converted = 0;
+                    if (*header == 1) {
+                        *header = 3;
+                        converted = 1;
                     }
-                    if (*(s32 *)v4 == 2) {
-                        *(s32 *)v4 = 4;
-                        v16 = 1;
+                    if (*header == 2) {
+                        *header = 4;
+                        converted = 1;
                     }
-                    fn_00945bfe(v4 + 12, 268, v16 != 0 ? 250 : 1000, v15);
+                    read_file((s32)(header + 3), 268, converted != 0 ? 250 : 1000, file);
                 }
-                fn_00945a09(v15);
-                v14 = *(s32 *)v4;
-                if (v14 == 3 || v14 == 4) {
-                    v11 = v4 + 20;
-                    v9 = 0;
-                    v12 = v3;
+                close_file((s32)file);
+                format = *header;
+                if (format == 3 || format == 4) {
+                    entry = (char *)(header + 5);
+                    i = 0;
+                    name_slot = names;
                     do {
-                        v10 = v11;
-                        if (v9 >= *(s32 *)(v4 + 8)) {
-                            v10 = (u32)g_00ad6ad8;
+                        name = entry;
+                        if (i >= header[2]) {
+                            name = g_00ad6ad8;
                         }
-                        v13 = v12 + 260;
-                        strcpy((s8 *)v12, (s8 *)v10);
-                        v9 = v9 + 1;
-                        v11 = v11 + 268;
-                        v12 = v13;
-                    } while (v9 < 1000);
-                    fn_00944c94(v4);
+                        next_slot = name_slot + 260;
+                        strcpy(name_slot, name);
+                        i++;
+                        entry += 268;
+                        name_slot = next_slot;
+                    } while (i < 1000);
+                    delete_object((s32)header);
                     goto L17_l;
                 }
             }
-            fn_00944c94(v4);
+            delete_object((s32)header);
             goto L27_l;
         }
     L17_l:;
         ;
-        v6 = 0;
-        v5 = 0;
-        v8 = v3;
+        j = 0;
+        found = 0;
+        current = names;
         while (1) {
-            if (fn_00933a00(a3, v8) != 0) {
-                *&(*(s32 *)(whole_frame + 4)) = fn_009326e0(a1, v8, 0, 21, 4);
-                if (*&(*(s32 *)(whole_frame + 4)) != 0) {
-                    v5 = 1;
-                    fn_00945b13((u32)(*(u8 (*)[260])(whole_frame + 532)), 0, a2, v8, 0);
-                    v2 = fn_00945b00((u32)(*(u8 (*)[260])(whole_frame + 532)), (u32)g_009a7f28);
-                    if (v2 != 0) {
-                        v7 = fn_00932c30(*&(*(s32 *)(whole_frame + 4)) + 0x72445, 1, 0x30d40, *&(*(s32 *)(whole_frame + 4)));
-                        if (v7 > 0) {
+            if (match_wildcard(pattern, current) != 0) {
+                frame.result = (s32)open_zip_entry(zip_path, current, 0, 21, 4);
+                if (frame.result != 0) {
+                    found = 1;
+                    fn_00945b13(frame.text, 0, out_folder, current, 0);
+                    out_file = open_file(frame.text, g_009a7f28);
+                    if (out_file != 0) {
+                        read_count = read_buffered((char *)(frame.result + 0x72445), 1, 0x30d40, (char *)frame.result);
+                        if (read_count > 0) {
                             do {
-                                fn_00945ce6(*&(*(s32 *)(whole_frame + 4)) + 0x72445, 1, v7, v2);
-                                v7 = fn_00932c30(*&(*(s32 *)(whole_frame + 4)) + 0x72445, 1, 0x30d40, *&(*(s32 *)(whole_frame + 4)));
-                            } while (v7 > 0);
+                                write_file(frame.result + 0x72445, 1, read_count, out_file);
+                                read_count = read_buffered((char *)(frame.result + 0x72445), 1, 0x30d40, (char *)frame.result);
+                            } while (read_count > 0);
                         }
-                        fn_00945a09(v2);
-                        fn_00932b00((u32)&(*(s32 *)(whole_frame + 4)));
+                        close_file((s32)out_file);
+                        flush_buffered((u32)&frame.result);
                     } else {
                         break;
                     }
                 }
             }
-            v6 = v6 + 1;
-            v8 = v8 + 260;
-            if (v6 >= 1000) {
-                fn_009452ca(v3);
-                return v5;
+            j++;
+            current += 260;
+            if (j >= 1000) {
+                free_memory((s32)names);
+                return found;
             }
         }
     L27_l:;
         ;
-        fn_009452ca(v3);
-        v1 = 0;
-        v1 = 0;
-        if (v2 != 0) {
-            fn_00945a09(v2);
+        free_memory((s32)names);
+        zero = 0;
+        zero = 0;
+        if (out_file != 0) {
+            close_file((s32)out_file);
         }
     }
-    if (*&(*(s32 *)(whole_frame + 4)) != v1) {
-        fn_00932b00((u32)&(*(s32 *)(whole_frame + 4)));
+    if (frame.result != zero) {
+        flush_buffered((u32)&frame.result);
     }
     return 0;
 }

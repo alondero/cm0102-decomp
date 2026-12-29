@@ -1,51 +1,30 @@
-#include "match.h"
-
-extern "C" u8 g_00a11fbc[];
-extern "C" u8 g_00a11fd8[];
-extern "C" u8 g_00a12148[];
+#include "game.h"
 extern "C" u8 g_00ae23a8[];
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae23f4[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-extern "C" u8 g_00de1f64[];
-void fn_006181d0(s32, s32, s32, s8);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_004ae660(s32);
-    void fn_006aadb0(s32, s32, s32);
-    s32 fn_00785830(s8);
-};
 
-void T::fn_006aadb0(s32 a1, s32 a2, s32 a3)
+void ManagerManager::describe_referee_complaint_reaction(s32 news, s32 want_body, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    u8 local_78[120];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    if (a2 != 0) {
-        v8 = ((T *)a1)->fn_00785830(0);
-        v5 = ((T *)a1)->fn_00785830(1);
-        v2 = ((T *)a1)->fn_00785830(2);
-        v7 = ((T *)a1)->fn_00785830(3);
-        v4 = *(s32 *)g_00ae23f4 + v5 * 60;
-        v1 = *(s32 *)g_00ae23f4 + v2 * 60;
-        v6 = *(s32 *)g_00ae23bc + v7 * 110;
-        fn_006181d0(*(s32 *)g_00ae23a8 + v8 * 290, (u32)local_78, 120, 9);
-        if (v6 == *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768)) {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a12148, 100, 100, (u32)local_78, v4, v1);
+    char out[120];
+    PersonName *second_record;
+    PersonName *first_record;
+    Person *person;
+    if (want_body != 0) {
+        s32 nation_index = ((NewsObject *)news)->get_value(0);
+        s32 first_index = ((NewsObject *)news)->get_value(1);
+        s32 second_index = ((NewsObject *)news)->get_value(2);
+        s32 person_index = ((NewsObject *)news)->get_value(3);
+        first_record = &second_names[first_index];
+        second_record = &second_names[second_index];
+        person = (Person *)(*(s32 *)g_00ae23bc + person_index * 110);
+        get_nation_adjective((Nation *)(*(s32 *)g_00ae23a8 + nation_index * 290), out, 120, 9);
+        if ((s32)person == *(s32 *)((u32)page_managers + current_page * 768)) {
+            format_text(text_buffer, g_00a12148, 100, 100, out, first_record, second_record);
         } else {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a11fd8, 100, 100, 100, (u32)local_78, v4, v1);
+            format_text(text_buffer, g_00a11fd8, 100, 100, 100, out, first_record, second_record);
         }
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+        comp_text->set_text(text_buffer);
         return;
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a11fbc);
-    ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+    format_text(text_buffer, g_00a11fbc);
+    comp_text->set_text(text_buffer);
 }

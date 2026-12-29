@@ -1,36 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099ec20[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-s8 fn_004bf850(s8 a1, s8 a2, s16 a3, s16 a4)
+s8 interpolate_percentage(s8 first, s8 last, s16 index, s16 count)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    if (a4 == 1) {
-        v1 = (a1 + a2) / 2;
+    char file_type[256];
+    char file_name[256];
+    s8 percent;
+    if (count == 1) {
+        percent = (first + last) / 2;
     } else {
-        v1 = (a2 - a1) * a3 / (a4 - 1);
+        percent = (last - first) * index / (count - 1);
     }
-    if (v1 < 0 || v1 > 100) {
-        fn_00944cff((u32)g_0099ec20, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x256e);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        if (v1 < 0) {
+    if (percent < 0 || percent > 100) {
+        split_path(comp_util_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x256e);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        if (percent < 0) {
             return 0;
         }
-        if (v1 > 100) {
+        if (percent > 100) {
             return 100;
         }
     }
-    return v1;
+    return percent;
 }

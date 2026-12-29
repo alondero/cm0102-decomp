@@ -1,129 +1,120 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00ae2d0c;
-extern "C" s32 g_00b63d28;
-s8 fn_00543fd0(s32, s32, s32);
+#include "game.h"
 struct T {
-    s32 fn_0054cdb0(s32, s32);
-    s8 fn_0062ece0(s32);
-    s8 fn_0062ed30(s32);
-    void fn_007a2650(s32, s32, s32, s32);
-    s32 fn_007a2900(s32, s32);
+    s32 get_days_needed_to_judge(s32, s32);  // fn_007a2900
 };
-
+extern "C" s32 g_00b63d28;
 #pragma optimize("p", on)
-void T::fn_007a2650(s32 a1, s32 a2, s32 a3, s32 a4)
+
+void Physio::judge_player_fitness(Person *physio, Person *player, s32 out_flags, s32 out_injury)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    double v7;
-    double v8;
-    s32 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    u16 v14;
-    s8 v15;
-    s16 v16;
-    s32 v17;
-    *(s16 *)a3 = 0;
-    *(s8 *)a4 = -1;
-    if (*(s32 *)(a2 + 97) != 0) {
-        v17 = *(s32 *)(a1 + 105);
-        if (v17 != 0) {
-            v6 = (*(s32 *)a1 + *(s32 *)a2) % 120 - 60;
-            v5 = fn_00543fd0(a1, v17, 10);
-            v3 = v6 + v5 * 10;
-            if (v3 > *(s32 *)a2 % 40 - *(s8 *)(*(s32 *)(a2 + 97) + 45) + 75 && ((T *)g_00b63d28)->fn_0062ece0(a2) != 0) {
-                *(s8 *)a4 = ((T *)g_00b63d28)->fn_0062ed30(a2);
-            } else if (((T *)g_00b63d28)->fn_0062ece0(a2) > 1 && *(s16 *)(*(s32 *)(a2 + 97) + 13) > 0x128e) {
-                *(s8 *)a4 = ((T *)g_00b63d28)->fn_0062ed30(a2);
+    s8 natural_fitness;
+    Player *other_player_data;
+    s32 skill;
+    s32 value;
+    s8 staff_attribute_value;
+    s32 value_2;
+    double number;
+    double number_2;
+    Player *player_data;
+    s8 proneness;
+    s32 days_at_club;
+    Club *club;
+    s32 unused;
+    u16 value_3;
+    s8 recurring_level;
+    s16 value_4;
+    NonPlayer *staff_data;
+    *(s16 *)out_flags = 0;
+    *(s8 *)out_injury = -1;
+    if (player->player != 0) {
+        staff_data = physio->non_player;
+        if (staff_data != 0) {
+            value_2 = (*(s32 *)physio + *(s32 *)player) % 120 - 60;
+            staff_attribute_value = get_staff_attribute_value(physio, staff_data, 10);
+            skill = value_2 + staff_attribute_value * 10;
+            if (skill > *(s32 *)player % 40 - player->player->injury_proneness + 75 && ((Injury *)(T *)g_00b63d28)->get_recurring_level(player) != 0) {
+                *(s8 *)out_injury = ((Injury *)(T *)g_00b63d28)->get_recurring_type(player);
+            } else if (((Injury *)(T *)g_00b63d28)->get_recurring_level(player) > 1 && player->player->world_reputation > 0x128e) {
+                *(s8 *)out_injury = ((Injury *)(T *)g_00b63d28)->get_recurring_type(player);
             } else {
                 goto L9_l;
             }
-            *(s8 *)a3 = *(s8 *)a3 | 1;
+            *(s8 *)out_flags = *(s8 *)out_flags | 1;
         L9_l:;
             ;
-            v16 = *(s16 *)a3;
-            if ((s8)(v16 & 1) != 0 && (s8)(v16 & 16) == 0) {
-                v15 = ((T *)g_00b63d28)->fn_0062ece0(a2);
-                if (v15 > 1 && *(s8 *)(*(s32 *)(a2 + 97) + 45) + v15 > 15) {
-                    *(s8 *)(a3 + 1) = *(s8 *)(a3 + 1) | 1;
-                    v14 = *(u16 *)a3;
-                    if (*(s32 *)a1 % 146 == 0) {
-                        *(s16 *)a3 = (u8)v14 | (u8)(v14 >> 8 | 2) * 256;
+            value_4 = *(s16 *)out_flags;
+            if ((s8)(value_4 & 1) != 0 && (s8)(value_4 & 16) == 0) {
+                recurring_level = ((Injury *)(T *)g_00b63d28)->get_recurring_level(player);
+                if (recurring_level > 1 && player->player->injury_proneness + recurring_level > 15) {
+                    *(s8 *)(out_flags + 1) = *(s8 *)(out_flags + 1) | 1;
+                    value_3 = *(u16 *)out_flags;
+                    if (*(s32 *)physio % 146 == 0) {
+                        *(s16 *)out_flags = (u8)value_3 | (u8)(value_3 >> 8 | 2) * 256;
                     }
                 }
-                *(s8 *)(*(s32 *)a2 * 79 + g_00ae2d0c + 12) = *(s8 *)(*(s32 *)a2 * 79 + g_00ae2d0c + 12) | 1;
+                *(s8 *)(*(s32 *)player * 79 + (s32)person_contract_index + 12) = *(s8 *)(*(s32 *)player * 79 + (s32)person_contract_index + 12) | 1;
             }
-            v11 = ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(a2 + 62), *(s32 *)(a2 + 66));
-            if (*(s32 *)(a2 + 57) != *(s32 *)(a1 + 57)) {
-                v12 = club_of(a2);
-                if (v12 != *(s32 *)(a1 + 57)) {
-                    *(s8 *)a3 = *(s8 *)a3 | 128;
-                    v7 = (double)v3 * 0.4;
-                    v8 = (double)(v3 - 75);
-                    if (v7 >= v8) {
-                        v7 = v8;
+            days_at_club = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&player->joined_club, (Person *)player->joined_club.leap);
+            if (player->club != physio->club) {
+                club = club_of(player);
+                if (club != physio->club) {
+                    *(s8 *)out_flags = *(s8 *)out_flags | 128;
+                    number = (double)skill * 0.4;
+                    number_2 = (double)(skill - 75);
+                    if (number >= number_2) {
+                        number = number_2;
                     }
-                    v3 = (s32)v7;
+                    skill = (s32)number;
                     goto L28_l;
                 }
             }
-            if (((T *)self)->fn_007a2900(a1, a2) > v11) {
-                *(s8 *)a3 = *(s8 *)a3 | 16;
-                v4 = v3 - 50;
-                v3 = v3 / 2;
-                if (v3 >= v4) {
-                    v3 = v4;
+            if (((T *)this)->get_days_needed_to_judge((s32)physio, (s32)player) > days_at_club) {
+                *(s8 *)out_flags = *(s8 *)out_flags | 16;
+                value = skill - 50;
+                skill = skill / 2;
+                if (skill >= value) {
+                    skill = value;
                 }
             }
         L28_l:;
             ;
-            v9 = *(s32 *)(a2 + 97);
-            v10 = *(s8 *)(v9 + 45);
-            if (v10 < 4) {
-                if (v3 > -(v10 * 2) + 100) {
-                    *(s8 *)a3 = *(s8 *)a3 | 8;
+            player_data = player->player;
+            proneness = player_data->injury_proneness;
+            if (proneness < 4) {
+                if (skill > -(proneness * 2) + 100) {
+                    *(s8 *)out_flags = *(s8 *)out_flags | 8;
                     goto L39_l;
                 }
-                if (*(s16 *)(v9 + 13) > 0x109a) {
-                    *(s8 *)a3 = *(s8 *)a3 | 8;
+                if (player_data->world_reputation > 0x109a) {
+                    *(s8 *)out_flags = *(s8 *)out_flags | 8;
                     goto L39_l;
                 }
-            } else if (v10 > 17) {
-                if (v3 > v10 * 2 + 80) {
-                    *(s8 *)a3 = *(s8 *)a3 | 2;
+            } else if (proneness > 17) {
+                if (skill > proneness * 2 + 80) {
+                    *(s8 *)out_flags = *(s8 *)out_flags | 2;
                     goto L39_l;
                 }
-                if (*(s16 *)(v9 + 13) > 0x109a) {
-                    *(s8 *)a3 = *(s8 *)a3 | 2;
+                if (player_data->world_reputation > 0x109a) {
+                    *(s8 *)out_flags = *(s8 *)out_flags | 2;
                     goto L39_l;
                 }
             }
-            *(s8 *)a3 = *(s8 *)a3 | 4;
+            *(s8 *)out_flags = *(s8 *)out_flags | 4;
         L39_l:;
             ;
-            v2 = *(s32 *)(a2 + 97);
-            v1 = *(s8 *)(v2 + 52);
-            if (v1 > 15) {
-                if (v3 > -(v1 * 2) + 100) {
-                    *(s8 *)a3 = *(s8 *)a3 | 32;
+            other_player_data = player->player;
+            natural_fitness = other_player_data->natural_fitness;
+            if (natural_fitness > 15) {
+                if (skill > -(natural_fitness * 2) + 100) {
+                    *(s8 *)out_flags = *(s8 *)out_flags | 32;
                     return;
                 }
-                if (*(s16 *)(v2 + 13) > 0x128e && v1 > 17) {
-                    *(s8 *)a3 = *(s8 *)a3 | 32;
+                if (other_player_data->world_reputation > 0x128e && natural_fitness > 17) {
+                    *(s8 *)out_flags = *(s8 *)out_flags | 32;
                     return;
                 }
-            } else if (v1 < 6 && (v3 > v1 * 2 + 80 || *(s16 *)(v2 + 13) > 0x128e && v1 < 4)) {
-                *(s8 *)a3 = *(s8 *)a3 | 64;
+            } else if (natural_fitness < 6 && (skill > natural_fitness * 2 + 80 || other_player_data->world_reputation > 0x128e && natural_fitness < 4)) {
+                *(s8 *)out_flags = *(s8 *)out_flags | 64;
             }
         }
     }

@@ -1,19 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a15708[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-u32 fn_005e8290(s8 *, s8 *, u32);
-s8 *fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, void *, void *);
-
-u32 fn_006b6570(s16 code, u8 flag)
+u32 get_match_state_rank(s16 code, u8 flag)
 {
-    u8 scratch[512];
-    u32 eax;
+    char scratch[512];
     s8 *version;
     switch (code) {
     case 0:
@@ -31,9 +20,9 @@ u32 fn_006b6570(s16 code, u8 flag)
     default:
         break;
     }
-    fn_00944cff((u32)g_00a15708, 0, 0, (void *)(scratch + 256), (void *)scratch);
-    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), scratch + 256, scratch, 0x913);
-    eax = fn_005e8290((s8 *)g_009870e0, (s8 *)g_00ae24d0, 0);
-    *(u32 *)g_00b67a34 = 0;
+    split_path(match_day_source, 0, 0, &scratch[256], scratch);
+    print_to_text(message_text, error_format, version_text(), &scratch[256], scratch, 0x913);
+    u32 eax = show_message(error_title, message_text, 0);
+    *(u32 *)&left_button_down = 0;
     return eax | 0xff;
 }

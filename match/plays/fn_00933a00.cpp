@@ -1,47 +1,40 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s8 fn_0090c2f0(s32);
+    s32 fn_00946540(s32, s32) throw();
+}
 
-extern "C" u8 g_00ad6ad8[];
-s8 fn_0090c2f0(s32);
-extern "C" s32 fn_00946540(s32, s32);
-extern "C" s32 strcmp(s8 *, s8 *);
-
-u32 fn_00933a00(s32 a1, s32 a2)
+u32 match_wildcard(char *pattern, char *name)
 {
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    v4 = 0;
-    if (strcmp((s8 *)a2, (s8 *)g_00ad6ad8) != 0) {
-        if (strcmp((s8 *)a2, (s8 *)a1) != 0 && *(s8 *)a1 != 0) {
-            v1 = 0;
+    s32 name_pos = 0;
+    if (strcmp(name, g_00ad6ad8) != 0) {
+        if (strcmp(name, pattern) != 0 && *pattern != 0) {
+            s32 pattern_pos = 0;
             do {
-                v3 = *(s8 *)(v1 + a1);
-                if (v3 == 42) {
-                    if (*(s8 *)(v1 + a1 + 1) == 46) {
-                        while (*(s8 *)(v4 + a2) != 46 || fn_00946540(v4 + a2 + 1, 46) != 0) {
-                            if (*(s8 *)(v4 + a2) == 0) {
-                                goto L3_l;
+                s8 symbol = *(s8 *)(pattern_pos + (s32)pattern);
+                if (symbol == 42) {
+                    if (*(s8 *)(pattern_pos + (s32)pattern + 1) == 46) {
+                        while (*(s8 *)(name_pos + (s32)name) != 46 || here::fn_00946540(name_pos + (s32)name + 1, 46) != 0) {
+                            if (*(s8 *)(name_pos + (s32)name) == 0) {
+                                return 0;
                             }
-                            v4 = v4 + 1;
+                            name_pos++;
                         }
-                        v1 = v1 + 1;
+                        pattern_pos++;
                     } else {
-                        return *(s8 *)(v1 + a1 + 1) == 0;
+                        return *(s8 *)(pattern_pos + (s32)pattern + 1) == 0;
                     }
                 } else {
-                    v2 = fn_0090c2f0(*(s8 *)(v4 + a2));
-                    if (fn_0090c2f0(v3) != v2) {
-                        goto L3_l;
+                    s8 folded = here::fn_0090c2f0(*(s8 *)(name_pos + (s32)name));
+                    if (here::fn_0090c2f0(symbol) != folded) {
+                        return 0;
                     }
                 }
-                v1 = v1 + 1;
-                v4 = v4 + 1;
-            } while (*(s8 *)(v1 + a1) != 0);
+                pattern_pos++;
+                name_pos++;
+            } while (*(s8 *)(pattern_pos + (s32)pattern) != 0);
         }
         return 1;
     }
-L3_l:;
-    ;
     return 0;
 }

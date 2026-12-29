@@ -1,112 +1,83 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_009452ca(s32) throw();
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cd0a0[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_0053b900(s32);
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_005c5270();
-void fn_005c5290();
-struct T {
-    u32 fn_005c27a0();
-    void fn_005c2d40(s32, s32);
-    void fn_005c3040(s32, s32, s32);
-    void fn_005c4770(s32, s32, s32);
-    void fn_0068d040();
-};
-
-u32 T::fn_005c27a0()
+u32 Friendly::build_friendly_club_list()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s16 v11;
-    s32 v12;
-    s32 v13;
-    v4 = 0;
-    v2 = fn_00944e46(*(s32 *)g_00ae235c * 22);
-    if (v2 == 0) {
+    char unused[256];
+    char unused_2[256];
+    char *pointers;
+    char *entries;
+    CompScreens *comp_screens;
+    char *text;
+    char **count;
+    Club *clubs_2;
+    s32 result;
+    s16 entry_count = 0;
+    entries = (char *)allocate(club_count * 22);
+    if (entries == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cd0a0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 394);
-            v13 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(friendly_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 394);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v13;
+        return result;
     }
-    v12 = *(s32 *)g_00ae23b4;
-    for (v11 = 0; v11 < *(s32 *)g_00ae235c; v11 = v11 + 1) {
-        if (fn_0053b900(v12) == 0 && *(s32 *)(v12 + 83) != 0) {
-            *(s32 *)(v2 + v4 * 22) = *(s32 *)v12;
-            *(s8 *)(v2 + v4 * 22 + 4) = 0;
-            *(s8 *)(v2 + v4 * 22 + 5) = *(s16 *)(v12 + 128) / 500;
-            *(s32 *)(v2 + v4 * 22 + 6) = *(s32 *)*(s32 *)(v12 + 83);
-            *(s32 *)(v2 + v4 * 22 + 10) = 0;
-            *(s32 *)(v2 + v4 * 22 + 18) = 0;
-            *(s16 *)(v2 + v4 * 22 + 14) = -1;
-            *(s16 *)(v2 + v4 * 22 + 16) = -1;
-            v4 = v4 + 1;
+    clubs_2 = clubs;
+    for (s16 i = 0; i < club_count; i++) {
+        if (is_human_club(clubs_2) == 0 && clubs_2->nation != 0) {
+            *(s32 *)((s32)entries + entry_count * 22) = *(s32 *)clubs_2;
+            *(s8 *)((s32)entries + entry_count * 22 + 4) = 0;
+            *(s8 *)((s32)entries + entry_count * 22 + 5) = clubs_2->reputation / 500;
+            *(s32 *)((s32)entries + entry_count * 22 + 6) = *(s32 *)clubs_2->nation;
+            *(s32 *)((s32)entries + entry_count * 22 + 10) = 0;
+            *(s32 *)((s32)entries + entry_count * 22 + 18) = 0;
+            *(s16 *)((s32)entries + entry_count * 22 + 14) = -1;
+            *(s16 *)((s32)entries + entry_count * 22 + 16) = -1;
+            entry_count++;
         }
-        v12 = v12 + 581;
+        clubs_2++;
     }
-    v3 = v4;
-    fn_00945333(v2, v3, 22, (u32)fn_005c5270);
-    v1 = fn_00944e46(v3 * 4);
-    if (v4 > 0) {
-        v10 = v1;
-        v9 = v2;
-        v8 = v3;
+    s16 count_2 = entry_count;
+    here::fn_00945333((s32)entries, count_2, 22, (u32)compare_friendly_by_strength);
+    pointers = (char *)allocate(count_2 * 4);
+    if (entry_count > 0) {
+        count = (char **)pointers;
+        text = entries;
+        s32 count_3 = count_2;
         do {
-            *(s32 *)v10 = v9;
-            v9 = v9 + 22;
-            v10 = v10 + 4;
-            v8 = v8 - 1;
-        } while (v8 != 0);
+            *count = text;
+            text += 22;
+            count++;
+            count_3--;
+        } while (count_3 != 0);
     }
-    fn_00945333(v1, v3, 4, (u32)fn_005c5290);
-    ((T *)self)->fn_005c2d40(v1, v3);
-    ((T *)self)->fn_005c3040(v2, v1, v3);
-    ((T *)self)->fn_005c4770(v2, v1, v3);
-    if (v4 > 0) {
-        v6 = v2 + 18;
-        while (v3 != 0) {
-            v7 = *(s32 *)(v6 - 8);
-            if (v7 != 0) {
-                ((T *)v7)->fn_0068d040();
-                fn_00944c94(v7);
+    here::fn_00945333((s32)pointers, count_2, 4, (u32)compare_friendly_by_nation);
+    schedule_friendly_slots(pointers, count_2);
+    plan_friendly_matches(entries, pointers, count_2);
+    plan_friendly_round(entries, pointers, count_2);
+    if (entry_count > 0) {
+        s32 value = (s32)(entries + 18);
+        while (count_2 != 0) {
+            comp_screens = (CompScreens *)*(s32 *)(value - 8);
+            if (comp_screens != 0) {
+                comp_screens->delete_all_items();
+                delete_object((s32)comp_screens);
             }
-            v5 = *(s32 *)v6;
-            if (v5 != 0) {
-                ((T *)v5)->fn_0068d040();
-                fn_00944c94(v5);
+            s32 value_2 = *(s32 *)value;
+            if (value_2 != 0) {
+                ((CompScreens *)value_2)->delete_all_items();
+                delete_object(value_2);
             }
-            v6 = v6 + 22;
-            v3 = v3 - 1;
+            value += 22;
+            count_2--;
         }
     }
-    fn_009452ca(v2);
-    return fn_009452ca(v1);
+    here::fn_009452ca((s32)entries);
+    return here::fn_009452ca((s32)pointers);
 }

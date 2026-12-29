@@ -1,129 +1,125 @@
-#include "match.h"
+#include "game.h"
+struct T {
 
+};
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00b63c98;
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_006b61e0(s32);
-struct T {
-    s8 fn_0048db80(s32);
-    s32 fn_005fe420(s32);
-    void fn_005fe8d0();
-    u32 fn_006b5040();
-};
+namespace here {
+    s32 fn_00600a50(s32, s32, s32, s32, s32);
+}
 
-u32 T::fn_006b5040()
+u32 MatchDay::mark_human_matches()
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    ((T *)g_00b63c98)->fn_005fe8d0();
-    v24 = 0;
+    s32 i;
+    s32 *competition_entry;
+    s32 unused;
+    s32 nation_index;
+    s32 *nation_entry;
+    s32 unused_2;
+    s32 match_index;
+    s32 value;
+    s32 match;
+    s32 unused_3;
+    s32 fixture;
+    Person *person;
+    s32 value_2;
+    s32 value_3;
+    s32 count;
+    Comp *comp;
+    s32 value_4;
+    s32 national_job_nation;
+    Person *person_2;
+    Person *person_3;
+    Person *person_4;
+    Club *club;
+    s32 value_5;
+    s32 value_6;
+    ((HumanManager *)(T *)g_00b63c98)->clear_stale_pending_fixtures();
+    value_6 = 0;
     *(s8 *)(self + 41) = 0;
     *(s8 *)(self + 42) = 0;
     *(s32 *)(self + 43) = 0;
     if (*(s32 *)(self + 9) > 0) {
-        v1 = 0;
+        i = 0;
         while (1) {
-            v2 = *(s32 *)(self + 1) + v1 * 24;
-            v23 = v2 + 8;
-            *(s32 *)(v2 + 20) = v24;
-            v4 = *(s32 *)(v2 + 4);
-            if (v4 <= *(s32 *)v23) {
+            competition_entry = (s32 *)(*(s32 *)(self + 1) + i * 24);
+            value_5 = (s32)(competition_entry + 2);
+            competition_entry[5] = value_6;
+            nation_index = competition_entry[1];
+            if (nation_index <= *(s32 *)value_5) {
                 do {
-                    v5 = v4 * 84 + *(s32 *)(self + 13);
-                    v15 = 0;
-                    v17 = *(s32 *)v5;
-                    *(s32 *)(v5 + 12) = 0;
-                    *(s32 *)(v5 + 16) = 0;
-                    if (v17 > -1) {
-                        v16 = *(s32 *)(g_00adadfc + v17 * 4);
+                    nation_entry = (s32 *)(nation_index * 84 + *(s32 *)(self + 13));
+                    count = 0;
+                    value_4 = *nation_entry;
+                    nation_entry[3] = 0;
+                    nation_entry[4] = 0;
+                    if (value_4 > -1) {
+                        comp = (Comp *)*(s32 *)(g_00adadfc + value_4 * 4);
                         do {
-                            v21 = *(s32 *)g_00ae23bc;
-                            v20 = (*(s32 *)g_00ae2364 + v15 - 16) * 110 + v21;
-                            v19 = v20;
-                            v22 = *(s32 *)(v20 + 57);
-                            if (v22 == 0 || ((T *)v16)->fn_0048db80(v22) == 0) {
-                                v18 = *(s32 *)(v19 + 36);
-                                if (v18 == 0 || ((T *)v16)->fn_0048db80(v18) == 0) {
+                            person_4 = (Person *)*(s32 *)g_00ae23bc;
+                            person_3 = &person_4[person_count + count - 16];
+                            person_2 = person_3;
+                            club = person_3->club;
+                            if (club == 0 || comp->can_club_play_in(club) == 0) {
+                                national_job_nation = (s32)person_2->national_job_nation;
+                                if (national_job_nation == 0 || comp->can_club_play_in((Club *)national_job_nation) == 0) {
                                     goto L12_l;
                                 }
                             }
-                            *(s32 *)(v5 + 12) = 1;
+                            nation_entry[3] = 1;
                             *(s32 *)(self + 43) = 1;
                         L12_l:;
                             ;
-                            v15 = v15 + 1;
-                        } while (v15 < 16);
+                            count++;
+                        } while (count < 16);
                     }
-                    v7 = *(s32 *)(v5 + 4);
-                    if (v7 <= *(s32 *)(v5 + 8)) {
+                    match_index = nation_entry[1];
+                    if (match_index <= nation_entry[2]) {
                         do {
-                            v9 = v7 * 105 + *(s32 *)(self + 25);
-                            v13 = v9 + 68;
-                            v14 = v9 + 32;
-                            *(s32 *)(v9 + 83) = 0;
-                            v12 = fn_00600a50(*(s32 *)v14, 0, *(s8 *)v13, 0, 0);
-                            if (v12 == 0 && fn_00600a50(*(s32 *)(v9 + 36), 0, *(s8 *)(v9 + 69), v12, v12) == 0) {
-                                v11 = v9 + 4;
-                                if (((T *)g_00b63c98)->fn_005fe420(v11) == 0) {
-                                    if (fn_006b61e0(v11) != 0) {
-                                        v8 = 1;
+                            match = match_index * 105 + *(s32 *)(self + 25);
+                            value_2 = match + 68;
+                            value_3 = match + 32;
+                            *(s32 *)(match + 83) = 0;
+                            person = (Person *)here::fn_00600a50(*(s32 *)value_3, 0, *(s8 *)value_2, 0, 0);
+                            if (person == 0 && here::fn_00600a50(*(s32 *)(match + 36), 0, *(s8 *)(match + 69), (s32)person, (s32)person) == 0) {
+                                fixture = match + 4;
+                                if (((HumanManager *)(T *)g_00b63c98)->is_pending_for_any_manager(fixture) == 0) {
+                                    if (is_match_relevant_to_humans(fixture) != 0) {
+                                        value = 1;
                                         goto L25_l;
                                     }
                                     goto L26_l;
                                 }
                             }
-                            v8 = 1;
-                            *(s32 *)(v9 + 83) = 1;
-                            if (*(s32 *)(v2 + 20) == 0) {
+                            value = 1;
+                            *(s32 *)(match + 83) = 1;
+                            if (competition_entry[5] == 0) {
                                 *(s8 *)(self + 41) += 1;
                             }
-                            if (*(s32 *)(v5 + 16) == 0) {
+                            if (nation_entry[4] == 0) {
                                 *(s8 *)(self + 42) += 1;
                             }
-                            *(s32 *)(v2 + 20) = 1;
-                            *(s32 *)(v5 + 16) = 1;
+                            competition_entry[5] = 1;
+                            nation_entry[4] = 1;
                         L25_l:;
                             ;
-                            *(s32 *)(v5 + 12) = v8;
-                            *(s32 *)(self + 43) = v8;
+                            nation_entry[3] = value;
+                            *(s32 *)(self + 43) = value;
                         L26_l:;
                             ;
-                            v7 = v7 + 1;
-                        } while (v7 <= *(s32 *)(v5 + 8));
+                            match_index++;
+                        } while (match_index <= nation_entry[2]);
                     }
-                    v4 = v4 + 1;
-                } while (v4 <= *(s32 *)(v2 + 8));
+                    nation_index++;
+                } while (nation_index <= competition_entry[2]);
             }
-            v1 = v1 + 1;
-            if (v1 >= *(s32 *)(self + 9)) {
+            i++;
+            if (i >= *(s32 *)(self + 9)) {
                 break;
             }
-            v24 = 0;
+            value_6 = 0;
         }
     }
     return 1;

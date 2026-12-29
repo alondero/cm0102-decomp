@@ -1,14 +1,11 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-extern "C" u8 g_00de3028[];
-extern "C" s32 fn_0094a80f(s32, s32, s32, s32);
-
-extern "C" s32 fn_0094aa8c(s32 a1, s32 a2, s32 a3, s32 a4)
+extern "C" char *fn_0094aa8c(s32 value, char *text, s32 value_2, s32 value_3)
 {
-    s32 v1;
-    *(s8 *)g_00de3028 = 1;
-    v1 = fn_0094a80f(a1, a2, a3, a4);
-    *(s8 *)g_00de3028 = 0;
-    return v1;
+    char *result;
+    is_general_format = 1;
+    result = (char *)fn_0094a80f((double *)value, text, value_2, value_3);
+    is_general_format = 0;
+    return result;
 }

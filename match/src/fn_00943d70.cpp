@@ -1,40 +1,33 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_00943d70(s32 a1, s32 a2, s32 a3)
+void get_line_metrics(s32 font, s32 out_horizontal, s32 out_vertical)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    *(s32 *)a3 = 0;
-    *(s32 *)a2 = 0;
-    *(s16 *)(a2 + 20) = 0;
-    *(s16 *)(a2 + 22) = 0;
-    *(s16 *)(a3 + 20) = 0;
-    *(s16 *)(a3 + 22) = 0;
-    *(s16 *)(a2 + 20) = *(s16 *)(a1 + 52);
-    *(s16 *)(a2 + 22) = *(s16 *)(a1 + 54);
-    if (*(s32 *)(a1 + 24) != 0) {
-        *(s32 *)a2 = 1;
-        v4 = 0;
-        *(s16 *)(a2 + 4) = *(s16 *)(*(s32 *)(a1 + 24) + 8);
-        *(s16 *)(a2 + 6) = *(s16 *)(*(s32 *)(a1 + 24) + 10);
-        *(s16 *)(a2 + 8) = *(s16 *)(*(s32 *)(a1 + 24) + 12);
-        *(s16 *)(a2 + 10) = *(s16 *)(*(s32 *)(a1 + 24) + 14);
-        *(s32 *)(a2 + 12) = *(s16 *)(*(s32 *)(a1 + 24) + 24);
-        *(s32 *)(a2 + 16) = *(s16 *)(*(s32 *)(a1 + 24) + 22);
+    *(s32 *)out_vertical = 0;
+    *(s32 *)out_horizontal = 0;
+    *(s16 *)(out_horizontal + 20) = 0;
+    *(s16 *)(out_horizontal + 22) = 0;
+    *(s16 *)(out_vertical + 20) = 0;
+    *(s16 *)(out_vertical + 22) = 0;
+    *(s16 *)(out_horizontal + 20) = *(s16 *)(font + 52);
+    *(s16 *)(out_horizontal + 22) = *(s16 *)(font + 54);
+    if (*(s32 *)(font + 24) != 0) {
+        *(s32 *)out_horizontal = 1;
+        s32 doublings = 0;
+        *(s16 *)(out_horizontal + 4) = *(s16 *)(*(s32 *)(font + 24) + 8);
+        *(s16 *)(out_horizontal + 6) = *(s16 *)(*(s32 *)(font + 24) + 10);
+        *(s16 *)(out_horizontal + 8) = *(s16 *)(*(s32 *)(font + 24) + 12);
+        *(s16 *)(out_horizontal + 10) = *(s16 *)(*(s32 *)(font + 24) + 14);
+        *(s32 *)(out_horizontal + 12) = *(s16 *)(*(s32 *)(font + 24) + 24);
+        *(s32 *)(out_horizontal + 16) = *(s16 *)(*(s32 *)(font + 24) + 22);
         while (1) {
-            v6 = *(s32 *)(a2 + 12);
-            if (v6 < 0x10000 && v6 > -0x10000) {
-                v5 = *(s32 *)(a2 + 16);
-                if (v5 < 0x10000 && v5 > -0x10000) {
-                    *(s32 *)(a2 + 12) = v6 * 2;
-                    *(s32 *)(a2 + 16) = v5 * 2;
-                    v4 = v4 + 1;
-                    if (v4 >= 16) {
+            s32 rise = *(s32 *)(out_horizontal + 12);
+            if (rise < 0x10000 && rise > -0x10000) {
+                s32 run = *(s32 *)(out_horizontal + 16);
+                if (run < 0x10000 && run > -0x10000) {
+                    *(s32 *)(out_horizontal + 12) = rise * 2;
+                    *(s32 *)(out_horizontal + 16) = run * 2;
+                    doublings++;
+                    if (doublings >= 16) {
                         break;
                     }
                 } else {
@@ -45,24 +38,24 @@ void fn_00943d70(s32 a1, s32 a2, s32 a3)
             }
         }
     }
-    if (*(s32 *)(a1 + 28) != 0) {
-        *(s32 *)a3 = 1;
-        v1 = 0;
-        *(s16 *)(a3 + 4) = *(s16 *)(*(s32 *)(a1 + 28) + 8);
-        *(s16 *)(a3 + 6) = *(s16 *)(*(s32 *)(a1 + 28) + 10);
-        *(s16 *)(a3 + 8) = *(s16 *)(*(s32 *)(a1 + 28) + 12);
-        *(s16 *)(a3 + 10) = *(s16 *)(*(s32 *)(a1 + 28) + 14);
-        *(s32 *)(a3 + 12) = *(s16 *)(*(s32 *)(a1 + 28) + 24);
-        *(s32 *)(a3 + 16) = *(s16 *)(*(s32 *)(a1 + 28) + 22);
+    if (*(s32 *)(font + 28) != 0) {
+        *(s32 *)out_vertical = 1;
+        s32 vertical_doublings = 0;
+        *(s16 *)(out_vertical + 4) = *(s16 *)(*(s32 *)(font + 28) + 8);
+        *(s16 *)(out_vertical + 6) = *(s16 *)(*(s32 *)(font + 28) + 10);
+        *(s16 *)(out_vertical + 8) = *(s16 *)(*(s32 *)(font + 28) + 12);
+        *(s16 *)(out_vertical + 10) = *(s16 *)(*(s32 *)(font + 28) + 14);
+        *(s32 *)(out_vertical + 12) = *(s16 *)(*(s32 *)(font + 28) + 24);
+        *(s32 *)(out_vertical + 16) = *(s16 *)(*(s32 *)(font + 28) + 22);
         while (1) {
-            v3 = *(s32 *)(a3 + 12);
-            if (v3 < 0x10000 && v3 > -0x10000) {
-                v2 = *(s32 *)(a3 + 16);
-                if (v2 < 0x10000 && v2 > -0x10000) {
-                    *(s32 *)(a3 + 12) = v3 * 2;
-                    *(s32 *)(a3 + 16) = v2 * 2;
-                    v1 = v1 + 1;
-                    if (v1 >= 16) {
+            s32 vertical_rise = *(s32 *)(out_vertical + 12);
+            if (vertical_rise < 0x10000 && vertical_rise > -0x10000) {
+                s32 vertical_run = *(s32 *)(out_vertical + 16);
+                if (vertical_run < 0x10000 && vertical_run > -0x10000) {
+                    *(s32 *)(out_vertical + 12) = vertical_rise * 2;
+                    *(s32 *)(out_vertical + 16) = vertical_run * 2;
+                    vertical_doublings++;
+                    if (vertical_doublings >= 16) {
                         break;
                     }
                 } else {

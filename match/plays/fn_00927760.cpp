@@ -1,60 +1,52 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_00927760(s32, s8, u8, u8, u8);
-};
-
-s32 T::fn_00927760(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+char *WelPrmCup::update_club_placing(Club *club, s8 stage, u8 top_place, u8 second_place, u8 last_place)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    v3 = 5;
-    if (a2 < 5) {
-        if (a4 > 0) {
-            if (a4 > 2) {
-                if (a4 == 3) {
-                    a4 = 9;
+    char *record;
+    record = this->statistics->find_club_record(club);
+    s32 last = 5;
+    if (stage < 5) {
+        if (second_place > 0) {
+            if (second_place > 2) {
+                if (second_place == 3) {
+                    second_place = 9;
                 }
             } else {
-                a4 = 1;
+                second_place = 1;
             }
         }
-        switch (a5) {
+        switch (last_place) {
         case 2:
         case 3:
-            v3 = 13;
+            last = 13;
             break;
         default:
-            v3 = a5;
+            last = last_place;
             break;
         case 1:
             break;
         }
-        v2 = v3;
-        a5 = v3;
-        if (a3 > 0) {
-            if (a3 > 2) {
-                a5 = v2;
-                if (a3 == 3) {
-                    *(s8 *)(v1 + 117) = v3;
-                    *(s8 *)(v1 + 115) = 9;
-                    *(s8 *)(v1 + 116) = a4;
-                    return v1;
+        s8 last_value = last;
+        last_place = last;
+        if (top_place > 0) {
+            if (top_place > 2) {
+                last_place = last_value;
+                if (top_place == 3) {
+                    record[117] = last;
+                    record[115] = 9;
+                    record[116] = second_place;
+                    return record;
                 }
             } else {
-                *(s8 *)(v1 + 117) = v3;
-                *(s8 *)(v1 + 115) = 1;
-                *(s8 *)(v1 + 116) = a4;
-                return v1;
+                record[117] = last;
+                record[115] = 1;
+                record[116] = second_place;
+                return record;
             }
         }
     }
-    *(s8 *)(v1 + 117) = a5;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 116) = a4;
-    return v1;
+    record[117] = last_place;
+    record[115] = top_place;
+    record[116] = second_place;
+    return record;
 }

@@ -1,159 +1,120 @@
-#include "match.h"
-
-extern "C" u8 g_00987ff0[];
-extern "C" u8 g_0099c418[];
-extern "C" u8 g_0099c420[];
-extern "C" u8 g_0099c428[];
-extern "C" u8 g_0099c430[];
-extern "C" u8 g_0099c440[];
-extern "C" u8 g_0099c44c[];
-extern "C" u8 g_0099c45c[];
-extern "C" u8 g_0099c468[];
-extern "C" s32 g_009cf6e8;
-extern "C" s32 g_009cf6f8;
-extern "C" s32 g_00ae23d0;
-extern "C" s16 g_00ae3184;
-extern "C" s16 g_00aebdec;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c4c[];
-extern "C" s16 g_00b77c7a;
-extern "C" u8 g_00de1f64[];
-s32 fn_005e5cd0(s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-extern "C" void fn_00944c9f(s32, s32, ...);
+#include "game.h"
 struct T {
-    s16 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_008040a0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_00804100(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
 };
+namespace here {
+    s32 fn_005e5cd0(s32);
+}
 
-void fn_00494c60(s32 a1, s32 a2, s32 a3)
+void draw_seedings_view(Comp *comp, s32 top, s32 bottom)
 {
-    s16 v1;
-    s16 v2;
-    s8 v3;
-    s16 v4;
-    s16 v5;
-    s8 v6;
-    s32 v7;
-    s16 v8;
-    s8 v9;
-    s16 v10;
-    s8 v11;
-    s32 v12;
-    s16 v13;
-    u32 v14;
-    s16 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s16 v19;
-    s32 v20;
-    v19 = *(s16 *)(a1 + 54);
-    v2 = 0;
-    v2 = 0;
-    if (v19 > 0) {
-        v20 = *(s32 *)(a1 + 20) + 4;
-        v18 = v19;
+    s16 slot_count;
+    s8 column;
+    s8 *pointer;
+    s16 team_total = comp->field_36;
+    s16 seeded_count = 0;
+    seeded_count = 0;
+    if (team_total > 0) {
+        pointer = (s8 *)(comp->entry_records + 4);
+        s32 count = team_total;
         do {
-            if (*(s8 *)v20 != 0) {
-                v2 = v2 + 1;
+            if (*pointer != 0) {
+                seeded_count++;
             }
-            v20 = v20 + 6;
-            v18 = v18 - 1;
-        } while (v18 != 0);
+            pointer += 6;
+            count--;
+        } while (count != 0);
     }
-    v3 = (a3 - a2) / fn_005e5cd0(3);
-    if (v2 <= v3 * 2) {
-        v1 = v3 * 2;
+    s8 rows_per_column = (bottom - top) / here::fn_005e5cd0(3);
+    if (seeded_count <= rows_per_column * 2) {
+        slot_count = rows_per_column * 2;
     } else {
-        v1 = (v2 + 1) / 2 * 2;
+        slot_count = (seeded_count + 1) / 2 * 2;
     }
-    v10 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(110, a2, 780, a3, 4, 0, v3, 0, 0, 0, -1);
-    v5 = 0;
-    v6 = 0;
-    v13 = 0;
-    v16 = 0;
-    if (v1 > 0) {
-        v8 = v1;
+    s16 list = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, top, 780, bottom, 4, 0, rows_per_column, 0, 0, 0, -1);
+    s16 slot = 0;
+    s8 row = 0;
+    s16 team_index = 0;
+    s32 count_2 = 0;
+    if (slot_count > 0) {
+        s16 value = slot_count;
         while (1) {
-            v15 = *(s16 *)(a1 + 54);
-            if (v13 < v15) {
-                v17 = *(s32 *)(a1 + 20);
+            s16 value_2 = comp->field_36;
+            if (team_index < value_2) {
+                s32 entry_records = comp->entry_records;
                 do {
-                    if (*(s8 *)(v17 + v13 * 6 + 4) != 0) {
+                    if (*(s8 *)(entry_records + team_index * 6 + 4) != 0) {
                         break;
                     }
-                    v13 = v13 + 1;
-                } while (v13 < v15);
+                    team_index++;
+                } while (team_index < value_2);
             }
-            v7 = v8 / 2;
-            if (v16 < v7) {
-                v9 = 0;
+            s32 value_3 = value / 2;
+            if (count_2 < value_3) {
+                column = 0;
             } else {
-                v9 = 2;
-                v6 = v6 - v7;
+                column = 2;
+                row -= value_3;
             }
-            if (v13 < v15) {
-                v12 = v13 * 6;
-                fn_00944c9f((u32)g_00de1f64, (u32)g_00987ff0, *(s32 *)(*(s32 *)(a1 + 20) + v12) + 56);
-                if (fn_00600a50(*(s32 *)(*(s32 *)(a1 + 20) + v12), 0, 1, 0, 0) != 0) {
-                    ((T *)(u32)g_00b74450)->fn_008040a0(v10, v9, v6, 2, 0, 1, 3, g_00aebdec, (u32)g_00de1f64, 2005, *(s32 *)(*(s32 *)(a1 + 20) + v12));
+            if (team_index < value_2) {
+                s32 value_4 = team_index * 6;
+                print_to_text(text_buffer, text_format, *(s32 *)(comp->entry_records + value_4) + 56);
+                if (is_managed_by_human((Club *)*(s32 *)(comp->entry_records + value_4), 0, 1, 0, 0) != 0) {
+                    ((SearchEditSession *)&screens)->add_button(list, column, row, 2, 0, 1, 3, yellow_colour, text_buffer, 2005, *(s32 *)(comp->entry_records + value_4));
                 } else {
-                    ((T *)(u32)g_00b74450)->fn_008040a0(v10, v9, v6, 2, 0, 1, 3, g_00ae3184, (u32)g_00de1f64, 2005, *(s32 *)(*(s32 *)(a1 + 20) + v12));
+                    ((SearchEditSession *)&screens)->add_button(list, column, row, 2, 0, 1, 3, light_grey_colour, text_buffer, 2005, *(s32 *)(comp->entry_records + value_4));
                 }
-                v14 = *(s8 *)(*(s32 *)(a1 + 20) + v12 + 4) - 3;
-                switch ((s32)v14) {
+                u32 value_5 = *(s8 *)(comp->entry_records + value_4 + 4) - 3;
+                switch ((s32)value_5) {
                 case 0:
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099c468);
+                    format_text(text_buffer, g_0099c468);
                     break;
                 case 4:
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099c45c);
+                    format_text(text_buffer, g_0099c45c);
                     break;
                 case 5:
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099c44c);
+                    format_text(text_buffer, g_0099c44c);
                     break;
                 case 1:
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099c440);
+                    format_text(text_buffer, g_0099c440);
                     break;
                 case 2:
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099c430);
+                    format_text(text_buffer, g_0099c430);
                     break;
                 case 7:
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099c428);
+                    format_text(text_buffer, g_0099c428);
                     break;
                 case 8:
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099c420);
+                    format_text(text_buffer, g_0099c420);
                     break;
                 case 9:
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_0099c418);
+                    format_text(text_buffer, g_0099c418);
                     break;
                 default:
-                    *(s8 *)g_00de1f64 = 0;
+                    text_buffer[0] = 0;
                     break;
                 }
-                v11 = *(s8 *)(*(s32 *)(a1 + 20) + v12 + 4);
-                if (v11 == 4) {
-                    ((T *)(u32)g_00b74450)->fn_008040a0(v10, v9 + 1, v6, 2, 0, 12, 2, g_00aebdec, (u32)g_00de1f64, 2000, g_009cf6f8 * 107 + g_00ae23d0);
-                } else if (v11 == 5) {
-                    ((T *)(u32)g_00b74450)->fn_008040a0(v10, v9 + 1, v6, 2, 0, 12, 2, g_00aebdec, (u32)g_00de1f64, 2000, g_009cf6e8 * 107 + g_00ae23d0);
+                s8 value_6 = *(s8 *)(comp->entry_records + value_4 + 4);
+                if (value_6 == 4) {
+                    ((SearchEditSession *)&screens)->add_button(list, column + 1, row, 2, 0, 12, 2, yellow_colour, text_buffer, 2000, (s32)&competitions[g_009cf6f8]);
+                } else if (value_6 == 5) {
+                    ((SearchEditSession *)&screens)->add_button(list, column + 1, row, 2, 0, 12, 2, yellow_colour, text_buffer, 2000, (s32)&competitions[g_009cf6e8]);
                 } else {
-                    ((T *)(u32)g_00b74450)->fn_00804100(v10, v9 + 1, v6, 2, 0, 12, 2, g_00aebdec, (u32)g_00de1f64);
+                    ((SearchEditSession *)&screens)->add_label(list, column + 1, row, 2, 0, 12, 2, yellow_colour, text_buffer);
                 }
             } else {
-                ((T *)(u32)g_00b74450)->fn_00804100(v10, v9, v6, 2, 0, 1, 2, g_00ae3184, 0);
-                ((T *)(u32)g_00b74450)->fn_00804100(v10, v9 + 1, v6, 2, 0, 1, 2, g_00ae3184, 0);
+                ((SearchEditSession *)&screens)->add_label(list, column, row, 2, 0, 1, 2, light_grey_colour, 0);
+                ((SearchEditSession *)&screens)->add_label(list, column + 1, row, 2, 0, 1, 2, light_grey_colour, 0);
             }
-            v4 = v5 + 1;
-            v6 = v4;
-            v16 = v16 + 1;
-            v13 = v13 + 1;
-            if (v4 >= v1) {
+            s16 value_7 = slot + 1;
+            row = value_7;
+            count_2++;
+            team_index++;
+            if (value_7 >= slot_count) {
                 break;
             }
-            v8 = v1;
-            v5 = v4;
+            value = slot_count;
+            slot = value_7;
         }
     }
 }

@@ -1,143 +1,109 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
-
-s32 fn_009384f0(s32 a1)
+s32 move_point_to_intersection(Preferences *context)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    v12 = *(s32 *)(a1 + 8);
-    v5 = *(s32 *)(a1 + 32) - 4;
-    v20 = *(s32 *)v12;
-    v11 = *(s32 *)(v12 + 4);
-    v14 = *(s32 *)v5;
-    v10 = *(s32 *)(v5 - 4);
-    v5 = v5 - 4;
-    v19 = *(s32 *)(v20 + v10 * 4);
-    v9 = *(s32 *)(v11 + v10 * 4);
-    v7 = *(s32 *)(a1 + 12);
-    v5 = v5 - 4;
-    v13 = *(s32 *)(v11 + v14 * 4) - v9;
-    v8 = *(s32 *)v5;
-    v5 = v5 - 4;
-    v24 = *(s32 *)(v20 + v14 * 4) - v19;
-    v23 = *(s32 *)v7;
-    v4 = *(s32 *)v5;
-    v6 = *(s32 *)(v7 + 4);
-    v16 = v5 - 4;
-    v22 = *(s32 *)(v23 + v4 * 4);
-    v21 = *(s32 *)(v23 + v8 * 4) - v22;
-    v3 = *(s32 *)(v6 + v4 * 4);
-    v2 = *(s32 *)(v6 + v8 * 4) - v3;
-    v15 = *(s32 *)v16;
-    *(s32 *)(a1 + 32) = v16;
-    *(s8 *)(*(s32 *)(*(s32 *)(a1 + 16) + 40) + v15) = *(s8 *)(*(s32 *)(*(s32 *)(a1 + 16) + 40) + v15) | 3;
-    v18 = *(s32 *)(a1 + 16);
-    v25 = *(s32 *)v18;
-    v17 = *(s32 *)(v18 + 4);
-    if (v13 == 0) {
-        if (v21 == 0) {
-            *(s32 *)(v25 + v15 * 4) = v22;
-            *(s32 *)(v17 + v15 * 4) = v9;
-            return v9;
+    s32 *stack_ptr;
+    s32 *second_zone;
+    s32 *first_zone;
+    Person *new_stack;
+    s32 *target_zone;
+    s32 result;
+    s32 offset_y;
+    s32 cross_dy;
+    first_zone = (s32 *)context->favourite_clubs[1];
+    stack_ptr = (s32 *)((s32)context->favourite_staff[1] - 4);
+    s32 a_x = *first_zone;
+    s32 a_y = first_zone[1];
+    s32 value = *stack_ptr;
+    s32 value_2 = stack_ptr[-1];
+    stack_ptr--;
+    s32 start_x = ((s32 *)a_x)[value_2];
+    s32 start_y = ((s32 *)a_y)[value_2];
+    second_zone = (s32 *)context->favourite_clubs[2];
+    stack_ptr--;
+    s32 first_dy = ((s32 *)a_y)[value] - start_y;
+    s32 b_end = *stack_ptr;
+    stack_ptr--;
+    s32 first_dx = ((s32 *)a_x)[value] - start_x;
+    s32 b_x = *second_zone;
+    s32 b_start = *stack_ptr;
+    s32 b_y = second_zone[1];
+    new_stack = (Person *)(stack_ptr - 1);
+    s32 other_x = ((s32 *)b_x)[b_start];
+    s32 other_dx = ((s32 *)b_x)[b_end] - other_x;
+    s32 other_y = ((s32 *)b_y)[b_start];
+    s32 other_dy = ((s32 *)b_y)[b_end] - other_y;
+    s32 point = *(s32 *)new_stack;
+    context->favourite_staff[1] = new_stack;
+    *(s8 *)(*(s32 *)&context->disliked_clubs[0]->name[36] + point) = *(s8 *)(*(s32 *)&context->disliked_clubs[0]->name[36] + point) | 3;
+    target_zone = (s32 *)context->disliked_clubs[0];
+    s32 target_x = *target_zone;
+    s32 target_y = target_zone[1];
+    if (first_dy == 0) {
+        if (other_dx == 0) {
+            ((s32 *)target_x)[point] = other_x;
+            ((s32 *)target_y)[point] = start_y;
+            return start_y;
         }
-        v29 = v3 - v9;
-        v30 = -v2;
+        offset_y = other_y - start_y;
+        cross_dy = -other_dy;
     } else {
-        if (v24 == 0) {
-            if (v2 == 0) {
-                *(s32 *)(v25 + v15 * 4) = v19;
-                *(s32 *)(v17 + v15 * 4) = v3;
-                return v3;
+        if (first_dx == 0) {
+            if (other_dy == 0) {
+                ((s32 *)target_x)[point] = start_x;
+                ((s32 *)target_y)[point] = other_y;
+                return other_y;
             }
-            v29 = v22 - v19;
-            v30 = -v21;
-            goto L17_l;
-        }
-        v37 = v24;
-        if (v24 < 0) {
-            v37 = -v24;
-        }
-        v36 = v13;
-        if (v13 < 0) {
-            v36 = -v13;
-        }
-        if (v37 > v36) {
-            v35 = fn_00944840(v13, v24);
-            v29 = v3 - v9 - fn_009446e0(v22 - v19, v35);
-            v30 = fn_009446e0(v21, v35) - v2;
+            offset_y = other_x - start_x;
+            cross_dy = -other_dx;
         } else {
-            v34 = fn_00944840(v24, v13);
-            v29 = fn_009446e0(v3 - v9, v34) + v19 - v22;
-            v30 = v21 - fn_009446e0(v2, v34);
+            s32 dx_copy = first_dx;
+            if (first_dx < 0) {
+                dx_copy = -first_dx;
+            }
+            s32 value_3 = first_dy;
+            if (first_dy < 0) {
+                value_3 = -first_dy;
+            }
+            if (dx_copy > value_3) {
+                s32 result_2 = divide_fixed(first_dy, first_dx);
+                offset_y = other_y - start_y - multiply_fixed(other_x - start_x, result_2);
+                cross_dy = multiply_fixed(other_dx, result_2) - other_dy;
+            } else {
+                s32 result_3 = divide_fixed(first_dx, first_dy);
+                offset_y = multiply_fixed(other_y - start_y, result_3) + start_x - other_x;
+                cross_dy = other_dx - multiply_fixed(other_dy, result_3);
+            }
         }
     }
-L17_l:;
-    ;
-    if (v30 != 0) {
-        v33 = v29;
-        if (v29 < 0) {
-            v33 = -v29;
+    if (cross_dy != 0) {
+        s32 value_4 = offset_y;
+        if (offset_y < 0) {
+            value_4 = -offset_y;
         }
-        v32 = v30;
-        if (v30 < 0) {
-            v32 = -v30;
+        s32 value_5 = cross_dy;
+        if (cross_dy < 0) {
+            value_5 = -cross_dy;
         }
-        if (v33 < v32) {
-            v31 = fn_00944840(v29, v30);
-            *(s32 *)(v25 + v15 * 4) = fn_009446e0(v21, v31) + v22;
-            v27 = fn_009446e0(v2, v31);
-        } else if (v29 != 0) {
-            v28 = fn_00944840(v30, v29);
-            *(s32 *)(v25 + v15 * 4) = fn_00944840(v21, v28) + v22;
-            v27 = fn_00944840(v2, v28);
+        if (value_4 < value_5) {
+            s32 result_4 = divide_fixed(offset_y, cross_dy);
+            ((s32 *)target_x)[point] = multiply_fixed(other_dx, result_4) + other_x;
+            result = multiply_fixed(other_dy, result_4);
+        } else if (offset_y != 0) {
+            s32 result_5 = divide_fixed(cross_dy, offset_y);
+            ((s32 *)target_x)[point] = divide_fixed(other_dx, result_5) + other_x;
+            result = divide_fixed(other_dy, result_5);
         } else {
-            *(s32 *)(v25 + v15 * 4) = v22;
-            *(s32 *)(v17 + v15 * 4) = v3;
-            return v3;
+            ((s32 *)target_x)[point] = other_x;
+            ((s32 *)target_y)[point] = other_y;
+            return other_y;
         }
-        v26 = v27 + v3;
-        *(s32 *)(v17 + v15 * 4) = v26;
-        return v26;
+        s32 result_6 = result + other_y;
+        ((s32 *)target_y)[point] = result_6;
+        return result_6;
     }
-    *(s32 *)(v25 + v15 * 4) = (v24 >> 1) + v22 + (v21 >> 1) + v19 >> 1;
-    v1 = v3 + (v2 >> 1);
-    *(s32 *)(v17 + v15 * 4) = (v13 >> 1) + v1 + v9 >> 1;
-    return v1;
+    ((s32 *)target_x)[point] = (first_dx >> 1) + other_x + (other_dx >> 1) + start_x >> 1;
+    s32 result_7 = other_y + (other_dy >> 1);
+    ((s32 *)target_y)[point] = (first_dy >> 1) + result_7 + start_y >> 1;
+    return result_7;
 }

@@ -1,21 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_0079d3b0(u32);
-};
-
-u8 T::fn_0079d3b0(u32 argument)
+u8 OfficialsManager::get_last_official_mark(u32 argument)
 {
     u32 self = (u32)this;
-    u32 index;
-    u32 base;
-    u8 value;
+    char *base;
     if (argument == 0) {
         return 6;
     }
-    index = *(u32 *)argument;
-    base = *(u32 *)self;
-    value = *(u8 *)(base + index * 17 + 0x10);
+    u32 index = *(u32 *)argument;
+    base = (char *)*(u32 *)self;
+    u8 value = *(u8 *)((u32)base + index * 17 + 0x10);
     if (value == 0xff) {
         value = 7;
     }

@@ -1,10 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_004011f0(s32, s32);
-};
-
-void T::fn_004011f0(s32 a1, s32 a2)
+void AfricanNationsCup::ignore_slot43(s32 first, s32 second)
 {
-    s32 self = (s32)this;
 }

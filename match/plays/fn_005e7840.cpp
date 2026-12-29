@@ -1,99 +1,84 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
+namespace here {
+    void fn_005e7aa0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+}
 
-extern "C" s32 g_00aebde4;
-void fn_005e3730(s32, s32, s32, s32, s32, s32);
-void fn_005e7aa0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944c94(s32);
-extern "C" s32 fn_00944cf1(s32);
-
-void fn_005e7840(s32 a1, s32 a2, s32 a3, s32 a4, s8 a5, s16 a6)
+void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 colour)
 {
-    u8 whole_frame[128];
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    v15 = 0;
-    v10 = a1 + 1;
-    v4 = a2 + 1;
-    v9 = a3 - 1;
-    v5 = a4 - 1;
-    v14 = a5 & 4;
-    v1 = 0;
-    if (v14 != 0) {
-        v1 = fn_00944cf1(v5 * 8 - v4 * 8 + 24);
-        if (v1 != 0) {
-            v18 = v5 - v4 + 3;
-            v19 = v1;
-            if (v18 > 0) {
+    struct Frame {
+        u8 unused[4];
+        s32 values[4];
+        s32 values_2[27];
+    } frame;
+    char *object;
+    s32 *pointer;
+    s32 count;
+    s32 *pointer_2;
+    s32 count_2 = 0;
+    s32 value = left + 1;
+    s32 value_2 = top + 1;
+    s32 value_3 = right - 1;
+    s32 value_4 = bottom - 1;
+    s8 value_5 = style & 4;
+    object = 0;
+    if (value_5 != 0) {
+        object = allocate_object(value_4 * 8 - value_2 * 8 + 24);
+        if (object != 0) {
+            s32 count_3 = value_4 - value_2 + 3;
+            pointer_2 = (s32 *)object;
+            if (count_3 > 0) {
                 do {
-                    *(s32 *)v19 = 800;
-                    *(s32 *)(v19 + 4) = 0;
-                    v19 = v19 + 8;
-                    v18 = v18 - 1;
-                } while (v18 != 0);
+                    *pointer_2 = 800;
+                    pointer_2[1] = 0;
+                    pointer_2 += 2;
+                    count_3--;
+                } while (count_3 != 0);
             }
         }
     }
-    v17 = g_00aebde4;
-    *(s32 *)(*(u8 (*)[16])(whole_frame + 4)) = 0;
-    *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4) = 0;
-    *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = 800;
-    *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 12) = 600;
-    *(s32 *)(*(u8 (*)[108])(whole_frame + 20)) = 108;
-    if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)v17 + 100))(v17, (u32)(*(u8 (*)[16])(whole_frame + 4)), (u32)(*(u8 (*)[108])(whole_frame + 20)), 33, 0) == 0) {
-        v12 = *(s32 *)((*(u8 (*)[108])(whole_frame + 20)) + 36);
-        v3 = v5 - v4;
-        v11 = (v3 + 1) / 2;
-        v16 = (s16)(-(v11 * 2) + 3);
-        if (v11 > 0) {
-            v13 = 0;
+    s32 screen_surface_2 = screen_surface;
+    frame.values[0] = 0;
+    frame.values[1] = 0;
+    frame.values[2] = 800;
+    frame.values[3] = 600;
+    frame.values_2[0] = 108;
+    if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)frame.values, (u32)frame.values_2, 33, 0) == 0) {
+        s32 value_6 = frame.values_2[9];
+        s32 value_7 = value_4 - value_2;
+        s32 count_4 = (value_7 + 1) / 2;
+        s32 value_8 = (s16)(-(count_4 * 2) + 3);
+        if (count_4 > 0) {
+            count = 0;
             do {
-                if (v14 != 0 || (s8)(a5 & 2) != 0 || v13 % 6 < 4) {
-                    fn_005e7aa0(v12, v15, v11, v10, v4, v9, v5, a6, v1);
+                if (value_5 != 0 || (s8)(style & 2) != 0 || count % 6 < 4) {
+                    here::fn_005e7aa0(value_6, count_2, count_4, value, value_2, value_3, value_4, colour, (s32)object);
                 }
-                if (v16 < 0) {
-                    v16 = v16 + (s16)(v15 * 4 + 6);
+                if (value_8 < 0) {
+                    value_8 += (s16)(count_2 * 4 + 6);
                 } else {
-                    v16 = v16 + (s16)((v15 - v11) * 4 + 10);
-                    v11 = v11 - 1;
+                    value_8 += (s16)((count_2 - count_4) * 4 + 10);
+                    count_4--;
                 }
-                v15 = v15 + 1;
-                v13 = v13 + 1;
-            } while (v15 < v11);
+                count_2++;
+                count++;
+            } while (count_2 < count_4);
         } else {
-            v13 = 0;
+            count = 0;
         }
-        if (v11 != 0 && (v14 != 0 || (s8)(a5 & 2) != 0 || v13 % 6 < 4)) {
-            fn_005e7aa0(v12, v11, v11, v10, v4, v9, v5, a6, v1);
+        if (count_4 != 0 && (value_5 != 0 || (s8)(style & 2) != 0 || count % 6 < 4)) {
+            here::fn_005e7aa0(value_6, count_4, count_4, value, value_2, value_3, value_4, colour, (s32)object);
         }
-        ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)g_00aebde4 + 128))(g_00aebde4, 0);
-        if (v1 != 0) {
-            v8 = v1;
-            for (v6 = 0; v6 < v3 + 3; v6 = v6 + 1, v8 = v8 + 8) {
-                v7 = *(s32 *)(v8 + 4);
-                if (v7 != 0) {
-                    fn_005e3730(*(s32 *)(v8 + 4 - 4), v6 + v4 - 1, v7, v6 + v4 - 1, 2, a6);
+        ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
+        if (object != 0) {
+            pointer = (s32 *)object;
+            for (s32 i = 0; i < value_7 + 3; i = i + 1, pointer = pointer + 2) {
+                s32 value_9 = pointer[1];
+                if (value_9 != 0) {
+                    draw_line(*pointer, i + value_2 - 1, value_9, i + value_2 - 1, 2, colour);
                 }
             }
-            fn_00944c94(v1);
+            delete_object((s32)object);
         }
     }
 }

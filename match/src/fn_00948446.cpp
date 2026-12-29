@@ -1,9 +1,8 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-
-extern "C" u32 fn_00948446(s32 a1)
+extern "C" char *fn_00948446(s32 value)
 {
-    *(s32 *)a1 += 4;
-    return *(s32 *)(*(s32 *)a1 - 4);
+    *(s32 *)value += 4;
+    return (char *)*(s32 *)(*(s32 *)value - 4);
 }

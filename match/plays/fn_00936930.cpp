@@ -1,283 +1,219 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
-
-u32 fn_00936930(s32 a1, s32 a2, s32 a3)
+u32 scale_hinter_values(s32 hinter, s32 apply, s32 out_is_small)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s16 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s16 v28;
-    s16 v29;
-    s16 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s16 v43;
-    s32 v44;
-    s32 v45;
-    s16 v46;
-    s32 v47;
-    s32 v48;
-    s16 v49;
-    s32 v50;
-    s32 v51;
-    s16 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s16 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s16 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    s32 v65;
-    s32 v66;
-    s32 v67;
-    s32 v68;
-    v66 = 96;
-    v9 = *(s16 *)(a1 + 668);
-    v68 = a1 + 92;
-    v23 = *(s32 *)(a1 + 670) * 64;
-    *(s8 *)(a1 + 1090) = 1;
-    v11 = *(s32 *)(a1 + 674) * 64;
-    v67 = a1 + 476;
+    s32 *scaled_table;
+    s16 *x_widths;
+    s16 *y_widths;
+    s32 is_unordered;
+    s32 *scale_ptr;
+    s16 *word_ptr;
+    s32 *scaled_ptr;
+    s32 left = 96;
+    s16 units = *(s16 *)(hinter + 668);
+    scaled_ptr = (s32 *)(hinter + 92);
+    s32 x_scale = *(s32 *)(hinter + 670) * 64;
+    *(s8 *)(hinter + 1090) = 1;
+    s32 y_scale = *(s32 *)(hinter + 674) * 64;
+    word_ptr = (s16 *)(hinter + 476);
     do {
-        *(s32 *)v68 = 0;
-        *(s16 *)v67 = 0;
-        v67 = v67 + 2;
-        v68 = v68 + 4;
-        v66 = v66 - 1;
-    } while (v66 != 0);
-    v61 = *(s16 *)(a1 + 864);
-    *(s16 *)(a1 + 488) = v61;
-    v10 = v9 >> 1;
-    v60 = (v61 * v11 + v10) / v9;
-    v63 = v60;
-    if (*(s32 *)(a1 + 678) == 1) {
-        v63 = v60 + 9;
+        *scaled_ptr = 0;
+        *word_ptr = 0;
+        word_ptr = word_ptr + 1;
+        scaled_ptr = scaled_ptr + 1;
+        left = left - 1;
+    } while (left != 0);
+    s16 x_height = *(s16 *)(hinter + 864);
+    *(s16 *)(hinter + 488) = x_height;
+    s32 half_units = units >> 1;
+    s32 scaled_height = (x_height * y_scale + half_units) / units;
+    s32 rounded_height = scaled_height;
+    if (*(s32 *)(hinter + 678) == 1) {
+        rounded_height = scaled_height + 9;
     }
-    v62 = v63 + 32 & 0xffffffc0u;
-    *(s32 *)(a1 + 116) = v62;
-    v59 = v62 - v60;
-    v54 = 9;
+    s32 snapped_height = rounded_height + 32 & 0xffffffc0u;
+    *(s32 *)(hinter + 116) = snapped_height;
+    s32 height_shift = snapped_height - scaled_height;
+    s32 i = 9;
     do {
-        v64 = *(s16 *)(a1 + v54 * 6 + 846);
-        if (v54 == 2 && *(s32 *)(a1 + 678) == 1) {
-            v65 = *(s16 *)(a1 + 852) - *(s16 *)(a1 + 858);
-            if (v65 < 0) {
-                v65 = -v65;
+        s32 zone = *(s16 *)(hinter + i * 6 + 846);
+        if (i == 2 && *(s32 *)(hinter + 678) == 1) {
+            s32 zone_delta = *(s16 *)(hinter + 852) - *(s16 *)(hinter + 858);
+            if (zone_delta < 0) {
+                zone_delta = -zone_delta;
             }
-            if ((v65 * v11 + v10) / v9 <= 32) {
-                v64 = *(s16 *)(a1 + 852);
+            if ((zone_delta * y_scale + half_units) / units <= 32) {
+                zone = *(s16 *)(hinter + 852);
             }
         }
-        *(s16 *)(a1 + v54 * 4 + 476) = v64;
-        if (a2 != 0) {
-            v58 = (v64 * v11 + v10) / v9;
-            if (v54 == 3) {
-                if (*(s32 *)(a1 + 678) == 1) {
-                    v58 = v58 + 9;
+        *(s16 *)(hinter + i * 4 + 476) = zone;
+        if (apply != 0) {
+            s32 scaled_zone = (zone * y_scale + half_units) / units;
+            if (i == 3) {
+                if (*(s32 *)(hinter + 678) == 1) {
+                    scaled_zone = scaled_zone + 9;
                 }
-            } else if (v54 < 3 || v54 == 8) {
-                v58 = v58 + v59;
+            } else if (i < 3 || i == 8) {
+                scaled_zone = scaled_zone + height_shift;
             }
-            *(s32 *)(a1 + v54 * 8 + 92) = v58 + 32 & 0xffffffc0u;
+            *(s32 *)(hinter + i * 8 + 92) = scaled_zone + 32 & 0xffffffc0u;
         }
-        v57 = *(s16 *)(a1 + v54 * 6 + 850);
-        v56 = v57;
-        *(s16 *)(a1 + v54 * 4 + 478) = v57;
-        if (a2 != 0) {
-            v55 = 1;
-            if (v56 < 0) {
-                v56 = -v56;
-                v55 = -1;
+        s16 overshoot = *(s16 *)(hinter + i * 6 + 850);
+        s32 overshoot_abs = overshoot;
+        *(s16 *)(hinter + i * 4 + 478) = overshoot;
+        if (apply != 0) {
+            s32 sign = 1;
+            if (overshoot_abs < 0) {
+                overshoot_abs = -overshoot_abs;
+                sign = -1;
             }
-            *(s32 *)(a1 + v54 * 8 + 96) = ((v56 * v11 + v10) / v9 + 16 & 0xffffffc0u) * v55 + *(s32 *)(a1 + v54 * 8 + 92);
+            *(s32 *)(hinter + i * 8 + 96) = ((overshoot_abs * y_scale + half_units) / units + 16 & 0xffffffc0u) * sign + *(s32 *)(hinter + i * 8 + 92);
         }
-        v54 = v54 - 1;
-    } while (v54 >= 0);
-    v52 = *(s16 *)(a1 + 480);
-    v33 = a1 + 738;
-    *(s16 *)(a1 + 730) = v52;
-    v32 = 5;
-    v51 = v52 * v11 / v9;
-    *(s32 *)(a1 + 682) = v51;
-    v53 = *(s32 *)(a1 + 100);
-    *(s32 *)(a1 + 686) = v53;
-    *(s32 *)(a1 + 690) = v53 - v51;
-    v49 = *(s16 *)(a1 + 488);
-    *(s16 *)(a1 + 732) = v49;
-    v48 = v49 * v11 / v9;
-    *(s32 *)(a1 + 694) = v48;
-    v50 = *(s32 *)(a1 + 116);
-    *(s32 *)(a1 + 698) = v50;
-    *(s32 *)(a1 + 702) = v50 - v48;
-    v46 = *(s16 *)(a1 + 496);
-    *(s16 *)(a1 + 734) = v46;
-    v45 = v46 * v11 / v9;
-    *(s32 *)(a1 + 706) = v45;
-    v47 = *(s32 *)(a1 + 132);
-    *(s32 *)(a1 + 710) = v47;
-    *(s32 *)(a1 + 714) = v47 - v45;
-    v43 = *(s16 *)(a1 + 504);
-    *(s16 *)(a1 + 736) = v43;
-    v42 = v43 * v11 / v9;
-    *(s32 *)(a1 + 718) = v42;
-    v44 = *(s32 *)(a1 + 148);
-    *(s32 *)(a1 + 722) = v44;
-    v41 = v44 - v42;
-    *(s32 *)(a1 + 758) = v9;
-    *(s32 *)(a1 + 726) = v41;
-    *(s32 *)v33 = v11;
-    *(s32 *)(a1 + 778) = *(s32 *)(a1 + 690);
-    v38 = *(s32 *)(a1 + 698);
-    v40 = *(s32 *)(a1 + 686) - v38;
-    *(s32 *)(a1 + 794) = *(s32 *)(a1 + 726);
-    v37 = *(s16 *)(a1 + 732);
-    *(s32 *)(a1 + 742) = v40;
-    *(s32 *)(a1 + 754) = v11;
-    v39 = *(s16 *)(a1 + 730) - v37;
-    *(s32 *)(a1 + 774) = v9;
-    *(s32 *)(a1 + 762) = v39;
-    v36 = *(s32 *)(a1 + 710);
-    *(s32 *)(a1 + 746) = v38 - v36;
-    v35 = *(s16 *)(a1 + 734);
-    *(s32 *)(a1 + 766) = v37 - v35;
-    v34 = v35 - *(s16 *)(a1 + 736);
-    *(s32 *)(a1 + 750) = v36 - *(s32 *)(a1 + 722);
-    *(s32 *)(a1 + 770) = v34;
+        i = i - 1;
+    } while (i >= 0);
+    s16 top_value = *(s16 *)(hinter + 480);
+    scale_ptr = (s32 *)(hinter + 738);
+    *(s16 *)(hinter + 730) = top_value;
+    s32 n = 5;
+    s32 top_scaled = top_value * y_scale / units;
+    *(s32 *)(hinter + 682) = top_scaled;
+    s32 top_rounded = *(s32 *)(hinter + 100);
+    *(s32 *)(hinter + 686) = top_rounded;
+    *(s32 *)(hinter + 690) = top_rounded - top_scaled;
+    s16 upper_value = *(s16 *)(hinter + 488);
+    *(s16 *)(hinter + 732) = upper_value;
+    s32 upper_scaled = upper_value * y_scale / units;
+    *(s32 *)(hinter + 694) = upper_scaled;
+    s32 upper_rounded = *(s32 *)(hinter + 116);
+    *(s32 *)(hinter + 698) = upper_rounded;
+    *(s32 *)(hinter + 702) = upper_rounded - upper_scaled;
+    s16 lower_value = *(s16 *)(hinter + 496);
+    *(s16 *)(hinter + 734) = lower_value;
+    s32 lower_scaled = lower_value * y_scale / units;
+    *(s32 *)(hinter + 706) = lower_scaled;
+    s32 lower_rounded = *(s32 *)(hinter + 132);
+    *(s32 *)(hinter + 710) = lower_rounded;
+    *(s32 *)(hinter + 714) = lower_rounded - lower_scaled;
+    s16 bottom_value = *(s16 *)(hinter + 504);
+    *(s16 *)(hinter + 736) = bottom_value;
+    s32 bottom_scaled = bottom_value * y_scale / units;
+    *(s32 *)(hinter + 718) = bottom_scaled;
+    s32 bottom_rounded = *(s32 *)(hinter + 148);
+    *(s32 *)(hinter + 722) = bottom_rounded;
+    s32 bottom_shift = bottom_rounded - bottom_scaled;
+    *(s32 *)(hinter + 758) = units;
+    *(s32 *)(hinter + 726) = bottom_shift;
+    *scale_ptr = y_scale;
+    *(s32 *)(hinter + 778) = *(s32 *)(hinter + 690);
+    s32 upper_target = *(s32 *)(hinter + 698);
+    s32 top_gap = *(s32 *)(hinter + 686) - upper_target;
+    *(s32 *)(hinter + 794) = *(s32 *)(hinter + 726);
+    s32 upper_height = *(s16 *)(hinter + 732);
+    *(s32 *)(hinter + 742) = top_gap;
+    *(s32 *)(hinter + 754) = y_scale;
+    s32 top_upper_span = *(s16 *)(hinter + 730) - upper_height;
+    *(s32 *)(hinter + 774) = units;
+    *(s32 *)(hinter + 762) = top_upper_span;
+    s32 lower_target = *(s32 *)(hinter + 710);
+    *(s32 *)(hinter + 746) = upper_target - lower_target;
+    s32 lower_height = *(s16 *)(hinter + 734);
+    *(s32 *)(hinter + 766) = upper_height - lower_height;
+    s32 low_span = lower_height - *(s16 *)(hinter + 736);
+    *(s32 *)(hinter + 750) = lower_target - *(s32 *)(hinter + 722);
+    *(s32 *)(hinter + 770) = low_span;
     do {
-        *(s32 *)(v33 + 60) = fn_00944840(*(s32 *)v33, *(s32 *)(v33 + 20));
-        v33 = v33 + 4;
-        v32 = v32 - 1;
-    } while (v32 != 0);
-    *(s32 *)(a1 + 782) = *(s32 *)(a1 + 698) + *(s32 *)(a1 + 686) - fn_009446e0(*(s32 *)(a1 + 802), *(s16 *)(a1 + 732) + *(s16 *)(a1 + 730)) + 1 >> 1;
-    *(s32 *)(a1 + 786) = *(s32 *)(a1 + 710) + *(s32 *)(a1 + 698) - fn_009446e0(*(s32 *)(a1 + 806), *(s16 *)(a1 + 734) + *(s16 *)(a1 + 732)) + 1 >> 1;
-    v31 = fn_009446e0(*(s32 *)(a1 + 810), *(s16 *)(a1 + 734) + *(s16 *)(a1 + 736));
-    v28 = *(s16 *)(a1 + 732);
-    *(s32 *)(a1 + 790) = *(s32 *)(a1 + 710) + *(s32 *)(a1 + 722) - v31 + 1 >> 1;
-    *(s32 *)(a1 + 822) = *(s16 *)(a1 + 730);
-    *(s32 *)(a1 + 826) = v28;
-    v29 = *(s16 *)(a1 + 734);
-    *(s32 *)(a1 + 830) = v29;
-    v30 = *(s16 *)(a1 + 736);
-    *(s32 *)(a1 + 834) = v30;
-    if (v30 <= v29 && v29 <= v28 && v28 <= *(s16 *)(a1 + 730)) {
-        v27 = 0;
+        scale_ptr[15] = divide_fixed(*scale_ptr, scale_ptr[5]);
+        scale_ptr = scale_ptr + 1;
+        n = n - 1;
+    } while (n != 0);
+    *(s32 *)(hinter + 782) = *(s32 *)(hinter + 698) + *(s32 *)(hinter + 686) - multiply_fixed(*(s32 *)(hinter + 802), *(s16 *)(hinter + 732) + *(s16 *)(hinter + 730)) + 1 >> 1;
+    *(s32 *)(hinter + 786) = *(s32 *)(hinter + 710) + *(s32 *)(hinter + 698) - multiply_fixed(*(s32 *)(hinter + 806), *(s16 *)(hinter + 734) + *(s16 *)(hinter + 732)) + 1 >> 1;
+    s32 middle_value = multiply_fixed(*(s32 *)(hinter + 810), *(s16 *)(hinter + 734) + *(s16 *)(hinter + 736));
+    s16 upper_word = *(s16 *)(hinter + 732);
+    *(s32 *)(hinter + 790) = *(s32 *)(hinter + 710) + *(s32 *)(hinter + 722) - middle_value + 1 >> 1;
+    *(s32 *)(hinter + 822) = *(s16 *)(hinter + 730);
+    *(s32 *)(hinter + 826) = upper_word;
+    s16 lower_word = *(s16 *)(hinter + 734);
+    *(s32 *)(hinter + 830) = lower_word;
+    s16 bottom_word = *(s16 *)(hinter + 736);
+    *(s32 *)(hinter + 834) = bottom_word;
+    if (bottom_word <= lower_word && lower_word <= upper_word && upper_word <= *(s16 *)(hinter + 730)) {
+        is_unordered = 0;
     } else {
-        v27 = 1;
+        is_unordered = 1;
     }
-    v25 = a1 + 906;
-    *(s32 *)(a1 + 838) = v27;
-    v21 = 0;
+    y_widths = (s16 *)(hinter + 906);
+    *(s32 *)(hinter + 838) = is_unordered;
+    s32 j = 0;
     do {
-        v26 = (s16)(v21 + 72);
-        v24 = *(s16 *)v25;
-        *(s16 *)(a1 + v26 * 2 + 476) = v24;
-        if (a2 != 0 && v24 != 0) {
-            v22 = (v24 * v23 + v10) / v9;
-            if (v22 < 33) {
-                v22 = 33;
+        s32 y_slot = (s16)(j + 72);
+        s16 y_width = *y_widths;
+        ((s16 *)hinter)[y_slot + 238] = y_width;
+        if (apply != 0 && y_width != 0) {
+            s32 y_scaled = (y_width * x_scale + half_units) / units;
+            if (y_scaled < 33) {
+                y_scaled = 33;
             }
-            *(s32 *)(a1 + v26 * 4 + 92) = v22;
+            ((s32 *)hinter)[y_slot + 23] = y_scaled;
         }
-        v21 = v21 + 1;
-        v25 = v25 + 2;
-    } while (v21 < 12);
-    v17 = *(s32 *)(a1 + 380);
-    v19 = a1 + 92;
-    v15 = 1;
+        j = j + 1;
+        y_widths = y_widths + 1;
+    } while (j < 12);
+    s32 y_standard = *(s32 *)(hinter + 380);
+    s32 scaled_base = hinter + 92;
+    s32 k = 1;
     do {
-        v18 = (s16)(v15 + 72);
-        v16 = *(s32 *)(v19 + v18 * 4);
-        if (v16 != 0) {
-            v20 = v17 - v16;
-            if (v20 < 0) {
-                v20 = -v20;
+        s32 y_index = (s16)(k + 72);
+        s32 y_value = ((s32 *)scaled_base)[y_index];
+        if (y_value != 0) {
+            s32 y_gap = y_standard - y_value;
+            if (y_gap < 0) {
+                y_gap = -y_gap;
             }
-            if (v20 <= 32) {
-                v16 = v17;
+            if (y_gap <= 32) {
+                y_value = y_standard;
             }
-            *(s32 *)(v19 + v18 * 4) = v16;
+            ((s32 *)scaled_base)[y_index] = y_value;
         }
-        v15 = v15 + 1;
-    } while (v15 < 12);
-    v13 = a1 + 930;
-    v7 = 0;
+        k = k + 1;
+    } while (k < 12);
+    x_widths = (s16 *)(hinter + 930);
+    s32 m = 0;
     do {
-        v14 = (s16)(v7 + 84);
-        v12 = *(s16 *)v13;
-        *(s16 *)(a1 + v14 * 2 + 476) = v12;
-        if (a2 != 0 && v12 != 0) {
-            v8 = (v12 * v11 + v10) / v9;
-            if (v8 < 33) {
-                v8 = 33;
+        s32 x_slot = (s16)(m + 84);
+        s16 x_width = *x_widths;
+        ((s16 *)hinter)[x_slot + 238] = x_width;
+        if (apply != 0 && x_width != 0) {
+            s32 x_scaled = (x_width * y_scale + half_units) / units;
+            if (x_scaled < 33) {
+                x_scaled = 33;
             }
-            *(s32 *)(a1 + v14 * 4 + 92) = v8;
+            ((s32 *)hinter)[x_slot + 23] = x_scaled;
         }
-        v7 = v7 + 1;
-        v13 = v13 + 2;
-    } while (v7 < 12);
-    v4 = *(s32 *)(a1 + 428);
-    v1 = a1 + 92;
-    v2 = 1;
+        m = m + 1;
+        x_widths = x_widths + 1;
+    } while (m < 12);
+    s32 x_standard = *(s32 *)(hinter + 428);
+    scaled_table = (s32 *)(hinter + 92);
+    s32 n2 = 1;
     do {
-        v5 = (s16)(v2 + 84);
-        v3 = *(s32 *)(v1 + v5 * 4);
-        if (v3 != 0) {
-            v6 = v4 - v3;
-            if (v6 < 0) {
-                v6 = -v6;
+        s32 x_index = (s16)(n2 + 84);
+        s32 x_value = scaled_table[x_index];
+        if (x_value != 0) {
+            s32 x_gap = x_standard - x_value;
+            if (x_gap < 0) {
+                x_gap = -x_gap;
             }
-            if (v6 <= 32) {
-                v3 = v4;
+            if (x_gap <= 32) {
+                x_value = x_standard;
             }
-            *(s32 *)(v1 + v5 * 4) = v3;
+            scaled_table[x_index] = x_value;
         }
-        v2 = v2 + 1;
-    } while (v2 < 12);
-    *(s8 *)a3 = *(s32 *)(v1 + 288) < 96;
-    if (*(s32 *)(a1 + 1096) != 0) {
-        *(s8 *)a3 = 0;
+        n2 = n2 + 1;
+    } while (n2 < 12);
+    *(s8 *)out_is_small = scaled_table[72] < 96;
+    if (*(s32 *)(hinter + 1096) != 0) {
+        *(s8 *)out_is_small = 0;
     }
     return 0;
 }

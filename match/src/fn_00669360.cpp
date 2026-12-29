@@ -1,55 +1,33 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009eaff4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b63d60[];
-extern "C" u8 g_00b63d64[];
-extern "C" u8 g_00b67a34[];
-s32 fn_0053b900(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-u8 fn_00669360(s32 a1)
+u8 get_club_nation_slot(Club *club)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    if (fn_0053b900(a1) == 0) {
-        v4 = *(s32 *)(a1 + 83);
-        if (v4 != 0 && *(s8 *)(v4 + 284) != 0) {
-            v2 = 0;
-            while (v2 < 35) {
-                if (*(s32 *)((u32)g_00b63d60 + v2 * 72) == v4) {
-                    return v2;
+    char unused[256];
+    char unused_2[256];
+    Nation *nation;
+    Nation *nation_2;
+    if (is_human_club(club) == 0) {
+        nation_2 = club->nation;
+        if (nation_2 != 0 && nation_2->league_selected != 0) {
+            s8 result = 0;
+            while (result < 35) {
+                if (*(s32 *)((u32)nation_season_table + result * 72) == (s32)nation_2) {
+                    return result;
                 }
-                v2 = v2 + 1;
+                result++;
             }
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_009eaff4, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 621);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+            REPORT_ERROR(key_nation_source, 621);
             return 0;
         }
     }
-    if (fn_0053b900(a1) == 0) {
-        v3 = *(s32 *)(a1 + 83);
-        v1 = 0;
-        while (v1 < 35) {
-            if (v3 != 0 && *(s32 *)((u32)g_00b63d64 + v1 * 72) == *(s32 *)(v3 + 113)) {
-                return v1;
+    if (is_human_club(club) == 0) {
+        nation = club->nation;
+        s8 result_2 = 0;
+        while (result_2 < 35) {
+            if (nation != 0 && *(s32 *)((u32)nation_slot_continents + result_2 * 72) == (s32)nation->continent) {
+                return result_2;
             }
-            v1 = v1 + 1;
+            result_2++;
         }
         return 3;
     }

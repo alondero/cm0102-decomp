@@ -1,50 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b67a44[];
-extern "C" u8 g_00b67a50[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    void fn_0069b790(s32, s32, s32, s32);
-    void fn_0069ba50(s32, s32);
-    void fn_006b5040();
-    s32 fn_007ff010(s32);
-};
-
-s32 fn_006b1f70(s32 a1)
+s32 accept_job_offer_click(s32 widget)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    v3 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v9 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v9 == 1) {
+    Club *club;
+    MatchDay *match_day_2;
+    club = (Club *)screens.get_page_value(0);
+    s32 value = row_first_or_usual((u32)&screens, (s16)widget);
+    if (value == 1) {
         return -9;
     }
-    v5 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v5 == 2) {
-        ((T *)*(s32 *)g_00b67a44)->fn_0069b790(v3, 2, 0, 0);
-        v4 = *(s32 *)g_00b67a50;
-        if (v4 != 0) {
-            ((T *)v4)->fn_006b5040();
+    s32 value_2 = row_first_or_usual((u32)&screens, (s16)widget);
+    if (value_2 == 2) {
+        manager_manager->remove_manager(club, 2, 0, 0);
+        match_day_2 = match_day;
+        if (match_day_2 != 0) {
+            match_day_2->mark_human_matches();
         }
-        ((T *)*(s32 *)g_00b67a44)->fn_0069ba50(v3, *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768));
+        manager_manager->open_manager_vacancy(club, (Person *)*(s32 *)((u32)page_managers + current_page * 768));
         return -9;
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 result = run_menubar_action(widget);
+    if (result == 0) {
+        s32 result_2 = follow_screen_link(widget);
+        return result_2;
     }
-    return v2;
+    return result;
 }

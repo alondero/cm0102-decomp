@@ -1,45 +1,39 @@
-#include "match.h"
-
-extern "C" u8 g_00b74450[];
-extern "C" void fn_00944c94(s32);
+#include "game.h"
 struct T {
-    void fn_00453bc0();
-    void fn_005a8f60();
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
+    void do_nothing_finland_awards();  // fn_005a8f60
 };
 
-void fn_0071c170()
+void close_past_match_screen()
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (((T *)(u32)g_00b74450)->fn_007ff010(45) != 0) {
-        v3 = ((T *)(u32)g_00b74450)->fn_007ff010(45);
-        if (v3 != 0) {
-            ((T *)v3)->fn_005a8f60();
-            fn_00944c94(v3);
+    ClubScreens *stats;
+    ClubScreens *popup;
+    char *report;
+    if (screens.get_page_value(45) != 0) {
+        report = (char *)screens.get_page_value(45);
+        if (report != 0) {
+            ((T *)report)->do_nothing_finland_awards();
+            delete_object((s32)report);
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(45, 0, 0);
+        screens.set_page_value(45, 0, 0);
     }
-    if (((T *)(u32)g_00b74450)->fn_007ff010(29) != 0) {
-        v2 = ((T *)(u32)g_00b74450)->fn_007ff010(29);
-        if (v2 != 0) {
-            ((T *)v2)->fn_00453bc0();
-            fn_00944c94(v2);
+    if (screens.get_page_value(29) != 0) {
+        popup = (ClubScreens *)screens.get_page_value(29);
+        if (popup != 0) {
+            popup->destroy_pages();
+            delete_object((s32)popup);
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(29, 0, 0);
+        screens.set_page_value(29, 0, 0);
     }
-    if (((T *)(u32)g_00b74450)->fn_007ff010(31) != 0) {
-        fn_00944c94(((T *)(u32)g_00b74450)->fn_007ff010(31));
-        ((T *)(u32)g_00b74450)->fn_007ff270(31, 0, 0);
+    if (screens.get_page_value(31) != 0) {
+        delete_object(screens.get_page_value(31));
+        screens.set_page_value(31, 0, 0);
     }
-    if (((T *)(u32)g_00b74450)->fn_007ff010(32) != 0) {
-        v1 = ((T *)(u32)g_00b74450)->fn_007ff010(32);
-        if (v1 != 0) {
-            ((T *)v1)->fn_00453bc0();
-            fn_00944c94(v1);
+    if (screens.get_page_value(32) != 0) {
+        stats = (ClubScreens *)screens.get_page_value(32);
+        if (stats != 0) {
+            stats->destroy_pages();
+            delete_object((s32)stats);
         }
-        ((T *)(u32)g_00b74450)->fn_007ff270(32, 0, 0);
+        screens.set_page_value(32, 0, 0);
     }
 }

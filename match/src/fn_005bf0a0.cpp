@@ -3,7 +3,7 @@
 extern "C" u8 g_009cf5cc[];
 extern "C" u8 g_009cf5d4[];
 struct T {
-    u32 fn_005bf0a0();
+    u32 fn_005bf0a0();  // set_up_rules_2
 };
 struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual u32 call(u32, u8 *, u8 *, u32); };
 
@@ -11,11 +11,6 @@ u32 T::fn_005bf0a0()
 {
     u8 *object = (u8 *)this;
     u8 *self;
-    u32 matched;
-    u32 vtable;
-    u32 global_a;
-    u32 global_b;
-    u32 result;
     u32 (__fastcall *slot)(u8 *, u32, u8 *, u8 *, u32);
     self = object;
     *(u16 *)(self + 0x3c) = 2;

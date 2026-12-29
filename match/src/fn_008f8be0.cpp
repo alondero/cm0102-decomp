@@ -1,19 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_008f8c30();
-void fn_008f9080();
-struct T {
-    u32 fn_007fe600(u32, u32, u32, u32, u32);
-    u32 fn_007ff270(u32, u32, u32);
-};
-
-void fn_008f8be0(u32 argument)
+void open_trial_offer_screen(Person *argument)
 {
-    if (!((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_008f8c30, (u32)fn_008f9080, 1, 0, 0)) {
+    if (!screens.open_page((u32)draw_trial_offer_screen, (char *)(u32)click_trial_offer_screen, 1, 0, 0)) {
         0;
         return;
     }
-    ((T *)(u32)g_00b74450)->fn_007ff270(0, argument, 0);
-    ((T *)(u32)g_00b74450)->fn_007ff270(1, 2, 0);
+    screens.set_page_value(0, (s32)argument, 0);
+    screens.set_page_value(1, 2, 0);
 }

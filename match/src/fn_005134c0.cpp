@@ -1,20 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_0049cc10();
-void fn_00513a20();
-struct T {
-    u32 fn_007fe600(u32, u32, u32, u32, u32);
-    u32 fn_007ff270(u32, u32, u32);
-};
-
-u32 fn_005134c0()
+u32 open_uefa_coefficients_screen_cro_a1()
 {
-    u32 result;
-    result = ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_00513a20, (u32)fn_0049cc10, 0, 0, 0);
+    u32 result = screens.open_page((u32)show_web_sites, (char *)(u32)click_uefa_coefficients_screen, 0, 0, 0);
     if (result) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, 0, 0);
-        result = ((T *)(u32)g_00b74450)->fn_007ff270(1, 0, 0);
+        screens.set_page_value(0, 0, 0);
+        result = screens.set_page_value(1, 0, 0);
     }
     return result;
 }

@@ -1,105 +1,75 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8b908[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    s32 fn_00896c60(s32, s32, s32, s32);
-    s32 fn_00897990(s32, s8, s8, s32);
-    void fn_00897bb0(s32, s8, s8, s32, s32);
-    s32 fn_00897dc0(s32, s8, s32);
-    void fn_00897ee0(s32, s8, s32, s32);
-    s32 fn_008982b0(s32, s32);
-};
-
-s32 T::fn_00896c60(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 Tactics::remove_player_from_tactics(Club *club, Person *person, s32 reserve, s32 clear_roles)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    if (a1 == 0) {
+    s32 *saved;
+    if (club == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_00a8b908, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 845);
+                char file_name[256];
+                split_path(tactics_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 845);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    if (a2 == 0) {
+    if (person == 0) {
         {
-            u8 local_200_2[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_00a8b908, 0, 0, (u32)local_200_2, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_2, (u32)local_100_2, 853);
+                char file_type_2[256];
+                split_path(tactics_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 853);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v8 = ((T *)self)->fn_008982b0(a1, a3);
-    if (v8 == -1) {
+    s32 slot = get_tactics_slot(club, reserve);
+    if (slot == -1) {
         return 0;
     }
-    v6 = 0;
-    v1 = 0;
-    while (v6 < 80) {
-        v7 = v8 * 145 + v6 + *(s32 *)(self + 1537) + 2;
-        if (*(s32 *)v7 == *(s32 *)a2) {
-            *(s32 *)v7 = -1;
-            v1 = 1;
+    s32 offset = 0;
+    s32 removed = 0;
+    while (offset < 80) {
+        s32 entry = slot * 145 + offset + (s32)this->club_tactics + 2;
+        if (*(s32 *)entry == *(s32 *)person) {
+            *(s32 *)entry = -1;
+            removed = 1;
         }
-        v6 = v6 + 4;
+        offset += 4;
     }
-    if (a4 != 0) {
-        if (((T *)self)->fn_00897dc0(a1, 0, a3) == a2) {
-            ((T *)self)->fn_00897ee0(a1, 0, 0, a3);
+    if (clear_roles != 0) {
+        if (get_penalty_order_taker(club, 0, reserve) == person) {
+            set_penalty_order_taker(club, 0, 0, reserve);
         }
-        if (((T *)self)->fn_00897dc0(a1, 1, a3) == a2) {
-            ((T *)self)->fn_00897ee0(a1, 1, 0, a3);
+        if (get_penalty_order_taker(club, 1, reserve) == person) {
+            set_penalty_order_taker(club, 1, 0, reserve);
         }
-        v4 = 0;
-        do {
-            v5 = 0;
+        for (s8 role = 0; role < 5; role++) {
+            s8 column = 0;
             do {
-                if (((T *)self)->fn_00897990(a1, v4, v5, a3) == a2) {
-                    ((T *)self)->fn_00897bb0(a1, v4, v5, 0, a3);
-                    v1 = 1;
+                if (get_set_piece_taker(club, role, column, reserve) == person) {
+                    set_set_piece_taker(club, role, column, 0, reserve);
+                    removed = 1;
                 }
-                v5 = v5 + 1;
-            } while (v5 < 2);
-            v4 = v4 + 1;
-        } while (v4 < 5);
+                column++;
+            } while (column < 2);
+        }
     }
-    if (*(s8 *)(self + 1520) != 0) {
-        v3 = self + 56;
-        v2 = 16;
-        do {
-            if (*(s32 *)v3 != 0 && *(s32 *)(v3 - 8) == a1 && *(s32 *)(v3 - 4) == a3) {
-                *(s32 *)v3 = 0;
-                *(s8 *)(self + 1520) -= 1;
+    if (this->field_5f0 != 0) {
+        saved = (s32 *)((s32)this + 56);
+        for (s32 i = 16; i != 0; i--) {
+            if (*saved != 0 && saved[-2] == (s32)club && saved[-1] == reserve) {
+                *saved = 0;
+                this->field_5f0--;
             }
-            v3 = v3 + 92;
-            v2 = v2 - 1;
-        } while (v2 != 0);
+            saved += 23;
+        }
     }
-    return v1;
+    return removed;
 }

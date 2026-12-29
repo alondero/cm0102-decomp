@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_008b4e00(s32 a1, s32 a2)
+s32 compare_person_ids(s32 left, s32 right)
 {
-    return *(s32 *)a1 - *(s32 *)a2;
+    return *(s32 *)left - *(s32 *)right;
 }

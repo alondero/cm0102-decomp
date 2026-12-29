@@ -1,71 +1,39 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a6a360[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-void fn_004b07d0();
-struct T {
-    void fn_004a2540(s32, s32);
-    void fn_007a13e0();
-};
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-void T::fn_007a13e0()
+void Olympics::rank_entrants()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    if (*(s32 *)(self + 8) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a6a360, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1101);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    Club **sorted_clubs;
+    if (this->statistics == 0) {
+        REPORT_ERROR(olympics_source, 1101);
         return;
     }
-    v1 = fn_00944e46(*(s32 *)(self + 242) * 4);
-    if (v1 == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a6a360, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1109);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    sorted_clubs = (Club **)allocate(this->field_f2 * 4);
+    if (sorted_clubs == 0) {
+        REPORT_ERROR(olympics_source, 1109);
         return;
     }
-    memcpy((s32 *)v1, (s32 *)*(s32 *)(self + 238), *(s32 *)(self + 242) * 4);
-    fn_00945333(v1, *(s32 *)(self + 242), 4, (u32)fn_004b07d0);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)v1, 1);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 4), 2);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 8), 3);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 12), 3);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 16), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 20), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 24), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 28), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 32), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 36), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 40), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 44), 9);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 48), 13);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 52), 13);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 56), 13);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + 60), 13);
-    fn_009452ca(v1);
+    memcpy((s32 *)sorted_clubs, (s32 *)this->field_ee, this->field_f2 * 4);
+    here::fn_00945333((s32)sorted_clubs, this->field_f2, 4, (u32)compare_club_reputation_nulls_last);
+    this->statistics->add_club_result(*sorted_clubs, 1);
+    this->statistics->add_club_result(sorted_clubs[1], 2);
+    this->statistics->add_club_result(sorted_clubs[2], 3);
+    this->statistics->add_club_result(sorted_clubs[3], 3);
+    this->statistics->add_club_result(sorted_clubs[4], 5);
+    this->statistics->add_club_result(sorted_clubs[5], 5);
+    this->statistics->add_club_result(sorted_clubs[6], 5);
+    this->statistics->add_club_result(sorted_clubs[7], 5);
+    this->statistics->add_club_result(sorted_clubs[8], 9);
+    this->statistics->add_club_result(sorted_clubs[9], 9);
+    this->statistics->add_club_result(sorted_clubs[10], 9);
+    this->statistics->add_club_result(sorted_clubs[11], 9);
+    this->statistics->add_club_result(sorted_clubs[12], 13);
+    this->statistics->add_club_result(sorted_clubs[13], 13);
+    this->statistics->add_club_result(sorted_clubs[14], 13);
+    this->statistics->add_club_result(sorted_clubs[15], 13);
+    free_memory((s32)sorted_clubs);
 }

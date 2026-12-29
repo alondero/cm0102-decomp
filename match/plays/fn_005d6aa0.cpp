@@ -1,99 +1,81 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 g_00ad9c6c;
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae1080[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23b4[];
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae2c90[];
 extern "C" s32 g_00b63d28;
-extern "C" s32 g_00de1f44;
-s32 fn_00547810(s32, s32);
-s32 fn_00547840(s32, s32);
-s32 fn_0090cfc0(s32);
 struct T {
-    s8 fn_00418f60(s32, s32);
-    void fn_0041a360(s32);
-    s32 fn_004cf5a0(s32);
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_0054cdb0(s32, s32);
-    void fn_005d6aa0();
-    s8 fn_0062c400(s32);
-    s32 fn_008b39f0(s32);
+
 };
 
-void T::fn_005d6aa0()
+void GameConfig::check_players_going_awol()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s32 v10;
-    s8 v11;
-    s8 v12;
-    s32 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    v2 = *(s32 *)g_00ae2364;
-    v1 = v2 / 250;
-    v4 = fn_0090cfc0(v2 - v1 - 1);
-    v3 = *(s32 *)g_00ae23bc + v4 * 110;
-    if (v1 > 0) {
+    s32 left;
+    s32 person_count_2;
+    Person *person;
+    s32 start;
+    s8 professionalism;
+    s32 club_contract;
+    Club *club_now;
+    s32 unused;
+    s8 patience;
+    Club **joined_club;
+    s8 score;
+    s8 work_rate;
+    Player *player;
+    s8 professionalism_2;
+    Club *club;
+    Person *contract;
+    TrainingManager *player_schedule;
+    person_count_2 = person_count;
+    left = person_count_2 / 250;
+    start = random_below(person_count_2 - left - 1);
+    person = (Person *)(*(s32 *)g_00ae23bc + start * 110);
+    if (left > 0) {
         do {
-            if (*(s32 *)(v3 + 97) != 0 && *(s8 *)(v3 + 61) == 11) {
-                v16 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v3);
-                *(s32 *)g_00ae1080 = v16;
-                if (v16 != 0) {
-                    v15 = *(s32 *)g_00ae23b4 + *(s32 *)(v16 + 4) * 581;
-                    if (v15 != 0 && ((T *)g_00ad9c6c)->fn_00418f60(v3, 0) == 0) {
-                        v17 = ((T *)g_00de1f44)->fn_008b39f0(v3);
-                        if (v17 != 0 && *(s8 *)(v17 + 21) != 0 && ((T *)g_00b63d28)->fn_0062c400(v3) != 2) {
-                            v13 = *(s32 *)(v3 + 97);
-                            v14 = *(s8 *)(v3 + 91);
-                            v12 = *(s8 *)(v13 + 68);
-                            v11 = *(s8 *)(v13 + 47) + *(s8 *)(v3 + 24) + v14 + v12;
-                            if (v14 == 1) {
-                                v11 = v11 - 5;
+            if (person->player != 0 && person->club_job == 11) {
+                contract = contract_manager_2->find_contract(person);
+                found_contract = contract;
+                if (contract != 0) {
+                    club = &clubs[(s32)contract->first_name];
+                    if (club != 0 && ((Awol *)(T *)g_00ad9c6c)->is_person_awol(person, 0) == 0) {
+                        player_schedule = training_manager->get_player_schedule(person);
+                        if (player_schedule != 0 && player_schedule->field_15 != 0 && ((Injury *)(T *)g_00b63d28)->get_injury_state(person) != 2) {
+                            player = person->player;
+                            professionalism_2 = person->professionalism;
+                            work_rate = player->work_rate;
+                            score = player->leadership + *(s8 *)&person->year_of_birth + professionalism_2 + work_rate;
+                            if (professionalism_2 == 1) {
+                                score -= 5;
                             }
-                            if (v12 == 1) {
-                                v11 = v11 - 5;
+                            if (work_rate == 1) {
+                                score -= 5;
                             }
-                            if (fn_00547840(*(s32 *)(v15 + 207), v3) != 0) {
-                                v11 = v11 - 5;
+                            if (is_disliked_person_of(club->manager, person) != 0) {
+                                score -= 5;
                             }
-                            if (fn_00547810(*(s32 *)(v15 + 207), v3) != 0) {
-                                v11 = v11 + 2;
+                            if (is_favourite_person_of(club->manager, person) != 0) {
+                                score += 2;
                             }
-                            v9 = *(s8 *)(v3 + 91);
-                            if (v9 < 8 && *(s8 *)(*(s32 *)(v3 + 97) + 47) < 8 && v11 < 43) {
-                                v10 = v3 + 62;
-                                if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)v10, *(s32 *)(v10 + 4)) < 30) {
-                                    v9 = v9 + 100;
-                                } else if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)v10, *(s32 *)(v10 + 4)) < 90) {
-                                    v9 = v9 + 50;
-                                } else if (((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)v10, *(s32 *)(v10 + 4)) < 180) {
-                                    v9 = v9 + 25;
+                            patience = person->professionalism;
+                            if (patience < 8 && person->player->leadership < 8 && score < 43) {
+                                joined_club = (Club **)&person->joined_club;
+                                if (((DbFiles *)&game_date)->get_days_since(*joined_club, (Person *)joined_club[1]) < 30) {
+                                    patience += 100;
+                                } else if (((DbFiles *)&game_date)->get_days_since(*joined_club, (Person *)joined_club[1]) < 90) {
+                                    patience += 50;
+                                } else if (((DbFiles *)&game_date)->get_days_since(*joined_club, (Person *)joined_club[1]) < 180) {
+                                    patience += 25;
                                 }
-                                if (fn_0090cfc0(v9) == 0) {
+                                if (random_below(patience) == 0) {
                                     goto L40_l;
                                 }
                             }
-                            if (*(s8 *)(v3 + 91) < 10) {
-                                v7 = club_of(v3);
-                                v6 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v3, v7);
-                                if (v6 != 0) {
-                                    if (((*(s32 *)(v6 + 69) & 0x8000) == 0 || fn_0090cfc0(*(s8 *)(v3 + 91)) != 0) && ((*(s32 *)(v6 + 69) & 0x30000) == 0 || fn_0090cfc0(*(s8 *)(v3 + 91)) != 0)) {
-                                        v5 = *(s8 *)(v3 + 91);
-                                        if (v5 >= 5 || (*(s32 *)(v6 + 69) & 0x7800) == 0 || fn_0090cfc0(v5) != 0) {
+                            if (person->professionalism < 10) {
+                                club_now = club_of(person);
+                                club_contract = contract_manager_2->find_contract_with_club(person, club_now);
+                                if (club_contract != 0) {
+                                    if (((*(s32 *)(club_contract + 69) & 0x8000) == 0 || random_below(person->professionalism) != 0) && ((*(s32 *)(club_contract + 69) & 0x30000) == 0 || random_below(person->professionalism) != 0)) {
+                                        professionalism = person->professionalism;
+                                        if (professionalism >= 5 || (*(s32 *)(club_contract + 69) & 0x7800) == 0 || random_below(professionalism) != 0) {
                                             goto L41_l;
                                         }
                                     }
@@ -105,15 +87,15 @@ void T::fn_005d6aa0()
                             }
                         L40_l:;
                             ;
-                            ((T *)g_00ad9c6c)->fn_0041a360(v3);
+                            ((Awol *)(T *)g_00ad9c6c)->check_return_fitness(person);
                         }
                     }
                 }
             }
         L41_l:;
             ;
-            v3 = v3 + 110;
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            person++;
+            left--;
+        } while (left != 0);
     }
 }

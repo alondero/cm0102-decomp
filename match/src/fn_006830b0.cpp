@@ -1,54 +1,35 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae1050[];
 extern "C" u8 g_00ae2a38[];
-extern "C" u8 g_00b67a44[];
-extern "C" u8 g_00dd7ef0[];
-struct T {
-    void fn_004cd120(s32, s32);
-    void fn_00599e00(s32, s32, s32, s32);
-    s32 fn_005a0590(s32);
-    void fn_006830b0(s32, s32, s32);
-    void fn_0069ba50(s32, s32);
-    s32 fn_0085add0(s32, s32);
-};
 
-void T::fn_006830b0(s32 a1, s32 a2, s32 a3)
+void League::move_club_to_division(Club *club, Competition *competition, s32 check_manager)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    v7 = ((T *)*(s32 *)g_00dd7ef0)->fn_0085add0(a1, 0);
-    *(s32 *)(a1 + 91) = *(s32 *)(a1 + 87);
-    *(s32 *)(a1 + 87) = a2;
-    if (v7 == 0 && ((T *)*(s32 *)g_00dd7ef0)->fn_0085add0(a1, v7) != 0) {
-        v6 = 1;
+    s32 notify_players;
+    s32 has_numbered_squad_2 = squad_numbers->has_numbered_squad(club, 0);
+    club->last_division = club->division;
+    club->division = competition;
+    if (has_numbered_squad_2 == 0 && squad_numbers->has_numbered_squad(club, has_numbered_squad_2) != 0) {
+        notify_players = 1;
     } else {
-        v6 = 0;
+        notify_players = 0;
     }
-    ((T *)*(s32 *)g_00ae1050)->fn_004cd120(a1, v6);
-    if (a3 != 0 && *(s32 *)(a1 + 207) == 0) {
-        ((T *)*(s32 *)g_00b67a44)->fn_0069ba50(a1, 0);
+    contract_manager_2->clear_pending_listings(club, notify_players);
+    if (check_manager != 0 && club->manager == 0) {
+        manager_manager->open_manager_vacancy(club, 0);
     }
-    if (a2 != 0) {
+    if (competition != 0) {
         if (*(s32 *)g_00adadfc != 0) {
-            v2 = *(s32 *)a2;
-            v4 = *(s32 *)(*(s32 *)g_00adadfc + v2 * 4);
-            if (v4 != 0 && *(s32 *)(a1 + 105) != 0 && *(s8 *)(v4 + 67) == 2) {
-                v3 = *(s16 *)(v4 + 226);
-                if (v3 != -1) {
-                    ((T *)((T *)*(s32 *)g_00ae2a38)->fn_005a0590(a1))->fn_00599e00(*(s16 *)(v4 + 228), v3, v2, 0);
+            s32 date = *(s32 *)competition;
+            s32 value = ((s32 *)*(s32 *)g_00adadfc)[date];
+            if (value != 0 && club->stadium != 0 && *(s8 *)(value + 67) == 2) {
+                s16 capacity_wanted = *(s16 *)(value + 226);
+                if (capacity_wanted != -1) {
+                    ((Finance2 *)((Finance *)*(s32 *)g_00ae2a38)->get_club_finances(club))->expand_stadium(*(s16 *)(value + 228), capacity_wanted, date, 0);
                 }
             }
         }
-        if (*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)a2 * 4) != 0 && *(s8 *)(a1 + 100) == 3) {
-            *(s8 *)(a1 + 100) = 2;
+        if (((s32 *)*(s32 *)g_00adadfc)[*(s32 *)competition] != 0 && club->professional_status == 3) {
+            club->professional_status = 2;
         }
     }
 }

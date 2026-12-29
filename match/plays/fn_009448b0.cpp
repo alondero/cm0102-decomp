@@ -1,222 +1,219 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
-
-u32 fn_009448b0(s32 a1, s32 a2)
+u32 get_vector_length(s32 value, s32 value_2)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    u32 v9;
-    s32 v10;
-    u32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    u32 v17;
-    s32 v18;
-    u32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    u32 v25;
-    s32 v26;
-    u32 v27;
-    s32 v28;
-    if (a1 < 0) {
-        a1 = -a1;
+    s32 third_guess;
+    s32 second_guess;
+    s32 guess;
+    s32 product_x_sign;
+    s32 ratio_x;
+    s32 sign_x;
+    s32 divisor;
+    s32 estimate;
+    u32 abs_x;
+    s32 scaled;
+    u32 leftover;
+    s32 magnitude_x;
+    s32 product_y_sign;
+    s32 ratio_y;
+    s32 sign_y;
+    s32 divisor_y;
+    u32 abs_y;
+    s32 scaled_y;
+    u32 remainder_y;
+    s32 magnitude_y;
+    s32 product_sign;
+    s32 quotient_three;
+    s32 sign_three;
+    s32 divisor_three;
+    u32 numerator;
+    s32 scaled_three;
+    u32 remainder_three;
+    s32 magnitude;
+    if (value < 0) {
+        value = -value;
     }
-    if (a2 < 0) {
-        a2 = -a2;
+    if (value_2 < 0) {
+        value_2 = -value_2;
     }
-    if (a1 != 0) {
-        if (a2 == 0) {
-            return a1;
+    if (value != 0) {
+        if (value_2 == 0) {
+            return value;
         }
-        if (a1 > a2) {
-            v8 = (a2 >> 1) + a1;
+        if (value > value_2) {
+            estimate = (value_2 >> 1) + value;
         } else {
-            v8 = (a1 >> 1) + a2;
+            estimate = (value >> 1) + value_2;
         }
-        if (a1 < 0) {
-            v9 = -a1;
-            v6 = -1;
-            v7 = v8;
-            if (v8 < 0) {
-                v6 = 1;
+        if (value < 0) {
+            abs_x = -value;
+            sign_x = -1;
+            divisor = estimate;
+            if (estimate < 0) {
+                sign_x = 1;
             } else {
                 goto L16_l;
             }
         } else {
-            v6 = 1;
-            v7 = v8;
-            v9 = a1;
-            if (v8 < 0) {
-                v6 = -1;
-                v9 = a1;
+            sign_x = 1;
+            divisor = estimate;
+            abs_x = value;
+            if (estimate < 0) {
+                sign_x = -1;
+                abs_x = value;
             } else {
                 goto L16_l;
             }
         }
-        v7 = -v8;
+        divisor = -estimate;
     L16_l:;
         ;
-        v11 = v9 % (u32)v7;
-        if (v11 > 0xffff) {
-            v10 = v7;
+        leftover = abs_x % (u32)divisor;
+        if (leftover > 0xffff) {
+            scaled = divisor;
             do {
-                v11 = v11 >> 1;
-                v10 = v10 >> 1;
-            } while (v11 > 0xffff);
+                leftover = leftover >> 1;
+                scaled = scaled >> 1;
+            } while (leftover > 0xffff);
         } else {
-            v10 = v7;
+            scaled = divisor;
         }
-        v5 = (v11 * 0x10000 / (u32)v10 + v9 / (u32)v7 * 0x10000) * v6;
-        if (a1 < 0) {
-            v12 = -a1;
-            v4 = -1;
-            if (v5 < 0) {
-                v4 = 1;
+        ratio_x = (leftover * 0x10000 / (u32)scaled + abs_x / (u32)divisor * 0x10000) * sign_x;
+        if (value < 0) {
+            magnitude_x = -value;
+            product_x_sign = -1;
+            if (ratio_x < 0) {
+                product_x_sign = 1;
             } else {
                 goto L24_l;
             }
         } else {
-            v4 = 1;
-            v12 = a1;
-            if (v5 < 0) {
-                v4 = -1;
-                v12 = a1;
+            product_x_sign = 1;
+            magnitude_x = value;
+            if (ratio_x < 0) {
+                product_x_sign = -1;
+                magnitude_x = value;
             } else {
                 goto L24_l;
             }
         }
-        v5 = -v5;
+        ratio_x = -ratio_x;
     L24_l:;
         ;
-        if (a2 < 0) {
-            v17 = -a2;
-            v15 = -1;
-            v16 = v8;
-            if (v8 < 0) {
-                v15 = 1;
+        if (value_2 < 0) {
+            abs_y = -value_2;
+            sign_y = -1;
+            divisor_y = estimate;
+            if (estimate < 0) {
+                sign_y = 1;
             } else {
                 goto L30_l;
             }
         } else {
-            v15 = 1;
-            v16 = v8;
-            v17 = a2;
-            if (v8 < 0) {
-                v15 = -1;
-                v17 = a2;
+            sign_y = 1;
+            divisor_y = estimate;
+            abs_y = value_2;
+            if (estimate < 0) {
+                sign_y = -1;
+                abs_y = value_2;
             } else {
                 goto L30_l;
             }
         }
-        v16 = -v8;
+        divisor_y = -estimate;
     L30_l:;
         ;
-        v19 = v17 % (u32)v16;
-        if (v19 > 0xffff) {
-            v18 = v16;
+        remainder_y = abs_y % (u32)divisor_y;
+        if (remainder_y > 0xffff) {
+            scaled_y = divisor_y;
             do {
-                v19 = v19 >> 1;
-                v18 = v18 >> 1;
-            } while (v19 > 0xffff);
+                remainder_y = remainder_y >> 1;
+                scaled_y = scaled_y >> 1;
+            } while (remainder_y > 0xffff);
         } else {
-            v18 = v16;
+            scaled_y = divisor_y;
         }
-        v14 = (v19 * 0x10000 / (u32)v18 + v17 / (u32)v16 * 0x10000) * v15;
-        if (a2 < 0) {
-            v20 = -a2;
-            v13 = -1;
-            if (v14 < 0) {
-                v13 = 1;
+        ratio_y = (remainder_y * 0x10000 / (u32)scaled_y + abs_y / (u32)divisor_y * 0x10000) * sign_y;
+        if (value_2 < 0) {
+            magnitude_y = -value_2;
+            product_y_sign = -1;
+            if (ratio_y < 0) {
+                product_y_sign = 1;
             } else {
                 goto L38_l;
             }
         } else {
-            v13 = 1;
-            v20 = a2;
-            if (v14 < 0) {
-                v13 = -1;
-                v20 = a2;
+            product_y_sign = 1;
+            magnitude_y = value_2;
+            if (ratio_y < 0) {
+                product_y_sign = -1;
+                magnitude_y = value_2;
             } else {
                 goto L38_l;
             }
         }
-        v14 = -v14;
+        ratio_y = -ratio_y;
     L38_l:;
         ;
-        v3 = (s32)(v8 + (((u32)((u16)v20 * (u16)v14) >> 16) + (u16)v14 * (u16)(v20 >> 16) + (u16)v20 * (u16)(v14 >> 16) + (u16)(v20 >> 16) * (u16)(v14 >> 16) * 0x10000) * v13 + (((u32)((u16)v12 * (u16)v5) >> 16) + (u16)v5 * (u16)(v12 >> 16) + (u16)v12 * (u16)(v5 >> 16) + (u16)(v12 >> 16) * (u16)(v5 >> 16) * 0x10000) * v4 + 1) >> 1;
-        if (a1 < 0) {
-            v25 = -a1;
-            v23 = -1;
-            v24 = v3;
-            if (v3 < 0) {
-                v23 = 1;
+        guess = (s32)(estimate + (((u32)((u16)magnitude_y * (u16)ratio_y) >> 16) + (u16)ratio_y * (u16)(magnitude_y >> 16) + (u16)magnitude_y * (u16)(ratio_y >> 16) + (u16)(magnitude_y >> 16) * (u16)(ratio_y >> 16) * 0x10000) * product_y_sign + (((u32)((u16)magnitude_x * (u16)ratio_x) >> 16) + (u16)ratio_x * (u16)(magnitude_x >> 16) + (u16)magnitude_x * (u16)(ratio_x >> 16) + (u16)(magnitude_x >> 16) * (u16)(ratio_x >> 16) * 0x10000) * product_x_sign + 1) >> 1;
+        if (value < 0) {
+            numerator = -value;
+            sign_three = -1;
+            divisor_three = guess;
+            if (guess < 0) {
+                sign_three = 1;
             } else {
                 goto L44_l;
             }
         } else {
-            v23 = 1;
-            v24 = v3;
-            v25 = a1;
-            if (v3 < 0) {
-                v23 = -1;
-                v25 = a1;
+            sign_three = 1;
+            divisor_three = guess;
+            numerator = value;
+            if (guess < 0) {
+                sign_three = -1;
+                numerator = value;
             } else {
                 goto L44_l;
             }
         }
-        v24 = -v3;
+        divisor_three = -guess;
     L44_l:;
         ;
-        v27 = v25 % (u32)v24;
-        if (v27 > 0xffff) {
-            v26 = v24;
+        remainder_three = numerator % (u32)divisor_three;
+        if (remainder_three > 0xffff) {
+            scaled_three = divisor_three;
             do {
-                v27 = v27 >> 1;
-                v26 = v26 >> 1;
-            } while (v27 > 0xffff);
+                remainder_three = remainder_three >> 1;
+                scaled_three = scaled_three >> 1;
+            } while (remainder_three > 0xffff);
         } else {
-            v26 = v24;
+            scaled_three = divisor_three;
         }
-        v22 = (v27 * 0x10000 / (u32)v26 + v25 / (u32)v24 * 0x10000) * v23;
-        if (a1 < 0) {
-            v28 = -a1;
-            v21 = -1;
-            if (v22 < 0) {
-                v21 = 1;
+        quotient_three = (remainder_three * 0x10000 / (u32)scaled_three + numerator / (u32)divisor_three * 0x10000) * sign_three;
+        if (value < 0) {
+            magnitude = -value;
+            product_sign = -1;
+            if (quotient_three < 0) {
+                product_sign = 1;
             } else {
                 goto L52_l;
             }
         } else {
-            v21 = 1;
-            v28 = a1;
-            if (v22 < 0) {
-                v21 = -1;
-                v28 = a1;
+            product_sign = 1;
+            magnitude = value;
+            if (quotient_three < 0) {
+                product_sign = -1;
+                magnitude = value;
             } else {
                 goto L52_l;
             }
         }
-        v22 = -v22;
+        quotient_three = -quotient_three;
     L52_l:;
         ;
-        v2 = (s32)((((u32)((u16)v28 * (u16)v22) >> 16) + (u16)v22 * (u16)(v28 >> 16) + (u16)v28 * (u16)(v22 >> 16) + (u16)(v28 >> 16) * (u16)(v22 >> 16) * 0x10000) * v21 + v3 + fn_009446e0(a2, fn_00944840(a2, v3)) + 1) >> 1;
-        v1 = fn_009446e0(a1, fn_00944840(a1, v2));
-        return (s32)(fn_009446e0(a2, fn_00944840(a2, v2)) + v2 + v1 + 1) >> 1;
+        second_guess = (s32)((((u32)((u16)magnitude * (u16)quotient_three) >> 16) + (u16)quotient_three * (u16)(magnitude >> 16) + (u16)magnitude * (u16)(quotient_three >> 16) + (u16)(magnitude >> 16) * (u16)(quotient_three >> 16) * 0x10000) * product_sign + guess + multiply_fixed(value_2, divide_fixed(value_2, guess)) + 1) >> 1;
+        third_guess = multiply_fixed(value, divide_fixed(value, second_guess));
+        return multiply_fixed(value_2, divide_fixed(value_2, second_guess)) + second_guess + third_guess + 1 >> 1;
     }
-    return a2;
+    return value_2;
 }

@@ -1,79 +1,56 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00b74450[];
+#include "game.h"
 extern "C" s32 g_00de1f54;
-s32 fn_005444a0(s32, s32);
-s32 fn_00544590(s32, s32);
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
 struct T {
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_007ff010(s32);
-    void fn_00842320(s32, s32);
-    void fn_00844280(s32);
     void fn_008442b0(s32);
-    void fn_008442d0(s32);
-    s32 fn_00866f60();
-    void fn_00867700(s32, s32);
 };
 
-s32 fn_008f8450(s32 a1)
+s32 click_list_confirm_screen(s32 click)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    v10 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v10 == 1) {
+    Person *person;
+    StaffContracts *contract;
+    s32 value = row_first_or_usual((u32)&screens, (s16)click);
+    if (value == 1) {
         return -10;
     }
-    v6 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v6 == 2) {
-        v2 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-        if (((T *)(u32)g_00b74450)->fn_007ff010(1) != 0) {
-            if (fn_00544590(v2, 0) != 0) {
-                ((T *)*(s32 *)(g_00de1f54 + 2134))->fn_008442d0(v2);
+    s32 value_2 = row_first_or_usual((u32)&screens, (s16)click);
+    if (value_2 == 2) {
+        person = (Person *)screens.get_page_value(0);
+        if (screens.get_page_value(1) != 0) {
+            if (has_contract_status_flags_database(person, 0) != 0) {
+                ((ContractManager *)*(s32 *)(g_00de1f54 + 2134))->clear_contract_flag_two(person);
                 return -10;
             }
-            ((T *)*(s32 *)(g_00de1f54 + 2134))->fn_008442b0(v2);
+            ((T *)*(s32 *)(g_00de1f54 + 2134))->fn_008442b0((s32)person);
             return -10;
         }
-        if (fn_005444a0(v2, 0) != 0) {
-            ((T *)*(s32 *)(g_00de1f54 + 2134))->fn_00844280(v2);
-            v3 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(v2, *(s32 *)(v2 + 57));
-            if ((*(s32 *)(v3 + 69) & 0x10000) == 0 && ((T *)v3)->fn_00866f60() != 0 && *(s8 *)(v2 + 89) < 15) {
-                v4 = *(s8 *)(v3 + 68);
-                v5 = v4 - 50;
-                if (v5 > 100) {
-                    *(s8 *)(v3 + 68) = 100;
-                    ((T *)v3)->fn_00867700(0x10000, 0);
+        if (has_first_contract_flag(person, 0) != 0) {
+            ((ContractManager *)*(s32 *)(g_00de1f54 + 2134))->clear_contract_flag_one(person);
+            contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, person->club);
+            if ((contract->field_45 & 0x10000) == 0 && contract->wants_to_leave() != 0 && person->loyalty < 15) {
+                s8 morale = contract->mood;
+                s32 new_morale = morale - 50;
+                if (new_morale > 100) {
+                    contract->mood = 100;
+                    contract->add_complaint(0x10000, 0);
                     return -10;
                 }
-                if (v5 < -100) {
-                    *(s8 *)(v3 + 68) = -100;
-                    ((T *)v3)->fn_00867700(0x10000, 0);
+                if (new_morale < -100) {
+                    contract->mood = -100;
+                    contract->add_complaint(0x10000, 0);
                     return -10;
                 }
-                *(s8 *)(v3 + 68) = v4 - 50;
-                ((T *)v3)->fn_00867700(0x10000, 0);
+                contract->mood = morale - 50;
+                contract->add_complaint(0x10000, 0);
                 return -10;
             }
         } else {
-            ((T *)*(s32 *)(g_00de1f54 + 2134))->fn_00842320(v2, 1);
+            ((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->unsettle_unwanted_player(person, 1);
         }
         return -10;
     }
-    v1 = fn_007615d0(a1);
-    if (v1 == 0) {
-        return fn_007643d0(a1);
+    s32 result = run_menubar_action(click);
+    if (result == 0) {
+        return follow_screen_link(click);
     }
-    return v1;
+    return result;
 }

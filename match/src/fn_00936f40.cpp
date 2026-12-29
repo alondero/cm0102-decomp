@@ -1,18 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00936f40(s32 a1, s32 a2, s32 a3)
+s32 round_to_pixel_center(s32 context, s32 distance, s32 compensation)
 {
-    s32 v1;
-    if (a2 >= 0) {
-        v1 = (a3 + a2 & 0xffffffc0u) + 32;
+    s32 result;
+    if (distance >= 0) {
+        result = (compensation + distance & 0xffffffc0u) + 32;
     } else {
-        v1 = -(a3 - a2 & 0xffffffc0u) - 32;
+        result = -(compensation - distance & 0xffffffc0u) - 32;
     }
-    if ((v1 ^ a2) < 0) {
-        if (a2 != 0) {
-            return a2 > 0 ? 32 : -32;
+    if ((result ^ distance) < 0) {
+        if (distance != 0) {
+            return distance > 0 ? 32 : -32;
         }
     }
-    return v1;
+    return result;
 }

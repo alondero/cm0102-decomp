@@ -1,155 +1,126 @@
-#include "match.h"
-
-extern "C" u8 g_00b67c30[];
+#include "game.h"
 struct T {
-    u32 fn_006c51e0();
-    s32 fn_006f0630();
-    double fn_006f09b0(s32, s32);
-    void fn_006f46b0(s32, s32);
-    void fn_006f4920(s32, s32, s32, s32);
+    double get_distance_to_square(s32, s32);  // fn_006f09b0
 };
-
 #pragma optimize("p", on)
-u32 T::fn_006c51e0()
+
+u32 MatchEng::set_up_kick_off()
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s16 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    u8 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    s32 v13;
-    u8 v14;
-    s8 v15;
-    s32 v16;
-    s8 v17;
-    s8 v18;
-    s8 v19;
-    s32 v20;
-    s16 v21;
-    s16 v22;
-    s32 v23;
-    float v24;
-    double v25;
-    s32 v26;
-    s8 v27;
-    s32 v28;
-    v24 = 10000.0;
-    v3 = *(s8 *)(self + 0x8eae);
-    if (v3 < 0 || v3 > 1) {
-        v3 = 0;
+    MatchPl *match_pl;
+    s32 value;
+    s8 from_column;
+    MatchPl *player;
+    s32 value_2;
+    s8 from_row;
+    MatchPl *taker;
+    s8 to_row;
+    MatchPl *match_pl_2;
+    float best_distance = 10000.0;
+    s8 team = *(s8 *)(self + 0x8eae);
+    if (team < 0 || team > 1) {
+        team = 0;
     }
     *(s8 *)(self + 0x8eae) = -1;
     *(s8 *)(self + 0x8ea7) = 4;
-    if (v3 == 0) {
+    if (team == 0) {
         *(s8 *)(self + 0x8ea8) = 5;
     } else {
         *(s8 *)(self + 0x8ea8) = 6;
     }
-    v13 = 0;
-    do {
-        v28 = self + 0x4796;
-        v26 = 20;
-        v12 = self + v13 * 0x22d8 + 0x4796;
+    for (s32 i = 0; i < 2; i++) {
+        match_pl_2 = (MatchPl *)(self + 0x4796);
+        s32 count = 20;
+        player = (MatchPl *)(self + i * 0x22d8 + 0x4796);
         do {
-            v11 = *(s8 *)(v12 + 25);
-            if (v11 >= 0) {
-                v10 = v11 * 27;
-                if (*(s8 *)(v12 + 39) == 1) {
-                    v14 = *(u8 *)(*(s32 *)(self + 0xf572) + v10 * 8 + 166);
-                    v18 = v14 >> 4;
-                    v8 = v14 & 15;
-                    if (v18 < 6) {
-                        v18 = 6;
+            s8 position_slot = player->position_slot;
+            if (position_slot >= 0) {
+                s32 value_3 = position_slot * 27;
+                if (player->team_side == 1) {
+                    u8 value_4 = *(u8 *)(*(s32 *)(self + 0xf572) + value_3 * 8 + 166);
+                    from_row = value_4 >> 4;
+                    from_column = value_4 & 15;
+                    if (from_row < 6) {
+                        from_row = 6;
                     }
                 } else {
-                    v9 = *(u8 *)(*(s32 *)(self + 0xf56e) + v10 * 8 + 158);
-                    v18 = v9 >> 4;
-                    v8 = v9 & 15;
-                    if (v18 >= 6) {
-                        v18 = 5;
+                    u8 value_5 = *(u8 *)(*(s32 *)(self + 0xf56e) + value_3 * 8 + 158);
+                    from_row = value_5 >> 4;
+                    from_column = value_5 & 15;
+                    if (from_row >= 6) {
+                        from_row = 5;
                     }
                 }
-                ((T *)v12)->fn_006f46b0(v8, v18);
-                if (v13 == 0) {
-                    if (v18 < 9) {
-                        ((T *)v28)->fn_006f4920(v8, v18, 4, (s8)(v18 + 3));
+                player->move_player_to_square(from_column, from_row);
+                if (i == 0) {
+                    if (from_row < 9) {
+                        match_pl_2->turn_player_towards(from_column, from_row, 4, (s8)(from_row + 3));
                     } else {
-                        ((T *)v28)->fn_006f4920(v8, v18, 4, 11);
+                        match_pl_2->turn_player_towards(from_column, from_row, 4, 11);
                     }
                 } else {
-                    if (v18 > 3) {
-                        v27 = v18 - 3;
+                    if (from_row > 3) {
+                        to_row = from_row - 3;
                     } else {
-                        v27 = 0;
+                        to_row = 0;
                     }
-                    ((T *)v12)->fn_006f4920(v8, v18, 4, v27);
+                    player->turn_player_towards(from_column, from_row, 4, to_row);
                 }
             }
-            v28 = v28 + 446;
-            v12 = v12 + 446;
-            v26 = v26 - 1;
-        } while (v26 != 0);
-        v13 = v13 + 1;
-    } while (v13 < 2);
-    v1 = v3 * 223;
-    v23 = 20;
-    v2 = self + v1 * 40 + 0x4796;
-    v20 = 0;
-    do {
-        v4 = *(s8 *)(v2 + 25);
-        v1 = (u8)v4;
-        if (v4 >= 0) {
-            if (v4 > 10) {
-                *(s8 *)(v2 + 25) = -1;
+            match_pl_2 = (MatchPl *)&match_pl_2->field_1ae[4];
+            player = (MatchPl *)&player->field_1ae[4];
+            count--;
+        } while (count != 0);
+    }
+    s32 match_engine = team * 223;
+    match_pl = (MatchPl *)(self + match_engine * 40 + 0x4796);
+    taker = 0;
+    for (s32 left = 20; left != 0; left--) {
+        s8 position_slot_2 = match_pl->position_slot;
+        match_engine = (u8)position_slot_2;
+        if (position_slot_2 >= 0) {
+            if (position_slot_2 > 10) {
+                match_pl->position_slot = -1;
             } else {
-                v1 = *(s32 *)(v2 + 414);
-                if (v1 != 0) {
-                    v25 = ((T *)v2)->fn_006f09b0(*(s8 *)(self + 0x8ea7), *(s8 *)(self + 0x8ea8));
-                    if (v24 > v25) {
-                        v24 = v25;
-                        v20 = v2;
+                match_engine = match_pl->match_engine;
+                if (match_engine != 0) {
+                    double distance = ((T *)match_pl)->get_distance_to_square(*(s8 *)(self + 0x8ea7), *(s8 *)(self + 0x8ea8));
+                    if (best_distance > distance) {
+                        best_distance = distance;
+                        taker = match_pl;
                     }
                 }
             }
         }
-        v2 = v2 + 446;
-        v23 = v23 - 1;
-    } while (v23 != 0);
-    if (v20 != 0) {
-        ((T *)v20)->fn_006f0630();
-        if (v3 == 0) {
-            v15 = 4 - v8;
-            v19 = 11 - v18;
-            if (v15 == 0 && v19 == 0) {
-                v22 = *(s16 *)(self + 0x8ed8);
-                *(s16 *)(v20 + 410) = (s8)v22;
-                return (u16)v22;
+        match_pl = (MatchPl *)&match_pl->field_1ae[4];
+    }
+    if (taker != 0) {
+        taker->take_ball_possession();
+        if (team == 0) {
+            s8 value_6 = 4 - from_column;
+            s8 value_7 = 11 - from_row;
+            if (value_6 == 0 && value_7 == 0) {
+                s16 facing_direction = *(s16 *)(self + 0x8ed8);
+                taker->facing_direction = (s8)facing_direction;
+                return (u16)facing_direction;
             }
-            v6 = v15 * 3;
-            v16 = v19;
+            value = value_6 * 3;
+            value_2 = value_7;
         } else {
-            v7 = 4 - v8;
-            v17 = -v18;
-            if (v7 == 0 && v17 == 0) {
-                v21 = *(s16 *)(self + 0x8ed8);
-                *(s16 *)(v20 + 410) = (s8)v21;
-                return (u16)v21;
+            s8 value_8 = 4 - from_column;
+            s8 value_9 = -from_row;
+            if (value_8 == 0 && value_9 == 0) {
+                s16 facing_direction_2 = *(s16 *)(self + 0x8ed8);
+                taker->facing_direction = (s8)facing_direction_2;
+                return (u16)facing_direction_2;
             }
-            v6 = v7 * 3;
-            v16 = v17;
+            value = value_8 * 3;
+            value_2 = value_9;
         }
-        v5 = *(s16 *)((u32)g_00b67c30 + (v16 * 2 + v6 * 16));
-        *(s16 *)(v20 + 410) = (s8)v5;
-        return (u16)v5;
+        s16 facing_direction_3 = *(s16 *)((u32)direction_table + (value_2 * 2 + value * 16));
+        taker->facing_direction = (s8)facing_direction_3;
+        return (u16)facing_direction_3;
     }
     *(s8 *)self = 1;
-    return v1;
+    return match_engine;
 }

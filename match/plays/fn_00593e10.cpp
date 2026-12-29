@@ -1,114 +1,105 @@
-#include "match.h"
-
-extern "C" s32 g_009cf7e8;
-extern "C" s32 g_009cf7f8;
+#include "game.h"
 extern "C" s32 g_00adadfc;
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_00593e10(s32, s8, u8, s8, u8);
-};
 
-s32 T::fn_00593e10(s32 a1, s8 a2, u8 a3, s8 a4, u8 a5)
+char *FinFirst::set_club_status(Club *club, s8 stage, u8 named_subs, s8 used_subs, u8 extra_subs)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 1) {
-        *(s8 *)(v1 + 116) = a4 * 2 - 1;
-        *(s8 *)(v1 + 115) = a3 * 2 - 1;
-        *(s8 *)(v1 + 117) = a5 * 2 - 1;
-        return v1;
+    char *rules;
+    s32 value;
+    s32 value_2;
+    rules = this->statistics->find_club_record(club);
+    if (stage < 1) {
+        rules[116] = used_subs * 2 - 1;
+        rules[115] = named_subs * 2 - 1;
+        rules[117] = extra_subs * 2 - 1;
+        return rules;
     }
-    if (a2 != 1) {
-        if (a2 == 3) {
-            v4 = g_009cf7e8;
-            if (*(s32 *)*(s32 *)(a1 + 87) == v4) {
-                v1 = ((T *)*(s32 *)(*(s32 *)(g_00adadfc + v4 * 4) + 8))->fn_004a4850(a1);
-                switch ((u8)a4) {
+    if (stage != 1) {
+        if (stage == 3) {
+            s32 division = g_009cf7e8;
+            if (*(s32 *)club->division == division) {
+                rules = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + division * 4) + 8))->find_club_record(club);
+                switch ((u8)used_subs) {
                 case 2:
-                    v3 = 12;
+                    value_2 = 12;
                     break;
                 case 1:
-                    v3 = 11;
+                    value_2 = 11;
                     break;
                 default:
-                    v3 = a4;
+                    value_2 = used_subs;
                     break;
                 }
-                a4 = v3;
-                switch (a5) {
+                used_subs = value_2;
+                switch (extra_subs) {
                 case 2:
-                    a5 = 12;
+                    extra_subs = 12;
                     break;
                 case 1:
-                    a5 = 11;
+                    extra_subs = 11;
                     break;
                 default:
                     break;
                 }
-                switch (a3) {
+                switch (named_subs) {
                 case 2:
-                    *(s8 *)(v1 + 116) = v3;
-                    *(s8 *)(v1 + 115) = 12;
-                    *(s8 *)(v1 + 117) = a5;
-                    return v1;
+                    rules[116] = value_2;
+                    rules[115] = 12;
+                    rules[117] = extra_subs;
+                    return rules;
                 case 1:
-                    *(s8 *)(v1 + 116) = v3;
-                    *(s8 *)(v1 + 115) = 11;
-                    *(s8 *)(v1 + 117) = a5;
-                    return v1;
+                    rules[116] = value_2;
+                    rules[115] = 11;
+                    rules[117] = extra_subs;
+                    return rules;
                 default:
                     ;
                 }
             }
-        } else if (a2 == 2) {
-            if (*(s32 *)*(s32 *)(a1 + 87) == g_009cf7f8) {
-                switch ((u8)a4) {
+        } else if (stage == 2) {
+            if (*(s32 *)club->division == g_009cf7f8) {
+                switch ((u8)used_subs) {
                 case 3:
-                    v2 = 17;
+                    value = 17;
                     break;
                 case 1:
-                    v2 = 15;
+                    value = 15;
                     break;
                 default:
-                    v2 = a4;
+                    value = used_subs;
                     break;
                 }
-                a4 = v2;
-                switch (a5) {
+                used_subs = value;
+                switch (extra_subs) {
                 case 3:
-                    a5 = 17;
+                    extra_subs = 17;
                     break;
                 case 1:
-                    a5 = 15;
+                    extra_subs = 15;
                     break;
                 default:
                     break;
                 }
-                switch (a3) {
+                switch (named_subs) {
                 case 3:
-                    *(s8 *)(v1 + 116) = v2;
-                    *(s8 *)(v1 + 115) = 17;
-                    *(s8 *)(v1 + 117) = a5;
-                    return v1;
+                    rules[116] = value;
+                    rules[115] = 17;
+                    rules[117] = extra_subs;
+                    return rules;
                 case 1:
-                    *(s8 *)(v1 + 116) = v2;
-                    *(s8 *)(v1 + 115) = 15;
-                    *(s8 *)(v1 + 117) = a5;
-                    return v1;
+                    rules[116] = value;
+                    rules[115] = 15;
+                    rules[117] = extra_subs;
+                    return rules;
                 default:
                     ;
                 }
             } else {
-                return v1;
+                return rules;
             }
         }
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    rules[116] = used_subs;
+    rules[115] = named_subs;
+    rules[117] = extra_subs;
+    return rules;
 }

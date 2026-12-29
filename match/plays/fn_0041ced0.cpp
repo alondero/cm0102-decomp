@@ -1,80 +1,58 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s16 fn_0090cfc0(s32);
+}
 
-extern "C" s32 g_00989858;
-extern "C" s16 g_00989896;
-extern "C" s32 g_00989898;
-extern "C" u8 g_00989ac8[];
-extern "C" u8 g_00989ad8[];
-s16 fn_0090cfc0(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" s32 fn_00951c50(s32, s32);
-struct T {
-    s16 fn_0054cf70();
-    s8 fn_0054cfb0();
-};
-
-u32 fn_0041ced0(s32 a1, s32 a2)
+char *find_person_picture(Person *person, s32 second_list)
 {
-    u8 local_1f4[500];
-    s32 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    u16 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    if (g_00989858 != 0 && g_00989898 != 0) {
-        if (a1 == 0) {
-            v2 = fn_0090cfc0(g_00989896);
+    char out[500];
+    s16 entry;
+    DbFiles *date_of_birth;
+    if (g_00989858 != 0 && person_pictures != 0) {
+        if (person == 0) {
+            entry = here::fn_0090cfc0(g_00989896);
         } else {
-            v3 = -1;
-            v4 = 0;
+            s32 match_index = -1;
+            s32 index = 0;
             if (g_00989896 > 0) {
-                v12 = a1 + 16;
+                date_of_birth = (DbFiles *)&person->date_of_birth;
                 do {
-                    v10 = *(s32 *)(a1 + 8);
-                    if (v10 == 0) {
-                        v10 = (u32)g_00989ad8;
+                    s32 second_name = (s32)person->second_name;
+                    if (second_name == 0) {
+                        second_name = (u32)g_00989ad8;
                     }
-                    v11 = *(s32 *)(a1 + 4);
-                    if (v11 == 0) {
-                        v11 = (u32)g_00989ad8;
+                    s32 first_name = (s32)person->first_name;
+                    if (first_name == 0) {
+                        first_name = (u32)g_00989ad8;
                     }
-                    v8 = *(u16 *)(a1 + 18);
-                    v9 = ((T *)v12)->fn_0054cfb0() + 1;
-                    fn_00944c9f((u32)local_1f4, (u32)g_00989ac8, v11, v10, ((T *)v12)->fn_0054cf70(), v9, v8);
-                    if (fn_00951c50(*(s32 *)((s16)v4 * 16 + g_00989898), (u32)local_1f4) == 0) {
-                        v3 = v4;
+                    u16 year = *(u16 *)&person->date_of_birth.year;
+                    s32 value = date_of_birth->month_index() + 1;
+                    print_to_text(out, g_00989ac8, first_name, second_name, date_of_birth->day_of_month(), value, year);
+                    if (string_length_checked((char *)*(s32 *)((s16)index * 16 + person_pictures), out) == 0) {
+                        match_index = index;
                     }
-                    v2 = v3;
-                    v4 = v4 + 1;
-                } while ((s16)v4 < g_00989896);
+                    entry = match_index;
+                    index++;
+                } while ((s16)index < g_00989896);
             } else {
-                goto L20_l;
+                return 0;
             }
         }
-        if (v2 != -1) {
-            if (a2 != 0) {
-                v7 = g_00989898;
-                v6 = v2 * 16;
-                if (*(s32 *)(v6 + v7 + 12) != 0) {
-                    return *(s32 *)(*(s32 *)(v6 + g_00989898 + 12) + fn_0090cfc0(*(s16 *)(v6 + v7 + 6)) * 4);
+        if (entry != -1) {
+            if (second_list != 0) {
+                s32 person_pictures_2 = person_pictures;
+                s32 value_2 = entry * 16;
+                if (*(s32 *)(value_2 + person_pictures_2 + 12) != 0) {
+                    return (char *)((s32 *)*(s32 *)(value_2 + person_pictures + 12))[here::fn_0090cfc0(*(s16 *)(value_2 + person_pictures_2 + 6))];
                 }
             } else {
-                v5 = g_00989898;
-                v1 = v2 * 16;
-                if (*(s32 *)(v1 + v5 + 8) != 0) {
-                    return *(s32 *)(*(s32 *)(v1 + g_00989898 + 8) + fn_0090cfc0(*(s16 *)(v1 + v5 + 4)) * 4);
+                s32 person_pictures_3 = person_pictures;
+                s32 value_3 = entry * 16;
+                if (*(s32 *)(value_3 + person_pictures_3 + 8) != 0) {
+                    return (char *)((s32 *)*(s32 *)(value_3 + person_pictures + 8))[here::fn_0090cfc0(*(s16 *)(value_3 + person_pictures_3 + 4))];
                 }
             }
         }
     }
-L20_l:;
-    ;
     return 0;
 }

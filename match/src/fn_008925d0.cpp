@@ -1,43 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a8b5b0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_008925d0();
-    void fn_00892a10();
-    void fn_00892bb0();
-};
-
-void T::fn_008925d0()
+void SweSecond::advance_stage()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(self + 48);
-    if (v2 >= *(s32 *)(self + 44) - 1) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a8b5b0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 574);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    s32 stage = this->current_stage;
+    if (stage >= this->field_2c - 1) {
+        REPORT_ERROR(swe_second_source, 574);
         return;
     }
-    v1 = v2 + 1;
-    *(s32 *)(self + 48) = v1;
-    if (v1 == 5) {
-        ((T *)self)->fn_00892a10();
-        ((T *)self)->fn_00892bb0();
+    s32 next_stage = stage + 1;
+    this->current_stage = next_stage;
+    if (next_stage == 5) {
+        build_second_winner_playoff();
+        build_second_promotion_playoff();
     }
 }

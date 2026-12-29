@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-void fn_0090c1d0(s32, s32, s32, s32);
-
-void fn_0088bc50(s32 a1, s32 a2)
+void copy_text_via_library(char *target, char *source)
 {
-    fn_0090c1d0(a1, a2, 1, 0);
+    compare_text_folded(target, source, 1, 0);
 }

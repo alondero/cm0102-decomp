@@ -1,22 +1,19 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-extern "C" u32 fn_009452ca(u32);
-struct T {
-    u32 fn_00931aa0(s16 *);
-};
-
-u32 T::fn_00931aa0(s16 *key)
+char *YearRatings::reset_for_year(s16 *key)
 {
     u8 *self = (u8 *)this;
-    u32 value;
-    u32 result;
-    value = *(u16 *)(self + 0xc);
+    char *result;
+    u32 value = *(u16 *)(self + 12);
     if ((s32)*key != (s32)value) {
-        return value;
+        return (char *)value;
     }
-    result = *(u32 *)self;
+    result = (char *)*(u32 *)self;
     if (result) {
-        result = fn_009452ca(result);
+        result = (char *)here::fn_009452ca((u32)result);
         *(u32 *)self = 0;
     }
     *(u32 *)(self + 4) = 0;

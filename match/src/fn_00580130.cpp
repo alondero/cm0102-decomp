@@ -1,130 +1,57 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c4674[];
-extern "C" u8 g_00ae23b0[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-struct T {
-    s32 fn_00580130(s32);
-    void fn_0068d0d0(s32, s16);
-};
-
-s32 T::fn_00580130(s32 a1)
+s32 EuroChampQual::load_extra_data(char *file)
 {
-    s32 self = (s32)this;
-    s32 local_254;
-    u8 local_250[80];
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    if (fn_00945bfe((u32)&local_254, 4, 1, a1) != 1) {
-        v1 = 0;
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1610);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = v1;
-        }
+    s32 match_count;
+    s32 values[20];
+    char unused[256];
+    char unused_2[256];
+    s32 value;
+    Club *clubs_2;
+    if (read_file((u32)&match_count, 4, 1, file) != 1) {
+        value = 0;
+        REPORT_ERROR(euro_champ_qual_source, 1610);
         return 0;
     }
-    v1 = 0;
-    for (v2 = 0; v2 < *&local_254; v2 = v2 + 1) {
-        if (fn_00945bfe((u32)local_250, 79, 1, a1) != 1) {
-            {
-                u8 file_name_1[256];
-                u8 file_type_2[256];
-                fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1618);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v1;
-            }
+    value = 0;
+    for (s32 index = 0; index < match_count; index++) {
+        if (read_file((u32)values, 79, 1, file) != 1) {
+            REPORT_ERROR(euro_champ_qual_source, 1618);
             return 0;
         }
-        v7 = *(s32 *)(local_250 + 12);
-        if (v7 == -1) {
-            {
-                u8 file_name_3[256];
-                u8 file_type_4[256];
-                fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 1626);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v1;
-            }
+        s32 value_2 = values[3];
+        if (value_2 == -1) {
+            REPORT_ERROR(euro_champ_qual_source, 1626);
             return 0;
         }
-        v6 = *(s32 *)g_00ae23b4;
-        v5 = *(s32 *)(local_250 + 16);
-        *(s32 *)(local_250 + 28) = v7 * 581 + v6;
-        if (v5 == -1) {
-            {
-                u8 file_name_5[256];
-                u8 file_type_6[256];
-                fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name_5, (s32)file_type_6);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 1633);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v1;
-            }
+        clubs_2 = clubs;
+        s32 value_3 = values[4];
+        values[7] = (s32)&clubs_2[value_2];
+        if (value_3 == -1) {
+            REPORT_ERROR(euro_champ_qual_source, 1633);
             return 0;
         }
-        *(s32 *)(local_250 + 32) = v6 + v5 * 581;
-        v4 = *(s32 *)local_250;
-        if (v4 == -1) {
-            {
-                u8 file_name_7[256];
-                u8 file_type_8[256];
-                fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_7, file_type_8, 1641);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = v1;
-            }
+        values[8] = (s32)&clubs_2[value_3];
+        s32 value_4 = values[0];
+        if (value_4 == -1) {
+            REPORT_ERROR(euro_champ_qual_source, 1641);
             return 0;
         }
-        v3 = *(s32 *)(local_250 + 4);
-        *(s32 *)(local_250 + 20) = v4 * 107 + *(s32 *)g_00ae23d0;
-        if (v3 == -1) {
-            *(s32 *)(local_250 + 24) = 0;
+        s32 value_5 = values[1];
+        values[5] = (s32)&competitions[value_4];
+        if (value_5 == -1) {
+            values[6] = 0;
         } else {
-            *(s32 *)(local_250 + 24) = *(s32 *)g_00ae23b0 + v3 * 78;
+            values[6] = (s32)&stadiums[value_5];
         }
-        ((T *)*(s32 *)(self + 16))->fn_0068d0d0((u32)local_250, 79);
+        this->match_list->append_item((u32)values, 79);
     }
-    if (fn_00945bfe(self + 246, 1, 1, a1) != 1) {
-        {
-            u8 file_name_9[256];
-            u8 file_type_10[256];
-            fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name_9, (s32)file_type_10);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_9, file_type_10, 1667);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = v1;
-        }
+    if (read_file((s32)&this->field_f6, 1, 1, file) != 1) {
+        REPORT_ERROR(euro_champ_qual_source, 1667);
         return 0;
     }
-    if (fn_00945bfe(self + 251, 4, 1, a1) != 1) {
-        {
-            u8 file_name_11[256];
-            u8 file_type_12[256];
-            fn_00944cff((u32)g_009c4674, 0, 0, (s32)file_name_11, (s32)file_type_12);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_11, file_type_12, 1674);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = v1;
-        }
+    if (read_file((s32)this + 251, 4, 1, file) != 1) {
+        REPORT_ERROR(euro_champ_qual_source, 1674);
         return 0;
     }
     return 1;

@@ -1,59 +1,46 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae235c[];
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_00839d90();
-};
-
-void T::fn_00839d90()
+void ShortlistManager::free_tables()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    if (*(s32 *)(self + 220) != 0) {
-        v7 = 0;
-        if (*(s32 *)g_00ae235c > 0) {
-            v8 = 0;
+    s32 *self = (s32 *)this;
+    char *text;
+    char *text_2;
+    s32 *slot;
+    if (self[55] != 0) {
+        s32 i = 0;
+        if (club_count > 0) {
+            s32 offset = 0;
             do {
-                fn_009452ca(*(s32 *)(v8 + *(s32 *)(self + 220)));
-                v7 = v7 + 1;
-                *(s32 *)(v8 + *(s32 *)(self + 220)) = 0;
-                v8 = v8 + 9;
-            } while (v7 < *(s32 *)g_00ae235c);
+                free_memory(*(s32 *)(offset + self[55]));
+                i++;
+                *(s32 *)(offset + self[55]) = 0;
+                offset += 9;
+            } while (i < club_count);
         }
-        fn_009452ca(*(s32 *)(self + 220));
-        *(s32 *)(self + 220) = 0;
+        free_memory(self[55]);
+        self[55] = 0;
     }
-    v5 = self + 24;
-    v3 = 2;
-    do {
-        v4 = 16;
+    slot = self + 6;
+    for (s32 table = 2; table != 0; table--) {
+        s32 left = 16;
         do {
-            v6 = *(s32 *)v5;
-            if (v6 != 0) {
-                fn_009452ca(v6);
-                *(s32 *)v5 = 0;
+            s32 block = *slot;
+            if (block != 0) {
+                free_memory(block);
+                *slot = 0;
             }
-            v5 = v5 + 4;
-            v4 = v4 - 1;
-        } while (v4 != 0);
-        v3 = v3 - 1;
-    } while (v3 != 0);
-    v2 = *(s32 *)self;
-    if (v2 != 0) {
-        fn_009452ca(v2);
-        *(s32 *)self = 0;
+            slot++;
+            left--;
+        } while (left != 0);
     }
-    v1 = *(s32 *)(self + 4);
-    if (v1 != 0) {
-        fn_009452ca(v1);
-        *(s32 *)(self + 4) = 0;
+    text_2 = (char *)*self;
+    if (text_2 != 0) {
+        free_memory((s32)text_2);
+        *self = 0;
+    }
+    text = (char *)self[1];
+    if (text != 0) {
+        free_memory((s32)text);
+        self[1] = 0;
     }
 }

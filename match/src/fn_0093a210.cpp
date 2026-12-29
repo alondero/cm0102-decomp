@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0093a210(s32 a1)
+void enable_auto_flip(s32 context)
 {
-    *(s8 *)(*(s32 *)(a1 + 40) + 138) = 1;
+    *(s8 *)(*(s32 *)(context + 40) + 138) = 1;
 }

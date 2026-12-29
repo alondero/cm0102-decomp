@@ -1,108 +1,107 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_0093bbd0(s32 a1, s32 a2, s32 a3)
+u32 decode_point_delta(Club *stream, s32 out_x, s32 out_y)
 {
-    s32 v1;
-    s32 v2;
-    u32 v3;
-    s32 v4;
-    u32 v5;
-    u32 v6;
-    u8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    u32 v13;
-    u32 v14;
-    s16 v15;
-    s16 v16;
-    s16 v17;
-    s32 v18;
-    s16 v19;
-    u8 v20;
-    s32 v21;
-    s32 v22;
-    u8 v23;
-    s32 v24;
-    s16 v25;
-    u8 v26;
-    v8 = *(s32 *)(a1 + 4);
-    v9 = *(s32 *)a1;
-    v7 = *(u8 *)(v9 + v8);
-    v10 = v8 + 1;
-    *(s32 *)(a1 + 4) = v10;
-    v6 = *(u8 *)(v9 + v10) | v7 * 256;
-    v11 = v10 + 1;
-    v5 = v6 & 0x3fff;
-    v18 = v6 >> 14;
-    *(s32 *)(a1 + 4) = v11;
-    if (v5 < 2200) {
-        if (v5 == 0 && v18 <= 1) {
-            v26 = *(u8 *)(v11 + v9);
-            v22 = v11 + 1;
-            *(s32 *)(a1 + 4) = v22;
-            v25 = *(u8 *)(v22 + v9) | v26 * 256;
-            v21 = v22 + 1;
-            *(s32 *)(a1 + 4) = v21;
-            v20 = *(u8 *)(v21 + v9);
-            v24 = v21 + 1;
-            *(s32 *)(a1 + 4) = v24;
-            v23 = *(u8 *)(v24 + v9);
-            *(s32 *)(a1 + 4) = v24 + 1;
-            v19 = v23 | v20 * 256;
-            *(s16 *)a2 = v25;
-            *(s16 *)a3 = v19;
-            return v18 == 0;
+    s32 delta_x;
+    s32 second;
+    u32 long_value;
+    s32 partial;
+    u32 code;
+    u32 word;
+    u8 high_byte;
+    s32 position;
+    s32 value;
+    s32 name;
+    s32 name_2;
+    s32 name_3;
+    u32 value_2;
+    u32 value_3;
+    s16 delta_y;
+    s16 magnitude_x;
+    s16 magnitude_y;
+    s32 quadrant;
+    s16 value_4;
+    u8 value_5;
+    s32 name_4;
+    s32 name_5;
+    u8 value_6;
+    s32 name_6;
+    s16 value_7;
+    u8 value_8;
+    position = *(s32 *)stream->name;
+    value = *(s32 *)stream;
+    high_byte = *(u8 *)(value + position);
+    name = position + 1;
+    *(s32 *)stream->name = name;
+    word = *(u8 *)(value + name) | high_byte * 256;
+    name_2 = name + 1;
+    code = word & 0x3fff;
+    quadrant = word >> 14;
+    *(s32 *)stream->name = name_2;
+    if (code < 2200) {
+        if (code == 0 && quadrant <= 1) {
+            value_8 = *(u8 *)(name_2 + value);
+            name_5 = name_2 + 1;
+            *(s32 *)stream->name = name_5;
+            value_7 = *(u8 *)(name_5 + value) | value_8 * 256;
+            name_4 = name_5 + 1;
+            *(s32 *)stream->name = name_4;
+            value_5 = *(u8 *)(name_4 + value);
+            name_6 = name_4 + 1;
+            *(s32 *)stream->name = name_6;
+            value_6 = *(u8 *)(name_6 + value);
+            *(s32 *)stream->name = name_6 + 1;
+            value_4 = value_6 | value_5 * 256;
+            *(s16 *)out_x = value_7;
+            *(s16 *)out_y = value_4;
+            return quadrant == 0;
         }
-        v2 = 0;
-    } else if (v5 < 0x313c) {
-        v14 = v5 - 2200;
-        v5 = v14 / 102 + 1;
-        v2 = v14 % 102 + 1;
-    } else if (v5 < 0x393c) {
-        v13 = *(u8 *)(v11 + v9) | v5 * 256 - 0x313c00;
-        *(s32 *)(a1 + 4) = v11 + 1;
-        v5 = v13 / 724 + 1;
-        v2 = v13 % 724 + 1;
+        second = 0;
+    } else if (code < 0x313c) {
+        value_3 = code - 2200;
+        code = value_3 / 102 + 1;
+        second = value_3 % 102 + 1;
+    } else if (code < 0x393c) {
+        value_2 = *(u8 *)(name_2 + value) | code * 256 - 0x313c00;
+        *(s32 *)stream->name = name_2 + 1;
+        code = value_2 / 724 + 1;
+        second = value_2 % 724 + 1;
     } else {
-        v4 = *(u8 *)(v11 + v9) | v5 * 256 - 0x393c00;
-        v12 = v11 + 1;
-        *(s32 *)(a1 + 4) = v12;
-        v3 = *(u8 *)(v12 + v9) | v4 * 256;
-        *(s32 *)(a1 + 4) = v12 + 1;
-        v5 = v3 / 0x299a;
-        v2 = v3 % 0x299a;
+        partial = *(u8 *)(name_2 + value) | code * 256 - 0x393c00;
+        name_3 = name_2 + 1;
+        *(s32 *)stream->name = name_3;
+        long_value = *(u8 *)(name_3 + value) | partial * 256;
+        *(s32 *)stream->name = name_3 + 1;
+        code = long_value / 0x299a;
+        second = long_value % 0x299a;
     }
-    v16 = v5;
-    v17 = v2;
-    v15 = 0;
-    v1 = 0;
-    switch (v18) {
+    magnitude_x = code;
+    magnitude_y = second;
+    delta_y = 0;
+    delta_x = 0;
+    switch (quadrant) {
     case 0:
-        v1 = v5;
-        v15 = v17;
+        delta_x = code;
+        delta_y = magnitude_y;
         goto L17_l;
     case 1:
-        v2 = -v2;
+        second = -second;
         break;
     case 2:
-        v1 = -v5;
-        v15 = -v2;
+        delta_x = -code;
+        delta_y = -second;
         goto L17_l;
     case 3:
-        v16 = -v5;
+        magnitude_x = -code;
         break;
     default:
         goto L17_l;
     }
-    v15 = v16;
-    v1 = v2;
+    delta_y = magnitude_x;
+    delta_x = second;
 L17_l:;
     ;
-    *(s16 *)a2 = v1 >> 1;
-    *(s16 *)a3 = v15;
-    return -(v1 & 1) + 1;
+    *(s16 *)out_x = delta_x >> 1;
+    *(s16 *)out_y = delta_y;
+    return -(delta_x & 1) + 1;
 }

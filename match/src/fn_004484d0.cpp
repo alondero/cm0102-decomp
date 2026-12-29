@@ -1,15 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_00448490(u8 *);
-    u32 fn_004484d0(u8 *);
-};
-
-u32 T::fn_004484d0(u8 *source)
+ClubRecords4 *ClubRecords4::copy_single_streak_record(u8 *source)
 {
     u8 *self = (u8 *)this;
     *self = *source;
-    ((T *)(self + 1))->fn_00448490(source + 1);
-    *(u16 *)(self + 0x19u) = *(u16 *)(source + 0x19u);
-    return (u32)self;
+    ((ClubRecords3 *)(self + 1))->copy_person_record(source + 1);
+    *(u16 *)(self + 25) = *(u16 *)(source + 25);
+    return (ClubRecords4 *)self;
 }

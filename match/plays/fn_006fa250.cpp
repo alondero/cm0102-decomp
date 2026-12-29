@@ -1,90 +1,73 @@
-#include "match.h"
-
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    void fn_006bb9a0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_006cfd70(s32, s32, s32, s32);
-    void fn_006d6f70(s32, s32, s32, s32, s32, s32, s32);
-    double fn_006f09b0(s32, s32);
-    void fn_006fa250(s8, s32, u8, u32, u32);
-    s8 fn_006fad40(s32, s32, s32, s32, s32, s32, s32);
-    void fn_007103e0();
+    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void decide_off_ball_move();  // fn_007103e0
 };
-
 #pragma optimize("p", on)
-void T::fn_006fa250(s8 a1, s32 a2, u8 a3, u32 a4, u32 a5)
+
+void MatchPl::play_delivery_to_square(s8 action, MatchPl *target, u8 pass_data, u32 extra_a, u32 extra_b)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    double v9;
-    double v10;
-    s8 v11;
-    double v12;
-    s32 v13;
-    s32 v14;
-    v14 = *(s32 *)(&a3 + 4);
-    v13 = *(s32 *)(&a3 + 8);
-    *(s8 *)(self + 43) += 1;
-    if (((T *)self)->fn_006fad40(*(s8 *)(self + 258), *(s8 *)(self + 259), a1, (u32)&a3, a2, v14, v13) != 0) {
-        if (a1 != 54) {
-            v1 = ((T *)*(s32 *)(self + 414))->fn_006cfd70(*(s8 *)(self + 39), *(s8 *)(self + 259), v13, 0);
-            if (v1 != 0) {
-                if (*(s8 *)(v1 + 39) == 0) {
-                    v12 = ((T *)v1)->fn_006f09b0(4, 11);
+    MatchPl *offside_player;
+    MatchEng *match_engine;
+    MatchEng *match_engine_2;
+    double distance;
+    double distance_2;
+    s32 to_column = *(s32 *)(&pass_data + 4);
+    s32 to_row = *(s32 *)(&pass_data + 8);
+    this->busy_ticks++;
+    if (pass_ball_to_square(this->pitch_column, this->pitch_row, action, (u32)&pass_data, target, to_column, to_row) != 0) {
+        if (action != 54) {
+            offside_player = ((MatchEng *)this->match_engine)->find_offside_player(this->team_side, this->pitch_row, to_row, 0);
+            if (offside_player != 0) {
+                if (offside_player->team_side == 0) {
+                    distance_2 = offside_player->get_distance_to_square(4, 11);
                 } else {
-                    v12 = ((T *)v1)->fn_006f09b0(4, 0);
+                    distance_2 = offside_player->get_distance_to_square(4, 0);
                 }
-                v11 = *(s8 *)(v1 + 39);
-                *(float *)(&a3 + 8) = v12;
-                if (v11 == 0) {
-                    v10 = ((T *)v1)->fn_006f09b0(4, 11);
+                s8 team_side = offside_player->team_side;
+                *(float *)(&pass_data + 8) = distance_2;
+                if (team_side == 0) {
+                    distance = offside_player->get_distance_to_square(4, 11);
                 } else {
-                    v10 = ((T *)v1)->fn_006f09b0(4, 0);
+                    distance = offside_player->get_distance_to_square(4, 0);
                 }
-                v9 = v10 * *(float *)(&a3 + 8);
-                if (fn_0090cfc0((s32)(v9 + v9)) == 0) {
-                    ((T *)*(s32 *)(self + 414))->fn_006bb9a0(-1, v1, 0, 0, 8, *(s8 *)(v1 + 258), *(s8 *)(v1 + 259), -1, -1);
+                double number = distance * *(float *)(&pass_data + 8);
+                if (random_below((s32)(number + number)) == 0) {
+                    ((MatchEng2 *)this->match_engine)->record_pending_foul(-1, offside_player, 0, 0, 8, offside_player->pitch_column, offside_player->pitch_row, -1, -1);
                 } else {
-                    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x1f78, *(s32 *)(self + 414), *(s8 *)(v1 + 46), *(s8 *)(self + 39), -1, -1, 0);
-                    *(s8 *)(*(s32 *)(self + 414) + *(s8 *)(self + 39) * 54 + 0xf5ca) += 1;
-                    *(s8 *)(v1 + 19) += 1;
-                    *(s8 *)(self + 1) -= 1;
-                    *(s8 *)(*(s32 *)(self + 414) + 0x8ea7) = *(s8 *)(v1 + 258);
-                    *(s8 *)(*(s32 *)(self + 414) + 0x8ea8) = *(s8 *)(v1 + 259);
-                    *(s8 *)(*(s32 *)(self + 414) + 0x8eb2) = 7;
-                    *(s8 *)(*(s32 *)(self + 414) + 0x8eae) = *(s8 *)(self + 39) == 0;
-                    *(s32 *)(*(s32 *)(self + 414) + 0xf582) = 0;
+                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x1f78, this->match_engine, offside_player->squad_index, this->team_side, -1, -1, 0);
+                    *(s8 *)(this->match_engine + this->team_side * 54 + 0xf5ca) += 1;
+                    offside_player->field_13++;
+                    *(s8 *)&this->field_1 -= 1;
+                    *(s8 *)(this->match_engine + 0x8ea7) = offside_player->pitch_column;
+                    *(s8 *)(this->match_engine + 0x8ea8) = offside_player->pitch_row;
+                    *(s8 *)(this->match_engine + 0x8eb2) = 7;
+                    *(s8 *)(this->match_engine + 0x8eae) = this->team_side == 0;
+                    *(s32 *)(this->match_engine + 0xf582) = 0;
                     return;
                 }
             }
         }
-        v8 = *(s32 *)(self + 414);
-        if (*(s8 *)(v8 + 0x8eb2) == 0 && *(s8 *)&a3 != 0) {
-            *(s32 *)(v8 + 0xf57a) = a2;
-            v6 = *(s8 *)(self + 39);
-            v4 = *(s32 *)(self + 414);
-            *(s8 *)(v4 + 0x8eab) = v6;
-            if (v6 != -1) {
-                *(s8 *)(v6 + v4 + 0x8d46) += 1;
-                v5 = v6 == 0;
-                v3 = *(s8 *)(v5 + v4 + 0x8d46);
-                v7 = v5 + v4 + 0x8d46;
-                if (v3 > 0) {
-                    *(s8 *)v7 = v3 - 10;
+        match_engine_2 = (MatchEng *)this->match_engine;
+        if (match_engine_2->restart_type == 0 && *(s8 *)&pass_data != 0) {
+            match_engine_2->delivery_target = target;
+            s8 team_side_2 = this->team_side;
+            match_engine = (MatchEng *)this->match_engine;
+            match_engine->last_action = team_side_2;
+            if (team_side_2 != -1) {
+                *(s8 *)(team_side_2 + (s32)match_engine + 0x8d46) += 1;
+                s32 value = team_side_2 == 0;
+                s8 value_2 = *(s8 *)(value + (s32)match_engine + 0x8d46);
+                s32 value_3 = value + (s32)match_engine + 0x8d46;
+                if (value_2 > 0) {
+                    *(s8 *)value_3 = value_2 - 10;
                 }
             }
-            if (a2 != 0 && *(s8 *)(a2 + 43) == 0) {
-                v2 = *(s8 *)(a2 + 263);
-                *(s8 *)(&a3 + 8) = *(s8 *)(a2 + 261);
-                if (*(s8 *)(&a3 + 8) * v2 > fn_0090cfc0(80)) {
-                    ((T *)a2)->fn_007103e0();
+            if (target != 0 && target->busy_ticks == 0) {
+                s8 value_4 = target->field_107;
+                *(s8 *)(&pass_data + 8) = target->field_105;
+                if (*(s8 *)(&pass_data + 8) * value_4 > random_below(80)) {
+                    ((T *)target)->decide_off_ball_move();
                 }
             }
         }

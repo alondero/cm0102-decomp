@@ -1,6 +1,6 @@
-#include "match.h"
-/* The quotient of two whole numbers of 64 bits, cut off towards 0. */
+#include "game.h"
 extern "C" u64 __stdcall fn_0094dac0(u64, u64);
+/* The quotient of two whole numbers of 64 bits, cut off towards 0. */
 
 extern "C" s64 __stdcall fn_00945e80(s64 a, s64 b)
 {

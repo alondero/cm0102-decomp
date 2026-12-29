@@ -1,48 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c4180[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    u32 fn_0056b3c0();
-};
-
-u32 T::fn_0056b3c0()
+u32 EngAutoCup::init_team_slots()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    *(s16 *)(self + 62) = 28;
-    v4 = fn_00944e46(168);
-    *(s32 *)(self + 167) = v4;
-    if (v4 == 0) {
-        fn_00944cff((u32)g_009c4180, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 415);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    s16 value;
+    this->team_count = 28;
+    s32 slots = allocate(168);
+    this->team_slots = slots;
+    if (slots == 0) {
+        split_path(eng_auto_cup_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 415);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return -1;
     }
-    v2 = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    s16 index = 0;
+    if (this->team_count > 0) {
         do {
-            v3 = v2 * 6;
-            v1 = v2 + 1;
-            *(s32 *)(v3 + *(s32 *)(self + 167)) = *(s32 *)(*(s32 *)(self + 178) + v2 * 4 + 112);
-            *(s8 *)(*(s32 *)(self + 167) + v3 + 4) = 0;
-            *(s8 *)(*(s32 *)(self + 167) + v3 + 5) = 0;
-            v2 = v1;
-        } while (v1 < *(s16 *)(self + 62));
+            s32 value_2 = index * 6;
+            value = index + 1;
+            *(s32 *)(value_2 + this->team_slots) = ((s32 *)this->entrants)[index + 28];
+            *(s8 *)(this->team_slots + value_2 + 4) = 0;
+            *(s8 *)(this->team_slots + value_2 + 5) = 0;
+            index = value;
+        } while (value < this->team_count);
     }
     return 1;
 }

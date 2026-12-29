@@ -1,18 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-struct T {
-    s8 fn_0062ed30(s32);
-};
-
-s8 T::fn_0062ed30(s32 a1)
+s8 Injury::get_recurring_type(Person *player)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (a1 != 0) {
-        v1 = *(s32 *)a1;
-        if (v1 < *(s32 *)g_00ae2364 && *(s32 *)(a1 + 97) != 0) {
-            return *(s8 *)(v1 * 31 + *(s32 *)self + 18);
+    if (player != 0) {
+        s32 value = *(s32 *)player;
+        if (value < person_count && player->player != 0) {
+            return *(s8 *)(value * 31 + *(s32 *)this + 18);
         }
     }
     return -1;

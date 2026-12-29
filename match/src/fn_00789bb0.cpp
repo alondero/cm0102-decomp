@@ -1,77 +1,53 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00b7431c[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-s32 fn_007615d0(s32);
-void fn_007643d0(s32);
-extern "C" void fn_00944c94(s32);
-struct T {
-    void fn_00785790(s8, s32);
-    void fn_007858c0(s8, s32, s32);
-    void fn_00785d40(s32, s32, s32);
-    s32 fn_007ff010(s32);
-};
 
-s32 fn_00789bb0(s32 a1)
+s32 on_message_page_click(s32 widget)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v8;
-    s32 v9;
-    s16 v10;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    v3 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-    v4 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v5 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    v6 = ((T *)(u32)g_00b74450)->fn_007ff010(2);
-    if (row_first_or_usual((u32)g_00b74450, (s16)a1) == 6) {
+    Person *person;
+    Person *manager;
+    Person *recipient;
+    char *message_text_2;
+    manager = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+    recipient = (Person *)screens.get_page_value(0);
+    message_text_2 = (char *)screens.get_page_value(1);
+    s32 message_kind = screens.get_page_value(2);
+    if (row_first_or_usual((u32)&screens, (s16)widget) == 6) {
         return -11;
     }
-    if (row_first_or_usual((u32)g_00b74450, (s16)a1) == 7) {
-        if (v5 != 0) {
-            fn_00944c94(v5);
+    if (row_first_or_usual((u32)&screens, (s16)widget) == 7) {
+        if (message_text_2 != 0) {
+            delete_object((s32)message_text_2);
         }
         return -9;
     }
-        if (row_first_or_usual((u32)g_00b74450, (s16)a1) == 8) {
-            Message o_frame(0x1388, 0);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)v3);
-            if (v4 != 0) {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, 1);
+        if (row_first_or_usual((u32)&screens, (s16)widget) == 8) {
+            Message message(0x1388, 0);
+            ((NewsObject *)&message)->set_value(0, *(s32 *)manager);
+            if (recipient != 0) {
+                ((NewsObject *)&message)->set_value(1, 1);
             } else {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, 0);
+                ((NewsObject *)&message)->set_value(1, 0);
             }
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, v6);
-            ((T *)(u32)(u8 *)&o_frame)->fn_007858c0(3, v5, 0);
-            if (v4 != 0) {
-                ((T *)*(s32 *)g_00b7431c)->fn_00785d40((u32)(u8 *)&o_frame, v4, 0);
+            ((NewsObject *)&message)->set_value(2, message_kind);
+            ((NewsObject *)&message)->set_text_value(3, (s32)message_text_2, 0);
+            if (recipient != 0) {
+                ((NewsObject *)*(s32 *)g_00b7431c)->deliver_news((char *)&message, recipient, 0);
             } else {
-                for (v1 = 0; v1 < 16; v1 = v1 + 1) {
-                    v2 = *(s32 *)g_00ae23bc + *(s32 *)g_00ae2364 * 110 - v1 * 110 - 110;
-                    if (*(s8 *)(v2 + 95) == 1 && v2 != v3) {
-                        ((T *)*(s32 *)g_00b7431c)->fn_00785d40((u32)(u8 *)&o_frame, v2, 0);
+                for (s32 i = 0; i < 16; i++) {
+                    person = (Person *)(*(s32 *)g_00ae23bc + person_count * 110 - i * 110 - 110);
+                    if (person->classification == 1 && person != manager) {
+                        ((NewsObject *)*(s32 *)g_00b7431c)->deliver_news((char *)&message, person, 0);
                     }
                 }
             }
-            if (v5 != 0) {
-                fn_00944c94(v5);
+            if (message_text_2 != 0) {
+                delete_object((s32)message_text_2);
             }
             return -9;
         } else {
-            if (fn_007615d0(a1) == 0) {
-                fn_007643d0(a1);
+            if (run_menubar_action(widget) == 0) {
+                follow_screen_link(widget);
             }
         }
 }

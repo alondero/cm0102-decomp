@@ -1,6 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct Ent { s32 free; s32 size; };
 struct Reg { u8 pad[16]; u8 *data; s32 x; Ent map[1]; };
 struct Page { u8 *next; s32 avail; };
@@ -26,7 +25,7 @@ extern "C" s32 fn_00949cb3(Reg *reg, Page *page, u8 *block, u32 size)
                 if (block <= page->next && (block + size) > page->next) {
                     if ((block + size) < (u8 *)page + 0xf8) {
                         s32 n = 0;
-                        page->next = (block + size);
+                        page->next = block + size;
                         while (*(n + (block + size)) == 0) {
                             n++;
                         }

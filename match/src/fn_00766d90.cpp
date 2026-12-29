@@ -1,12 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-struct T {
-    void fn_00766d90(s32);
-};
-
-void T::fn_00766d90(s32 a1)
+void MiniLeague::save_extra_data_2(char *file)
 {
-    s32 self = (s32)this;
-    fn_00945ce6(self + 238, 8, 1, a1);
+    write_file((s32)&this->start_date, 8, 1, file);
 }

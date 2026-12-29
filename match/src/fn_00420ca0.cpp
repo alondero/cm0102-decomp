@@ -1,7 +1,4 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
@@ -9,21 +6,19 @@ struct A1 {
 };
 extern "C" u8 g_00b7431c[];
 struct T {
-    void fn_00420ca0(u32 *, s8);
-    u32 fn_00785790(u32, u32);
-    u32 fn_007862d0(u32, u32);
+
 };
 
-void T::fn_00420ca0(u32 *param_1, s8 param_2)
+void League::post_period_winner_news(u32 *club, s8 period)
 {
     void *self = (void *)this;
     u32 *esi;
     u32 *arg;
     esi = (u32 *)self;
-    arg = param_1;
+    arg = club;
     Message o_local_ec(0x11, 0);
-    ((T *)(void *)(u8 *)&o_local_ec)->fn_00785790(0, *arg);
-    ((T *)(void *)(u8 *)&o_local_ec)->fn_00785790(1, (u32)(s32)param_2);
-    ((T *)(void *)(u8 *)&o_local_ec)->fn_00785790(2, **(u32 **)((u8 *)esi + 4));
-    ((T *)*(void **)g_00b7431c)->fn_007862d0((u32)(u8 *)&o_local_ec, *(u32 *)((u8 *)esi + 4));
+    ((NewsObject *)&o_local_ec)->set_value(0, *arg);
+    ((NewsObject *)&o_local_ec)->set_value(1, (u32)(s32)period);
+    ((NewsObject *)&o_local_ec)->set_value(2, **(u32 **)(s32)(esi + 1));
+    ((NewsObject *)(T *)*(void **)g_00b7431c)->send_to_division((char *)&o_local_ec, (Competition *)esi[1]);
 }

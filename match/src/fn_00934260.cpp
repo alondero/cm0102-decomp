@@ -1,23 +1,19 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00934260(u32 a1, s32 a2, s16 a3, s16 a4, s16 a5, s16 a6)
+u32 shift_points_down(u32 value, Preferences *outline, s16 is_x, s16 limit_point, s16 point, s16 other_point)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    if (a3 != 0) {
-        v2 = *(s32 *)(a2 + 24);
+    s32 coords;
+    if (is_x != 0) {
+        coords = (s32)outline->disliked_clubs[2];
     } else {
-        v2 = *(s32 *)(a2 + 28);
+        coords = (s32)outline->favourite_staff[0];
     }
-    if (*(s32 *)(v2 + a5 * 4) > *(s32 *)(v2 + a4 * 4)) {
-        v4 = (s16)(*(s32 *)(v2 + a5 * 4) - *(s16 *)(v2 + a4 * 4));
-        *(s32 *)(v2 + a5 * 4) = *(s32 *)(v2 + a5 * 4) - v4;
-        v1 = v2 + a6 * 4;
-        *(s32 *)v1 -= v4;
-        return v1;
+    if (((s32 *)coords)[point] > ((s32 *)coords)[limit_point]) {
+        s16 excess = (s16)(((s32 *)coords)[point] - *(s16 *)(coords + limit_point * 4));
+        ((s32 *)coords)[point] = ((s32 *)coords)[point] - excess;
+        s32 slot = coords + other_point * 4;
+        *(s32 *)slot -= excess;
+        return slot;
     }
-    return *(s32 *)(v2 + a5 * 4);
+    return ((s32 *)coords)[point];
 }

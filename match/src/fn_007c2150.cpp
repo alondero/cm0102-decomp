@@ -1,118 +1,88 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a78310[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 extern "C" const float g_0096d61c;
-struct T {
-    float fn_007c2150(s32, s8, float);
-};
 
-float T::fn_007c2150(s32 a1, s8 a2, float a3)
+float PlayerStats2::get_stat_value(s32 stats, s8 column, float padding_value)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a78310, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1753);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    if (stats == 0) {
+        REPORT_ERROR(player_stats_source, 1753);
         return 0.0f;
     }
-    switch (a2) {
+    switch (column) {
     case 1:
-        return (float)*(u8 *)a1;
+        return (float)*(u8 *)stats;
     case 2:
-        return (float)*(u8 *)(a1 + 2);
+        return (float)*(u8 *)(stats + 2);
     case 3:
-        return (float)*(u8 *)(a1 + 3);
+        return (float)*(u8 *)(stats + 3);
     case 4:
-        return (float)*(u8 *)(a1 + 4);
+        return (float)*(u8 *)(stats + 4);
     case 5:
-        return (float)*(u8 *)(a1 + 6);
+        return (float)*(u8 *)(stats + 6);
     case 6:
-        return (float)*(u8 *)(a1 + 7);
+        return (float)*(u8 *)(stats + 7);
     case 7:
-        return (float)*(u8 *)(a1 + 8);
+        return (float)*(u8 *)(stats + 8);
     case 8:
-        return (float)*(u8 *)(a1 + 9);
+        return (float)*(u8 *)(stats + 9);
     case 9:
-        return (float)*(u8 *)(a1 + 10);
+        return (float)*(u8 *)(stats + 10);
     case 10:
-        return (float)*(u8 *)(a1 + 11);
+        return (float)*(u8 *)(stats + 11);
     case 11:
-        return (float)*(u8 *)(a1 + 12);
+        return (float)*(u8 *)(stats + 12);
     case 12:
-        return (float)*(u8 *)(a1 + 13);
+        return (float)*(u8 *)(stats + 13);
     case 17:
-        if (*(u8 *)a1 != 0) {
-            return (float)*(s16 *)(a1 + 14) / (float)*(u8 *)a1;
+        if (*(u8 *)stats != 0) {
+            return (float)*(s16 *)(stats + 14) / (float)*(u8 *)stats;
         }
-        goto L41_l;
+        return 0.0f;
     case 13:
-        if (*(s16 *)(a1 + 16) > 0) {
-            return (float)*(s16 *)(a1 + 18) / (float)*(s16 *)(a1 + 16) * 100.0f;
+        if (*(s16 *)(stats + 16) > 0) {
+            return (float)*(s16 *)(stats + 18) / (float)*(s16 *)(stats + 16) * 100.0f;
         }
-        goto L41_l;
+        return 0.0f;
     case 14:
-        if (*(u8 *)a1 > 0) {
-            return (float)*(s16 *)(a1 + 20) / (float)*(u8 *)a1;
+        if (*(u8 *)stats > 0) {
+            return (float)*(s16 *)(stats + 20) / (float)*(u8 *)stats;
         }
-        goto L41_l;
+        return 0.0f;
     case 15:
-        if (*(u8 *)a1 > 0) {
-            return (float)*(s16 *)(a1 + 22) / (float)*(u8 *)a1;
+        if (*(u8 *)stats > 0) {
+            return (float)*(s16 *)(stats + 22) / (float)*(u8 *)stats;
         }
-        goto L41_l;
+        return 0.0f;
     case 16:
-        if (*(s16 *)(a1 + 24) > 0) {
-            return (float)*(s16 *)(a1 + 26) / (float)*(s16 *)(a1 + 24) * 100.0f;
+        if (*(s16 *)(stats + 24) > 0) {
+            return (float)*(s16 *)(stats + 26) / (float)*(s16 *)(stats + 24) * 100.0f;
         }
-        goto L41_l;
+        return 0.0f;
     case 18:
-        if (*(u8 *)a1 < 20) {
-            return ((float)(-*(u8 *)a1 + 20) * a3 + (float)*(s16 *)(a1 + 14)) * g_0096d61c;
+        if (*(u8 *)stats < 20) {
+            return ((float)(-*(u8 *)stats + 20) * padding_value + (float)*(s16 *)(stats + 14)) * g_0096d61c;
         }
-        return (float)*(s16 *)(a1 + 14) / (float)*(u8 *)a1;
+        return (float)*(s16 *)(stats + 14) / (float)*(u8 *)stats;
     case 20:
-        if (*(u8 *)a1 == 0) {
+        if (*(u8 *)stats == 0) {
             return 1.5f;
         }
-        if (*(u8 *)a1 < 20) {
-            return (float)((float)(*(u8 *)(a1 + 9) * 2 + *(u8 *)a1 - *(u8 *)(a1 + 10)) + (float)(-*(u8 *)a1 + 20) * 1.5) * g_0096d61c;
+        if (*(u8 *)stats < 20) {
+            return (float)((float)(*(u8 *)(stats + 9) * 2 + *(u8 *)stats - *(u8 *)(stats + 10)) + (float)(-*(u8 *)stats + 20) * 1.5) * g_0096d61c;
         }
-        return (float)(*(u8 *)(a1 + 9) * 2 + *(u8 *)a1 - *(u8 *)(a1 + 10)) / (float)*(u8 *)a1;
+        return (float)(*(u8 *)(stats + 9) * 2 + *(u8 *)stats - *(u8 *)(stats + 10)) / (float)*(u8 *)stats;
     case 21:
-        if (*(u8 *)a1 > 0) {
-            return (float)*(s16 *)(a1 + 24) / (float)*(u8 *)a1;
-        }
-        goto L41_l;
-    case 22:
-        return (float)*(s32 *)(a1 + 28);
-    default:
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00a78310, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1963);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+        if (*(u8 *)stats > 0) {
+            return (float)*(s16 *)(stats + 24) / (float)*(u8 *)stats;
         }
         return 0.0f;
+    case 22:
+        return (float)*(s32 *)(stats + 28);
+    default:
+        REPORT_ERROR(player_stats_source, 1963);
+        return 0.0f;
     }
-    *(s32 *)g_00b67a34 = 0;
-L41_l:;
-    ;
+    left_button_down = 0;
     return 0.0f;
 }

@@ -1,30 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00806260(s32, s32, s32);
-
-u32 fn_00805fb0(s32 a1, s32 a2)
+u32 nation_matches_text(Nation *nation, char *pattern)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 != 0 && a2 != 0) {
-        v4 = a1 + 4;
-        if (v4 == 0 || fn_00806260(v4, a2, 0) == 0) {
-            v3 = a1 + 56;
-            if (v3 == 0 || fn_00806260(v3, a2, 0) == 0) {
-                v2 = a1 + 83;
-                if (v2 == 0 || fn_00806260(v2, a2, 0) == 0) {
-                    v1 = a1 + 87;
-                    if (v1 == 0 || fn_00806260(v1, a2, 0) == 0) {
-                        goto L11_l;
+    char *nationality;
+    char *code;
+    char *short_name;
+    char *name;
+    if (nation != 0 && pattern != 0) {
+        name = nation->name;
+        if (name == 0 || contains_text(name, pattern, 0) == 0) {
+            short_name = nation->short_name;
+            if (short_name == 0 || contains_text(short_name, pattern, 0) == 0) {
+                code = nation->code;
+                if (code == 0 || contains_text(code, pattern, 0) == 0) {
+                    nationality = nation->nationality;
+                    if (nationality == 0 || contains_text(nationality, pattern, 0) == 0) {
+                        return 0;
                     }
                 }
             }
         }
         return 1;
     }
-L11_l:;
-    ;
     return 0;
 }

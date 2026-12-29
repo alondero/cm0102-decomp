@@ -1,130 +1,95 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0090ba90(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
     void fn_005b3560(s32, u8, s16, s32);
     void fn_005b3c70(s32, s8, s32, s32);
-    u32 fn_005b47a0(s8, u32);
 };
 
-u32 T::fn_005b47a0(s8 a1, u32 a2)
+u32 Formation::assign_places_by_role(s8 half, u32 point)
 {
-    s32 self = (s32)this;
-    u8 local_26c[20];
-    u8 local_258[44];
-    u8 local_22c[44];
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s16 v9;
-    s16 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    *(s16 *)local_26c = 1;
-    *(s16 *)(local_26c + 2) = 2;
-    *(s16 *)(local_26c + 4) = 4;
-    *(s16 *)(local_26c + 6) = 8;
-    *(s16 *)(local_26c + 8) = 16;
-    *(s16 *)(local_26c + 10) = 32;
-    *(s16 *)(local_26c + 12) = 64;
-    *(s16 *)(local_26c + 14) = -1;
-    if (a1 < 0 || a1 > 1) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1225);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    u8 text[20];
+    u8 text_2[44];
+    s32 values[11];
+    char unused[256];
+    char unused_2[256];
+    s32 *count;
+    s16 *count_2;
+    s32 value;
+    s32 value_2;
+    s16 *slot_positions;
+    s16 *pointer;
+    *(s16 *)text = 1;
+    *(s16 *)&text[2] = 2;
+    *(s16 *)&text[4] = 4;
+    *(s16 *)&text[6] = 8;
+    *(s16 *)&text[8] = 16;
+    *(s16 *)&text[10] = 32;
+    *(s16 *)&text[12] = 64;
+    *(s16 *)&text[14] = -1;
+    if (half < 0 || half > 1) {
+        REPORT_ERROR(formation_source, 1225);
         return 0;
     }
-    v12 = 0;
-    if ((s16)a2 >= 0 && (s16)a2 <= 2) {
-        v14 = a2 >> 16;
-        if ((s16)v14 >= 0 && (s16)v14 <= 3) {
-            v13 = (u32)local_258;
+    s32 count_3 = 0;
+    if ((s16)point >= 0 && (s16)point <= 2) {
+        s32 value_3 = point >> 16;
+        if ((s16)value_3 >= 0 && (s16)value_3 <= 3) {
+            pointer = (s16 *)text_2;
             do {
-                ((T *)self)->fn_005b3c70(v12, a1, a2, v13);
-                v12 = v12 + 1;
-                *(s16 *)v13 = 26 - *(s16 *)v13;
-                v13 = v13 + 4;
-            } while (v12 < 11);
-            memset((s32 *)local_22c, 0, 44);
-            v3 = (u32)local_26c;
+                ((T *)this)->fn_005b3c70(count_3, half, point, (s32)pointer);
+                count_3++;
+                *pointer = 26 - *pointer;
+                pointer += 2;
+            } while (count_3 < 11);
+            memset(values, 0, 44);
+            count_2 = (s16 *)text;
             while (1) {
-                v8 = -1;
-                v10 = 27;
-                v5 = 0;
-                v11 = self + 301;
+                s16 value_4 = -1;
+                s16 value_5 = 27;
+                s32 count_4 = 0;
+                slot_positions = this->slot_positions;
                 do {
-                    if (*(s32 *)((u32)local_22c + v5 * 4) == 0 && (s16)(*(s16 *)v11 & *(s16 *)v3) != 0) {
-                        v9 = *(s16 *)((u32)local_258 + v5 * 4);
-                        if (v9 < v10) {
-                            *(s32 *)(local_26c + 16) = v5;
-                            v4 = v6;
-                            v10 = v9;
+                    if (values[count_4] == 0 && (s16)(*slot_positions & *count_2) != 0) {
+                        s16 value_6 = *(s16 *)((u32)text_2 + count_4 * 4);
+                        if (value_6 < value_5) {
+                            *(s32 *)&text[16] = count_4;
+                            value = value_2;
+                            value_5 = value_6;
                         }
-                        if (v9 > v8) {
-                            v4 = v5;
-                            v8 = v9;
-                            v6 = v5;
+                        if (value_6 > value_4) {
+                            value = count_4;
+                            value_4 = value_6;
+                            value_2 = count_4;
                         }
                     }
-                    v5 = v5 + 1;
-                    v11 = v11 + 2;
-                } while (v5 < 11);
-                if (v10 < 27 && v8 > -1) {
-                    v7 = *(s32 *)(local_26c + 16);
-                    if (v7 != v4) {
-                        fn_0090ba90((u32)local_258 + v7 * 4, (u32)local_258 + v4 * 4, 4);
-                        *(s32 *)((u32)local_22c + v7 * 4) = 1;
-                        *(s32 *)((u32)local_22c + v4 * 4) = 1;
+                    count_4++;
+                    slot_positions++;
+                } while (count_4 < 11);
+                if (value_5 < 27 && value_4 > -1) {
+                    s32 value_7 = *(s32 *)&text[16];
+                    if (value_7 != value) {
+                        copy_page_row((u32)text_2 + value_7 * 4, (u32)text_2 + value * 4, 4);
+                        values[value_7] = 1;
+                        values[value] = 1;
                         continue;
                     }
                 }
-                v3 = v3 + 2;
-                if (*(s16 *)v3 == -1) {
+                count_2++;
+                if (*count_2 == -1) {
                     break;
                 }
             }
-            v1 = 0;
-            v2 = (u32)local_258;
+            s32 count_5 = 0;
+            count = (s32 *)text_2;
             do {
-                ((T *)self)->fn_005b3560(v1, a1, (s16)(2 - a2), *(s32 *)v2);
-                v1 = v1 + 1;
-                v2 = v2 + 4;
-            } while (v1 < 11);
-            *(s32 *)(self + 0x187f) = 0;
+                ((T *)this)->fn_005b3560(count_5, half, (s16)(2 - point), *count);
+                count_5++;
+                count++;
+            } while (count_5 < 11);
+            this->is_side_loaded = 0;
             return 1;
         }
     }
-    {
-        u8 file_name_1[256];
-        u8 file_type_2[256];
-        fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name_1, (s32)file_type_2);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1234);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-    }
+    REPORT_ERROR(formation_source, 1234);
     return 0;
 }

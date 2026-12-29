@@ -1,19 +1,14 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_4 {
     u8 field : 4;
 };
-struct T {
-    void fn_005bb100(s32);
-};
 
-void T::fn_005bb100(s32 a1)
+void FraFirst::set_fra_first_flags(s32 record)
 {
-    s32 self = (s32)this;
-    if (*(s16 *)(a1 + 48) == 150) {
-        *(u16 *)(a1 + 77) &= 0xfff5; *(u16 *)(a1 + 77) |= 5;
+    if (*(s16 *)(record + 48) == 150) {
+        *(u16 *)(record + 77) &= 0xfff5; *(u16 *)(record + 77) |= 5;
     } else {
-        *(u16 *)(a1 + 77) = (s8)((Bits0_4 *)(self + 73))->field | (*(u16 *)(a1 + 77) & 0xfff0);
+        *(u16 *)(record + 77) = (s8)((Bits0_4 *)((s32)this + 73))->field | (*(u16 *)(record + 77) & 0xfff0);
     }
-    *(u16 *)(a1 + 77) = (*(u16 *)(a1 + 77) & 0xff0f) | ((s8)((Bits0_4 *)(self + 74))->field * 16);
+    *(u16 *)(record + 77) = (*(u16 *)(record + 77) & 0xff0f) | ((s8)((Bits0_4 *)((s32)this + 74))->field * 16);
 }

@@ -1,98 +1,87 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 struct Held6 { u8 gap[0x6]; Date date; Held6() {} ~Held6() {} };
 struct Held9 { u8 gap[0x9]; Date date; Held9() {} ~Held9() {} };
-
-extern "C" u8 g_009ca1d4[];
-s32 fn_009326e0(s32, s32, s32, s32, s32);
-void fn_00932b00(s32);
-s32 fn_00932c30(s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct T {
-    s8 fn_005a5180(s32);
-    void fn_0068d0d0(s32, s32);
-};
+void before() {}
 
-s8 T::fn_005a5180(s32 a1)
+s8 Fine::load_fines(char *path)
 {
-    s32 self = (s32)this;
-    u8 frame__0[8];
-    s32 local_3c;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    Held6 o_frame_8;
-    Held9 o_frame_18;
-    if (a1 != 0) {
-        *&local_3c = fn_009326e0(a1, (u32)g_009ca1d4, 0, 22, 4);
-        if (*&local_3c != 0) {
-            if (fn_00932c30((u32)(u8 *)&frame__0, 4, 1, *&local_3c) == 1) {
-                v12 = (u32)new fn_0068d020();
-                *(s32 *)self = v12;
-                v11 = *(s32 *)&frame__0;
-                if (v11 != 0) {
-                    v10 = 0;
-                    if (v11 > 0) {
+    s32 *self = (s32 *)this;
+    char frame__0[8];
+    s32 file;
+    s32 count;
+    s32 value;
+    char *text;
+    LinkedList *linked_list;
+    s32 unused;
+    s32 read_count;
+    char *text_2;
+    s32 frame__0_2;
+    char *allocate_2;
+    s32 index;
+    s32 record_count;
+    LinkedList *linked_list_2;
+    s32 unused_2;
+    Held6 held6;
+    Held9 held9;
+    if (path != 0) {
+        file = (s32)open_zip_entry(path, g_009ca1d4, 0, 22, 4);
+        if (file != 0) {
+            if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)file) == 1) {
+                linked_list_2 = (LinkedList *)(u32)(new fn_0068d020());
+                *self = (s32)linked_list_2;
+                record_count = *(s32 *)&frame__0;
+                if (record_count != 0) {
+                    index = 0;
+                    if (record_count > 0) {
                         do {
-                            if (fn_00932c30((u32)(u8 *)&o_frame_8, 14, 1, *&local_3c) != 1) {
+                            if (read_buffered((char *)&held6, 14, 1, (char *)file) != 1) {
                                 goto L12_l;
                             }
-                            ((T *)*(s32 *)self)->fn_0068d0d0((u32)(u8 *)&o_frame_8, 14);
-                            v10 = v10 + 1;
-                        } while (v10 < *(s32 *)&frame__0);
+                            ((LinkedList *)*self)->append_item((u32)&held6, 14);
+                            index++;
+                        } while (index < *(s32 *)&frame__0);
                     }
                 }
-                if (fn_00932c30((u32)(u8 *)&frame__0, 4, 1, *&local_3c) == 1) {
-                    v9 = fn_00944e46(*(s32 *)&frame__0);
-                    v7 = *&local_3c;
-                    v8 = *(s32 *)&frame__0;
-                    *(s32 *)(self + 8) = v9;
-                    v6 = fn_00932c30(v9, 1, v8, v7);
-                    if (v6 == *(s32 *)&frame__0) {
-                        v4 = (u32)new fn_0068d020();
-                        v3 = *&local_3c;
-                        *(s32 *)(self + 4) = v4;
-                        if (fn_00932c30((u32)((u8 *)&frame__0 + 4), 4, 1, v3) == 1) {
-                            v2 = *(s32 *)((u8 *)&frame__0 + 4);
-                            if (v2 != 0) {
-                                v1 = 0;
-                                if (v2 > 0) {
+                if (read_buffered((char *)(u8 *)&frame__0, 4, 1, (char *)file) == 1) {
+                    allocate_2 = (char *)allocate(*(s32 *)&frame__0);
+                    text_2 = (char *)file;
+                    frame__0_2 = *(s32 *)&frame__0;
+                    self[2] = (s32)allocate_2;
+                    read_count = read_buffered(allocate_2, 1, frame__0_2, text_2);
+                    if (read_count == *(s32 *)&frame__0) {
+                        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+                        text = (char *)file;
+                        self[1] = (s32)linked_list;
+                        if (read_buffered((char *)(u32)((u8 *)&frame__0 + 4), 4, 1, text) == 1) {
+                            value = *(s32 *)((u8 *)&frame__0 + 4);
+                            if (value != 0) {
+                                count = 0;
+                                if (value > 0) {
                                     do {
-                                        if (fn_00932c30((u32)(u8 *)&o_frame_18, 17, 1, *&local_3c) != 1) {
+                                        if (read_buffered((char *)&held9, 17, 1, (char *)file) != 1) {
                                             goto L3_l;
                                         }
-                                        ((T *)*(s32 *)(self + 4))->fn_0068d0d0((u32)(u8 *)&o_frame_18, 17);
-                                        v1 = v1 + 1;
-                                    } while (v1 < *(s32 *)((u8 *)&frame__0 + 4));
+                                        ((LinkedList *)self[1])->append_item((u32)&held9, 17);
+                                        count++;
+                                    } while (count < *(s32 *)((u8 *)&frame__0 + 4));
                                 }
                             }
-                            fn_00932b00((u32)&local_3c);
+                            flush_buffered((u32)&file);
                             return 1;
                         }
                     }
-                    fn_00932b00((u32)&local_3c);
+                    flush_buffered((u32)&file);
                     return 0;
                 }
             L12_l:;
                 ;
-                fn_00932b00((u32)&local_3c);
+                flush_buffered((u32)&file);
                 return 0;
             }
         L3_l:;
             ;
-            fn_00932b00((u32)&local_3c);
+            flush_buffered((u32)&file);
             return 0;
         }
     }

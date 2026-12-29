@@ -1,24 +1,24 @@
 #include "match.h"
 
-extern "C" u8 *g_00ad8fd0;
-extern "C" s32 g_00ad91dc;
-extern "C" s8 g_00ad91e0;
+extern "C" u8 *char_type_table;  // g_00ad8fd0
+extern "C" s32 max_char_bytes;  // g_00ad91dc
+extern "C" s8 decimal_point;  // g_00ad91e0
 extern "C" s32 fn_0094c322(s32, s32);
 extern "C" void fn_00952061(s32, s32, s32);
 extern "C" void fn_009531a6(s32, s32, s32);
 
 static inline s32 digit(s8 c)
 {
-    return g_00ad91dc > 1 ? fn_0094c322((u8)c, 4) : g_00ad8fd0[(u8)c * 2] & 4;
+    return max_char_bytes > 1 ? fn_0094c322((u8)c, 4) : char_type_table[(u8)c * 2] & 4;
 }
 
-extern "C" u32 fn_00952128(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+extern "C" u32 fn_00952128(s32 value_2, s32 value_3, s32 value_4, s32 value_5, s32 value_6, s32 value_7, s32 value_8)
 {
     u8 buffer[28];
     u8 value[16];
     u8 *out = buffer;
-    s8 *p = (s8 *)a3;
-    s8 *stop = (s8 *)a3;
+    s8 *p = (s8 *)value_4;
+    s8 *stop = (s8 *)value_4;
     s8 c;
     s32 state = 0;
     s32 mantissa_sign = 0;
@@ -48,7 +48,7 @@ extern "C" u32 fn_00952128(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a
             if (c >= 49 && c <= 57) {
                 state = 3;
                 p--;
-            } else if (c == g_00ad91e0) {
+            } else if (c == decimal_point) {
                 state = 5;
             } else if (c == 43) {
                 mantissa_sign = 0;
@@ -68,7 +68,7 @@ extern "C" u32 fn_00952128(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a
             if (c >= 49 && c <= 57) {
                 state = 3;
                 p--;
-            } else if (c == g_00ad91e0) {
+            } else if (c == decimal_point) {
                 state = 4;
             } else if (c == 43 || c == 45) {
                 p--;
@@ -83,7 +83,7 @@ extern "C" u32 fn_00952128(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a
             if (c >= 49 && c <= 57) {
                 state = 3;
                 p--;
-            } else if (c == g_00ad91e0) {
+            } else if (c == decimal_point) {
                 state = 5;
             } else if (c == 48) {
                 state = 1;
@@ -102,7 +102,7 @@ extern "C" u32 fn_00952128(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a
                 }
                 c = *p++;
             }
-            if (c == g_00ad91e0) {
+            if (c == decimal_point) {
                 state = 4;
             } else if (c == 43 || c == 45) {
                 p--;
@@ -201,7 +201,7 @@ extern "C" u32 fn_00952128(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a
             p--;
             goto done;
         case 11:
-            if (a7 != 0) {
+            if (value_8 != 0) {
                 stop = p - 1;
                 if (c == 43) {
                     state = 7;
@@ -232,7 +232,7 @@ extern "C" u32 fn_00952128(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a
 back:
     p = stop;
 done:
-    *(s8 **)a2 = p;
+    *(s8 **)value_3 = p;
     if (any != 0) {
         if (count > 24) {
             if ((s8)buffer[23] >= 5) {
@@ -254,17 +254,17 @@ done:
             }
             e += adjust;
             if (has_exponent == 0) {
-                e += a5;
+                e += value_6;
             }
             if (fraction == 0) {
-                e -= a6;
+                e -= value_7;
             }
             if (e > 0x1450) {
                 overflow = 1;
             } else if (e < -0x1450) {
                 underflow = 1;
             } else {
-                fn_009531a6((s32)value, e, a4);
+                fn_009531a6((s32)value, e, value_5);
                 high = *(u16 *)value;
                 low = *(s32 *)(value + 2);
                 middle = *(s32 *)(value + 6);
@@ -296,9 +296,9 @@ done:
         low = 0;
         flags = 4;
     }
-    *(s32 *)(a1 + 6) = middle;
-    *(s32 *)(a1 + 2) = low;
-    *(s16 *)(a1 + 10) = top | mantissa_sign;
-    *(s16 *)a1 = high;
+    *(s32 *)(value_2 + 6) = middle;
+    *(s32 *)(value_2 + 2) = low;
+    *(s16 *)(value_2 + 10) = top | mantissa_sign;
+    *(s16 *)value_2 = high;
     return flags;
 }

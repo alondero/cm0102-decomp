@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-void fn_008a2db0();
-
-void fn_008a4830()
+void redraw_team_instructions()
 {
-    fn_008a2db0();
+    draw_team_instructions();
 }

@@ -1,74 +1,63 @@
-#include "match.h"
-
-extern "C" u8 g_00a15e44[];
+#include "game.h"
 extern "C" s32 abs(s32);
-struct T {
-    u8 fn_006cb9b0(s32, s8, s8);
-    s8 fn_00714d30();
-};
 
-u8 T::fn_006cb9b0(s32 a1, s8 a2, s8 a3)
+u8 MatchEng::is_crossing_position(MatchPl *player, s8 value, s8 value_2)
 {
-    s32 self = (s32)this;
-    float v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s8 v5;
-    s8 v6;
-    s8 v7;
-    v7 = ((T *)a1)->fn_00714d30();
-    if (v7 == 0) {
-        if (a2 >= 2 && a2 <= 6 && a3 >= 10) {
-            v6 = a3;
-            if (a3 <= 11) {
+    float distance;
+    s32 value_3;
+    s8 column;
+    s32 value_4;
+    s8 pitch_row;
+    s8 pitch_row_2;
+    s8 direction;
+    direction = player->get_team_index();
+    if (direction == 0) {
+        if (value >= 2 && value <= 6 && value_2 >= 10) {
+            pitch_row_2 = value_2;
+            if (value_2 <= 11) {
                 goto L11_l;
             }
         }
     } else {
-        if (a2 >= 2 && a2 <= 6 && a3 >= 0 && a3 <= 1) {
-            v6 = a3;
+        if (value >= 2 && value <= 6 && value_2 >= 0 && value_2 <= 1) {
+            pitch_row_2 = value_2;
             goto L11_l;
         }
     }
-L5_l:;
-    ;
     return 0;
 L11_l:;
     ;
-    v3 = *(s8 *)(a1 + 258);
-    if (v3 != 4) {
-        if (v7 == 0) {
-            if (v3 < 6 && v3 > 2 && v6 < *(s8 *)(a1 + 259)) {
-                goto L5_l;
+    column = player->pitch_column;
+    if (column != 4) {
+        if (direction == 0) {
+            if (column < 6 && column > 2 && pitch_row_2 < player->pitch_row) {
+                return 0;
             }
-            v5 = *(s8 *)(a1 + 259);
-            if (v5 < 9) {
+            pitch_row = player->pitch_row;
+            if (pitch_row < 9) {
                 return 0;
             }
         } else {
-            if (v3 < 6 && v3 > 2 && v6 > *(s8 *)(a1 + 259)) {
-                goto L5_l;
+            if (column < 6 && column > 2 && pitch_row_2 > player->pitch_row) {
+                return 0;
             }
-            v5 = *(s8 *)(a1 + 259);
-            if (v5 > 2) {
-                goto L5_l;
+            pitch_row = player->pitch_row;
+            if (pitch_row > 2) {
+                return 0;
             }
         }
-        if (a2 > 2 && a2 < 6 && abs(v3 - a2) > 1) {
-            v2 = abs(a2 - v3);
-            v4 = abs(a3 - v5);
-            if ((s8)v2 >= 0 && (s8)v2 <= 8 && (s8)v4 >= 0 && (s8)v4 <= 11) {
-                v1 = *(float *)((u32)g_00a15e44 + ((s8)v4 * 36 + (s8)v2 * 4));
+        if (value > 2 && value < 6 && abs(column - value) > 1) {
+            value_3 = abs(value - column);
+            value_4 = abs(value_2 - pitch_row);
+            if ((s8)value_3 >= 0 && (s8)value_3 <= 8 && (s8)value_4 >= 0 && (s8)value_4 <= 11) {
+                distance = *(float *)((u32)distance_table + ((s8)value_4 * 36 + (s8)value_3 * 4));
             } else {
-                v1 = 1000.0f;
+                distance = 1000.0f;
             }
-            if (v1 > 1.5) {
+            if (distance > 1.5) {
                 return 1;
             }
-            goto L5_l;
         }
-        goto L5_l;
     }
-    goto L5_l;
+    return 0;
 }

@@ -1,60 +1,46 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct cm_seh_00795e20 {
     void *prev;
     u32 handler;
     u32 state;
 };
-extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00b7431c[];
-struct T {
-    u32 fn_00785790(u32, u32);
-    u32 fn_00785d40(u32, u32, u32);
-    void fn_00795e20(s32, s32 *);
-};
 
-void T::fn_00795e20(s32 param1, s32 *param2)
+void Notes::send_reminder_news(s32 manager_slot, s32 *note)
 {
     u32 unused_this = (u32)this;
-    s32 index;
-    s32 limit;
-    u32 table;
-    u32 row_index;
-    s32 target_row;
-    u32 row;
-    u32 pointer;
-    u32 value;
-    s8 parameter_byte;
+    Person *table;
+    Person *target_row;
+    Person *row;
+    PersonName *pointer;
     Message o_local(0x1393, 0);
-    if (param1 < 0 || param1 >= 0x10 || (u32)param2 == 0) {
+    if (manager_slot < 0 || manager_slot >= 0x10 || (u32)note == 0) {
         return;
     }
-    index = *param2;
+    s32 index = *note;
     if (index < 0) {
         return;
     }
-    limit = *(s32 *)g_00ae2364;
+    s32 limit = person_count;
     if ((s32)(u32)index > (s32)((u32)limit - 1u)) {
         return;
     }
-    table = *(u32 *)g_00ae23bc;
-    target_row = table + ((u32)limit - (u32)param1 - 1u) * 0x6eu;
-    ((T *)(void *)(u8 *)&o_local)->fn_00785790(0, (u32)index);
-    ((T *)(void *)(u8 *)&o_local)->fn_00785790(1, (u32)(s32)*(s8 *)((u8 *)param2 + 0x113));
-    index = *param2;
-    table = *(u32 *)g_00ae23bc;
-    row = table + (u32)index * 0x6eu;
-    pointer = *(u32 *)(row + 4);
-    value = *(u32 *)(pointer + 0x33);
-    ((T *)(void *)(u8 *)&o_local)->fn_00785790(2, value);
-    pointer = *(u32 *)(row + 8);
-    value = *(u32 *)(pointer + 0x33);
-    ((T *)(void *)(u8 *)&o_local)->fn_00785790(3, value);
-    pointer = *(u32 *)(row + 0x0c);
-    value = *(u32 *)(pointer + 0x33);
-    ((T *)(void *)(u8 *)&o_local)->fn_00785790(4, value);
-    ((T *)(void *)*(u32 *)g_00b7431c)->fn_00785d40((u32)(u8 *)&o_local, target_row, 0);
+    table = (Person *)*(u32 *)g_00ae23bc;
+    target_row = &table[(u32)limit - (u32)manager_slot - 1u];
+    ((NewsObject *)&o_local)->set_value(0, (u32)index);
+    ((NewsObject *)&o_local)->set_value(1, (u32)(s32)*(s8 *)((u8 *)note + 0x113));
+    index = *note;
+    table = (Person *)*(u32 *)g_00ae23bc;
+    row = &table[(u32)index];
+    pointer = row->first_name;
+    u32 value = *(u32 *)&pointer->id;
+    ((NewsObject *)&o_local)->set_value(2, value);
+    pointer = row->second_name;
+    value = *(u32 *)&pointer->id;
+    ((NewsObject *)&o_local)->set_value(3, value);
+    pointer = row->common_name;
+    value = *(u32 *)&pointer->id;
+    ((NewsObject *)&o_local)->set_value(4, value);
+    ((NewsObject *)(void *)*(u32 *)g_00b7431c)->deliver_news((char *)&o_local, target_row, 0);
 }

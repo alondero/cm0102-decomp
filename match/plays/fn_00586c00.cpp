@@ -1,195 +1,192 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    s64 fn_004a4850(s32);
-    s8 fn_00586c00(s32, s8, u8, u8, u8);
+    s64 find_club_record(s32);  // fn_004a4850
 };
 
-s8 T::fn_00586c00(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs)
 {
-    s32 self = (s32)this;
-    s64 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    u32 v5;
-    u32 v6;
-    u32 v7;
-    u32 v8;
-    u32 v9;
-    u32 v10;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 == -1) {
-        v10 = a4 - 1;
-        switch ((s32)v10) {
+    s64 rules;
+    u32 value;
+    u32 value_2;
+    u32 value_3;
+    u32 value_4;
+    u32 value_5;
+    u32 value_6;
+    u32 value_7;
+    u32 value_8;
+    u32 value_9;
+    rules = ((T *)this->history)->find_club_record((s32)club);
+    if (stage == -1) {
+        value_9 = used_subs - 1;
+        switch ((s32)value_9) {
         case 0:
-            a4 = 1;
+            used_subs = 1;
             break;
         case 16:
-            a4 = 33;
+            used_subs = 33;
             break;
         case 32:
-            a4 = 49;
+            used_subs = 49;
             break;
         case 46:
-            a4 = 63;
+            used_subs = 63;
             break;
         default:
             break;
         }
-        v9 = a5 - 1;
-        switch ((s32)v9) {
+        value_8 = extra_subs - 1;
+        switch ((s32)value_8) {
         case 0:
-            a5 = 25;
+            extra_subs = 25;
             break;
         case 16:
-            a5 = 33;
+            extra_subs = 33;
             break;
         case 32:
-            a5 = 49;
+            extra_subs = 49;
             break;
         case 46:
-            a5 = 63;
+            extra_subs = 63;
             break;
         default:
             break;
         }
-        v8 = a3 - 1;
-        switch ((s32)v8) {
+        value_7 = named_subs - 1;
+        switch ((s32)value_7) {
         case 0:
             break;
         case 16:
-            *(s8 *)((s32)v1 + 116) = a4;
-            *(s8 *)((s32)v1 + 115) = 33;
-            *(s8 *)((s32)v1 + 117) = a5;
-            return a4;
+            *(s8 *)((s32)rules + 116) = used_subs;
+            *(s8 *)((s32)rules + 115) = 33;
+            *(s8 *)((s32)rules + 117) = extra_subs;
+            return used_subs;
         case 32:
-            *(s8 *)((s32)v1 + 116) = a4;
-            *(s8 *)((s32)v1 + 115) = 49;
-            *(s8 *)((s32)v1 + 117) = a5;
-            return a4;
+            *(s8 *)((s32)rules + 116) = used_subs;
+            *(s8 *)((s32)rules + 115) = 49;
+            *(s8 *)((s32)rules + 117) = extra_subs;
+            return used_subs;
         case 46:
-            *(s8 *)((s32)v1 + 116) = a4;
-            *(s8 *)((s32)v1 + 115) = 63;
-            *(s8 *)((s32)v1 + 117) = a5;
-            return a4;
+            *(s8 *)((s32)rules + 116) = used_subs;
+            *(s8 *)((s32)rules + 115) = 63;
+            *(s8 *)((s32)rules + 117) = extra_subs;
+            return used_subs;
         default:
             goto L56_l;
         }
     } else {
-        if (a2 < 8) {
-            v7 = a4 - 1;
-            switch ((s32)v7) {
+        if (stage < 8) {
+            value_6 = used_subs - 1;
+            switch ((s32)value_6) {
             case 0:
             case 1:
-                a4 = 1;
+                used_subs = 1;
                 break;
             case 2:
-                a4 = 17;
+                used_subs = 17;
                 break;
             case 3:
-                a4 = 25;
+                used_subs = 25;
                 break;
             default:
                 break;
             }
-            v6 = a5 - 1;
-            switch ((s32)v6) {
+            value_5 = extra_subs - 1;
+            switch ((s32)value_5) {
             case 0:
             case 1:
-                a5 = 13;
+                extra_subs = 13;
                 break;
             case 2:
-                a5 = 17;
+                extra_subs = 17;
                 break;
             case 3:
-                a5 = 25;
+                extra_subs = 25;
                 break;
             default:
                 break;
             }
-            v5 = a3 - 1;
-            switch ((s32)v5) {
+            value_4 = named_subs - 1;
+            switch ((s32)value_4) {
             case 3:
                 goto L17_l;
             case 0:
             case 1:
                 break;
             case 2:
-                *(s8 *)((s32)v1 + 116) = a4;
-                *(s8 *)((s32)v1 + 115) = 17;
-                *(s8 *)((s32)v1 + 117) = a5;
-                return a4;
+                *(s8 *)((s32)rules + 116) = used_subs;
+                *(s8 *)((s32)rules + 115) = 17;
+                *(s8 *)((s32)rules + 117) = extra_subs;
+                return used_subs;
             default:
                 goto L56_l;
             }
-        } else if (a2 < 12) {
-            v4 = a4 - 1;
-            switch ((s32)v4) {
+        } else if (stage < 12) {
+            value_3 = used_subs - 1;
+            switch ((s32)value_3) {
             case 0:
             case 1:
-                a4 = 1;
+                used_subs = 1;
                 break;
             case 2:
-                a4 = 9;
+                used_subs = 9;
                 break;
             case 3:
-                a4 = 13;
+                used_subs = 13;
                 break;
             default:
                 break;
             }
-            v3 = a5 - 1;
-            switch ((s32)v3) {
+            value_2 = extra_subs - 1;
+            switch ((s32)value_2) {
             case 0:
             case 1:
-                a5 = 7;
+                extra_subs = 7;
                 break;
             case 2:
-                a5 = 9;
+                extra_subs = 9;
                 break;
             case 3:
-                a5 = 13;
+                extra_subs = 13;
                 break;
             default:
                 break;
             }
-            v2 = a3 - 1;
-            switch ((s32)v2) {
+            value = named_subs - 1;
+            switch ((s32)value) {
             case 0:
             case 1:
                 break;
             case 2:
-                *(s8 *)((s32)v1 + 116) = a4;
-                *(s8 *)((s32)v1 + 115) = 9;
-                *(s8 *)((s32)v1 + 117) = a5;
-                return a4;
+                *(s8 *)((s32)rules + 116) = used_subs;
+                *(s8 *)((s32)rules + 115) = 9;
+                *(s8 *)((s32)rules + 117) = extra_subs;
+                return used_subs;
             case 3:
-                *(s8 *)((s32)v1 + 116) = a4;
-                *(s8 *)((s32)v1 + 115) = 13;
-                *(s8 *)((s32)v1 + 117) = a5;
-                return a4;
+                *(s8 *)((s32)rules + 116) = used_subs;
+                *(s8 *)((s32)rules + 115) = 13;
+                *(s8 *)((s32)rules + 117) = extra_subs;
+                return used_subs;
             default:
                 goto L56_l;
             }
         } else {
             goto L56_l;
         }
-        *(s8 *)((s32)v1 + 116) = a4;
-        *(s8 *)((s32)v1 + 115) = 1;
-        *(s8 *)((s32)v1 + 117) = a5;
-        return a4;
+        *(s8 *)((s32)rules + 116) = used_subs;
+        *(s8 *)((s32)rules + 115) = 1;
+        *(s8 *)((s32)rules + 117) = extra_subs;
+        return used_subs;
     }
 L17_l:;
     ;
-    *(s8 *)((s32)v1 + 116) = a4;
-    *(s8 *)((s32)v1 + 115) = 25;
-    *(s8 *)((s32)v1 + 117) = a5;
-    return a4;
+    *(s8 *)((s32)rules + 116) = used_subs;
+    *(s8 *)((s32)rules + 115) = 25;
+    *(s8 *)((s32)rules + 117) = extra_subs;
+    return used_subs;
 L56_l:;
     ;
-    *(s8 *)((s32)v1 + 116) = a4;
-    *(s8 *)((s32)v1 + 115) = a3;
-    *(s8 *)((s32)v1 + 117) = a5;
-    return a4;
+    *(s8 *)((s32)rules + 116) = used_subs;
+    *(s8 *)((s32)rules + 115) = named_subs;
+    *(s8 *)((s32)rules + 117) = extra_subs;
+    return used_subs;
 }

@@ -1,39 +1,31 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_004bf850(s8, s8, s16, s16);
+}
 
-extern "C" u8 g_00dd7f00[];
-s32 fn_004bf850(s8, s8, s16, s16);
-struct T {
-    void fn_0086a800(s32, s32, s32);
-    void fn_0086b0b0(s32, s32, s32);
-    void fn_0086bdd0(s32, s32, s16, s16, s8);
-    void fn_0086c000(s32, s32, s16, s16, s32);
-    s32 fn_0088e2f0(s32, s8, s8, s32, s32, s32);
-};
-
-s32 T::fn_0088e2f0(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s32 a6)
+s32 SweCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s32 match, s32 extra)
 {
-    s32 self = (s32)this;
-    if (a3 < 7) {
-        if (a2 == -1 || a2 == 2) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086c000(a1, *(s32 *)(self + 4), *(s16 *)(a5 + 50), *(s16 *)(a5 + 48), fn_004bf850(1, 80, *(s16 *)(a5 + 52), 2));
+    if (stage < 7) {
+        if (outcome == -1 || outcome == 2) {
+            staff_records->record_monthly_award(club, this->competition, *(s16 *)(match + 50), *(s16 *)(match + 48), here::fn_004bf850(1, 80, *(s16 *)(match + 52), 2));
             return 0;
         }
-        if (a2 == 0) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), *(s16 *)(a5 + 50), *(s16 *)(*(s32 *)(self + 163) + *(s16 *)(a5 + 52) * 104 + 111), fn_004bf850(1, 80, *(s16 *)(a5 + 52), 2));
+        if (outcome == 0) {
+            staff_records->record_individual_award(club, this->competition, *(s16 *)(match + 50), *(s16 *)(this->field_a3 + *(s16 *)(match + 52) * 104 + 111), here::fn_004bf850(1, 80, *(s16 *)(match + 52), 2));
             return 0;
         }
-        if (a2 == 1) {
-            ((T *)*(s32 *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 0, 30, 90);
+        if (outcome == 1) {
+            staff_records->record_individual_award(club, this->competition, 0, 30, 90);
             return 0;
         }
     } else {
-        if (a3 == 7) {
-            if (a2 == 1) {
-                ((T *)*(s32 *)g_00dd7f00)->fn_0086a800(a1, a5, a6);
+        if (stage == 7) {
+            if (outcome == 1) {
+                staff_records->record_cup_win(club, (Preferences *)match, extra);
                 return 0;
             }
-            if (a2 == 2) {
-                ((T *)*(s32 *)g_00dd7f00)->fn_0086b0b0(a1, a5, a6);
+            if (outcome == 2) {
+                staff_records->record_cup_runner_up(club, (Preferences *)match, extra);
             }
         }
     }

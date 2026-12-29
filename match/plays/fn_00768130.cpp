@@ -1,66 +1,54 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00768200();
-struct T {
-    u32 fn_00768130(s32, s8);
-};
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-u32 T::fn_00768130(s32 a1, s8 a2)
+u32 MonthRatings::find_best_rated(s32 division_id, s32 age_limit)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    v11 = 0;
-    v4 = 3;
-    fn_00945333(*(s32 *)self, *(s32 *)(self + 4), 12, (u32)fn_00768200);
-    v2 = *(s32 *)self;
-    v5 = *(s32 *)(self + 4);
-    v10 = *(s32 *)g_00ae23bc;
-    v12 = a2;
+    char *entries;
+    s8 next_min;
+    Competition *division;
+    Club *club;
+    Person *person;
+    Person *people;
+    s32 older_ahead = 0;
+    s32 min_games = 3;
+    here::fn_00945333(*(s32 *)this, this->field_4, 12, (u32)compare_average_ratings);
+    entries = (char *)*(s32 *)this;
+    s32 entry_count = this->field_4;
+    people = (Person *)*(s32 *)g_00ae23bc;
+    s8 max_age = age_limit;
     do {
-        v1 = v2;
-        for (v6 = 0; v6 < v5; v6 = v6 + 1, v1 = v1 + 12) {
-            if ((a1 == -1 || *(s32 *)(v1 + 4) == a1) && *(s8 *)(v1 + 10) >= (s8)v4) {
-                if (v12 != -1) {
-                    if (*(s8 *)(v1 + 11) > v12) {
-                        v11 = v11 + 1;
-                        goto L14_l;
+        s32 entry = (s32)entries;
+        for (s32 i = 0; i < entry_count; i = i + 1, entry = entry + 12) {
+            if ((division_id == -1 || *(s32 *)(entry + 4) == division_id) && *(s8 *)(entry + 10) >= (s8)min_games) {
+                if (max_age != -1) {
+                    if (*(s8 *)(entry + 11) > max_age) {
+                        older_ahead++;
+                        continue;
                     }
-                    if (v11 < 3) {
-                        goto L14_l;
+                    if (older_ahead < 3) {
+                        continue;
                     }
                 }
-                v9 = v10 + *(s32 *)v1 * 110;
-                if (a1 != -1) {
-                    v8 = *(s32 *)(v9 + 57);
-                    if (v8 != 0) {
-                        v7 = *(s32 *)(v8 + 87);
-                        if (v7 != 0 && *(s32 *)v7 == a1) {
-                            return v1;
+                person = &people[*(s32 *)entry];
+                if (division_id != -1) {
+                    club = person->club;
+                    if (club != 0) {
+                        division = club->division;
+                        if (division != 0 && *(s32 *)division == division_id) {
+                            return entry;
                         }
                     }
-                    v12 = a2;
+                    max_age = age_limit;
                 } else {
-                    return v1;
+                    return entry;
                 }
             }
-        L14_l:;
-            ;
         }
-        v3 = v4 - 1;
-        v4 = (u8)v3;
-    } while (v3 >= 0);
+        next_min = min_games - 1;
+        min_games = (u8)next_min;
+    } while (next_min >= 0);
     return 0;
 }

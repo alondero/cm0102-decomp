@@ -1,27 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00b73390[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-
-u32 fn_00765480(u32 input)
+Menubar *get_menubar(Person *input)
 {
     u32 index;
-    u32 value;
-    u32 limit;
     if (!input) {
-        index = (u32)(s32)*(s16 *)g_00b77c7a;
-        input = *(u32 *)((u32)g_00b74c26 + index * 768);
+        index = (u32)(s32)current_page;
+        input = (Person *)*(u32 *)((u32)page_managers + index * 768);
         if (!input) {
             return 0;
         }
     }
-    value = *(u32 *)input;
-    limit = *(u32 *)g_00ae2364;
+    u32 value = *(u32 *)input;
+    u32 limit = *(u32 *)&person_count;
     index = value - limit + 16;
     if ((s32)index < 0 || (s32)index >= 16) {
         return 0;
     }
-    return (u32)g_00b73390 + index * 246;
+    return (Menubar *)((u32)menubars + index * 246);
 }

@@ -1,13 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74318[];
-struct T {
-    void fn_00775420(s32);
-    void fn_0090fbe0();
-};
-
-void T::fn_0090fbe0()
+void WcAfricanCup::announce_competition_call()
 {
-    s32 self = (s32)this;
-    ((T *)*(s32 *)g_00b74318)->fn_00775420(*(s32 *)(self + 4));
+    competition_manager->clear_human_competitions(this->competition);
 }

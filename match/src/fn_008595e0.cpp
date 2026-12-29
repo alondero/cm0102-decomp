@@ -1,20 +1,12 @@
-#include "match.h"
-
-extern "C" u8 g_009cf684[];
+#include "game.h"
 extern "C" u8 g_00ae2c74[];
-struct T {
-    s32 fn_005c6710(s32);
-    s8 fn_008595e0(s32, s32);
-    s8 fn_008e8a60(s32, s32);
-};
 
-s8 T::fn_008595e0(s32 a1, s32 a2)
+s8 BrazilRules::allows_nationality_move(Person *person, Preferences *preferences_2)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(a2 + 20);
-    if (v1 != 0 && *(s32 *)v1 != *(s32 *)g_009cf684 && ((T *)*(s32 *)g_00ae2c74)->fn_005c6710(v1) == 0) {
-        return ((T *)self)->fn_008e8a60(a1, a2);
+    Club *club;
+    club = preferences_2->disliked_clubs[1];
+    if (club != 0 && *(s32 *)club != g_009cf684 && ((Friendly *)*(s32 *)g_00ae2c74)->is_friendly_club_valid((s32)club) == 0) {
+        return get_signing_block_reason(person, preferences_2);
     }
     return 0;
 }

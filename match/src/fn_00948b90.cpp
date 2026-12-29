@@ -12,16 +12,16 @@ extern "C" V1 g_00967108;
 extern "C" FR g_0096715c;
 extern "C" void *g_00de4400;
 extern "C" G9 *g_00de43f8;
-extern "C" s32 g_00de43f4;
+extern "C" s32 heap_header_count;  // g_00de43f4
 extern "C" s32 g_00de43f0;
 extern "C" G9 *g_00de43ec;
-extern "C" s32 g_00de43e4;
-extern "C" u32 g_00de43fc;
+extern "C" s32 heap_header_capacity;  // g_00de43e4
+extern "C" u32 small_block_threshold;  // g_00de43fc
 
 extern "C" G9 *fn_00948b90(u8 *p)
 {
     G9 *h;
-    G9 *end = g_00de43f8 + g_00de43f4;
+    G9 *end = g_00de43f8 + heap_header_count;
     for (h = g_00de43f8; h < end; h++) {
         if ((u32)(p - h->data) < 0x100000) {
             return h;

@@ -1,23 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009899fc[];
-extern "C" u8 g_009b5348[];
-extern "C" u8 g_00a6b2e4[];
-s8 fn_007a3a10(s32, s32, s32, s32);
-s32 fn_0090bde0(s32, s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-
-void fn_007a30c0(s32 a1, s32 a2)
+void load_player_config(s32 type_mask, s32 show_errors)
 {
-    u8 local_3e8[1000];
-    s32 v1;
-    v1 = fn_00945b00(fn_0090bde0((u32)g_009b5348, (u32)g_00a6b2e4), (u32)g_009899fc);
-    if (v1 != 0) {
-        if (fn_007a3a10(v1, (u32)local_3e8, a1, a2) != 0) {
+    char text[1000];
+    char *file;
+    file = open_file(build_file_path(extra_data_folder, g_00a6b2e4), text_read_mode);
+    if (file != 0) {
+        if (read_player_config_line(file, text, type_mask, show_errors) != 0) {
             do {
-            } while (fn_007a3a10(v1, (u32)local_3e8, a1, a2) != 0);
+            } while (read_player_config_line(file, text, type_mask, show_errors) != 0);
         }
-        fn_00945a09(v1);
+        close_file((s32)file);
     }
 }

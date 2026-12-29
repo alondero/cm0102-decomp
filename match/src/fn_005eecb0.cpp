@@ -1,26 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b67a08[];
-void fn_005e2eb0(s32, s32, s32, s32);
-void fn_005e3fd0(s32, s32, s32);
-struct T {
-    void fn_005ee590(s32);
-    void fn_005eecb0();
-};
-
-void T::fn_005eecb0()
+void Guio::clear_highlight()
 {
-    s32 self = (s32)this;
-    *(s32 *)(self + 392) = 0;
-    *(s32 *)(self + 80) = *(s32 *)g_00b67a08;
-    if ((s8)(*(s8 *)(self + 56) & 48) != 0 && ((s8)(*(s8 *)(self + 12) & 4) == 0 || *(s16 *)(self + 114) != *(s16 *)(self + 116))) {
-        if (*(s32 *)(self + 76) != 0) {
-            fn_005e3fd0(*(s32 *)(self + 16), *(s32 *)(self + 20), *(s32 *)(self + 76));
+    this->field_188 = 0;
+    this->field_50 = current_tick_count;
+    if ((s8)(this->field_38 & 48) != 0 && ((s8)(*(s8 *)&this->flags & 4) == 0 || this->field_72 != this->field_74)) {
+        if (this->saved_image != 0) {
+            draw_saved_image(this->left, this->top, this->saved_image);
         }
-        ((T *)self)->fn_005ee590(0);
-        fn_005e2eb0(*(s32 *)(self + 16), *(s32 *)(self + 20), *(s32 *)(self + 24), *(s32 *)(self + 28));
+        draw_widget(0);
+        present_screen_area(this->left, this->top, this->right, this->bottom);
     }
-    if (*(s16 *)(self + 122) != -1 && *(s16 *)(*(s16 *)(self + 122) * 3057 + *(s32 *)self + 528) == *(s16 *)(self + 112)) {
-        *(s16 *)(*(s16 *)(self + 122) * 3057 + *(s32 *)self + 528) = -1;
+    if (this->linked_widget != -1 && *(s16 *)(this->linked_widget * 3057 + *(s32 *)this + 528) == this->field_70) {
+        *(s16 *)(this->linked_widget * 3057 + *(s32 *)this + 528) = -1;
     }
 }

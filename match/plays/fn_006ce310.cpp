@@ -1,84 +1,72 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_004b0850(s32);
-struct T {
-    u32 fn_006ce310(s8, s32, s32, s32, s32, s32, s8);
-};
-
-u32 T::fn_006ce310(s8 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s8 a7)
+u32 MatchEng::get_match_score(s8 team, s32 own_goals, s32 other_goals, s32 is_behind_on_aggregate, s32 is_second_leg, s32 away_goals_apply, s8 add_away_bonus)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s16 v8;
-    s32 v9;
-    s32 v10;
-    *(s8 *)a2 = 0;
-    *(s8 *)a3 = 0;
-    *(s8 *)a4 = 0;
-    *(s8 *)a5 = 0;
-    *(s8 *)a6 = 0;
-    if (a1 == 0) {
-        v2 = 0;
-        v4 = 0;
-        v10 = a2;
-        v9 = a3;
-        if (a7 != 0) {
-            v4 = 1;
-            v2 = 0;
-            v9 = a3;
-            v10 = a2;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    *(s8 *)own_goals = 0;
+    *(s8 *)other_goals = 0;
+    *(s8 *)is_behind_on_aggregate = 0;
+    *(s8 *)is_second_leg = 0;
+    *(s8 *)away_goals_apply = 0;
+    if (team == 0) {
+        value = 0;
+        value_2 = 0;
+        value_4 = own_goals;
+        value_3 = other_goals;
+        if (add_away_bonus != 0) {
+            value_2 = 1;
+            value = 0;
+            value_3 = other_goals;
+            value_4 = own_goals;
         }
     } else {
-        v2 = 0;
-        v4 = 0;
-        v10 = a3;
-        v9 = a2;
-        if (a7 != 0) {
-            v2 = 1;
-            v4 = 0;
-            v9 = a2;
-            v10 = a3;
+        value = 0;
+        value_2 = 0;
+        value_4 = other_goals;
+        value_3 = own_goals;
+        if (add_away_bonus != 0) {
+            value = 1;
+            value_2 = 0;
+            value_3 = own_goals;
+            value_4 = other_goals;
         }
     }
-    *(s8 *)v10 = *(s8 *)(self + 0xf5bd);
-    *(s8 *)v9 = *(s8 *)(self + 0xf5f3);
-    v6 = fn_004b0850(*(s16 *)(*(s32 *)(self + 0x4792) + 48));
-    if ((s8)v6 == 3) {
-        *(s8 *)a6 = 1;
-        v6 = a6;
+    *(s8 *)value_4 = this->home_goals;
+    *(s8 *)value_3 = this->away_goals;
+    s32 stage_code_digit = get_stage_code_digit(*(s16 *)&this->fixture->disliked_staff[2]);
+    if ((s8)stage_code_digit == 3) {
+        *(s8 *)away_goals_apply = 1;
+        stage_code_digit = away_goals_apply;
     }
-    v5 = *(s8 *)(*(s32 *)(self + 0x4792) + 75);
-    v1 = (u8)v5;
-    if (v5 != -1) {
-        *(s8 *)v10 += v5;
-        *(s8 *)v9 += *(s8 *)(*(s32 *)(self + 0x4792) + 76);
-        v1 = (s8)v2;
-        *(s8 *)a5 = 1;
-        v3 = (s8)v4;
-        if (*(s8 *)v10 + v3 == *(s8 *)v9 + v1) {
-            v7 = *(s32 *)(self + 0x4792);
-            v8 = *(s16 *)(v7 + 56);
-            if ((s8)(v8 & 4) == 0 && ((s16)(v8 & 0x4000) == 0 || *(s16 *)(self + 0x8ed4) > 990)) {
-                if (a1 == 0) {
-                    v1 = *(u8 *)(self + 0xf5f3) + v3;
-                    if (v1 < *(s8 *)(v7 + 75)) {
-                        *(s8 *)a4 = 1;
+    s8 value_5 = *(s8 *)((s32)this->fixture + 75);
+    s32 value_6 = (u8)value_5;
+    if (value_5 != -1) {
+        *(s8 *)value_4 += value_5;
+        *(s8 *)value_3 += *(s8 *)((s32)this->fixture + 76);
+        value_6 = (s8)value;
+        *(s8 *)is_second_leg = 1;
+        s32 value_7 = (s8)value_2;
+        if (*(s8 *)value_4 + value_7 == *(s8 *)value_3 + value_6) {
+            s32 fixture = (s32)this->fixture;
+            s16 value_8 = *(s16 *)(fixture + 56);
+            if ((s8)(value_8 & 4) == 0 && ((s16)(value_8 & 0x4000) == 0 || this->period_end_clock > 990)) {
+                if (team == 0) {
+                    value_6 = *(u8 *)&this->away_goals + value_7;
+                    if (value_6 < *(s8 *)(fixture + 75)) {
+                        *(s8 *)is_behind_on_aggregate = 1;
                     }
-                } else if (*(u8 *)(self + 0xf5f3) + v1 > *(s8 *)(v7 + 75)) {
-                    *(s8 *)a4 = 1;
-                    v1 = a4;
+                } else if (*(u8 *)&this->away_goals + value_6 > *(s8 *)(fixture + 75)) {
+                    *(s8 *)is_behind_on_aggregate = 1;
+                    value_6 = is_behind_on_aggregate;
                 }
             }
         }
     }
-    if (*(s8 *)a4 != 0) {
+    if (*(s8 *)is_behind_on_aggregate != 0) {
         return 1;
     }
-    return (u8)*(s8 *)a2 - (u8)*(s8 *)a3;
+    return (u8)*(s8 *)own_goals - (u8)*(s8 *)other_goals;
 }

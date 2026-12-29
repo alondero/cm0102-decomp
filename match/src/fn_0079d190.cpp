@@ -1,30 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0079d190(u32);
-};
-
-void T::fn_0079d190(u32 arg1)
+void OfficialsManager::clear_official_stats(u32 official)
 {
     u32 self = (u32)this;
-    u32 index;
-    u32 base;
-    if (arg1 == 0) {
+    char *base;
+    if (official == 0) {
         return;
     }
-    index = *(u32 *)arg1;
-    base = *(u32 *)self;
-    *(u8 *)(base + index * 17u + 0x0f) = 0;
-    index = *(u32 *)arg1;
-    base = *(u32 *)self;
-    *(u16 *)(base + index * 17u + 0x08) = 0;
-    index = *(u32 *)arg1;
-    base = *(u32 *)self;
-    *(u16 *)(base + index * 17u + 0x0a) = 0;
-    index = *(u32 *)arg1;
-    base = *(u32 *)self;
-    *(u16 *)(base + index * 17u + 0x0c) = 0;
-    index = *(u32 *)arg1;
-    base = *(u32 *)self;
-    *(u32 *)(base + index * 17u + 0x04) = 0;
+    u32 index = *(u32 *)official;
+    base = (char *)*(u32 *)self;
+    *(u8 *)((u32)base + index * 17u + 0x0f) = 0;
+    index = *(u32 *)official;
+    base = (char *)*(u32 *)self;
+    *(u16 *)((u32)base + index * 17u + 0x08) = 0;
+    index = *(u32 *)official;
+    base = (char *)*(u32 *)self;
+    *(u16 *)((u32)base + index * 17u + 0x0a) = 0;
+    index = *(u32 *)official;
+    base = (char *)*(u32 *)self;
+    *(u16 *)((u32)base + index * 17u + 0x0c) = 0;
+    index = *(u32 *)official;
+    base = (char *)*(u32 *)self;
+    *(u32 *)((u32)base + index * 17u + 0x04) = 0;
 }

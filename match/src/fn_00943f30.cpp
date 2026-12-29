@@ -1,88 +1,88 @@
-#include "match.h"
+#include "game.h"
 extern "C" s32 _setjmp(s32 *);
-void fn_00944350(s32);
-void fn_009445d0(s32, s32);
-void fn_00942140(s32);
+namespace here {
+    void fn_00944350(s32);
+}
 
-extern "C" void fn_00943f30(s32 a1, s32 *a2)
+extern "C" void close_font(s32 font, s32 *out_error)
 {
-    if (a2 != 0 && (*a2 = _setjmp((s32 *)(*(s32 *)(a1 + 0x5c) + 0x10))) != 0) {
-        fn_00944350(*(s32 *)(a1 + 0x5c));
+    if (out_error != 0 && (*out_error = _setjmp((s32 *)(*(s32 *)(font + 0x5c) + 0x10))) != 0) {
+        here::fn_00944350(*(s32 *)(font + 0x5c));
         return;
     }
     s32 i;
-    s32 *table = *(s32 **)(a1 + 8);
+    s32 *table = *(s32 **)(font + 8);
     if (table != 0) {
-        fn_009445d0(table[0], table[3]);
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table[3]);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)a1;
+    table = (s32 *)(*(s32 **)font);
     if (table != 0) {
         for (i = 0; i < *(s16 *)(table + 2); i++) {
             s32 *entry = ((s32 **)table[4])[i];
-            fn_009445d0(entry[0], (s32)entry);
+            check_guarded_memory((Finance *)entry[0], (Club *)entry);
         }
-        fn_009445d0(table[0], table[4]);
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table[4]);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)(a1 + 0xc);
+    table = (s32 *)(*(s32 **)(font + 0xc));
     if (table != 0) {
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)(a1 + 0x18);
+    table = (s32 *)(*(s32 **)(font + 0x18));
     if (table != 0) {
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)(a1 + 0x1c);
+    table = (s32 *)(*(s32 **)(font + 0x1c));
     if (table != 0) {
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)(a1 + 0x20);
+    table = (s32 *)(*(s32 **)(font + 0x20));
     if (table != 0) {
-        fn_009445d0(table[0], table[3]);
-        fn_009445d0(table[0], table[4]);
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table[3]);
+        check_guarded_memory((Finance *)table[0], (Club *)table[4]);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)(a1 + 0x24);
+    table = (s32 *)(*(s32 **)(font + 0x24));
     if (table != 0) {
-        fn_009445d0(table[0], table[3]);
-        fn_009445d0(table[0], table[4]);
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table[3]);
+        check_guarded_memory((Finance *)table[0], (Club *)table[4]);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)(a1 + 0x10);
+    table = (s32 *)(*(s32 **)(font + 0x10));
     if (table != 0) {
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)(a1 + 0x14);
+    table = (s32 *)(*(s32 **)(font + 0x14));
     if (table != 0) {
-        fn_009445d0(table[0], table[1]);
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table[1]);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    table = *(s32 **)(a1 + 0x28);
+    table = (s32 *)(*(s32 **)(font + 0x28));
     if (table != 0) {
         for (i = 0; i < *(s16 *)((s32)table + 6); i++) {
-            fn_009445d0(table[0], ((s32 *)table[2])[i]);
+            check_guarded_memory((Finance *)table[0], (Club *)((s32 *)table[2])[i]);
         }
-        fn_009445d0(table[0], table[2]);
-        fn_009445d0(table[0], table[3]);
-        fn_009445d0(table[0], (s32)table);
+        check_guarded_memory((Finance *)table[0], (Club *)table[2]);
+        check_guarded_memory((Finance *)table[0], (Club *)table[3]);
+        check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    s32 kerning = *(s32 *)(a1 + 0x2c);
+    s32 kerning = *(s32 *)(font + 0x2c);
     if (kerning != 0) {
         for (i = 0; i < *(s32 *)(kerning + 6); i++) {
             s32 *part = (*(s32 ***)(kerning + 0xa))[i];
             if (*(s16 *)(part + 1) == 0) {
                 s32 *pairs = (s32 *)part[3];
                 if (pairs != 0) {
-                    fn_009445d0(pairs[0], pairs[3]);
-                    fn_009445d0(pairs[0], (s32)pairs);
+                    check_guarded_memory((Finance *)pairs[0], (Club *)pairs[3]);
+                    check_guarded_memory((Finance *)pairs[0], (Club *)pairs);
                 }
             }
-            fn_009445d0(part[0], (s32)part);
+            check_guarded_memory((Finance *)part[0], (Club *)part);
         }
-        fn_009445d0(*(s32 *)kerning, *(s32 *)(kerning + 0xa));
-        fn_009445d0(*(s32 *)kerning, kerning);
+        check_guarded_memory((Finance *)*(s32 *)kerning, (Club *)*(s32 *)(kerning + 0xa));
+        check_guarded_memory((Finance *)*(s32 *)kerning, (Club *)kerning);
     }
-    fn_00942140(*(s32 *)(a1 + 4));
-    fn_009445d0(*(s32 *)(a1 + 0x5c), a1);
+    destroy_hinting_context(*(s32 *)(font + 4));
+    check_guarded_memory((Finance *)*(s32 *)(font + 0x5c), (Club *)font);
 }

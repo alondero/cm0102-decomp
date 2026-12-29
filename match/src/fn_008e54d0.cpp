@@ -1,16 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_008e54d0(s32 a1, s32 a2)
+s32 compare_value_then_nation_transfer_offer(s32 left, s32 right)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)(a1 + 9) - *(s32 *)(a2 + 9);
-    if (v3 == 0) {
-        v2 = *(s32 *)(a1 + 1);
-        v1 = *(s32 *)(a2 + 1);
-        return v2 - v1;
+    s32 difference = *(s32 *)(left + 9) - *(s32 *)(right + 9);
+    if (difference == 0) {
+        s32 left_nation = *(s32 *)(left + 1);
+        s32 right_nation = *(s32 *)(right + 1);
+        return left_nation - right_nation;
     }
-    return v3;
+    return difference;
 }

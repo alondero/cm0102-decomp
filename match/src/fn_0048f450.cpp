@@ -1,25 +1,19 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00adae04[];
-
-s32 fn_0048f450(s32 a1, s32 a2)
+s32 compare_by_sort_column(s32 first, s32 second)
 {
-    s16 v1;
-    s32 v2;
-    s8 v3;
-    s16 v4;
-    v3 = *(s8 *)g_00adae04;
-    if (v3 >= 0 && v3 <= 3) {
-        v2 = v3 * 3;
-        v4 = *(s16 *)(v2 + a1 + 10);
-        v1 = *(s16 *)(v2 + a2 + 10);
-        if (v4 > v1) {
+    s8 column = g_00adae04;
+    if (column >= 0 && column <= 3) {
+        s32 value = column * 3;
+        s16 first_value = *(s16 *)(value + first + 10);
+        s16 second_value = *(s16 *)(value + second + 10);
+        if (first_value > second_value) {
             return -1;
         }
-        if (v4 < v1) {
+        if (first_value < second_value) {
             return 1;
         }
-        return *(s32 *)a1 - *(s32 *)a2;
+        return *(s32 *)first - *(s32 *)second;
     }
     return 0;
 }

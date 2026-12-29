@@ -1,52 +1,51 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_009342c0(s32 a1, s32 a2, s16 a3, u32 a4, s16 a5, u32 a6, u32 a7, u32 a8, s32 a9, s32 a10)
+u32 set_stem_width_x(s32 hinter, s32 outline, s16 width_index, u32 value, s16 force_visible, u32 value_2, u32 value_3, u32 value_4, s32 first_point, s32 second_point)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v3 = ((*(s16 *)(*(s32 *)(a1 + 18) + a10 * 2) - *(s16 *)(*(s32 *)(a1 + 18) + a9 * 2)) * *(s32 *)(a1 + 670) * 64 + (*(s16 *)(a1 + 668) >> 1)) / *(s16 *)(a1 + 668);
-    v5 = 1;
-    if (v3 < 0) {
-        v3 = -v3;
-        v5 = -1;
+    s32 start;
+    s32 coords;
+    s32 width;
+    s32 standard;
+    s32 sign;
+    width = ((((s16 *)*(s32 *)(hinter + 18))[second_point] - ((s16 *)*(s32 *)(hinter + 18))[first_point]) * *(s32 *)(hinter + 670) * 64 + (*(s16 *)(hinter + 668) >> 1)) / *(s16 *)(hinter + 668);
+    sign = 1;
+    if (width < 0) {
+        width = -width;
+        sign = -1;
     }
-    if (*(s32 *)(a1 + 1096) != 0) {
-        if (v3 < 32 && a5 != 0) {
-            v3 = v3 * 2;
-            if (v3 > 32) {
-                v3 = 32;
+    if (*(s32 *)(hinter + 1096) != 0) {
+        if (width < 32 && force_visible != 0) {
+            width = width * 2;
+            if (width > 32) {
+                width = 32;
             }
         }
     } else {
-        if (a3 >= 0) {
-            v4 = *(s32 *)(a1 + a3 * 4 + 92);
-            if (v3 > v4) {
-                v3 = v3 - 42;
-                if (v4 > v3) {
+        if (width_index >= 0) {
+            standard = ((s32 *)hinter)[width_index + 23];
+            if (width > standard) {
+                width -= 42;
+                if (standard > width) {
                 } else {
                     goto L13_l;
                 }
             } else {
-                v3 = v3 + 42;
-                if (v4 >= v3) {
+                width += 42;
+                if (standard >= width) {
                     goto L13_l;
                 }
             }
-            v3 = v4;
+            width = standard;
         }
     L13_l:;
         ;
-        v3 = v3 + 32 & 0xffffffc0u;
-        if (v3 == 0 && a5 != 0) {
-            v3 = 64;
+        width = width + 32 & 0xffffffc0u;
+        if (width == 0 && force_visible != 0) {
+            width = 64;
         }
     }
-    v2 = *(s32 *)(a2 + 24);
-    v1 = *(s32 *)(v2 + a9 * 4);
-    *(s32 *)(v2 + a10 * 4) = (s16)v5 * v3 + v1;
-    return v1;
+    coords = *(s32 *)(outline + 24);
+    start = ((s32 *)coords)[first_point];
+    ((s32 *)coords)[second_point] = (s16)sign * width + start;
+    return start;
 }

@@ -1,32 +1,23 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
-s16 fn_0090cfc0(s32);
+#include "game.h"
 #pragma pack(push, 1)
 struct R { u8 p[10]; s16 f10; s16 f12; u8 q[17]; };
 struct Tab { R *r; };
 #pragma pack(pop)
-struct T {
-    void fn_0062bd10(s32, s16, s16);
-};
 
-void T::fn_0062bd10(s32 a1, s16 a2, s16 a3)
+void Injury::add_player_fatigue(Person *player, s16 condition, s16 load_2)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (a1 != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364) {
-        ((Tab *)self)->r[*(s32 *)a1].f10 = a2;
-        if (((Tab *)self)->r[*(s32 *)a1].f12 < -1000) {
-            ((Tab *)self)->r[*(s32 *)a1].f12 = (s32)(((float)((Tab *)self)->r[*(s32 *)a1].f12 * -0.0035 - 2.5) * (double)a3) + ((Tab *)self)->r[*(s32 *)a1].f12;
+    if (player != 0 && *(s32 *)player < person_count) {
+        ((Tab *)(s32)this)->r[*(s32 *)player].f10 = condition;
+        if (((Tab *)(s32)this)->r[*(s32 *)player].f12 < -1000) {
+            ((Tab *)(s32)this)->r[*(s32 *)player].f12 = (s32)(((float)((Tab *)(s32)this)->r[*(s32 *)player].f12 * -0.0035 - 2.5) * (double)load_2) + ((Tab *)(s32)this)->r[*(s32 *)player].f12;
             return;
         }
-        if (((Tab *)self)->r[*(s32 *)a1].f12 < -(s16)(*(s8 *)(*(s32 *)(a1 + 97) + 68) + *(s8 *)(*(s32 *)(a1 + 97) + 60) + *(s8 *)(a1 + 91)) + 1200) {
-            ((Tab *)self)->r[*(s32 *)a1].f12 = ((Tab *)self)->r[*(s32 *)a1].f12 + a3;
+        if (((Tab *)(s32)this)->r[*(s32 *)player].f12 < -(s16)(player->player->work_rate + player->player->stamina + player->professionalism) + 1200) {
+            ((Tab *)(s32)this)->r[*(s32 *)player].f12 = ((Tab *)(s32)this)->r[*(s32 *)player].f12 + load_2;
             return;
         }
-        if (((Tab *)self)->r[*(s32 *)a1].f12 < 1250) {
-            ((Tab *)self)->r[*(s32 *)a1].f12 += fn_0090cfc0(a3) + 1;
+        if (((Tab *)(s32)this)->r[*(s32 *)player].f12 < 1250) {
+            ((Tab *)(s32)this)->r[*(s32 *)player].f12 += random_below(load_2) + 1;
         }
     }
 }

@@ -1,81 +1,34 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4afc[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-struct T {
-    s32 fn_0091fd20(s32);
-};
-
-s32 T::fn_0091fd20(s32 a1)
+s32 WcOceaniaLeague::load_extra_data(char *file)
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (fn_00945bfe(self + 238, 1, 1, a1) != 1) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4afc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1208);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    char *memory;
+    if (read_file((s32)this + 238, 1, 1, file) != 1) {
+        REPORT_ERROR(wc_oceania_league_source, 1208);
         return 0;
     }
-    if (fn_00945bfe(self + 243, 4, 1, a1) != 1) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00ad4afc, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1216);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (read_file((s32)&this->entrant_count, 4, 1, file) != 1) {
+        REPORT_ERROR(wc_oceania_league_source, 1216);
         return 0;
     }
-    v3 = fn_00944e46(*(s32 *)(self + 243) * 4);
-    *(s32 *)(self + 239) = v3;
-    if (v3 == 0) {
-        {
-            u8 file_name_3[256];
-            u8 file_type_4[256];
-            fn_00944cff((u32)g_00ad4afc, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 1224);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    memory = (char *)allocate(this->entrant_count * 4);
+    this->entrants = memory;
+    if (memory == 0) {
+        REPORT_ERROR(wc_oceania_league_source, 1224);
         return 0;
     }
-    v2 = fn_00945bfe(v3, 4, *(s32 *)(self + 243), a1);
-    if (v2 != *(s32 *)(self + 243)) {
-        {
-            u8 file_name_5[256];
-            u8 file_type_6[256];
-            fn_00944cff((u32)g_00ad4afc, 0, 0, (s32)file_name_5, (s32)file_type_6);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_5, file_type_6, 1232);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 read_count = read_file((s32)memory, 4, this->entrant_count, file);
+    if (read_count != this->entrant_count) {
+        REPORT_ERROR(wc_oceania_league_source, 1232);
         return 0;
     }
-    for (v1 = 0; v1 < *(s32 *)(self + 243); v1 = v1 + 1) {
-        if (*(s32 *)(*(s32 *)(self + 239) + v1 * 4) != -1) {
-            *(s32 *)(*(s32 *)(self + 239) + v1 * 4) = *(s32 *)g_00ae23b4 + *(s32 *)(*(s32 *)(self + 239) + v1 * 4) * 581;
+    for (s32 i = 0; i < this->entrant_count; i++) {
+        if (((s32 *)this->entrants)[i] != -1) {
+            ((s32 *)this->entrants)[i] = (s32)&clubs[((s32 *)this->entrants)[i]];
         } else {
-            *(s32 *)(*(s32 *)(self + 239) + v1 * 4) = 0;
+            ((s32 *)this->entrants)[i] = 0;
         }
     }
     return 1;

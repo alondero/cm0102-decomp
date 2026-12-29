@@ -1,39 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00dd6bde[];
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-    s32 fn_00803320(s32);
-};
-
-s32 fn_005133c0(s32 a1)
+s32 respond_to_credits_input(s32 control)
 {
-    s32 v1;
-    s32 v2;
-    u32 v3;
-    s32 v4;
-    s32 v5;
-    if (*(s16 *)g_00dd6bde == 1067) {
-        *(s16 *)g_00dd6bde = 0;
+    if (g_00dd6bde == 1067) {
+        g_00dd6bde = 0;
     }
-    if ((s16)a1 != -1) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(1)), 0);
+    if ((s16)control != -1) {
+        screens.set_page_value(0, screens.get_selected_row(screens.get_page_value(1)), 0);
     }
-    v4 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v4 == 100) {
-        v3 = row_second((u32)g_00b74450, (s16)a1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, (u16)v3, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, v3 >> 16, 0);
+    s32 action = row_first_or_usual((u32)&screens, (s16)control);
+    if (action == 100) {
+        u32 packed_pages = row_second((u32)&screens, (s16)control);
+        screens.set_page_value(0, (u16)packed_pages, 0);
+        screens.set_page_value(2, packed_pages >> 16, 0);
         return -11;
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 result = run_menubar_action(control);
+    if (result == 0) {
+        s32 result_2 = follow_screen_link(control);
+        return result_2;
     }
-    return v2;
+    return result;
 }

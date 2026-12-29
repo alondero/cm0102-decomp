@@ -1,49 +1,35 @@
-#include "match.h"
-#include "classes.h"
-
+#include "game.h"
+struct T {
+    void award_season_best(s32, s32, s32, s32, s32, s32, s8, s16, s32);  // fn_00769380
+};
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_009cf314[];
-extern "C" u8 g_009cf54c[];
-extern "C" u8 g_009cf550[];
-extern "C" u8 g_00b63d75[];
-s8 fn_00669340(s32);
-struct T {
-    s32 fn_00549f70(s16, s8, s16, s16);
-    void fn_005dfd70(s32);
-    void fn_007672e0(u16);
-    void fn_00768310(s32);
-    void fn_00768940(s32, s32, s32);
-    void fn_00768cf0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_00769380(s32, s32, s32, s32, s32, s32, s8, s16, s32);
-};
+namespace here {
+    s8 fn_00669340(s32);
+}
 
-void T::fn_005dfd70(s32 a1)
+void NationAwards::give_awards_on_date_germany_rules(Date *date)
 {
-    s32 self = (s32)this;
-    u8 local_10[8];
-    u8 local_8[8];
-    s16 v1;
-    s32 v2;
-    *(Words2 *)local_10 = *(Words2 *)&Date(6, 5, year_of((Date *)a1), -1);
-
-    if (*(Date *)local_10 == *(Date *)a1) {
-        ((T *)self)->fn_00769380(a1, *(s32 *)*(s32 *)(self + 4), *(s32 *)g_009cf314, *(s32 *)g_009cf314, -1, -1, -1, 1, 17);
-        ((T *)self)->fn_00769380(a1, *(s32 *)(*(s32 *)(self + 4) + 4), *(s32 *)g_009cf314, *(s32 *)g_009cf314, -1, -1, -1, 2, 17);
-        ((T *)self)->fn_00769380(a1, *(s32 *)(*(s32 *)(self + 4) + 8), *(s32 *)g_009cf314, *(s32 *)g_009cf314, -1, -1, -1, 4, 17);
-        ((T *)self)->fn_00769380(a1, *(s32 *)(*(s32 *)(self + 4) + 12), *(s32 *)g_009cf314, *(s32 *)g_009cf314, -1, -1, -1, 16, 17);
-        ((T *)self)->fn_00769380(a1, *(s32 *)(*(s32 *)(self + 4) + 16), *(s32 *)g_009cf314, *(s32 *)g_009cf314, -1, -1, -1, 64, 17);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf54c, a1, *(s32 *)(*(s32 *)(self + 4) + 36), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00768cf0(*(s32 *)g_009cf550, a1, *(s32 *)(*(s32 *)(self + 4) + 52), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->fn_00769380(a1, *(s32 *)(*(s32 *)(self + 4) + 20), *(s32 *)g_009cf314, *(s32 *)g_009cf314, -1, -1, -1, -1, 17);
-        ((T *)self)->fn_00768940(a1, *(s32 *)(*(s32 *)(self + 4) + 32), *(s32 *)g_009cf54c);
-        ((T *)self)->fn_00768940(a1, *(s32 *)(*(s32 *)(self + 4) + 48), *(s32 *)g_009cf550);
+    char text[8];
+    char unused[8];
+    *(Words2 *)(s32)text = *(Words2 *)&Date(6, 5, year_of((Date *)(s32)date), -1);
+    if (*(Date *)(s32)text == *(Date *)(s32)date) {
+        ((T *)this)->award_season_best((s32)date, *(s32 *)this->awards, g_009cf314, g_009cf314, -1, -1, -1, 1, 17);
+        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 4), g_009cf314, g_009cf314, -1, -1, -1, 2, 17);
+        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 8), g_009cf314, g_009cf314, -1, -1, -1, 4, 17);
+        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 12), g_009cf314, g_009cf314, -1, -1, -1, 16, 17);
+        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 16), g_009cf314, g_009cf314, -1, -1, -1, 64, 17);
+        award_best_competition_players(g_009cf54c, date, (Club *)*(s32 *)(this->awards + 36), -1, 0, 2, -1, -1, -1, -1);
+        award_best_competition_players(g_009cf550, date, (Club *)*(s32 *)(this->awards + 52), -1, 0, 2, -1, -1, -1, -1);
+        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 20), g_009cf314, g_009cf314, -1, -1, -1, -1, 17);
+        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 32), g_009cf54c);
+        award_top_three_managers(date, (Club *)*(s32 *)(this->awards + 48), g_009cf550);
     }
-    v1 = *(s16 *)a1;
-    if (v1 == *(u16 *)((u32)g_00b63d75 + fn_00669340(*(s32 *)(self + 14)) * 72)) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 28))->fn_007672e0(*(s16 *)(a1 + 2));
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 44))->fn_007672e0(*(s16 *)(a1 + 2));
+    s16 day = (*date).day;
+    if (day == *(u16 *)((u32)g_00b63d75 + here::fn_00669340((s32)this->nation) * 72)) {
+        ((MonthAward *)*(s32 *)(this->awards + 28))->start_new_year(date->year);
+        ((MonthAward *)*(s32 *)(this->awards + 44))->start_new_year(date->year);
     }
-    ((T *)self)->fn_00768310(a1);
+    update_month_ratings(date);
 }

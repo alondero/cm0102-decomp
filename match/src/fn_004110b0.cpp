@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s8 fn_004110b0()
+s8 get_slot20_value()
 {
     return 3;
 }

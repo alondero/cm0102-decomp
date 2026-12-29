@@ -1,20 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_006bba10();
-};
-
-u32 T::fn_006bba10()
+u32 MatchEng::clear_pending_foul()
 {
-    s32 self = (s32)this;
-    *(s16 *)(self + 0x475f) = -1;
-    *(s32 *)(self + 0x4761) = 0;
-    *(s32 *)(self + 0x4765) = 0;
-    *(s8 *)(self + 0x4769) = 0;
-    *(s8 *)(self + 0x475a) = 0;
-    *(s8 *)(self + 0x475b) = -1;
-    *(s8 *)(self + 0x475c) = -1;
-    *(s8 *)(self + 0x475d) = -1;
-    *(s8 *)(self + 0x475e) = -1;
+    this->foul_action = -1;
+    this->offending_player = 0;
+    this->fouled_player = 0;
+    this->offside_player = 0;
+    this->pending_foul_type = 0;
+    this->foul_spot_column = -1;
+    this->foul_spot_row = -1;
+    this->field_475d = -1;
+    this->foul_severity = -1;
     return -1;
 }

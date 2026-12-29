@@ -1,13 +1,8 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct XA { u32 code; s32 sig; void (*action)(s32, s32); };
-extern "C" XA *fn_0094e5d8(u32);
 extern "C" void *g_00de3148;
 extern "C" XA g_00ad9550[];
-extern "C" s32 g_00ad95c8;
-extern "C" s32 g_00ad95cc;
-extern "C" s32 g_00ad95d4;
 typedef s32 (__stdcall *UEF)(void *);
 extern "C" UEF g_00967090;
 
@@ -18,13 +13,13 @@ extern "C" s32 fn_0094e497(u32 xcptnum, void *pxcptinfoptrs)
     void *oldpxcptinfoptrs;
     s32 oldfpecode;
     s32 indx;
-    if ((pxcptact = fn_0094e5d8(xcptnum)) != 0 && (phandler = pxcptact->action) != 0) {
+    if ((pxcptact = (XA *)fn_0094e5d8(xcptnum)) != 0 && (phandler = pxcptact->action) != 0) {
         if (phandler == (void (*)(s32, s32))5) {
             pxcptact->action = 0;
             return 1;
         }
         if (phandler != (void (*)(s32, s32))1) {
-            oldpxcptinfoptrs = g_00de3148;
+            oldpxcptinfoptrs = (void *)(g_00de3148);
             g_00de3148 = pxcptinfoptrs;
             if (pxcptact->sig == 8) {
                 for (indx = g_00ad95c8; indx < g_00ad95c8 + g_00ad95cc; indx++) {

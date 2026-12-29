@@ -1,26 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_00547f50(u32 object, u32 target)
+void remove_favourite_club(Person *object, Club *target)
 {
-    u32 table;
+    Preferences *table;
     if (!object) {
         0;
         return;
     }
-    table = *(u32 *)(object + 0x65);
+    table = object->preferences;
     if (!table || !target) {
         table;
         return;
     }
-    if (*(u32 *)(table + 4) == target) {
-        *(u32 *)(table + 4) = 0;
+    if (table->favourite_clubs[0] == target) {
+        table->favourite_clubs[0] = 0;
     } else {
-        if (*(u32 *)(table + 8) == target) {
-            *(u32 *)(table + 8) = 0;
+        if (table->favourite_clubs[1] == target) {
+            table->favourite_clubs[1] = 0;
         } else {
-            if (*(u32 *)(table + 0xc) == target) {
-                *(u32 *)(table + 0xc) = 0;
+            if (table->favourite_clubs[2] == target) {
+                table->favourite_clubs[2] = 0;
             }
         }
     }

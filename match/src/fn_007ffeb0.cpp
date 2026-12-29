@@ -1,28 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_007ffeb0(s32, s32);
-};
-
-void T::fn_007ffeb0(s32 a1, s32 a2)
+void Scrman::set_person_ready_flag(Person *person, s32 flag)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    s16 v3;
-    v2 = 0;
-    while (v2 < 16) {
-        v1 = 0;
-        v3 = *(s16 *)(self + v2 * 2 + 0x380a);
-        if (v3 > 0) {
+    s16 seat = 0;
+    while (seat < 16) {
+        s16 level = 0;
+        s16 depth = this->page_depths[seat];
+        if (depth > 0) {
             do {
-                if (*(s32 *)(v1 * 48 + v2 * 768 + self + 2006) == a1) {
-                    *(s32 *)(v2 * 768 + v1 * 48 + self + 2034) = a2;
+                if (*(s32 *)(level * 48 + seat * 768 + (s32)this + 2006) == (s32)person) {
+                    *(s32 *)(seat * 768 + level * 48 + (s32)this + 2034) = flag;
                     return;
                 }
-                v1 = v1 + 1;
-            } while (v1 < v3);
+                level++;
+            } while (level < depth);
         }
-        v2 = v2 + 1;
+        seat++;
     }
 }

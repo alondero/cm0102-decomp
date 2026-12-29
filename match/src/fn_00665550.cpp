@@ -1,19 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 fn_00944c94(void *);
-struct T {
-    u32 fn_00665550(u8);
-    void fn_00665570();
-};
-
-u32 T::fn_00665550(u8 flags)
+JapJCup *JapJCup::delete_this(u8 flags)
 {
     u32 self = (u32)this;
-    u32 saved;
-    saved = self;
-    ((T *)self)->fn_00665570();
+    JapJCup *saved;
+    saved = (JapJCup *)self;
+    ((JapJCup *)self)->destroy_cup();
     if (flags & 1) {
-        fn_00944c94((void *)self);
+        delete_object((s32)(void *)self);
     }
     return saved;
 }

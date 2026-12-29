@@ -1,174 +1,162 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ad9c60[];
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00b7431c[];
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00418340();
-struct T {
-    s16 fn_004147f0(s32);
-    s8 fn_00417a20(s32, s32, s32);
-    Date fn_00417c10(s32);
-    void fn_00785790(s32, s32);
-    s8 fn_007861e0(s32, s32);
-};
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-s8 T::fn_00417a20(s32 a1, s32 a2, s32 a3)
+s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_slot)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s8 v10;
-    s8 v11;
-    s8 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    s8 v17;
-    s8 v18;
-    s8 v19;
-    s8 v20;
-    s8 v21;
-    s32 v22;
-    s32 v23;
-    s8 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    fn_00945333(*(s32 *)self, *(s16 *)(self + 4), 14, (u32)fn_00418340);
-    *(s16 *)(self + 54) = ((T *)*(s32 *)g_00ad9c60)->fn_004147f0(self);
-    ((T *)(self + 56))->fn_00417c10(a1);
-    Message o_frame_8(28, 0);
-    ((T *)(u32)(u8 *)&o_frame_8)->fn_00785790(0, a2);
-    ((T *)(u32)(u8 *)&o_frame_8)->fn_00785790(1, a3);
-    ((T *)(u32)(u8 *)&o_frame_8)->fn_00785790(2, *(s16 *)a1);
-    ((T *)(u32)(u8 *)&o_frame_8)->fn_00785790(3, *(u16 *)(a1 + 2));
-    ((T *)(u32)(u8 *)&o_frame_8)->fn_00785790(4, 0);
-    v5 = 0;
-    while (v5 < 16) {
-        v6 = *(s32 *)g_00ae23bc;
-        v4 = (*(s32 *)g_00ae2364 - v5 - 1) * 110 + v6;
-        v3 = v4;
-        v2 = v3;
-        v7 = v3;
-        v8 = v3;
-        v9 = v3;
-        v10 = v3;
-        v11 = v3;
-        v12 = v3;
-        v13 = v3;
-        v14 = v3;
-        v15 = v3;
-        v16 = v3;
-        v17 = v3;
-        v18 = v3;
-        v19 = v3;
-        v20 = v3;
-        v21 = v3;
-        v1 = v3;
-        if (*(s8 *)(v4 + 95) != 0) {
-            v24 = *(s8 *)(self + 40);
-            if (v24 == 0) {
-                v34 = *(s32 *)(v3 + 57);
-                v1 = v21;
-                if (v34 == 0) {
+    s8 result;
+    s8 value;
+    Person *manager;
+    Person *manager_person;
+    s32 count;
+    Person *person;
+    s8 value_2;
+    s8 value_3;
+    s8 value_4;
+    s8 value_5;
+    s8 value_6;
+    s8 value_7;
+    s8 value_8;
+    s8 value_9;
+    s8 value_10;
+    s8 value_11;
+    s8 value_12;
+    s8 value_13;
+    s8 value_14;
+    s8 value_15;
+    s8 value_16;
+    s32 unused;
+    Club *club;
+    s8 scope;
+    s32 value_17;
+    s32 value_18;
+    s32 national_job_nation;
+    Continent *continent;
+    Nation *nation;
+    Club *club_2;
+    Nation *nation_2;
+    Club *club_3;
+    Competition *division;
+    Club *club_4;
+    here::fn_00945333(*(s32 *)this, this->nominee_count, 14, (u32)compare_nominee_names);
+    this->field_36 = award_manager->add_shortlist(this);
+    ((ClubRecords2 *)((s32)this + 56))->copy_date(date);
+    Message news(28, 0);
+    ((NewsObject *)&news)->set_value(0, nation_slot);
+    ((NewsObject *)&news)->set_value(1, award_slot);
+    ((NewsObject *)&news)->set_value(2, (*date).day);
+    ((NewsObject *)&news)->set_value(3, *(u16 *)&date->year);
+    ((NewsObject *)&news)->set_value(4, 0);
+    count = 0;
+    while (count < 16) {
+        person = (Person *)*(s32 *)g_00ae23bc;
+        manager_person = &person[person_count - count - 1];
+        manager = manager_person;
+        value = (s32)manager;
+        value_2 = (s32)manager;
+        value_3 = (s32)manager;
+        value_4 = (s32)manager;
+        value_5 = (s32)manager;
+        value_6 = (s32)manager;
+        value_7 = (s32)manager;
+        value_8 = (s32)manager;
+        value_9 = (s32)manager;
+        value_10 = (s32)manager;
+        value_11 = (s32)manager;
+        value_12 = (s32)manager;
+        value_13 = (s32)manager;
+        value_14 = (s32)manager;
+        value_15 = (s32)manager;
+        value_16 = (s32)manager;
+        result = (s32)manager;
+        if (manager_person->classification != 0) {
+            scope = this->scope;
+            if (scope == 0) {
+                club_4 = manager->club;
+                result = value_16;
+                if (club_4 == 0) {
                     goto L34_l;
                 }
-                v33 = *(s32 *)(v34 + 87);
-                v1 = v20;
-                if (v33 == 0) {
+                division = club_4->division;
+                result = value_15;
+                if (division == 0) {
                     goto L34_l;
                 }
-                if (*(s32 *)v33 != *(s32 *)(self + 41)) {
-                    v1 = v19;
+                if (*(s32 *)division != this->field_29) {
+                    result = value_14;
                     goto L34_l;
                 }
             } else {
-                if (v24 == 1) {
-                    v32 = *(s32 *)(v3 + 57);
-                    v1 = v18;
-                    if (v32 == 0) {
+                if (scope == 1) {
+                    club_3 = manager->club;
+                    result = value_13;
+                    if (club_3 == 0) {
                         goto L34_l;
                     }
-                    v31 = *(s32 *)(v32 + 83);
-                    v1 = v17;
-                    if (v31 == 0) {
+                    nation_2 = club_3->nation;
+                    result = value_12;
+                    if (nation_2 == 0) {
                         goto L34_l;
                     }
-                    if (*(s32 *)v31 != *(s32 *)(self + 45)) {
-                        v1 = v16;
+                    if (*(s32 *)nation_2 != this->field_2d) {
+                        result = value_11;
                         goto L34_l;
                     }
                 } else {
-                    if (v24 == 2) {
-                        v30 = *(s32 *)(v3 + 57);
-                        v1 = v15;
-                        if (v30 == 0) {
+                    if (scope == 2) {
+                        club_2 = manager->club;
+                        result = value_10;
+                        if (club_2 == 0) {
                             goto L34_l;
                         }
-                        v29 = *(s32 *)(v30 + 83);
-                        v1 = v14;
-                        if (v29 == 0) {
+                        nation = club_2->nation;
+                        result = value_9;
+                        if (nation == 0) {
                             goto L34_l;
                         }
-                        v28 = *(s32 *)(v29 + 113);
-                        v1 = v13;
-                        if (v28 == 0) {
+                        continent = nation->continent;
+                        result = value_8;
+                        if (continent == 0) {
                             goto L34_l;
                         }
-                        if (*(s32 *)v28 != *(s32 *)(self + 49)) {
-                            v1 = v12;
+                        if (*(s32 *)continent != this->field_31) {
+                            result = value_7;
                             goto L34_l;
                         }
                     } else {
-                        if (v24 == 3) {
-                            v27 = *(s32 *)(v3 + 36);
-                            v1 = v11;
-                            if (v27 == 0) {
+                        if (scope == 3) {
+                            national_job_nation = (s32)manager->national_job_nation;
+                            result = value_6;
+                            if (national_job_nation == 0) {
                                 goto L34_l;
                             }
-                            v26 = *(s32 *)(v27 + 83);
-                            v1 = v10;
-                            if (v26 == 0) {
+                            value_18 = *(s32 *)(national_job_nation + 83);
+                            result = value_5;
+                            if (value_18 == 0) {
                                 goto L34_l;
                             }
-                            v25 = *(s32 *)(v26 + 113);
-                            v1 = v9;
-                            if (v25 == 0) {
+                            value_17 = *(s32 *)(value_18 + 113);
+                            result = value_4;
+                            if (value_17 == 0) {
                                 goto L34_l;
                             }
-                            if (*(s32 *)v25 != *(s32 *)(self + 49)) {
-                                v1 = v8;
+                            if (*(s32 *)value_17 != this->field_31) {
+                                result = value_3;
                                 goto L34_l;
                             }
                         } else {
-                            if (v24 == 4) {
-                                v1 = v7;
-                                if (*(s32 *)(v3 + 57) == 0) {
+                            if (scope == 4) {
+                                result = value_2;
+                                if (manager->club == 0) {
                                     goto L34_l;
                                 }
                             } else {
-                                if (v24 == 5) {
-                                    v1 = v2;
-                                    if (*(s32 *)(v3 + 36) == 0) {
+                                if (scope == 5) {
+                                    result = value;
+                                    if (manager->national_job_nation == 0) {
                                         goto L34_l;
                                     }
                                 }
@@ -177,16 +165,16 @@ s8 T::fn_00417a20(s32 a1, s32 a2, s32 a3)
                     }
                 }
             }
-            v23 = *(s32 *)(v3 + 57);
-            if (v23 != 0) {
-                v1 = ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame_8, v23);
+            club = manager->club;
+            if (club != 0) {
+                result = (s32)((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, club);
             } else {
-                v1 = ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame_8, *(s32 *)(v3 + 36));
+                result = (s32)((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&news, (Club *)manager->national_job_nation);
             }
         }
     L34_l:;
         ;
-        v5 = v5 + 1;
+        count++;
     }
-    return v1;
+    return result;
 }

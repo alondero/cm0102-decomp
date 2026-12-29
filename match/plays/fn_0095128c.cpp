@@ -1,81 +1,78 @@
-#include "match.h"
+#include "game.h"
 
-
-extern "C" u32 fn_0095128c(s32 a1, s32 a2, s32 a3)
+extern "C" char *fn_0095128c(char *count, char *count_2, s32 value)
 {
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s8 v4;
+    char *count_3;
+    s8 value_2;
+    s32 count_4;
+    s8 value_3;
     while (1) {
-        if (*(s8 *)a1 == 59) {
-            a1 = a1 + 1;
+        if (*count == 59) {
+            count++;
         } else {
             break;
         }
     }
-    v3 = a3 - 1;
-    if (v3 != 0) {
-        v2 = *(s8 *)a1;
-        if (v2 != 0) {
-            v1 = a1;
+    count_4 = value - 1;
+    if (count_4 != 0) {
+        value_2 = *count;
+        if (value_2 != 0) {
+            count_3 = count;
             do {
-                if (v2 == 59) {
+                if (value_2 == 59) {
                     break;
                 }
-                if (v2 != 34) {
-                    *(s8 *)a2 = v2;
-                    a2 = a2 + 1;
-                    v1 = v1 + 1;
-                    v3 = v3 - 1;
-                    if (v3 != 0) {
-                    } else {
+                if (value_2 != 34) {
+                    *count_2 = value_2;
+                    count_2++;
+                    count_3++;
+                    count_4--;
+                    if (count_4 == 0) {
                         goto L19_l;
                     }
                 } else {
-                    v1 = v1 + 1;
+                    count_3++;
                     while (1) {
-                        v4 = *(s8 *)v1;
-                        if (v4 != 0 && v4 != 34) {
-                            *(s8 *)a2 = v4;
-                            a2 = a2 + 1;
-                            v1 = v1 + 1;
-                            v3 = v3 - 1;
-                            if (v3 != 0) {
-                            } else {
+                        value_3 = *count_3;
+                        if (value_3 != 0 && value_3 != 34) {
+                            *count_2 = value_3;
+                            count_2++;
+                            count_3++;
+                            count_4--;
+                            if (count_4 == 0) {
                                 goto L19_l;
                             }
                         } else {
                             break;
                         }
                     }
-                    if (*(s8 *)v1 != 0) {
-                        v1 = v1 + 1;
+                    if (*count_3 != 0) {
+                        count_3++;
                     }
                 }
-                v2 = *(s8 *)v1;
-            } while (v2 != 0);
+                value_2 = *count_3;
+            } while (value_2 != 0);
             goto L17_l;
         L19_l:;
             ;
-            a1 = v1;
+            count = count_3;
             goto L21_l;
         }
-        v1 = a1;
+        count_3 = count;
     L17_l:;
         ;
         while (1) {
-            if (*(s8 *)v1 == 59) {
-                v1 = v1 + 1;
+            if (*count_3 == 59) {
+                count_3++;
             } else {
                 break;
             }
         }
     } else {
-        v1 = a1;
+        count_3 = count;
     }
 L21_l:;
     ;
-    *(s8 *)a2 = 0;
-    return a1 - v1 != 0 ? v1 : 0;
+    *count_2 = 0;
+    return (s32)count - (s32)count_3 != 0 ? count_3 : 0;
 }

@@ -1,141 +1,98 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf2c0[];
-extern "C" u8 g_009cf2e4[];
-extern "C" u8 g_009cf300[];
-extern "C" u8 g_009cf314[];
-extern "C" u8 g_009cf338[];
-extern "C" u8 g_009cf360[];
-extern "C" u8 g_009cf36c[];
-extern "C" u8 g_009cf408[];
-extern "C" u8 g_009cf434[];
-extern "C" u8 g_009cf484[];
-extern "C" u8 g_009cf488[];
-extern "C" u8 g_009cf4a8[];
-extern "C" u8 g_009cf4f8[];
-extern "C" u8 g_00a801dc[];
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23a8[];
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00ae24d0[];
 extern "C" u8 g_00b63c98[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_005e8290(s32, s32, s32);
-u32 fn_0066f4d0();
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-void fn_00820f50();
-void fn_00821520();
-struct T {
-    void fn_0054a130(s16, s8, s16, s32);
-    void fn_005fb810(s32);
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
 
-void fn_00820d40()
+void open_new_manager_name_screen()
 {
-    s32 part_2;
-    s32 part_1;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    u32 v4;
-    s32 v5;
-    if (*(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) == 0) {
-        v2 = *(s32 *)g_00ae23bc;
-        if (v2 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x39b3);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+    s32 value;
+    s32 value_2;
+    char unused[256];
+    char unused_2[256];
+    Person *manager;
+    Person *people;
+    s32 nation_id;
+    u32 language;
+    s32 i;
+    if (*(s32 *)((u32)page_managers + current_page * 768) == 0) {
+        people = (Person *)*(s32 *)g_00ae23bc;
+        if (people == 0) {
+            REPORT_ERROR(setup_source, 0x39b3);
         } else {
-            v5 = 0;
-            v1 = v2 + *(s32 *)g_00ae2364 * 110 - 110;
-            while (v5 < 16) {
-                if (*(s8 *)(v1 + 95) == 0) {
+            i = 0;
+            manager = (Person *)((s32)&people[person_count] - 110);
+            while (i < 16) {
+                if (manager->classification == 0) {
                     goto L7_l;
                 }
-                v5 = v5 + 1;
-                v1 = v1 - 110;
+                i++;
+                manager--;
             }
         }
-        v1 = 0;
+        manager = 0;
     L7_l:;
         ;
-        *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) = v1;
-        *(s8 *)*(s32 *)(v1 + 4) = 0;
-        *(s8 *)*(s32 *)(v1 + 8) = 0;
-        *(s8 *)*(s32 *)(v1 + 12) = 0;
-        ((T *)(v1 + 16))->fn_0054a130(1, 0, 1966, -1);
-        *(s16 *)(v1 + 24) = 35;
-        v4 = fn_0066f4d0();
-        switch ((s32)v4) {
+        *(s32 *)((u32)page_managers + current_page * 768) = (s32)manager;
+        *(s8 *)manager->first_name = 0;
+        *(s8 *)manager->second_name = 0;
+        *(s8 *)manager->common_name = 0;
+        manager->date_of_birth.set_day_month_year(1, 0, 1966, -1);
+        manager->year_of_birth = 35;
+        language = get_current_language();
+        switch ((s32)language) {
         case 0:
-            v3 = *(s32 *)g_009cf2e4;
+            nation_id = g_009cf2e4;
             break;
         case 1:
-            v3 = *(s32 *)g_009cf4f8;
+            nation_id = g_009cf4f8;
             break;
         case 2:
-            v3 = *(s32 *)g_009cf300;
+            nation_id = g_009cf300;
             break;
         case 3:
-            v3 = *(s32 *)g_009cf314;
+            nation_id = g_009cf314;
             break;
         case 4:
-            v3 = *(s32 *)g_009cf360;
+            nation_id = g_009cf360;
             break;
         case 5:
-            v3 = *(s32 *)g_009cf488;
+            nation_id = g_009cf488;
             break;
         case 6:
-            v3 = *(s32 *)g_009cf2c0;
+            nation_id = g_009cf2c0;
             break;
         case 7:
-            v3 = *(s32 *)g_009cf338;
+            nation_id = g_009cf338;
             break;
         case 8:
-            v3 = *(s32 *)g_009cf408;
+            nation_id = g_009cf408;
             break;
         case 9:
-            v3 = *(s32 *)g_009cf434;
+            nation_id = g_009cf434;
             break;
         case 10:
-            v3 = *(s32 *)g_009cf4a8;
+            nation_id = g_009cf4a8;
             break;
         case 12:
-            v3 = *(s32 *)g_009cf484;
+            nation_id = g_009cf484;
             break;
         case 11:
-            v3 = *(s32 *)g_009cf36c;
+            nation_id = g_009cf36c;
             break;
         default:
-            v3 = *(s32 *)g_009cf2e4;
+            nation_id = g_009cf2e4;
             break;
         }
-        part_2 = v1 + 26;
-        *(s32 *)part_2 = *(s32 *)g_00ae23a8 + v3 * 290;
-        *(s32 *)(v1 + 36) = 0;
-        part_1 = v1 + 57;
-        *(s32 *)part_1 = 0;
-        *(s8 *)(v1 + 95) = 5;
-        ((T *)*(s32 *)g_00b63c98)->fn_005fb810(v1);
+        value = (s32)&manager->nation;
+        *(s32 *)value = *(s32 *)g_00ae23a8 + nation_id * 290;
+        manager->national_job_nation = 0;
+        value_2 = (s32)&manager->club;
+        *(s32 *)value_2 = 0;
+        manager->classification = 5;
+        ((HumanManager *)*(s32 *)g_00b63c98)->reset_manager_record(manager);
     }
-    if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_00820f50, (u32)fn_00821520, 1, 0, 0) != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, 0, 0);
+    if (screens.open_page((u32)draw_manager_name_entry, (char *)(u32)run_manager_name_input, 1, 0, 0) != 0) {
+        screens.set_page_value(0, 0, 0);
+        screens.set_page_value(1, 0, 0);
     }
 }

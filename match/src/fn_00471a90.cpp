@@ -1,218 +1,145 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00987ff0[];
-extern "C" u8 g_009880a0[];
-extern "C" u8 g_0098a1a0[];
-extern "C" u8 g_0098e598[];
-extern "C" u8 g_0098eb6c[];
-extern "C" u8 g_0098ebf8[];
-extern "C" u8 g_00990da4[];
-extern "C" u8 g_00990db4[];
-extern "C" u8 g_00990dc4[];
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae23a8[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae2c74[];
-extern "C" u8 g_00ae317e[];
-extern "C" u8 g_00ae3184[];
-extern "C" u8 g_00ae31aa[];
-extern "C" u8 g_00aebdea[];
-extern "C" u8 g_00aebdec[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c4c[];
-extern "C" u8 g_00b77c7a[];
-extern "C" u8 g_00de1f64[];
-void fn_0041c250(s32, s32, s32);
-void fn_0053b640(s32, u8, s32, s32);
-s32 fn_005e5cd0(s16);
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-void fn_0075db00(u8, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00540080();
+#include "game.h"
 struct T {
-    void fn_00403320(s32);
-    void fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);
-    s32 fn_0055fba0(s32, s32, s32, s32, s32, s32, s8, s32, s32, s16, s32);
-    s8 fn_005c52d0(s32);
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-    void fn_00803f30(s32, s32, s32);
-    void fn_00803f80(s32, s32);
-    s32 fn_00804030(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);
-    void fn_008040a0(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);
-    void fn_00804100(s32, s32, s32, s32, s16, s32, s32, s16, s32);
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, s32, s32, s8, s32, s32, s16, s32);  // fn_0055fba0
+    s8 get_friendly_tier(s32);  // fn_005c52d0
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
 };
+extern "C" u8 g_00ae23a8[];
+extern "C" u8 g_00ae2c74[];
+namespace here {
+    s32 fn_005e5cd0(s16);
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-void fn_00471a90()
+void draw_tour_nations()
 {
-    s8 local_21e_0[2];
-    s32 local_21e_2;
-    s32 local_218;
-    s32 local_208;
-    s32 local_204;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s16 v11;
-    s16 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
+    s8 row_data[2];
+    Club *club;
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    char unused[256];
+    char unused_2[256];
+    Nation *chosen_nation;
+    Nation *nation;
+    Nation *nation_2;
     s8 local_sel;
-    s32 v19;
-    s32 v20;
-    s16 v21;
-    s16 v22;
-    s16 v23;
-    s32 v24;
-    s16 v25;
-    s16 v26;
-    s16 v27;
-    s32 v28;
-    s16 v29;
-    s16 v30;
-    s16 v31;
-    s32 v32;
-    s16 v33;
-    s16 v34;
-    s16 v35;
-    s32 v36;
-    *(s8 *)&local_218 = 6;
-    *(s8 *)((u8 *)&local_218 + 1) = 1;
-    *(s8 *)((u8 *)&local_218 + 2) = 6;
-    *(s8 *)((u8 *)&local_218 + 3) = 1;
-    local_21e_0[0] = 3;
-    local_21e_0[1] = 1;
-    v36 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    local_21e_2 = v36;
-    v2 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-    v14 = ((T *)(u32)g_00b74450)->fn_007ff010(4);
-    fn_0041c250(v36, 0, 0);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00990dc4);
-    fn_0053b640(v36, 1, (u32)&local_204, (u32)&local_208);
-    ((T *)(u32)g_00b74450)->fn_00803f30(*&local_208, *&local_204, (u32)g_00de1f64);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00990db4);
-    ((T *)(u32)g_00b74450)->fn_00803f80((u32)g_00de1f64, 1);
-    fn_0075db00(4, 0);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098ebf8);
-    v20 = ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055fba0(0, 0, 0, 0, 0, 0, 0, 0, 304, *(s16 *)g_00ae31aa, ((T *)(u32)g_00b74450)->fn_00804030(655, 145, 780, 165, 48, *(s16 *)g_00ae317e, 12, 1, *(s16 *)g_00ae3184, (u32)g_00de1f64, 0, 0));
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098eb6c);
-    if (v14 != 0) {
-        v33 = *(s16 *)g_00aebdea;
-        v34 = *(s16 *)g_00aebdec;
-        v35 = *(s16 *)g_00ae31aa;
-        v32 = *(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768);
-        ((T *)v32)->fn_0055f990(0x2002, 0, 0, 0, 0, 0, 0, 16, v35, v34, 1, 1, v33, (u32)g_00de1f64, 0, 0, 0, v20);
+    Display *display;
+    Display *display_2;
+    Display *display_3;
+    Display *display_4;
+    Club *club_2;
+    *(s8 *)&value = 6;
+    *(s8 *)((u8 *)&value + 1) = 1;
+    *(s8 *)((u8 *)&value + 2) = 6;
+    *(s8 *)((u8 *)&value + 3) = 1;
+    row_data[0] = 3;
+    row_data[1] = 1;
+    club_2 = (Club *)screens.get_page_value(0);
+    club = club_2;
+    chosen_nation = (Nation *)screens.get_page_value(1);
+    s32 available_only = screens.get_page_value(4);
+    set_club_background(club_2, 0, 0);
+    format_text(text_buffer, g_00990dc4);
+    get_club_colours(club_2, 1, (u32)&value_3, (u32)&value_2);
+    screens.draw_title_bar(value_2, value_3, text_buffer);
+    format_text(text_buffer, g_00990db4);
+    screens.draw_heading(text_buffer, 1);
+    draw_menubar(4, 0);
+    format_text(text_buffer, g_0098ebf8);
+    s32 area = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((T *)&screens)->draw_button(655, 145, 780, 165, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 0, 0));
+    format_text(text_buffer, g_0098eb6c);
+    if (available_only != 0) {
+        s16 black_colour_2 = black_colour;
+        s16 yellow_colour_2 = yellow_colour;
+        s16 dark_green_colour_2 = dark_green_colour;
+        display_4 = (Display *)*(s32 *)((u32)page_displays + current_page * 768);
+        ((T *)display_4)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_2, yellow_colour_2, 1, 1, black_colour_2, (u32)text_buffer, 0, 0, 0, area);
     } else {
-        v29 = *(s16 *)g_00aebdea;
-        v30 = *(s16 *)g_00aebdec;
-        v31 = *(s16 *)g_00ae31aa;
-        v28 = *(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768);
-        ((T *)v28)->fn_0055f990(2, 0, 0, 0, 0, 0, 0, 16, v31, v30, 1, 1, v29, (u32)g_00de1f64, 0, 1, 1, v20);
+        s16 black_colour_3 = black_colour;
+        s16 yellow_colour_3 = yellow_colour;
+        s16 dark_green_colour_3 = dark_green_colour;
+        display_3 = (Display *)*(s32 *)((u32)page_displays + current_page * 768);
+        ((T *)display_3)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_3, yellow_colour_3, 1, 1, black_colour_3, (u32)text_buffer, 0, 1, 1, area);
     }
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_00990da4);
-    if (v14 == 0) {
-        v25 = *(s16 *)g_00aebdea;
-        v26 = *(s16 *)g_00aebdec;
-        v27 = *(s16 *)g_00ae31aa;
-        v24 = *(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768);
-        ((T *)v24)->fn_0055f990(0x2002, 0, 0, 0, 0, 0, 0, 16, v27, v26, 1, 1, v25, (u32)g_00de1f64, 0, 0, 0, v20);
+    format_text(text_buffer, g_00990da4);
+    if (available_only == 0) {
+        s16 black_colour_4 = black_colour;
+        s16 yellow_colour_4 = yellow_colour;
+        s16 dark_green_colour_4 = dark_green_colour;
+        display_2 = (Display *)*(s32 *)((u32)page_displays + current_page * 768);
+        ((T *)display_2)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_4, yellow_colour_4, 1, 1, black_colour_4, (u32)text_buffer, 0, 0, 0, area);
     } else {
-        v21 = *(s16 *)g_00aebdea;
-        v22 = *(s16 *)g_00aebdec;
-        v23 = *(s16 *)g_00ae31aa;
-        v19 = *(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768);
-        ((T *)v19)->fn_0055f990(2, 0, 0, 0, 0, 0, 0, 16, v23, v22, 1, 1, v21, (u32)g_00de1f64, 0, 1, 0, v20);
+        s16 black_colour_5 = black_colour;
+        s16 yellow_colour_5 = yellow_colour;
+        s16 dark_green_colour_5 = dark_green_colour;
+        display = (Display *)*(s32 *)((u32)page_displays + current_page * 768);
+        ((T *)display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_5, yellow_colour_5, 1, 1, black_colour_5, (u32)text_buffer, 0, 1, 0, area);
     }
     ;
-    v3 = ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055fba0(110, 170, 780, 535, 4, (u32)&local_218, local_sel = 349 / fn_005e5cd0(3), 0, 2, 0, -1);
-    v8 = 0;
-    v10 = 0;
-    v5 = fn_00944e46(*(s32 *)g_00ae2350 * 4);
-    if (v5 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_0098e598, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x32f8);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, 170, 780, 535, 4, (u32)&value, local_sel = 349 / here::fn_005e5cd0(3), 0, 2, 0, -1);
+    s32 column = 0;
+    s32 row = 0;
+    s32 nation_list = allocate(nation_count * 4);
+    if (nation_list == 0) {
+        REPORT_ERROR(club_screens_source, 0x32f8);
         return;
     }
-    v6 = 0;
-        v6 = 0;
-        for (v15 = 0; v15 < *(s32 *)g_00ae2350; v15++) {
-            v16 = v15 * 290 + *(s32 *)g_00ae23a8;
-            if (*(s32 *)(v16 + 113) != 0 && *(s8 *)(v16 + 132) <= 2 && v16 != *(s32 *)(local_21e_2 + 83) && *(s16 *)(v16 + 134) != 0) {
-                *(s32 *)(v5 + v6++ * 4) = v16;
+    s32 nation_total = 0;
+        nation_total = 0;
+        for (s32 i = 0; i < nation_count; i++) {
+            nation_2 = (Nation *)(i * 290 + *(s32 *)g_00ae23a8);
+            if (nation_2->continent != 0 && nation_2->game_importance <= 2 && nation_2 != club->nation && nation_2->number_of_clubs != 0) {
+                ((s32 *)nation_list)[nation_total++] = (s32)nation_2;
             }
         }
-    v7 = 0;
-    fn_00945333(v5, v6, 4, (u32)fn_00540080);
-    for (; v7 < v6; v7++) {
-        v9 = *(s32 *)(v5 + v7 * 4);
-        v13 = 1;
-        if (((T *)*(s32 *)g_00ae2c74)->fn_005c52d0(local_21e_2) < 4 && !(*(s8 *)(*(s32 *)(local_21e_2 + 83) + 118) == *(s8 *)(v9 + 118))) {
-            v13 = 0;
-        } else if (((T *)*(s32 *)g_00ae2c74)->fn_005c52d0(local_21e_2) < 5 && !(*(s32 *)(*(s32 *)(local_21e_2 + 83) + 113) == *(s32 *)(v9 + 113))) {
-            v13 = 0;
+    s32 count = 0;
+    here::fn_00945333(nation_list, nation_total, 4, (u32)compare_records_by_name);
+    for (; count < nation_total; count++) {
+        nation = (Nation *)((s32 *)nation_list)[count];
+        s32 is_available = 1;
+        if (((T *)*(s32 *)g_00ae2c74)->get_friendly_tier((s32)club) < 4 && !(club->nation->actual_region == nation->actual_region)) {
+            is_available = 0;
+        } else if (((T *)*(s32 *)g_00ae2c74)->get_friendly_tier((s32)club) < 5 && !(club->nation->continent == nation->continent)) {
+            is_available = 0;
         }
-        if (v14 == 0 || v13 != 0) {
-            fn_00944c9f((u32)g_00de1f64, (u32)g_00987ff0, v9 + 4);
-            if (v13 == 0) {
-                ((T *)(u32)g_00b74450)->fn_00804100(v3, v8, v10, 1, 0, 1, 3, *(s16 *)g_00ae317e, (u32)g_00de1f64);
+        if (available_only == 0 || is_available != 0) {
+            print_to_text(text_buffer, text_format, nation->name);
+            if (is_available == 0) {
+                ((T *)&screens)->add_label(table, column, row, 1, 0, 1, 3, grey_colour, (u32)text_buffer);
             } else {
-                if (v9 == v2) {
-                    v12 = *(s16 *)g_00ae3184;
-                    ((T *)(u32)g_00b74450)->fn_008040a0(v3, v8, v10, 2049, 0, 1, 3, v12, (u32)g_00de1f64, 2, v9);
+                if (nation == chosen_nation) {
+                    s16 light_grey_colour_2 = light_grey_colour;
+                    ((T *)&screens)->add_button(table, column, row, 2049, 0, 1, 3, light_grey_colour_2, (u32)text_buffer, 2, (s32)nation);
                 } else {
-                    v11 = *(s16 *)g_00ae3184;
-                    ((T *)(u32)g_00b74450)->fn_008040a0(v3, v8, v10, 1, 0, 1, 3, v11, (u32)g_00de1f64, 2, v9);
+                    s16 light_grey_colour_3 = light_grey_colour;
+                    ((T *)&screens)->add_button(table, column, row, 1, 0, 1, 3, light_grey_colour_3, (u32)text_buffer, 2, (s32)nation);
                 }
             }
-            ((T *)(u32)g_00b74450)->fn_00804100(v3, v8 + 1, v10, 1, 0, 12, 2, *(s16 *)g_00aebdec, *(s32 *)(v9 + 113) + 31);
-            v8 = v8 + 2;
-            if (v8 > 3) {
-                v8 = 0;
-                v10 = v10 + 1;
+            ((T *)&screens)->add_label(table, column + 1, row, 1, 0, 12, 2, yellow_colour, (s32)nation->continent + 31);
+            column += 2;
+            if (column > 3) {
+                column = 0;
+                row++;
             }
         }
     }
-    fn_009452ca(v5);
-    v4 = ((T *)(u32)g_00b74450)->fn_007ff010(2);
-    if ((s16)v3 != -1) {
-        ((T *)(*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768) + (s16)v3 * 3057 + 4))->fn_00403320(v4);
+    free_memory(nation_list);
+    s32 page_value = screens.get_page_value(2);
+    if ((s16)table != -1) {
+        ((Area *)(*(s32 *)((u32)page_displays + current_page * 768) + (s16)table * 3057 + 4))->set_scroll_line(page_value);
     }
-    ((T *)(u32)g_00b74450)->fn_007ff270(3, (s16)v3, 0);
-    v1 = ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055fba0(100, 555, 790, 590, 2, (u32)(u8 *)local_21e_0, 1, 0, 1, 0, -1);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098a1a0);
-    ((T *)(u32)g_00b74450)->fn_008040a0(v1, 0, 0, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 3, 0);
-    fn_0066f4e0((u32)g_00de1f64, (u32)g_009880a0);
-    if (v2 != 0) {
-        ((T *)(u32)g_00b74450)->fn_008040a0(v1, 1, 0, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 4, 0);
+    screens.set_page_value(3, (s16)table, 0);
+    s32 table_2 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(100, 555, 790, 590, 2, (u32)row_data, 1, 0, 1, 0, -1);
+    format_text(text_buffer, g_0098a1a0);
+    ((T *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 3, 0);
+    format_text(text_buffer, g_009880a0);
+    if (chosen_nation != 0) {
+        ((T *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 4, 0);
         return;
     }
-    ((T *)(u32)g_00b74450)->fn_00804100(v1, 1, 0, 48, *(s16 *)g_00ae317e, 44, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64);
+    ((T *)&screens)->add_label(table_2, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, (u32)text_buffer);
 }

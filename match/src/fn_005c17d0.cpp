@@ -1,23 +1,17 @@
-#include "match.h"
-
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00de1f54[];
-struct T {
-    void fn_005c17d0(s32);
-};
 
-void T::fn_005c17d0(s32 a1)
+void FranceRules::count_nation_transfer(s32 record)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 8) * 581;
-    if (*(s32 *)(v2 + 83) == *(s32 *)(self + 10)) {
-        v1 = *(s32 *)v2 * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332);
-        if (*(s8 *)(a1 + 47) != 0) {
-            *(s8 *)(v1 + 1) += 1;
+    s8 *count;
+    Club *club;
+    club = &clubs[*(s32 *)(record + 8)];
+    if (club->nation == this->field_a) {
+        count = (s8 *)(*(s32 *)club * 16 + *(s32 *)(*(s32 *)g_00de1f54 + 2332));
+        if (*(s8 *)(record + 47) != 0) {
+            count[1]++;
             return;
         }
-        *(s8 *)v1 += 1;
+        *count += 1;
     }
 }

@@ -16,14 +16,12 @@ struct V7c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual 
 void T::fn_0048f2d0(Man *m)
 {
     s32 self = (s32)this;
-    s32 v2;
-    s32 v3;
     if (*(s8 *)(self + 68) != -1) {
-        v3 = *(s32 *)g_00adadfc;
-        if (v3 != 0) {
-            v2 = *(s32 *)(v3 + *(s32 *)*(s32 *)(self + 4) * 4);
-            if (v2 != 0) {
-                ((V7c_0 *)v2)->call((s32)m);
+        s32 value = *(s32 *)g_00adadfc;
+        if (value != 0) {
+            s32 value_2 = *(s32 *)(value + *(s32 *)*(s32 *)(self + 4) * 4);
+            if (value_2 != 0) {
+                ((V7c_0 *)value_2)->call((s32)m);
                 return;
             }
         }

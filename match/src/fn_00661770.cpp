@@ -1,69 +1,44 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00987d38[];
-extern "C" u8 g_009cf578[];
-extern "C" u8 g_009cf57c[];
-extern "C" u8 g_009cf580[];
-extern "C" u8 g_009cf584[];
-extern "C" u8 g_009cf588[];
-extern "C" u8 g_009ea9dc[];
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2c90[];
-void fn_006181d0(s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    s32 fn_004cf6d0(s32);
-    s32 fn_00661770(s32, s32, s32, s32);
-    s32 fn_008e8c40(s32, s32);
-};
-
-s32 T::fn_00661770(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 ItalyRules::can_loan_player_2(Club *club, s32 person, char *reason_text, s32 reason_code)
 {
-    s32 self = (s32)this;
-    u8 local_64[100];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    if (((T *)self)->fn_008e8c40((u32)g_00ae2c90, *(s32 *)(self + 4)) == 0 && ((T *)self)->fn_008e8c40((u32)g_00ae2c90, *(s32 *)(self + 4) + 12) == 0) {
-        if (a3 != 0) {
-            fn_006181d0(*(s32 *)(self + 10), (u32)local_64, 100, 2);
-            fn_0066f4e0(a3, (u32)g_00987d38, 100, 100, (u32)local_64);
+    char out[100];
+    Club *club_2;
+    Person *person_2;
+    Person **squad_slot;
+    Competition *division;
+    if (is_date_in_window(&game_date, this->transfer_windows) == 0 && is_date_in_window(&game_date, this->transfer_windows + 12) == 0) {
+        if (reason_text != 0) {
+            get_nation_adjective(this->nation, out, 100, 2);
+            format_text(reason_text, loan_window_format, 100, 100, out);
         }
-        if (a4 != 0) {
-            *(s16 *)a4 = 9;
+        if (reason_code != 0) {
+            *(s16 *)reason_code = 9;
         }
         return 0;
     }
-    v8 = *(s32 *)(a1 + 87);
-    if (v8 != 0) {
-        v7 = *(s32 *)v8;
-        if (v7 == *(s32 *)g_009cf578 || v7 == *(s32 *)g_009cf57c || v7 == *(s32 *)g_009cf580 || v7 == *(s32 *)g_009cf584 || v7 == *(s32 *)g_009cf588) {
-            v1 = 0;
-            v6 = a1 + 215;
-            v2 = 50;
-            do {
-                v5 = *(s32 *)v6;
-                if (v5 != 0 && *(s32 *)v5 < *(s32 *)g_00ae2364 && ((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(v5) != 0) {
-                    v3 = club_of(v5);
-                    if (v3 != a1) {
-                        v1 = v1 + 1;
+    division = club->division;
+    if (division != 0) {
+        s32 value = *(s32 *)division;
+        if (value == g_009cf578 || value == g_009cf57c || value == g_009cf580 || value == g_009cf584 || value == g_009cf588) {
+            s8 loan_count = 0;
+            squad_slot = club->squad;
+            for (s32 left = 50; left != 0; left--) {
+                person_2 = *squad_slot;
+                if (person_2 != 0 && *(s32 *)person_2 < person_count && contract_manager_2->find_second_contract(person_2) != 0) {
+                    club_2 = club_of(person_2);
+                    if (club_2 != club) {
+                        loan_count++;
                     }
                 }
-                v6 = v6 + 4;
-                v2 = v2 - 1;
-            } while (v2 != 0);
-            if (v1 >= 4) {
-                if (a3 != 0) {
-                    fn_0066f4e0(a3, (u32)g_009ea9dc, *(s8 *)(a1 + 82), *(s8 *)(a1 + 82), a1 + 56);
+                squad_slot++;
+            }
+            if (loan_count >= 4) {
+                if (reason_text != 0) {
+                    format_text(reason_text, g_009ea9dc, club->short_name_gender, club->short_name_gender, club->short_name);
                 }
-                if (a4 != 0) {
-                    *(s16 *)a4 = 37;
+                if (reason_code != 0) {
+                    *(s16 *)reason_code = 37;
                 }
                 return 0;
             }

@@ -1,67 +1,51 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0055f7c0(s32);
-    void fn_007fef10();
-    u32 fn_00803d80();
-};
-
-u32 T::fn_00803d80()
+u32 Scrman::close_back_to_modal()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v10 = *(s16 *)(self + 0x382a) * 768 + self;
-    if (*(s16 *)(v10 + 2022) > 0) {
-        *(s32 *)(v10 + 2018) = *(s32 *)(v10 + 2014);
-        v8 = *(s16 *)(self + 0x382a) * 768;
-        v6 = *(s32 *)(v8 + self + 2018);
-        v9 = v8 + self + 2018;
-        if (v6 != 0) {
+    s32 *page;
+    s32 row = this->current_seat * 768 + (s32)this;
+    if (*(s16 *)(row + 2022) > 0) {
+        *(s32 *)(row + 2018) = *(s32 *)(row + 2014);
+        s32 value = this->current_seat * 768;
+        page = (s32 *)*(s32 *)(value + (s32)this + 2018);
+        s32 slot = value + (s32)this + 2018;
+        if (page != 0) {
             do {
-                if (*(s32 *)(v6 + 16) != 0 && *(s32 *)(v6 + 12) == 0) {
-                    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 1;
+                if (page[4] != 0 && page[3] == 0) {
+                    *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                     return 0;
                 }
-                *(s32 *)v9 = *(s32 *)(v6 + 500);
-                v7 = *(s16 *)(self + 0x382a) * 768;
-                v6 = *(s32 *)(v7 + self + 2018);
-                v9 = v7 + self + 2018;
-            } while (v6 != 0);
+                *(s32 *)slot = page[125];
+                s32 value_2 = this->current_seat * 768;
+                page = (s32 *)*(s32 *)(value_2 + (s32)this + 2018);
+                slot = value_2 + (s32)this + 2018;
+            } while (page != 0);
         }
     }
-    v3 = *(s16 *)(self + 0x382a) * 768 + self;
-    v2 = *(s32 *)(v3 + 2018);
-    if (v2 != 0) {
-        *(s32 *)(v3 + 2018) = *(s32 *)(v3 + 2010);
-        v4 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-        if (v4 != 0) {
+    s32 seat_row = this->current_seat * 768 + (s32)this;
+    s32 current = *(s32 *)(seat_row + 2018);
+    if (current != 0) {
+        *(s32 *)(seat_row + 2018) = *(s32 *)(seat_row + 2010);
+        s32 walker = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+        if (walker != 0) {
             do {
-                v5 = *(s32 *)(v4 + 12);
-                if (v5 != 0) {
-                    ((void (*)())v5)();
+                s32 enter = *(s32 *)(walker + 12);
+                if (enter != 0) {
+                    ((void (*)())enter)();
                 }
-                *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 504);
-                v4 = *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018);
-            } while (v4 != 0);
+                *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 504);
+                walker = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
+            } while (walker != 0);
         }
-        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = v2;
-        v1 = *(s32 *)(*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) + 4);
-        if (v1 != 0) {
-            ((void (*)())v1)();
+        *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = current;
+        s32 leave = *(s32 *)(*(s32 *)(this->current_seat * 768 + (s32)this + 2018) + 4);
+        if (leave != 0) {
+            ((void (*)())leave)();
         }
-        ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055f7c0(1);
-        *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2018) = 0;
+        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->reset_screen(1);
+        *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = 0;
     }
-    *(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2026) = 0;
-    ((T *)self)->fn_007fef10();
+    *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 0;
+    clear_page_history();
     return 1;
 }

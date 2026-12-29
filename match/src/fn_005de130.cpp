@@ -1,85 +1,65 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cd488[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" s32 fn_009452ca(s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_004b07d0();
+#include "game.h"
 struct T {
-    void fn_004a2540(s32, u8);
-    s32 fn_005de130();
+    void add_club_result(s32, u8);  // fn_004a2540
 };
+namespace here {
+    s32 fn_009452ca(s32) throw();
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-s32 T::fn_005de130()
+s32 GerRegional::rank_entrants()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s16 v4;
-    s16 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    if (*(s32 *)(self + 8) == 0) {
+    GerRegional *league;
+    s16 value;
+    if (this->statistics == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_009cd488, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 629);
+                char file_name[256];
+                split_path(ger_regional_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 629);
             }
         }
-        v8 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        return v8;
+        s32 result = show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return result;
     }
-    v1 = fn_00944e46(80);
-    if (v1 == 0) {
+    s32 teams = allocate(80);
+    if (teams == 0) {
         {
-            u8 local_200_2[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_009cd488, 0, 0, (u32)local_200_2, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_2, (u32)local_100_2, 637);
+                char file_type_2[256];
+                split_path(ger_regional_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 637);
             }
         }
-        v7 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
-        return v7;
+        s32 result_2 = show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return result_2;
     }
-    v2 = -1;
-    do {
-        if (v2 == -1) {
-            v3 = self;
+    for (s8 group = -1; group < 1; group++) {
+        if (group == -1) {
+            league = this;
         } else {
-            v3 = *(s32 *)(*(s32 *)(self + 12) + v2 * 4);
+            league = (GerRegional *)((s32 *)this->stages)[group];
         }
-        v6 = 0;
-        if (*(s16 *)(v3 + 62) > 0) {
+        s16 index = 0;
+        if (league->team_count > 0) {
             do {
-                *(s32 *)(v1 + v6 * 4) = *(s32 *)(v6 * 59 + *(s32 *)(v3 + 177));
-                v5 = v6 + 1;
-                v6 = v5;
-            } while (v5 < *(s16 *)(v3 + 62));
+                ((s32 *)teams)[index] = *(s32 *)(index * 59 + league->table);
+                value = index + 1;
+                index = value;
+            } while (value < league->team_count);
         }
-        fn_00945333(v1, *(s16 *)(v3 + 62), 4, (u32)fn_004b07d0);
-        v4 = 0;
-        if (*(s16 *)(v3 + 62) > 0) {
+        here::fn_00945333(teams, league->team_count, 4, (u32)compare_club_reputation_nulls_last);
+        s16 position = 0;
+        if (league->team_count > 0) {
             do {
-                ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(v1 + v4 * 4), (s8)(v4 * 2 + 1));
-                v4 = v4 + 1;
-            } while (v4 < *(s16 *)(v3 + 62));
+                ((T *)this->statistics)->add_club_result(((s32 *)teams)[position], (s8)(position * 2 + 1));
+                position++;
+            } while (position < league->team_count);
         }
-        v2 = v2 + 1;
-    } while (v2 < 1);
-    return fn_009452ca(v1);
+    }
+    return here::fn_009452ca(teams);
 }

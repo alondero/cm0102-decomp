@@ -11,9 +11,9 @@ extern "C" __declspec(dllimport) char * __stdcall GetEnvironmentStrings();
 extern "C" __declspec(dllimport) s32 __stdcall WideCharToMultiByte(u32, u32, u16 *, s32, char *, s32, u32, u32);
 extern "C" __declspec(dllimport) s32 __stdcall FreeEnvironmentStringsW(u16 *);
 extern "C" __declspec(dllimport) s32 __stdcall FreeEnvironmentStringsA(char *);
-extern "C" s32 g_00de3250;
-extern "C" void *fn_00944e46(u32);
-extern "C" void fn_009452ca(void *);
+extern "C" s32 env_strings_method;  // g_00de3250
+extern "C" void *allocate(u32);  // fn_00944e46
+extern "C" void free_memory(void *);  // fn_009452ca
 extern "C" void fn_0094ab50(char *, char *, u32);
 
 extern "C" char *fn_0094e979()
@@ -25,20 +25,20 @@ extern "C" char *fn_0094e979()
     char *out;
     s32 size;
     s32 wsize;
-    if (g_00de3250 == 0) {
+    if (env_strings_method == 0) {
         wenv = GetEnvironmentStringsW();
         if (wenv != 0) {
-            g_00de3250 = 1;
+            env_strings_method = 1;
         } else {
             aenv = GetEnvironmentStrings();
             if (aenv == 0) {
                 return 0;
             }
-            g_00de3250 = 2;
+            env_strings_method = 2;
             goto useA;
         }
     }
-    if (g_00de3250 == 1) {
+    if (env_strings_method == 1) {
         if (wenv == 0 && (wenv = GetEnvironmentStringsW()) == 0) {
             return 0;
         }
@@ -51,18 +51,18 @@ extern "C" char *fn_0094e979()
         }
         wsize = wp - wenv + 1;
         size = WideCharToMultiByte(0, 0, wenv, wsize, 0, 0, 0, 0);
-        if (size == 0 || (out = (char *)fn_00944e46(size)) == 0) {
+        if (size == 0 || (out = (char *)allocate(size)) == 0) {
             FreeEnvironmentStringsW(wenv);
             return 0;
         }
         if (!WideCharToMultiByte(0, 0, wenv, wsize, out, size, 0, 0)) {
-            fn_009452ca(out);
+            free_memory(out);
             out = 0;
         }
         FreeEnvironmentStringsW(wenv);
         return out;
     }
-    if (g_00de3250 == 2) {
+    if (env_strings_method == 2) {
     useA:
         if (aenv == 0 && (aenv = GetEnvironmentStrings()) == 0) {
             return 0;
@@ -75,7 +75,7 @@ extern "C" char *fn_0094e979()
             ap++;
         }
         size = ap - aenv + 1;
-        out = (char *)fn_00944e46(size);
+        out = (char *)allocate(size);
         if (out == 0) {
             out = 0;
         } else {

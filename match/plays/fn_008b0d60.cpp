@@ -1,21 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_008b0d60(s32, s32);
-    s8 fn_008b5000(s32, s32, s32);
-};
-
-void T::fn_008b0d60(s32 a1, s32 a2)
+void TrainingEditSession::list_current_schedule_players(s32 out_list, s32 compare)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    if (a1 != 0) {
-        v2 = self + 2058;
-        *(s32 *)a1 = v2;
-        v1 = ((T *)(*(s8 *)(self + 2009) * 155 + self + 250))->fn_008b5000(v2, self, a2);
+    s8 count;
+    LinkedList *list;
+    if (out_list != 0) {
+        list = (LinkedList *)((s32)this + 2058);
+        *(s32 *)out_list = (s32)list;
+        count = ((TrainingManager *)(this->current_schedule * 155 + (s32)this + 250))->list_players_on_schedule(list, this, compare);
     } else {
-        v1 = ((T *)(*(s8 *)(self + 2009) * 155 + self + 250))->fn_008b5000(0, self, 0);
+        count = ((TrainingManager *)(this->current_schedule * 155 + (s32)this + 250))->list_players_on_schedule(0, this, 0);
     }
-    *(s8 *)(self + 2072) = v1;
+    this->field_818 = count;
 }

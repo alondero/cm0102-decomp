@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00778ed0(s32 a1, s32 a2)
+s32 compare_player_reputation(s32 left, s32 right)
 {
-    return *(s16 *)(*(s32 *)(*(s32 *)a2 + 97) + 9) - *(s16 *)(*(s32 *)(*(s32 *)a1 + 97) + 9);
+    return *(s16 *)(*(s32 *)(*(s32 *)right + 97) + 9) - *(s16 *)(*(s32 *)(*(s32 *)left + 97) + 9);
 }

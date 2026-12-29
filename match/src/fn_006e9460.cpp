@@ -1,13 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_006e9460();
-};
-
-u32 T::fn_006e9460()
+MatchOfficial *MatchOfficial::construct_match_official()
 {
-    u32 self = (u32)this;
-    *(u32 *)self = 0;
-    *(u32 *)(self + 4u) = 0;
-    return self;
+    u32 *self = (u32 *)this;
+    *self = 0;
+    self[1] = 0;
+    return (MatchOfficial *)self;
 }

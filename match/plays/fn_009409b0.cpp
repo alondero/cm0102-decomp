@@ -1,150 +1,147 @@
-#include "match.h"
-
-s32 fn_00944250(s32, s32, s32);
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
 
-void fn_009409b0(s32 a1, u32 a2, s8 a3)
+void fill_bitmap(s32 raster, u32 grey_levels, s8 is_lsb_first)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    u8 v52;
-    s8 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    s32 v65;
-    s32 v66;
-    s32 v67;
-    s32 v68;
-    s32 v69;
-    s32 v70;
-    s32 v71;
-    s32 v72;
-    s32 v73;
-    s32 v74;
-    s32 v75;
-    s32 v76;
-    s32 v77;
-    s32 v78;
-    u8 v79;
-    s32 v80;
-    s32 v81;
-    s32 v82;
-    s32 v83;
-    s32 v84;
-    s32 v85;
-    s32 v86;
-    s32 v87;
-    s32 v88;
-    s32 v89;
-    s32 v90;
-    s32 v91;
-    s32 v92;
-    s32 v93;
-    s32 v94;
-    s32 v95;
-    s32 v96;
-    s32 v97;
-    s32 v98;
-    s32 v99;
-    s32 v100;
-    s32 v101;
-    s32 v102;
-    s32 v103;
-    s32 v104;
-    s32 v105;
-    s32 v106;
-    s32 v107;
-    s32 v108;
-    s32 v109;
-    s32 v110;
-    s32 v111;
-    s32 v112;
-    s32 v113;
-    v79 = *(u8 *)(a1 + 0x2200);
-    if (*(s32 *)(a1 + 32) == 0) {
-        v96 = *(s32 *)(a1 + 208);
-        v93 = *(s32 *)(a1 + 212);
-        v101 = 0;
-        v97 = *(s32 *)(a1 + 56) + *(s32 *)(a1 + 52) >> 1;
-        v84 = *(s32 *)(a1 + 64) + *(s32 *)(a1 + 60) >> 1;
-        v105 = v97;
-        v94 = v84;
-        if (v96 <= v93) {
-            v110 = *(s32 *)(a1 + 200) + v96 * 4;
+    s32 wrote;
+    s32 column;
+    s32 *span_next;
+    s32 *span;
+    s32 mask;
+    s32 bit_index;
+    s32 value;
+    s32 left_edge;
+    s32 column_again;
+    s32 cached_block;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 top_edge;
+    s32 value_5;
+    s32 value_6;
+    s32 middle;
+    s32 start;
+    s32 end;
+    s32 value_7;
+    s32 value_8;
+    s32 value_9;
+    s32 value_10;
+    s32 byte_index;
+    s32 value_11;
+    s32 any_set;
+    s32 row;
+    s32 *span_start;
+    s32 *span_end;
+    s32 value_12;
+    s32 value_13;
+    s32 value_14;
+    s32 row_offset;
+    s32 value_15;
+    s32 value_16;
+    s32 count;
+    s32 *pointer;
+    s32 *pointer_2;
+    s32 value_17;
+    s32 value_18;
+    s32 value_19;
+    s32 value_20;
+    s32 value_21;
+    s32 count_2;
+    s32 value_22;
+    s32 value_23;
+    s32 value_24;
+    s32 value_25;
+    s32 value_26;
+    s32 count_3;
+    s32 count_4;
+    u8 value_27;
+    s8 value_28;
+    s32 value_29;
+    s32 value_30;
+    s32 *pointer_3;
+    s32 *pointer_4;
+    s32 value_31;
+    s32 value_32;
+    s32 value_33;
+    s32 value_34;
+    s32 value_35;
+    s32 value_36;
+    s32 value_37;
+    s32 value_38;
+    s32 value_39;
+    s32 value_40;
+    s32 *pointer_5;
+    s32 *pointer_6;
+    s32 value_41;
+    s32 value_42;
+    s32 value_43;
+    s32 value_44;
+    s32 count_5;
+    s32 value_45;
+    s32 value_46;
+    s32 value_47;
+    s32 value_48;
+    u8 levels;
+    s32 value_49;
+    s32 value_50;
+    s32 value_51;
+    s32 size;
+    s32 max_y;
+    s32 high;
+    s32 *edge;
+    s32 link_entry;
+    s32 next_link;
+    s32 *column_walk;
+    s32 first_column;
+    s32 saved_max;
+    s32 last_centre;
+    s32 last_row;
+    s32 min_y;
+    s32 low;
+    s32 first_row;
+    s32 max_x;
+    s32 end_centre;
+    s32 last_column;
+    s32 right;
+    s32 *node;
+    s32 following;
+    s32 next;
+    s32 *scan_ptr;
+    s32 min_x;
+    s32 column_centre;
+    s32 left;
+    s32 columns_left;
+    s32 *last_ptr;
+    s32 *row_ptr;
+    s32 *column_ptr;
+    s32 *column_end;
+    s32 rows_left;
+    levels = *(u8 *)(raster + 0x2200);
+    if (*(s32 *)(raster + 32) == 0) {
+        first_row = *(s32 *)(raster + 208);
+        last_row = *(s32 *)(raster + 212);
+        node = 0;
+        max_x = *(s32 *)(raster + 56) + *(s32 *)(raster + 52) >> 1;
+        max_y = *(s32 *)(raster + 64) + *(s32 *)(raster + 60) >> 1;
+        min_x = max_x;
+        min_y = max_y;
+        if (first_row <= last_row) {
+            row_ptr = (s32 *)(*(s32 *)(raster + 200) + first_row * 4);
             do {
-                v101 = *(s32 *)v110;
-                if (v101 != 0) {
-                    v94 = v96 * 64 + 32;
-                    if (v94 < v84) {
-                    } else {
-                        v94 = v84;
+                node = (s32 *)*row_ptr;
+                if (node != 0) {
+                    min_y = first_row * 64 + 32;
+                    if (min_y >= max_y) {
+                        min_y = max_y;
                     }
-                    if (v96 <= v93) {
-                        v109 = *(s32 *)(a1 + 200) + v93 * 4;
+                    if (first_row <= last_row) {
+                        last_ptr = (s32 *)(*(s32 *)(raster + 200) + last_row * 4);
                         while (1) {
-                            v101 = *(s32 *)v109;
-                            if (v101 == 0) {
-                                v93 = v93 - 1;
-                                v109 = v109 - 4;
-                                if (v96 > v93) {
+                            node = (s32 *)*last_ptr;
+                            if (node == 0) {
+                                last_row--;
+                                last_ptr--;
+                                if (first_row > last_row) {
                                     goto L15_l;
                                 }
                             } else {
@@ -152,429 +149,428 @@ void fn_009409b0(s32 a1, u32 a2, s8 a3)
                             }
                         }
                     }
-                    v92 = v93 * 64 + 32;
-                    if (v92 > v84) {
-                        v84 = v92;
-                        goto L15_l;
+                    last_centre = last_row * 64 + 32;
+                    if (last_centre > max_y) {
+                        max_y = last_centre;
                     }
                     goto L15_l;
                 }
-                v96 = v96 + 1;
-                v110 = v110 + 4;
-            } while (v96 <= v93);
-            v94 = v84;
+                first_row++;
+                row_ptr++;
+            } while (first_row <= last_row);
+            min_y = max_y;
         L15_l:;
             ;
-            v105 = v97;
-            if (v96 <= v93) {
-                v104 = *(s32 *)(a1 + 200) + v96 * 4;
-                v113 = v93 - v96 + 1;
-                v91 = v84;
-                v105 = v97;
+            min_x = max_x;
+            if (first_row <= last_row) {
+                scan_ptr = (s32 *)(*(s32 *)(raster + 200) + first_row * 4);
+                rows_left = last_row - first_row + 1;
+                saved_max = max_y;
+                min_x = max_x;
                 do {
-                    v101 = *(s32 *)v104;
-                    if (v101 != 0) {
-                        v107 = *(s32 *)v101 >> 1;
-                        if (v107 < v105) {
-                            v105 = v107;
+                    node = (s32 *)*scan_ptr;
+                    if (node != 0) {
+                        left = *node >> 1;
+                        if (left < min_x) {
+                            min_x = left;
                         }
-                        v102 = *(s32 *)(v101 + 4);
-                        if (v102 != 0) {
+                        following = node[1];
+                        if (following != 0) {
                             while (1) {
-                                v103 = *(s32 *)(v102 + 4);
-                                v101 = v102;
-                                if (v103 == 0) {
+                                next = *(s32 *)(following + 4);
+                                node = (s32 *)following;
+                                if (next == 0) {
                                     break;
                                 }
-                                v102 = v103;
+                                following = next;
                             }
                         }
-                        v100 = *(s32 *)v101 >> 1;
-                        if (v100 > v97) {
-                            v97 = v100;
+                        right = *node >> 1;
+                        if (right > max_x) {
+                            max_x = right;
                         }
-                        v91 = v84;
+                        saved_max = max_y;
                     }
-                    v104 = v104 + 4;
-                    v113 = v113 - 1;
-                } while (v113 != 0);
-                v84 = v91;
+                    scan_ptr++;
+                    rows_left--;
+                } while (rows_left != 0);
+                max_y = saved_max;
             }
         }
-        *(s32 *)(a1 + 208) = v96;
-        *(s32 *)(a1 + 212) = v93;
-        if (*(s8 *)(a1 + 0x2203) != 0) {
-            v90 = *(s32 *)(a1 + 352);
-            v99 = *(s32 *)(a1 + 356);
-            if (v90 <= v99) {
-                v111 = *(s32 *)(a1 + 344) + v90 * 4;
+        *(s32 *)(raster + 208) = first_row;
+        *(s32 *)(raster + 212) = last_row;
+        if (*(s8 *)(raster + 0x2203) != 0) {
+            first_column = *(s32 *)(raster + 352);
+            last_column = *(s32 *)(raster + 356);
+            if (first_column <= last_column) {
+                column_ptr = (s32 *)(*(s32 *)(raster + 344) + first_column * 4);
                 while (1) {
-                    v101 = *(s32 *)v111;
-                    if (v101 == 0) {
-                        v90 = v90 + 1;
-                        v111 = v111 + 4;
-                        if (v90 > v99) {
+                    node = (s32 *)*column_ptr;
+                    if (node == 0) {
+                        first_column++;
+                        column_ptr++;
+                        if (first_column > last_column) {
                             goto L45_l;
                         }
                     } else {
                         break;
                     }
                 }
-            } else if (v101 == 0) {
+            } else if (node == 0) {
                 goto L37_l;
             }
-            v106 = v90 * 64 + 32;
-            if (v106 < v105) {
-                v105 = v106;
+            column_centre = first_column * 64 + 32;
+            if (column_centre < min_x) {
+                min_x = column_centre;
             }
         L37_l:;
             ;
-            if (v90 <= v99) {
-                v112 = *(s32 *)(a1 + 344) + v99 * 4;
+            if (first_column <= last_column) {
+                column_end = (s32 *)(*(s32 *)(raster + 344) + last_column * 4);
                 while (1) {
-                    if (*(s32 *)v112 == 0) {
-                        v99 = v99 - 1;
-                        v112 = v112 - 4;
-                        if (v90 > v99) {
+                    if (*column_end == 0) {
+                        last_column--;
+                        column_end--;
+                        if (first_column > last_column) {
                             goto L45_l;
                         }
                     } else {
                         break;
                     }
                 }
-            } else if (v101 == 0) {
+            } else if (node == 0) {
                 goto L45_l;
             }
-            v98 = v99 * 64 + 32;
-            if (v98 > v97) {
-                v97 = v98;
+            end_centre = last_column * 64 + 32;
+            if (end_centre > max_x) {
+                max_x = end_centre;
             }
         L45_l:;
             ;
-            *(s32 *)(a1 + 352) = v90;
-            *(s32 *)(a1 + 356) = v99;
-            if (v90 <= v99) {
-                v108 = v99 - v90 + 1;
-                v89 = *(s32 *)(a1 + 344) + v90 * 4;
+            *(s32 *)(raster + 352) = first_column;
+            *(s32 *)(raster + 356) = last_column;
+            if (first_column <= last_column) {
+                columns_left = last_column - first_column + 1;
+                column_walk = (s32 *)(*(s32 *)(raster + 344) + first_column * 4);
                 do {
-                    v86 = *(s32 *)v89;
-                    if (v86 != 0) {
-                        v95 = *(s32 *)v86 >> 1;
-                        if (v95 < v94) {
-                            v94 = v95;
+                    edge = (s32 *)*column_walk;
+                    if (edge != 0) {
+                        low = *edge >> 1;
+                        if (low < min_y) {
+                            min_y = low;
                         }
-                        v87 = *(s32 *)(v86 + 4);
-                        if (v87 != 0) {
+                        link_entry = edge[1];
+                        if (link_entry != 0) {
                             while (1) {
-                                v88 = *(s32 *)(v87 + 4);
-                                v86 = v87;
-                                if (v88 == 0) {
+                                next_link = *(s32 *)(link_entry + 4);
+                                edge = (s32 *)link_entry;
+                                if (next_link == 0) {
                                     break;
                                 }
-                                v87 = v88;
+                                link_entry = next_link;
                             }
                         }
-                        v85 = *(s32 *)v86 >> 1;
-                        if (v85 > v84) {
-                            v84 = v85;
+                        high = *edge >> 1;
+                        if (high > max_y) {
+                            max_y = high;
                         }
                     }
-                    v89 = v89 + 4;
-                    v108 = v108 - 1;
-                } while (v108 != 0);
+                    column_walk++;
+                    columns_left--;
+                } while (columns_left != 0);
             }
         }
-        *(s32 *)(a1 + 36) = v105;
-        *(s32 *)(a1 + 40) = v97;
-        *(s32 *)(a1 + 44) = v94;
-        *(s32 *)(a1 + 48) = v84;
-        *(s32 *)(a1 + 32) = 1;
+        *(s32 *)(raster + 36) = min_x;
+        *(s32 *)(raster + 40) = max_x;
+        *(s32 *)(raster + 44) = min_y;
+        *(s32 *)(raster + 48) = max_y;
+        *(s32 *)(raster + 32) = 1;
     }
-    v8 = *(s32 *)(a1 + 36);
-    v14 = *(s32 *)(a1 + 40);
-    v16 = *(s32 *)(a1 + 44);
-    v23 = *(s32 *)(a1 + 48);
-    v34 = v14 + v8;
-    v13 = v14 + 64;
-    v25 = v23 + v16;
-    *(s32 *)(a1 + 20) = v8;
-    v22 = v23 + 64;
-    v12 = v13 >> 6;
-    v7 = v8 >> 6;
-    *(s32 *)(a1 + 4) = v12;
-    *(s32 *)(a1 + 16) = v22;
-    v11 = v12 - v7;
-    v21 = v22 >> 6;
-    v15 = v16 >> 6;
-    *(s32 *)(a1 + 12) = v21;
-    v20 = v21 - v15;
-    *(s32 *)a1 = v7;
-    *(s32 *)(a1 + 8) = v15;
-    if (v79 == 0) {
-        v11 = (v11 + 7) / 8;
+    left_edge = *(s32 *)(raster + 36);
+    top_edge = *(s32 *)(raster + 40);
+    value_6 = *(s32 *)(raster + 44);
+    value_10 = *(s32 *)(raster + 48);
+    value_15 = top_edge + left_edge;
+    value_4 = top_edge + 64;
+    value_11 = value_10 + value_6;
+    *(s32 *)(raster + 20) = left_edge;
+    value_9 = value_10 + 64;
+    value_3 = value_4 >> 6;
+    value = left_edge >> 6;
+    *(s32 *)(raster + 4) = value_3;
+    *(s32 *)(raster + 16) = value_9;
+    value_2 = value_3 - value;
+    value_8 = value_9 >> 6;
+    value_5 = value_6 >> 6;
+    *(s32 *)(raster + 12) = value_8;
+    value_7 = value_8 - value_5;
+    *(s32 *)raster = value;
+    *(s32 *)(raster + 8) = value_5;
+    if (levels == 0) {
+        value_2 = (value_2 + 7) / 8;
     }
-    *(s32 *)(a1 + 24) = v11;
-    *(s32 *)(a1 + 28) = 0;
-    if (a3 == 0) {
-        v83 = v11 * v20;
-        v10 = fn_00944250(*(s32 *)(a1 + 0x2222), v83, 5);
-        v82 = v83 >> 2;
-        *(s32 *)(a1 + 28) = v10;
-        if (v82 > 0) {
-            memset((s32 *)v10, 0, v82 * 4);
+    *(s32 *)(raster + 24) = value_2;
+    *(s32 *)(raster + 28) = 0;
+    if (is_lsb_first == 0) {
+        size = value_2 * value_7;
+        cached_block = allocate_cached_block((Finance *)*(s32 *)(raster + 0x2222), size, 5);
+        value_51 = size >> 2;
+        *(s32 *)(raster + 28) = cached_block;
+        if (value_51 > 0) {
+            memset((s32 *)cached_block, 0, value_51 * 4);
         } else {
-            v82 = 0;
+            value_51 = 0;
         }
-        v81 = v82 * 4;
-        if (v81 < v83) {
-            memset((s32 *)(v10 + v81), 0, v83 - v81);
+        value_50 = value_51 * 4;
+        if (value_50 < size) {
+            memset((s32 *)(cached_block + value_50), 0, size - value_50);
         }
-        v50 = *(s32 *)(a1 + 208);
-        v80 = *(s32 *)(a1 + 212);
-        if (v50 <= v80 && v80 >= v21) {
-            *(s32 *)(a1 + 212) = v21 - 1;
+        count_3 = *(s32 *)(raster + 208);
+        value_49 = *(s32 *)(raster + 212);
+        if (count_3 <= value_49 && value_49 >= value_8) {
+            *(s32 *)(raster + 212) = value_8 - 1;
         }
-        if (v79 > 0) {
-            v64 = v20 - 1;
-            v72 = (v64 + v15 - v50) * v11 + v10 - v7;
-            if (v50 <= *(s32 *)(a1 + 212)) {
+        if (levels > 0) {
+            value_37 = value_7 - 1;
+            value_43 = (value_37 + value_5 - count_3) * value_2 + cached_block - value;
+            if (count_3 <= *(s32 *)(raster + 212)) {
                 do {
-                    v69 = *(s32 *)(*(s32 *)(a1 + 200) + v50 * 4);
-                    if (v69 != 0) {
-                        v68 = *(s32 *)(v69 + 4);
-                        v78 = 0;
+                    pointer_6 = (s32 *)((s32 *)*(s32 *)(raster + 200))[count_3];
+                    if (pointer_6 != 0) {
+                        pointer_5 = (s32 *)pointer_6[1];
+                        value_48 = 0;
                         do {
-                            v76 = *(s32 *)v69;
-                            v71 = *(s32 *)v68;
-                            v78 = v78 + (v71 & 1) * 2 + (v76 & 1) * 2 - 2;
-                            if (v78 != 0) {
+                            value_46 = *pointer_6;
+                            value_42 = *pointer_5;
+                            value_48 = value_48 + (value_42 & 1) * 2 + (value_46 & 1) * 2 - 2;
+                            if (value_48 != 0) {
                                 do {
-                                    v68 = *(s32 *)(v68 + 4);
-                                    v71 = *(s32 *)v68;
-                                    v78 = v78 + (v71 & 1) * 2 - 1;
-                                } while (v78 != 0);
+                                    pointer_5 = (s32 *)pointer_5[1];
+                                    value_42 = *pointer_5;
+                                    value_48 = value_48 + (value_42 & 1) * 2 - 1;
+                                } while (value_48 != 0);
                             }
-                            v75 = v76 >> 1;
-                            v70 = v71 >> 1;
-                            v74 = v75 >> 6;
-                            v73 = v70 >> 6;
-                            if (v74 == v73) {
-                                *(s8 *)(v74 + v72) += ((v75 & 63) * 127 + (v70 & 63)) * 2;
+                            value_45 = value_46 >> 1;
+                            value_41 = value_42 >> 1;
+                            count_5 = value_45 >> 6;
+                            value_44 = value_41 >> 6;
+                            if (count_5 == value_44) {
+                                *(s8 *)(count_5 + value_43) += ((value_45 & 63) * 127 + (value_41 & 63)) * 2;
                             } else {
-                                *(s8 *)(v74 + v72) += 126 - (v75 & 63) * 2;
-                                v74 = v74 + 1;
-                                if (v74 < v73) {
-                                    v77 = v74 + v72;
-                                    if ((s8)(v77 & 1) != 0) {
-                                        *(s8 *)v77 = 126;
-                                        v74 = v74 + 1;
+                                *(s8 *)(count_5 + value_43) += 126 - (value_45 & 63) * 2;
+                                count_5++;
+                                if (count_5 < value_44) {
+                                    value_47 = count_5 + value_43;
+                                    if ((s8)(value_47 & 1) != 0) {
+                                        *(s8 *)value_47 = 126;
+                                        count_5++;
                                     }
-                                    if (v74 < v73) {
-                                        memset((s32 *)(v74 + v72), 126, ((u32)(v73 - v74 + 1) >> 1) * 2);
+                                    if (count_5 < value_44) {
+                                        memset((s32 *)(count_5 + value_43), 126, ((u32)(value_44 - count_5 + 1) >> 1) * 2);
                                     }
                                 }
-                                *(s8 *)(v73 + v72) = (v70 & 63) * 2;
+                                *(s8 *)(value_44 + value_43) = (value_41 & 63) * 2;
                             }
-                            v69 = *(s32 *)(v68 + 4);
-                            if (v69 == 0) {
+                            pointer_6 = (s32 *)pointer_5[1];
+                            if (pointer_6 == 0) {
                                 break;
                             }
-                            v68 = *(s32 *)(v69 + 4);
-                        } while (v68 != 0);
+                            pointer_5 = (s32 *)pointer_6[1];
+                        } while (pointer_5 != 0);
                     }
-                    v50 = v50 + 1;
-                    v72 = v72 - v11;
-                } while (v50 <= *(s32 *)(a1 + 212));
+                    count_3++;
+                    value_43 -= value_2;
+                } while (count_3 <= *(s32 *)(raster + 212));
             }
-            v51 = *(s32 *)(a1 + 352);
-            if (v51 <= *(s32 *)(a1 + 356)) {
+            count_4 = *(s32 *)(raster + 352);
+            if (count_4 <= *(s32 *)(raster + 356)) {
                 do {
-                    v60 = 0;
-                    v57 = *(s32 *)(*(s32 *)(a1 + 344) + v51 * 4);
-                    v52 = 0;
-                    if (v57 != 0) {
-                        v56 = *(s32 *)(v57 + 4);
-                        v67 = 0;
+                    value_33 = 0;
+                    pointer_4 = (s32 *)((s32 *)*(s32 *)(raster + 344))[count_4];
+                    value_27 = 0;
+                    if (pointer_4 != 0) {
+                        pointer_3 = (s32 *)pointer_4[1];
+                        value_40 = 0;
                         do {
-                            v59 = *(s32 *)v57;
-                            v55 = *(s32 *)v56;
-                            v67 = v67 + (v55 & 1) * 2 + (v59 & 1) * 2 - 2;
-                            if (v67 != 0) {
+                            value_32 = *pointer_4;
+                            value_30 = *pointer_3;
+                            value_40 = value_40 + (value_30 & 1) * 2 + (value_32 & 1) * 2 - 2;
+                            if (value_40 != 0) {
                                 do {
-                                    v56 = *(s32 *)(v56 + 4);
-                                    v55 = *(s32 *)v56;
-                                    v67 = v67 + (v55 & 1) * 2 - 1;
-                                } while (v67 != 0);
+                                    pointer_3 = (s32 *)pointer_3[1];
+                                    value_30 = *pointer_3;
+                                    value_40 = value_40 + (value_30 & 1) * 2 - 1;
+                                } while (value_40 != 0);
                             }
-                            v61 = v51 - v7;
-                            v58 = v59 >> 1;
-                            v66 = v58 >> 6;
-                            v54 = v55 >> 1;
-                            v65 = (v64 + v15 - v66) * v11 + v61;
-                            v63 = v54 >> 6;
-                            if (v60 != 0 && v60 != v10 + v65) {
-                                *(s8 *)v60 = (*(u8 *)v60 * (-((-*(u8 *)v60 + 63) * (-*(u8 *)v60 + 63)) + 3970) + v52 * (-((-v52 + 63) * (-v52 + 63)) + 3970)) / (-((-v52 + 63) * (-v52 + 63)) - (-*(u8 *)v60 + 63) * (-*(u8 *)v60 + 63) + 0x1f04);
-                                v52 = 0;
+                            value_34 = count_4 - value;
+                            value_31 = value_32 >> 1;
+                            value_39 = value_31 >> 6;
+                            value_29 = value_30 >> 1;
+                            value_38 = (value_37 + value_5 - value_39) * value_2 + value_34;
+                            value_36 = value_29 >> 6;
+                            if (value_33 != 0 && value_33 != cached_block + value_38) {
+                                *(s8 *)value_33 = (*(u8 *)value_33 * (-((-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63)) + 3970) + value_27 * (-((-value_27 + 63) * (-value_27 + 63)) + 3970)) / (-((-value_27 + 63) * (-value_27 + 63)) - (-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63) + 0x1f04);
+                                value_27 = 0;
                             }
-                            if (v66 == v63) {
-                                v52 = v52 + ((v58 & 63) * 127 + (v54 & 63)) * 2;
-                                v60 = v65 + v10;
+                            if (value_39 == value_36) {
+                                value_27 += ((value_31 & 63) * 127 + (value_29 & 63)) * 2;
+                                value_33 = value_38 + cached_block;
                             } else {
-                                v53 = (v54 & 63) * 2;
-                                v62 = (v64 + v15 - v63) * v11;
-                                *(s8 *)(v65 + v10) = (*(u8 *)(v65 + v10) * (-((-*(u8 *)(v65 + v10) + 63) * (-*(u8 *)(v65 + v10) + 63)) + 3970) + (u8)(v52 + (126 - (v58 & 63) * 2)) * (-((-(u8)(v52 + (126 - (v58 & 63) * 2)) + 63) * (-(u8)(v52 + (126 - (v58 & 63) * 2)) + 63)) + 3970)) / (-((-*(u8 *)(v65 + v10) + 63) * (-*(u8 *)(v65 + v10) + 63)) - (-(u8)(v52 + (126 - (v58 & 63) * 2)) + 63) * (-(u8)(v52 + (126 - (v58 & 63) * 2)) + 63) + 0x1f04);
-                                v60 = v62 + v61 + v10;
-                                v52 = v53;
+                                value_28 = (value_29 & 63) * 2;
+                                value_35 = (value_37 + value_5 - value_36) * value_2;
+                                *(s8 *)(value_38 + cached_block) = (*(u8 *)(value_38 + cached_block) * (-((-*(u8 *)(value_38 + cached_block) + 63) * (-*(u8 *)(value_38 + cached_block) + 63)) + 3970) + (u8)(value_27 + (126 - (value_31 & 63) * 2)) * (-((-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) * (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63)) + 3970)) / (-((-*(u8 *)(value_38 + cached_block) + 63) * (-*(u8 *)(value_38 + cached_block) + 63)) - (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) * (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) + 0x1f04);
+                                value_33 = value_35 + value_34 + cached_block;
+                                value_27 = value_28;
                             }
-                            v57 = *(s32 *)(v56 + 4);
-                            if (v57 == 0) {
+                            pointer_4 = (s32 *)pointer_3[1];
+                            if (pointer_4 == 0) {
                                 break;
                             }
-                            v56 = *(s32 *)(v57 + 4);
-                        } while (v56 != 0);
-                        if (v60 != 0) {
-                            *(s8 *)v60 = (*(u8 *)v60 * (-((-*(u8 *)v60 + 63) * (-*(u8 *)v60 + 63)) + 3970) + v52 * (-((-v52 + 63) * (-v52 + 63)) + 3970)) / (-((-*(u8 *)v60 + 63) * (-*(u8 *)v60 + 63)) - (-v52 + 63) * (-v52 + 63) + 0x1f04);
+                            pointer_3 = (s32 *)pointer_4[1];
+                        } while (pointer_3 != 0);
+                        if (value_33 != 0) {
+                            *(s8 *)value_33 = (*(u8 *)value_33 * (-((-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63)) + 3970) + value_27 * (-((-value_27 + 63) * (-value_27 + 63)) + 3970)) / (-((-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63)) - (-value_27 + 63) * (-value_27 + 63) + 0x1f04);
                         }
                     }
-                    v51 = v51 + 1;
-                } while (v51 <= *(s32 *)(a1 + 356));
+                    count_4++;
+                } while (count_4 <= *(s32 *)(raster + 356));
                 return;
             }
         } else {
-            v36 = *(s32 *)(a1 + 212);
-            v42 = (v20 + v15 - v36 - 1) * v11 + v10;
-            if (v36 >= v50) {
+            count = *(s32 *)(raster + 212);
+            value_20 = (value_7 + value_5 - count - 1) * value_2 + cached_block;
+            if (count >= count_3) {
                 do {
-                    v38 = *(s32 *)(*(s32 *)(a1 + 200) + v36 * 4);
-                    if (v38 != 0) {
-                        v37 = *(s32 *)(v38 + 4);
-                        v49 = 0;
+                    pointer_2 = (s32 *)((s32 *)*(s32 *)(raster + 200))[count];
+                    if (pointer_2 != 0) {
+                        pointer = (s32 *)pointer_2[1];
+                        value_26 = 0;
                         do {
-                            v47 = *(s32 *)v38;
-                            v41 = *(s32 *)v37;
-                            v49 = v49 + (v41 & 1) * 2 + (v47 & 1) * 2 - 2;
-                            if (v49 != 0) {
+                            value_24 = *pointer_2;
+                            value_19 = *pointer;
+                            value_26 = value_26 + (value_19 & 1) * 2 + (value_24 & 1) * 2 - 2;
+                            if (value_26 != 0) {
                                 do {
-                                    v37 = *(s32 *)(v37 + 4);
-                                    v41 = *(s32 *)v37;
-                                    v49 = v49 + (v41 & 1) * 2 - 1;
-                                } while (v49 != 0);
+                                    pointer = (s32 *)pointer[1];
+                                    value_19 = *pointer;
+                                    value_26 = value_26 + (value_19 & 1) * 2 - 1;
+                                } while (value_26 != 0);
                             }
-                            v46 = v47 + 64 >> 7;
-                            v40 = v41 + 64 >> 7;
-                            if (v46 < v40) {
-                                v45 = v46 - v7;
-                                v39 = v40 - v7 - 1;
-                                v44 = v45 >> 3;
-                                v43 = v39 >> 3;
-                                if (v44 == v43) {
-                                    *(s8 *)(v44 + v42) = *(s8 *)(v44 + v42) | 255 >> (v45 & 7) & 0xff80 >> (v39 & 7);
+                            value_23 = value_24 + 64 >> 7;
+                            value_18 = value_19 + 64 >> 7;
+                            if (value_23 < value_18) {
+                                value_22 = value_23 - value;
+                                value_17 = value_18 - value - 1;
+                                count_2 = value_22 >> 3;
+                                value_21 = value_17 >> 3;
+                                if (count_2 == value_21) {
+                                    *(s8 *)(count_2 + value_20) = *(s8 *)(count_2 + value_20) | 255 >> (value_22 & 7) & 0xff80 >> (value_17 & 7);
                                 } else {
-                                    *(s8 *)(v44 + v42) = *(s8 *)(v44 + v42) | 255 >> (v45 & 7);
-                                    v44 = v44 + 1;
-                                    v48 = v44 + v42;
-                                    if ((s8)(v48 & 1) != 0) {
-                                        *(s8 *)v48 = -1;
-                                        v44 = v44 + 1;
+                                    *(s8 *)(count_2 + value_20) = *(s8 *)(count_2 + value_20) | 255 >> (value_22 & 7);
+                                    count_2++;
+                                    value_25 = count_2 + value_20;
+                                    if ((s8)(value_25 & 1) != 0) {
+                                        *(s8 *)value_25 = -1;
+                                        count_2++;
                                     }
-                                    if (v44 < v43) {
-                                        memset((s32 *)(v44 + v42), -1, ((u32)(v43 - v44 + 1) >> 1) * 2);
+                                    if (count_2 < value_21) {
+                                        memset((s32 *)(count_2 + value_20), -1, ((u32)(value_21 - count_2 + 1) >> 1) * 2);
                                     }
-                                    *(s8 *)(v43 + v42) = 0xff80 >> (v39 & 7);
+                                    *(s8 *)(value_21 + value_20) = 0xff80 >> (value_17 & 7);
                                 }
                             }
-                            v38 = *(s32 *)(v37 + 4);
-                            if (v38 == 0) {
+                            pointer_2 = (s32 *)pointer[1];
+                            if (pointer_2 == 0) {
                                 break;
                             }
-                            v37 = *(s32 *)(v38 + 4);
-                        } while (v37 != 0);
+                            pointer = (s32 *)pointer_2[1];
+                        } while (pointer != 0);
                     }
-                    v36 = v36 - 1;
-                    v42 = v42 + v11;
-                } while (v36 >= *(s32 *)(a1 + 208));
+                    count--;
+                    value_20 += value_2;
+                } while (count >= *(s32 *)(raster + 208));
             }
-            if (*(s8 *)(a1 + 0x2201) != 0) {
-                v27 = *(s32 *)(a1 + 208);
-                v26 = 0;
-                v26 = 0;
-                if (v27 <= *(s32 *)(a1 + 212)) {
-                    v33 = (v20 + v15 - v27 - 1) * v11;
+            if (*(s8 *)(raster + 0x2201) != 0) {
+                row = *(s32 *)(raster + 208);
+                any_set = 0;
+                any_set = 0;
+                if (row <= *(s32 *)(raster + 212)) {
+                    row_offset = (value_7 + value_5 - row - 1) * value_2;
                     do {
-                        v29 = *(s32 *)(*(s32 *)(a1 + 200) + v27 * 4);
-                        if (v29 != 0) {
-                            v28 = *(s32 *)(v29 + 4);
+                        span_end = (s32 *)((s32 *)*(s32 *)(raster + 200))[row];
+                        if (span_end != 0) {
+                            span_start = (s32 *)span_end[1];
                             do {
-                                v32 = *(s32 *)v29 >> 1;
-                                v31 = *(s32 *)v28 >> 1;
-                                if (v31 - v32 < 64) {
-                                    v35 = (v31 >> 6) - v7;
-                                    if ((s8)(*(s8 *)(((v32 >> 6) - v7 >> 3) + v33 + v10) & 128 >> ((v32 >> 6) - v7 & 7)) == 0 && (s8)(*(s8 *)((v35 >> 3) + v33 + v10) & 128 >> (v35 & 7)) == 0) {
-                                        v30 = v32 + v31 - 2;
-                                        if (v32 <= v34 >> 1) {
-                                            v30 = v32 + v31 + 1;
+                                value_14 = *span_end >> 1;
+                                value_13 = *span_start >> 1;
+                                if (value_13 - value_14 < 64) {
+                                    value_16 = (value_13 >> 6) - value;
+                                    if ((s8)(*(s8 *)(((value_14 >> 6) - value >> 3) + row_offset + cached_block) & 128 >> ((value_14 >> 6) - value & 7)) == 0 && (s8)(*(s8 *)((value_16 >> 3) + row_offset + cached_block) & 128 >> (value_16 & 7)) == 0) {
+                                        value_12 = value_14 + value_13 - 2;
+                                        if (value_14 <= value_15 >> 1) {
+                                            value_12 = value_14 + value_13 + 1;
                                         }
-                                        v26 = 1;
-                                        *(s8 *)(v10 + ((v30 >> 1 >> 6) - v7 >> 3) + v33) = *(s8 *)(v10 + ((v30 >> 1 >> 6) - v7 >> 3) + v33) | 128 >> ((v30 >> 1 >> 6) - v7 & 7);
+                                        any_set = 1;
+                                        *(s8 *)(cached_block + ((value_12 >> 1 >> 6) - value >> 3) + row_offset) = *(s8 *)(cached_block + ((value_12 >> 1 >> 6) - value >> 3) + row_offset) | 128 >> ((value_12 >> 1 >> 6) - value & 7);
                                     }
                                 }
-                                v29 = *(s32 *)(v28 + 4);
-                                if (v29 == 0) {
+                                span_end = (s32 *)span_start[1];
+                                if (span_end == 0) {
                                     break;
                                 }
-                                v28 = *(s32 *)(v29 + 4);
-                            } while (v28 != 0);
+                                span_start = (s32 *)span_end[1];
+                            } while (span_start != 0);
                         }
-                        v27 = v27 + 1;
-                        v33 = v33 - v11;
-                    } while (v27 <= *(s32 *)(a1 + 212));
+                        row++;
+                        row_offset -= value_2;
+                    } while (row <= *(s32 *)(raster + 212));
                 }
-                *(s32 *)(a1 + 0x2204) = *(s32 *)(a1 + 0x2204) | v26;
+                *(s32 *)(raster + 0x2204) = *(s32 *)(raster + 0x2204) | any_set;
             }
-            if (*(s8 *)(a1 + 0x2202) != 0) {
-                v2 = *(s32 *)(a1 + 352);
-                if (v2 <= *(s32 *)(a1 + 356)) {
-                    v1 = 0;
+            if (*(s8 *)(raster + 0x2202) != 0) {
+                column = *(s32 *)(raster + 352);
+                if (column <= *(s32 *)(raster + 356)) {
+                    wrote = 0;
                     do {
-                        v4 = *(s32 *)(*(s32 *)(a1 + 344) + v2 * 4);
-                        if (v4 != 0) {
-                            v3 = *(s32 *)(v4 + 4);
-                            v9 = v2;
+                        span = (s32 *)((s32 *)*(s32 *)(raster + 344))[column];
+                        if (span != 0) {
+                            span_next = (s32 *)span[1];
+                            column_again = column;
                             while (1) {
-                                v19 = *(s32 *)v3 >> 1;
-                                v18 = *(s32 *)v4 >> 1;
-                                if (v19 - v18 < 64) {
-                                    v6 = v9 - v7;
-                                    v5 = 128 >> (v6 & 7);
-                                    v24 = v6 >> 3;
-                                    if ((s8)(*(s8 *)(v10 + (v20 + v15 - (v18 >> 6) - 1) * v11 + v24) & v5) == 0 && (s8)(*(s8 *)((v20 + v15 - (v19 >> 6) - 1) * v11 + v24 + v10) & v5) == 0) {
-                                        if (v18 > v25 >> 1) {
-                                            v17 = v19 + v18 - 2;
+                                end = *span_next >> 1;
+                                start = *span >> 1;
+                                if (end - start < 64) {
+                                    bit_index = column_again - value;
+                                    mask = 128 >> (bit_index & 7);
+                                    byte_index = bit_index >> 3;
+                                    if ((s8)(*(s8 *)(cached_block + (value_7 + value_5 - (start >> 6) - 1) * value_2 + byte_index) & mask) == 0 && (s8)(*(s8 *)((value_7 + value_5 - (end >> 6) - 1) * value_2 + byte_index + cached_block) & mask) == 0) {
+                                        if (start > value_11 >> 1) {
+                                            middle = end + start - 2;
                                         } else {
-                                            v17 = v19 + v18 + 1;
+                                            middle = end + start + 1;
                                         }
-                                        v1 = 1;
-                                        *(s8 *)(v24 + (v20 + v15 - (v17 >> 1 >> 6) - 1) * v11 + v10) = *(s8 *)(v24 + (v20 + v15 - (v17 >> 1 >> 6) - 1) * v11 + v10) | v5;
+                                        wrote = 1;
+                                        *(s8 *)(byte_index + (value_7 + value_5 - (middle >> 1 >> 6) - 1) * value_2 + cached_block) = *(s8 *)(byte_index + (value_7 + value_5 - (middle >> 1 >> 6) - 1) * value_2 + cached_block) | mask;
                                     }
                                 }
-                                v4 = *(s32 *)(v3 + 4);
-                                if (v4 != 0) {
-                                    v3 = *(s32 *)(v4 + 4);
-                                    if (v3 == 0) {
+                                span = (s32 *)span_next[1];
+                                if (span != 0) {
+                                    span_next = (s32 *)span[1];
+                                    if (span_next == 0) {
                                         break;
                                     }
-                                    v9 = v2;
+                                    column_again = column;
                                 } else {
                                     break;
                                 }
                             }
                         }
-                        v2 = v2 + 1;
-                    } while (v2 <= *(s32 *)(a1 + 356));
+                        column++;
+                    } while (column <= *(s32 *)(raster + 356));
                 } else {
-                    v1 = 0;
+                    wrote = 0;
                 }
-                *(s32 *)(a1 + 0x2208) = *(s32 *)(a1 + 0x2208) | v1;
+                *(s32 *)(raster + 0x2208) = *(s32 *)(raster + 0x2208) | wrote;
             }
         }
     }

@@ -1,29 +1,20 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63c98[];
-extern "C" u8 g_00de1d08[];
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-struct T {
-    s32 fn_005fd480(s32);
-    u32 fn_006dbb10();
-    s32 fn_008984d0(s32, s32, s32);
-};
 
-u32 T::fn_006dbb10()
+Club *MatchMan::get_preset_tactic()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 47);
-    if (v1 != 0 && *(s32 *)g_00de1d08 != 0) {
-        if (*(s8 *)(self + 25) != 0 && fn_00600a50(v1, 1, 1, 0, 0) != 0) {
-            v1 = ((T *)*(s32 *)g_00b63c98)->fn_005fd480(*(s32 *)(*(s32 *)(self + 47) + 207));
-            if (v1 == 0) {
+    Club *club;
+    club = this->club;
+    if (club != 0 && tactics_manager != 0) {
+        if (this->field_19 != 0 && is_managed_by_human(club, 1, 1, 0, 0) != 0) {
+            club = (Club *)((HumanManager *)*(s32 *)g_00b63c98)->is_first_option_set(this->club->manager);
+            if (club == 0) {
                 goto L6_l;
             }
         }
-        v1 = ((T *)*(s32 *)g_00de1d08)->fn_008984d0(*(s32 *)(self + 47), self + 63, *(s8 *)(self + 25));
+        club = (Club *)tactics_manager->copy_club_record_in(this->club, (s32)this + 63, this->field_19);
     }
 L6_l:;
     ;
-    return v1;
+    return club;
 }

@@ -1,17 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-extern "C" void fn_009452ca(s32);
-struct T {
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-};
-
-void fn_0049b7e0()
+void free_history_records()
 {
-    if (((T *)(u32)g_00b74450)->fn_007ff010(9) != 0) {
-        fn_009452ca(((T *)(u32)g_00b74450)->fn_007ff010(9));
-        ((T *)(u32)g_00b74450)->fn_007ff270(9, 0, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(10, 0, 0);
+    if (screens.get_page_value(9) != 0) {
+        free_memory(screens.get_page_value(9));
+        screens.set_page_value(9, 0, 0);
+        screens.set_page_value(10, 0, 0);
     }
 }

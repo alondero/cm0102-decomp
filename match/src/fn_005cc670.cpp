@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_005cc670()
+void noop_cleanup()
 {
-
 }

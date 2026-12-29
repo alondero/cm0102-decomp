@@ -1,62 +1,51 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_00946aae(s32) throw();
+}
 
-extern "C" u8 g_0098f928[];
-extern "C" u8 g_009a7f28[];
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-extern "C" void fn_00946a22(s32, s32, s32);
-extern "C" u32 fn_00946aae(s32);
-
-u32 fn_0090cc50(s32 a1, s32 a2)
+u32 copy_file_contents(char *source_path, char *target_path)
 {
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    u32 v5;
-    s32 v6;
-    u32 v7;
-    v1 = 0;
-    v2 = fn_00945b00(a1, (u32)g_0098f928);
-    if (v2 != 0) {
-        v3 = fn_00945b00(a2, (u32)g_009a7f28);
-        v1 = 0;
-        if (v3 != 0) {
-            fn_00946a22(v2, 0, 2);
-            v5 = fn_00946aae(v2);
-            fn_00946a22(v2, 0, 0);
-            v4 = fn_00944e46(v5);
-            if (v4 == 0) {
-                v7 = v5;
+    char text[256];
+    char *source;
+    char *target;
+    char *allocate_2;
+    u32 chunk_size;
+    s32 result = 0;
+    source = open_file(source_path, binary_read_mode);
+    if (source != 0) {
+        target = open_file(target_path, g_009a7f28);
+        result = 0;
+        if (target != 0) {
+            fn_00946a22((s32)source, 0, 2);
+            u32 remaining = here::fn_00946aae((s32)source);
+            fn_00946a22((s32)source, 0, 0);
+            allocate_2 = (char *)allocate(remaining);
+            if (allocate_2 == 0) {
+                chunk_size = remaining;
                 do {
-                    v7 = v7 >> 1;
-                    if (v7 < 256) {
-                        v7 = 256;
+                    chunk_size = chunk_size >> 1;
+                    if (chunk_size < 256) {
+                        chunk_size = 256;
                     }
-                    v4 = fn_00944e46(v7);
-                } while (v4 == 0);
+                    allocate_2 = (char *)allocate(chunk_size);
+                } while (allocate_2 == 0);
             } else {
-                v7 = v5;
+                chunk_size = remaining;
             }
-            if (v5 > 0) {
+            if (remaining > 0) {
                 do {
-                    v6 = fn_00945bfe(v4, 1, v7, v2);
-                    fn_00945ce6(v4, 1, v6, v3);
-                    v5 = v5 - v6;
-                } while (v5 != 0);
+                    s32 bytes_read = read_file((s32)allocate_2, 1, chunk_size, source);
+                    write_file((s32)allocate_2, 1, bytes_read, target);
+                    remaining -= bytes_read;
+                } while (remaining != 0);
             }
-            if (v4 != (u32)local_100) {
-                fn_009452ca(v4);
+            if ((s32)allocate_2 != (u32)text) {
+                free_memory((s32)allocate_2);
             }
-            fn_00945a09(v3);
-            v1 = 1;
+            close_file((s32)target);
+            result = 1;
         }
-        fn_00945a09(v2);
+        close_file((s32)source);
     }
-    return v1;
+    return result;
 }

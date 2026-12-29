@@ -1,210 +1,131 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    Date add_days_to_date(s32);  // fn_0054c5b0
+    Date fn_0054c8e0(s32);
+};
 struct Words2 {
     u32 at[2];
 };
-extern "C" s8 g_009b5980;
-extern "C" u8 g_009cd244[];
-extern "C" s8 g_00a83608;
-extern "C" s32 g_00ad9c60;
-extern "C" s32 g_00ad9dac;
-extern "C" s32 g_00adadf8;
 extern "C" s32 g_00adadfc;
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2330[];
-extern "C" s32 g_00ae2334;
-extern "C" s8 g_00ae233c;
-extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00ae28f0;
 extern "C" s32 g_00ae2a38;
-extern "C" s32 g_00ae2a58;
-extern "C" u8 g_00ae2c78[];
-extern "C" s8 g_00ae2c88;
-extern "C" u8 g_00ae2c90[];
-extern "C" s16 g_00ae2c92;
-extern "C" s8 g_00ae2cfc;
-extern "C" s32 g_00b5e134;
 extern "C" s32 g_00b63d28;
-extern "C" s32 g_00b67a44;
-extern "C" s32 g_00b67a50;
-extern "C" s32 g_00b74318;
-extern "C" s32 g_00b74340;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00dd6ec8[];
-extern "C" u16 g_00dd6eca;
-extern "C" s32 g_00dd7ef4;
-extern "C" s32 g_00dd7f00;
 extern "C" s32 g_00de1f54;
-extern "C" s32 g_00de1f58;
-extern "C" u8 g_00de1f64[];
-extern "C" s32 g_00de2f74;
-s8 fn_0053ab90(s32, s32);
-void fn_0058a890(s32);
-void fn_005d5ae0();
-void fn_005d5f20();
-void fn_0066f4e0(s32, s32, ...);
-void fn_0068d520();
-void fn_007a30c0(s32, s32);
-extern "C" void fn_00944c94(s32);
 struct fn_006b3c10 { u8 body[0x38]; fn_006b3c10(s32, u8); };
-struct T {
-    void fn_00413540(s32);
-    Date fn_00417c10(s32);
-    void fn_00448e30();
-    void fn_004c7ac0(s32, s32, s32);
-    Date fn_0054c5b0(s32);
-    Date fn_0054c8e0(s32);
-    void fn_00556240(s32);
-    void fn_0059b9c0(s32);
-    void fn_005aa2d0(s32);
-    void fn_005aaf00();
-    void fn_005fa850(s32);
-    void fn_0062a920();
-    void fn_0062b7b0();
-    void fn_0068f9c0();
-    void fn_006b4190();
-    void fn_006b4360();
-    void fn_0076b100(s32);
-    void fn_0079bf40();
-    void fn_00802f80(s32, s32, s32, s32);
-    void fn_0083a1b0();
-    void fn_0085b820(s32);
-    void fn_0086dda0(s32);
-    void fn_009035a0(s32);
-    void fn_00922ee0();
-};
-struct V14_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void call(s32, s32); };
+SLOT(5, V14_0, void, (s32, s32));
+void before() {}
 
-void fn_005cc850()
+void run_game_days_until_now()
 {
-    u8 frame__0[8];
-    u8 local_3c[8];
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    u8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    u16 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s16 v20;
-    s32 v21;
-    u16 v22;
-    v20 = 0;
-    v12 = 0;
-    fn_007a30c0(256, 0);
-    fn_007a30c0(0x1000, 0);
-    fn_007a30c0(2048, 0);
-    fn_007a30c0(512, 0);
-    v11 = g_00ae2c92;
-    v10 = g_00dd6eca * 365 + *(s16 *)g_00dd6ec8 - v11 * 365 - *(s16 *)g_00ae2c90;
+    char frame__0[8];
+    u8 text[8];
+    s32 *pointer;
+    Person *date_b;
+    Person *person;
+    MatchDay *match_day_2;
+    MatchDay *match_day_3;
+    s16 last_year = 0;
+    s32 index = 0;
+    load_player_config(256, 0);
+    load_player_config(0x1000, 0);
+    load_player_config(2048, 0);
+    load_player_config(512, 0);
+    u16 year = game_year;
+    s32 day_count = *(u16 *)&g_00dd6eca * 365 + *(s16 *)(u8 *)&g_00dd6ec8 - year * 365 - *(s16 *)(u8 *)&game_date;
     while (1) {
-        *(Words2 *)local_3c = *(Words2 *)g_00dd6ec8;
-        v21 = *(s32 *)local_3c;
-        v22 = *(u16 *)(local_3c + 2);
-        if (v22 <= v11 && (v22 < v11 || (s16)v21 <= *(s16 *)g_00ae2c90)) {
+        *(Words2 *)(s32)text = *(Words2 *)(s32)(u8 *)&g_00dd6ec8;
+        s32 date_year = *(s32 *)text;
+        u16 date_year_b = *(u16 *)&text[2];
+        if (date_year_b <= year && (date_year_b < year || (s16)date_year <= *(s16 *)(u8 *)&game_date)) {
             break;
         }
-        if (v11 != (u16)v20) {
-            ((T *)g_00ae2a58)->fn_005aa2d0(v11);
-            v20 = g_00ae2c92;
+        if (year != (u16)last_year) {
+            ((FixMan *)*(s32 *)&fixture_manager)->set_fixture_year(year);
+            last_year = game_year;
         }
-        v18 = (u32)new fn_006b3c10((u32)g_00ae2c90, g_00ae2c88);
-        g_00b67a50 = v18;
-        ((T *)v18)->fn_006b4360();
-        ((T *)g_00ae2a58)->fn_005aaf00();
-        ((T *)g_00dd7f00)->fn_0086dda0((u32)g_00ae2c90);
-        for (v16 = 0; v16 < g_00adadf8; v16 = v16 + 1) {
-            v17 = *(s32 *)(g_00adadfc + v16 * 4);
-            if (v17 != 0) {
-                ((V14_0 *)v17)->call((u32)g_00ae2c90, 0);
+        match_day_3 = (MatchDay *)(u32)(new fn_006b3c10((u32)(u8 *)&game_date, time_of_day));
+        *(s32 *)&match_day = (s32)match_day_3;
+        match_day_3->play_match_day();
+        ((FixMan *)*(s32 *)&fixture_manager)->run_fixture_day();
+        ((StaffRecords *)*(s32 *)&staff_records)->roll_monthly_records((u32)(u8 *)&game_date);
+        for (s32 index_c = 0; index_c < competition_count; index_c++) {
+            s32 competition = *(s32 *)(g_00adadfc + index_c * 4);
+            if (competition != 0) {
+                ((V14_0 *)competition)->call((u32)(u8 *)&game_date, 0);
             }
         }
-        v15 = g_00b67a50;
-        if (v15 != 0) {
-            ((T *)v15)->fn_006b4190();
-            fn_00944c94(v15);
+        match_day_2 = (MatchDay *)*(s32 *)&match_day;
+        if (match_day_2 != 0) {
+            match_day_2->free_match_day();
+            delete_object((s32)match_day_2);
         }
-        g_00b67a50 = 0;
-        ((T *)*(s32 *)g_00ae1050)->fn_004c7ac0((u32)g_00ae2c90, g_00ae2c88, 1);
-        if (g_00ae2c88 == 2) {
-            v14 = *(s32 *)g_00ae23bc;
-            for (v13 = 0; v13 < *(s32 *)g_00ae2364; v13 = v13 + 1, v14 = v14 + 110) {
-                *(s16 *)(v14 + 24) = fn_0053ab90(v14, (u32)g_00ae2c90);
+        *(s32 *)&match_day = 0;
+        ((ContractManager *)*(s32 *)(u8 *)&contract_manager_2)->update_contracts_daily((Date *)(u8 *)&game_date, time_of_day, 1);
+        if (time_of_day == 2) {
+            person = (Person *)*(s32 *)g_00ae23bc;
+            for (s32 index_d = 0; index_d < *(s32 *)(u8 *)&person_count; index_d = index_d + 1, person = person + 1) {
+                person->year_of_birth = get_age_on_date(person, (u32)(u8 *)&game_date);
             }
-            ((T *)g_00de2f74)->fn_00922ee0();
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_009cd244);
-            ((T *)(u32)g_00b74450)->fn_00802f80((u32)g_00de1f64, v12, v10, -1);
-            v12 = v12 + 1;
-            ((T *)g_00ae28f0)->fn_00556240((u32)g_00ae2c90);
-            ((T *)g_00b63d28)->fn_0062b7b0();
-            ((T *)g_00de1f58)->fn_009035a0(1);
-            ((T *)g_00ad9c60)->fn_00413540((u32)g_00ae2c90);
-            for (v8 = 0; v8 < g_00adadf8; v8 = v8 + 1) {
-                v9 = *(s32 *)(g_00adadfc + v8 * 4);
-                if (v9 != 0) {
-                    ((V14_0 *)v9)->call((u32)g_00ae2c90, 1);
+            ((Weather *)*(s32 *)&match_weather)->update_city_weather();
+            format_text((char *)(u8 *)&text_buffer, (char *)(u8 *)&g_009cd244);
+            ((Scrman *)(u8 *)&screens)->send_message_packet((char *)(u8 *)&text_buffer, index, day_count, -1);
+            index++;
+            ((Discipline *)(T *)g_00ae28f0)->update_ruling_bodies((Date *)(u8 *)&game_date);
+            ((Injury *)(T *)g_00b63d28)->update_injuries_daily();
+            ((UefaSeeding *)*(s32 *)&g_00de1f58)->update_uefa_seeding(1);
+            ((AwardManager *)*(s32 *)&award_manager)->run_daily_updates((Date *)(u8 *)&game_date);
+            for (s32 index_e = 0; index_e < competition_count; index_e++) {
+                s32 competition_b = *(s32 *)(g_00adadfc + index_e * 4);
+                if (competition_b != 0) {
+                    ((V14_0 *)competition_b)->call((u32)(u8 *)&game_date, 1);
                 }
             }
-            ((T *)g_00ae2a58)->fn_005aaf00();
-            ((T *)g_00b5e134)->fn_005fa850((u32)g_00ae2c90);
-            fn_005d5ae0();
-            fn_005d5f20();
-            ((T *)g_00b74318)->fn_0076b100((u32)g_00ae2c90);
-            ((T *)g_00ae2a38)->fn_0059b9c0((u32)g_00ae2c90);
-            ((T *)g_00b74340)->fn_0079bf40();
-            ((T *)g_00b67a44)->fn_0068f9c0();
-            ((T *)g_00dd7ef4)->fn_0085b820((u32)g_00ae2c90);
+            ((FixMan *)*(s32 *)&fixture_manager)->run_fixture_day();
+            ((HostCountry *)*(s32 *)&host_countries)->update_host_bids((Date *)(u8 *)&game_date);
+            run_daily_season_updates();
+            update_nation_coefficients();
+            ((NationalTeams *)*(s32 *)&competition_manager)->update_national_teams((Date *)(u8 *)&game_date);
+            ((Finance *)(T *)g_00ae2a38)->update_finances_for_date((Date *)(u8 *)&game_date);
+            ((OfficialsManager *)*(s32 *)&officials_2)->clear_entries();
+            ((ManagerManager *)*(s32 *)&manager_manager)->update_managers_daily();
+            ((StadiumObject *)*(s32 *)&g_00dd7ef4)->update_daily((Date *)(u8 *)&game_date);
         }
-        ((T *)g_00ad9dac)->fn_00448e30();
-        v7 = g_00ae2c88 += 1;
-        if (v7 > 2) {
-            g_00ae2c88 = 0;
-            ((T *)(u32)g_00ae2c90)->fn_00417c10((u32)&(((T *)(u32)g_00ae2c90)->fn_0054c5b0(1)));
+        ((ClubRecords *)*(s32 *)&club_records)->post_record_news();
+        u8 flag = time_of_day += 1;
+        if (flag > 2) {
+            time_of_day = 0;
+            ((ClubRecords2 *)(u8 *)&game_date)->copy_date(&((T *)(u8 *)&game_date)->add_days_to_date(1));
             if (g_009b5980 != 0) {
-                v5 = g_00ae233c;
-                if (v5 == 0) {
-                    v6 = g_00ae2334;
-                    *(s32 *)&frame__0 = *(s32 *)g_00ae2330;
-                    *(s32 *)((u8 *)&frame__0 + 4) = v6;
-                    if (date_earlier((u32)(u8 *)&frame__0, (u32)g_00ae2c90) != 0) {
+                s8 flag_b = g_00ae233c;
+                if (flag_b == 0) {
+                    date_b = (Person *)*(s32 *)&g_00ae2334;
+                    *(s32 *)&frame__0 = *(s32 *)(u8 *)&current_date;
+                    *(s32 *)((u8 *)&frame__0 + 4) = (s32)date_b;
+                    if (date_earlier((u32)(u8 *)&frame__0, (u32)(u8 *)&game_date) != 0) {
                         g_00ae233c = 1;
-                        g_00a83608 = 5;
-                        fn_0058a890(1);
-                    } else if (v5 == 0) {
-                        Date o_frame_20 = ((T *)(u32)g_00ae2330)->fn_0054c8e0(25);
-                        v2 = (u32)&o_frame_20;
-                        v1 = *(s32 *)v2;
-                        v4 = *(s32 *)(v2 + 4);
-                        Date o_frame_8 = *(Date *)(s32 *)v2;
-                        v3 = g_00ae2c92;
-                        if (*(s16 *)((u8 *)&o_frame_8 + 2) == v3 && (s16)v1 == *(s16 *)g_00ae2c90) {
-                            fn_0058a890(0);
+                        *(s8 *)&g_00a83608 = 5;
+                        post_transfer_system_news(1);
+                    } else if (flag_b == 0) {
+                        Date date = ((T *)(u8 *)&current_date)->fn_0054c8e0(25);
+                        pointer = (s32 *)&date;
+                        s32 game_date_2 = *pointer;
+                        s32 unused = pointer[1];
+                        Date date_2 = *(Date *)pointer;
+                        s16 game_year_2 = game_year;
+                        if (date_2.year == game_year_2 && (s16)game_date_2 == *(s16 *)(u8 *)&game_date) {
+                            post_transfer_system_news(0);
                         }
                     }
                 }
             }
         }
-        fn_0068d520();
-        v11 = g_00ae2c92;
+        pump_messages();
+        year = game_year;
     }
-    ((T *)(u32)g_00ae2c78)->fn_00417c10((u32)&(((T *)(u32)g_00ae2c90)->fn_0054c8e0(1)));
-    g_00ae2cfc = 2;
-    ((T *)*(s32 *)(g_00de1f54 + 2134))->fn_0083a1b0();
-    fn_007a30c0(0x203b, 0);
-    ((T *)g_00b63d28)->fn_0062a920();
+    ((ClubRecords2 *)second_game_date)->copy_date(&((T *)(u8 *)&game_date)->fn_0054c8e0(1));
+    *(s8 *)&g_00ae2cfc = 2;
+    ((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->build_club_shortlists();
+    load_player_config(0x203b, 0);
+    ((Injury *)(T *)g_00b63d28)->set_starting_condition();
 }

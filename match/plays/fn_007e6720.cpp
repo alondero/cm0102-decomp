@@ -1,120 +1,104 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" s32 g_009cf794;
-extern "C" s32 g_009cf798;
-extern "C" s32 g_00ae23d0;
-extern "C" s32 g_00ae2a58;
-extern "C" s32 g_00ae2c74;
-extern "C" s32 g_00dd7ef4;
-s32 fn_0053b4f0(s32);
-s32 fn_00542740(s32);
-extern "C" s32 *memcpy(s32 *, s32 *, u32);
+#include "game.h"
 struct T {
     Date fn_0054c8e0(s32);
-    void fn_005aa680(s32, s32);
-    s32 fn_005ac7a0(s32);
-    s32 fn_005ae870(s32, s32, s32, s32);
-    s32 fn_005c6710(s32);
-    void fn_007e6720(s32);
-    void fn_0085c260(s32, s32, s32);
 };
+extern "C" s32 g_00ae2c74;
+extern "C" s32 *memcpy(s32 *, s32 *, u32);
+void before() {}
 
-void T::fn_007e6720(s32 a1)
+void RecordUtils::add_companion_fixture(s32 fixture)
 {
-    s32 self = (s32)this;
-    u8 local_60[84];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    if (*(s16 *)(*(s32 *)(a1 + 28) + 128) >= 2500 && *(s16 *)(*(s32 *)(a1 + 32) + 128) >= 2500) {
-        memcpy((s32 *)local_60, (s32 *)a1, 79);
+    u8 fixture_2[84];
+    s32 other;
+    s32 existing;
+    s32 value;
+    s32 stadium;
+    Stadium *ground;
+    s16 value_2;
+    s32 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s32 value_7;
+    s16 value_8;
+    Club *home;
+    Friendly *friendlies;
+    Competition *competition;
+    s32 unused;
+    if (*(s16 *)(*(s32 *)(fixture + 28) + 128) >= 2500 && *(s16 *)(*(s32 *)(fixture + 32) + 128) >= 2500) {
+        memcpy((s32 *)fixture_2, (s32 *)fixture, 79);
         ;
         ;
-        Date o_frame_0 = ((T *)(u32)&(Date(*(s16 *)(a1 + 42), *(s16 *)(a1 + 40))))->fn_0054c8e0(1);
-        v15 = *(s32 *)(a1 + 20);
-        *(s16 *)(local_60 + 77) = *(s16 *)(local_60 + 77) & 0xfbff;
-        *(s16 *)(local_60 + 40) = *(s16 *)((u8 *)&o_frame_0 + 2);
-        v14 = g_00ae2c74;
-        *(s16 *)(local_60 + 42) = *(s16 *)&o_frame_0;
-        *(s8 *)(local_60 + 59) = -1;
-        *(s8 *)(local_60 + 58) = 9;
-        *(s8 *)(local_60 + 66) = -1;
-        *(s16 *)(local_60 + 52) = 0;
-        *(s16 *)(local_60 + 50) = 0;
-        *(s16 *)(local_60 + 48) = 0;
-        if (((T *)v14)->fn_005c6710(v15) != 0 && (u16)*(s32 *)((u8 *)&o_frame_0 + 2) % 2 == 0 && *(s16 *)&o_frame_0 <= *(s16 *)(u32)&(Date(20, 5, 1998, -1))) {
-            v13 = *(s32 *)(a1 + 28);
-            if (*(s32 *)(*(s32 *)(v13 + 83) + 136) >= 70 && *(s32 *)(*(s32 *)(*(s32 *)(a1 + 32) + 83) + 136) >= 70 && fn_00542740(v13) != 0 && fn_00542740(*(s32 *)(a1 + 32)) != 0) {
-                v2 = ((T *)g_00ae2a58)->fn_005ac7a0(a1);
-                if (v2 != 0) {
-                    a1 = v2;
+        Date date = ((T *)(u32)&Date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40)))->fn_0054c8e0(1);
+        competition = (Competition *)*(s32 *)(fixture + 20);
+        *(s16 *)&fixture_2[77] = *(s16 *)&fixture_2[77] & 0xfbff;
+        *(s16 *)&fixture_2[40] = date.year;
+        friendlies = (Friendly *)(g_00ae2c74);
+        *(s16 *)&fixture_2[42] = date.day;
+        *(s8 *)&fixture_2[59] = -1;
+        *(s8 *)&fixture_2[58] = 9;
+        *(s8 *)&fixture_2[66] = -1;
+        *(s16 *)&fixture_2[52] = 0;
+        *(s16 *)&fixture_2[50] = 0;
+        *(s16 *)&fixture_2[48] = 0;
+        if (friendlies->is_friendly_club_valid((s32)competition) != 0 && (u16)*(s32 *)&date.year % 2 == 0 && date.day <= *(s16 *)(u32)&Date(20, 5, 1998, -1)) {
+            home = (Club *)*(s32 *)(fixture + 28);
+            if (home->nation->number_of_staff >= 70 && *(s32 *)(*(s32 *)(*(s32 *)(fixture + 32) + 83) + 136) >= 70 && has_internal_reserves(home) != 0 && has_internal_reserves((Club *)*(s32 *)(fixture + 32)) != 0) {
+                existing = fixture_manager->find_fixture(fixture);
+                if (existing != 0) {
+                    fixture = existing;
                 }
-                v9 = g_009cf794;
-                *(s32 *)local_60 = v9;
-                v11 = v9 * 3;
-                v12 = *(s32 *)(local_60 + 77) & 0xfdff | 256;
-                *(s8 *)(local_60 + 64) = 0;
-                *(s8 *)(local_60 + 65) = 0;
-                v10 = v11 * 9;
-                *(s16 *)(local_60 + 77) = v12;
-                *(s32 *)(local_60 + 20) = v10 * 4 + g_00ae23d0 - v9;
-                v6 = *(s16 *)(a1 + 77) & 0xfdff | 256;
+                value_5 = g_009cf794;
+                *(s32 *)fixture_2 = value_5;
+                value_7 = value_5 * 3;
+                value_8 = *(s32 *)&fixture_2[77] & 0xfdff | 256;
+                *(s8 *)&fixture_2[64] = 0;
+                *(s8 *)&fixture_2[65] = 0;
+                value_6 = value_7 * 9;
+                *(s16 *)&fixture_2[77] = value_8;
+                *(s32 *)&fixture_2[20] = value_6 * 4 + (s32)competitions - value_5;
+                value_2 = *(s16 *)(fixture + 77) & 0xfdff | 256;
                 goto L20_l;
             }
         }
-        if ((*(s16 *)(a1 + 50) == 0 || *(s16 *)(a1 + 48) == 0) && (*(u16 *)(a1 + 40) % 4 != 0 || *(u16 *)(a1 + 42) <= *(s16 *)(u32)&(Date(1, 2, 2000, -1)) || *(u16 *)(a1 + 42) >= *(s16 *)(u32)&(Date(1, 8, 2000, -1)))) {
-            v1 = ((T *)g_00ae2a58)->fn_005ac7a0(a1);
-            if (v1 != 0) {
-                a1 = v1;
+        if ((*(s16 *)(fixture + 50) == 0 || *(s16 *)(fixture + 48) == 0) && (*(u16 *)(fixture + 40) % 4 != 0 || *(u16 *)(fixture + 42) <= *(s16 *)(u32)&Date(1, 2, 2000, -1) || *(u16 *)(fixture + 42) >= *(s16 *)(u32)&Date(1, 8, 2000, -1))) {
+            other = fixture_manager->find_fixture(fixture);
+            if (other != 0) {
+                fixture = other;
             }
-            *(s32 *)(local_60 + 28) = fn_0053b4f0(*(s32 *)(*(s32 *)(local_60 + 28) + 83));
-            *(s32 *)(local_60 + 32) = fn_0053b4f0(*(s32 *)(*(s32 *)(local_60 + 32) + 83));
-            *(s32 *)(local_60 + 12) = *(s32 *)*(s32 *)(local_60 + 28);
-            *(s32 *)(local_60 + 16) = *(s32 *)*(s32 *)(local_60 + 32);
-            v7 = g_009cf798;
-            *(s32 *)local_60 = v7;
-            v8 = v7 * 27;
-            *(s16 *)(local_60 + 77) = *(s32 *)(local_60 + 77) & 0xfeff | 512;
-            *(s32 *)(local_60 + 20) = v8 * 4 + g_00ae23d0 - v7;
-            v6 = *(s16 *)(a1 + 77) & 0xfeff | 512;
+            *(s32 *)&fixture_2[28] = (s32)get_national_team_database((Nation *)*(s32 *)(*(s32 *)&fixture_2[28] + 83));
+            *(s32 *)&fixture_2[32] = (s32)get_national_team_database((Nation *)*(s32 *)(*(s32 *)&fixture_2[32] + 83));
+            *(s32 *)&fixture_2[12] = *(s32 *)*(s32 *)&fixture_2[28];
+            *(s32 *)&fixture_2[16] = *(s32 *)*(s32 *)&fixture_2[32];
+            value_3 = g_009cf798;
+            *(s32 *)fixture_2 = value_3;
+            value_4 = value_3 * 27;
+            *(s16 *)&fixture_2[77] = *(s32 *)&fixture_2[77] & 0xfeff | 512;
+            *(s32 *)&fixture_2[20] = value_4 * 4 + (s32)competitions - value_3;
+            value_2 = *(s16 *)(fixture + 77) & 0xfeff | 512;
         } else {
             return;
         }
     L20_l:;
         ;
-        *(s16 *)(a1 + 77) = v6;
-        v5 = *(s32 *)(*(s32 *)(local_60 + 28) + 110);
-        if (v5 != 0 && ((T *)g_00ae2a58)->fn_005ae870(v5, *(s16 *)(s32 *)(local_60 + 42), *(s16 *)(s32 *)(local_60 + 40), -1) == 0) {
-            v4 = *(s32 *)(*(s32 *)(local_60 + 28) + 110);
-            if (v4 != 0) {
-                v3 = *(s32 *)v4;
-                *(s32 *)(local_60 + 24) = v4;
-                *(s32 *)(local_60 + 4) = v3;
+        *(s16 *)(fixture + 77) = value_2;
+        ground = (Stadium *)*(s32 *)(*(s32 *)&fixture_2[28] + 110);
+        if (ground != 0 && fixture_manager->is_stadium_booked(ground, *(s16 *)&fixture_2[42], *(s16 *)&fixture_2[40], -1) == 0) {
+            stadium = *(s32 *)(*(s32 *)&fixture_2[28] + 110);
+            if (stadium != 0) {
+                value = *(s32 *)stadium;
+                *(s32 *)&fixture_2[24] = stadium;
+                *(s32 *)&fixture_2[4] = value;
                 goto L25_l;
             }
         }
-        ((T *)g_00dd7ef4)->fn_0085c260(32, (u32)local_60, -1);
+        g_00dd7ef4->assign_match_stadium(32, (u32)fixture_2, -1);
     L25_l:;
         ;
-        if (*(s32 *)(local_60 + 24) == 0) {
-            *(s16 *)(a1 + 77) = *(s16 *)(a1 + 77) & 0xfcff;
+        if (*(s32 *)&fixture_2[24] == 0) {
+            *(s16 *)(fixture + 77) = *(s16 *)(fixture + 77) & 0xfcff;
             return;
         }
-        ((T *)g_00ae2a58)->fn_005aa680((u32)local_60, 1);
+        fixture_manager->schedule_fixture((Preferences *)fixture_2, 1);
     }
 }

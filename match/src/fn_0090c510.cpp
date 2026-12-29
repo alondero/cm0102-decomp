@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_00947299();
-
-s32 fn_0090c510(u32 a1, u32 a2, u32 a3)
+s32 forward_print_call(u32 first, u32 second, u32 third)
 {
     return fn_00947299();
 }

@@ -1,113 +1,90 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cfa10[];
-extern "C" u8 g_00ad4a6c[];
-extern "C" u8 g_00ae23a4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74318[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_004b07d0();
-struct T {
-    void fn_004a2540(s32, u8);
-    void fn_00775070(s32, s32);
-    void fn_00775220(s32, s32);
-    s32 fn_0091b1b0();
-};
-
-s32 T::fn_0091b1b0()
+s32 WcEuropeLeague::rank_entrants()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s8 v35;
-    s32 v36;
-    if (*(s32 *)(self + 8) == 0) {
+    char unused[256];
+    char unused_2[256];
+    s32 entrant_count;
+    Club *entrant;
+    Club *entrant_2;
+    Club *entrant_3;
+    Club *entrant_4;
+    Club *entrant_5;
+    Club *entrant_6;
+    Club *entrant_7;
+    Club *entrant_8;
+    Club *entrant_9;
+    Club *entrant_10;
+    Club *entrant_11;
+    Club *entrant_12;
+    Club *entrant_13;
+    Club *entrant_14;
+    Club *entrant_15;
+    Club *entrant_16;
+    Club *entrant_17;
+    Club *entrant_18;
+    Club *entrant_19;
+    Club *entrant_20;
+    Club *entrant_21;
+    Club *entrant_22;
+    Club *entrant_23;
+    Club *entrant_24;
+    Club *entrant_25;
+    Club *entrant_26;
+    Club *entrant_27;
+    Club *entrant_28;
+    Club *entrant_29;
+    Club *entrant_30;
+    s32 result;
+    if (this->statistics == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4a6c, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1952);
-            v36 = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(wc_europe_league_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 1952);
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
-        return v36;
+        return result;
     }
-    fn_00945333(*(s32 *)(self + 238), *(s32 *)(self + 242), 4, (u32)fn_004b07d0);
-    ((T *)*(s32 *)g_00b74318)->fn_00775070(*(s32 *)g_00ae23a4 + *(s32 *)g_009cfa10 * 198, 0);
-    v2 = *(s32 *)(self + 242);
-    v4 = 0;
-    v3 = 0;
-    if (v2 > 0) {
+    here::fn_00945333((s32)this->entrants, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+    competition_manager->clear_continent_competitions(&continents[g_009cfa10], 0);
+    s32 count = this->entrant_count;
+    s16 rank = 0;
+    s32 entry_index = 0;
+    if (count > 0) {
         do {
-            v35 = *(s8 *)(self + 246);
-            if (v35 == 0) {
-                if (v4 < 10) {
-                    v34 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                    ((T *)*(s32 *)(self + 8))->fn_004a2540(v34, 1);
+            s8 host_count = this->host_count;
+            if (host_count == 0) {
+                if (rank < 10) {
+                    entrant_30 = (Club *)((s32 *)this->entrants)[entry_index];
+                    this->statistics->add_club_result(entrant_30, 1);
                 } else {
-                    if (v4 < 15) {
-                        v33 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v33, 11);
+                    if (rank < 15) {
+                        entrant_29 = (Club *)((s32 *)this->entrants)[entry_index];
+                        this->statistics->add_club_result(entrant_29, 11);
                     } else {
-                        if (v4 < 19) {
-                            v32 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                            ((T *)*(s32 *)(self + 8))->fn_004a2540(v32, 16);
+                        if (rank < 19) {
+                            entrant_28 = (Club *)((s32 *)this->entrants)[entry_index];
+                            this->statistics->add_club_result(entrant_28, 16);
                         } else {
-                            if (v4 < 20) {
-                                v31 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                ((T *)*(s32 *)(self + 8))->fn_004a2540(v31, 20);
+                            if (rank < 20) {
+                                entrant_27 = (Club *)((s32 *)this->entrants)[entry_index];
+                                this->statistics->add_club_result(entrant_27, 20);
                             } else {
-                                if (v4 < 30) {
-                                    v30 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                    ((T *)*(s32 *)(self + 8))->fn_004a2540(v30, 21);
+                                if (rank < 30) {
+                                    entrant_26 = (Club *)((s32 *)this->entrants)[entry_index];
+                                    this->statistics->add_club_result(entrant_26, 21);
                                 } else {
-                                    if (v4 < 40) {
-                                        v29 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v29, 31);
+                                    if (rank < 40) {
+                                        entrant_25 = (Club *)((s32 *)this->entrants)[entry_index];
+                                        this->statistics->add_club_result(entrant_25, 31);
                                     } else {
-                                        v28 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v28, 41);
+                                        entrant_24 = (Club *)((s32 *)this->entrants)[entry_index];
+                                        this->statistics->add_club_result(entrant_24, 41);
                                     }
                                 }
                             }
@@ -115,33 +92,33 @@ s32 T::fn_0091b1b0()
                     }
                 }
             } else {
-                if (v35 == 1) {
-                    if (v4 < 9) {
-                        v27 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v27, 1);
+                if (host_count == 1) {
+                    if (rank < 9) {
+                        entrant_23 = (Club *)((s32 *)this->entrants)[entry_index];
+                        this->statistics->add_club_result(entrant_23, 1);
                     } else {
-                        if (v4 < 14) {
-                            v26 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                            ((T *)*(s32 *)(self + 8))->fn_004a2540(v26, 10);
+                        if (rank < 14) {
+                            entrant_22 = (Club *)((s32 *)this->entrants)[entry_index];
+                            this->statistics->add_club_result(entrant_22, 10);
                         } else {
-                            if (v4 < 18) {
-                                v25 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                ((T *)*(s32 *)(self + 8))->fn_004a2540(v25, 15);
+                            if (rank < 18) {
+                                entrant_21 = (Club *)((s32 *)this->entrants)[entry_index];
+                                this->statistics->add_club_result(entrant_21, 15);
                             } else {
-                                if (v4 < 27) {
-                                    v24 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                    ((T *)*(s32 *)(self + 8))->fn_004a2540(v24, 19);
+                                if (rank < 27) {
+                                    entrant_20 = (Club *)((s32 *)this->entrants)[entry_index];
+                                    this->statistics->add_club_result(entrant_20, 19);
                                 } else {
-                                    if (v4 < 36) {
-                                        v23 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v23, 28);
+                                    if (rank < 36) {
+                                        entrant_19 = (Club *)((s32 *)this->entrants)[entry_index];
+                                        this->statistics->add_club_result(entrant_19, 28);
                                     } else {
-                                        if (v4 < 45) {
-                                            v22 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                            ((T *)*(s32 *)(self + 8))->fn_004a2540(v22, 37);
+                                        if (rank < 45) {
+                                            entrant_18 = (Club *)((s32 *)this->entrants)[entry_index];
+                                            this->statistics->add_club_result(entrant_18, 37);
                                         } else {
-                                            v21 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                            ((T *)*(s32 *)(self + 8))->fn_004a2540(v21, 46);
+                                            entrant_17 = (Club *)((s32 *)this->entrants)[entry_index];
+                                            this->statistics->add_club_result(entrant_17, 46);
                                         }
                                     }
                                 }
@@ -149,37 +126,37 @@ s32 T::fn_0091b1b0()
                         }
                     }
                 } else {
-                    if (v35 == 2) {
-                        if (v4 < 9) {
-                            v20 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                            ((T *)*(s32 *)(self + 8))->fn_004a2540(v20, 1);
+                    if (host_count == 2) {
+                        if (rank < 9) {
+                            entrant_16 = (Club *)((s32 *)this->entrants)[entry_index];
+                            this->statistics->add_club_result(entrant_16, 1);
                         } else {
-                            if (v4 < 13) {
-                                v19 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                ((T *)*(s32 *)(self + 8))->fn_004a2540(v19, 10);
+                            if (rank < 13) {
+                                entrant_15 = (Club *)((s32 *)this->entrants)[entry_index];
+                                this->statistics->add_club_result(entrant_15, 10);
                             } else {
-                                if (v4 < 16) {
-                                    v18 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                    ((T *)*(s32 *)(self + 8))->fn_004a2540(v18, 14);
+                                if (rank < 16) {
+                                    entrant_14 = (Club *)((s32 *)this->entrants)[entry_index];
+                                    this->statistics->add_club_result(entrant_14, 14);
                                 } else {
-                                    if (v4 < 18) {
-                                        v17 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v17, 17);
+                                    if (rank < 18) {
+                                        entrant_13 = (Club *)((s32 *)this->entrants)[entry_index];
+                                        this->statistics->add_club_result(entrant_13, 17);
                                     } else {
-                                        if (v4 < 27) {
-                                            v16 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                            ((T *)*(s32 *)(self + 8))->fn_004a2540(v16, 19);
+                                        if (rank < 27) {
+                                            entrant_12 = (Club *)((s32 *)this->entrants)[entry_index];
+                                            this->statistics->add_club_result(entrant_12, 19);
                                         } else {
-                                            if (v4 < 36) {
-                                                v15 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                                ((T *)*(s32 *)(self + 8))->fn_004a2540(v15, 28);
+                                            if (rank < 36) {
+                                                entrant_11 = (Club *)((s32 *)this->entrants)[entry_index];
+                                                this->statistics->add_club_result(entrant_11, 28);
                                             } else {
-                                                if (v4 < 45) {
-                                                    v14 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                                    ((T *)*(s32 *)(self + 8))->fn_004a2540(v14, 37);
+                                                if (rank < 45) {
+                                                    entrant_10 = (Club *)((s32 *)this->entrants)[entry_index];
+                                                    this->statistics->add_club_result(entrant_10, 37);
                                                 } else {
-                                                    v13 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                                    ((T *)*(s32 *)(self + 8))->fn_004a2540(v13, 46);
+                                                    entrant_9 = (Club *)((s32 *)this->entrants)[entry_index];
+                                                    this->statistics->add_club_result(entrant_9, 46);
                                                 }
                                             }
                                         }
@@ -188,37 +165,37 @@ s32 T::fn_0091b1b0()
                             }
                         }
                     } else {
-                        if (v35 == 3) {
-                            if (v4 < 8) {
-                                v12 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                ((T *)*(s32 *)(self + 8))->fn_004a2540(v12, 1);
+                        if (host_count == 3) {
+                            if (rank < 8) {
+                                entrant_8 = (Club *)((s32 *)this->entrants)[entry_index];
+                                this->statistics->add_club_result(entrant_8, 1);
                             } else {
-                                if (v4 < 12) {
-                                    v11 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                    ((T *)*(s32 *)(self + 8))->fn_004a2540(v11, 9);
+                                if (rank < 12) {
+                                    entrant_7 = (Club *)((s32 *)this->entrants)[entry_index];
+                                    this->statistics->add_club_result(entrant_7, 9);
                                 } else {
-                                    if (v4 < 15) {
-                                        v10 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v10, 13);
+                                    if (rank < 15) {
+                                        entrant_6 = (Club *)((s32 *)this->entrants)[entry_index];
+                                        this->statistics->add_club_result(entrant_6, 13);
                                     } else {
-                                        if (v4 < 16) {
-                                            v9 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                            ((T *)*(s32 *)(self + 8))->fn_004a2540(v9, 16);
+                                        if (rank < 16) {
+                                            entrant_5 = (Club *)((s32 *)this->entrants)[entry_index];
+                                            this->statistics->add_club_result(entrant_5, 16);
                                         } else {
-                                            if (v4 < 24) {
-                                                v8 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                                ((T *)*(s32 *)(self + 8))->fn_004a2540(v8, 17);
+                                            if (rank < 24) {
+                                                entrant_4 = (Club *)((s32 *)this->entrants)[entry_index];
+                                                this->statistics->add_club_result(entrant_4, 17);
                                             } else {
-                                                if (v4 < 32) {
-                                                    v7 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                                    ((T *)*(s32 *)(self + 8))->fn_004a2540(v7, 25);
+                                                if (rank < 32) {
+                                                    entrant_3 = (Club *)((s32 *)this->entrants)[entry_index];
+                                                    this->statistics->add_club_result(entrant_3, 25);
                                                 } else {
-                                                    if (v4 < 40) {
-                                                        v6 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v6, 33);
+                                                    if (rank < 40) {
+                                                        entrant_2 = (Club *)((s32 *)this->entrants)[entry_index];
+                                                        this->statistics->add_club_result(entrant_2, 33);
                                                     } else {
-                                                        v5 = *(s32 *)(*(s32 *)(self + 238) + v3 * 4);
-                                                        ((T *)*(s32 *)(self + 8))->fn_004a2540(v5, 41);
+                                                        entrant = (Club *)((s32 *)this->entrants)[entry_index];
+                                                        this->statistics->add_club_result(entrant, 41);
                                                     }
                                                 }
                                             }
@@ -230,12 +207,12 @@ s32 T::fn_0091b1b0()
                     }
                 }
             }
-            ((T *)*(s32 *)g_00b74318)->fn_00775220(*(s32 *)(*(s32 *)(*(s32 *)(self + 238) + v3 * 4) + 83), *(s32 *)(self + 4));
-            v1 = *(s32 *)(self + 242);
-            v4 = v4 + 1;
-            v3 = v4;
-        } while (v3 < v1);
-        return v1;
+            competition_manager->set_nation_competition((Nation *)*(s32 *)(((s32 *)this->entrants)[entry_index] + 83), this->competition);
+            entrant_count = this->entrant_count;
+            rank++;
+            entry_index = rank;
+        } while (entry_index < entrant_count);
+        return entrant_count;
     }
-    return v2;
+    return count;
 }

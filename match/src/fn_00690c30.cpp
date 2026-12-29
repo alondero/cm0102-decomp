@@ -1,56 +1,48 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae2c90[];
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_0054cdb0(s32, s32);
-};
 
-void __stdcall fn_00690c30(s32 a1, s32 a2, s32 a3)
+void __stdcall fn_00690c30(s32 club, s32 kind_out, s32 value_out)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v4 = *(s32 *)(a1 + 87);
-    if (v4 != 0) {
-        v3 = *(s32 *)(*(s32 *)g_00adadfc + *(s32 *)v4 * 4);
-        if (v3 != 0) {
-            v2 = *(s32 *)(v3 + 8);
-            if (v2 != 0) {
-                v1 = ((T *)v2)->fn_004a4850(a1);
-                if (v1 != 0) {
-                    if (*(s32 *)(v1 + 25) > 1 && ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v1 + 37), *(s32 *)(v1 + 41)) < 10) {
-                        *(s8 *)a2 = 1;
-                        *(s8 *)a3 = *(s8 *)(v1 + 25);
+    CompStats *comp_stats;
+    Competition *competition;
+    competition = (Competition *)*(s32 *)(club + 87);
+    if (competition != 0) {
+        s32 value = ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)competition];
+        if (value != 0) {
+            comp_stats = (CompStats *)*(s32 *)(value + 8);
+            if (comp_stats != 0) {
+                s32 club_record = (s32)comp_stats->find_club_record((Club *)club);
+                if (club_record != 0) {
+                    if (*(s32 *)(club_record + 25) > 1 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(club_record + 37), (Person *)*(s32 *)(club_record + 41)) < 10) {
+                        *(s8 *)kind_out = 1;
+                        *(s8 *)value_out = *(s8 *)(club_record + 25);
                         return;
                     }
-                    if (*(s32 *)(v1 + 45) > 1 && ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v1 + 57), *(s32 *)(v1 + 61)) < 10) {
-                        *(s8 *)a2 = 3;
-                        *(s8 *)a3 = *(s8 *)(v1 + 45);
+                    if (*(s32 *)(club_record + 45) > 1 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(club_record + 57), (Person *)*(s32 *)(club_record + 61)) < 10) {
+                        *(s8 *)kind_out = 3;
+                        *(s8 *)value_out = *(s8 *)(club_record + 45);
                         return;
                     }
-                    if (*(s32 *)(v1 + 85) > 1 && ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v1 + 97), *(s32 *)(v1 + 101)) < 10) {
-                        *(s8 *)a2 = 4;
-                        *(s8 *)a3 = *(s8 *)(v1 + 85);
+                    if (*(s32 *)(club_record + 85) > 1 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(club_record + 97), (Person *)*(s32 *)(club_record + 101)) < 10) {
+                        *(s8 *)kind_out = 4;
+                        *(s8 *)value_out = *(s8 *)(club_record + 85);
                         return;
                     }
-                    if (*(s32 *)(v1 + 65) > 1 && ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v1 + 77), *(s32 *)(v1 + 81)) < 10) {
-                        *(s8 *)a2 = 2;
-                        *(s8 *)a3 = *(s8 *)(v1 + 65);
+                    if (*(s32 *)(club_record + 65) > 1 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)(club_record + 77), (Person *)*(s32 *)(club_record + 81)) < 10) {
+                        *(s8 *)kind_out = 2;
+                        *(s8 *)value_out = *(s8 *)(club_record + 65);
                         return;
                     }
-                    *(s8 *)a2 = 5;
-                    *(s8 *)a3 = 0;
+                    *(s8 *)kind_out = 5;
+                    *(s8 *)value_out = 0;
                     return;
                 }
-                *(s8 *)a2 = 5;
-                *(s8 *)a3 = 0;
+                *(s8 *)kind_out = 5;
+                *(s8 *)value_out = 0;
                 return;
             }
         }
     }
-    *(s8 *)a2 = 5;
-    *(s8 *)a3 = 0;
+    *(s8 *)kind_out = 5;
+    *(s8 *)value_out = 0;
 }

@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_00938be0(s32 a1)
+void clear_stack(Preferences *context)
 {
-    *(s32 *)(a1 + 32) = *(s32 *)*(s32 *)(a1 + 40);
+    context->favourite_staff[1] = (Person *)*(s32 *)context->disliked_staff[0];
 }

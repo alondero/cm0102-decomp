@@ -1,19 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_008c6200(u32);
-};
-
-u32 T::fn_008c6200(u32 index)
+u32 TransferManager::get_shortlist_slot(s32 index)
 {
     void *self = (void *)this;
-    u32 address;
-    u32 count;
-    u32 base;
-    address = (u32)self;
-    count = *(u32 *)(address + 0x10u);
-    if ((s32)index < (s32)count) {
-        return *(u32 *)(address + 0xcu) + index * 4u;
+    u32 *address;
+    address = (u32 *)self;
+    u32 count = address[4];
+    if (index < (s32)count) {
+        return address[3] + index * 4u;
     }
-    return *(u32 *)(address + 0xcu);
+    return address[3];
 }

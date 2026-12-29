@@ -1,66 +1,51 @@
-#include "match.h"
-
-extern "C" s32 g_00ae28f0;
-extern "C" u16 g_00ae2c92;
+#include "game.h"
 struct T {
-    void fn_00556d00(s32, s32);
-    void fn_0055cb20(s32, s32, s32, s32);
-    s32 fn_0055cb60(s32, s32);
-    void fn_007e7ed0();
-    void fn_007e9050();
+    void remove_ban(s32, s32);  // fn_00556d00
+    void set_ban_slot(s32, s32, s32, s32);  // fn_0055cb20
 };
+extern "C" s32 g_00ae28f0;
 
-void T::fn_007e7ed0()
+void RuleBook::expire_old_records()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    v3 = *(s32 *)(self + 11);
-    for (v1 = 0; v1 < *(s32 *)(self + 19); v1 = v1 + 1, v3 = v3 + 14) {
-        v6 = *(s32 *)v3;
-        if (v6 != -1) {
-            v5 = *(s16 *)(v3 + 6);
-            if (v5 == -1) {
-                v9 = ((T *)g_00ae28f0)->fn_0055cb60(v6, *(s8 *)(self + 4));
+    Discipline *discipline;
+    ListNode *person_ban;
+    s32 record = (s32)this->records;
+    for (s32 i = 0; i < (s32)this->record_count; i = i + 1, record = record + 14) {
+        s32 person_id = *(s32 *)record;
+        if (person_id != -1) {
+            s16 ban_index = *(s16 *)(record + 6);
+            if (ban_index == -1) {
+                person_ban = ((Discipline *)(T *)g_00ae28f0)->find_parked_ban((char *)person_id, this->field_4);
             } else {
-                v4 = g_00ae28f0;
-                v7 = 2;
-                v8 = *(s32 *)(v4 + 4) + v5 * 20;
-                if (*(s32 *)(self + 23) == -1) {
-                    v7 = 2;
-                    if (*(s32 *)(self + 27) == -1) {
-                        v7 = 4;
+                discipline = (Discipline *)(g_00ae28f0);
+                s8 years = 2;
+                s32 ban = (s32)discipline->ban_records + ban_index * 20;
+                if (this->field_17 == -1) {
+                    years = 2;
+                    if (this->field_1b == -1) {
+                        years = 4;
                     }
                 }
-                if (g_00ae2c92 - *(u16 *)(v8 + 6) >= v7) {
-                    ((T *)v4)->fn_00556d00(v6, v5);
-                    v9 = ((T *)g_00ae28f0)->fn_0055cb60(*(s32 *)v3, *(s8 *)(self + 4));
+                if (*(u16 *)&game_year - *(u16 *)(ban + 6) >= years) {
+                    ((T *)discipline)->remove_ban(person_id, ban_index);
+                    person_ban = ((Discipline *)(T *)g_00ae28f0)->find_parked_ban((char *)*(s32 *)record, this->field_4);
                 } else {
-                    *(s8 *)(v3 + 4) = 0;
-                    v2 = *(s8 *)(v3 + 13) & 192;
-                    *(s8 *)(v3 + 5) = 0;
-                    *(s16 *)(v3 + 8) = 0;
-                    *(s8 *)(v3 + 13) = v2;
-                    goto L17_l;
+                    *(s8 *)(record + 4) = 0;
+                    s8 value = *(s8 *)(record + 13) & 192;
+                    *(s8 *)(record + 5) = 0;
+                    *(s16 *)(record + 8) = 0;
+                    *(s8 *)(record + 13) = value;
+                    continue;
                 }
             }
-            if (v9 != 0 && *(s8 *)(v9 + 5) == *(s8 *)(self + 5)) {
-                *(s32 *)(v9 + 6) = -1;
-                *(s32 *)v3 = -1;
+            if (person_ban != 0 && *(s8 *)((s32)person_ban + 5) == this->field_5) {
+                person_ban->field_6 = (ListNode *)-1;
+                *(s32 *)record = -1;
             } else {
-                ((T *)g_00ae28f0)->fn_0055cb20(*(s32 *)v3, *(s8 *)(self + 4), *(s8 *)(self + 5), -1);
-                *(s32 *)v3 = -1;
+                ((T *)g_00ae28f0)->set_ban_slot(*(s32 *)record, this->field_4, this->field_5, -1);
+                *(s32 *)record = -1;
             }
         }
-    L17_l:;
-        ;
     }
-    ((T *)self)->fn_007e9050();
+    compact_player_records();
 }

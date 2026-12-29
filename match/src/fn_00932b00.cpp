@@ -1,53 +1,43 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_00944c94(s32);
-extern "C" void fn_00945a09(s32);
-extern "C" void fn_00945ce6(s32, s32, s32, s32);
-extern "C" void fn_00946a22(s32, s32, s32);
-
-u32 fn_00932b00(s32 a1)
+char *flush_buffered(s32 file)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v3 = *&a1;
-    v2 = *(s32 *)v3;
-    if (v2 != 0) {
-        if (*(s32 *)(v2 + 4) == 1) {
-            v6 = *(s32 *)(v2 + 0xa3189);
-            if (v6 > 0) {
-                fn_00945ce6(v2 + 0x72445, 1, v6, *(s32 *)v2);
-                *(s32 *)(*(s32 *)v3 + 0xa3189) = 0;
+    char *result;
+    s32 handle_ptr = file;
+    s32 zip = *(s32 *)handle_ptr;
+    if (zip != 0) {
+        if (*(s32 *)(zip + 4) == 1) {
+            s32 pending = *(s32 *)(zip + 0xa3189);
+            if (pending > 0) {
+                write_file(zip + 0x72445, 1, pending, (char *)*(s32 *)zip);
+                *(s32 *)(*(s32 *)handle_ptr + 0xa3189) = 0;
             }
         } else {
-            *(s32 *)(v2 + 0xa318d) = 0;
-            *(s32 *)(*(s32 *)v3 + 0xa3185) = 0;
+            *(s32 *)(zip + 0xa318d) = 0;
+            *(s32 *)(*(s32 *)handle_ptr + 0xa3185) = 0;
         }
-        v4 = *(s32 *)v3;
-        if (*(s32 *)(v4 + 4) == 1 && *(s32 *)(v4 + *(s32 *)(v4 + 12) * 268 + 41) != 0) {
-            if (*(s32 *)(v4 + 25) == 4) {
-                v5 = *(s32 *)(v4 + 20);
-                if (v5 != 0) {
-                    if (v5 <= 1 && *(u8 *)(v4 + 24) <= 128) {
-                        fn_00945ce6(v4 + 24, 1, 1, *(s32 *)v4);
+        s32 archive = *(s32 *)handle_ptr;
+        if (*(s32 *)(archive + 4) == 1 && *(s32 *)(archive + *(s32 *)(archive + 12) * 268 + 41) != 0) {
+            if (*(s32 *)(archive + 25) == 4) {
+                s32 run_length = *(s32 *)(archive + 20);
+                if (run_length != 0) {
+                    if (run_length <= 1 && *(u8 *)(archive + 24) <= 128) {
+                        write_file(archive + 24, 1, 1, (char *)*(s32 *)archive);
                     } else {
-                        *(s8 *)&a1 = *(s8 *)(v4 + 20) - -128;
-                        fn_00945ce6((u32)&a1, 1, 1, *(s32 *)v4);
-                        fn_00945ce6(*(s32 *)v3 + 24, 1, 1, *(s32 *)*(s32 *)v3);
+                        *(s8 *)&file = *(s8 *)(archive + 20) - -128;
+                        write_file((u32)&file, 1, 1, (char *)*(s32 *)archive);
+                        write_file(*(s32 *)handle_ptr + 24, 1, 1, (char *)*(s32 *)*(s32 *)handle_ptr);
                     }
                 }
             }
-            fn_00946a22(*(s32 *)*(s32 *)v3, 0, 0);
-            fn_00945ce6(*(s32 *)v3 + 25, 0x416ec, 1, *(s32 *)*(s32 *)v3);
+            fn_00946a22(*(s32 *)*(s32 *)handle_ptr, 0, 0);
+            write_file(*(s32 *)handle_ptr + 25, 0x416ec, 1, (char *)*(s32 *)*(s32 *)handle_ptr);
         }
-        fn_00945a09(*(s32 *)*(s32 *)v3);
-        *(s32 *)*(s32 *)v3 = 0;
-        v1 = fn_00944c94(*(s32 *)v3);
-        *(s32 *)v3 = 0;
-        return v1;
+        close_file(*(s32 *)*(s32 *)handle_ptr);
+        *(s32 *)*(s32 *)handle_ptr = 0;
+        result = delete_object(*(s32 *)handle_ptr);
+        *(s32 *)handle_ptr = 0;
+        return result;
     }
-    return v2;
+    return (char *)zip;
 }

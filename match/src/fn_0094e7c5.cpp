@@ -5,9 +5,6 @@ extern "C" u8 g_00de4520[];
 
 extern "C" void fn_0094e7c5(u8 *cmd, u8 **argv, u8 *args, s32 *numargs, s32 *numchars)
 {
-    s32 inquote;
-    s32 copychar;
-    u32 numslash;
     u8 c;
     u8 *p;
     *numchars = 0;
@@ -59,7 +56,7 @@ extern "C" void fn_0094e7c5(u8 *cmd, u8 **argv, u8 *args, s32 *numargs, s32 *num
             }
         }
     }
-    inquote = 0;
+    s32 inquote = 0;
     for (;;) {
         if (*p) {
             while (*p == 32 || *p == 9) {
@@ -74,8 +71,8 @@ extern "C" void fn_0094e7c5(u8 *cmd, u8 **argv, u8 *args, s32 *numargs, s32 *num
         }
         ++*numargs;
         for (;;) {
-            copychar = 1;
-            numslash = 0;
+            s32 copychar = 1;
+            u32 numslash = 0;
             while (*p == 92) {
                 ++p;
                 ++numslash;

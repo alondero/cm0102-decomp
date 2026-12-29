@@ -1,92 +1,62 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+    void make_offer_for_player(s32, s32, s32, s32, s32, s32);  // fn_008bed60
+    void record_loan_back_offer(s32, s32, s32, s32, s32);  // fn_008bee50
+};
+extern "C" s32 g_00de1f54;
 void before() {}
 
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" s16 g_00b77c7a;
-extern "C" s32 g_00de1f54;
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    void fn_004cc490(s32, s32, s32, s32, s32, s32, s32);
-    s16 fn_0054cf70();
-    s32 fn_007ff010(s32);
-    void fn_0085e480(s32, s32, s32);
-    void fn_008bed60(s32, s32, s32, s32, s32, s32);
-    void fn_008bee50(s32, s32, s32, s32, s32);
-};
-
-s32 fn_008fb9e0(s32 a1)
+s32 click_loan_confirm_screen(s32 click)
 {
     u32 o_frame_0_plain[2];
-    s32 local_100008;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    s16 v6;
-    s32 v7;
-    s16 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s16 v15;
-    s32 v16;
-    s16 v17;
-    s32 v18;
-    s32 v19;
-    v18 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v18 == 1) {
+    Person *person;
+    s32 result;
+    s32 result_2;
+    s32 value = row_first_or_usual((u32)&screens, (s16)click);
+    if (value == 1) {
         return -9;
     }
-    v14 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v14 == 2) {
-        v7 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-        v12 = ((T *)(u32)g_00b74450)->fn_007ff010(1);
-        *(s8 *)&o_frame_0_plain = v12;
-        v9 = ((T *)(u32)g_00b74450)->fn_007ff010(2);
-        v8 = ((T *)(u32)g_00b74450)->fn_007ff010(3);
-        v4 = ((T *)(u32)g_00b74450)->fn_007ff010(4);
-        v3 = ((T *)(u32)g_00b74450)->fn_007ff010(5);
-        v2 = ((T *)(u32)g_00b74450)->fn_007ff010(6);
-        v13 = ((T *)(u32)g_00b74450)->fn_007ff010(7);
-        *&local_100008 = v13;
-        v5 = *(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768);
-        if (v12 != -1) {
-            Search o_frame_10;
-            ((T *)(u32)(u8 *)&o_frame_10)->fn_0085e480(v7, *(s32 *)(v5 + 57), *(s32 *)&o_frame_0_plain);
-            ((T *)*(s32 *)g_00ae1050)->fn_004cc490((u32)(u8 *)&o_frame_10, -1, -1, 11, 0, 1, 0);
+    s32 value_2 = row_first_or_usual((u32)&screens, (s16)click);
+    if (value_2 == 2) {
+        person = (Person *)screens.get_page_value(0);
+        s8 weeks = screens.get_page_value(1);
+        *(s8 *)&o_frame_0_plain = weeks;
+        s8 end_month = screens.get_page_value(2);
+        s16 end_year = screens.get_page_value(3);
+        s8 percentage = screens.get_page_value(4);
+        s32 first_clause = screens.get_page_value(5);
+        s32 second_clause = screens.get_page_value(6);
+        s32 offer = screens.get_page_value(7);
+        s32 offer_2 = offer;
+        s32 manager = *(s32 *)((u32)page_managers + current_page * 768);
+        if (weeks != -1) {
+            Search search;
+            ((StaffContracts *)&search)->set_trial_contract(person, (Club *)*(s32 *)(manager + 57), *(s32 *)&o_frame_0_plain);
+            contract_manager_2->add_contract_offer((u32)&search, -1, -1, 11, 0, 1, 0);
             return -10;
         }
-        if (*&local_100008 != 0) {
-            if (((T *)(u32)g_00ae2c90)->fn_0054cf70() > 28) {
-                v11 = 28;
+        if (offer_2 != 0) {
+            if (((DbFiles *)&game_date)->day_of_month() > 28) {
+                result_2 = 28;
             } else {
-                v11 = ((T *)(u32)g_00ae2c90)->fn_0054cf70();
+                result_2 = ((DbFiles *)&game_date)->day_of_month();
             }
-            Date o_frame_0(v11, v9, v8, -1);
-            ((T *)g_00de1f54)->fn_008bee50(*&local_100008, (u32)(u8 *)&o_frame_0, v4, v3, v2);
+            Date o_frame_0(result_2, end_month, end_year, -1);
+            ((T *)g_00de1f54)->record_loan_back_offer(offer_2, (u32)&o_frame_0, percentage, first_clause, second_clause);
             return -10;
         }
-        if (((T *)(u32)g_00ae2c90)->fn_0054cf70() > 28) {
-            v10 = 28;
+        if (((DbFiles *)&game_date)->day_of_month() > 28) {
+            result = 28;
         } else {
-            v10 = ((T *)(u32)g_00ae2c90)->fn_0054cf70();
+            result = ((DbFiles *)&game_date)->day_of_month();
         }
-        Date o_frame_8(v10, v9, v8, -1);
-        ((T *)g_00de1f54)->fn_008bed60(v7, *(s32 *)(v5 + 57), (u32)(u8 *)&o_frame_8, v4, v3, v2);
+        Date start_end_date(result, end_month, end_year, -1);
+        ((T *)g_00de1f54)->make_offer_for_player((s32)person, *(s32 *)(manager + 57), (u32)&start_end_date, percentage, first_clause, second_clause);
         return -10;
     }
-    v1 = fn_007615d0(a1);
-    if (v1 == 0) {
-        v1 = fn_007643d0(a1);
+    s32 result_3 = run_menubar_action(click);
+    if (result_3 == 0) {
+        result_3 = follow_screen_link(click);
     }
-    return v1;
+    return result_3;
 }

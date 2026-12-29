@@ -1,13 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_008b50c0(s16);
-};
-
-s32 T::fn_008b50c0(s16 a1)
+s32 TrainingManager::set_learning_side(s16 side)
 {
-    s32 self = (s32)this;
-    *(s32 *)(self + 147) = 0;
-    *(s16 *)(self + 22) = *(s16 *)(self + 22) & 0xb57f | a1;
+    this->field_93 = 0;
+    this->position_flags = this->position_flags & 0xb57f | side;
     return 1;
 }

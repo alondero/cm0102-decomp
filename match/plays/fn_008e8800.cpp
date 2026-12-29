@@ -1,86 +1,76 @@
-#include "match.h"
-
-extern "C" s32 g_009cf4dc;
-extern "C" s32 g_009cf8d8;
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-s32 fn_0053d980(s32, s32, s32);
-struct T {
-    s32 fn_0068d1b0();
-    u32 fn_008e8800(s32, s32, s32, s32);
-    s32 fn_008e8c40(s32, s32);
-};
 
-u32 T::fn_008e8800(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 ItalyRules::can_complete_offer(s32 offer, Club *club, Date *date, s32 reason)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s8 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    v3 = 0;
-    v2 = *(s8 *)(self + 19);
-    v16 = *(s32 *)(a2 + 83);
-    v5 = 0;
-    if (*(s32 *)v16 == g_009cf4dc) {
-        v17 = *(s32 *)(a2 + 87);
-        if (v17 == 0 || *(s32 *)v17 != g_009cf8d8) {
-            v2 = 0;
+    s8 i;
+    s8 foreign_limit;
+    s8 foreign_count;
+    s8 value;
+    s32 value_2;
+    s8 value_3;
+    s8 i_2;
+    s8 other_count;
+    s8 incoming;
+    Person *member;
+    Person **squad_slot;
+    s32 item;
+    s32 value_4;
+    s32 item_2;
+    s32 value_5;
+    Nation *nation;
+    Competition *division;
+    foreign_count = 0;
+    foreign_limit = this->field_13;
+    nation = club->nation;
+    value_2 = 0;
+    if (*(s32 *)nation == g_009cf4dc) {
+        division = club->division;
+        if (division == 0 || *(s32 *)division != g_009cf8d8) {
+            foreign_limit = 0;
         }
     }
-    if (*(s32 *)a2 == *(s32 *)(a1 + 8)) {
-        v9 = 0;
-        if (fn_0053d980(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110, v16, 1) != 0) {
-            v5 = 1;
-            v9 = 1;
+    if (*(s32 *)club == *(s32 *)(offer + 8)) {
+        incoming = 0;
+        if (is_foreign_player((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110), nation, 1) != 0) {
+            value_2 = 1;
+            incoming = 1;
         }
-        v4 = v5;
-        v6 = v5;
-        v3 = v5;
-        v15 = *(s32 *)(a1 + 4);
-        if (v15 != 0) {
-            *(s32 *)(v15 + 10) = *(s32 *)(v15 + 2);
-            v14 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-            v3 = v6;
-            if (v14 != 0) {
+        value = value_2;
+        value_3 = value_2;
+        foreign_count = value_2;
+        value_5 = *(s32 *)(offer + 4);
+        if (value_5 != 0) {
+            *(s32 *)(value_5 + 10) = *(s32 *)(value_5 + 2);
+            item_2 = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
+            foreign_count = value_3;
+            if (item_2 != 0) {
                 do {
-                    if (fn_0053d980(*(s32 *)g_00ae23bc + *(s32 *)v14 * 110, *(s32 *)(a2 + 83), 1) != 0) {
+                    if (is_foreign_player((Person *)(*(s32 *)g_00ae23bc + *(s32 *)item_2 * 110), club->nation, 1) != 0) {
                         goto L35_l;
                     }
-                    v14 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-                } while (v14 != 0);
-                v3 = v4;
+                    item_2 = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
+                } while (item_2 != 0);
+                foreign_count = value;
             }
         }
     } else {
-        v13 = *(s32 *)(a1 + 4);
-        if (v13 != 0) {
-            *(s32 *)(v13 + 10) = *(s32 *)(v13 + 2);
-            v12 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-            if (v12 != 0) {
+        value_4 = *(s32 *)(offer + 4);
+        if (value_4 != 0) {
+            *(s32 *)(value_4 + 10) = *(s32 *)(value_4 + 2);
+            item = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
+            if (item != 0) {
                 do {
-                    if (fn_0053d980(*(s32 *)g_00ae23bc + *(s32 *)v12 * 110, *(s32 *)(a2 + 83), 1) != 0) {
-                        v3 = v3 + 1;
+                    if (is_foreign_player((Person *)(*(s32 *)g_00ae23bc + *(s32 *)item * 110), club->nation, 1) != 0) {
+                        foreign_count++;
                     }
-                    v12 = ((T *)*(s32 *)(a1 + 4))->fn_0068d1b0();
-                } while (v12 != 0);
-                if (v3 != 0) {
-                    v9 = v3;
-                    if (fn_0053d980(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110, *(s32 *)(a2 + 83), 1) != 0) {
-                        v3 = v3 - 1;
-                        v9 = v3;
+                    item = ((LinkedList *)*(s32 *)(offer + 4))->next_item();
+                } while (item != 0);
+                if (foreign_count != 0) {
+                    incoming = foreign_count;
+                    if (is_foreign_player((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(offer + 12) * 110), club->nation, 1) != 0) {
+                        foreign_count--;
+                        incoming = foreign_count;
                     }
                 } else {
                     goto L35_l;
@@ -92,22 +82,22 @@ u32 T::fn_008e8800(s32 a1, s32 a2, s32 a3, s32 a4)
             goto L35_l;
         }
     }
-    if (v9 > 0) {
-        v8 = -v9;
-        v7 = 0;
-        v11 = a2 + 215;
+    if (incoming > 0) {
+        other_count = -incoming;
+        i_2 = 0;
+        squad_slot = club->squad;
         while (1) {
-            v10 = *(s32 *)v11;
-            if (v10 != 0 && fn_0053d980(v10, *(s32 *)(a2 + 83), 1) != 0) {
-                v3 = v3 + 1;
+            member = *squad_slot;
+            if (member != 0 && is_foreign_player(member, club->nation, 1) != 0) {
+                foreign_count++;
             } else {
-                v8 = v8 + 1;
+                other_count++;
             }
-            if (v3 <= v2) {
-                if (v8 <= -v2 + 50) {
-                    v11 = v11 + 4;
-                    v7 = v7 + 1;
-                    if (v7 >= 50) {
+            if (foreign_count <= foreign_limit) {
+                if (other_count <= -foreign_limit + 50) {
+                    squad_slot++;
+                    i_2++;
+                    if (i_2 >= 50) {
                         break;
                     }
                 } else {
@@ -117,32 +107,30 @@ u32 T::fn_008e8800(s32 a1, s32 a2, s32 a3, s32 a4)
                 goto L31_l;
             }
         }
-        if (v3 <= v2) {
+        if (foreign_count <= foreign_limit) {
             goto L35_l;
         }
     L31_l:;
         ;
-        if (a4 != 0) {
-            *(s16 *)a4 = 20;
+        if (reason != 0) {
+            *(s16 *)reason = 20;
         }
         return 0;
     }
 L35_l:;
     ;
-    if (*(s32 *)a2 == *(s32 *)(a1 + 8)) {
-        for (v1 = 0; v1 < *(s8 *)(self + 8); v1 = v1 + 1) {
-            if (((T *)self)->fn_008e8c40(a3, *(s32 *)(self + 4) + v1 * 12) != 0) {
-                goto L45_l;
+    if (*(s32 *)club == *(s32 *)(offer + 8)) {
+        for (i = 0; i < this->window_count; i++) {
+            if (is_date_in_window(date, this->transfer_windows + i * 12) != 0) {
+                return 1;
             }
         }
-        if (*(s8 *)(self + 8) != 0) {
-            if (a4 != 0) {
-                *(s16 *)a4 = 9;
+        if (this->window_count != 0) {
+            if (reason != 0) {
+                *(s16 *)reason = 9;
             }
             return 0;
         }
     }
-L45_l:;
-    ;
     return 1;
 }

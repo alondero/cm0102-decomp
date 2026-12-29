@@ -1,14 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-void fn_0053dba0(s32, s32, s32, s32);
-extern "C" s32 strcmp(s8 *, s8 *);
-
-u32 fn_0084b8b0(s32 a1, s32 a2)
+u32 is_person_named(Person *person, char *name)
 {
-    u8 local_1f4[500];
-    if (a1 == 0) {
-        return a1;
+    char out[500];
+    if (person == 0) {
+        return (u32)person;
     }
-    fn_0053dba0(a1, (u32)local_1f4, 500, 1);
-    return strcmp((s8 *)local_1f4, (s8 *)a2) == 0;
+    format_person_name(person, out, 500, 1);
+    return strcmp(out, name) == 0;
 }

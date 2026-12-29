@@ -1,55 +1,47 @@
-#include "match.h"
-
-struct Date {
-    u8 b[8];
-};
-struct Money {
-    u8 b[4];
-};
-struct Message {
-    u8 b[224];
-};
-struct List {
-    u8 b[14];
-};
-struct Text {
-    u8 b[8];
-};
-struct Search {
-    u8 b[79];
-};
+#include "game.h"
 struct T {
-    void fn_00448670();
-    void fn_00450d40();
-    u32 fn_0049f160();
     void fn_0049f390();
     void fn_0049f3f0();
-    void fn_0054a110();
-    void fn_00645800();
+};
+struct OwnDate {
+    u8 b[8];
+};
+struct OwnMoney {
+    u8 b[4];
+};
+struct OwnMessage {
+    u8 b[224];
+};
+struct OwnList {
+    u8 b[14];
+};
+struct OwnText {
+    u8 b[8];
+};
+struct OwnSearch {
+    u8 b[79];
 };
 
-u32 T::fn_0049f160()
+CompStats *CompStats::init_record_book()
 {
-    s32 self = (s32)this;
     u8 frame[4];
-    s32 v1;
-    ((T *)(self + 41))->fn_0054a110();
-    ((T *)(self + 76))->fn_0054a110();
-    ((T *)(self + 117))->fn_0054a110();
-    ((T *)(self + 148))->fn_0054a110();
-    ((T *)(self + 179))->fn_00448670();
-    ((T *)(self + 203))->fn_00448670();
-    ((T *)(self + 227))->fn_00448670();
-    ((T *)(self + 251))->fn_00448670();
-    ((T *)(self + 292))->fn_0054a110();
-    v1 = self + 306;
-    ((T *)(v1 + 1))->fn_00450d40();
-    ((T *)(v1 + 25))->fn_00645800();
-    ((T *)(self + 363))->fn_00450d40();
-    ((T *)(self + 397))->fn_00450d40();
-    ((T *)(self + 429))->fn_00450d40();
-    ((T *)(self + 461))->fn_00450d40();
-    ((T *)(self + 491))->fn_0049f390();
-    ((T *)(self + 554))->fn_0049f3f0();
-    return self;
+    ((Date *)((s32)this + 41))->init_default_date_2();
+    ((Date *)((s32)this + 76))->init_default_date_2();
+    ((Date *)((s32)this + 117))->init_default_date_2();
+    ((Date *)((s32)this + 148))->init_default_date_2();
+    ((ClubRecords *)((s32)this + 179))->construct_empty_dated_value();
+    ((ClubRecords *)((s32)this + 203))->construct_empty_dated_value();
+    ((ClubRecords *)((s32)this + 227))->construct_empty_dated_value();
+    ((ClubRecords *)((s32)this + 251))->construct_empty_dated_value();
+    ((Date *)((s32)this + 292))->init_default_date_2();
+    s32 middle_records = (s32)this + 306;
+    ((ClubRecords *)(middle_records + 1))->construct_dated_person();
+    ((Date *)(middle_records + 25))->init_fixture_date();
+    ((ClubRecords *)((s32)this + 363))->construct_dated_person();
+    ((ClubRecords *)((s32)this + 397))->construct_dated_person();
+    ((ClubRecords *)&this->field_1ad)->construct_dated_person();
+    ((ClubRecords *)((s32)this + 461))->construct_dated_person();
+    ((T *)&this->field_1eb)->fn_0049f390();
+    ((T *)((s32)this + 554))->fn_0049f3f0();
+    return this;
 }

@@ -1,47 +1,23 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a6a068[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004afb40(s32, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_004b07d0();
-struct T {
-    void fn_004a2540(s32, s32);
-    void fn_00798640();
-};
-
-void T::fn_00798640()
+void OceaniaClubChamp::rank_entrants()
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    if (*(s32 *)(self + 8) == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a6a068, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 928);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    if (this->statistics == 0) {
+        REPORT_ERROR(oceania_club_champ_source, 928);
         return;
     }
-    fn_00945333(*(s32 *)(self + 238), *(s32 *)(self + 242), 4, (u32)fn_004b07d0);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)*(s32 *)(self + 238), 1);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(*(s32 *)(self + 238) + 4), 2);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(*(s32 *)(self + 238) + 8), 3);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(*(s32 *)(self + 238) + 12), 3);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(*(s32 *)(self + 238) + 16), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(*(s32 *)(self + 238) + 20), 5);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(*(s32 *)(self + 238) + 24), 7);
-    ((T *)*(s32 *)(self + 8))->fn_004a2540(*(s32 *)(*(s32 *)(self + 238) + 28), 7);
-    fn_004afb40(*(s32 *)(self + 238), *(s16 *)(self + 242));
+    here::fn_00945333((s32)this->entrants, *(s32 *)&this->field_f2, 4, (u32)compare_club_reputation_nulls_last);
+    this->statistics->add_club_result((Club *)*(s32 *)this->entrants, 1);
+    this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 4), 2);
+    this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 8), 3);
+    this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 12), 3);
+    this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 16), 5);
+    this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 20), 5);
+    this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 24), 7);
+    this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 28), 7);
+    shuffle_pointers(this->entrants, this->field_f2);
 }

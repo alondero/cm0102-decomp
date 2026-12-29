@@ -1,12 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00544410(s32 a1, s8 a2)
+s32 scale_staff_attribute(s32 staff, s8 raw_value)
 {
-    float v1;
-    float v2;
-    v2 = (*(s16 *)(a1 + 4) + a2 * 2.0) * 0.05 + 10.0;
-    v1 = (v2 * v2 * 0.1 + v2) / 3.0 + 0.5;
-    v1 = 20.0 > (v1 <= 1.0 ? 1.0 : v1) ? v1 <= 1.0 ? 1.0 : v1 : 20.0;
-    return (s32)v1;
+    float number = (*(s16 *)(staff + 4) + raw_value * 2.0) * 0.05 + 10.0;
+    float result = (number * number * 0.1 + number) / 3.0 + 0.5;
+    result = 20.0 > (result <= 1.0 ? 1.0 : result) ? result <= 1.0 ? 1.0 : result : 20.0;
+    return (s32)result;
 }

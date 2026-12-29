@@ -1,125 +1,85 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_004afbd0(s32, s16, s32);
+}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf590[];
-extern "C" u8 g_009cf594[];
-extern "C" u8 g_009cf598[];
-extern "C" u8 g_00aa20e0[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23d0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_004afbd0(s32, s16, s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00945501(s32, s32);
-struct T {
-    u32 fn_0090b530();
-};
-
-u32 T::fn_0090b530()
+u32 UsaOpenCup::gather_usa_cup_entrants()
 {
     s32 self = (s32)this;
-    u8 local_390[200];
-    u8 local_2c8[200];
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s8 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
+    Club *club[50];
+    Club *club_2[50];
+    char unused[256];
+    char unused_2[256];
+    Club *spare_club;
+    Competition *spare_division;
+    char *entrants;
+    Club *club_3;
+    Competition *second_division;
+    Competition *division;
+    Competition *first_division;
     *(s16 *)(self + 62) = 32;
-    v18 = *(s32 *)g_00ae23b4;
-    v22 = *(s32 *)g_009cf594 * 107 + *(s32 *)g_00ae23d0;
-    v19 = *(s32 *)g_009cf598 * 107 + *(s32 *)g_00ae23d0;
-    v16 = 0;
-    v3 = 0;
-    v16 = 0;
-    v15 = 0;
-    v15 = 0;
-    for (v17 = 0; v17 < *(s32 *)g_00ae235c; v17 = v17 + 1) {
-        if ((v16 != 50 || v15 != v16) == 0) {
+    club_3 = clubs;
+    first_division = &competitions[g_009cf594];
+    second_division = &competitions[g_009cf598];
+    s8 first_count = 0;
+    s8 entrant_count = 0;
+    first_count = 0;
+    s8 second_count = 0;
+    second_count = 0;
+    for (s32 i = 0; i < club_count; i++) {
+        if ((first_count != 50 || second_count != first_count) == 0) {
             break;
         }
-        v21 = *(s32 *)(v18 + 87);
-        if ((v21 != v22 || v16 >= 50) == 0) {
-            *(s32 *)((u32)local_390 + v16++ * 4) = v18;
-        } else if (v21 == v19 && v15 < 50) {
-            *(s32 *)((u32)local_2c8 + v15 * 4) = v18;
-            v15 = v15 + 1;
+        division = club_3->division;
+        if ((division != first_division || first_count >= 50) == 0) {
+            club[first_count++] = club_3;
+        } else if (division == second_division && second_count < 50) {
+            club_2[second_count] = club_3;
+            second_count++;
         }
-        v18 = v18 + 581;
+        club_3++;
     }
-    fn_004afbd0((u32)local_390, v16, 10);
-    fn_004afbd0((u32)local_2c8, v15, 10);
-    v14 = fn_00945501(*(s16 *)(self + 62), 6);
-    *(s32 *)(self + 167) = v14;
-    if (v14 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00aa20e0, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 312);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    here::fn_004afbd0((u32)club, first_count, 10);
+    here::fn_004afbd0((u32)club_2, second_count, 10);
+    entrants = (char *)absolute_value(*(s16 *)(self + 62), 6);
+    *(s32 *)(self + 167) = (s32)entrants;
+    if (entrants == 0) {
+        REPORT_ERROR(usa_open_cup_source, 312);
         return -1;
     }
-    v10 = 10;
-    v12 = (u32)local_390;
+    s32 count = 10;
+    s32 value = (u32)club;
     do {
-        v13 = v12 + 4;
-        v11 = v3 * 6;
-        v3 = v3 + 1;
-        v10 = v10 - 1;
-        *(s32 *)(v11 + *(s32 *)(self + 167)) = *(s32 *)v12;
-        *(s8 *)(v11 + *(s32 *)(self + 167) + 4) = 2;
-        *(s8 *)(v11 + *(s32 *)(self + 167) + 5) = 0;
-        v12 = v13;
-    } while (v10 != 0);
-    v6 = 10;
-    v8 = (u32)local_2c8;
+        s32 value_2 = value + 4;
+        s32 value_3 = entrant_count * 6;
+        entrant_count++;
+        count--;
+        *(s32 *)(value_3 + *(s32 *)(self + 167)) = *(s32 *)value;
+        *(s8 *)(value_3 + *(s32 *)(self + 167) + 4) = 2;
+        *(s8 *)(value_3 + *(s32 *)(self + 167) + 5) = 0;
+        value = value_2;
+    } while (count != 0);
+    s32 count_2 = 10;
+    s32 value_4 = (u32)club_2;
     do {
-        v9 = v8 + 4;
-        v7 = v3 * 6;
-        v3 = v3 + 1;
-        v6 = v6 - 1;
-        *(s32 *)(v7 + *(s32 *)(self + 167)) = *(s32 *)v8;
-        *(s8 *)(v7 + *(s32 *)(self + 167) + 4) = 2;
-        *(s8 *)(v7 + *(s32 *)(self + 167) + 5) = 0;
-        v8 = v9;
-    } while (v6 != 0);
-    v4 = *(s32 *)g_00ae23b4;
-    for (v1 = 0; v1 < *(s32 *)g_00ae235c; v1 = v1 + 1, v4 = v4 + 581) {
-        v5 = *(s32 *)(v4 + 87);
-        if (v5 != 0 && *(s32 *)v5 == *(s32 *)g_009cf590) {
-            v2 = v3 * 6;
-            v3 = v3 + 1;
-            *(s32 *)(v2 + *(s32 *)(self + 167)) = v4;
-            *(s8 *)(v2 + *(s32 *)(self + 167) + 4) = 1;
-            *(s8 *)(v2 + *(s32 *)(self + 167) + 5) = 0;
+        s32 value_5 = value_4 + 4;
+        s32 value_6 = entrant_count * 6;
+        entrant_count++;
+        count_2--;
+        *(s32 *)(value_6 + *(s32 *)(self + 167)) = *(s32 *)value_4;
+        *(s8 *)(value_6 + *(s32 *)(self + 167) + 4) = 2;
+        *(s8 *)(value_6 + *(s32 *)(self + 167) + 5) = 0;
+        value_4 = value_5;
+    } while (count_2 != 0);
+    spare_club = clubs;
+    for (s32 j = 0; j < club_count; j = j + 1, spare_club = spare_club + 1) {
+        spare_division = spare_club->division;
+        if (spare_division != 0 && *(s32 *)spare_division == g_009cf590) {
+            s32 entry_offset = entrant_count * 6;
+            entrant_count++;
+            *(s32 *)(entry_offset + *(s32 *)(self + 167)) = (s32)spare_club;
+            *(s8 *)(entry_offset + *(s32 *)(self + 167) + 4) = 1;
+            *(s8 *)(entry_offset + *(s32 *)(self + 167) + 5) = 0;
         }
     }
     return 1;

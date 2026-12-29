@@ -1,52 +1,45 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2c90[];
-struct T {
-    s8 fn_009232c0(s8, s32);
-};
-
-s8 T::fn_009232c0(s8 a1, s32 a2)
+s8 Weather::get_temperature(s8 band, Preferences *match)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    v1 = -100;
-    if (a2 != 0) {
-        v3 = *(u16 *)(a2 + 42);
-        v2 = v3 * a1;
+    s32 seed;
+    s32 day;
+    s8 result = -100;
+    if (match != 0) {
+        day = *(u16 *)((s32)match + 42);
+        seed = day * band;
     } else {
-        v3 = *(s16 *)g_00ae2c90;
-        v2 = v3 * a1;
+        day = game_date.day;
+        seed = day * band;
     }
-    switch (a1) {
+    switch (band) {
     case 1:
-        v1 = v2 % 6 - 5;
+        result = seed % 6 - 5;
         break;
     case 0:
-        v1 = v2 % 6 + 1;
+        result = seed % 6 + 1;
         break;
     case 2:
-        v1 = v2 % 7 + 7;
+        result = seed % 7 + 7;
         break;
     case 3:
-        v1 = v2 % 8 + 14;
+        result = seed % 8 + 14;
         break;
     case 4:
-        v1 = v2 % 7 + 22;
+        result = seed % 7 + 22;
         break;
     case 5:
-        v1 = v2 % 6 + 29;
+        result = seed % 6 + 29;
         break;
     case 6:
-        v1 = v2 % 6 + 35;
+        result = seed % 6 + 35;
         break;
     }
-    if (*(s8 *)(a2 + 63) == 2) {
-        if (v1 < 10) {
-            return v1 - 2;
+    if (*(s8 *)((s32)match + 63) == 2) {
+        if (result < 10) {
+            return result - 2;
         }
-        return (s32)((float)v1 * 0.8);
+        return (s32)((float)result * 0.8);
     }
-    return v1;
+    return result;
 }

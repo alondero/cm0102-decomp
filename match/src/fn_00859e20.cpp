@@ -1,95 +1,73 @@
-#include "match.h"
-
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2c92[];
+#include "game.h"
 extern "C" u8 g_00b7431c[];
-s32 fn_00540a50(s32, s32, s32);
-void fn_00541f90(s32, s32, s32);
-extern "C" void fn_009452ca(s32);
+SLOT(22, V58_0, s16, (s32, s32));
 struct T {
     s32 fn_007875e0(s32);
-    void fn_00859e20(s32, s32, s32);
-    void fn_00859fe0(s32, s32);
     s8 fn_0085a760(s32, s32);
-    void fn_0085a850(s32, s32, s8);
-    void fn_0085aec0(s32);
 };
-struct V58_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual s16 call(s32, s32); };
 
-void T::fn_00859e20(s32 a1, s32 a2, s32 a3)
+void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 force_auto)
 {
-    s32 self = (s32)this;
-    s32 local_d8;
+    s32 value;
     s32 local_cc;
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    if (*(s16 *)g_00ae2c92 == 1998) {
-        a2 = 1;
+    char out_players[200];
+    s32 value_2;
+    Player *player;
+    Person *person;
+    Person **slot;
+    Person *person_2;
+    Person **entry;
+    if (game_year == 1998) {
+        keep_shirts = 1;
     }
-    v3 = ((V58_0 *)a1)->call((u32)&local_d8, 0);
-    if (v3 > 0) {
-        v4 = 0;
-        v2 = v3;
+    s16 club_total = ((V58_0 *)(s32)league)->call((u32)&value, 0);
+    if (club_total > 0) {
+        s32 offset = 0;
+        s32 left = club_total;
         do {
-            if (fn_00540a50(*(s32 *)(v4 + *&local_d8), (u32)&local_cc, 1) == 0 || *&local_cc != 0) {
-                fn_00541f90(*(s32 *)(v4 + *&local_d8), (u32)local_c8, 0);
-                if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(*(s32 *)(v4 + *&local_d8)) != 0 && a3 == 0) {
-                    v11 = 50;
-                    v13 = (u32)local_c8;
-                    do {
-                        v12 = *(s32 *)v13;
-                        if (v12 != 0 && ((T *)self)->fn_0085a760(v12, *(s32 *)(v4 + *&local_d8)) < 0) {
-                            ((T *)self)->fn_0085a850(v12, *(s32 *)(v4 + *&local_d8), (s8)-((T *)self)->fn_0085a760(v12, *(s32 *)(v4 + *&local_d8)));
+            if (get_linked_club((Club *)*(s32 *)(offset + value), (Person *)&local_cc, 1) == 0 || local_cc != 0) {
+                get_combined_squad((Club *)*(s32 *)(offset + value), (u32)out_players, 0);
+                if (((T *)*(s32 *)g_00b7431c)->fn_007875e0(*(s32 *)(offset + value)) != 0 && force_auto == 0) {
+                    entry = (Person **)out_players;
+                    for (s32 i = 50; i != 0; i--) {
+                        person_2 = *entry;
+                        if (person_2 != 0 && ((T *)this)->fn_0085a760((s32)person_2, *(s32 *)(offset + value)) < 0) {
+                            set_squad_number(person_2, (Club *)*(s32 *)(offset + value), (s8)-((T *)this)->fn_0085a760((s32)person_2, *(s32 *)(offset + value)));
                         }
-                        v13 = v13 + 4;
-                        v11 = v11 - 1;
-                    } while (v11 != 0);
-                    ((T *)self)->fn_0085aec0(*(s32 *)(v4 + *&local_d8));
+                        entry++;
+                    }
+                    post_squad_numbers_news((Club *)*(s32 *)(offset + value));
                 } else {
-                    if (a2 != 0) {
-                        v5 = 50;
-                        v10 = (u32)local_c8;
-                        do {
-                            v9 = *(s32 *)v10;
-                            if (v9 != 0 && *(s32 *)v9 < *(s32 *)g_00ae2364) {
-                                v8 = *(s32 *)(v9 + 97);
-                                if (v8 != 0) {
-                                    v7 = *(s8 *)(v8 + 4);
-                                    if (v7 < 0) {
-                                        v6 = 0;
-                                    } else if (v7 > 50) {
-                                        v6 = 50;
+                    if (keep_shirts != 0) {
+                        slot = (Person **)out_players;
+                        for (s32 left_2 = 50; left_2 != 0; left_2--) {
+                            person = *slot;
+                            if (person != 0 && *(s32 *)person < person_count) {
+                                player = person->player;
+                                if (player != 0) {
+                                    s8 shirt = player->squad_number;
+                                    if (shirt < 0) {
+                                        value_2 = 0;
+                                    } else if (shirt > 50) {
+                                        value_2 = 50;
                                     } else {
-                                        v6 = v7;
+                                        value_2 = shirt;
                                     }
-                                    ((T *)self)->fn_0085a850(v9, *(s32 *)(v4 + *&local_d8), v6);
+                                    set_squad_number(person, (Club *)*(s32 *)(offset + value), value_2);
                                 }
                             }
-                            v10 = v10 + 4;
-                            v5 = v5 - 1;
-                        } while (v5 != 0);
+                            slot++;
+                        }
                     }
-                    ((T *)self)->fn_00859fe0(*(s32 *)(v4 + *&local_d8), 1);
+                    assign_club_squad_numbers((Club *)*(s32 *)(offset + value), 1);
                 }
             }
-            v4 = v4 + 4;
-            v2 = v2 - 1;
-        } while (v2 != 0);
+            offset += 4;
+            left--;
+        } while (left != 0);
     }
-    v1 = *&local_d8;
-    if (v1 != 0) {
-        fn_009452ca(v1);
+    s32 value_3 = value;
+    if (value_3 != 0) {
+        free_memory(value_3);
     }
 }

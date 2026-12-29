@@ -1,48 +1,38 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099ca94[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-u32 fn_004ad8c0(s32 a1)
+u32 reset_record_book(s32 book)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    if (a1 == 0) {
-        fn_00944cff((u32)g_0099ca94, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x1a84);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    char file_type[256];
+    char file_name[256];
+    if (book == 0) {
+        split_path(comp_stats_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x1a84);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    *(s32 *)(a1 + 393) = -0x40800000;
-    *(s32 *)(a1 + 1) = -1;
-    *(s8 *)a1 = -1;
-    *(s16 *)(a1 + 5) = -1;
-    *(s16 *)(a1 + 13) = -1;
-    *(s16 *)(a1 + 21) = -1;
-    *(s8 *)(a1 + 29) = -1;
-    *(s32 *)(a1 + 37) = -1;
-    *(s32 *)(a1 + 72) = -1;
-    *(s32 *)(a1 + 107) = -1;
-    *(s32 *)(a1 + 125) = -1;
-    *(s32 *)(a1 + 156) = -1;
-    *(s32 *)(a1 + 179) = -1;
-    *(s32 *)(a1 + 203) = -1;
-    *(s32 *)(a1 + 227) = -1;
-    *(s32 *)(a1 + 251) = -1;
-    *(s8 *)(a1 + 275) = -1;
-    *(s8 *)(a1 + 306) = -1;
-    *(s8 *)(a1 + 362) = -1;
-    *(s8 *)(a1 + 428) = -1;
-    *(s8 *)(a1 + 459) = -1;
-    *(s32 *)(a1 + 531) = -1;
-    *(s32 *)(a1 + 594) = -1;
+    *(s32 *)(book + 393) = -0x40800000;
+    *(s32 *)(book + 1) = -1;
+    *(s8 *)book = -1;
+    *(s16 *)(book + 5) = -1;
+    *(s16 *)(book + 13) = -1;
+    *(s16 *)(book + 21) = -1;
+    *(s8 *)(book + 29) = -1;
+    *(s32 *)(book + 37) = -1;
+    *(s32 *)(book + 72) = -1;
+    *(s32 *)(book + 107) = -1;
+    *(s32 *)(book + 125) = -1;
+    *(s32 *)(book + 156) = -1;
+    *(s32 *)(book + 179) = -1;
+    *(s32 *)(book + 203) = -1;
+    *(s32 *)(book + 227) = -1;
+    *(s32 *)(book + 251) = -1;
+    *(s8 *)(book + 275) = -1;
+    *(s8 *)(book + 306) = -1;
+    *(s8 *)(book + 362) = -1;
+    *(s8 *)(book + 428) = -1;
+    *(s8 *)(book + 459) = -1;
+    *(s32 *)(book + 531) = -1;
+    *(s32 *)(book + 594) = -1;
     return 1;
 }

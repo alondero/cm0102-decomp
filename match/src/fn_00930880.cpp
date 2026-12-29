@@ -1,238 +1,201 @@
-#include "match.h"
-
-extern "C" u8 g_0098806c[];
-extern "C" u8 g_00988070[];
-extern "C" u8 g_009cfae8[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ad59e4[];
-extern "C" u8 g_00ad5a28[];
-extern "C" u8 g_00ad5a7c[];
-extern "C" u8 g_00ad5aac[];
-extern "C" u8 g_00ad5adc[];
-extern "C" u8 g_00ad5b38[];
-extern "C" u8 g_00ad5b68[];
-extern "C" u8 g_00ad5c4c[];
-extern "C" u8 g_00ad5d5c[];
-extern "C" u8 g_00ad5e60[];
-extern "C" u8 g_00ad5f6c[];
-extern "C" u8 g_00ad60a8[];
-extern "C" u8 g_00ad6170[];
-extern "C" u8 g_00ad627c[];
-extern "C" u8 g_00ad63c8[];
-extern "C" u8 g_00ad6508[];
-extern "C" u8 g_00ad6658[];
-extern "C" u8 g_00ad67dc[];
-extern "C" u8 g_00ad68e8[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00de1f64[];
-void fn_0053e140(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-s8 fn_005461b0(s32, s32, s32, s32);
-s8 fn_005465a0(s32, s32, s32, s32, s32, u8, s32);
-void fn_0066f4e0(s32, s32, ...);
-extern "C" void fn_00944c9f(s32, s32, ...);
 extern "C" s32 *memset(s32 *, s32, u32);
-struct Person { u8 p0[56]; u8 name[26]; s8 sex; };
+struct OwnPerson { u8 p0[56]; u8 name[26]; s8 sex; };
 #pragma pack(push, 1)
 struct Named { u8 p0[56]; s8 name[26]; s8 gender; };
 #pragma pack(pop)
-struct T {
-    void fn_004ae660(s32);
-    void fn_004ae8a0(s32, s32, s32);
-    s32 fn_00785830(s32);
-    void fn_00930880(s32, s32, s32);
-};
+namespace here {
+    s8 fn_005465a0(s32, s32, s32, s32, s32, u8, s32);
+}
 
-void T::fn_00930880(s32 a1, s32 a2, s32 a3)
+void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 is_body)
 {
-    s32 self = (s32)this;
-    u8 local_3fc[20];
-    u8 local_3e8[200];
-    u8 local_320[200];
-    u8 local_258[200];
-    char name[200] = { *(char *)g_00ad9c64 };
-    u8 local_c8[200];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    u32 v21;
-    s32 v22;
-    s8 v23;
-    s8 v24;
-    s8 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s8 v29;
-    s8 v30;
-    s8 v31;
-    s8 v32;
-    s32 v33;
-    u16 v34;
-    v34 = ((T *)a1)->fn_00785830(2);
-    v16 = ((T *)a1)->fn_00785830(3);
-    v15 = ((T *)a1)->fn_00785830(4);
-    v14 = ((T *)a1)->fn_00785830(5);
-    v13 = ((T *)a1)->fn_00785830(6);
-    v19 = ((T *)a1)->fn_00785830(7);
-    v11 = ((T *)a1)->fn_00785830(8);
-    v10 = ((T *)a1)->fn_00785830(9);
-    v9 = ((T *)a1)->fn_00785830(10);
-    v8 = ((T *)a1)->fn_00785830(11);
-    v18 = ((T *)a1)->fn_00785830(12);
-    v3 = ((T *)a1)->fn_00785830(13) != 0x420e9;
-    v6 = ((T *)a1)->fn_00785830(14);
-    v5 = ((T *)a1)->fn_00785830(15);
-    v4 = ((T *)a1)->fn_00785830(16);
-    v2 = ((T *)a1)->fn_00785830(17);
-    v17 = ((T *)a1)->fn_00785830(18);
-    v23 = ((T *)a1)->fn_00785830(19);
-    v33 = ((T *)a1)->fn_00785830(20);
-    v27 = ((T *)a1)->fn_00785830(21);
-    v26 = ((T *)a1)->fn_00785830(22);
-    if (v33 == 0 && !v3) {
-        v25 = fn_005461b0(v27, (u32)local_258, 200, 1);
+    char out[20];
+    char text[200];
+    char text_2[200];
+    char out_text[200];
+    char name[200] = { empty_text[0] };
+    char arguments[200];
+    s32 third_offset;
+    s32 third_index;
+    s32 has_no_third;
+    char *third_common_id;
+    Club *third_second_id;
+    Club *third_first_id;
+    s32 runner_offset;
+    s32 runner_index;
+    char *runner_common_id;
+    Club *runner_second_id;
+    Club *runner_first_id;
+    s32 offset;
+    s32 winner_index;
+    char *common_id;
+    Club *second_id;
+    s32 first_id;
+    s32 third_club;
+    s32 runner_club;
+    s32 winner_club;
+    s32 unused;
+    u32 unused_2;
+    s32 unused_3;
+    s8 variant;
+    s8 arguments_2;
+    s8 position_text;
+    s32 side_mask;
+    s32 position_mask;
+    Club *comp;
+    s8 value;
+    s8 value_2;
+    s8 first_position;
+    s8 second_position;
+    s32 gender_2;
+    u16 year;
+    year = message->get_value(2);
+    first_id = message->get_value(3);
+    second_id = (Club *)message->get_value(4);
+    common_id = (char *)message->get_value(5);
+    winner_index = message->get_value(6);
+    winner_club = message->get_value(7);
+    runner_first_id = (Club *)message->get_value(8);
+    runner_second_id = (Club *)message->get_value(9);
+    runner_common_id = (char *)message->get_value(10);
+    runner_index = message->get_value(11);
+    runner_club = message->get_value(12);
+    has_no_third = message->get_value(13) != 0x420e9;
+    third_first_id = (Club *)message->get_value(14);
+    third_second_id = (Club *)message->get_value(15);
+    third_common_id = (char *)message->get_value(16);
+    third_index = message->get_value(17);
+    third_club = message->get_value(18);
+    variant = message->get_value(19);
+    gender_2 = message->get_value(20);
+    position_mask = message->get_value(21);
+    side_mask = message->get_value(22);
+    if (gender_2 == 0 && !has_no_third) {
+        position_text = format_position_noun(position_mask, out_text, 200, 1);
     }
-    fn_0053e140(v16, v15, v14, (u32)local_320, 200, 1, v13);
-    fn_0053e140(v16, v15, v14, (u32)local_c8, 200, 5, v13);
-    fn_0053e140(v11, v10, v9, (u32)local_3e8, 200, 1, v8);
-    if (!v3 && v2 > -1) {
-        fn_0053e140(v6, v5, v4, (u32)name, 200, 1, v2);
+    format_name_by_indexes((Club *)first_id, second_id, common_id, text_2, 200, 1, winner_index);
+    format_name_by_indexes((Club *)first_id, second_id, common_id, arguments, 200, 5, winner_index);
+    format_name_by_indexes(runner_first_id, runner_second_id, runner_common_id, text, 200, 1, runner_index);
+    if (!has_no_third && third_index > -1) {
+        format_name_by_indexes(third_first_id, third_second_id, third_common_id, name, 200, 1, third_index);
     }
-    if (*(s8 *)(self + 29) != 0) {
-        fn_00944c9f((u32)local_3fc, (u32)g_00988070, v34 - *(s8 *)(self + 29), v34 % 100);
+    if (this->year_offset != 0) {
+        print_to_text(out, season_years_format, year - this->year_offset, year % 100);
     } else {
-        fn_00944c9f((u32)local_3fc, (u32)g_0098806c, v34);
+        print_to_text(out, number_format, year);
     }
-    if (a3 != 0) {
-        if (!v3 && v16 % 10 != 0 && v33 == 0) {
-            v28 = *(s32 *)(self + 5);
-            if (*(s32 *)v28 != *(s32 *)g_009cfae8) {
-                if (v2 > -1) {
-                    switch (v23) {
+    if (is_body != 0) {
+        if (!has_no_third && first_id % 10 != 0 && gender_2 == 0) {
+            comp = this->competition;
+            if (*(s32 *)comp != g_009cfae8) {
+                if (third_index > -1) {
+                    switch (variant) {
                     default:
-                        if (v19 > -1) {
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad68e8, *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), v25, v25, *(s8 *)(v28 + 55), *(s8 *)(v28 + 55), *(s32 *)g_00ae23b4 + v19 * 581 + 56, (u32)local_258, (u32)local_320, v28 + 4, (u32)local_3e8, (u32)name);
+                        if (winner_club > -1) {
+                            format_text(text_buffer, g_00ad68e8, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, text_2, comp->name, text, name);
                             goto L49_l;
                         }
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad67dc, *(s8 *)(v28 + 55), *(s8 *)(v28 + 55), (u32)local_320, v28 + 4, (u32)local_3e8, (u32)name);
+                        format_text(text_buffer, g_00ad67dc, comp->name_gender, comp->name_gender, text_2, comp->name, text, name);
                         goto L49_l;
                     case 1:
-                        if (v19 > -1) {
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad6658, *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), v25, v25, *(s8 *)(v28 + 55), *(s8 *)(v28 + 55), *(s32 *)g_00ae23b4 + v19 * 581 + 56, (u32)local_258, (u32)local_320, v28 + 4, (u32)local_c8, (u32)local_3e8, (u32)name);
+                        if (winner_club > -1) {
+                            format_text(text_buffer, g_00ad6658, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, text_2, comp->name, arguments, text, name);
                             goto L49_l;
                         }
-                        v32 = fn_005465a0(v13, v27, v26, (u32)local_258, 200, v25, 1);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad6508, *(s8 *)(*(s32 *)(self + 5) + 55), *(s8 *)(*(s32 *)(self + 5) + 55), v32, v32, (u32)local_320, *(s32 *)(self + 5) + 4, (u32)local_258, (u32)local_3e8, (u32)name);
+                        second_position = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                        format_text(text_buffer, g_00ad6508, this->competition->name_gender, this->competition->name_gender, second_position, second_position, text_2, this->competition->name, out_text, text, name);
                         goto L49_l;
                     case 0:
-                        if (v19 > -1) {
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad63c8, *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), *(s8 *)(v28 + 55), *(s8 *)(v28 + 55), *(s32 *)g_00ae23b4 + v19 * 581 + 56, (u32)local_320, v28 + 4, (u32)local_3fc, (u32)local_3e8, (u32)name);
+                        if (winner_club > -1) {
+                            format_text(text_buffer, g_00ad63c8, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, text_2, comp->name, out, text, name);
                             goto L49_l;
                         }
-                        v31 = fn_005465a0(v13, v27, v26, (u32)local_258, 200, v25, 1);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad627c, v31, v31, *(s8 *)(*(s32 *)(self + 5) + 55), *(s8 *)(*(s32 *)(self + 5) + 55), (u32)local_258, (u32)local_320, *(s32 *)(self + 5) + 4, (u32)local_3fc, (u32)local_3e8, (u32)name);
+                        first_position = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                        format_text(text_buffer, g_00ad627c, first_position, first_position, this->competition->name_gender, this->competition->name_gender, out_text, text_2, this->competition->name, out, text, name);
                         goto L49_l;
                     }
                 } else {
-                    switch (v23) {
+                    switch (variant) {
                     default:
-                        if (v19 > -1) {
-                            v30 = fn_005465a0(v13, v27, v26, (u32)local_258, 200, v25, 1);
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad6170, *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), v30, v30, *(s8 *)(*(s32 *)(self + 5) + 55), *(s8 *)(*(s32 *)(self + 5) + 55), *(s32 *)g_00ae23b4 + v19 * 581 + 56, (u32)local_258, (u32)local_320, *(s32 *)(self + 5) + 4, (u32)local_3e8);
+                        if (winner_club > -1) {
+                            value_2 = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                            format_text(text_buffer, g_00ad6170, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, value_2, value_2, this->competition->name_gender, this->competition->name_gender, clubs[winner_club].short_name, out_text, text_2, this->competition->name, text);
                             goto L49_l;
                         }
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad60a8, *(s8 *)(v28 + 55), *(s8 *)(v28 + 55), (u32)local_320, v28 + 4, (u32)local_3e8);
+                        format_text(text_buffer, g_00ad60a8, comp->name_gender, comp->name_gender, text_2, comp->name, text);
                         goto L49_l;
                     case 1:
-                        if (v19 > -1) {
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5f6c, *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), v25, v25, *(s8 *)(v28 + 55), *(s8 *)(v28 + 55), *(s32 *)g_00ae23b4 + v19 * 581 + 56, (u32)local_258, (u32)local_320, v28 + 4, (u32)local_c8, (u32)local_3e8);
+                        if (winner_club > -1) {
+                            format_text(text_buffer, g_00ad5f6c, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, text_2, comp->name, arguments, text);
                             goto L49_l;
                         }
-                        v29 = fn_005465a0(v13, v27, v26, (u32)local_258, 200, v25, 1);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5e60, *(s8 *)(*(s32 *)(self + 5) + 55), *(s8 *)(*(s32 *)(self + 5) + 55), v29, v29, (u32)local_320, *(s32 *)(self + 5) + 4, (u32)local_258, (u32)local_3e8);
+                        value = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                        format_text(text_buffer, g_00ad5e60, this->competition->name_gender, this->competition->name_gender, value, value, text_2, this->competition->name, out_text, text);
                         goto L49_l;
                     case 0:
-                        if (v19 > -1) {
-                            fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5d5c, *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v19 * 581 + 82), *(s8 *)(v28 + 55), *(s8 *)(v28 + 55), *(s32 *)g_00ae23b4 + v19 * 581 + 56, (u32)local_320, v28 + 4, (u32)local_3fc, (u32)local_3e8);
+                        if (winner_club > -1) {
+                            format_text(text_buffer, g_00ad5d5c, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, text_2, comp->name, out, text);
                             goto L49_l;
                         }
-                        v24 = fn_005465a0(v13, v27, v26, (u32)local_258, 200, v25, 1);
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5c4c, v24, v24, *(s8 *)(*(s32 *)(self + 5) + 55), *(s8 *)(*(s32 *)(self + 5) + 55), (u32)local_258, (u32)local_320, *(s32 *)(self + 5) + 4, (u32)local_3fc, (u32)local_3e8);
+                        arguments_2 = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                        format_text(text_buffer, g_00ad5c4c, arguments_2, arguments_2, this->competition->name_gender, this->competition->name_gender, out_text, text_2, this->competition->name, out, text);
                         goto L49_l;
                     }
                 }
             }
         }
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5b68, *(s8 *)(*(s32 *)(self + 5) + 55), *(s8 *)(*(s32 *)(self + 5) + 55), (u32)local_320, *(s32 *)(self + 5) + 4, (u32)local_3fc, (u32)local_3e8);
+        format_text(text_buffer, g_00ad5b68, this->competition->name_gender, this->competition->name_gender, text_2, this->competition->name, out, text);
     } else {
-        if (*(s32 *)*(s32 *)(self + 5) != *(s32 *)g_009cfae8) {
-            switch ((v8 / (v23 < 1 ? 1 : v23) + v13) % 6) {
+        if (*(s32 *)this->competition != g_009cfae8) {
+            switch ((runner_index / (variant < 1 ? 1 : variant) + winner_index) % 6) {
             case 0:
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5b38, (u32)local_c8);
+                format_text(text_buffer, g_00ad5b38, arguments);
                 goto L49_l;
             case 1:
-            { s32 w = *(s32 *)(self + 5); s8 c = *(s8 *)(w + 82); fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5adc, c, c, (u32)local_c8, w + 56); }
+            { s32 w = (s32)this->competition; s8 c = *(s8 *)(w + 82); format_text(text_buffer, g_00ad5adc, c, c, arguments, w + 56); }
                 goto L49_l;
             case 2:
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5aac, (u32)local_c8);
+                format_text(text_buffer, g_00ad5aac, arguments);
                 goto L49_l;
             case 3:
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5a7c, (u32)local_c8);
+                format_text(text_buffer, g_00ad5a7c, arguments);
                 goto L49_l;
             case 4:
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad5a28, (u32)local_c8, (u32)local_3fc);
+                format_text(text_buffer, g_00ad5a28, arguments, out);
                 goto L49_l;
             }
         }
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_00ad59e4, *(s8 *)(*(s32 *)(self + 5) + 82), *(s8 *)(*(s32 *)(self + 5) + 82), *(s32 *)(self + 5) + 56);
+        format_text(text_buffer, g_00ad59e4, this->competition->short_name_gender, this->competition->short_name_gender, this->competition->short_name);
     }
 L49_l:;
     ;
-    ((T *)a2)->fn_004ae660((u32)g_00de1f64);
-    if (v19 > -1) {
-        ((T *)a2)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v19 * 581 + 56, 2005, *(s32 *)g_00ae23b4 + v19 * 581);
+    comp_text->set_text(text_buffer);
+    if (winner_club > -1) {
+        comp_text->add_replacement(clubs[winner_club].short_name, 2005, (s32)&clubs[winner_club]);
     }
-    if (v18 > -1) {
-        ((T *)a2)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v18 * 581 + 56, 2005, *(s32 *)g_00ae23b4 + v18 * 581);
+    if (runner_club > -1) {
+        comp_text->add_replacement(clubs[runner_club].short_name, 2005, (s32)&clubs[runner_club]);
     }
-    if (!v3 && v17 > -1) {
-        ((T *)a2)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v17 * 581 + 56, 2005, *(s32 *)g_00ae23b4 + v17 * 581);
+    if (!has_no_third && third_club > -1) {
+        comp_text->add_replacement(clubs[third_club].short_name, 2005, (s32)&clubs[third_club]);
     }
-    v12 = v13 * 110;
-    if (fn_0053e990(v12 + *(s32 *)g_00ae23bc, v16, v15, v14, 0) != 0) {
-        ((T *)a2)->fn_004ae8a0((u32)local_320, 2007, v12 + *(s32 *)g_00ae23bc);
-        ((T *)a2)->fn_004ae8a0((u32)local_c8, 2007, v12 + *(s32 *)g_00ae23bc);
+    offset = winner_index * 110;
+    if (matches_person_identity((Person *)(offset + *(s32 *)g_00ae23bc), (Club *)first_id, second_id, common_id, 0) != 0) {
+        comp_text->add_replacement(text_2, 2007, offset + *(s32 *)g_00ae23bc);
+        comp_text->add_replacement(arguments, 2007, offset + *(s32 *)g_00ae23bc);
     }
-    v7 = v8 * 110;
-    if (fn_0053e990(v7 + *(s32 *)g_00ae23bc, v11, v10, v9, 0) != 0) {
-        ((T *)a2)->fn_004ae8a0((u32)local_3e8, 2007, v7 + *(s32 *)g_00ae23bc);
+    runner_offset = runner_index * 110;
+    if (matches_person_identity((Person *)(runner_offset + *(s32 *)g_00ae23bc), runner_first_id, runner_second_id, runner_common_id, 0) != 0) {
+        comp_text->add_replacement(text, 2007, runner_offset + *(s32 *)g_00ae23bc);
     }
-    if (!v3 && v2 > -1) {
-        v1 = v2 * 110;
-        if (fn_0053e990(v1 + *(s32 *)g_00ae23bc, v6, v5, v4, v3) != 0) {
-            ((T *)a2)->fn_004ae8a0((u32)name, 2007, v1 + *(s32 *)g_00ae23bc);
+    if (!has_no_third && third_index > -1) {
+        third_offset = third_index * 110;
+        if (matches_person_identity((Person *)(third_offset + *(s32 *)g_00ae23bc), third_first_id, third_second_id, third_common_id, (CompStats *)has_no_third) != 0) {
+            comp_text->add_replacement(name, 2007, third_offset + *(s32 *)g_00ae23bc);
         }
     }
-    ((T *)a2)->fn_004ae8a0(*(s32 *)(self + 5) + 4, 2004, *(s32 *)(self + 5));
-    ((T *)a2)->fn_004ae8a0(*(s32 *)(self + 5) + 56, 2004, *(s32 *)(self + 5));
+    comp_text->add_replacement(this->competition->name, 2004, (s32)this->competition);
+    comp_text->add_replacement(this->competition->short_name, 2004, (s32)this->competition);
 }

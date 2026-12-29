@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0053a980(void *dst, u32 arg2_unused, void *src)
+void pack_staff_attributes(void *dst, Person *person, void *src)
 {
     u8 *d;
     u8 *s;

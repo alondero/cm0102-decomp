@@ -1,14 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-
-u8 __stdcall fn_006cb930(s8 a1, s8 a2)
+u8 __stdcall fn_006cb930(s8 side, s8 row)
 {
-    if (a1 == 1) {
-        if (a2 < 3) {
+    if (side == 1) {
+        if (row < 3) {
             goto L5_l;
         }
     } else {
-        if (a1 == 0 && a2 > 8) {
+        if (side == 0 && row > 8) {
             goto L5_l;
         }
     }

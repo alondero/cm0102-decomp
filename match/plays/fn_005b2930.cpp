@@ -1,83 +1,55 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc3b8[];
-extern "C" u8 g_009cc3dc[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
+struct T {
+    void set_slot_player(s32, s32, s32);  // fn_005b2ba0
+};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    u32 fn_005b2930(s32, s8);
-    void fn_005b2ba0(s32, s32, s32);
-    void fn_005b7160();
-};
 
-u32 T::fn_005b2930(s32 a1, s8 a2)
+Formation *Formation::load_formation_for_side(s32 match, s8 side)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    v3 = 0;
-    if (a1 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009cc3dc, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 181);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
-        return self;
+    s32 *pointer;
+    s16 *slot_pair;
+    s32 club_index;
+    s32 slot = 0;
+    if (match == 0) {
+        REPORT_ERROR(formation_source, 181);
+        return this;
     }
-    if (a2 == 0) {
-        v6 = *(s32 *)(a1 + 4);
+    if (side == 0) {
+        club_index = *(s32 *)(match + 4);
     } else {
-        v6 = *(s32 *)a1;
+        club_index = *(s32 *)match;
     }
-    fn_0066f4e0(self, (u32)g_009cc3b8, *(s8 *)(*(s32 *)g_00ae23b4 + v6 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v6 * 581 + 82), *(s32 *)g_00ae23b4 + v6 * 581 + 56);
-    v5 = self + 323;
-    *(s8 *)(self + 51) = 0;
-    *(s8 *)(self + 101) = 0;
-    *(s32 *)v5 = 0;
-    *(s32 *)(v5 + 4) = 0;
-    *(s16 *)(v5 + 8) = 0;
-    *(s8 *)(v5 + 10) = 0;
-    v2 = a1 + a2 * 1573;
-    v4 = v2 + 362;
+    format_text((char *)this, g_009cc3b8, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+    s32 text_pos = (s32)&this->slot_positions[11];
+    this->field_33 = 0;
+    this->field_65 = 0;
+    *(s32 *)text_pos = 0;
+    *(s32 *)(text_pos + 4) = 0;
+    *(s16 *)(text_pos + 8) = 0;
+    *(s8 *)(text_pos + 10) = 0;
+    s32 slot_base = match + side * 1573;
+    slot_pair = (s16 *)(slot_base + 362);
     do {
-        ((T *)self)->fn_005b2ba0(v3, *(s16 *)(v4 - 22), 0);
-        ((T *)self)->fn_005b2ba0(v3, *(s16 *)v4, 1);
-        v3 = v3 + 1;
-        v4 = v4 + 2;
-    } while (v3 < 11);
-    v1 = self + 0x188b;
-    *(s32 *)(self + 1412) = *(s32 *)(v2 + 384);
-    *(s32 *)v1 = 0x15552221;
-    *(s32 *)(v1 + 4) = 10;
-    memcpy((s32 *)(v1 + 8), (s32 *)v1, 80);
-    *(s32 *)(self + 1460) = 0x12121212;
-    *(s32 *)(self + 1464) = 0x12121212;
-    *(s16 *)(self + 1468) = 0x1212;
-    *(s8 *)(self + 1470) = 18;
-    memset((s32 *)(self + 1471), -1, 44);
-    ((T *)self)->fn_005b7160();
-    *(s32 *)(self + 0x1883) = 0;
-    *(s32 *)(self + 0x1887) = 0;
-    *(s32 *)(self + 0x187f) = 1;
-    return self;
+        ((T *)this)->set_slot_player(slot, slot_pair[-11], 0);
+        ((T *)this)->set_slot_player(slot, *slot_pair, 1);
+        slot++;
+        slot_pair++;
+    } while (slot < 11);
+    pointer = (s32 *)((s32)this + 0x188b);
+    this->tactic_flags = *(s32 *)(slot_base + 384);
+    *pointer = 0x15552221;
+    pointer[1] = 10;
+    memcpy(pointer + 2, pointer, 80);
+    this->field_5b4 = 0x12121212;
+    this->field_5b8 = 0x12121212;
+    this->field_5bc = 0x1212;
+    this->field_5be = 18;
+    memset(this->field_5bf, -1, 44);
+    rebuild_position_grid();
+    this->field_1883 = 0;
+    this->field_1887 = 0;
+    this->is_side_loaded = 1;
+    return this;
 }

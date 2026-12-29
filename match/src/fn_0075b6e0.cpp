@@ -1,78 +1,63 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00b7431c[];
-extern "C" u8 g_00b74430[];
-s16 fn_005b7d20(s32);
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-s32 fn_00757fa0(s32);
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    s32 fn_00735870(s32, s32, s32);
-    void fn_0075b6e0(s32, s32, s8, s8, s32);
-    void fn_00785790(s8, s32);
-    void fn_007861e0(s32, s32);
-    s32 fn_007dab90(s32, s32, s32);
+    void set_value(s8, s32);  // fn_00785790
 };
+extern "C" u8 g_00b7431c[];
+namespace here {
+    s32 fn_00757fa0(s32);
+}
 
-void T::fn_0075b6e0(s32 a1, s32 a2, s8 a3, s8 a4, s32 a5)
+void Media::add_signing_reaction_news(Person *person, Club *club, s8 source, s8 detail, Person *spokesman)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    if (a1 != 0 && *(s32 *)(a1 + 26) != 0) {
-        v9 = *(s32 *)(a1 + 57);
-        if (v9 != 0 && *(s32 *)(v9 + 207) != 0 && *(s32 *)(v9 + 105) != 0 && *(s32 *)(a1 + 97) != 0 && (a5 != 0 || a3 != 2)) {
-            Message o_frame(3045, 0);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(a1 + 4) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(a1 + 8) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(a1 + 12) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)*(s32 *)(a1 + 57));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, fn_0090cfc0(2));
-            v6 = fn_00757fa0(a1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, v6);
-            v8 = *(s32 *)(a2 + 83);
-            if (v8 != 0) {
-                v5 = ((T *)*(s32 *)g_00b74430)->fn_007dab90(a2, v6, *(s32 *)v8);
+    Person *manager;
+    s32 pundit;
+    Nation *nation;
+    Club *club_2;
+    if (person != 0 && person->nation != 0) {
+        club_2 = person->club;
+        if (club_2 != 0 && club_2->manager != 0 && club_2->stadium != 0 && person->player != 0 && (spokesman != 0 || source != 2)) {
+            Message message(3045, 0);
+            ((T *)&message)->set_value(0, *(s32 *)person);
+            ((T *)&message)->set_value(1, person->first_name->id);
+            ((T *)&message)->set_value(2, person->second_name->id);
+            ((T *)&message)->set_value(3, person->common_name->id);
+            ((T *)&message)->set_value(4, *(s32 *)person->club);
+            ((T *)&message)->set_value(5, random_below(2));
+            s32 type = here::fn_00757fa0((s32)person);
+            ((T *)&message)->set_value(6, type);
+            nation = club->nation;
+            if (nation != 0) {
+                pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, type, *(s32 *)nation);
             } else {
-                v5 = ((T *)*(s32 *)g_00b74430)->fn_007dab90(a2, v6, -1);
+                pundit = ((RbArgentina2 *)pundit_manager)->pick_pundit(club, type, -1);
             }
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, v5);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, fn_005b7d20(*(s32 *)(a1 + 97)));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, a3);
-            v4 = 0;
-            if (fn_00600a50(*(s32 *)(a1 + 57), 0, 1, 0, 0) == 0) {
-                v4 = ((T *)self)->fn_00735870(*(s32 *)(*(s32 *)(a1 + 57) + 207), a1, 130);
+            ((T *)&message)->set_value(7, pundit);
+            ((T *)&message)->set_value(8, get_player_position_mask(person->player));
+            ((T *)&message)->set_value(9, source);
+            s32 manager_response = 0;
+            if (is_managed_by_human(person->club, 0, 1, 0, 0) == 0) {
+                manager_response = choose_manager_response(person->club->manager, person, 130);
             }
-            v1 = 10;
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, v4);
-            if (a3 == 2) {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, *(s32 *)a5);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, *(s32 *)(*(s32 *)(a5 + 4) + 51));
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, *(s32 *)(*(s32 *)(a5 + 8) + 51));
- ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, *(s32 *)(*(s32 *)(a5 + 12) + 51));
+            s8 count = 10;
+            ((T *)&message)->set_value(count++, manager_response);
+            if (source == 2) {
+                ((T *)&message)->set_value(count++, *(s32 *)spokesman);
+                ((T *)&message)->set_value(count++, spokesman->first_name->id);
+                ((T *)&message)->set_value(count++, spokesman->second_name->id);
+ ((T *)&message)->set_value(count++, spokesman->common_name->id);
             }
-            v3 = 0;
-            if (*(s16 *)(a2 + 128) > 0x1c52) {
-                v3 = 1;
+            s32 value = 0;
+            if (club->reputation > 0x1c52) {
+                value = 1;
             }
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, v3);
-            v2 = *(s32 *)(*(s32 *)(a1 + 57) + 207);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, *(s32 *)v2);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, *(s32 *)(*(s32 *)(v2 + 4) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, *(s32 *)(*(s32 *)(v2 + 8) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, *(s32 *)(*(s32 *)(v2 + 12) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v1++, a4);
-            ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)(a1 + 57));
+            ((T *)&message)->set_value(count++, value);
+            manager = person->club->manager;
+            ((T *)&message)->set_value(count++, *(s32 *)manager);
+            ((T *)&message)->set_value(count++, manager->first_name->id);
+            ((T *)&message)->set_value(count++, manager->second_name->id);
+            ((T *)&message)->set_value(count++, manager->common_name->id);
+            ((T *)&message)->set_value(count++, detail);
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, person->club);
         }
     }
 }

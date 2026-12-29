@@ -1,38 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_0094b5d6(s32, s32, s32);
-
-extern "C" u32 fn_0094af9e(s32 a1)
+extern "C" u32 fn_0094af9e(s32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v1 = 0;
-    v5 = *(s32 *)(a1 + 12);
-    if ((s8)(v5 & 3) == 2) {
-        v1 = 0;
-        if ((s16)(v5 & 264) != 0) {
-            v4 = *(s32 *)(a1 + 8);
-            v3 = *(s32 *)a1 - v4;
-            v1 = 0;
-            if (v3 > 0) {
-                if (fn_0094b5d6(*(s32 *)(a1 + 16), v4, v3) == v3) {
-                    v2 = *(s32 *)(a1 + 12);
-                    v1 = 0;
-                    if ((s8)(v2 & 128) != 0) {
-                        *(s32 *)(a1 + 12) = v2 & 0xfffffffdu;
-                        v1 = 0;
+    char *text;
+    s32 result = 0;
+    s32 value_2 = *(s32 *)(value + 12);
+    if ((s8)(value_2 & 3) == 2) {
+        result = 0;
+        if ((s16)(value_2 & 264) != 0) {
+            text = (char *)*(s32 *)(value + 8);
+            s32 value_3 = *(s32 *)value - (s32)text;
+            result = 0;
+            if (value_3 > 0) {
+                if (fn_0094b5d6(*(s32 *)(value + 16), text, value_3) == value_3) {
+                    s32 value_4 = *(s32 *)(value + 12);
+                    result = 0;
+                    if ((s8)(value_4 & 128) != 0) {
+                        *(s32 *)(value + 12) = value_4 & 0xfffffffdu;
+                        result = 0;
                     }
                 } else {
-                    *(s32 *)(a1 + 12) = *(s32 *)(a1 + 12) | 32;
-                    v1 = -1;
+                    *(s32 *)(value + 12) = *(s32 *)(value + 12) | 32;
+                    result = -1;
                 }
             }
         }
     }
-    *(s32 *)(a1 + 4) = 0;
-    *(s32 *)a1 = *(s32 *)(a1 + 8);
-    return v1;
+    *(s32 *)(value + 4) = 0;
+    *(s32 *)value = *(s32 *)(value + 8);
+    return result;
 }

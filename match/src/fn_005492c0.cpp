@@ -1,50 +1,38 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00adadfc[];
-extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00b63d28[];
-struct T {
-    s32 fn_004a4850(s32);
-    s8 fn_0062c400(s32);
-};
 
-u8 fn_005492c0(s32 a1)
+u8 has_enough_attackers(Club *club)
 {
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v2 = 0;
-    if (a1 == 0) {
+    Person *person;
+    Person **squad;
+    char *club_record;
+    s8 count = 0;
+    if (club == 0) {
         return 0;
     }
-    if (*(s32 *)(a1 + 87) != 0 && *(s32 *)(*(s32 *)g_00adadfc + *(s32 *)*(s32 *)(a1 + 87) * 4) != 0 && *(s32 *)(*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)*(s32 *)(a1 + 87) * 4) + 8) != 0) {
-        v7 = ((T *)*(s32 *)(*(s32 *)(*(s32 *)g_00adadfc + *(s32 *)*(s32 *)(a1 + 87) * 4) + 8))->fn_004a4850(a1);
-        if (v7 != 0 && *(u8 *)(v7 + 4) != 0 && (double)(*(u8 *)(v7 + 105) / *(u8 *)(v7 + 4)) < 1.5) {
+    if (club->division != 0 && ((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] != 0 && *(s32 *)(((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] + 8) != 0) {
+        club_record = ((CompStats *)*(s32 *)(((s32 *)*(s32 *)g_00adadfc)[*(s32 *)club->division] + 8))->find_club_record(club);
+        if (club_record != 0 && *(u8 *)(club_record + 4) != 0 && (double)(*(u8 *)(club_record + 105) / *(u8 *)(club_record + 4)) < 1.5) {
             return 0;
         }
     }
-    v4 = *(s16 *)(a1 + 128) / 65 + 40;
-    if (v4 < 40) {
-        v4 = 40;
+    s16 min_ability = club->reputation / 65 + 40;
+    if (min_ability < 40) {
+        min_ability = 40;
     } else {
-        if (v4 > 150) {
-            v4 = 150;
+        if (min_ability > 150) {
+            min_ability = 150;
         }
     }
-    v6 = a1 + 215;
-    v3 = 50;
-    do {
-        v5 = *(s32 *)v6;
-        if (v5 != 0 && *(s32 *)(v5 + 97) != 0 && *(s8 *)(*(s32 *)(v5 + 97) + 21) == 20 && ((T *)*(s32 *)g_00b63d28)->fn_0062c400(v5) != 2 && *(s32 *)v5 < *(s32 *)g_00ae2364 && *(s16 *)(*(s32 *)(v5 + 97) + 5) > v4) {
-            v2 = v2 + 1;
+    squad = club->squad;
+    for (s32 left = 50; left != 0; left--) {
+        person = *squad;
+        if (person != 0 && person->player != 0 && person->player->attacker == 20 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2 && *(s32 *)person < person_count && person->player->current_ability > min_ability) {
+            count++;
         }
-        v6 = v6 + 4;
-        v3 = v3 - 1;
-    } while (v3 != 0);
-    v1 = v2 > 1;
-    return v1;
+        squad++;
+    }
+    s8 result = count > 1;
+    return result;
 }

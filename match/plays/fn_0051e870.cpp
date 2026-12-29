@@ -1,140 +1,108 @@
-#include "match.h"
+#include "game.h"
+SLOT(36, V90_0, s32, (s32, s32));
 
-struct T {
-    void fn_0051e870(s16, s16);
-};
-struct V90_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual s32 call(s32, s32); };
-
-void T::fn_0051e870(s16 a1, s16 a2)
+void Cup::swap_home_and_away(s16 round, s16 tie)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s16 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s16 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s16 v17;
-    s16 v18;
-    s16 v19;
-    s16 v20;
-    s32 v21;
-    s16 v22;
-    s32 v23;
-    s32 v24;
-    s16 v25;
-    s32 v26;
-    s16 v27;
-    s32 v28;
-    s16 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s16 v33;
-    if (a2 != -1) {
-        v2 = a2 + 1;
+    s16 value;
+    s16 *pointer;
+    s16 *pointer_2;
+    s16 *pointer_3;
+    s16 *pointer_4;
+    char *entrants;
+    if (tie != -1) {
+        value = tie + 1;
     } else {
-        a2 = 0;
-        v2 = *(s16 *)(*(s32 *)(self + 163) + a1 * 104 + 26);
+        tie = 0;
+        value = *(s16 *)(this->round_table + round * 104 + 26);
     }
-    v20 = *(s16 *)(*(s32 *)(self + 163) + a1 * 104 + 11);
-    if ((s8)(v20 & 1) != 0) {
-        if (a2 < v2) {
-            v23 = a2 * 53;
-            v21 = v2 - a2;
+    s16 value_2 = *(s16 *)(this->round_table + round * 104 + 11);
+    if ((s8)(value_2 & 1) != 0) {
+        if (tie < value) {
+            s32 value_3 = tie * 53;
+            s32 count = value - tie;
             do {
-                v30 = *(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v23;
-                v33 = *(s16 *)v30;
-                if (v33 != -1) {
-                    v29 = *(s16 *)(v30 + 2);
-                    if (v29 != -1) {
-                        v31 = *(s32 *)(self + 167);
-                        v28 = *(s32 *)(v31 + v29 * 6);
-                        v32 = ((V90_0 *)self)->call(*(s32 *)(v31 + v33 * 6), v28);
-                        if (v32 != 0 && v32 == v28) {
-                            v24 = *(s32 *)(*(s32 *)(self + 173) + a1 * 4);
-                            v27 = *(s16 *)(v24 + v23);
-                            v22 = *(s16 *)(v24 + v23 + 10);
-                            v26 = v24 + v23;
-                            v25 = *(s16 *)(v26 + 14);
-                            *(s16 *)v26 = *(s16 *)(v26 + 2);
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v23 + 14) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v23 + 16);
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v23 + 10) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v23 + 12);
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v23 + 2) = v27;
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v23 + 16) = v25;
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v23 + 12) = v22;
+                pointer_4 = (s16 *)(((s32 *)this->round_ties)[round] + value_3);
+                s16 value_4 = *pointer_4;
+                if (value_4 != -1) {
+                    s16 value_5 = pointer_4[1];
+                    if (value_5 != -1) {
+                        entrants = this->entrants;
+                        s32 value_6 = *(s32 *)((s32)entrants + value_5 * 6);
+                        s32 value_7 = ((V90_0 *)(s32)this)->call(*(s32 *)((s32)entrants + value_4 * 6), value_6);
+                        if (value_7 != 0 && value_7 == value_6) {
+                            s32 round_ty = ((s32 *)this->round_ties)[round];
+                            s16 value_8 = *(s16 *)(round_ty + value_3);
+                            s16 value_9 = *(s16 *)(round_ty + value_3 + 10);
+                            pointer_3 = (s16 *)(round_ty + value_3);
+                            s16 value_10 = pointer_3[7];
+                            *pointer_3 = pointer_3[1];
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_3 + 14) = *(s16 *)(((s32 *)this->round_ties)[round] + value_3 + 16);
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_3 + 10) = *(s16 *)(((s32 *)this->round_ties)[round] + value_3 + 12);
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_3 + 2) = value_8;
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_3 + 16) = value_10;
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_3 + 12) = value_9;
                         }
                     }
                 }
-                v23 = v23 + 53;
-                v21 = v21 - 1;
-            } while (v21 != 0);
+                value_3 += 53;
+                count--;
+            } while (count != 0);
             return;
         }
-    } else if ((s8)(v20 & 8) != 0) {
-        if (a2 < v2) {
-            v15 = a2 * 53;
-            v12 = v2 - a2;
+    } else if ((s8)(value_2 & 8) != 0) {
+        if (tie < value) {
+            s32 value_11 = tie * 53;
+            s32 count_2 = value - tie;
             do {
-                v16 = *(s32 *)(*(s32 *)(self + 173) + a1 * 4);
-                v18 = *(s16 *)(v16 + v15);
-                v14 = v16 + v15;
-                if (v18 != -1) {
-                    v19 = *(s16 *)(v14 + 2);
-                    if (v19 != -1 && *(s8 *)(*(s32 *)(self + 167) + v18 * 6 + 4) < *(s8 *)(*(s32 *)(self + 167) + v19 * 6 + 4)) {
-                        v17 = *(s16 *)(v14 + 14);
-                        v13 = *(s16 *)(v14 + 10);
-                        *(s16 *)v14 = *(s16 *)(v14 + 2);
-                        *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v15 + 14) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v15 + 16);
-                        *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v15 + 10) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v15 + 12);
-                        *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v15 + 2) = v18;
-                        *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v15 + 16) = v17;
-                        *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v15 + 12) = v13;
+                s32 round_ty_2 = ((s32 *)this->round_ties)[round];
+                s16 value_12 = *(s16 *)(round_ty_2 + value_11);
+                pointer_2 = (s16 *)(round_ty_2 + value_11);
+                if (value_12 != -1) {
+                    s16 value_13 = pointer_2[1];
+                    if (value_13 != -1 && *(s8 *)((s32)this->entrants + value_12 * 6 + 4) < *(s8 *)((s32)this->entrants + value_13 * 6 + 4)) {
+                        s16 value_14 = pointer_2[7];
+                        s16 value_15 = pointer_2[5];
+                        *pointer_2 = pointer_2[1];
+                        *(s16 *)(((s32 *)this->round_ties)[round] + value_11 + 14) = *(s16 *)(((s32 *)this->round_ties)[round] + value_11 + 16);
+                        *(s16 *)(((s32 *)this->round_ties)[round] + value_11 + 10) = *(s16 *)(((s32 *)this->round_ties)[round] + value_11 + 12);
+                        *(s16 *)(((s32 *)this->round_ties)[round] + value_11 + 2) = value_12;
+                        *(s16 *)(((s32 *)this->round_ties)[round] + value_11 + 16) = value_14;
+                        *(s16 *)(((s32 *)this->round_ties)[round] + value_11 + 12) = value_15;
                     }
                 }
-                v15 = v15 + 53;
-                v12 = v12 - 1;
-            } while (v12 != 0);
+                value_11 += 53;
+                count_2--;
+            } while (count_2 != 0);
             return;
         }
-    } else if (*(s32 *)(self + 36) != -1 && a2 < v2) {
-        v5 = a2 * 53;
-        v1 = v2 - a2;
+    } else if (this->field_24 != -1 && tie < value) {
+        s32 value_16 = tie * 53;
+        s32 count_3 = value - tie;
         do {
-            v6 = *(s32 *)(*(s32 *)(self + 173) + a1 * 4);
-            v8 = *(s16 *)(v6 + v5);
-            v4 = v6 + v5;
-            if (v8 != -1) {
-                v9 = *(s16 *)(v4 + 2);
-                if (v9 != -1) {
-                    v11 = *(s32 *)(*(s32 *)(self + 167) + v9 * 6);
-                    if (v11 != 0) {
-                        v10 = *(s32 *)(v11 + 105);
-                        if (v10 != 0 && *(s32 *)v10 == *(s32 *)(self + 36)) {
-                            v7 = *(s16 *)(v4 + 14);
-                            v3 = *(s16 *)(v4 + 10);
-                            *(s16 *)v4 = v9;
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v5 + 14) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v5 + 16);
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v5 + 10) = *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v5 + 12);
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v5 + 2) = v8;
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v5 + 16) = v7;
-                            *(s16 *)(*(s32 *)(*(s32 *)(self + 173) + a1 * 4) + v5 + 12) = v3;
+            s32 round_ty_3 = ((s32 *)this->round_ties)[round];
+            s16 value_17 = *(s16 *)(round_ty_3 + value_16);
+            pointer = (s16 *)(round_ty_3 + value_16);
+            if (value_17 != -1) {
+                s16 value_18 = pointer[1];
+                if (value_18 != -1) {
+                    s32 value_19 = *(s32 *)((s32)this->entrants + value_18 * 6);
+                    if (value_19 != 0) {
+                        s32 value_20 = *(s32 *)(value_19 + 105);
+                        if (value_20 != 0 && *(s32 *)value_20 == this->field_24) {
+                            s16 value_21 = pointer[7];
+                            s16 value_22 = pointer[5];
+                            *pointer = value_18;
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_16 + 14) = *(s16 *)(((s32 *)this->round_ties)[round] + value_16 + 16);
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_16 + 10) = *(s16 *)(((s32 *)this->round_ties)[round] + value_16 + 12);
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_16 + 2) = value_17;
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_16 + 16) = value_21;
+                            *(s16 *)(((s32 *)this->round_ties)[round] + value_16 + 12) = value_22;
                         }
                     }
                 }
             }
-            v5 = v5 + 53;
-            v1 = v1 - 1;
-        } while (v1 != 0);
+            value_16 += 53;
+            count_3--;
+        } while (count_3 != 0);
     }
 }

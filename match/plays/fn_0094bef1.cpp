@@ -1,37 +1,36 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" __declspec(dllimport) s32 __stdcall HeapSize(s32, s32, s32);
 extern "C" s32 g_00de4400;
-extern "C" s32 g_00de4404;
-extern "C" s32 fn_00948b90(s32);
-extern "C" s32 fn_009498eb(s32, s32, s32);
+#pragma pack(1)
+namespace here {
+    s32 fn_00948b90(s32) throw();
+}
 
-extern "C" u32 fn_0094bef1(s32 a1)
+extern "C" u32 fn_0094bef1(s32 value)
 {
-    u8 whole_frame[16];
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = g_00de4404;
-    if (v3 == 3) {
-        if (fn_00948b90(a1) != 0) {
-            v1 = *(s32 *)(a1 - 4) - 9;
+    struct Frame {
+        u8 unused[4];
+        s32 value_2;
+        s32 value_3;
+        u8 unused_2[4];
+    } frame;
+    s32 result;
+    s32 active_heap_kind_2 = active_heap_kind;
+    if (active_heap_kind_2 == 3) {
+        if (here::fn_00948b90(value) != 0) {
+            result = *(s32 *)(value - 4) - 9;
         } else {
-            v1 = HeapSize(g_00de4400, 0, a1);
+            result = HeapSize(g_00de4400, 0, value);
         }
     } else {
-        if (v3 == 2) {
-            v2 = fn_009498eb(a1, (u32)&(*(s32 *)(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 8)));
-            if (v2 != 0) {
-                v1 = *(u8 *)v2 * 16;
-                goto L10_l;
+        if (active_heap_kind_2 == 2) {
+            s32 value_4 = fn_009498eb(value, (u32)&frame.value_2, (u32)&frame.value_3);
+            if (value_4 != 0) {
+                result = *(u8 *)value_4 * 16;
+                return result;
             }
         }
-        v1 = HeapSize(g_00de4400, 0, a1);
+        result = HeapSize(g_00de4400, 0, value);
     }
-L10_l:;
-    ;
-    return v1;
+    return result;
 }

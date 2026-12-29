@@ -1,76 +1,65 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_00b679fc;
-
-s32 fn_006834f0(s32 a1, s32 a2)
+s32 compare_table_stats(s32 left, s32 right)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    u32 v6;
-    s8 v7;
-    s16 v8;
-    s16 v9;
-    if (*(s32 *)a1 != 0 && *(s32 *)a2 != 0) {
-        v8 = *(s16 *)(a1 + 25);
-        v9 = *(s16 *)(a2 + 25);
-        if (v8 != v9) {
-            v4 = v9;
-            v5 = v8;
+    s8 *sort_rules;
+    League *sorting_league_2;
+    s32 value;
+    s32 value_2;
+    if (*(s32 *)left != 0 && *(s32 *)right != 0) {
+        s16 value_3 = *(s16 *)(left + 25);
+        s16 value_4 = *(s16 *)(right + 25);
+        if (value_3 != value_4) {
+            value = value_4;
+            value_2 = value_3;
         } else {
-            v2 = g_00b679fc;
-            v3 = -v2 - 197;
-            v1 = v2 + 197;
+            sorting_league_2 = sorting_league;
+            s32 value_5 = -(s32)sorting_league_2 - 197;
+            sort_rules = &sorting_league_2->sort_rules;
             while (1) {
-                v7 = *(s8 *)v1;
-                if (v7 != 0) {
-                    v6 = v7 - 1;
-                    switch ((s32)v6) {
+                s8 value_6 = *sort_rules;
+                if (value_6 != 0) {
+                    u32 value_7 = value_6 - 1;
+                    switch ((s32)value_7) {
                     case 0:
-                        v5 = *(s16 *)(a1 + 21) - *(s16 *)(a1 + 23);
-                        v4 = *(s16 *)(a2 + 21) - *(s16 *)(a2 + 23);
-                        if (v5 != v4) {
-                            goto L4_l;
+                        value_2 = *(s16 *)(left + 21) - *(s16 *)(left + 23);
+                        value = *(s16 *)(right + 21) - *(s16 *)(right + 23);
+                        if (value_2 != value) {
+                            return value - value_2;
                         }
                         break;
                     case 1:
-                        v5 = *(s16 *)(a1 + 21);
-                        v4 = *(s16 *)(a2 + 21);
-                        if (v5 != v4) {
-                            goto L4_l;
+                        value_2 = *(s16 *)(left + 21);
+                        value = *(s16 *)(right + 21);
+                        if (value_2 != value) {
+                            return value - value_2;
                         }
                         break;
                     case 4:
-                        v5 = *(s16 *)(a1 + 49);
-                        v4 = *(s16 *)(a2 + 49);
-                        if (v5 != v4) {
-                            goto L4_l;
+                        value_2 = *(s16 *)(left + 49);
+                        value = *(s16 *)(right + 49);
+                        if (value_2 != value) {
+                            return value - value_2;
                         }
                         break;
                     case 2:
-                        v5 = *(s8 *)(a1 + 18);
-                        v4 = *(s8 *)(a2 + 18);
-                        if (v5 != v4) {
-                            goto L4_l;
+                        value_2 = *(s8 *)(left + 18);
+                        value = *(s8 *)(right + 18);
+                        if (value_2 != value) {
+                            return value - value_2;
                         }
                         break;
                     }
-                    v1 = v1 + 1;
-                    if (v3 + v1 >= 4) {
-                        goto L17_l;
+                    sort_rules++;
+                    if (value_5 + (s32)sort_rules >= 4) {
+                        return 0;
                     }
                 } else {
-                    goto L17_l;
+                    return 0;
                 }
             }
         }
-    L4_l:;
-        ;
-        return v4 - v5;
+        return value - value_2;
     }
-L17_l:;
-    ;
     return 0;
 }

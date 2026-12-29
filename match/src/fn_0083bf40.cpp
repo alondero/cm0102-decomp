@@ -1,35 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-struct T {
-    s16 fn_0083bf40(s32);
-};
-
-s16 T::fn_0083bf40(s32 a1)
+s16 ShortlistManager::get_club_spending_reputation(Club *club)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s32 v2;
-    s16 v3;
-    s16 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v2 = *(s32 *)a1 * 9 + *(s32 *)(self + 220);
-    *(s16 *)(v2 + 5) = *(s32 *)(a1 + 115) / 10 + 0x1194;
-    if (fn_00600a50(a1, 1, 1, 0, 0) == 0) {
-        v7 = *(s32 *)(a1 + 207);
-        if (v7 != 0) {
-            *(s16 *)(v2 + 5) = (s32)(((float)(*(s8 *)(v7 + 87) - *(s8 *)(*(s32 *)(v7 + 105) + 29)) * 0.0125 + 1.0) * (double)*(s16 *)(v2 + 5));
+    Person *chairman;
+    Person *manager;
+    s32 record = *(s32 *)club * 9 + (s32)this->club_budgets;
+    *(s16 *)(record + 5) = club->attendance / 10 + 0x1194;
+    if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
+        manager = club->manager;
+        if (manager != 0) {
+            *(s16 *)(record + 5) = (s32)(((float)(manager->ambition - manager->non_player->patience) * 0.0125 + 1.0) * (double)*(s16 *)(record + 5));
         }
     }
-    v6 = *(s32 *)(a1 + 191);
-    if (v6 != 0) {
-        if (*(s32 *)(v6 + 105) != 0) {
-            v4 = (s32)(((float)(*(s8 *)(v6 + 87) - *(s8 *)(*(s32 *)(v6 + 105) + 29)) / 60.0 + 1.0) * (double)*(s16 *)(v2 + 5));
-            *(s16 *)(v2 + 5) = v4;
-            *(s16 *)(v2 + 5) = (s32)(((float)(*(s8 *)(*(s32 *)(*(s32 *)(a1 + 191) + 105) + 32) - 10) * 0.025 + 1.0) * (double)v4);
+    chairman = club->chairman;
+    if (chairman != 0) {
+        if (chairman->non_player != 0) {
+            s16 adjusted = (s32)(((float)(chairman->ambition - chairman->non_player->patience) / 60.0 + 1.0) * (double)*(s16 *)(record + 5));
+            *(s16 *)(record + 5) = adjusted;
+            *(s16 *)(record + 5) = (s32)(((float)(club->chairman->non_player->resources - 10) * 0.025 + 1.0) * (double)adjusted);
         }
     }
-    return *(s16 *)(v2 + 5) = *(s16 *)(a1 + 128) > *(s16 *)(v2 + 5) ? *(s16 *)(a1 + 128) : (*(s16 *)(v2 + 5) > 10000 ? 10000 : *(s16 *)(v2 + 5));
+    return *(s16 *)(record + 5) = club->reputation > *(s16 *)(record + 5) ? club->reputation : (*(s16 *)(record + 5) > 10000 ? 10000 : *(s16 *)(record + 5));
 }

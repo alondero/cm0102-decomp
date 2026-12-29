@@ -1,12 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cc2c4[];
-extern "C" u8 g_00ae1dac[];
-
-u32 fn_005e5cd0(s16 a1)
+u32 get_font_height(s16 font)
 {
-    if (*(s32 *)g_009cc2c4 != -1) {
-        switch (a1) {
+    if (current_font != -1) {
+        switch (font) {
         case 0:
         case 1:
             return 15;
@@ -26,9 +23,9 @@ u32 fn_005e5cd0(s16 a1)
             return 0;
         }
     } else {
-        if (a1 == -1) {
+        if (font == -1) {
             return 0;
         }
-        return *(s32 *)((u32)g_00ae1dac + a1 * 0x1404);
+        return *(s32 *)((u32)font_table + font * 0x1404);
     }
 }

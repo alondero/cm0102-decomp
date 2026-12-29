@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_005d5a40();
-};
-
-u8 T::fn_005d5a40()
+u8 Game::get_byte_3e()
 {
     u8 *self = (u8 *)this;
     return self[0x3e];

@@ -1,35 +1,29 @@
-#include "match.h"
-
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_007c6d40();
+#include "game.h"
 struct T {
-    s32 fn_007c6a30(s32, u8, s8, s32);
-    s32 fn_007c6ca0(s32, s8, s8, s32);
+    s32 add_language_record(s32, u8, s8, s32);  // fn_007c6a30
 };
+namespace here {
+    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 
-s32 T::fn_007c6ca0(s32 a1, s8 a2, s8 a3, s32 a4)
+s32 PlayerStats::improve_language(Person *person, s8 language, s8 amount, s32 resort)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    v5 = *(s32 *)(self + 60);
-    if (v5 == 0) {
-        return ((T *)self)->fn_007c6a30(a1, a2, a3, a4);
+    u8 text[8];
+    char *records;
+    records = this->language_records;
+    if (records == 0) {
+        return ((T *)this)->add_language_record((s32)person, language, amount, resort);
     }
-    *(s32 *)local_8 = *(s32 *)a1;
-    *(s8 *)(local_8 + 4) = a2;
-    v2 = fn_00946464((u32)local_8, v5, *(s32 *)(self + 68), 6, (u32)fn_007c6d40);
-    if (v2 != 0) {
-        v3 = *(s8 *)(v2 + 5) += a3;
-        if (v3 > 10) {
-            *(s8 *)(v2 + 5) = 10;
+    *(s32 *)text = *(s32 *)person;
+    *(s8 *)&text[4] = language;
+    s32 found = here::fn_00946464((u32)text, (s32)records, this->language_count, 6, (u32)compare_language_records);
+    if (found != 0) {
+        s8 level = *(s8 *)(found + 5) += amount;
+        if (level > 10) {
+            *(s8 *)(found + 5) = 10;
         }
-        return v2;
+        return found;
     }
-    v1 = ((T *)self)->fn_007c6a30(a1, a2, a3, a4);
-    return v1;
+    s32 result = ((T *)this)->add_language_record((s32)person, language, amount, resort);
+    return result;
 }

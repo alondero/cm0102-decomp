@@ -1,26 +1,25 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_00547c50(u32 object, u32 target)
+void remove_disliked_person(Person *object, Person *target)
 {
-    u32 table;
+    Preferences *table;
     if (!object) {
         0;
         return;
     }
-    table = *(u32 *)(object + 0x65);
+    table = object->preferences;
     if (!table || !target) {
         table;
         return;
     }
-    if (*(u32 *)(table + 0x28) == target) {
-        *(u32 *)(table + 0x28) = 0;
+    if (table->disliked_staff[0] == target) {
+        table->disliked_staff[0] = 0;
     } else {
-        if (*(u32 *)(table + 0x2c) == target) {
-            *(u32 *)(table + 0x2c) = 0;
+        if (table->disliked_staff[1] == target) {
+            table->disliked_staff[1] = 0;
         } else {
-            if (*(u32 *)(table + 0x30) == target) {
-                *(u32 *)(table + 0x30) = 0;
+            if (table->disliked_staff[2] == target) {
+                table->disliked_staff[2] = 0;
             }
         }
     }

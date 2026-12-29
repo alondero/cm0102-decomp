@@ -1,47 +1,36 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00683410();
-struct T {
-    void fn_006471a0(s16);
-    void fn_00682b30(s32);
-};
-
-void T::fn_006471a0(s16 a1)
+void League::sort_teams_level_on_points(s16 points)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    s16 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s16 v6;
-    v3 = 0;
-    v2 = 0;
-    ((T *)self)->fn_00682b30(*(s32 *)(self + 177));
-    v6 = *(s16 *)(self + 62);
-    if (v6 > 0) {
-        v4 = *(s32 *)(self + 177);
-        v5 = v6;
-        v2 = 0;
-        v3 = 0;
+    s32 first_entry = 0;
+    s16 tied_count = 0;
+    rank_head_to_head(this->table_entries);
+    s16 team_count = this->team_count;
+    if (team_count > 0) {
+        s32 table_entries = (s32)this->table_entries;
+        s32 count = team_count;
+        tied_count = 0;
+        first_entry = 0;
         do {
-            if (*(s16 *)(v4 + 25) == a1) {
-                if (v3 == 0) {
-                    v3 = v4;
+            if (*(s16 *)(table_entries + 25) == points) {
+                if (first_entry == 0) {
+                    first_entry = table_entries;
                 }
-                v2 = v2 + 1;
+                tied_count++;
             }
-            v4 = v4 + 59;
-            v5 = v5 - 1;
-        } while (v5 != 0);
+            table_entries += 59;
+            count--;
+        } while (count != 0);
     }
-    fn_00945333(v3, v2, 59, (u32)fn_00683410);
-    v1 = 0;
-    if (*(s16 *)(self + 62) > 0) {
+    here::fn_00945333(first_entry, tied_count, 59, (u32)compare_table_rows_by_name);
+    s16 count_2 = 0;
+    if (this->team_count > 0) {
         do {
-            *(s8 *)(v1 * 59 + *(s32 *)(self + 177) + 4) = v1;
-            v1 = v1 + 1;
-        } while (v1 < *(s16 *)(self + 62));
+            *(s8 *)(count_2 * 59 + (s32)this->table_entries + 4) = count_2;
+            count_2++;
+        } while (count_2 < this->team_count);
     }
 }

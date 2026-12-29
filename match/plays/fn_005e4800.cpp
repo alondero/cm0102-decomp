@@ -1,18 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae3158[];
-extern "C" s32 g_00aebe0c;
-
-u32 fn_005e4800(s8 a1, u8 a2, u8 a3, s32 a4)
+u32 make_pixel_colour(s8 red, u8 green, u8 blue, s32 format)
 {
-    if (g_00aebe0c != 0) {
+    if (is_display_disabled != 0) {
         return 0;
     }
-    if (a4 == 0) {
-        a4 = (u32)g_00ae3158;
+    if (format == 0) {
+        format = (u32)pixel_format;
     }
-    if (*(s32 *)(a4 + 20) == 2016) {
-        return ((u8)(a1 & 248) * 32 | a2 & 0xfffffffcu) * 8 | a3 >> 3;
+    if (*(s32 *)(format + 20) == 2016) {
+        return ((u8)(red & 248) * 32 | green & 0xfffffffcu) * 8 | blue >> 3;
     }
-    return ((u8)(a1 & 248) * 32 | a2 & 0xfffffff8u) * 4 | a3 >> 3;
+    return ((u8)(red & 248) * 32 | green & 0xfffffff8u) * 4 | blue >> 3;
 }

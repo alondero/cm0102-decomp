@@ -1,39 +1,32 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_009466d0(s32, s32, s32);
-extern "C" s8 *strcpy(s8 *, s8 *);
-extern "C" u32 strlen(s8 *);
-
-void fn_0090cf20(s32 a1, s32 a2)
+void copy_shortened_name(char *source, char *target)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    v1 = strlen((s8 *)a1);
-    if (v1 < 256) {
-        strcpy((s8 *)a2, (s8 *)a1);
+    char *output;
+    s8 *input;
+    s32 length = strlen(source);
+    if (length < 256) {
+        strcpy(target, source);
         return;
     }
-    v4 = *(s8 *)a1;
-    v3 = 0;
-    v2 = a2;
-    v5 = a1 + 1;
-    while (v4 != 0) {
-        if (v4 != 32) {
-            if (v3 == 255) {
-                *(s8 *)v2 = 0;
-                fn_009466d0(a2 + 247, v1 + a1 - 8, 8);
-                *(s8 *)(a2 + 255) = 0;
+    s8 character = *source;
+    s32 copied = 0;
+    output = target;
+    input = (s8 *)(source + 1);
+    while (character != 0) {
+        if (character != 32) {
+            if (copied == 255) {
+                *output = 0;
+                fn_009466d0(target + 247, (char *)(length + (s32)source - 8), 8);
+                target[255] = 0;
                 return;
             }
-            *(s8 *)v2 = v4;
-            v2 = v2 + 1;
-            v3 = v3 + 1;
+            *output = character;
+            output++;
+            copied++;
         }
-        v4 = *(s8 *)v5;
-        v5 = v5 + 1;
+        character = *input;
+        input++;
     }
-    *(s8 *)(v3 + a2) = 0;
+    *(s8 *)(copied + (s32)target) = 0;
 }

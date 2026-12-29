@@ -1,21 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_005871e0(s32 a1, s32 a2)
+s32 compare_group_draw_entries(s32 first, s32 second)
 {
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    v4 = *(s8 *)(a2 + 4) - *(s8 *)(a1 + 4);
-    if (v4 == 0) {
-        v3 = *(s16 *)(*(s32 *)(*(s32 *)a2 + 83) + 142) - *(s16 *)(*(s32 *)(*(s32 *)a1 + 83) + 142);
-        if (v3 == 0) {
-            v2 = *(s8 *)(a1 + 6);
-            v1 = *(s8 *)(a2 + 6);
-            return v2 - v1;
+    s32 result = *(s8 *)(second + 4) - *(s8 *)(first + 4);
+    if (result == 0) {
+        s32 result_2 = *(s16 *)(*(s32 *)(*(s32 *)second + 83) + 142) - *(s16 *)(*(s32 *)(*(s32 *)first + 83) + 142);
+        if (result_2 == 0) {
+            s8 value = *(s8 *)(first + 6);
+            s8 value_2 = *(s8 *)(second + 6);
+            return value - value_2;
         }
-        return v3;
+        return result_2;
     }
-    return v4;
+    return result;
 }

@@ -1,124 +1,87 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7a088[];
-extern "C" u8 g_00a7a0b8[];
-extern "C" u8 g_00a7a0d0[];
-extern "C" u8 g_00a7a0d8[];
-extern "C" u8 g_00a7a0ec[];
-extern "C" u8 g_00a7a0f4[];
-extern "C" u8 g_00a7a108[];
-extern "C" u8 g_00a7a110[];
-extern "C" u8 g_00a7a12c[];
-extern "C" u8 g_00a7a13c[];
-extern "C" u8 g_00a7a14c[];
-extern "C" u8 g_00a7a15c[];
-extern "C" u8 g_00a7a178[];
-extern "C" u8 g_00a7a188[];
-extern "C" u8 g_00a7a1a4[];
-extern "C" u8 g_00a7a1b4[];
-extern "C" u8 g_00a7a1c4[];
-extern "C" u8 g_00a7a1d0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-s32 fn_007e5780(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 format_time_length(s32 days, char *out, s32 size, s32 approximate)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    if (a3 < 12) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a7a088, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 648);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    if (size < 12) {
+        REPORT_ERROR(record_utils_source, 648);
         return 0;
     }
-    if (a4 != 0) {
-        if (a1 < 1) {
-            *(s8 *)a2 = 0;
+    if (approximate != 0) {
+        if (days < 1) {
+            *out = 0;
             return 1;
         }
-        if (a1 == 1) {
-            fn_0066f4e0(a2, (u32)g_00a7a1d0);
+        if (days == 1) {
+            format_text(out, g_00a7a1d0);
             return 1;
         }
-        if (a1 < 6) {
-            fn_0066f4e0(a2, (u32)g_00a7a1c4);
+        if (days < 6) {
+            format_text(out, g_00a7a1c4);
             return 1;
         }
-        if (a1 < 9) {
-            fn_0066f4e0(a2, (u32)g_00a7a1b4);
+        if (days < 9) {
+            format_text(out, g_00a7a1b4);
             return 1;
         }
-        if (a1 < 14) {
-            fn_0066f4e0(a2, (u32)g_00a7a1a4);
+        if (days < 14) {
+            format_text(out, g_00a7a1a4);
             return 1;
         }
-        if (a1 < 28) {
-            fn_0066f4e0(a2, (u32)g_00a7a188, a1 / 7);
+        if (days < 28) {
+            format_text(out, g_00a7a188, days / 7);
             return 1;
         }
-        if (a1 < 40) {
-            fn_0066f4e0(a2, (u32)g_00a7a178);
+        if (days < 40) {
+            format_text(out, g_00a7a178);
             return 1;
         }
-        if (a1 < 365) {
-            fn_0066f4e0(a2, (u32)g_00a7a15c, a1 / 30 + 1);
+        if (days < 365) {
+            format_text(out, g_00a7a15c, days / 30 + 1);
             return 1;
         }
-        if (a1 < 450) {
-            fn_0066f4e0(a2, (u32)g_00a7a14c);
+        if (days < 450) {
+            format_text(out, g_00a7a14c);
             return 1;
         }
-        if (a1 < 630) {
-            fn_0066f4e0(a2, (u32)g_00a7a13c);
+        if (days < 630) {
+            format_text(out, g_00a7a13c);
             return 1;
         }
-        if (a1 < 910) {
-            fn_0066f4e0(a2, (u32)g_00a7a12c);
+        if (days < 910) {
+            format_text(out, g_00a7a12c);
             return 1;
         }
-        fn_0066f4e0(a2, (u32)g_00a7a110, a1 / 365);
+        format_text(out, g_00a7a110, days / 365);
         return 1;
     }
-    if (a1 < 1) {
-        *(s8 *)a2 = 0;
+    if (days < 1) {
+        *out = 0;
         return 1;
     }
-    if (a1 < 14) {
-        if (a1 == 1) {
-            fn_0066f4e0(a2, (u32)g_00a7a108);
+    if (days < 14) {
+        if (days == 1) {
+            format_text(out, g_00a7a108);
             return 1;
         }
-        fn_0066f4e0(a2, (u32)g_00a7a0f4, a1);
+        format_text(out, g_00a7a0f4, days);
         return 1;
     }
-    if (a1 < 43) {
-        v2 = a1 / 7;
-        if (v2 == 1) {
-            fn_0066f4e0(a2, (u32)g_00a7a0ec);
+    if (days < 43) {
+        s32 weeks = days / 7;
+        if (weeks == 1) {
+            format_text(out, g_00a7a0ec);
             return 1;
         }
-        fn_0066f4e0(a2, (u32)g_00a7a0d8, v2);
+        format_text(out, g_00a7a0d8, weeks);
         return 1;
     }
-    v1 = (a1 - 15) / 30 + 1;
-    if (v1 == 1) {
-        fn_0066f4e0(a2, (u32)g_00a7a0d0);
+    s32 months = (days - 15) / 30 + 1;
+    if (months == 1) {
+        format_text(out, g_00a7a0d0);
         return 1;
     }
-    fn_0066f4e0(a2, (u32)g_00a7a0b8, v1);
+    format_text(out, g_00a7a0b8, months);
     return 1;
 }

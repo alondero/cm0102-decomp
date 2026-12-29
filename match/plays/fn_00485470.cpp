@@ -1,93 +1,72 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" s32 g_00ad9db0;
-extern "C" s8 g_00adab33;
-extern "C" s32 g_00adab34;
-extern "C" s32 g_00adab38;
-extern "C" s32 g_00de1d08;
-void fn_0053dba0(s32, s32, s32, s32);
-s32 fn_00600c90(s32, s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-struct T {
-    s8 fn_008972c0(s32, s32, s32);
-};
-
-s32 fn_00485470(s32 a1, s32 a2)
+s32 compare_by_selection(s32 first, s32 second)
 {
-    u8 whole_frame[400];
-
-
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    v14 = *(s32 *)a1;
-    v9 = *(s32 *)a2;
-    v7 = -1;
-    v5 = 255;
-    if (v14 == 0) {
+    struct Frame {
+        char out[200];
+        char out_2[200];
+    } frame;
+    Person *person;
+    Person *person_2;
+    s8 second_slot;
+    Person *person_3;
+    Person *person_4;
+    person_4 = (Person *)*(s32 *)first;
+    person_3 = (Person *)*(s32 *)second;
+    s8 first_slot = -1;
+    s32 value = 255;
+    if (person_4 == 0) {
         return 1;
     }
-    if (v9 == 0) {
+    if (person_3 == 0) {
         return -1;
     }
-    if (fn_00600c90(g_00ad9db0, 0, 1) != 0) {
-        v7 = ((T *)g_00de1d08)->fn_008972c0(g_00ad9db0, v14, g_00adab34);
-        v4 = ((T *)g_00de1d08)->fn_008972c0(g_00ad9db0, v9, g_00adab34);
+    if (is_managed_by_current_human(sort_club, 0, 1) != 0) {
+        first_slot = tactics_manager->find_shirt_of_player(sort_club, person_4, g_00adab34);
+        second_slot = tactics_manager->find_shirt_of_player(sort_club, person_3, g_00adab34);
     } else {
-        v12 = g_00adab38;
-        if (v12 != 0) {
-            v13 = *(s32 *)v14;
-            v8 = *(s32 *)v9;
-            v11 = v12 + (*(s32 *)g_00ad9db0 == *(s32 *)v12) * 1573 + 400;
-            v6 = 0;
+        s32 value_2 = g_00adab38;
+        if (value_2 != 0) {
+            s32 value_3 = *(s32 *)person_4;
+            s32 value_4 = *(s32 *)person_3;
+            s32 value_5 = value_2 + (*(s32 *)sort_club == *(s32 *)value_2) * 1573 + 400;
+            s8 count = 0;
             do {
-                v10 = *(s32 *)v11;
-                if (v10 == v13) {
-                    v7 = v6;
+                s32 value_6 = *(s32 *)value_5;
+                if (value_6 == value_3) {
+                    first_slot = count;
                 }
-                if (v10 == v8) {
-                    v5 = (u8)v6;
+                if (value_6 == value_4) {
+                    value = (u8)count;
                 }
-                v6 = v6 + 1;
-                v11 = v11 + 73;
-            } while (v6 < 20);
-            v4 = v5;
+                count++;
+                value_5 += 73;
+            } while (count < 20);
+            second_slot = value;
         } else {
-            goto L15_l;
-        }
-    }
-    if (v7 != -1) {
-        if (v4 == -1) {
-            return -1;
-        }
-        v3 = v7 - v4;
-        if (v3 != 0) {
-            return v3;
-        }
-        v2 = *(s32 *)a1;
-        v1 = *(s32 *)a2;
-        if (v2 == 0) {
             return 1;
         }
-        if (v1 == 0) {
+    }
+    if (first_slot != -1) {
+        if (second_slot == -1) {
             return -1;
         }
-        fn_0053dba0(v2, (u32)(*(u8 (*)[200])(whole_frame + 200)), 200, g_00adab33);
-        fn_0053dba0(v1, (u32)(*(u8 (*)[200])(whole_frame + 0)), 200, g_00adab33);
-        return fn_0090c1d0((u32)(*(u8 (*)[200])(whole_frame + 200)), (u32)(*(u8 (*)[200])(whole_frame + 0)), 1, 0);
+        s8 result = first_slot - second_slot;
+        if (result != 0) {
+            return result;
+        }
+        person_2 = (Person *)*(s32 *)first;
+        person = (Person *)*(s32 *)second;
+        if (person_2 == 0) {
+            return 1;
+        }
+        if (person == 0) {
+            return -1;
+        }
+        format_person_name(person_2, frame.out_2, 200, name_style);
+        format_person_name(person, frame.out, 200, name_style);
+        return compare_text_folded(frame.out_2, frame.out, 1, 0);
     }
-L15_l:;
-    ;
     return 1;
 }

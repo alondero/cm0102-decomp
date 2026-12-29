@@ -1,116 +1,81 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+    void append_item(s32, s32);  // fn_0068d0d0
+};
+struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
 void before() {}
 
-extern "C" u8 g_0098f928[];
-extern "C" u8 g_009a7ff8[];
-extern "C" u8 g_009a8108[];
-extern "C" u8 g_009a8120[];
-extern "C" u8 g_009c7540[];
-extern "C" u8 g_009c78b0[];
-extern "C" u8 g_009c7970[];
-extern "C" u8 g_009c79b4[];
-extern "C" u8 g_009c79e4[];
-extern "C" u8 g_009c7a14[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00ae26c4[];
-extern "C" u8 g_00ae28bc[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-extern "C" void fn_00945a09(s32);
-extern "C" s32 fn_00945b00(s32, s32);
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-extern "C" void fn_00946a22(s32, s32, s32);
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct T {
-    s32 fn_0058f120(s32, s32);
-    void fn_0068d040();
-    void fn_0068d0d0(s32, s32);
-};
-
-s32 T::fn_0058f120(s32 a1, s32 a2)
+char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
 {
-    u8 whole_frame[1048];
-    s32 self = (s32)this;
-
-
-
-
+    s32 whole_frame[262];
     u8 frame[4];
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    if (a2 != -1) {
-        v1 = fn_00944e46(*(s32 *)(self + 4));
-        v2 = 0;
-        if (v1 == 0) {
-            fn_00944cff((u32)g_009c7540, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 268)), (u32)((u8 *)&(*(u8 (*)[260])(whole_frame + 8)) + 4));
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 268)), (u32)((u8 *)&(*(u8 (*)[260])(whole_frame + 8)) + 4), 543, (u32)g_009c7a14);
-            fn_0066f4e0((u32)g_00ae28bc, (u32)g_009a8108);
-            fn_0066f4e0((u32)g_00ae26c4, (u32)g_009a7ff8, (u32)g_00ae24d0);
-            fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-            v2 = 0;
+    char *allocate_2;
+    s32 list;
+    char *file;
+    s32 whole_frame_2;
+    s32 unused;
+    if ((s32)last_offset != -1) {
+        allocate_2 = (char *)allocate(this->record_size);
+        list = 0;
+        if (allocate_2 == 0) {
+            split_path(g_009c7540, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67], (char *)(u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4));
+            print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[67], (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), 543, g_009c7a14);
+            format_text(message_title, error_title_2);
+            format_text(message_body, error_message_format, message_text);
+            show_message(message_title, message_body, 0);
+            list = 0;
         } else {
-            v2 = (u32)new fn_0068d020();
-            v3 = fn_00945b00(*(s32 *)self, (u32)g_0098f928);
-            if (v3 == 0) {
-                fn_00944cff((u32)g_009c7540, v3, v3, (u32)((u8 *)&(*(u8 (*)[260])(whole_frame + 8)) + 4), (u32)(*(u8 (*)[256])(whole_frame + 268)));
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)((u8 *)&(*(u8 (*)[260])(whole_frame + 8)) + 4), (u32)(*(u8 (*)[256])(whole_frame + 268)), 554, (u32)g_009c79e4);
-                fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7970);
-                fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c78b0, (u32)g_00ae24d0);
-                fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, v3);
-                if (v2 != 0) {
+            list = (u32)(new fn_0068d020());
+            file = open_file((char *)*(s32 *)this, binary_read_mode);
+            if (file == 0) {
+                split_path(g_009c7540, file, file, (char *)(u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67]);
+                print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[67], 554, g_009c79e4);
+                format_text(message_title, g_009c7970);
+                format_text(message_body, g_009c78b0, message_text);
+                show_message(message_title, message_body, (s32)file);
+                if (list != 0) {
                 } else {
                     goto L20_l;
                 }
             } else {
-                fn_00946a22(v3, a1, 0);
-                if (fn_00945bfe(v1, *(s32 *)(self + 4), 1, v3) != 1) {
-                    fn_00944cff((u32)g_009c7540, 0, 0, (u32)((u8 *)&(*(u8 (*)[260])(whole_frame + 8)) + 4), (u32)(*(u8 (*)[256])(whole_frame + 268)));
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)((u8 *)&(*(u8 (*)[260])(whole_frame + 8)) + 4), (u32)(*(u8 (*)[256])(whole_frame + 268)), 566, (u32)g_009c79b4);
-                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7970);
-                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c78b0, (u32)g_00ae24d0);
-                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                    fn_00945a09(v3);
-                    if (v2 != 0) {
+                fn_00946a22((s32)file, (s32)first_offset, 0);
+                if (read_file((s32)allocate_2, this->record_size, 1, file) != 1) {
+                    split_path(g_009c7540, 0, 0, (char *)(u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67]);
+                    print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[67], 566, g_009c79b4);
+                    format_text(message_title, g_009c7970);
+                    format_text(message_body, g_009c78b0, message_text);
+                    show_message(message_title, message_body, 0);
+                    close_file((s32)file);
+                    if (list != 0) {
                     } else {
                         goto L20_l;
                     }
                 } else {
-                    ((T *)v2)->fn_0068d0d0(v1, *(s16 *)(self + 4));
-                    fn_00945bfe((u32)&(*(s32 *)(whole_frame + 4)), 4, 1, v3);
-                    if (*&(*(s32 *)(whole_frame + 4)) != -1) {
+                    ((T *)list)->append_item((s32)allocate_2, *(s16 *)&this->record_size);
+                    read_file((u32)&whole_frame[1], 4, 1, file);
+                    if (whole_frame[1] != -1) {
                         while (1) {
-                            v4 = *&(*(s32 *)(whole_frame + 4));
-                            if (a1 != a2) {
-                                fn_00946a22(v3, v4, 0);
-                                if (fn_00945bfe(v1, *(s32 *)(self + 4), 1, v3) == 1) {
-                                    ((T *)v2)->fn_0068d0d0(v1, *(s16 *)(self + 4));
-                                    if (*&(*(s32 *)(whole_frame + 4)) != a2) {
-                                        fn_00945bfe((u32)&(*(s32 *)(whole_frame + 4)), 4, 1, v3);
-                                        if (*&(*(s32 *)(whole_frame + 4)) == -1) {
+                            whole_frame_2 = whole_frame[1];
+                            if (first_offset != last_offset) {
+                                fn_00946a22((s32)file, whole_frame_2, 0);
+                                if (read_file((s32)allocate_2, this->record_size, 1, file) == 1) {
+                                    ((T *)list)->append_item((s32)allocate_2, *(s16 *)&this->record_size);
+                                    if (whole_frame[1] != (s32)last_offset) {
+                                        read_file((u32)&whole_frame[1], 4, 1, file);
+                                        if (whole_frame[1] == -1) {
                                             break;
                                         }
                                     } else {
                                         break;
                                     }
                                 } else {
-                                    fn_00944cff((u32)g_009c7540, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 780)), (u32)(*(u8 (*)[256])(whole_frame + 524)));
-                                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 780)), (u32)(*(u8 (*)[256])(whole_frame + 524)), 592, (u32)g_009c79b4);
-                                    fn_0066f4e0((u32)g_00ae28bc, (u32)g_009c7970);
-                                    fn_0066f4e0((u32)g_00ae26c4, (u32)g_009c78b0, (u32)g_00ae24d0);
-                                    fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
-                                    fn_00945a09(v3);
-                                    if (v2 != 0) {
+                                    split_path(g_009c7540, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[195], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[131]);
+                                    print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[195], (u32)*(u8 (*)[256])(s32)&whole_frame[131], 592, g_009c79b4);
+                                    format_text(message_title, g_009c7970);
+                                    format_text(message_body, g_009c78b0, message_text);
+                                    show_message(message_title, message_body, 0);
+                                    close_file((s32)file);
+                                    if (list != 0) {
                                         goto L19_l;
                                     }
                                     goto L20_l;
@@ -120,28 +85,26 @@ s32 T::fn_0058f120(s32 a1, s32 a2)
                             }
                         }
                     }
-                    fn_00945a09(v3);
-                    fn_009452ca(v1);
-                    goto L17_l;
+                    close_file((s32)file);
+                    free_memory((s32)allocate_2);
+                    return (char *)list;
                 }
             }
         L19_l:;
             ;
-            ((T *)v2)->fn_0068d040();
-            fn_00944c94(v2);
+            ((CompScreens *)list)->delete_all_items();
+            delete_object(list);
         L20_l:;
             ;
-            fn_009452ca(v1);
+            free_memory((s32)allocate_2);
             goto L21_l;
         }
     } else {
         goto L21_l;
     }
-L17_l:;
-    ;
-    return v2;
+    return (char *)list;
 L21_l:;
     ;
-    v2 = 0;
-    goto L17_l;
+    list = 0;
+    return (char *)list;
 }

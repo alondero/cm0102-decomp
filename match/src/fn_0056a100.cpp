@@ -1,80 +1,66 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-struct Held8t11 { u8 gap[0x8]; Date date; u8 rest[0x1]; Held8t11() {} ~Held8t11() {} };
-
-extern "C" u8 g_00ad9c6c[];
-extern "C" u8 g_00ae233c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae2c90[];
-void fn_00547af0(s32, s32, s32);
-s32 fn_00600a50(s32, s32, u8, s32, s32);
-s32 fn_0090cfc0(s32);
+#include "game.h"
 struct T {
-    Date fn_00417c10(s32);
-    s8 fn_00418f60(s32, s32);
-    Date fn_0054c5b0(s32);
-    void fn_0056a100(s32, s32, s32, s32);
-    void fn_0056a3b0(s32, s32, s32, s32, s32);
-    void fn_0068d0d0(s32, s16);
+    Date add_days_to_date(s32);  // fn_0054c5b0
 };
+struct Held8t11 { u8 gap[0x8]; Date date; u8 rest[0x1]; Held8t11() {} ~Held8t11() {} };
+extern "C" u8 g_00ad9c6c[];
 
-void T::fn_0056a100(s32 a1, s32 a2, s32 a3, s32 a4)
+void Dispute::add_dispute(Person *person, Club *club, s32 cause, s32 kind)
 {
-    s32 self = (s32)this;
-    s32 local_100008;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    *&local_100008 = self;
-    Held8t11 o_frame_18;
-    if (a1 != 0 && *(s32 *)(a1 + 97) != 0 && *(s32 *)a1 < *(s32 *)g_00ae2364 && *(s8 *)(*(s32 *)a1 + *(s32 *)(self + 4)) == 0 && ((T *)*(s32 *)g_00ad9c6c)->fn_00418f60(a1, 0) == 0 && *(s8 *)(*(s32 *)(self + 4) + *(s32 *)a1) == 0 && *(s8 *)g_00ae233c != 0) {
-        *(s8 *)(*(s32 *)(self + 4) + *(s32 *)a1) = 1;
-        v6 = *(s32 *)(a1 + 97);
-        *(s16 *)(v6 + 11) = (s32)((1.0 - (float)fn_0090cfc0(21) * 0.01) * (double)*(s16 *)(v6 + 11));
-        v5 = *(s32 *)(a1 + 97);
-        *(s16 *)(v5 + 9) = (s32)((1.0 - (float)fn_0090cfc0(21) * 0.01) * (double)*(s16 *)(v5 + 9));
-        v4 = *(s32 *)(a1 + 97);
-        *(s16 *)(v4 + 13) = (s32)((1.0 - (float)fn_0090cfc0(21) * 0.01) * (double)*(s16 *)(v4 + 13));
-        if (*(s32 *)(a1 + 57) != 0) {
-            fn_00547af0(a1, *(s32 *)(*(s32 *)(a1 + 57) + 207), 1);
-            if (fn_00600a50(*(s32 *)(a1 + 57), 1, 1, 0, 0) == 0) {
-                fn_00547af0(*(s32 *)(*(s32 *)(a1 + 57) + 207), a1, 1);
+    s32 *self = (s32 *)this;
+    s32 value;
+    s32 result;
+    s32 offset;
+    Person *teammate;
+    Player *player;
+    Player *player_2;
+    Player *player_3;
+    value = (s32)self;
+    Held8t11 held8t11;
+    if (person != 0 && person->player != 0 && *(s32 *)person < person_count && *(s8 *)(*(s32 *)person + self[1]) == 0 && ((Awol *)*(s32 *)g_00ad9c6c)->is_person_awol(person, 0) == 0 && *(s8 *)(self[1] + *(s32 *)person) == 0 && g_00ae233c != 0) {
+        *(s8 *)(self[1] + *(s32 *)person) = 1;
+        player_3 = person->player;
+        player_3->current_reputation = (s32)((1.0 - (float)random_below(21) * 0.01) * (double)player_3->current_reputation);
+        player_2 = person->player;
+        player_2->home_reputation = (s32)((1.0 - (float)random_below(21) * 0.01) * (double)player_2->home_reputation);
+        player = person->player;
+        player->world_reputation = (s32)((1.0 - (float)random_below(21) * 0.01) * (double)player->world_reputation);
+        if (person->club != 0) {
+            add_disliked_person(person, person->club->manager, 1);
+            if (is_managed_by_human(person->club, 1, 1, 0, 0) == 0) {
+                add_disliked_person(person->club->manager, person, 1);
             }
-            if ((s8)a4 == 0) {
-                v2 = 0;
+            if ((s8)kind == 0) {
+                offset = 0;
                 do {
-                    v3 = *(s32 *)(*(s32 *)(a1 + 57) + v2 + 215);
-                    if (v3 != 0 && v3 != a1 && fn_0090cfc0(*(s8 *)(v3 + 89)) > 5 && fn_0090cfc0(*(s8 *)(v3 + 91)) == 0) {
-                        fn_00547af0(v3, a1, 1);
+                    teammate = (Person *)*(s32 *)((s32)person->club + offset + 215);
+                    if (teammate != 0 && teammate != person && random_below(teammate->loyalty) > 5 && random_below(teammate->professionalism) == 0) {
+                        add_disliked_person(teammate, person, 1);
                     }
-                    v2 = v2 + 4;
-                } while (v2 < 200);
-                self = *&local_100008;
+                    offset += 4;
+                } while (offset < 200);
+                self = (s32 *)value;
             }
-            fn_00547af0(*(s32 *)(*(s32 *)(a1 + 57) + 191), a1, 1);
+            add_disliked_person(person->club->chairman, person, 1);
         }
-        *(s32 *)&o_frame_18 = *(s32 *)a1;
-        *(s32 *)((u8 *)&o_frame_18 + 4) = *(s32 *)a2;
-        ((T *)(u32)((u8 *)&o_frame_18 + 8))->fn_00417c10((u32)g_00ae2c90);
-        ((T *)(u32)((u8 *)&o_frame_18 + 8))->fn_00417c10((u32)&(((T *)(u32)((u8 *)&o_frame_18 + 8))->fn_0054c5b0(fn_0090cfc0(20) + 2)));
-        if ((s8)a4 != 0) {
-            v1 = fn_0090cfc0(10);
-            *(s8 *)((u8 *)&o_frame_18 + 16) = 0;
-            if (v1 == 0) {
+        *(s32 *)&held8t11 = *(s32 *)person;
+        *(s32 *)((u8 *)&held8t11 + 4) = *(s32 *)club;
+        ((ClubRecords2 *)(u32)((u8 *)&held8t11 + 8))->copy_date(&game_date);
+        ((ClubRecords2 *)(u32)((u8 *)&held8t11 + 8))->copy_date(&((T *)(u32)((u8 *)&held8t11 + 8))->add_days_to_date(random_below(20) + 2));
+        if ((s8)kind != 0) {
+            result = random_below(10);
+            *(s8 *)((u8 *)&held8t11 + 16) = 0;
+            if (result == 0) {
                 goto L23_l;
             }
         }
-        *(s8 *)((u8 *)&o_frame_18 + 16) = a4;
+        *(s8 *)((u8 *)&held8t11 + 16) = kind;
     L23_l:;
         ;
-        ((T *)*(s32 *)self)->fn_0068d0d0((u32)(u8 *)&o_frame_18, 17);
-        if (a2 == 0) {
-            a2 = *(s32 *)(a1 + 57);
+        ((LinkedList *)*self)->append_item((u32)&held8t11, 17);
+        if (club == 0) {
+            club = person->club;
         }
-        ((T *)self)->fn_0056a3b0(a1, a2, 0, a3, a4);
+        ((Dispute *)self)->post_dispute_news(person, club, 0, cause, kind);
     }
 }

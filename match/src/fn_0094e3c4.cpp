@@ -1,6 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct F9 {
     char *ptr;
     s32 cnt;
@@ -11,13 +10,12 @@ struct F9 {
     s32 bufsiz;
     char *tmp;
 };
-extern "C" void fn_0094ec37(F9 *);
 
 extern "C" s32 fn_0094e3c4(s32 c, F9 *f)
 {
     if (c != -1 && ((f->flag & 1) || ((f->flag & 0x80) && !(f->flag & 2)))) {
         if (f->base == 0) {
-            fn_0094ec37(f);
+            fn_0094ec37((s32)f);
         }
         if (f->ptr == f->base) {
             if (f->cnt != 0) {

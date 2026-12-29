@@ -1,6 +1,6 @@
-#include "match.h"
+#include "game.h"
 /* frexp: a number as a fraction from 0.5 to 1, and the power of 2 that belongs to it. */
-extern "C" double fn_00950f9b(double, s32);     /* a number with another exponent */
+/* a number with another exponent */
 
 extern "C" double fn_0095101e(double x, s32 *exponent)
 {

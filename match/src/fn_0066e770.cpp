@@ -1,12 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_0066e770(s32, s32);
-    void fn_008e8a60(s32, s32);
-};
-
-void T::fn_0066e770(s32 a1, s32 a2)
+void BrazilRules::is_cup_tied_korea_rules(Person *person, Preferences *rules)
 {
-    s32 self = (s32)this;
-    ((T *)self)->fn_008e8a60(a1, a2);
+    get_signing_block_reason(person, rules);
 }

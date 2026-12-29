@@ -1,112 +1,110 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_00945ce6(s32, s32, s32, s32);
-
-u32 fn_00932e10(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 write_buffered(char *text, s32 size, s32 count, char *file)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    u8 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s32 v15;
-    if (a4 == 0) {
+    s32 byte_count;
+    s32 i;
+    char *flush_buffer;
+    s32 value_pos;
+    s8 marker;
+    char *marker_buffer;
+    s32 marker_pos;
+    u8 run_byte;
+    s32 single_pos;
+    s32 run_length;
+    char *byte_buffer;
+    s32 next_pos;
+    s8 run_marker;
+    char *text_2;
+    s32 buffer_pos;
+    if (file == 0) {
         return 0;
     }
-    if (*(s32 *)(a4 + 4) != 1) {
+    if (*(s32 *)(file + 4) != 1) {
         return 0;
     }
-    v1 = a2 * a3;
-    *(s32 *)(a4 + *(s32 *)(a4 + 12) * 268 + 41) += v1;
-    v2 = 0;
-    *(s32 *)(a4 + 8) += v1;
-    if (*(s32 *)(a4 + 25) == 4) {
-        if (v1 > 0) {
+    byte_count = size * count;
+    *(s32 *)((s32)file + *(s32 *)(file + 12) * 268 + 41) += byte_count;
+    i = 0;
+    *(s32 *)(file + 8) += byte_count;
+    if (*(s32 *)(file + 25) == 4) {
+        if (byte_count > 0) {
             do {
-                v10 = *(s32 *)(a4 + 20);
-                if (v10 != 0) {
-                    v8 = *(u8 *)(a4 + 24);
-                    if (*(s8 *)(a1 + v2) == (s8)v8) {
-                        if (v10 + 128 < 255) {
-                            *(s32 *)(a4 + 20) = v10 + 1;
+                run_length = *(s32 *)(file + 20);
+                if (run_length != 0) {
+                    run_byte = *(u8 *)(file + 24);
+                    if (*(s8 *)((s32)text + i) == (s8)run_byte) {
+                        if (run_length + 128 < 255) {
+                            *(s32 *)(file + 20) = run_length + 1;
                         } else {
-                            v15 = *(s32 *)(a4 + 0xa3189);
-                            v13 = *(s8 *)(a4 + 20) - -128;
-                            if (v15 < 0x30d40) {
-                                *(s8 *)(v15 + a4 + 0x72445) = v13;
-                                *(s32 *)(a4 + 0xa3189) += 1;
+                            buffer_pos = *(s32 *)(file + 668041);
+                            run_marker = file[20] - -128;
+                            if (buffer_pos < 0x30d40) {
+                                *(s8 *)(buffer_pos + (s32)file + 0x72445) = run_marker;
+                                *(s32 *)(file + 668041) += 1;
                             } else {
-                                v14 = a4 + 0x72445;
-                                fn_00945ce6(v14, 1, v15, *(s32 *)a4);
-                                *(s32 *)(a4 + 0xa3189) = 1;
-                                *(s8 *)v14 = v13;
+                                text_2 = file + 468037;
+                                write_file((s32)text_2, 1, buffer_pos, (char *)*(s32 *)file);
+                                *(s32 *)(file + 668041) = 1;
+                                *text_2 = run_marker;
                             }
-                            v12 = *(s32 *)(a4 + 0xa3189);
-                            if (v12 < 0x30d40) {
-                                *(s8 *)(v12 + a4 + 0x72445) = *(s8 *)(a4 + 24);
-                                *(s32 *)(a4 + 0xa3189) += 1;
+                            next_pos = *(s32 *)(file + 668041);
+                            if (next_pos < 0x30d40) {
+                                *(s8 *)(next_pos + (s32)file + 0x72445) = file[24];
+                                *(s32 *)(file + 668041) += 1;
                             } else {
-                                v11 = a4 + 0x72445;
-                                fn_00945ce6(v11, 1, v12, *(s32 *)a4);
-                                *(s32 *)(a4 + 0xa3189) = 1;
-                                *(s8 *)v11 = *(s8 *)(a4 + 24);
+                                byte_buffer = file + 468037;
+                                write_file((s32)byte_buffer, 1, next_pos, (char *)*(s32 *)file);
+                                *(s32 *)(file + 668041) = 1;
+                                *byte_buffer = file[24];
                             }
-                            *(s32 *)(a4 + 20) = 1;
-                            *(s8 *)(a4 + 24) = *(s8 *)(a1 + v2);
+                            *(s32 *)(file + 20) = 1;
+                            file[24] = *(s8 *)((s32)text + i);
                         }
                     } else {
-                        if (v10 <= 1 && v8 <= 128) {
-                            v9 = *(s32 *)(a4 + 0xa3189);
-                            if (v9 < 0x30d40) {
-                                *(s8 *)(v9 + a4 + 0x72445) = v8;
-                                *(s32 *)(a4 + 0xa3189) += 1;
+                        if (run_length <= 1 && run_byte <= 128) {
+                            single_pos = *(s32 *)(file + 668041);
+                            if (single_pos < 0x30d40) {
+                                *(s8 *)(single_pos + (s32)file + 0x72445) = run_byte;
+                                *(s32 *)(file + 668041) += 1;
                                 goto L27_l;
                             }
                         } else {
-                            v7 = *(s32 *)(a4 + 0xa3189);
-                            v5 = *(s8 *)(a4 + 20) - -128;
-                            if (v7 < 0x30d40) {
-                                *(s8 *)(v7 + a4 + 0x72445) = v5;
-                                *(s32 *)(a4 + 0xa3189) += 1;
+                            marker_pos = *(s32 *)(file + 668041);
+                            marker = file[20] - -128;
+                            if (marker_pos < 0x30d40) {
+                                *(s8 *)(marker_pos + (s32)file + 0x72445) = marker;
+                                *(s32 *)(file + 668041) += 1;
                             } else {
-                                v6 = a4 + 0x72445;
-                                fn_00945ce6(v6, 1, v7, *(s32 *)a4);
-                                *(s32 *)(a4 + 0xa3189) = 1;
-                                *(s8 *)v6 = v5;
+                                marker_buffer = file + 468037;
+                                write_file((s32)marker_buffer, 1, marker_pos, (char *)*(s32 *)file);
+                                *(s32 *)(file + 668041) = 1;
+                                *marker_buffer = marker;
                             }
-                            v4 = *(s32 *)(a4 + 0xa3189);
-                            if (v4 < 0x30d40) {
-                                *(s8 *)(v4 + a4 + 0x72445) = *(s8 *)(a4 + 24);
-                                *(s32 *)(a4 + 0xa3189) += 1;
+                            value_pos = *(s32 *)(file + 668041);
+                            if (value_pos < 0x30d40) {
+                                *(s8 *)(value_pos + (s32)file + 0x72445) = file[24];
+                                *(s32 *)(file + 668041) += 1;
                                 goto L27_l;
                             }
                         }
-                        v3 = a4 + 0x72445;
-                        fn_00945ce6(v3, 1, *(s32 *)(a4 + 0xa3189), *(s32 *)a4);
-                        *(s32 *)(a4 + 0xa3189) = 1;
-                        *(s8 *)v3 = *(s8 *)(a4 + 24);
+                        flush_buffer = file + 468037;
+                        write_file((s32)flush_buffer, 1, *(s32 *)(file + 668041), (char *)*(s32 *)file);
+                        *(s32 *)(file + 668041) = 1;
+                        *flush_buffer = file[24];
                     L27_l:;
                         ;
-                        *(s32 *)(a4 + 20) = 1;
-                        *(s8 *)(a4 + 24) = *(s8 *)(a1 + v2);
+                        *(s32 *)(file + 20) = 1;
+                        file[24] = *(s8 *)((s32)text + i);
                     }
                 } else {
-                    *(s32 *)(a4 + 20) = 1;
-                    *(s8 *)(a4 + 24) = *(s8 *)(a1 + v2);
+                    *(s32 *)(file + 20) = 1;
+                    file[24] = *(s8 *)((s32)text + i);
                 }
-                v2 = v2 + 1;
-            } while (v2 < v1);
+                i++;
+            } while (i < byte_count);
         }
-        return a3;
+        return count;
     }
-    return fn_00945ce6(a1, a2, a3, *(s32 *)a4);
+    return write_file((s32)text, size, count, (char *)*(s32 *)file);
 }

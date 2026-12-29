@@ -1,35 +1,29 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_00849ce0(s32, s32, s32, s32);
-};
-
-u32 T::fn_00849ce0(s32 a1, s32 a2, s32 a3, s32 a4)
+Person *ShortlistManager::find_shortlist_slot(Club *club, Person *person, s32 staff_slot, s32 check_reserve)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v2 = *(s32 *)(*(s32 *)a1 * 9 + *(s32 *)(self + 220));
-    v1 = 0;
-    v4 = *(s32 *)a2;
-    while (v1 < 40) {
-        v3 = v1 * 37 + v2;
-        if (*(s32 *)(v3 + 15) == v4 || a4 != 0 && *(s32 *)(v3 + 19) == v4) {
-            if (a3 != 0) {
-                if (*(s8 *)v3 == 11) {
-                } else {
+    s8 i;
+    s32 slots;
+    s32 slot;
+    s32 person_id;
+    slots = *(s32 *)(*(s32 *)club * 9 + (s32)this->club_budgets);
+    i = 0;
+    person_id = *(s32 *)person;
+    while (i < 40) {
+        slot = i * 37 + slots;
+        if (*(s32 *)(slot + 15) == person_id || check_reserve != 0 && *(s32 *)(slot + 19) == person_id) {
+            if (staff_slot != 0) {
+                if (*(s8 *)slot != 11) {
                     goto L10_l;
                 }
-            } else if (*(s8 *)v3 == 11) {
+            } else if (*(s8 *)slot == 11) {
                 goto L10_l;
             }
         }
-        v1 = v1 + 1;
+        i++;
     }
     return 0;
 L10_l:;
     ;
-    return v2 + v1 * 37;
+    return (Person *)(slots + i * 37);
 }

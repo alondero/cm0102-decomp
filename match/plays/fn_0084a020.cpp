@@ -18,53 +18,53 @@ struct Offer {
     u8 a[0x20];
     s32 id, b;
     u8 c[0x1c];
-    Offer *fn_008e5680();
+    Offer *fn_008e5680();  // clear_offer
     void fn_008e5710();
-    s32 fn_008e5d60(s32 person, s32 club, Wanted *row, s32, s32, s32 *);
+    s32 fn_008e5d60(s32 person, s32 club, Wanted *row, s32, s32, s32 *);  // set_up_offer
 };
 struct Clock { Date fn_0054c5b0(s32); };
 struct Rules { s32 fn_005fd210(s32); s8 fn_005fea50(s32, s32); };
 struct Chairmen { Chairmen *fn_005a0590(s32); s32 fn_005968d0(s32, u8); };
 struct Transfers {
-    s32 fn_008cca10(s32, s32);
-    s32 fn_008c5450(s32, s32);
-    s32 fn_008ce990(s32, s32, s16 *, s32);
-    s32 fn_008cdc90(s32, s32);
-    s32 fn_008c5e40(s32, s32);
-    s32 fn_008ced40(s32, Date *, s32, s32, s32, s16 *);
-    s32 fn_008cde70(s32, s32);
-    void fn_008be300(Offer *, s32);
-    s32 fn_008d0040(s32, s32, s32);
+    s32 fn_008cca10(s32, s32);  // get_agreed_future_move
+    s32 fn_008c5450(s32, s32);  // is_person_on_loan
+    s32 fn_008ce990(s32, s32, s16 *, s32);  // can_person_be_approached
+    s32 fn_008cdc90(s32, s32);  // has_offer_from_club
+    s32 fn_008c5e40(s32, s32);  // find_club_exchange_offers
+    s32 fn_008ced40(s32, Date *, s32, s32, s32, s16 *);  // is_transfer_window_open
+    s32 fn_008cde70(s32, s32);  // is_person_wanted
+    void fn_008be300(Offer *, s32);  // add_transfer_offer
+    s32 fn_008d0040(s32, s32, s32);  // can_loan_player
 };
 struct Forms { s32 fn_0062ed70(s32); };
 struct Contracts {
-    void fn_004cc490(s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_004cc9e0(s32, s32);
-    s32 fn_004cf5f0(s32, s32);
-    s32 fn_004cf5a0(s32);
-    void fn_004cda70(s32, s32, s32, s32, double, s32);
+    void fn_004cc490(s32, s32, s32, s32, s32, s32, s32);  // add_contract_offer
+    s32 fn_004cc9e0(s32, s32);  // find_offer
+    s32 fn_004cf5f0(s32, s32);  // find_contract_with_club
+    s32 fn_004cf5a0(s32);  // find_contract
+    void fn_004cda70(s32, s32, s32, s32, double, s32);  // offer_new_contract
 };
 struct Look : Search { s32 fn_0085fc50(s32, s32, s32, u8, s8, s32, s32); };
 struct T {
-    s8 fn_00844540(s32, s32);
-    s32 fn_00849ce0(s32, s32, s32, s32);
-    s32 fn_00842740(s32, s32);
-    void fn_00843e10(s32, s32, s32, s32);
-    void fn_0084a020(s32);
+    s8 count_pending_targets(s32, s32);  // fn_00844540
+    s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
+    s32 offer_loan_for_player(s32, s32);  // fn_00842740
+    void update_shortlist_entry(s32, s32, s32, s32);  // fn_00843e10
+    void act_on_shortlist_targets(s32);  // fn_0084a020
 };
 #pragma pack(pop)
-extern "C" u8 g_00ae2c90[];
+extern "C" u8 game_date[];  // g_00ae2c90
 extern "C" Rules *g_00b63c98;
 extern "C" Chairmen *g_00ae2a38;
 extern "C" Transfers *g_00de1f54;
 extern "C" Forms *g_00b63d28;
 extern "C" s32 g_00ae23bc, g_00ae2d0c, g_00ae2378, g_00adadfc, g_009cf300;
-s32 fn_0053b900(s32);
-s32 fn_00600a50(s32, s32, s32, s32, s32);
-s32 fn_0053ca90(s32);
-s8 fn_0053c590(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-extern "C" void fn_00944c94(s32);
+s32 is_human_club(s32);  // fn_0053b900
+s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
+s32 get_acting_manager(s32);  // fn_0053ca90
+s8 count_club_squad(s32, s32, s32);  // fn_0053c590
+s32 random_below(s32);  // fn_0090cfc0
+extern "C" void delete_object(s32);  // fn_00944c94
 #define AT(p, n) (*(s32 *)((s32)(p) + (n)))
 #define PERSON(id) (g_00ae23bc + (id) * 110)
 #define REPUTATION (*(s16 *)(club + 0x80))
@@ -86,22 +86,22 @@ inline double kept(double value, double most)
     return value < 1.0 ? 1.0 : value > most ? most : value;
 }
 
-void T::fn_0084a020(s32 club)
+void T::act_on_shortlist_targets(s32 club)
 {
-    Date in_a_week = ((Clock *)g_00ae2c90)->fn_0054c5b0(7);
+    Date in_a_week = ((Clock *)game_date)->fn_0054c5b0(7);
     Search unused;
-    if (fn_0053b900(club) || fn_00600a50(club, 0, 1, 0, 0)) {
+    if (is_human_club(club) || is_managed_by_human(club, 0, 1, 0, 0)) {
         return;
     }
-    if (fn_00600a50(club, 1, 1, 0, 0) && g_00b63c98->fn_005fd210(fn_0053ca90(club)) && g_00b63c98->fn_005fea50(4, fn_0053ca90(club)) == 1) {
+    if (is_managed_by_human(club, 1, 1, 0, 0) && g_00b63c98->fn_005fd210(get_acting_manager(club)) && g_00b63c98->fn_005fea50(4, get_acting_manager(club)) == 1) {
         return;
     }
     Club_ *wants = (Club_ *)(AT(this, 0xdc) + *(s32 *)club * 9);
     if (wants->active != 1 || wants->waits >= 100 || !g_00ae2a38->fn_005a0590(club)) {
         return;
     }
-    s8 bought = fn_00844540(club, 11);
-    bought += fn_0053c590(club, 0, 0);
+    s8 bought = count_pending_targets(club, 11);
+    bought += count_club_squad(club, 0, 0);
 #define ROW (wants->list[k])
     for (s8 k = 0; k < 40; k++) {
         s32 any = ROW.kind == 11;
@@ -172,7 +172,7 @@ void T::fn_0084a020(s32 club)
                     money += (s32)(more > 10000.0 ? more : 10000.0);
                 }
             }
-            if (club_of(person) != 0 && any && (fn_00600a50(club_of(person), 0, 1, 0, 0) || AT(person, 0x39) == club)) {
+            if (club_of(person) != 0 && any && (is_managed_by_human(club_of(person), 0, 1, 0, 0) || AT(person, 0x39) == club)) {
                 Look look;
                 s32 found = look.fn_0085fc50(person, club, -1, ROW.level, ROW.kind, 0, 0);
                 if ((double)found == 0.0) {
@@ -183,8 +183,8 @@ void T::fn_0084a020(s32 club)
                     continue;
                 }
             }
-            s32 limit = fn_0090cfc0(REPUTATION * 2 + 1000);
-            if (fn_0090cfc0(money) <= limit) {
+            s32 limit = random_below(REPUTATION * 2 + 1000);
+            if (random_below(money) <= limit) {
                 continue;
             }
             ROW.richer = 0;
@@ -196,14 +196,14 @@ void T::fn_0084a020(s32 club)
                 if (deal != 0) {
                     BOOK->fn_004cc490(deal, offer.id, offer.b, ROW.kind, 0, 1, 0);
                     s32 seller = club_of(person), entry;
-                    if (seller != 0 && !fn_00600a50(seller, 0, 1, 0, 0) && !BOOK->fn_004cc9e0(*(s32 *)person, *(s32 *)seller)
+                    if (seller != 0 && !is_managed_by_human(seller, 0, 1, 0, 0) && !BOOK->fn_004cc9e0(*(s32 *)person, *(s32 *)seller)
                         && (entry = BOOK->fn_004cf5f0(person, seller)) != 0) {
                         double rate;
                         s32 least;
                         switch (*(u8 *)(entry + 0x4f) >> 4) {
                         case 1:
                         case 2:
-                            if (fn_00849ce0(seller, person, 0, 0)) {
+                            if (find_shortlist_slot(seller, person, 0, 0)) {
                                 least = REPUTATION < 1 ? 1 : REPUTATION;
                                 rate = (ABILITY(person) & 15) * 0.1 + (double)REPUTATION / least;
                                 BOOK->fn_004cda70(person, 0, 0, -1, kept(rate, 1.4), 2);
@@ -212,7 +212,7 @@ void T::fn_0084a020(s32 club)
                         case 3:
                         case 4:
                         case 5:
-                            if (fn_00849ce0(seller, person, 0, 0)) {
+                            if (find_shortlist_slot(seller, person, 0, 0)) {
                                 least = REPUTATION * 2 < 1 ? 1 : REPUTATION * 2;
                                 rate = (ABILITY(person) & 15) * 0.1 + (double)REPUTATION / least + 0.5;
                                 BOOK->fn_004cda70(person, 0, 0, -1, kept(rate, 1.2), 2);
@@ -221,7 +221,7 @@ void T::fn_0084a020(s32 club)
                         }
                     }
                     if (deal != 0) {
-                        fn_00944c94(deal);
+                        delete_object(deal);
                     }
                 }
                 ROW.offer = offer.id;
@@ -229,7 +229,7 @@ void T::fn_0084a020(s32 club)
                     bought++;
                 }
             } else {
-                fn_00843e10(person, club, 1, ROW.kind != 11);
+                update_shortlist_entry(person, club, 1, ROW.kind != 11);
             }
             offer.fn_008e5710();
         } else {
@@ -239,24 +239,24 @@ void T::fn_0084a020(s32 club)
             if (!g_00de1f54->fn_008d0040(club, person, 0)) {
                 continue;
             }
-            if (club_of(person) != 0 && fn_00600a50(club_of(person), 0, 1, 0, 0) && !(*(u8 *)(BOOK->fn_004cf5a0(person) + 0x4e) & 2)) {
+            if (club_of(person) != 0 && is_managed_by_human(club_of(person), 0, 1, 0, 0) && !(*(u8 *)(BOOK->fn_004cf5a0(person) + 0x4e) & 2)) {
                 continue;
             }
             if (g_00de1f54->fn_008cdc90(person, club) || g_00de1f54->fn_008c5e40(person, 0)) {
                 continue;
             }
-            s32 limit = fn_0090cfc0(REPUTATION / 10);
-            if (fn_0090cfc0(ROW.money) <= limit) {
-                limit = fn_0090cfc0(REPUTATION * 2);
-                if (fn_0090cfc0(ROW.money) <= limit) {
+            s32 limit = random_below(REPUTATION / 10);
+            if (random_below(ROW.money) <= limit) {
+                limit = random_below(REPUTATION * 2);
+                if (random_below(ROW.money) <= limit) {
                     continue;
                 }
             }
-            ROW.offer = fn_00842740(person, club);
+            ROW.offer = offer_loan_for_player(person, club);
             if (ROW.offer > -1) {
                 bought++;
             } else {
-                fn_00843e10(person, club, 1, ROW.kind != 11);
+                update_shortlist_entry(person, club, 1, ROW.kind != 11);
             }
         }
     }

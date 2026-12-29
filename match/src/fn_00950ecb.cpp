@@ -1,6 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 struct S1 {
     u32 output[10];
     double value;
@@ -8,12 +7,10 @@ struct S1 {
     u32 flags;
     u32 tail[7];
 };
-extern "C" u8 g_00ad9978[];
-extern "C" void fn_009529d2(u32 *, u32 *, u32, u32, u64 *, u64 *);
-extern "C" u32 fn_00952c85(u32, double *, u32);
-extern "C" void fn_00952e9c(s32);
-extern "C" u32 fn_00952ec2(u32 *);
-extern "C" void fn_00952ee2(u32, u32);
+namespace here {
+    void fn_009529d2(u32 *, u32 *, u32, u32, u64 *, u64 *) throw();
+    u32 fn_00952ec2(u32 *) throw();
+}
 
 extern "C" void fn_00950ecb(s32 operation, u32 *record, u16 *codepage_pointer)
 {
@@ -54,20 +51,20 @@ extern "C" void fn_00950ecb(s32 operation, u32 *record, u16 *codepage_pointer)
     default:
         goto cleanup_l;
     }
-    if (fn_00952c85(mode, (double *)((u8 *)record + 0x18), *codepage_argument_slot) == 0u) {
+    if (fn_00952c85(mode, (double *)(record + 6), *codepage_argument_slot) == 0u) {
         if (operation == 0x10 || operation == 0x16 || operation == 0x1d) {
-            scratch.value = *(double *)((u8 *)record + 0x10);
+            scratch.value = *(double *)(record + 4);
             scratch.flags = scratch.flags & 0xffffffe3u | 3u;
         } else {
             flags_1 = scratch.flags;
             flags_1 &= 0xfffffffeu;
             scratch.flags = flags_1;
         }
-        fn_009529d2((u32 *)(void *)&scratch.output[0], (u32 *)(void *)codepage_argument_slot, mode, (u32)operation, (u64 *)((u8 *)record + 8), (u64 *)((u8 *)record + 0x18));
+        here::fn_009529d2((u32 *)(void *)&scratch.output[0], codepage_argument_slot, mode, (u32)operation, (u64 *)(s32)(record + 2), (u64 *)(s32)(record + 6));
     }
 cleanup_l:;
     fn_00952ee2(*codepage_argument_slot, 0xffffu);
-    if (*record != 8u && *(u32 *)g_00ad9978 == 0u && fn_00952ec2(record) != 0u) {
+    if (*record != 8u && g_00ad9978 == 0u && here::fn_00952ec2(record) != 0u) {
         return;
     }
     fn_00952e9c(*(s32 *)record);

@@ -1,13 +1,8 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" void __stdcall fn_009462bb(s32, s32, s32, s32);
-void fn_005a53c0();
-struct T {
-    void fn_00453c10();
-};
+void do_nothing();  // fn_005a53c0
 
-void T::fn_00453c10()
+void ClubScreens::destroy_rows()
 {
-    s32 self = (s32)this;
-    fn_009462bb(self + 113, 73, 20, (u32)fn_005a53c0);
+    fn_009462bb((s32)this + 113, 73, 20, (u32)do_nothing);
 }

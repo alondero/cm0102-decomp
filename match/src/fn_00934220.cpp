@@ -1,20 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00934220(u32 a1, s32 a2, s16 a3, s16 a4, s16 a5)
+u32 keep_point_below(u32 value, Preferences *outline, s16 is_x, s16 ceiling_point, s16 point)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (a3 != 0) {
-        v2 = *(s32 *)(a2 + 24);
+    s32 coords;
+    if (is_x != 0) {
+        coords = (s32)outline->disliked_clubs[2];
     } else {
-        v2 = *(s32 *)(a2 + 28);
+        coords = (s32)outline->favourite_staff[0];
     }
-    v1 = v2 + a5 * 4;
-    v3 = *(s32 *)(v2 + a4 * 4);
-    if (*(s32 *)v1 > v3) {
-        *(s32 *)v1 = v3;
+    s32 slot = coords + point * 4;
+    s32 limit = ((s32 *)coords)[ceiling_point];
+    if (*(s32 *)slot > limit) {
+        *(s32 *)slot = limit;
     }
-    return v1;
+    return slot;
 }

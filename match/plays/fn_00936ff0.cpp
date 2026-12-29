@@ -1,40 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
-
-s32 fn_00936ff0(s32 a1, s32 a2, s32 a3)
+s32 super_round_diagonal(s32 context, s32 distance, s32 compensation)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    v3 = *(s32 *)(a1 + 40);
-    v8 = *(s16 *)(v3 + 128);
-    v2 = v3 + 88;
-    if (a2 >= 0) {
-        v9 = fn_00944840(v8 + a2 + a3 - *(s16 *)(v2 + 38), *(s32 *)(v2 + 32) >> 14);
-        v6 = fn_009446e0(v9 & 0xffffffc0u, *(s32 *)(v2 + 32) >> 14);
-        v1 = *(s16 *)(v2 + 38);
-        v4 = v6 + v1;
+    s32 phase;
+    s32 result;
+    s32 graphics = *(s32 *)(context + 40);
+    s32 threshold = *(s16 *)(graphics + 128);
+    s32 state = graphics + 88;
+    if (distance >= 0) {
+        s32 steps = divide_fixed(threshold + distance + compensation - *(s16 *)(state + 38), *(s32 *)(state + 32) >> 14);
+        s32 product = multiply_fixed(steps & 0xffffffc0u, *(s32 *)(state + 32) >> 14);
+        phase = *(s16 *)(state + 38);
+        result = product + phase;
     } else {
-        v7 = fn_00944840(v8 + a3 - *(s16 *)(v2 + 38) - a2, *(s32 *)(v2 + 32) >> 14);
-        v5 = fn_009446e0(v7 & 0xffffffc0u, *(s32 *)(v2 + 32) >> 14);
-        v1 = *(s16 *)(v2 + 38);
-        v4 = -v5 - v1;
+        s32 negative_steps = divide_fixed(threshold + compensation - *(s16 *)(state + 38) - distance, *(s32 *)(state + 32) >> 14);
+        s32 negative_product = multiply_fixed(negative_steps & 0xffffffc0u, *(s32 *)(state + 32) >> 14);
+        phase = *(s16 *)(state + 38);
+        result = -negative_product - phase;
     }
-    if ((v4 ^ a2) < 0) {
-        if (a2 != 0) {
-            if (a2 <= 0) {
-                v1 = -v1;
+    if ((result ^ distance) < 0) {
+        if (distance != 0) {
+            if (distance <= 0) {
+                phase = -phase;
             }
-            return v1;
+            return phase;
         }
     }
-    return v4;
+    return result;
 }

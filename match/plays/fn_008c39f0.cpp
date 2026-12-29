@@ -1,185 +1,167 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae2364[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00ae28f0;
 extern "C" s32 g_00ae2c74;
-extern "C" u8 g_00ae2c90[];
 extern "C" s32 g_00b63d28;
-extern "C" s32 g_00b74318;
-s32 fn_0053b900(s32);
-void fn_00541f90(s32, s32, s32);
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
-void fn_008e55c0();
+#pragma pack(1)
+namespace here {
+    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+}
 struct T {
-    s32 fn_004cf5a0(s32);
-    s32 fn_004cf6d0(s32);
-    s32 fn_0055d270(s32, s32, s32, s32);
-    s32 fn_005c6710(s32);
-    s8 fn_0062c400(s32);
-    s32 fn_007757d0(s32, s32, s32, s32, s32);
-    u32 fn_008c39f0(s32, s32);
-    s32 fn_008cb340(s32, s32, s32, s32);
-    void fn_008cb590(s32);
-    void fn_008cb630(s32);
-    s8 fn_008cf5e0(s32, s32);
+
 };
 
-u32 T::fn_008c39f0(s32 a1, s32 a2)
+u32 TransferManager::record_match_appearances(s32 match, char *teams)
 {
-    u8 whole_frame[432];
-    s32 self = (s32)this;
-
-
-
-
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s8 v16;
-    s8 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s8 v28;
-    s16 v29;
-    s32 v30;
-    s8 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s8 v37;
-    v1 = 0;
-    while (v1 < 2) {
-        v2 = 0;
-        if (v1 == 0) {
-            v12 = *(s32 *)(a1 + 28);
+    struct Frame {
+        s32 values[4];
+        s32 values_2[4];
+        s32 values_3[50];
+        char out_players[200];
+    } frame;
+    s8 side;
+    s32 is_friendly;
+    s8 remaining;
+    s8 squad_count;
+    s8 count;
+    s32 record;
+    s32 permit_total;
+    char *permits;
+    s32 absent_id;
+    Person *absent;
+    Person **slot_ptr;
+    Club *club;
+    Club *own_club;
+    s32 unused;
+    Competition *competition;
+    s8 i;
+    s8 j;
+    Person *player;
+    Person *person;
+    s32 person_index;
+    s32 entry;
+    Person *all_people;
+    s32 permit;
+    s32 permit_count;
+    s32 player_id;
+    s32 flag_ptr;
+    char *flag_base;
+    s8 bonus_kind;
+    s16 appearances;
+    s32 flags;
+    s8 check_mask;
+    s32 role_mask;
+    s32 left;
+    s32 member;
+    s32 *slot;
+    s32 person_id;
+    s8 ignored;
+    side = 0;
+    while (side < 2) {
+        is_friendly = 0;
+        if (side == 0) {
+            club = (Club *)*(s32 *)(match + 28);
         } else {
-            v12 = *(s32 *)(a1 + 32);
+            club = (Club *)*(s32 *)(match + 32);
         }
-        if (*(s32 *)(a1 + 20) != 0 && fn_0053b900(*(s32 *)(a1 + 28)) == 0 && ((T *)g_00ae2c74)->fn_005c6710(*(s32 *)(a1 + 20)) == 0) {
-            if (v1 == 0) {
-                v37 = *(s8 *)(a1 + 64);
+        if (*(s32 *)(match + 20) != 0 && is_human_club((Club *)*(s32 *)(match + 28)) == 0 && ((Friendly *)(T *)g_00ae2c74)->is_friendly_club_valid(*(s32 *)(match + 20)) == 0) {
+            if (side == 0) {
+                ignored = *(s8 *)(match + 64);
             } else {
-                v37 = *(s8 *)(a1 + 65);
+                ignored = *(s8 *)(match + 65);
             }
-            if (v37 != 0) {
+            if (ignored != 0) {
                 goto L13_l;
             }
         }
-        if (*(s32 *)a1 != -2) {
+        if (*(s32 *)match != -2) {
             goto L14_l;
         }
     L13_l:;
         ;
-        v2 = 1;
+        is_friendly = 1;
     L14_l:;
         ;
-        if (fn_0053b900(v12) != 0) {
-            v32 = 4;
+        if (is_human_club(club) != 0) {
+            role_mask = 4;
         } else {
-            v32 = 2;
-            fn_00541f90(v12, (u32)(*(u8 (*)[200])(whole_frame + 232)), 0);
+            role_mask = 2;
+            get_combined_squad(club, (u32)frame.out_players, 0);
         }
-        v5 = 0;
-        v4 = 0;
-        if (v2 != 0) {
-            v33 = 50;
-            v35 = (u32)(*(u8 (*)[200])(whole_frame + 232));
-            do {
-                v34 = *(s32 *)v35;
-                if (v34 != 0) {
-                    v36 = *(s32 *)v34;
-                    if (v36 < *(s32 *)g_00ae2364 && (s8)(*(s8 *)(*(s32 *)(self + 2158) + v36 * 8) & 32) != 0) {
-                        *(s32 *)((u32)(*(u8 (*)[200])(whole_frame + 32)) + v5++ * 4) = v34;
+        count = 0;
+        squad_count = 0;
+        if (is_friendly != 0) {
+            slot = (s32 *)frame.out_players;
+            for (left = 50; left != 0; left--) {
+                member = *slot;
+                if (member != 0) {
+                    person_id = *(s32 *)member;
+                    if (person_id < person_count && (s8)(*(s8 *)((s32)this->person_flags + person_id * 8) & 32) != 0) {
+                        frame.values_3[count++] = member;
                     }
                 }
-                v35 = v35 + 4;
-                v33 = v33 - 1;
-            } while (v33 != 0);
-            v4 = v5;
+                slot++;
+            }
+            squad_count = count;
         }
-        v16 = 0;
-        v3 = v4;
-        while (v16 < 20) {
-            v21 = a2 + v1 * 1573 + v16 * 73;
-            v20 = *(s32 *)(v21 + 400);
-            if (v20 != -1 && *(s8 *)(v21 + 429) != -5 && (v16 < 11 || *(s8 *)(v21 + 450) != -1)) {
-                v22 = *(s32 *)g_00ae23bc;
-                v19 = v20 * 110 + v22;
-                v18 = v19;
-                if (*(s32 *)(v19 + 97) != 0) {
-                    if (v18 == 0 || *(s32 *)v18 < *(s32 *)g_00ae2364) {
-                        v31 = v32;
-                        if (v31 == 2) {
-                            if (((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(v18) == 0) {
-                                v31 = v32;
+        i = 0;
+        remaining = squad_count;
+        while (i < 20) {
+            entry = (s32)teams + side * 1573 + i * 73;
+            person_index = *(s32 *)(entry + 400);
+            if (person_index != -1 && *(s8 *)(entry + 429) != -5 && (i < 11 || *(s8 *)(entry + 450) != -1)) {
+                all_people = (Person *)*(s32 *)g_00ae23bc;
+                person = &all_people[person_index];
+                player = person;
+                if (person->player != 0) {
+                    if (player == 0 || *(s32 *)player < person_count) {
+                        check_mask = role_mask;
+                        if (check_mask == 2) {
+                            if (contract_manager_2->find_second_contract(player) == 0) {
+                                check_mask = role_mask;
                             } else {
                                 goto L66_l;
                             }
                         }
-                        v30 = *(s32 *)(self + 2158) + *(s32 *)v18 * 8;
-                        if ((s8)(*(s8 *)v30 & v31) != 0) {
-                            v29 = 0;
-                            if (v31 == 4) {
-                                v29 = *(u8 *)(v18 + 34) - *(u8 *)(v30 + 7);
-                                v28 = 5;
+                        flags = (s32)this->person_flags + *(s32 *)player * 8;
+                        if ((s8)(*(s8 *)flags & check_mask) != 0) {
+                            appearances = 0;
+                            if (check_mask == 4) {
+                                appearances = *(u8 *)&player->international_caps - *(u8 *)(flags + 7);
+                                bonus_kind = 5;
                             } else {
-                                if (((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v18) != 0) {
-                                    v29 = *(s16 *)(((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v18) + 59);
+                                if (contract_manager_2->find_contract(player) != 0) {
+                                    appearances = *(s16 *)((s32)contract_manager_2->find_contract(player) + 59);
                                 }
-                                v28 = 2;
+                                bonus_kind = 2;
                             }
-                            if ((v29 % 10 != 0 || v29 > 50) && v29 != 1) {
-                            } else if (((T *)self)->fn_008cb340(v18, v29, v28, 0) != 0) {
-                                if (v28 == 5) {
-                                    ((T *)self)->fn_008cb630(v18);
+                            if ((appearances % 10 == 0 && appearances <= 50 || appearances == 1) && pay_bonus_clause(player, appearances, bonus_kind, 0) != 0) {
+                                if (bonus_kind == 5) {
+                                    remove_appearance_clause_2(player);
                                 } else {
-                                    ((T *)self)->fn_008cb590(v18);
+                                    remove_appearance_clause(player);
                                 }
                             }
-                            v3 = v4;
+                            remaining = squad_count;
                         }
-                        if (v2 != 0) {
-                            v25 = *(s32 *)v18;
-                            v27 = *(s32 *)(self + 2158);
-                            v26 = v27 + v25 * 8;
-                            if ((s8)(*(s8 *)(v27 + v25 * 8) & 32) != 0) {
-                                if (v18 != 0 && v25 >= *(s32 *)g_00ae2364) {
-                                    v23 = 0;
-                                } else if ((s8)(*(s8 *)v26 & 32) == 0) {
-                                    v23 = 0;
+                        if (is_friendly != 0) {
+                            player_id = *(s32 *)player;
+                            flag_base = this->person_flags;
+                            flag_ptr = (s32)flag_base + player_id * 8;
+                            if ((s8)(*(s8 *)((s32)flag_base + player_id * 8) & 32) != 0) {
+                                if (player != 0 && player_id >= person_count) {
+                                    permit = 0;
+                                } else if ((s8)(*(s8 *)flag_ptr & 32) == 0) {
+                                    permit = 0;
                                 } else {
-                                    v24 = *(s32 *)(self + 2366);
-                                    *(s32 *)(*(u8 (*)[16])(whole_frame + 0)) = v25;
-                                    v23 = fn_00946464((u32)(*(u8 (*)[16])(whole_frame + 0)), *(s32 *)(self + 2362), v24, 14, (u32)fn_008e55c0);
+                                    permit_count = this->work_permit_count;
+                                    frame.values[0] = player_id;
+                                    permit = here::fn_00946464((u32)frame.values, (s32)this->work_permits, permit_count, 14, (u32)compare_ids_empty_last);
                                 }
-                                *(s16 *)(v23 + 4) += 1;
-                                for (v17 = 0; v17 < v3; v17 = v17 + 1) {
-                                    if (*(s32 *)((u32)(*(u8 (*)[200])(whole_frame + 32)) + v17 * 4) == v18) {
-                                        *(s32 *)((u32)(*(u8 (*)[200])(whole_frame + 32)) + v17 * 4) = 0;
+                                *(s16 *)(permit + 4) += 1;
+                                for (j = 0; j < remaining; j++) {
+                                    if (frame.values_3[j] == (s32)player) {
+                                        frame.values_3[j] = 0;
                                         break;
                                     }
                                 }
@@ -192,45 +174,45 @@ u32 T::fn_008c39f0(s32 a1, s32 a2)
             }
         L66_l:;
             ;
-            v16 = v16 + 1;
+            i++;
         }
-        if (v2 != 0 && v3 > 0) {
-            v2 = v3;
-            v11 = (u32)(*(u8 (*)[200])(whole_frame + 32));
+        if (is_friendly != 0 && remaining > 0) {
+            is_friendly = remaining;
+            slot_ptr = (Person **)frame.values_3;
             do {
-                v10 = *(s32 *)v11;
-                if (v10 != 0 && ((T *)g_00b63d28)->fn_0062c400(v10) == 0) {
-                    v15 = *(s32 *)(a1 + 20);
-                    if ((v15 == 0 || ((T *)g_00ae28f0)->fn_0055d270(v10, v15, 1, 0) == 0) && ((T *)g_00b74318)->fn_007757d0(v10, (u32)g_00ae2c90, v12, 0, 0) == 0 && (*(s32 *)(a1 + 20) == 0 || ((T *)self)->fn_008cf5e0(v10, a1) == 0)) {
-                        if (((T *)*(s32 *)g_00ae1050)->fn_004cf6d0(v10) != 0) {
-                            v13 = club_of(v10);
-                            if (v13 == v12) {
+                absent = *slot_ptr;
+                if (absent != 0 && ((Injury *)(T *)g_00b63d28)->get_injury_state(absent) == 0) {
+                    competition = (Competition *)*(s32 *)(match + 20);
+                    if ((competition == 0 || ((Discipline *)(T *)g_00ae28f0)->check_player_suspended(absent, (s32)competition, 1, 0) == 0) && competition_manager->get_international_duty_team(absent, &game_date, club, 0, 0) == 0 && (*(s32 *)(match + 20) == 0 || check_signing_rules(absent, (Preferences *)match) == 0)) {
+                        if (contract_manager_2->find_second_contract(absent) != 0) {
+                            own_club = club_of(absent);
+                            if (own_club == club) {
                                 goto L89_l;
                             }
                         }
-                        if (v10 != 0 && *(s32 *)v10 >= *(s32 *)g_00ae2364) {
-                            v6 = 0;
+                        if (absent != 0 && *(s32 *)absent >= person_count) {
+                            record = 0;
                         } else {
-                            v9 = *(s32 *)v10;
-                            if ((s8)(*(s8 *)(*(s32 *)(self + 2158) + v9 * 8) & 32) == 0) {
-                                v6 = 0;
+                            absent_id = *(s32 *)absent;
+                            if ((s8)(*(s8 *)((s32)this->person_flags + absent_id * 8) & 32) == 0) {
+                                record = 0;
                             } else {
-                                v7 = *(s32 *)(self + 2366);
-                                v8 = *(s32 *)(self + 2362);
-                                *(s32 *)(*(u8 (*)[16])(whole_frame + 16)) = v9;
-                                v6 = fn_00946464((u32)(*(u8 (*)[16])(whole_frame + 16)), v8, v7, 14, (u32)fn_008e55c0);
+                                permit_total = this->work_permit_count;
+                                permits = this->work_permits;
+                                frame.values_2[0] = absent_id;
+                                record = here::fn_00946464((u32)frame.values_2, (s32)permits, permit_total, 14, (u32)compare_ids_empty_last);
                             }
                         }
-                        *(s16 *)(v6 + 6) += 1;
+                        *(s16 *)(record + 6) += 1;
                     }
                 }
             L89_l:;
                 ;
-                v11 = v11 + 4;
-                v2 = v2 - 1;
-            } while (v2 != 0);
+                slot_ptr++;
+                is_friendly--;
+            } while (is_friendly != 0);
         }
-        v1 = v1 + 1;
+        side++;
     }
-    return (u8)v1;
+    return (u8)side;
 }

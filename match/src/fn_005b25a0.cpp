@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_005b25a0();
-};
-
-u32 T::fn_005b25a0()
+u32 Formation::swap_header_words()
 {
     s32 self = (s32)this;
     *(s32 *)self = (*(u32 *)self & 0xff0000 | *(u32 *)self >> 16) >> 8 | (*(u32 *)self * 0x10000 | *(u32 *)self & 0xff00) * 256;

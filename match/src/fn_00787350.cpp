@@ -1,75 +1,44 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a693ec[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00de1f64[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    s8 fn_00782b70(s32, s32, s32, s32);
-    s32 fn_00786fe0(s32, u8);
-    u32 fn_00787350(s32, s32);
+    s32 count_unread_news(s32, u8);  // fn_00786fe0
 };
 
-u32 T::fn_00787350(s32 a1, s32 a2)
+u32 NewsObject::has_waiting_news(Person *person, s32 needs_action)
 {
-    s32 self = (s32)this;
-    s32 local_204;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    if (a2 == 0) {
-        return ((T *)self)->fn_00786fe0(a1, 0) > 0;
+    s32 value;
+    char unused[256];
+    char unused_2[256];
+    s32 *entry;
+    if (needs_action == 0) {
+        return ((T *)this)->count_unread_news((s32)person, 0) > 0;
     }
-    v3 = *(s32 *)a1 - *(s32 *)g_00ae2364 + 16;
-    if (v3 < 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00a693ec, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x241e);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 human_index = *(s32 *)person - person_count + 16;
+    if (human_index < 0) {
+        REPORT_ERROR(news_source, 0x241e);
     } else {
-        v2 = v3 * 12 + *(s32 *)(self + 8);
-        v1 = v2;
-        if (*(s32 *)v2 != -1) {
-            v5 = *(s32 *)(v1 + 4) - 1;
+        s32 entry_offset = human_index * 12 + (s32)this->human_news;
+        entry = (s32 *)entry_offset;
+        if (*(s32 *)entry_offset != -1) {
+            s32 slot = entry[1] - 1;
             do {
-                v6 = *(s32 *)v1;
-                if (v5 < v6) {
-                    v5 = v6 + 99;
+                s32 first_slot = *entry;
+                if (slot < first_slot) {
+                    slot = first_slot + 99;
                 }
-                if (*(s32 *)((v5 * 223) + (*(s32 *)self) + 214) == 0) {
+                if (*(s32 *)((slot * 223) + *(s32 *)this + 214) == 0) {
                     break;
                 }
-                if (((T *)((v5 * 223) + (*(s32 *)self)))->fn_00782b70(a1, (u32)g_00de1f64, 2000, (u32)&local_204) == 2) {
-                    goto L15_l;
+                if (((NewsObject2 *)((slot * 223) + *(s32 *)this))->get_news_action(person, text_buffer, 2000, (u32)&value) == 2) {
+                    return 1;
                 }
-                if (*(s8 *)((v5 * 223) + (*(s32 *)self) + 4) == 1 && *(s32 *)((v5 * 223) + (*(s32 *)self) + 218) == 0) {
-                    goto L15_l;
+                if (*(s8 *)((slot * 223) + *(s32 *)this + 4) == 1 && *(s32 *)((slot * 223) + *(s32 *)this + 218) == 0) {
+                    return 1;
                 }
-                v5 = v5 - 1;
-            } while (v5 != *(s32 *)(v1 + 4) - 1);
-            goto L4_l;
-        L15_l:;
-            ;
+                slot--;
+            } while (slot != entry[1] - 1);
+            return 0;
             return 1;
         }
     }
-L4_l:;
-    ;
     return 0;
 }

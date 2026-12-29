@@ -1,164 +1,132 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009443a0(s32, s32);
-void fn_009445d0(s32, s32);
-
-void fn_0093c200(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+void append_component_glyph(s32 target, s32 component, s32 flags, s32 first_offset, s32 second_offset)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    v1 = *(s32 *)a1;
-    if (v1 == 0) {
-        if ((s8)(a3 & 2) != 0) {
-            if ((s8)(a3 & 4) != 0) {
-                a4 = a4 + 32 & 0xffffffc0u;
-                a5 = a5 + 32 & 0xffffffc0u;
+    s32 *y_points;
+    s32 *x_points;
+    Club *old_starts;
+    Club *old_block;
+    Finance *memory;
+    s32 *y_slot;
+    s32 glyph = *(s32 *)target;
+    if (glyph == 0) {
+        if ((s8)(flags & 2) != 0) {
+            if ((s8)(flags & 4) != 0) {
+                first_offset = first_offset + 32 & 0xffffffc0u;
+                second_offset = second_offset + 32 & 0xffffffc0u;
             }
-            if (a4 != 0 || a5 != 0) {
-                v34 = *(s16 *)(a2 + 54);
-                for (v35 = 0; v35 < v34; v35 = v35 + 1) {
-                    *(s32 *)(*(s32 *)(a2 + 76) + v35 * 4) += a4;
-                    *(s32 *)(*(s32 *)(a2 + 80) + v35 * 4) += a5;
+            if (first_offset != 0 || second_offset != 0) {
+                s32 point_count = *(s16 *)(component + 54);
+                for (s32 i = 0; i < point_count; i++) {
+                    ((s32 *)*(s32 *)(component + 76))[i] += first_offset;
+                    ((s32 *)*(s32 *)(component + 80))[i] += second_offset;
                 }
             }
         }
-        *(s32 *)a1 = a2;
+        *(s32 *)target = component;
         return;
     }
-    v6 = *(s16 *)(a2 + 54) + *(s16 *)(v1 + 54);
-    v3 = *(s16 *)(a2 + 52) + *(s16 *)(v1 + 52);
-    v10 = fn_009443a0(*(s32 *)v1, v6 * 13 + 52);
-    v9 = v10 + v6 * 4 + 16;
-    v8 = v9 + v6 * 4 + 16;
-    v7 = v8 + v6 * 2 + 8;
-    v5 = v7 + v6 * 2 + 8;
-    v4 = fn_009443a0(*(s32 *)v1, v3 * 4);
-    v2 = v4 + v3 * 2;
-    v30 = 0;
-    v33 = v1 + 54;
-    *(s32 *)(v1 + 6) = (s16)v6;
-    *(s16 *)(v1 + 4) = v3;
-    if (*(s16 *)v33 > 0) {
-        v32 = v10 - v9;
+    s32 total_points = *(s16 *)(component + 54) + *(s16 *)(glyph + 54);
+    s32 total_contours = *(s16 *)(component + 52) + *(s16 *)(glyph + 52);
+    x_points = (s32 *)allocate_guarded_memory((Finance *)*(s32 *)glyph, total_points * 13 + 52);
+    y_points = &x_points[total_points + 4];
+    s32 x_units = (s32)&y_points[total_points + 4];
+    s32 y_units = x_units + total_points * 2 + 8;
+    s32 flag_block = y_units + total_points * 2 + 8;
+    s32 starts = allocate_guarded_memory((Finance *)*(s32 *)glyph, total_contours * 4);
+    s32 ends = starts + total_contours * 2;
+    s32 j = 0;
+    s32 count_ptr = glyph + 54;
+    *(s32 *)(glyph + 6) = (s16)total_points;
+    *(s16 *)(glyph + 4) = total_contours;
+    if (*(s16 *)count_ptr > 0) {
+        s32 x_delta = (s32)x_points - (s32)y_points;
         do {
-            v31 = v9 + v30 * 4;
-            *(s32 *)(v31 + v32) = *(s32 *)(*(s32 *)(v1 + 76) + v30++ * 4);
-            *(s32 *)v31 = *(s32 *)(*(s32 *)(v1 + 80) + v30 * 4 - 4);
-            *(s8 *)(v5 + v30 - 1) = *(s8 *)(v30 + *(s32 *)(v1 + 72) - 1);
-        } while (v30 < *(s16 *)(v1 + 54));
+            s32 slot = (s32)&y_points[j];
+            *(s32 *)(slot + x_delta) = ((s32 *)*(s32 *)(glyph + 76))[j++];
+            *(s32 *)slot = ((s32 *)*(s32 *)(glyph + 80))[j - 1];
+            *(s8 *)(flag_block + j - 1) = *(s8 *)(j + *(s32 *)(glyph + 72) - 1);
+        } while (j < *(s16 *)(glyph + 54));
     }
-    if ((a3 & 512) == 0) {
-        *(s32 *)(v10 + v6 * 4) = *(s32 *)(*(s32 *)(v1 + 76) + *(s16 *)(v1 + 54) * 4);
-        *(s32 *)(v9 + v6 * 4) = *(s32 *)(*(s32 *)(v1 + 80) + *(s16 *)(v1 + 54) * 4);
-        *(s32 *)(v10 + v6 * 4 + 4) = *(s32 *)(*(s32 *)(v1 + 76) + *(s16 *)(v1 + 54) * 4 + 4);
-        *(s32 *)(v9 + v6 * 4 + 4) = *(s32 *)(*(s32 *)(v1 + 80) + *(s16 *)(v1 + 54) * 4 + 4);
+    if ((flags & 512) == 0) {
+        x_points[total_points] = ((s32 *)*(s32 *)(glyph + 76))[*(s16 *)(glyph + 54)];
+        y_points[total_points] = ((s32 *)*(s32 *)(glyph + 80))[*(s16 *)(glyph + 54)];
+        x_points[total_points + 1] = ((s32 *)*(s32 *)(glyph + 76))[*(s16 *)(glyph + 54) + 1];
+        y_points[total_points + 1] = ((s32 *)*(s32 *)(glyph + 80))[*(s16 *)(glyph + 54) + 1];
     }
-    if ((s8)(a3 & 2) != 0) {
-        if ((s8)(a3 & 4) != 0) {
-            a4 = a4 + 32 & 0xffffffc0u;
-            a5 = a5 + 32 & 0xffffffc0u;
+    if ((s8)(flags & 2) != 0) {
+        if ((s8)(flags & 4) != 0) {
+            first_offset = first_offset + 32 & 0xffffffc0u;
+            second_offset = second_offset + 32 & 0xffffffc0u;
         }
     } else {
-        v28 = *(s32 *)(*(s32 *)(v1 + 76) + a4 * 4) - *(s32 *)(*(s32 *)(a2 + 76) + a5 * 4);
-        a5 = *(s32 *)(*(s32 *)(v1 + 80) + a4 * 4) - *(s32 *)(*(s32 *)(a2 + 80) + a5 * 4);
-        a4 = v28;
+        s32 match_x = ((s32 *)*(s32 *)(glyph + 76))[first_offset] - ((s32 *)*(s32 *)(component + 76))[second_offset];
+        second_offset = ((s32 *)*(s32 *)(glyph + 80))[first_offset] - ((s32 *)*(s32 *)(component + 80))[second_offset];
+        first_offset = match_x;
     }
-    v24 = *(s16 *)(v1 + 54);
-    v25 = 0;
-    if (v24 < v6) {
-        v26 = v9 + v24 * 4;
-        v29 = v10 - v9;
-        v27 = a4;
+    s32 old_points = *(s16 *)(glyph + 54);
+    s32 k = 0;
+    if (old_points < total_points) {
+        y_slot = &y_points[old_points];
+        s32 xy_delta = (s32)x_points - (s32)y_points;
+        s32 shift_x = first_offset;
         while (1) {
-            *(s32 *)(v26 + v29) = *(s32 *)(*(s32 *)(a2 + 76) + v25 * 4) + v27;
-            *(s32 *)v26 = *(s32 *)(*(s32 *)(a2 + 80) + v25 * 4) + a5;
-            v24 = v24 + 1;
-            *(s8 *)(v5 + v24 - 1) = *(s8 *)(*(s32 *)(a2 + 72) + v25);
-            v26 = v26 + 4;
-            v25 = v25 + 1;
-            if (v24 >= v6) {
+            *(s32 *)((s32)y_slot + xy_delta) = ((s32 *)*(s32 *)(component + 76))[k] + shift_x;
+            *y_slot = ((s32 *)*(s32 *)(component + 80))[k] + second_offset;
+            old_points++;
+            *(s8 *)(flag_block + old_points - 1) = *(s8 *)(*(s32 *)(component + 72) + k);
+            y_slot++;
+            k++;
+            if (old_points >= total_points) {
                 break;
             }
-            v27 = a4;
+            shift_x = first_offset;
         }
     }
-    v21 = 0;
-    if (*(s16 *)(v1 + 52) > 0) {
-        v23 = v4 - v2;
+    s32 m = 0;
+    if (*(s16 *)(glyph + 52) > 0) {
+        s32 starts_delta = starts - ends;
         do {
-            v22 = v2 + v21 * 2;
-            *(s16 *)(v23 + v22) = *(s16 *)(*(s32 *)(v1 + 56) + v21 * 2);
-            *(s16 *)v22 = *(s16 *)(*(s32 *)(v1 + 60) + v21++ * 2);
-        } while (v21 < *(s16 *)(v1 + 52));
+            s32 end_slot = ends + m * 2;
+            *(s16 *)(starts_delta + end_slot) = ((s16 *)*(s32 *)(glyph + 56))[m];
+            *(s16 *)end_slot = ((s16 *)*(s32 *)(glyph + 60))[m++];
+        } while (m < *(s16 *)(glyph + 52));
     }
-    v15 = *(s16 *)(v1 + 52);
-    if (v15 < v3) {
-        v20 = v4 - v2;
-        v16 = 0;
-        v18 = v2 + v15 * 2;
-        v14 = v3 - v15;
+    s32 old_contours = *(s16 *)(glyph + 52);
+    if (old_contours < total_contours) {
+        s32 copy_delta = starts - ends;
+        s32 byte_index = 0;
+        s32 write_slot = ends + old_contours * 2;
+        s32 remaining = total_contours - old_contours;
         do {
-            v19 = v18 + 2;
-            *(s16 *)(v19 + v20 - 2) = *(s16 *)(v16 + *(s32 *)(a2 + 56)) + *(s16 *)(v1 + 54);
-            v17 = v16 + 2;
-            *(s16 *)v18 = *(s16 *)(v16 + *(s32 *)(a2 + 60)) + *(s16 *)(v1 + 54);
-            v14 = v14 - 1;
-            v18 = v19;
-            v16 = v17;
-        } while (v14 != 0);
+            s32 next_slot = write_slot + 2;
+            *(s16 *)(next_slot + copy_delta - 2) = *(s16 *)(byte_index + *(s32 *)(component + 56)) + *(s16 *)(glyph + 54);
+            s32 next_index = byte_index + 2;
+            *(s16 *)write_slot = *(s16 *)(byte_index + *(s32 *)(component + 60)) + *(s16 *)(glyph + 54);
+            remaining--;
+            write_slot = next_slot;
+            byte_index = next_index;
+        } while (remaining != 0);
     }
-    v13 = *(s32 *)v1;
-    v12 = *(s32 *)(v1 + 76);
-    *(s16 *)(v1 + 54) = v6;
-    *(s16 *)(v1 + 52) = v3;
-    if (v12 == *(s32 *)(v13 + 84)) {
-        *(s32 *)(v13 + 132) = 1;
+    memory = (Finance *)*(s32 *)glyph;
+    old_block = (Club *)*(s32 *)(glyph + 76);
+    *(s16 *)(glyph + 54) = total_points;
+    *(s16 *)(glyph + 52) = total_contours;
+    if (old_block == memory->field_54) {
+        memory->field_84 = 1;
     } else {
-        fn_009445d0(v13, v12);
+        check_guarded_memory(memory, old_block);
     }
-    v11 = *(s32 *)(v1 + 56);
-    if (v11 != v1 + 18) {
-        fn_009445d0(*(s32 *)v1, v11);
+    old_starts = (Club *)*(s32 *)(glyph + 56);
+    if ((s32)old_starts != glyph + 18) {
+        check_guarded_memory((Finance *)*(s32 *)glyph, old_starts);
     }
-    *(s32 *)(v1 + 76) = v10;
-    *(s32 *)(v1 + 80) = v9;
-    *(s32 *)(v1 + 64) = v8;
-    *(s32 *)(v1 + 68) = v7;
-    *(s32 *)(v1 + 72) = v5;
-    *(s32 *)(v1 + 56) = v4;
-    *(s32 *)(v1 + 60) = v2;
-    *(s16 *)(v1 + 50) = *(s16 *)(a2 + 50);
+    *(s32 *)(glyph + 76) = (s32)x_points;
+    *(s32 *)(glyph + 80) = (s32)y_points;
+    *(s32 *)(glyph + 64) = x_units;
+    *(s32 *)(glyph + 68) = y_units;
+    *(s32 *)(glyph + 72) = flag_block;
+    *(s32 *)(glyph + 56) = starts;
+    *(s32 *)(glyph + 60) = ends;
+    *(s16 *)(glyph + 50) = *(s16 *)(component + 50);
 }

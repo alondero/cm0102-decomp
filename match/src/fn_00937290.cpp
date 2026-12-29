@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00937290(s32 a1, s32 a2)
+s32 project_x(s32 dx, s32 dy)
 {
-    return a2;
+    return dy;
 }

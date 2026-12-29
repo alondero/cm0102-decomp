@@ -1,13 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00599800(s64);
-};
-
-void T::fn_00599800(s64 a1)
+void Finance2::add_large_income(s64 amount)
 {
-    s32 self = (s32)this;
-    *(s64 *)(self + 120) += a1;
-    *(s64 *)(self + 280) += a1;
-    *(s64 *)self += a1;
+    s64 *self = (s64 *)this;
+    self[15] += amount;
+    self[35] += amount;
+    *self += amount;
 }

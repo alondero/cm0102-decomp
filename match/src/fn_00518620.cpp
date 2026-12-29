@@ -1,13 +1,8 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_00518620(s32, s32);
-};
 
-void T::fn_00518620(s32 a1, s32 a2)
+void Cup::reset_round_slots(s32 value, s32 slots)
 {
-    s32 self = (s32)this;
-    memset((s32 *)a2, -1, 42);
-    *(s8 *)a2 = 4;
+    memset((s32 *)slots, -1, 42);
+    *(s8 *)slots = 4;
 }

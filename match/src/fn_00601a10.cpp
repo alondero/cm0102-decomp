@@ -1,20 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00601a10(s32 a1, s32 a2)
+s32 compare_indexed_records(s32 left, s32 right)
 {
-    s32 v1;
-    s32 v2;
-    if (a1 == 0) {
+    if (left == 0) {
         return -1;
     }
-    if (a2 == 0) {
+    if (right == 0) {
         return 1;
     }
-    v2 = *(s32 *)a1;
-    v1 = *(s32 *)a2;
-    if (v2 == v1) {
+    s32 left_index = *(s32 *)left;
+    s32 right_index = *(s32 *)right;
+    if (left_index == right_index) {
         return 0;
     }
-    return v2 - v1;
+    return left_index - right_index;
 }

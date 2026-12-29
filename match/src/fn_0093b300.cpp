@@ -1,28 +1,22 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_009415c0(s32);
+}
 
-s32 fn_009415c0(s32);
-
-u32 fn_0093b300(s32 a1, s32 a2)
+u32 load_height_records(s32 records, Club *stream)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s16 v4;
-    fn_009415c0(a2);
-    v3 = 0;
-    do {
-        *(s16 *)(a1 + v3 * 6) = fn_009415c0(a2);
-        v4 = fn_009415c0(a2);
-        *(s16 *)(a1 + v3 * 6 + 4) = v4;
-        *(s16 *)(a1 + v3 * 6 + 2) = *(s16 *)(a1 + v3 * 6) + v4;
-        v3 = v3 + 1;
-    } while (v3 < 10);
-    v2 = 0;
-    do {
-        *(s16 *)(a1 + v2 * 2 + 60) = fn_009415c0(a2);
-        v1 = fn_009415c0(a2);
-        *(s16 *)(a1 + v2 * 2 + 84) = v1;
-        v2 = v2 + 1;
-    } while (v2 < 12);
-    return v1;
+    s32 result;
+    here::fn_009415c0((s32)stream);
+    for (s32 i = 0; i < 10; i++) {
+        *(s16 *)(records + i * 6) = here::fn_009415c0((s32)stream);
+        s16 span = here::fn_009415c0((s32)stream);
+        *(s16 *)(records + i * 6 + 4) = span;
+        *(s16 *)(records + i * 6 + 2) = *(s16 *)(records + i * 6) + span;
+    }
+    for (s32 j = 0; j < 12; j++) {
+        ((s16 *)records)[j + 30] = here::fn_009415c0((s32)stream);
+        result = here::fn_009415c0((s32)stream);
+        ((s16 *)records)[j + 42] = result;
+    }
+    return result;
 }

@@ -1,53 +1,48 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_00944250(s32, s32, s32);
-
-s32 fn_0093bd70(s32 a1, u32 a2, s16 a3, s16 a4, s16 a5)
+s32 create_empty_glyph(Club *memory, u32 value, s16 advance_width, s16 top_offset, s16 advance_height)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v1 = fn_00944250(a1, 115, 0);
-    *(s32 *)v1 = a1;
-    *(s32 *)(v1 + 60) = 0;
-    *(s32 *)(v1 + 56) = 0;
-    *(s32 *)(v1 + 84) = 0;
-    *(s32 *)(v1 + 80) = 0;
-    *(s32 *)(v1 + 76) = 0;
-    *(s32 *)(v1 + 10) = 0;
-    *(s32 *)(v1 + 14) = 0;
-    *(s16 *)(v1 + 50) = 2;
-    *(s16 *)(v1 + 4) = 0;
-    *(s32 *)(v1 + 6) = 0;
-    *(s32 *)(v1 + 92) = 0;
-    *(s16 *)(v1 + 52) = 0;
-    *(s16 *)(v1 + 104) = 0;
-    *(s16 *)(v1 + 106) = 0;
-    *(s16 *)(v1 + 108) = 0;
-    *(s16 *)(v1 + 110) = 0;
-    *(s32 *)(v1 + 88) = 0;
-    *(s32 *)(v1 + 100) = 0;
-    *(s32 *)(v1 + 96) = 0;
-    v4 = fn_00944250(a1, 52, 1);
-    *(s32 *)(v1 + 76) = v4;
-    v3 = v4 + 16;
-    *(s32 *)(v1 + 80) = v3;
-    v2 = v3 + 16;
-    *(s32 *)(v1 + 64) = v2;
-    *(s32 *)(v1 + 6) = 0;
-    v5 = v2 + 8;
-    *(s32 *)(v1 + 68) = v5;
-    *(s32 *)(v1 + 72) = v5 + 8;
-    *(s16 *)v5 = 0;
-    *(s16 *)v2 = 0;
-    *(s16 *)(v5 + 2) = 0;
-    *(s16 *)(v2 + 2) = *(s16 *)v2 + a3;
-    *(s16 *)(v5 + 4) = *(s16 *)(v1 + 110) + a4;
-    *(s16 *)(v2 + 4) = 0;
-    *(s16 *)(v5 + 6) = *(s16 *)(v5 + 4) - a5;
-    *(s16 *)(v2 + 6) = 0;
-    *(s16 *)(v1 + 54) = 0;
-    return v1;
+    s16 *x_points;
+    s16 *y_points;
+    s32 glyph = allocate_cached_block((Finance *)memory, 115, 0);
+    *(s32 *)glyph = (s32)memory;
+    *(s32 *)(glyph + 60) = 0;
+    *(s32 *)(glyph + 56) = 0;
+    *(s32 *)(glyph + 84) = 0;
+    *(s32 *)(glyph + 80) = 0;
+    *(s32 *)(glyph + 76) = 0;
+    *(s32 *)(glyph + 10) = 0;
+    *(s32 *)(glyph + 14) = 0;
+    *(s16 *)(glyph + 50) = 2;
+    *(s16 *)(glyph + 4) = 0;
+    *(s32 *)(glyph + 6) = 0;
+    *(s32 *)(glyph + 92) = 0;
+    *(s16 *)(glyph + 52) = 0;
+    *(s16 *)(glyph + 104) = 0;
+    *(s16 *)(glyph + 106) = 0;
+    *(s16 *)(glyph + 108) = 0;
+    *(s16 *)(glyph + 110) = 0;
+    *(s32 *)(glyph + 88) = 0;
+    *(s32 *)(glyph + 100) = 0;
+    *(s32 *)(glyph + 96) = 0;
+    s32 block = allocate_cached_block((Finance *)memory, 52, 1);
+    *(s32 *)(glyph + 76) = block;
+    s32 value_2 = block + 16;
+    *(s32 *)(glyph + 80) = value_2;
+    x_points = (s16 *)(value_2 + 16);
+    *(s32 *)(glyph + 64) = (s32)x_points;
+    *(s32 *)(glyph + 6) = 0;
+    y_points = x_points + 4;
+    *(s32 *)(glyph + 68) = (s32)y_points;
+    *(s32 *)(glyph + 72) = (s32)(y_points + 4);
+    *y_points = 0;
+    *x_points = 0;
+    y_points[1] = 0;
+    x_points[1] = *x_points + advance_width;
+    y_points[2] = *(s16 *)(glyph + 110) + top_offset;
+    x_points[2] = 0;
+    y_points[3] = y_points[2] - advance_height;
+    x_points[3] = 0;
+    *(s16 *)(glyph + 54) = 0;
+    return glyph;
 }

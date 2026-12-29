@@ -1,87 +1,72 @@
-#include "match.h"
-
-extern "C" u8 g_00a5a7d8[];
-extern "C" u8 g_00a5a800[];
-extern "C" s16 g_00ae3184;
-extern "C" s16 g_00ae31aa;
-extern "C" s16 g_00aebde8;
-extern "C" s16 g_00aebdea;
-extern "C" s16 g_00aebdec;
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b74c4c[];
-extern "C" s16 g_00b77c7a;
-extern "C" u8 g_00de1f64[];
-void fn_0053dba0(s32, s32, s32, s32);
-void fn_00542100(s32, s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_00838de0();
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s8 *strcpy(s8 *, s8 *);
-void fn_00540270();
+#include "game.h"
 struct T {
-    s32 fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s16 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_007ffd80(s32, s32, s32);
-    s32 fn_007ffe40(s32);
+    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void get_seat_people(s32, s32, s32);  // fn_007ffd80
 };
+#pragma pack(1)
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-u32 fn_007612c0(s16 a1, s32 a2, s32 a3)
+u32 draw_change_player_menu(s16 parent_box, s32 row_count, s32 ignore_busy)
 {
-    u8 whole_frame[376];
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s16 v5;
-    s32 v6;
-    s32 v7;
-    ((T *)(u32)g_00b74450)->fn_007ffd80((u32)(*(u8 (*)[64])(whole_frame + 12)), (u32)(*(u8 (*)[6])(whole_frame + 2)), g_00b77c7a);
-    if (*(s16 *)(*(u8 (*)[6])(whole_frame + 2)) > 1 && fn_00838de0() == 0) {
-        *(s32 *)a2 += 1;
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_00a5a800);
-        *(s16 *)((*(u8 (*)[6])(whole_frame + 2)) + 2) = g_00aebde8;
-        v3 = ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055fba0(0, 0, 0, 0, 0, 0, 0, 0, 48, g_00ae31aa, ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(130, 0, 0, 0, 0, 0, *(s32 *)a2, 0x1021, 0, 0, 12, 1, *(s32 *)((*(u8 (*)[6])(whole_frame + 2)) + 2), (u32)g_00de1f64, 0, 0, 0, a1));
-        fn_00945333((u32)(*(u8 (*)[64])(whole_frame + 12)), *(s16 *)(*(u8 (*)[6])(whole_frame + 2)), 4, (u32)fn_00540270);
-        v1 = 0;
-        if (*(s16 *)(*(u8 (*)[6])(whole_frame + 2)) > 0) {
-            *(s32 *)((*(u8 (*)[6])(whole_frame + 2)) + 2) = (u32)(*(u8 (*)[64])(whole_frame + 12));
-            v2 = (u32)(*(u8 (*)[64])(whole_frame + 12));
+    struct Frame {
+        u8 unused[2];
+        u8 out_count[6];
+        u8 unused_2[4];
+        char text_c[64];
+        char out_name[100];
+        char out[200];
+    } frame;
+    s32 i;
+    Person **entry;
+    s16 column;
+    Person *person;
+    s16 page;
+    Person *listed_person;
+    s32 team;
+    ((T *)&screens)->get_seat_people((u32)frame.text_c, (u32)frame.out_count, current_page);
+    if (*(s16 *)frame.out_count > 1 && is_new_manager_page() == 0) {
+        *(s32 *)row_count += 1;
+        format_text(text_buffer, g_00a5a800);
+        *(s16 *)&frame.out_count[2] = pale_cyan_colour;
+        column = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(130, 0, 0, 0, 0, 0, *(s32 *)row_count, 0x1021, 0, 0, 12, 1, *(s32 *)&frame.out_count[2], text_buffer, 0, 0, 0, parent_box));
+        here::fn_00945333((u32)frame.text_c, *(s16 *)frame.out_count, 4, (u32)compare_people_by_name);
+        i = 0;
+        if (*(s16 *)frame.out_count > 0) {
+            *(s32 *)&frame.out_count[2] = (u32)frame.text_c;
+            entry = (Person **)frame.text_c;
             do {
-                v4 = *(s32 *)v2;
-                if (v4 != 0) {
-                    fn_0053dba0(v4, (u32)(*(u8 (*)[200])(whole_frame + 176)), 200, 1);
-                    v7 = *(s32 *)(v4 + 57);
-                    if (v7 == 0) {
-                        v7 = *(s32 *)(v4 + 36);
-                        if (v7 == 0) {
-                            strcpy((s8 *)g_00de1f64, (s8 *)(u32)(*(u8 (*)[200])(whole_frame + 176)));
-                            v2 = *(s32 *)((*(u8 (*)[6])(whole_frame + 2)) + 2);
+                person = *entry;
+                if (person != 0) {
+                    format_person_name(person, frame.out, 200, 1);
+                    team = (s32)person->club;
+                    if (team == 0) {
+                        team = (s32)person->national_job_nation;
+                        if (team == 0) {
+                            strcpy(text_buffer, frame.out);
+                            entry = (Person **)*(s32 *)&frame.out_count[2];
                             goto L9_l;
                         }
                     }
-                    fn_00542100(v7, 0, (u32)(*(u8 (*)[100])(whole_frame + 76)), 100, 1, 1);
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a5a7d8, (u32)(*(u8 (*)[200])(whole_frame + 176)), (u32)(*(u8 (*)[100])(whole_frame + 76)));
+                    format_team_name((Club *)team, 0, frame.out_name, 100, 1, 1);
+                    format_text(text_buffer, g_00a5a7d8, frame.out, frame.out_name);
                 L9_l:;
                     ;
-                    v5 = g_00b77c7a;
-                    v6 = *(s32 *)v2;
-                    if (v6 == *(s32 *)((u32)g_00b74c26 + v5 * 768)) {
-                        ((T *)*(s32 *)((u32)g_00b74c4c + v5 * 768))->fn_0055f990(2, 0, 0, 0, 0, 0, 0, 16, g_00ae31aa, g_00aebdea, 1, 1, g_00ae3184, (u32)g_00de1f64, 0, 1021, v4, v3);
-                    } else if (((T *)(u32)g_00b74450)->fn_007ffe40(v6) != 0 && a3 == 0) {
-                        ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(2, 0, 0, 0, 0, 0, 0, 16, g_00ae31aa, g_00aebdec, 33, 1, g_00aebdea, (u32)g_00de1f64, 0, 0, 0, v3);
+                    page = current_page;
+                    listed_person = *entry;
+                    if ((s32)listed_person == *(s32 *)((u32)page_managers + page * 768)) {
+                        ((Display *)*(s32 *)((u32)page_displays + page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, black_colour, 1, 1, light_grey_colour, text_buffer, 0, 1021, (s32)person, column);
+                    } else if (screens.get_person_ready_flag(listed_person) != 0 && ignore_busy == 0) {
+                        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 33, 1, black_colour, text_buffer, 0, 0, 0, column);
                     } else {
-                        ((T *)*(s32 *)((u32)g_00b74c4c + g_00b77c7a * 768))->fn_0055f990(2, 0, 0, 0, 0, 0, 0, 16, g_00ae31aa, g_00aebdec, 1, 1, g_00aebdea, (u32)g_00de1f64, 0, 1021, v4, v3);
+                        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 1021, (s32)person, column);
                     }
                 }
-                v2 = v2 + 4;
-                v1 = v1 + 1;
-                *(s32 *)((*(u8 (*)[6])(whole_frame + 2)) + 2) = v2;
-            } while (v1 < *(s16 *)(*(u8 (*)[6])(whole_frame + 2)));
+                entry++;
+                i++;
+                *(s32 *)&frame.out_count[2] = (s32)entry;
+            } while (i < *(s16 *)frame.out_count);
         }
     }
     return 1;

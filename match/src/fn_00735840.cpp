@@ -1,26 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_00735840(s32);
-};
-
-u8 T::fn_00735840(s32 a1)
+u8 Media::has_media_entry(Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v1 = *(s32 *)(self + 8);
-    v2 = 0;
-    if (v1 > 0) {
-        v3 = *(s32 *)a1;
-        v4 = *(s32 *)self + 8;
+    s32 count = this->entry_count;
+    s32 i = 0;
+    if (count > 0) {
+        s32 person_id = *(s32 *)person;
+        s32 value = *(s32 *)this + 8;
         while (1) {
-            if (*(s32 *)v4 != v3) {
-                v2 = v2 + 1;
-                v4 = v4 + 23;
-                if (v2 >= v1) {
+            if (*(s32 *)value != person_id) {
+                i++;
+                value += 23;
+                if (i >= count) {
                     break;
                 }
             } else {

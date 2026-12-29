@@ -1,69 +1,52 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63c98[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c24[];
-extern "C" u8 g_00b77c5a[];
-extern "C" u8 g_00b77c7a[];
-extern "C" u8 g_00dd7118[];
-extern "C" u8 g_00dd7128[];
-void fn_00453d60(s32, s32, s32, s32, s32);
-void fn_00820d40();
-void fn_0081ff10();
-void fn_00820950();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    void fn_007ff270(s32, s32, s32);
-};
 
-void fn_00838a80(s16 a1)
+void return_to_manager_screen(s16 screen)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v3 = *(s32 *)g_00b63c98;
-    if (*(s32 *)(v3 + 8) <= 0 && *(s32 *)(v3 + 12) <= 0) {
-        if (*(s32 *)g_00dd7118 == 0) {
-            if (*(s16 *)((u32)g_00b74c24 + *(s16 *)g_00b77c7a * 768) != 0) {
-                if (*(s16 *)((u32)g_00b77c5a + a1 * 2) == 1) {
-                    if (*(s32 *)g_00dd7128 != 0) {
-                        v2 = ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0081ff10, (u32)fn_00820950, 0, 0, 0);
-                        if (v2 == 0) {
+    HumanManager *managers;
+    managers = (HumanManager *)*(s32 *)g_00b63c98;
+    if (managers->absence_count <= 0 && managers->holiday_count <= 0) {
+        if (g_00dd7118 == 0) {
+            if (*(s16 *)((u32)g_00b74c24 + current_page * 768) != 0) {
+                if (((s16 *)g_00b77c5a)[screen] == 1) {
+                    if (g_00dd7128 != 0) {
+                        s32 opened = screens.open_page((u32)draw_manager_status, (char *)(u32)run_manager_status_input, 0, 0, 0);
+                        if (opened == 0) {
                             return;
                         }
                     } else {
-                        v1 = ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0081ff10, (u32)fn_00820950, 0, 0, 0);
-                        if (v1 != 0) {
-                            ((T *)(u32)g_00b74450)->fn_007ff270(0, 0, 0);
-                            ((T *)(u32)g_00b74450)->fn_007ff270(1, 0, 0);
-                            ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
-                            ((T *)(u32)g_00b74450)->fn_007ff270(3, 0, 0);
-                            ((T *)(u32)g_00b74450)->fn_007ff270(4, 0, 0);
+                        s32 opened_2 = screens.open_page((u32)draw_manager_status, (char *)(u32)run_manager_status_input, 0, 0, 0);
+                        if (opened_2 != 0) {
+                            screens.set_page_value(0, 0, 0);
+                            screens.set_page_value(1, 0, 0);
+                            screens.set_page_value(2, 0, 0);
+                            screens.set_page_value(3, 0, 0);
+                            screens.set_page_value(4, 0, 0);
                         }
-                        fn_00820d40();
+                        open_new_manager_name_screen();
                         return;
                     }
                 } else {
-                    fn_00820d40();
+                    open_new_manager_name_screen();
                     return;
                 }
             } else {
-                fn_00820d40();
+                open_new_manager_name_screen();
                 return;
             }
         } else {
-            fn_00453d60(0, 0, 0, 0, 0);
-            fn_00820d40();
+            open_club_screen(0, 0, 0, 0, 0);
+            open_new_manager_name_screen();
             return;
         }
     } else {
-        if (((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_0081ff10, (u32)fn_00820950, 0, 0, 0) == 0) {
+        if (screens.open_page((u32)draw_manager_status, (char *)(u32)run_manager_status_input, 0, 0, 0) == 0) {
             return;
         }
     }
-    ((T *)(u32)g_00b74450)->fn_007ff270(0, 0, 0);
-    ((T *)(u32)g_00b74450)->fn_007ff270(1, 0, 0);
-    ((T *)(u32)g_00b74450)->fn_007ff270(2, 0, 0);
-    ((T *)(u32)g_00b74450)->fn_007ff270(3, 0, 0);
-    ((T *)(u32)g_00b74450)->fn_007ff270(4, 0, 0);
+    screens.set_page_value(0, 0, 0);
+    screens.set_page_value(1, 0, 0);
+    screens.set_page_value(2, 0, 0);
+    screens.set_page_value(3, 0, 0);
+    screens.set_page_value(4, 0, 0);
 }

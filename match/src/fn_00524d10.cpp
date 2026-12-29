@@ -1,8 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-void fn_00528540(s32, s32, s32);
-
-void fn_00524d10(s32 a1, s32 a2)
+void load_database_flagged(char *path, s32 mode)
 {
-    fn_00528540(a1, a2, 1);
+    load_database(path, mode, 1);
 }

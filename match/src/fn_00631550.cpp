@@ -1,17 +1,10 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63d28[];
-struct T {
-    s32 fn_0062ed70(s32);
-    s8 fn_00631550(s32);
-};
 
-s8 T::fn_00631550(s32 a1)
+s8 Injury::is_on_injury_holiday(Person *player)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = ((T *)*(s32 *)g_00b63d28)->fn_0062ed70(a1);
-    if (v1 != 0 && *(s8 *)v1 == 81) {
+    s32 current_injury = ((Injury *)*(s32 *)g_00b63d28)->get_current_injury(player);
+    if (current_injury != 0 && *(s8 *)current_injury == 81) {
         return 1;
     }
     return 0;

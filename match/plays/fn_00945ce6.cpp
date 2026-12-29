@@ -1,89 +1,85 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_00947b52(s32, s32) throw();
+    void fn_0094ab50(s32, s32, s32) throw();
+}
 
-extern "C" s32 fn_00947b52(s32, s32);
-extern "C" void fn_0094ab50(s32, s32, s32);
-extern "C" s32 fn_0094af9e(s32);
-extern "C" u32 fn_0094b5d6(s32, s32, s32);
-
-extern "C" u32 fn_00945ce6(s32 a1, s32 a2, s32 a3, s32 a4)
+extern "C" u32 write_file(s32 count, s32 value, s32 result, char *text)
 {
-    u32 v1;
-    u32 v2;
-    u32 v3;
-    s32 v4;
-    s32 v5;
-    u32 v6;
-    s32 v7;
-    v4 = a2 * a3;
-    if (v4 == 0) {
-        a3 = 0;
+    u32 count_2;
+    u32 value_2;
+    u32 value_3;
+    s32 value_4;
+    s32 value_5;
+    u32 value_6;
+    s32 value_7;
+    value_4 = value * result;
+    if (value_4 == 0) {
+        result = 0;
     } else {
-        if ((s16)(*(s16 *)(a4 + 12) & 268) != 0) {
-            v5 = *(s32 *)(a4 + 24);
-            v1 = v4;
+        if ((s16)(*(s16 *)(text + 12) & 268) != 0) {
+            value_5 = *(s32 *)(text + 24);
+            count_2 = value_4;
         } else {
-            v5 = 0x1000;
-            v1 = v4;
+            value_5 = 0x1000;
+            count_2 = value_4;
         }
         do {
-            v7 = *(s32 *)(a4 + 12) & 264;
-            if (v7 != 0) {
-                v3 = *(s32 *)(a4 + 4);
-                if (v3 != 0) {
-                    if (v1 >= v3) {
-                    } else {
-                        v3 = v1;
+            value_7 = *(s32 *)(text + 12) & 264;
+            if (value_7 != 0) {
+                value_3 = *(s32 *)(text + 4);
+                if (value_3 != 0) {
+                    if (count_2 < value_3) {
+                        value_3 = count_2;
                     }
-                    fn_0094ab50(*(s32 *)a4, a1, v3);
-                    *(s32 *)(a4 + 4) -= v3;
-                    *(s32 *)a4 += v3;
-                    v1 = v1 - v3;
-                    a1 = a1 + v3;
+                    here::fn_0094ab50(*(s32 *)text, count, value_3);
+                    *(s32 *)(text + 4) -= value_3;
+                    *(s32 *)text += value_3;
+                    count_2 -= value_3;
+                    count += value_3;
                     continue;
                 }
             }
-            if (v1 >= (u32)v5) {
-                if (v7 != 0 && fn_0094af9e(a4) != 0) {
+            if (count_2 >= (u32)value_5) {
+                if (value_7 != 0 && fn_0094af9e((s32)text) != 0) {
                     goto L26_l;
                 }
-                if (v5 != 0) {
-                    v6 = v1 - v1 % (u32)v5;
+                if (value_5 != 0) {
+                    value_6 = count_2 - count_2 % (u32)value_5;
                 } else {
-                    v6 = v1;
+                    value_6 = count_2;
                 }
-                v2 = fn_0094b5d6(*(s32 *)(a4 + 16), a1, v6);
-                if (v2 != -1) {
-                    a1 = a1 + v2;
-                    v1 = v1 - v2;
-                    if (v2 < v6) {
+                value_2 = fn_0094b5d6(*(s32 *)(text + 16), (char *)count, value_6);
+                if (value_2 != -1) {
+                    count += value_2;
+                    count_2 -= value_2;
+                    if (value_2 < value_6) {
                         goto L25_l;
                     }
                 } else {
                     goto L25_l;
                 }
             } else {
-                if (fn_00947b52(*(s8 *)a1, a4) != -1) {
-                    a1 = a1 + 1;
-                    v5 = *(s32 *)(a4 + 24);
-                    v1 = v1 - 1;
-                    if (v5 <= 0) {
-                        v5 = 1;
+                if (here::fn_00947b52(*(s8 *)count, (s32)text) != -1) {
+                    count++;
+                    value_5 = *(s32 *)(text + 24);
+                    count_2--;
+                    if (value_5 <= 0) {
+                        value_5 = 1;
                         continue;
                     }
                     continue;
                 }
                 goto L26_l;
             }
-        } while (v1 != 0);
-        goto L24_l;
+        } while (count_2 != 0);
+        return result;
     L25_l:;
         ;
-        *(s32 *)(a4 + 12) = *(s32 *)(a4 + 12) | 32;
+        *(s32 *)(text + 12) = *(s32 *)(text + 12) | 32;
     L26_l:;
         ;
-        a3 = (v4 - v1) / (u32)a2;
+        result = (value_4 - count_2) / (u32)value;
     }
-L24_l:;
-    ;
-    return a3;
+    return result;
 }

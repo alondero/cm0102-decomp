@@ -1,12 +1,12 @@
 #include "match.h"
 
 struct T {
-    s32 fn_0071dd70(s32);
-    void fn_0071df00(s32);
+    s32 fn_0071dd70(s32);  // copy_record
+    void copy_match_header(s32);  // fn_0071df00
 };
 
 #pragma pack(push, 1)
-struct E { u8 x[73]; E &operator=(const E &o) { ((T *)this)->fn_0071df00((s32)&o); return *this; } };
+struct E { u8 x[73]; E &operator=(const E &o) { ((T *)this)->copy_match_header((s32)&o); return *this; } };
 struct R {
     s8 b0;
     s8 b1;
@@ -34,8 +34,8 @@ struct R {
     E els[20];
 };
 #pragma pack(pop)
-s32 T::fn_0071dd70(s32 a1)
+s32 T::fn_0071dd70(s32 source)
 {
-    *(R *)this = *(R *)a1;
+    *(R *)this = *(R *)source;
     return (s32)this;
 }

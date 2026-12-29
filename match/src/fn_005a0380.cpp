@@ -1,29 +1,18 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009c9d10[];
-extern "C" u8 g_009c9da0[];
-extern "C" u8 g_00ae23b4[];
-s8 *fn_0066f4e0(s8 *, s8 *, ...);
-struct T {
-    u32 fn_004ae660(u32);
-    u32 fn_00785830(u32);
-};
-
-void __stdcall fn_005a0380(u32 arg1, u32 arg2, u32 arg3)
+void __stdcall fn_005a0380(u32 value_2, u32 value_3, u32 value_4)
 {
-    u8 buffer[5000];
-    u32 index;
-    u32 base;
-    u32 entry;
-    s32 value;
-    if (arg2 == 0) {
-        fn_0066f4e0((s8 *)buffer, (s8 *)g_009c9da0);
+    char buffer[5000];
+    Club *base;
+    Club *entry;
+    if (value_3 == 0) {
+        format_text(buffer, g_009c9da0);
     } else {
-        index = ((T *)(void *)arg1)->fn_00785830(0);
-        base = *(u32 *)g_00ae23b4;
-        entry = base + index * 581u;
-        value = *(s8 *)(entry + 0x37u);
-        fn_0066f4e0((s8 *)buffer, (s8 *)g_009c9d10, value, value, entry + 4u);
+        u32 index = ((NewsObject *)(void *)value_2)->get_value(0);
+        base = clubs;
+        entry = &base[index];
+        s32 value = entry->name_gender;
+        format_text(buffer, g_009c9d10, value, value, entry->name);
     }
-    ((T *)(void *)arg3)->fn_004ae660((u32)buffer);
+    ((CompText *)(void *)value_4)->set_text(buffer);
 }

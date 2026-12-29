@@ -26,7 +26,7 @@ extern "C" void fn_0094e72c();
 extern "C" void fn_0094e673();
 extern "C" void fn_00945907();
 extern "C" u32 fn_0094e61b();
-extern "C" s32 __stdcall fn_0068d370(u32, u32, u32, u32);
+extern "C" s32 __stdcall fn_0068d370(u32, u32, u32, u32);  // run_game
 extern "C" void fn_00945934(s32);               /* exit */
 extern "C" void fn_00945945(s32);               /* _exit */
 extern "C" s32 fn_0094e497(u32, u32);

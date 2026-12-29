@@ -1,68 +1,47 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cf11c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_005fd6b0(s32, s32);
-};
-
-u32 T::fn_005fd6b0(s32 a1, s32 a2)
+u32 HumanManager::is_second_option_set(Person *person, s32 blocked_out)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (a2 != 0) {
-        *(s32 *)a2 = 0;
+    if (blocked_out != 0) {
+        *(s32 *)blocked_out = 0;
     }
-    if (a1 == 0) {
-        a1 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-        if (a1 == 0) {
+    if (person == 0) {
+        person = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+        if (person == 0) {
             {
-                u8 local_200[256];
+                char file_type[256];
                 {
-                    u8 local_100[256];
-                    fn_00944cff((u32)g_009cf11c, a1, a1, (u32)local_100, (u32)local_200);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1204);
+                    char file_name[256];
+                    split_path(human_manager_source, (char *)person, (char *)person, file_name, file_type);
+                    print_to_text(message_text, error_format, version_text(), file_name, file_type, 1204);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-            goto L15_l;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
+            return 0;
         }
     }
-    v1 = *(s32 *)a1 - *(s32 *)g_00ae2364 + 16;
-    if (v1 >= 0 && v1 <= *(s32 *)(self + 4) - 1) {
-        v2 = *(s32 *)(a1 + 36);
-        if (v2 == 0 || *(s32 *)(*(s32 *)(v2 + 83) + 136) >= 400) {
-            return *(s8 *)(v1 * 0xa6ef + *(s32 *)self + 0x9a06) != 0;
+    s32 value = *(s32 *)person - person_count + 16;
+    if (value >= 0 && value <= this->manager_count - 1) {
+        s32 national_job_nation = (s32)person->national_job_nation;
+        if (national_job_nation == 0 || *(s32 *)(*(s32 *)(national_job_nation + 83) + 136) >= 400) {
+            return *(s8 *)(value * 0xa6ef + *(s32 *)this + 0x9a06) != 0;
         }
-        if (a2 != 0) {
-            *(s32 *)a2 = 1;
+        if (blocked_out != 0) {
+            *(s32 *)blocked_out = 1;
             return 0;
         }
     } else {
         {
-            u8 local_200_1[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_009cf11c, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 1216);
+                char file_type_2[256];
+                split_path(human_manager_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 1216);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
-L15_l:;
-    ;
     return 0;
 }

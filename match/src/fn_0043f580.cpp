@@ -1,23 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ad9cb8[];
-s64 fn_004426e0(s64, s32);
-struct T {
-    u32 fn_0043f580(s32);
-};
-
-u32 T::fn_0043f580(s32 a1)
+u32 Cash::step_amount_down(s32 flags)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s64 v2;
-    s64 v3;
-    v2 = (s64)((float)*(s32 *)self * *(double *)g_00ad9cb8);
-    if ((s8)(a1 & 32) == 0) {
-        v3 = fn_004426e0(v2, a1);
-        v2 = (v3 / 2 + v2) / v3 * v3;
+    s64 amount = (s64)((float)*(s32 *)self * exchange_rate);
+    if ((s8)(flags & 32) == 0) {
+        s64 step = get_money_rounding_step(amount, flags);
+        amount = (step / 2 + amount) / step * step;
     }
-    v1 = (s32)((double)(v2 - fn_004426e0(v2, a1)) / *(double *)g_00ad9cb8);
-    *(s32 *)self = v1;
-    return v1;
+    s32 base_amount = (s32)((double)(amount - get_money_rounding_step(amount, flags)) / exchange_rate);
+    *(s32 *)self = base_amount;
+    return base_amount;
 }

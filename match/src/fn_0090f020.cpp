@@ -1,19 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf94c[];
-extern "C" u8 g_00dd7f00[];
-struct T {
-    void fn_007671c0(s32, s32, s8, s16);
-    s32 fn_0086f950(s32);
-    void fn_0090f020();
-};
-
-void T::fn_0090f020()
+void WalesRules::give_welsh_monthly_award()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = ((T *)*(s32 *)g_00dd7f00)->fn_0086f950(*(s32 *)g_009cf94c);
-    if (v1 != 0) {
-        ((T *)*(s32 *)(*(s32 *)(self + 4) + 20))->fn_007671c0(*(s32 *)v1, *(s32 *)*(s32 *)(v1 + 57), *(s8 *)(*(s32 *)g_00dd7f00 + 20), *(s16 *)(*(s32 *)g_00dd7f00 + 22));
+    s32 winner = staff_records->find_manager_of_month(g_009cf94c);
+    if (winner != 0) {
+        ((MonthAward *)*(s32 *)(this->field_4 + 20))->record_winner(*(s32 *)winner, *(s32 *)*(s32 *)(winner + 57), staff_records->field_14, staff_records->field_16);
     }
 }

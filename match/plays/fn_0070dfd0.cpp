@@ -1,148 +1,118 @@
-#include "match.h"
-
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a16058[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    void fn_006bb8d0(s32, s32);
-    void fn_006bb9a0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s16 fn_006c38c0(s32);
-    s8 fn_006cb650(s32);
-    void fn_006cd770(s32, s32, s32, s32, s32, s32, s32);
-    void fn_006cda20(s32, s32);
-    s32 fn_006ce110(s32);
-    s32 fn_006ceb90(s32, s32, s32);
-    s8 fn_006cfca0(s32, s32, s32, s32);
-    void fn_006cfd10(s32, s32, s32, s32, s32, s32);
-    void fn_006d6f70(s32, s32, s32, s32, s32, s32, s32);
-    void fn_006f0630();
-    u8 fn_0070dfd0(s16, float, s8, s8);
-    void fn_00716e10(s32);
+    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
 };
-
 #pragma optimize("p", on)
-u8 T::fn_0070dfd0(s16 a1, float a2, s8 a3, s8 a4)
+#pragma pack(1)
+
+u8 MatchPl::attempt_aerial_challenge(s16 difficulty, float pressure, s8 assist_type, s8 is_set_piece)
 {
-    u8 whole_frame[544];
-    s32 self = (s32)this;
-
-
-
-
-
-
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s8 v4;
-    s8 v5;
-    s8 v6;
-    s32 v7;
-    s16 v8;
-    s16 v9;
-    double v10;
-    s8 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s8 v15;
-    s8 v16;
-    s8 v17;
-    s8 v18;
-    s8 v19;
-    s8 v20;
-    s8 v21;
-    s32 v22;
-    s8 v23;
-    s32 v24;
-    s8 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s8 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s8 v33;
-    s32 v34;
-    s32 v35;
-    s8 v36;
-    u32 v37;
-    s16 v38;
-    s32 v39;
-    s8 v40;
-    s8 v41;
-    s32 v42;
-    s8 v43;
-    s32 v44;
-    s8 v45;
-    s32 v46;
-    s8 v47;
-    s8 v48;
-    s8 v49;
-    u32 v50;
-    s32 v51;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 12)) + 4) = 0;
-    if (((T *)*(s32 *)(self + 414))->fn_006ce110(*(s8 *)(self + 39)) != self) {
-        v51 = *(s32 *)(self + 414);
-        if (self != *(s32 *)(v51 + 0xf582) && (*(s8 *)(v51 + 0x8eae) == *(s8 *)(self + 39) || *(s8 *)(self + 269) != 0)) {
-            v50 = *(s8 *)(v51 + 0x8ea9);
-            switch ((s32)v50) {
+    struct Frame {
+        s32 value;
+        u8 unused[8];
+        char text_c[12];
+        s32 value_2;
+        s32 value_3;
+        u8 unused_2[512];
+    } frame;
+    s32 current_action;
+    MatchEng *match_engine;
+    s8 pitch_row;
+    s8 value_4;
+    s8 team_side;
+    s8 team_side_2;
+    MatchEng *match_engine_2;
+    s16 value_5;
+    s16 roll;
+    double number;
+    s8 pitch_row_2;
+    s32 event_id;
+    s8 value_6;
+    MatchPl *set_piece_taker;
+    s8 team_side_3;
+    s8 team_side_4;
+    s8 team_side_5;
+    s8 pitch_column;
+    s8 pitch_row_3;
+    s8 pitch_column_2;
+    s8 team_side_6;
+    s32 value_7;
+    s8 team_side_7;
+    MatchEng *match_engine_3;
+    s8 value_8;
+    s32 event_id_2;
+    MatchEng *match_engine_4;
+    s32 favourite_staff;
+    s8 team_side_8;
+    s32 value_9;
+    s32 value_10;
+    s32 result;
+    s8 pitch_row_4;
+    s32 value_11;
+    s32 result_2;
+    s8 pitch_row_5;
+    u32 value_12;
+    s16 limit;
+    MatchEng *match_engine_5;
+    s8 value_13;
+    s8 pitch_row_6;
+    s32 value_14;
+    s8 pitch_row_7;
+    MatchEng *match_engine_6;
+    s8 pitch_row_8;
+    s32 value_15;
+    s8 pitch_row_9;
+    s8 team_side_9;
+    s8 team_side_10;
+    u32 value_16;
+    MatchEng *match_engine_7;
+    frame.text_c[4] = 0;
+    if (((MatchEng *)this->match_engine)->get_goalkeeper(this->team_side) != this) {
+        match_engine_7 = (MatchEng *)this->match_engine;
+        if (this != match_engine_7->ball_carrier && (match_engine_7->restart_team == this->team_side || this->field_10d != 0)) {
+            value_16 = match_engine_7->field_8ea9;
+            switch ((s32)value_16) {
             case 0:
-                v9 = fn_0090cfc0(300);
+                roll = random_below(300);
                 break;
             case 1:
-                v9 = fn_0090cfc0(400);
+                roll = random_below(400);
                 break;
             case 2:
-                v9 = fn_0090cfc0(500);
+                roll = random_below(500);
                 break;
             case 3:
-                v9 = fn_0090cfc0(1000);
+                roll = random_below(1000);
                 break;
             case 4:
-                v9 = fn_0090cfc0(1800);
+                roll = random_below(1800);
                 break;
             default:
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_00a16058, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x4755);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
-                goto L207_l;
+                REPORT_ERROR(match_pl_source, 0x4755);
+                return 0;
             }
-            v10 = a2 + 1.0;
-            if (v10 > 0.0) {
-                v9 = (s32)((double)v9 / v10);
+            number = pressure + 1.0;
+            if (number > 0.0) {
+                roll = (s32)((double)roll / number);
             }
-            v44 = *(s32 *)(self + 414);
-            v48 = *(s8 *)(self + 39);
-            if (*(s8 *)(v44 + 0x8eab) == v48) {
-                if (fn_0090cfc0(v9 + 100) == 0) {
-                    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x1f5e, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-                    *(s32 *)(*(s32 *)(self + 414) + 0x4782) -= 300;
-                    v49 = *(s8 *)(self + 39);
-                    ((T *)*(s32 *)(self + 414))->fn_006cd770(*(s8 *)(self + 258), *(s8 *)(self + 259), (s8)(fn_0090cfc0(*(s8 *)(*(s32 *)(self + 414) + 0x8eaa)) + 1), v49, 0, 1, self);
+            match_engine_6 = (MatchEng *)this->match_engine;
+            team_side_9 = this->team_side;
+            if (match_engine_6->last_action == team_side_9) {
+                if (random_below(roll + 100) == 0) {
+                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x1f5e, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+                    *(s32 *)(this->match_engine + 0x4782) -= 300;
+                    team_side_10 = this->team_side;
+                    ((MatchEng *)this->match_engine)->knock_ball_loose(this->pitch_column, this->pitch_row, (s8)(random_below(*(s8 *)(this->match_engine + 0x8eaa)) + 1), team_side_10, 0, 1, this);
                     return 1;
                 }
             } else {
-                v46 = self + 258;
-                v1 = 1;
-                if (v48 == 1) {
-                    if (*(s8 *)v46 >= 2 && *(s8 *)v46 <= 6) {
-                        v47 = *(s8 *)(self + 259);
-                        if (v47 >= 10) {
-                            if (v47 > 11) {
+                value_15 = (s32)&this->pitch_column;
+                current_action = 1;
+                if (team_side_9 == 1) {
+                    if (*(s8 *)value_15 >= 2 && *(s8 *)value_15 <= 6) {
+                        pitch_row_9 = this->pitch_row;
+                        if (pitch_row_9 >= 10) {
+                            if (pitch_row_9 > 11) {
                                 goto L33_l;
                             }
                         } else {
@@ -151,212 +121,212 @@ u8 T::fn_0070dfd0(s16 a1, float a2, s8 a3, s8 a4)
                     } else {
                         goto L33_l;
                     }
-                } else if (*(s8 *)v46 >= 2 && *(s8 *)v46 <= 6) {
-                    v45 = *(s8 *)(self + 259);
-                    if (v45 < 0 || v45 > 1) {
+                } else if (*(s8 *)value_15 >= 2 && *(s8 *)value_15 <= 6) {
+                    pitch_row_8 = this->pitch_row;
+                    if (pitch_row_8 < 0 || pitch_row_8 > 1) {
                         goto L33_l;
                     }
                 } else {
                     goto L33_l;
                 }
-                if (((T *)v44)->fn_006c38c0(self) == 1) {
+                if (match_engine_6->get_outfield_slot_value(this) == 1) {
                     goto L47_l;
                 }
             L33_l:;
                 ;
-                v42 = self + 258;
-                if (*(s8 *)(self + 39) == 1) {
-                    if (*(s8 *)v42 >= 2 && *(s8 *)v42 <= 6) {
-                        v43 = *(s8 *)(self + 259);
-                        if (v43 >= 10 && v43 <= 11) {
-                            v40 = 1;
+                value_14 = (s32)&this->pitch_column;
+                if (this->team_side == 1) {
+                    if (*(s8 *)value_14 >= 2 && *(s8 *)value_14 <= 6) {
+                        pitch_row_7 = this->pitch_row;
+                        if (pitch_row_7 >= 10 && pitch_row_7 <= 11) {
+                            value_13 = 1;
                             goto L45_l;
                         }
                     }
-                } else if (*(s8 *)v42 >= 2 && *(s8 *)v42 <= 6) {
-                    v41 = *(s8 *)(self + 259);
-                    if (v41 >= 0 && v41 <= 1) {
-                        v40 = 1;
+                } else if (*(s8 *)value_14 >= 2 && *(s8 *)value_14 <= 6) {
+                    pitch_row_6 = this->pitch_row;
+                    if (pitch_row_6 >= 0 && pitch_row_6 <= 1) {
+                        value_13 = 1;
                         goto L45_l;
                     }
                 }
-                v40 = 0;
+                value_13 = 0;
             L45_l:;
                 ;
-                if (fn_0090cfc0(v40 * 500 + *(s8 *)(*(s32 *)(self + 105) + 92) * 200 + 100) == 0) {
-                    v1 = 37;
-                    v38 = *(s16 *)(self + 356) * 2;
+                if (random_below(value_13 * 500 + this->person->sportsmanship * 200 + 100) == 0) {
+                    current_action = 37;
+                    limit = this->field_164 * 2;
                     goto L58_l;
                 }
             L47_l:;
                 ;
-                v39 = *(s32 *)(self + 414);
-                if (*(s8 *)(v39 + 0x8ea9) == 4) {
-                    if (((T *)v39)->fn_006c38c0(self) != 1) {
-                        v38 = *(s16 *)(self + 324);
-                        v1 = 21;
+                match_engine_5 = (MatchEng *)this->match_engine;
+                if (match_engine_5->field_8ea9 == 4) {
+                    if (match_engine_5->get_outfield_slot_value(this) != 1) {
+                        limit = this->field_144;
+                        current_action = 21;
                         goto L58_l;
                     }
                 } else {
-                    if (((T *)v39)->fn_006c38c0(self) != 1) {
-                        v38 = *(s16 *)(self + 354);
-                        v1 = 36;
+                    if (match_engine_5->get_outfield_slot_value(this) != 1) {
+                        limit = this->field_162;
+                        current_action = 36;
                         goto L58_l;
                     }
-                    if (*(s8 *)(*(s32 *)(self + 414) + 0x8ea9) != 3 || fn_0090cfc0(4) == 0) {
-                        v38 = *(s16 *)(self + 364);
-                        v1 = 41;
+                    if (*(s8 *)(this->match_engine + 0x8ea9) != 3 || random_below(4) == 0) {
+                        limit = this->field_16c;
+                        current_action = 41;
                         goto L58_l;
                     }
                 }
-                v38 = *(s16 *)(self + 284);
+                limit = this->field_11c;
             L58_l:;
                 ;
-                if (a4 != 0) {
-                    *(s32 *)((*(u8 (*)[12])(whole_frame + 12)) + 8) = v38;
-                    v38 = (s32)((double)*(s32 *)((*(u8 (*)[12])(whole_frame + 12)) + 8) * 0.85);
+                if (is_set_piece != 0) {
+                    *(s32 *)&frame.text_c[8] = limit;
+                    limit = (s32)((double)*(s32 *)&frame.text_c[8] * 0.85);
                 }
-                v8 = fn_0090cfc0(v38) - a1 / 3 - v9;
-                if (v8 < -100) {
-                    *(s8 *)(self + 43) += fn_0090cfc0(2);
+                value_5 = random_below(limit) - difficulty / 3 - roll;
+                if (value_5 < -100) {
+                    this->busy_ticks += random_below(2);
                     return 0;
                 }
-                if (v8 >= 0) {
-                    if (a1 > fn_0090cfc0(150) + 200) {
-                        *(s8 *)((*(u8 (*)[12])(whole_frame + 12)) + 4) = 1;
+                if (value_5 >= 0) {
+                    if (difficulty > random_below(150) + 200) {
+                        frame.text_c[4] = 1;
                     }
-                    *(s8 *)&(*(s32 *)(whole_frame + 0)) = ((T *)*(s32 *)(self + 414))->fn_006cfca0(self, v1, (u32)&(*(s32 *)(whole_frame + 24)), (u32)(*(u8 (*)[12])(whole_frame + 12)));
-                    if (*(s8 *)&(*(s32 *)(whole_frame + 0)) != 0 && fn_0090cfc0(5) == 0 && *(s8 *)((*(u8 (*)[12])(whole_frame + 12)) + 4) == 0) {
-                        ((T *)*(s32 *)(self + 414))->fn_006bb9a0(v1, self, 0, 0, *&(*(s32 *)(whole_frame + 0)), *(s8 *)(self + 258), *(s8 *)(self + 259), *&(*(s32 *)(whole_frame + 24)), *(s32 *)(*(u8 (*)[12])(whole_frame + 12)));
-                    } else if (*(s8 *)&(*(s32 *)(whole_frame + 0)) != 0) {
-                        ((T *)*(s32 *)(self + 414))->fn_006cfd10(self, (u32)&(*(s32 *)(whole_frame + 0)), *&(*(s32 *)(whole_frame + 24)), *(s32 *)(*(u8 (*)[12])(whole_frame + 12)), *(s32 *)((*(u8 (*)[12])(whole_frame + 12)) + 4), (u32)&(*(s32 *)(whole_frame + 28)));
-                        ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x1fe8, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-                        v37 = *(s8 *)&(*(s32 *)(whole_frame + 0)) - 2;
-                        v26 = -1;
-                        switch ((s32)v37) {
+                    *(s8 *)&frame.value = ((MatchEng *)this->match_engine)->check_player_offside(this, current_action, (u32)&frame.value_2, (u32)frame.text_c);
+                    if (*(s8 *)&frame.value != 0 && random_below(5) == 0 && frame.text_c[4] == 0) {
+                        ((MatchEng2 *)this->match_engine)->record_pending_foul(current_action, this, 0, 0, frame.value, this->pitch_column, this->pitch_row, frame.value_2, *(s32 *)frame.text_c);
+                    } else if (*(s8 *)&frame.value != 0) {
+                        ((MatchEng *)this->match_engine)->judge_handball(this, (u32)&frame.value, frame.value_2, *(s32 *)frame.text_c, *(s32 *)&frame.text_c[4], (u32)&frame.value_3);
+                        ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x1fe8, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+                        value_12 = *(s8 *)&frame.value - 2;
+                        event_id_2 = -1;
+                        switch ((s32)value_12) {
                         case 4:
-                            v26 = 0x1ff5;
+                            event_id_2 = 0x1ff5;
                             break;
                         case 1:
-                            v26 = 0x1ff7;
+                            event_id_2 = 0x1ff7;
                             break;
                         case 0:
-                            v26 = 0x1ff9;
+                            event_id_2 = 0x1ff9;
                             break;
                         case 2:
-                            v26 = 0x1ff8;
+                            event_id_2 = 0x1ff8;
                             break;
                         default:
-                            if (*(s8 *)(*(u8 (*)[12])(whole_frame + 12)) > fn_0090cfc0(7) + 2) {
-                                v26 = 0x210a;
+                            if (frame.text_c[0] > random_below(7) + 2) {
+                                event_id_2 = 0x210a;
                             }
                             break;
                         }
-                        if (*(s8 *)&(*(s32 *)(whole_frame + 0)) == 7) {
-                            v12 = 0x1f79;
-                            *(s8 *)(*(s32 *)(self + 414) + 0x8eb2) = 7;
+                        if (*(s8 *)&frame.value == 7) {
+                            event_id = 0x1f79;
+                            *(s8 *)(this->match_engine + 0x8eb2) = 7;
                         } else {
-                            v34 = self + 258;
-                            if (*(s8 *)(self + 39) == 1) {
-                                if (*(s8 *)v34 >= 2 && *(s8 *)v34 <= 6) {
-                                    v36 = *(s8 *)(self + 259);
-                                    if (v36 >= 10 && v36 <= 11) {
+                            value_11 = (s32)&this->pitch_column;
+                            if (this->team_side == 1) {
+                                if (*(s8 *)value_11 >= 2 && *(s8 *)value_11 <= 6) {
+                                    pitch_row_5 = this->pitch_row;
+                                    if (pitch_row_5 >= 10 && pitch_row_5 <= 11) {
                                         goto L100_l;
                                     }
                                 }
-                            } else if (*(s8 *)v34 >= 2 && *(s8 *)v34 <= 6) {
-                                v33 = *(s8 *)(self + 259);
-                                if (v33 >= 0 && v33 <= 1) {
+                            } else if (*(s8 *)value_11 >= 2 && *(s8 *)value_11 <= 6) {
+                                pitch_row_4 = this->pitch_row;
+                                if (pitch_row_4 >= 0 && pitch_row_4 <= 1) {
                                     goto L100_l;
                                 }
                             }
-                            v12 = 0x1f79;
-                            *(s8 *)(*(s32 *)(self + 414) + 0x8eb2) = 6;
+                            event_id = 0x1f79;
+                            *(s8 *)(this->match_engine + 0x8eb2) = 6;
                             goto L89_l;
                         L100_l:;
                             ;
-                            if ((s16)v26 == -1) {
-                                v32 = fn_0090cfc0(4);
-                                switch (v32) {
+                            if ((s16)event_id_2 == -1) {
+                                result = random_below(4);
+                                switch (result) {
                                 case 1:
-                                    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20ec, *(s32 *)(self + 414), -1, (s8)(*(s8 *)(self + 39) == 0), -1, -1, 0);
+                                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20ec, this->match_engine, -1, (s8)(this->team_side == 0), -1, -1, 0);
                                     break;
                                 case 0:
-                                    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20e9, *(s32 *)(self + 414), -1, (s8)(*(s8 *)(self + 39) == 0), -1, -1, 0);
+                                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20e9, this->match_engine, -1, (s8)(this->team_side == 0), -1, -1, 0);
                                     break;
                                 }
                             }
-                            v12 = 0x1f7a;
-                            *(s8 *)(*(s32 *)(self + 414) + 0x8eb2) = 5;
-                            *(s32 *)(*(s32 *)(self + 414) + 0x478a) = 0;
-                            *(s16 *)(self + 53) -= 500;
+                            event_id = 0x1f7a;
+                            *(s8 *)(this->match_engine + 0x8eb2) = 5;
+                            *(s32 *)(this->match_engine + 0x478a) = 0;
+                            this->rating_points -= 500;
                         }
                     L89_l:;
                         ;
-                        *(s8 *)(*(s32 *)(self + 414) + 0x8ea7) = *(s8 *)(self + 258);
-                        *(s8 *)(*(s32 *)(self + 414) + 0x8ea8) = *(s8 *)(self + 259);
-                        *(s8 *)(*(s32 *)(self + 414) + 0x8eae) = *(s8 *)(self + 39) == 0;
-                        *(s32 *)(*(s32 *)(self + 414) + 0xf582) = 0;
-                        if ((s16)v12 == 0x1f7a) {
-                            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x1f7a, *(s32 *)(self + 414), -1, (s8)(*(s8 *)(self + 39) == 0), -1, -1, 0);
+                        *(s8 *)(this->match_engine + 0x8ea7) = this->pitch_column;
+                        *(s8 *)(this->match_engine + 0x8ea8) = this->pitch_row;
+                        *(s8 *)(this->match_engine + 0x8eae) = this->team_side == 0;
+                        *(s32 *)(this->match_engine + 0xf582) = 0;
+                        if ((s16)event_id == 0x1f7a) {
+                            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x1f7a, this->match_engine, -1, (s8)(this->team_side == 0), -1, -1, 0);
                         }
-                        if ((s16)v26 > -1) {
-                            if (fn_0090cfc0(4) == 0) {
-                                v35 = fn_0090cfc0(*(s8 *)(*(u8 (*)[12])(whole_frame + 12)));
-                                if (v35 > fn_0090cfc0(20)) {
-                                    v27 = *(s32 *)(self + 414);
-                                    v29 = *(s8 *)(self + 39);
-                                    v31 = v27 + 0x4792;
-                                    if (v29 == 0) {
-                                        v30 = *(s32 *)(*(s32 *)v31 + 32);
+                        if ((s16)event_id_2 > -1) {
+                            if (random_below(4) == 0) {
+                                result_2 = random_below(frame.text_c[0]);
+                                if (result_2 > random_below(20)) {
+                                    match_engine_4 = (MatchEng *)this->match_engine;
+                                    team_side_8 = this->team_side;
+                                    value_10 = (s32)&match_engine_4->fixture;
+                                    if (team_side_8 == 0) {
+                                        value_9 = *(s32 *)(*(s32 *)value_10 + 32);
                                     } else {
-                                        v30 = *(s32 *)(*(s32 *)v31 + 28);
+                                        value_9 = *(s32 *)(*(s32 *)value_10 + 28);
                                     }
-                                    if (*(s32 *)(v30 + 83) != 0) {
-                                        if (v29 == 0) {
-                                            v28 = *(s32 *)(*(s32 *)(v27 + 0x4792) + 32);
+                                    if (*(s32 *)(value_9 + 83) != 0) {
+                                        if (team_side_8 == 0) {
+                                            favourite_staff = (s32)match_engine_4->fixture->favourite_staff[1];
                                         } else {
-                                            v28 = *(s32 *)(*(s32 *)(v27 + 0x4792) + 28);
+                                            favourite_staff = (s32)match_engine_4->fixture->favourite_staff[0];
                                         }
-                                        if (*(s8 *)(*(s32 *)(v28 + 83) + 119) == 8) {
-                                            ((T *)*(s32 *)(v27 + 0x8f7a))->fn_006d6f70(0x20f5, v27, 0, 0, -1, -1, 0);
+                                        if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
+                                            ((T *)match_engine_4->commentary)->add_match_event(0x20f5, (s32)match_engine_4, 0, 0, -1, -1, 0);
                                         }
                                     }
                                 }
-                                ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x2109, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
+                                ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x2109, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
                             }
-                            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(v26, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-                            v25 = *(s8 *)&(*(s32 *)(whole_frame + 0));
-                            if (v25 == 6 || v25 == 3 || v25 == 4 || v25 == 5) {
-                                ((T *)*(s32 *)(self + 414))->fn_006cda20(self, 0);
+                            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(event_id_2, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+                            value_8 = *(s8 *)&frame.value;
+                            if (value_8 == 6 || value_8 == 3 || value_8 == 4 || value_8 == 5) {
+                                ((MatchEng *)this->match_engine)->remove_player_from_pitch(this, 0);
                             }
                         }
-                        if ((s16)v12 != 0x1f7a) {
-                            v24 = *(s32 *)(self + 414);
-                            *(s8 *)((*(u8 (*)[12])(whole_frame + 12)) + 8) = *(s8 *)(v24 + 0x8eb2);
-                            v14 = ((T *)v24)->fn_006ceb90((s8)(*(s8 *)(self + 39) == 0), *(s32 *)((*(u8 (*)[12])(whole_frame + 12)) + 8), 0);
-                            if (v14 == 0) {
-                                ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(v12, *(s32 *)(self + 414), -1, (s8)(*(s8 *)(self + 39) == 0), -1, -1, v14);
+                        if ((s16)event_id != 0x1f7a) {
+                            match_engine_3 = (MatchEng *)this->match_engine;
+                            frame.text_c[8] = match_engine_3->restart_type;
+                            set_piece_taker = match_engine_3->pick_set_piece_taker((s8)(this->team_side == 0), *(s32 *)&frame.text_c[8], 0);
+                            if (set_piece_taker == 0) {
+                                ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(event_id, this->match_engine, -1, (s8)(this->team_side == 0), -1, -1, (s32)set_piece_taker);
                             } else {
-                                v23 = *(s8 *)(self + 39);
-                                v22 = self + 414;
-                                if (*(s8 *)&(*(s32 *)(whole_frame + 0)) == 7) {
-                                    ((T *)*(s32 *)(*(s32 *)v22 + 0x8f7a))->fn_006d6f70(0x21e2, *(s32 *)v22, *(s8 *)(v14 + 46), (s8)(v23 == 0), -1, -1, 0);
+                                team_side_7 = this->team_side;
+                                value_7 = (s32)&this->match_engine;
+                                if (*(s8 *)&frame.value == 7) {
+                                    ((T *)*(s32 *)(*(s32 *)value_7 + 0x8f7a))->add_match_event(0x21e2, *(s32 *)value_7, set_piece_taker->squad_index, (s8)(team_side_7 == 0), -1, -1, 0);
                                 } else {
-                                    ((T *)*(s32 *)(*(s32 *)v22 + 0x8f7a))->fn_006d6f70(v12, *(s32 *)v22, -1, (s8)(v23 == 0), -1, -1, 0);
+                                    ((T *)*(s32 *)(*(s32 *)value_7 + 0x8f7a))->add_match_event(event_id, *(s32 *)value_7, -1, (s8)(team_side_7 == 0), -1, -1, 0);
                                 }
-                                if ((s16)v12 == 0x1f79) {
-                                    if (*(s8 *)&(*(s32 *)(whole_frame + 0)) == 7) {
-                                        v21 = *(s8 *)(v14 + 39);
-                                        if (v21 == 1) {
-                                            v19 = *(s8 *)(v14 + 259);
-                                            if (v19 < 4) {
+                                if ((s16)event_id == 0x1f79) {
+                                    if (*(s8 *)&frame.value == 7) {
+                                        team_side_6 = set_piece_taker->team_side;
+                                        if (team_side_6 == 1) {
+                                            pitch_row_3 = set_piece_taker->pitch_row;
+                                            if (pitch_row_3 < 4) {
                                                 goto L135_l;
                                             }
                                         }
-                                        if (v21 == 0) {
-                                            v19 = *(s8 *)(v14 + 259);
-                                            if (v19 <= 7) {
+                                        if (team_side_6 == 0) {
+                                            pitch_row_3 = set_piece_taker->pitch_row;
+                                            if (pitch_row_3 <= 7) {
                                                 goto L162_l;
                                             }
                                         } else {
@@ -364,31 +334,30 @@ u8 T::fn_0070dfd0(s16 a1, float a2, s8 a3, s8 a4)
                                         }
                                     L135_l:;
                                         ;
-                                        v15 = *(s8 *)(self + 39);
-                                        v20 = *(s8 *)(v14 + 258);
-                                        if (v15 == 1) {
-                                            if (v20 >= 2 && v20 <= 6 && v19 >= 10) {
-                                                if (v19 > 11) {
-                                                } else {
+                                        team_side_3 = this->team_side;
+                                        pitch_column_2 = set_piece_taker->pitch_column;
+                                        if (team_side_3 == 1) {
+                                            if (pitch_column_2 >= 2 && pitch_column_2 <= 6 && pitch_row_3 >= 10) {
+                                                if (pitch_row_3 <= 11) {
                                                     goto L162_l;
                                                 }
                                             }
-                                        } else if (v20 >= 2 && v20 <= 6 && v19 >= 0 && v19 <= 1) {
+                                        } else if (pitch_column_2 >= 2 && pitch_column_2 <= 6 && pitch_row_3 >= 0 && pitch_row_3 <= 1) {
                                             goto L162_l;
                                         }
-                                        ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x21e1, *(s32 *)(self + 414), *(s8 *)(v14 + 46), (s8)(v15 == 0), -1, -1, 0);
+                                        ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x21e1, this->match_engine, set_piece_taker->squad_index, (s8)(team_side_3 == 0), -1, -1, 0);
                                     } else {
-                                        v18 = *(s8 *)(self + 258);
-                                        if (v18 < 2 || v18 > 6) {
-                                            v17 = *(s8 *)(v14 + 39);
-                                            if (v17 == 1 && *(s8 *)(v14 + 259) < 4 || v17 == 0 && *(s8 *)(v14 + 259) > 7) {
-                                                ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x21df, *(s32 *)(self + 414), *(s8 *)(v14 + 46), (s8)(*(s8 *)(self + 39) == 0), -1, -1, 0);
+                                        pitch_column = this->pitch_column;
+                                        if (pitch_column < 2 || pitch_column > 6) {
+                                            team_side_5 = set_piece_taker->team_side;
+                                            if (team_side_5 == 1 && set_piece_taker->pitch_row < 4 || team_side_5 == 0 && set_piece_taker->pitch_row > 7) {
+                                                ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x21df, this->match_engine, set_piece_taker->squad_index, (s8)(this->team_side == 0), -1, -1, 0);
                                                 goto L162_l;
                                             }
                                         }
-                                        v16 = *(s8 *)(v14 + 39);
-                                        if (v16 == 1 && *(s8 *)(v14 + 259) < 4 || v16 == 0 && *(s8 *)(v14 + 259) > 7) {
-                                            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x21e0, *(s32 *)(self + 414), *(s8 *)(v14 + 46), (s8)(*(s8 *)(self + 39) == 0), -1, -1, 0);
+                                        team_side_4 = set_piece_taker->team_side;
+                                        if (team_side_4 == 1 && set_piece_taker->pitch_row < 4 || team_side_4 == 0 && set_piece_taker->pitch_row > 7) {
+                                            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x21e0, this->match_engine, set_piece_taker->squad_index, (s8)(this->team_side == 0), -1, -1, 0);
                                         }
                                     }
                                 }
@@ -396,89 +365,87 @@ u8 T::fn_0070dfd0(s16 a1, float a2, s8 a3, s8 a4)
                         }
                     L162_l:;
                         ;
-                        if (((T *)*(s32 *)(self + 414))->fn_006cb650(v1) == 0) {
-                            if (fn_0090cfc0(9) == 0) {
-                                ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20df, *(s32 *)(self + 414), -1, *(s8 *)(self + 39), -1, -1, 0);
-                                if (fn_0090cfc0(3) == 0) {
-                                    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20e0, *(s32 *)(self + 414), -1, *(s8 *)(self + 39), -1, -1, 0);
+                        if (((MatchEng *)this->match_engine)->is_shot_action(current_action) == 0) {
+                            if (random_below(9) == 0) {
+                                ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20df, this->match_engine, -1, this->team_side, -1, -1, 0);
+                                if (random_below(3) == 0) {
+                                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20e0, this->match_engine, -1, this->team_side, -1, -1, 0);
                                 }
-                                v13 = *(s8 *)&(*(s32 *)(whole_frame + 0));
-                                if ((v13 == 6 || v13 == 3 || v13 == 4 || v13 == 5 || (s16)v12 == 0x1f7a) && fn_0090cfc0(2) == 0) {
-                                    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x20d9, *(s32 *)(self + 414), -1, *(s8 *)(self + 39), -1, -1, 0);
+                                value_6 = *(s8 *)&frame.value;
+                                if ((value_6 == 6 || value_6 == 3 || value_6 == 4 || value_6 == 5 || (s16)event_id == 0x1f7a) && random_below(2) == 0) {
+                                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x20d9, this->match_engine, -1, this->team_side, -1, -1, 0);
                                 }
                             }
-                            ((T *)*(s32 *)(self + 414))->fn_006bb8d0(self, *&(*(s32 *)(whole_frame + 28)));
-                            ((T *)self)->fn_00716e10(0);
+                            ((MatchEng *)this->match_engine)->adjust_team_ratings_around(this, frame.value_3);
+                            discipline_for_offence(0);
                         }
                         return 1;
                     }
-                    if (v8 < 400) {
-                        if (((T *)*(s32 *)(self + 414))->fn_006ce110(*(s8 *)(self + 39)) == self) {
-                            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x1fe7, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
+                    if (value_5 < 400) {
+                        if (((MatchEng *)this->match_engine)->get_goalkeeper(this->team_side) == this) {
+                            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x1fe7, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
                         } else {
-                            if (*(s8 *)(self + 258) == 4) {
-                                v11 = *(s8 *)(self + 259);
-                                if ((v11 == 0 || v11 == 11) && v8 > 200) {
-                                    ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x1ffd, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
-                                    *(s32 *)(*(s32 *)(self + 414) + 0x4782) -= 300;
-                                    v6 = *(s8 *)(self + 39);
-                                    ((T *)*(s32 *)(self + 414))->fn_006cd770(*(s8 *)(self + 258), *(s8 *)(self + 259), fn_0090cfc0(3), v6, 0, 1, 0);
+                            if (this->pitch_column == 4) {
+                                pitch_row_2 = this->pitch_row;
+                                if ((pitch_row_2 == 0 || pitch_row_2 == 11) && value_5 > 200) {
+                                    ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x1ffd, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
+                                    *(s32 *)(this->match_engine + 0x4782) -= 300;
+                                    team_side_2 = this->team_side;
+                                    ((MatchEng *)this->match_engine)->knock_ball_loose(this->pitch_column, this->pitch_row, random_below(3), team_side_2, 0, 1, 0);
                                     goto L191_l;
                                 }
                             }
-                            if (a4 != 0) {
-                                ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x21d8, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, a3);
+                            if (is_set_piece != 0) {
+                                ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x21d8, this->match_engine, this->squad_index, this->team_side, -1, -1, assist_type);
                             } else {
-                                v7 = *(s32 *)(self + 414);
-                                if (a3 == 5) {
-                                    ((T *)*(s32 *)(v7 + 0x8f7a))->fn_006d6f70(0x1f85, v7, *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 5);
+                                match_engine_2 = (MatchEng *)this->match_engine;
+                                if (assist_type == 5) {
+                                    ((T *)match_engine_2->commentary)->add_match_event(0x1f85, (s32)match_engine_2, this->squad_index, this->team_side, -1, -1, 5);
                                 } else {
-                                    ((T *)*(s32 *)(v7 + 0x8f7a))->fn_006d6f70(0x1f84, v7, *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, a3);
+                                    ((T *)match_engine_2->commentary)->add_match_event(0x1f84, (s32)match_engine_2, this->squad_index, this->team_side, -1, -1, assist_type);
                                 }
                             }
-                            *(s32 *)(*(s32 *)(self + 414) + 0x4782) -= 300;
-                            v5 = *(s8 *)(self + 39);
-                            ((T *)*(s32 *)(self + 414))->fn_006cd770(*(s8 *)(self + 258), *(s8 *)(self + 259), fn_0090cfc0(3), v5, 0, 1, self);
+                            *(s32 *)(this->match_engine + 0x4782) -= 300;
+                            team_side = this->team_side;
+                            ((MatchEng *)this->match_engine)->knock_ball_loose(this->pitch_column, this->pitch_row, random_below(3), team_side, 0, 1, this);
                         }
                     L191_l:;
                         ;
-                        *(s16 *)(self + 53) += 20;
-                        *(s8 *)(self + 18) += 1;
-                        v4 = fn_0090cfc0(2) + 1;
-                        *(s16 *)(self + 408) = v1;
-                        *(s8 *)(self + 43) += v4;
+                        this->rating_points += 20;
+                        this->field_12++;
+                        value_4 = random_below(2) + 1;
+                        this->current_action = current_action;
+                        this->busy_ticks += value_4;
                         return 1;
                     }
-                    *(s16 *)(self + 53) += 30;
-                    *(s8 *)(self + 18) += 1;
-                    *(s8 *)(self + 43) += 1;
-                    if (*(s8 *)(self + 258) == 4) {
-                        v3 = *(s8 *)(self + 259);
-                        if (v3 == 0 || v3 == 11) {
-                            ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x1ffe, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 0);
+                    this->rating_points += 30;
+                    this->field_12++;
+                    this->busy_ticks++;
+                    if (this->pitch_column == 4) {
+                        pitch_row = this->pitch_row;
+                        if (pitch_row == 0 || pitch_row == 11) {
+                            ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x1ffe, this->match_engine, this->squad_index, this->team_side, -1, -1, 0);
                             goto L205_l;
                         }
                     }
-                    if (a4 != 0) {
-                        ((T *)*(s32 *)(*(s32 *)(self + 414) + 0x8f7a))->fn_006d6f70(0x21d6, *(s32 *)(self + 414), *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, a3);
+                    if (is_set_piece != 0) {
+                        ((T *)*(s32 *)(this->match_engine + 0x8f7a))->add_match_event(0x21d6, this->match_engine, this->squad_index, this->team_side, -1, -1, assist_type);
                     } else {
-                        v2 = *(s32 *)(self + 414);
-                        if (a3 == 5) {
-                            ((T *)*(s32 *)(v2 + 0x8f7a))->fn_006d6f70(0x1f66, v2, *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, 5);
+                        match_engine = (MatchEng *)this->match_engine;
+                        if (assist_type == 5) {
+                            ((T *)match_engine->commentary)->add_match_event(0x1f66, (s32)match_engine, this->squad_index, this->team_side, -1, -1, 5);
                         } else {
-                            ((T *)*(s32 *)(v2 + 0x8f7a))->fn_006d6f70(0x1f65, v2, *(s8 *)(self + 46), *(s8 *)(self + 39), -1, -1, a3);
+                            ((T *)match_engine->commentary)->add_match_event(0x1f65, (s32)match_engine, this->squad_index, this->team_side, -1, -1, assist_type);
                         }
                     }
                 L205_l:;
                     ;
-                    ((T *)self)->fn_006f0630();
-                    *(s16 *)(self + 408) = v1;
+                    take_ball_possession();
+                    this->current_action = current_action;
                     return 1;
                 }
             }
         }
     }
-L207_l:;
-    ;
     return 0;
 }

@@ -1,39 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_009cf2e4;
-extern "C" s32 g_009cf300;
-extern "C" s32 g_009cf314;
-extern "C" s32 g_009cf360;
-extern "C" s32 g_009cf488;
-struct T {
-    s32 fn_0084b230(s32, u16, s8);
-};
-
-s32 T::fn_0084b230(s32 a1, u16 a2, s8 a3)
+s32 ShortlistManager::reputation_times_job_factor(Club *club, u16 positions, s8 kind)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    u32 v4;
-    v4 = a3 - 1;
-    switch ((s32)v4) {
+    Nation *nation;
+    s32 value;
+    u32 value_2 = kind - 1;
+    switch ((s32)value_2) {
     case 3:
-        v2 = *(s32 *)(a1 + 83);
-        if (v2 != 0 && (v3 = *(s32 *)v2, v3 == g_009cf360 || v3 == g_009cf2e4 || v3 == g_009cf488)) {
-            return *(s16 *)(a1 + 128) * 550;
+        nation = club->nation;
+        if (nation != 0 && (((((((value = *(s32 *)nation)))))), value == g_009cf360 || value == g_009cf2e4 || value == g_009cf488)) {
+            return club->reputation * 550;
         }
-        if (v2 != 0) {
-            v1 = *(s32 *)v2;
-            if (v1 == g_009cf314 || v1 == g_009cf300) {
-                return *(s16 *)(a1 + 128) * 475;
+        if (nation != 0) {
+            s32 nation_id = *(s32 *)nation;
+            if (nation_id == g_009cf314 || nation_id == g_009cf300) {
+                return club->reputation * 475;
             }
         }
-        return *(s16 *)(a1 + 128) * 330;
+        return club->reputation * 330;
     case 4:
-        return *(s16 *)(a1 + 128) * 550;
+        return club->reputation * 550;
     case 5:
-        return *(s16 *)(a1 + 128) * 110;
+        return club->reputation * 110;
     case 0:
     case 2:
         return -1;

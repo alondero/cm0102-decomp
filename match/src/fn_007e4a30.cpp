@@ -1,43 +1,28 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7a088[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-u32 fn_007e4a30(s32 a1, s32 a2)
+u32 is_bigger_win(s32 record, s32 best)
 {
-    u8 local_200[256];
-    u8 local_100[256];
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    if (a1 != 0 && a2 != 0) {
-        v2 = *(s8 *)(a1 + 25);
-        v5 = *(s8 *)(a1 + 26);
-        if (v2 > v5) {
-            v4 = v2 - v5;
-            v1 = *(s8 *)(a2 + 25);
-            v3 = v1 - *(s8 *)(a2 + 26);
-            if (v4 > v3) {
+    char file_type[256];
+    char file_name[256];
+    if (record != 0 && best != 0) {
+        s8 goals_for = *(s8 *)(record + 25);
+        s8 goals_against = *(s8 *)(record + 26);
+        if (goals_for > goals_against) {
+            s32 margin = goals_for - goals_against;
+            s8 best_for = *(s8 *)(best + 25);
+            s32 best_margin = best_for - *(s8 *)(best + 26);
+            if (margin > best_margin) {
                 return 1;
             }
-            if (v4 == v3 && v2 > v1) {
+            if (margin == best_margin && goals_for > best_for) {
                 return 1;
             }
         }
     } else {
-        fn_00944cff((u32)g_00a7a088, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 169);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        split_path(record_utils_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 169);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
     return 0;
 }

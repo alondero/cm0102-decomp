@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_005ed060(s32, s32, s32, s32);
-};
-
-s32 T::fn_005ed060(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 GreeceRules::return_true_2(s32 first, s32 second, s32 third, s32 fourth)
 {
-    s32 self = (s32)this;
     return 1;
 }

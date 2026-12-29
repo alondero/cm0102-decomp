@@ -1,24 +1,19 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_00685cf0(s32 a1, s32 a2)
+s32 compare_dates_league(s32 left, s32 right)
 {
-    s16 v1;
-    s16 v2;
-    u16 v3;
-    u16 v4;
-    v4 = *(u16 *)(a1 + 2);
-    v3 = *(u16 *)(a2 + 2);
-    if (v4 < v3) {
+    u16 value = *(u16 *)(left + 2);
+    u16 value_2 = *(u16 *)(right + 2);
+    if (value < value_2) {
         return -1;
     }
-    if (v4 > v3) {
+    if (value > value_2) {
         return 1;
     }
-    v2 = *(s16 *)a1;
-    v1 = *(s16 *)a2;
-    if (v2 < v1) {
+    s16 value_3 = *(s16 *)left;
+    s16 value_4 = *(s16 *)right;
+    if (value_3 < value_4) {
         return -1;
     }
-    return v2 > v1;
+    return value_3 > value_4;
 }

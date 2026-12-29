@@ -22,10 +22,10 @@ struct Link {
 struct T {
     u8 pad[12];
     Link *link;
-    void fn_005f3f00();
+    void forward_to_link_target();  // fn_005f3f00
 };
 
-void T::fn_005f3f00()
+void T::forward_to_link_target()
 {
     link->target->v12();
 }

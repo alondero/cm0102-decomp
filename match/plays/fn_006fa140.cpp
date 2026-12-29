@@ -1,39 +1,26 @@
-#include "match.h"
-
-extern "C" u8 g_00b67c30[];
+#include "game.h"
 extern "C" s32 abs(s32);
-struct T {
-    u8 fn_006fa140(s8, s8);
-};
-
 #pragma optimize("p", on)
-u8 T::fn_006fa140(s8 a1, s8 a2)
+
+u8 MatchPl::is_square_within_turn_range(s8 column, s8 row)
 {
     s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s16 v3;
-    s32 v4;
-    s16 v5;
-    s8 v6;
-    s8 v7;
-    s16 v8;
-    v6 = a1 - *(s8 *)(self + 258);
-    v7 = a2 - *(s8 *)(self + 259);
-    if (v6 == 0 && v7 == 0) {
-        return v6;
+    s8 dx = column - *(s8 *)(self + 258);
+    s8 dy = row - *(s8 *)(self + 259);
+    if (dx == 0 && dy == 0) {
+        return dx;
     }
-    v8 = *(s16 *)(self + 410);
-    v5 = *(s16 *)((u32)g_00b67c30 + (v7 * 2 + v6 * 48));
-    if (v8 == v5) {
+    s16 value = *(s16 *)(self + 410);
+    s16 direction = *(s16 *)((u32)direction_table + (dy * 2 + dx * 48));
+    if (value == direction) {
         return 1;
     }
-    v2 = *(s8 *)(self + 268);
-    v4 = abs(v8 - v5);
-    v3 = v4;
-    if ((s16)v4 > 180) {
-        v3 = 360 - v4;
+    s8 value_2 = *(s8 *)(self + 268);
+    s32 value_3 = abs(value - direction);
+    s16 value_4 = value_3;
+    if ((s16)value_3 > 180) {
+        value_4 = 360 - value_3;
     }
-    v1 = v3 < (s16)(s32)((double)v2 * 2.25 + 45.0);
-    return v1;
+    s8 result = value_4 < (s16)(s32)((double)value_2 * 2.25 + 45.0);
+    return result;
 }

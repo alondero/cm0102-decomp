@@ -1,19 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    double fn_005d5a60(s8);
-};
-
-double T::fn_005d5a60(s8 a1)
+double Game::get_average_rating(s8 use_second)
 {
-    s32 self = (s32)this;
-    if (a1 != 0) {
-        if (*(double *)(self + 40) != 0.0) {
-            return *(double *)(self + 32) / *(double *)(self + 40);
+    if (use_second != 0) {
+        if (this->field_28 != 0.0) {
+            return this->field_20 / this->field_28;
         }
     } else {
-        if (*(double *)(self + 24) != 0.0) {
-            return *(double *)(self + 16) / *(double *)(self + 24);
+        if (this->field_18 != 0.0) {
+            return this->field_10 / this->field_18;
         }
     }
     return 6.8;

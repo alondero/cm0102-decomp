@@ -1,95 +1,92 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-
-u32 fn_00932c30(s32 a1, s32 a2, s32 a3, s32 a4)
+u32 read_buffered(char *out, s32 size, s32 count, char *file)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    u8 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    if (a4 == 0) {
+    s32 items;
+    s32 byte_count;
+    s32 position;
+    s32 entry_size;
+    s32 new_position;
+    s32 copied;
+    char *refill;
+    s32 after_pos;
+    s32 next_pos;
+    u8 byte;
+    char *text;
+    s32 buffer_pos;
+    s32 run_used;
+    s32 run_length;
+    if (file == 0) {
         return 0;
     }
-    if (*(s32 *)(a4 + 4) != 0) {
+    if (*(s32 *)(file + 4) != 0) {
         return 0;
     }
-    v2 = a2 * a3;
-    v3 = *(s32 *)(a4 + 8);
-    v4 = *(s32 *)(a4 + *(s32 *)(a4 + 12) * 268 + 41);
-    v6 = 0;
-    if (v3 > v4 - v2) {
-        v2 = v4 - v3;
-        if (v2 <= 0) {
+    byte_count = size * count;
+    position = *(s32 *)(file + 8);
+    entry_size = *(s32 *)((s32)file + *(s32 *)(file + 12) * 268 + 41);
+    copied = 0;
+    if (position > entry_size - byte_count) {
+        byte_count = entry_size - position;
+        if (byte_count <= 0) {
             return 0;
         }
     }
-    v5 = *(s32 *)(a4 + 8) += v2;
-    if (*(s32 *)(a4 + 25) == 4) {
-        if (v2 > 0) {
+    new_position = *(s32 *)(file + 8) += byte_count;
+    if (*(s32 *)(file + 25) == 4) {
+        if (byte_count > 0) {
             while (1) {
-                v14 = *(s32 *)(a4 + 20);
-                if (v14 != 0 && *(s32 *)(a4 + 16) < v14) {
+                run_length = *(s32 *)(file + 20);
+                if (run_length != 0 && *(s32 *)(file + 16) < run_length) {
                     do {
-                        if (v6 >= v2) {
+                        if (copied >= byte_count) {
                             goto L30_l;
                         }
-                        *(s8 *)(v6 + a1) = *(s8 *)(a4 + 24);
-                        v6 = v6 + 1;
-                        v13 = *(s32 *)(a4 + 16) += 1;
-                    } while (v13 < *(s32 *)(a4 + 20));
+                        *(s8 *)(copied + (s32)out) = file[24];
+                        copied++;
+                        run_used = *(s32 *)(file + 16) += 1;
+                    } while (run_used < *(s32 *)(file + 20));
                 }
-                if (v6 < v2) {
-                    *(s32 *)(a4 + 20) = 0;
-                    *(s32 *)(a4 + 16) = 0;
+                if (copied < byte_count) {
+                    *(s32 *)(file + 20) = 0;
+                    *(s32 *)(file + 16) = 0;
                     while (1) {
-                        v12 = *(s32 *)(a4 + 0xa3185);
-                        if (v12 < *(s32 *)(a4 + 0xa318d)) {
-                            v10 = *(s8 *)(v12 + a4 + 0x41705);
-                            *(s32 *)(a4 + 0xa3185) = v12 + 1;
+                        buffer_pos = *(s32 *)(file + 668037);
+                        if (buffer_pos < *(s32 *)(file + 668045)) {
+                            byte = *(s8 *)(buffer_pos + (s32)file + 0x41705);
+                            *(s32 *)(file + 668037) = buffer_pos + 1;
                         } else {
-                            v11 = a4 + 0x41705;
-                            *(s32 *)(a4 + 0xa318d) = fn_00945bfe(v11, 1, 0x30d40, *(s32 *)a4);
-                            v10 = *(s8 *)v11;
-                            *(s32 *)(a4 + 0xa3185) = 1;
+                            text = file + 268037;
+                            *(s32 *)(file + 668045) = read_file((s32)text, 1, 0x30d40, (char *)*(s32 *)file);
+                            byte = *text;
+                            *(s32 *)(file + 668037) = 1;
                         }
-                        if (v10 <= 128) {
-                            v6 = v6 + 1;
-                            *(s8 *)(v6 + a1 - 1) = v10;
+                        if (byte <= 128) {
+                            copied++;
+                            *(s8 *)(copied + (s32)out - 1) = byte;
                         } else {
-                            v9 = *(s32 *)(a4 + 0xa3185);
-                            *(s32 *)(a4 + 20) = v10 - 128;
-                            if (v9 < *(s32 *)(a4 + 0xa318d)) {
-                                v8 = v9 + 1;
-                                *(s8 *)(a4 + 24) = *(s8 *)(v9 + a4 + 0x41705);
-                                *(s32 *)(a4 + 0xa3185) = v8;
+                            next_pos = *(s32 *)(file + 668037);
+                            *(s32 *)(file + 20) = byte - 128;
+                            if (next_pos < *(s32 *)(file + 668045)) {
+                                after_pos = next_pos + 1;
+                                file[24] = *(s8 *)(next_pos + (s32)file + 0x41705);
+                                *(s32 *)(file + 668037) = after_pos;
                             } else {
-                                v7 = a4 + 0x41705;
-                                *(s32 *)(a4 + 0xa318d) = fn_00945bfe(v7, 1, 0x30d40, *(s32 *)a4);
-                                *(s32 *)(a4 + 0xa3185) = 1;
-                                *(s8 *)(a4 + 24) = *(s8 *)v7;
+                                refill = file + 268037;
+                                *(s32 *)(file + 668045) = read_file((s32)refill, 1, 0x30d40, (char *)*(s32 *)file);
+                                *(s32 *)(file + 668037) = 1;
+                                file[24] = *refill;
                             }
                         }
-                        if (*(s32 *)(a4 + 20) == 0) {
-                            if (v6 < v2) {
-                            } else {
+                        if (*(s32 *)(file + 20) == 0) {
+                            if (copied >= byte_count) {
                                 goto L29_l;
                             }
                         } else {
                             break;
                         }
                     }
-                    if (v6 < v2) {
+                    if (copied < byte_count) {
                         continue;
                     }
                 L29_l:;
@@ -101,9 +98,9 @@ u32 fn_00932c30(s32 a1, s32 a2, s32 a3, s32 a4)
         }
     L30_l:;
         ;
-        return v2 / a2;
+        return byte_count / size;
     }
-    v1 = v2 / a2;
-    *(s32 *)(a4 + 8) = a2 * v1 + v5 - v2;
-    return fn_00945bfe(a1, a2, v1, *(s32 *)a4);
+    items = byte_count / size;
+    *(s32 *)(file + 8) = size * items + new_position - byte_count;
+    return read_file((s32)out, size, items, (char *)*(s32 *)file);
 }

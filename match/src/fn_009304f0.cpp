@@ -1,146 +1,128 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00b7431c[];
 extern "C" u8 g_00de1f54[];
-s32 fn_00546ab0(s32, s32);
-s16 fn_005b7d20(s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    void fn_00785790(s8, s32);
-    void fn_007861e0(s32, s32);
-    void fn_007862d0(s32, s32);
-    void fn_007863f0(s32, s32);
-    void fn_00786640(s32, s32);
-    void fn_00786780(s32);
-    s8 fn_008d1da0(s32, s32, s32, s32);
-    void fn_009304f0(s32);
-};
 
-void T::fn_009304f0(s32 a1)
+void YearAward::send_award_news(s32 value)
 {
-    s32 self = (s32)this;
-    u8 local_84[120];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    Message o_frame(27, 0);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)(self + 13));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(self + 17));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(u16 *)a1);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(a1 + 2));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)(a1 + 6));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, *(s32 *)(a1 + 10));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(6, *(s32 *)(a1 + 14));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(7, *(s32 *)(a1 + 22));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(8, *(s32 *)(a1 + 26));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(9, *(s32 *)(a1 + 30));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(10, *(s32 *)(a1 + 34));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(11, *(s32 *)(a1 + 38));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(12, *(s32 *)(a1 + 46));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(13, 0x420e9);
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(14, *(s32 *)(a1 + 50));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(15, *(s32 *)(a1 + 54));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(16, *(s32 *)(a1 + 58));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(17, *(s32 *)(a1 + 62));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(18, *(s32 *)(a1 + 70));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(19, fn_0090cfc0(3));
-    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(20, *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 14) * 110 + 105));
-    v18 = *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 14) * 110 + 97);
-    if (v18 != 0) {
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(21, fn_005b7d20(v18));
-        ((T *)(u32)(u8 *)&o_frame)->fn_00785790(22, fn_00546ab0(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 14) * 110, *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 22) * 581));
+    char out_clubs[120];
+    s32 continent_left;
+    s8 club_total;
+    Club **continent_clubs;
+    Club *award_host;
+    Nation *club_nation;
+    s32 continent;
+    Club *award_comp;
+    s32 nation_left;
+    Club **nation_clubs;
+    Club *host;
+    s32 nation;
+    s32 left;
+    Club *club;
+    Club **clubs_2;
+    Competition *comp;
+    TransferManager *manager;
+    Person *winner;
+    Player *player;
+    Message message(27, 0);
+    ((NewsObject *)&message)->set_value(0, this->field_d);
+    ((NewsObject *)&message)->set_value(1, this->field_11);
+    ((NewsObject *)&message)->set_value(2, *(u16 *)value);
+    ((NewsObject *)&message)->set_value(3, *(s32 *)(value + 2));
+    ((NewsObject *)&message)->set_value(4, *(s32 *)(value + 6));
+    ((NewsObject *)&message)->set_value(5, *(s32 *)(value + 10));
+    ((NewsObject *)&message)->set_value(6, *(s32 *)(value + 14));
+    ((NewsObject *)&message)->set_value(7, *(s32 *)(value + 22));
+    ((NewsObject *)&message)->set_value(8, *(s32 *)(value + 26));
+    ((NewsObject *)&message)->set_value(9, *(s32 *)(value + 30));
+    ((NewsObject *)&message)->set_value(10, *(s32 *)(value + 34));
+    ((NewsObject *)&message)->set_value(11, *(s32 *)(value + 38));
+    ((NewsObject *)&message)->set_value(12, *(s32 *)(value + 46));
+    ((NewsObject *)&message)->set_value(13, 0x420e9);
+    ((NewsObject *)&message)->set_value(14, *(s32 *)(value + 50));
+    ((NewsObject *)&message)->set_value(15, *(s32 *)(value + 54));
+    ((NewsObject *)&message)->set_value(16, *(s32 *)(value + 58));
+    ((NewsObject *)&message)->set_value(17, *(s32 *)(value + 62));
+    ((NewsObject *)&message)->set_value(18, *(s32 *)(value + 70));
+    ((NewsObject *)&message)->set_value(19, random_below(3));
+    ((NewsObject *)&message)->set_value(20, *(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(value + 14) * 110 + 105));
+    player = (Player *)*(s32 *)(*(s32 *)g_00ae23bc + *(s32 *)(value + 14) * 110 + 97);
+    if (player != 0) {
+        ((NewsObject *)&message)->set_value(21, get_player_position_mask(player));
+        ((NewsObject *)&message)->set_value(22, get_player_strength_flags((Person *)(*(s32 *)g_00ae23bc + *(s32 *)(value + 14) * 110), &clubs[*(s32 *)(value + 22)]));
     }
-    v16 = *(s32 *)g_00de1f54;
-    if (v16 != 0) {
-        v17 = *(s32 *)g_00ae23bc + *(s32 *)(a1 + 14) * 110;
-        if (*(s32 *)(v17 + 97) != 0) {
-            v2 = ((T *)v16)->fn_008d1da0(v17, 218, (u32)local_84, 30);
+    manager = (TransferManager *)*(s32 *)g_00de1f54;
+    if (manager != 0) {
+        winner = (Person *)(*(s32 *)g_00ae23bc + *(s32 *)(value + 14) * 110);
+        if (winner->player != 0) {
+            club_total = manager->collect_clubs_for_person(winner, 218, (u32)out_clubs, 30);
             goto L6_l;
         }
     }
-    v2 = 0;
+    club_total = 0;
 L6_l:;
     ;
-    v15 = *(s32 *)(self + 9);
-    if (v15 != 0) {
-        ((T *)*(s32 *)g_00b7431c)->fn_007862d0((u32)(u8 *)&o_frame, v15);
-        if (v2 > 0) {
-            v14 = (u32)local_84;
-            v12 = v2;
+    comp = this->field_9;
+    if (comp != 0) {
+        ((NewsObject *)*(s32 *)g_00b7431c)->send_to_division((char *)&message, comp);
+        if (club_total > 0) {
+            clubs_2 = (Club **)out_clubs;
+            left = club_total;
             do {
-                v13 = *(s32 *)v14;
-                if (*(s32 *)(v13 + 87) != *(s32 *)(self + 9)) {
-                    ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, v13);
+                club = *clubs_2;
+                if (club->division != this->field_9) {
+                    ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, club);
                 }
-                v14 = v14 + 4;
-                v12 = v12 - 1;
-            } while (v12 != 0);
+                clubs_2++;
+                left--;
+            } while (left != 0);
         }
     } else {
-        v7 = *(s32 *)(self + 5);
-        if (v7 != 0) {
-            v11 = *(s32 *)(v7 + 87);
-            if (v11 != 0) {
-                ((T *)*(s32 *)g_00b7431c)->fn_007863f0((u32)(u8 *)&o_frame, v11);
-                if (v2 > 0) {
-                    v9 = (u32)local_84;
-                    v8 = v2;
+        award_comp = this->competition;
+        if (award_comp != 0) {
+            nation = (s32)award_comp->division;
+            if (nation != 0) {
+                ((NewsObject *)*(s32 *)g_00b7431c)->send_to_nation((char *)&message, (Nation *)nation);
+                if (club_total > 0) {
+                    nation_clubs = (Club **)out_clubs;
+                    nation_left = club_total;
                     do {
-                        v10 = *(s32 *)(self + 5);
-                        if (v10 == 0 || *(s32 *)(*(s32 *)v9 + 83) != *(s32 *)(v10 + 87)) {
-                            ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)v9);
+                        host = this->competition;
+                        if (host == 0 || (s32)(*nation_clubs)->nation != (s32)host->division) {
+                            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, *nation_clubs);
                         }
-                        v9 = v9 + 4;
-                        v8 = v8 - 1;
-                    } while (v8 != 0);
+                        nation_clubs++;
+                        nation_left--;
+                    } while (nation_left != 0);
                 }
                 return;
             }
-            if ((*(s32 *)(self + 5)) != 0) {
-                v6 = *(s32 *)(v7 + 83);
-                if (v6 != 0) {
-                    ((T *)*(s32 *)g_00b7431c)->fn_00786640((u32)(u8 *)&o_frame, v6);
-                    if (v2 > 0) {
-                        v3 = (u32)local_84;
-                        v1 = v2;
+            if (this->competition != 0) {
+                continent = (s32)award_comp->nation;
+                if (continent != 0) {
+                    ((NewsObject *)*(s32 *)g_00b7431c)->send_to_continent((char *)&message, (Continent *)continent);
+                    if (club_total > 0) {
+                        continent_clubs = (Club **)out_clubs;
+                        continent_left = club_total;
                         do {
-                            v4 = *(s32 *)(self + 5);
-                            if (v4 != 0) {
-                                v5 = *(s32 *)(*(s32 *)v3 + 83);
-                                if (v5 != 0 && *(s32 *)(v5 + 113) == *(s32 *)(v4 + 83)) {
+                            award_host = this->competition;
+                            if (award_host != 0) {
+                                club_nation = (*continent_clubs)->nation;
+                                if (club_nation != 0 && (s32)club_nation->continent == (s32)award_host->nation) {
                                     goto L30_l;
                                 }
                             }
-                            ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, *(s32 *)v3);
+                            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, *continent_clubs);
                         L30_l:;
                             ;
-                            v3 = v3 + 4;
-                            v1 = v1 - 1;
-                        } while (v1 != 0);
+                            continent_clubs++;
+                            continent_left--;
+                        } while (continent_left != 0);
                     }
                     return;
                 }
             }
         }
-        ((T *)*(s32 *)g_00b7431c)->fn_00786780((u32)(u8 *)&o_frame);
+        ((NewsObject *)*(s32 *)g_00b7431c)->send_to_all((char *)&message);
     }
 }

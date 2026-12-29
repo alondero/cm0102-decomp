@@ -1,18 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_005d6220(s32 a1, s32 a2)
+s32 compare_by_two_shorts(s32 left, s32 right)
 {
-    s16 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    v4 = *(s32 *)a1;
-    v2 = *(s32 *)a2;
-    v3 = *(s16 *)(v4 + 5);
-    v1 = *(s16 *)(v2 + 5);
-    if (v3 == v1) {
-        return *(s16 *)(v4 + 7) - *(s16 *)(v2 + 7);
+    s32 first = *(s32 *)left;
+    s32 second = *(s32 *)right;
+    s16 first_key = *(s16 *)(first + 5);
+    s16 second_key = *(s16 *)(second + 5);
+    if (first_key == second_key) {
+        return *(s16 *)(first + 7) - *(s16 *)(second + 7);
     }
-    return v3 - v1;
+    return first_key - second_key;
 }

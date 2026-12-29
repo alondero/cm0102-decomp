@@ -1,26 +1,21 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    u32 fn_00684cd0();
-    u32 fn_0091a7b0();
-    u32 fn_0091a7e0();
+    u32 mark_qualified_runners_up();  // fn_0091a7e0
 };
-struct V10_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual u32 call(u32, u32); };
+SLOT(4, V10_0, u32, (u32, u32));
 
-u32 T::fn_0091a7b0()
+u32 League::make_split_fixtures_wc_europe_league()
 {
     u32 self = (u32)this;
-    u32 value;
-    u32 table;
-    ((T *)self)->fn_00684cd0();
-    value = *(u32 *)(self + 0xfb);
+    ((League *)self)->update_table_status();
+    u32 value = *(u32 *)(self + 0xfb);
     if (value) {
         return value;
     }
-    table = *(u32 *)self;
+    u32 table = *(u32 *)self;
     value = ((V10_0 *)self)->call(1, 0);
     if ((u8)value) {
-        value = ((T *)self)->fn_0091a7e0();
+        value = ((T *)self)->mark_qualified_runners_up();
     }
     return value;
 }

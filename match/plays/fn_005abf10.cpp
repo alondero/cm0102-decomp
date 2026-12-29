@@ -1,63 +1,44 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct T {
+    u32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
+};
+struct fn_005a9cf0 { u8 body[0x1184]; fn_005a9cf0(s32, s32, s8); };
 void before() {}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009cc208[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct fn_005a9cf0 { u8 body[0x1184]; fn_005a9cf0(s32, s32, s8); };
-struct T {
-    void fn_005aa2d0(s32);
-    u32 fn_005abf10(s32, u16, u8, s8);
-};
-
-u32 T::fn_005abf10(s32 a1, u16 a2, u8 a3, s8 a4)
+u32 T::get_fixture_list(s32 year, u16 day, u8 slot, s8 competition)
 {
     s32 self = (s32)this;
-    u8 local_210__0[260];
+    char unused[260];
     u8 frame[4];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if ((s16)a1 != *(s16 *)(self + 0x1130)) {
+    LinkedList *linked_list;
+    FixMan *fix_man;
+    s32 unused_2;
+    FixMan *fix_man_2;
+    if ((s16)year != *(s16 *)(self + 0x1130)) {
         do {
-            v4 = *(s32 *)(self + 0x112c);
-            if (v4 != 0) {
-                if (*(s16 *)(v4 + 0x1130) != (s16)a1) {
-                    if (v4 != 0) {
-                        ((T *)v4)->fn_005aa2d0(a1);
+            fix_man_2 = (FixMan *)*(s32 *)(self + 0x112c);
+            if (fix_man_2 != 0) {
+                if (fix_man_2->year != (s16)year) {
+                    if (fix_man_2 != 0) {
+                        fix_man_2->set_fixture_year(year);
                         goto L9_l;
                     }
                 } else {
                     goto L9_l;
                 }
             }
-            v2 = (u32)new fn_005a9cf0(a1, self, 0);
-            *(s32 *)(self + 0x112c) = v2;
-            if (v2 == 0) {
-                {
-                    u8 file_name[256];
-                    u8 file_type[256];
-                    fn_00944cff((u32)g_009cc208, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1665);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
-                v1 = 0;
-                return v1;
+            fix_man = (FixMan *)(u32)(new fn_005a9cf0(year, self, 0));
+            *(s32 *)(self + 0x112c) = (s32)fix_man;
+            if (fix_man == 0) {
+                REPORT_ERROR(fix_man_source, 1665);
+                linked_list = 0;
+                return (u32)linked_list;
             }
         L9_l:;
             ;
             self = *(s32 *)(self + 0x112c);
-        } while ((s16)a1 != *(s16 *)(self + 0x1130));
+        } while ((s16)year != *(s16 *)(self + 0x1130));
     }
-    v1 = *(s32 *)(*(s32 *)(self + a2 * 12 + a3 * 4) + a4 * 4);
-    return v1;
+    linked_list = (LinkedList *)((s32 *)*(s32 *)(self + day * 12 + slot * 4))[competition];
+    return (u32)linked_list;
 }

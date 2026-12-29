@@ -1,27 +1,17 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae23b4[];
-struct T {
-    s32 fn_004cca30(s32);
-    u32 fn_008c5450(s32, s32);
-};
-
-u32 T::fn_008c5450(s32 a1, s32 a2)
+u32 TransferManager::is_person_on_loan(Person *person, s32 out_club)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)a1;
-    if ((s8)(*(s8 *)(*(s32 *)(self + 2158) + v2 * 8) & 64) != 0) {
-        v1 = ((T *)*(s32 *)g_00ae1050)->fn_004cca30(v2);
-        if (v1 != 0) {
-            if (a2 != 0) {
-                *(s32 *)a2 = *(s32 *)g_00ae23b4 + *(s32 *)(v1 + 4) * 581;
+    s32 person_id = *(s32 *)person;
+    if ((s8)(*(s8 *)((s32)this->person_flags + person_id * 8) & 64) != 0) {
+        s32 loan = (s32)contract_manager_2->find_agreed_offer((char *)person_id);
+        if (loan != 0) {
+            if (out_club != 0) {
+                *(s32 *)out_club = (s32)&clubs[*(s32 *)(loan + 4)];
             }
             return 1;
         }
-        *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8) = *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)a1 * 8) & 191;
+        *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) = *(s8 *)((s32)this->person_flags + *(s32 *)person * 8) & 191;
     }
     return 0;
 }

@@ -1,11 +1,10 @@
-#include "match.h"
-
-
+#include "game.h"
 struct S28 { u8 p[28]; s32 *t; };
-void fn_00934460(u32 a1, S28 *a2, s16 a3, s32 a4, u32 a5)
+
+void fn_00934460(u32 hinter, S28 *outline, s16 enabled, s32 point, u32 value)
 {
-    if (a3 != 0) {
-        s32 *t = a2->t;
-        t[a4] = t[a4] + 32 & 0xffffffc0u;
+    if (enabled != 0) {
+        s32 *t = outline->t;
+        t[point] = t[point] + 32 & 0xffffffc0u;
     }
 }

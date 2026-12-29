@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0062ce00()
+void destroy_cached_end_date()
 {
-
 }

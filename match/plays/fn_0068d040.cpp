@@ -1,29 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_00944c94(s32);
-struct T {
-    void fn_0068d010();
-    u32 fn_0068d040();
-};
-
-u32 T::fn_0068d040()
+u32 CompScreens::delete_all_items()
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v2 = *(s32 *)(self + 2);
-    if (v2 != 0) {
+    s32 node;
+    s32 next;
+    s32 result = *(s32 *)(self + 2);
+    if (result != 0) {
         do {
-            v1 = *(s32 *)(self + 2);
-            v3 = *(s32 *)(v1 + 6);
-            if (v1 != 0) {
-                ((T *)v1)->fn_0068d010();
-                v1 = fn_00944c94(v1);
+            node = *(s32 *)(self + 2);
+            next = *(s32 *)(node + 6);
+            if (node != 0) {
+                ((ListNode *)node)->delete_item();
+                node = (s32)delete_object(node);
             }
-            *(s32 *)(self + 2) = v3;
-        } while (v3 != 0);
-        return v1;
+            *(s32 *)(self + 2) = next;
+        } while (next != 0);
+        return node;
     }
-    return v2;
+    return result;
 }

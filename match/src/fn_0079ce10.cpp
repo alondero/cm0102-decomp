@@ -1,21 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2390[];
-struct T {
-    void fn_0079ce10(s32);
-};
-
-void T::fn_0079ce10(s32 a1)
+void OfficialsManager::record_official_match(s32 match_report)
 {
-    s32 self = (s32)this;
-    if (*(s32 *)self != 0 && a1 != 0 && *(s32 *)a1 >= 0 && *(s32 *)a1 < *(s32 *)g_00ae2390) {
-        *(s8 *)(*(s32 *)a1 * 17 + *(s32 *)self + 15) += *(s8 *)(a1 + 4);
-        *(s16 *)(*(s32 *)a1 * 17 + *(s32 *)self + 8) += *(s8 *)(a1 + 5);
-        *(s16 *)(*(s32 *)a1 * 17 + *(s32 *)self + 10) += *(s8 *)(a1 + 6);
-        *(s8 *)(*(s32 *)a1 * 17 + *(s32 *)self + 16) = *(s8 *)(a1 + 6);
-        *(s16 *)(*(s32 *)a1 * 17 + *(s32 *)self + 12) += 1;
-        if (*(s16 *)(*(s32 *)self + *(s32 *)a1 * 17 + 12) != 0) {
-            *(float *)(*(s32 *)self + *(s32 *)a1 * 17 + 4) = (float)*(s16 *)(*(s32 *)self + *(s32 *)a1 * 17 + 10) / (float)*(s16 *)(*(s32 *)self + *(s32 *)a1 * 17 + 12);
+    if (*(s32 *)this != 0 && match_report != 0 && *(s32 *)match_report >= 0 && *(s32 *)match_report < official_count) {
+        *(s8 *)(*(s32 *)match_report * 17 + *(s32 *)this + 15) += *(s8 *)(match_report + 4);
+        *(s16 *)(*(s32 *)match_report * 17 + *(s32 *)this + 8) += *(s8 *)(match_report + 5);
+        *(s16 *)(*(s32 *)match_report * 17 + *(s32 *)this + 10) += *(s8 *)(match_report + 6);
+        *(s8 *)(*(s32 *)match_report * 17 + *(s32 *)this + 16) = *(s8 *)(match_report + 6);
+        *(s16 *)(*(s32 *)match_report * 17 + *(s32 *)this + 12) += 1;
+        if (*(s16 *)(*(s32 *)this + *(s32 *)match_report * 17 + 12) != 0) {
+            *(float *)(*(s32 *)this + *(s32 *)match_report * 17 + 4) = (float)*(s16 *)(*(s32 *)this + *(s32 *)match_report * 17 + 10) / (float)*(s16 *)(*(s32 *)this + *(s32 *)match_report * 17 + 12);
         }
     }
 }

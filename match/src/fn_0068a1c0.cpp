@@ -1,68 +1,58 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009f15f4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-u32 fn_0068a1c0(s32 a1, s16 a2, s16 a3, s16 a4, s8 a5, s8 a6, s32 a7)
+u32 set_round_draw(s32 rounds, s16 round, s16 slot, s16 kind_a, s8 kind_b, s8 kind_c, s32 value)
 {
-    if (a3 < 0 || a3 >= 8) {
+    if (slot < 0 || slot >= 8) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_009f15f4, 0, 0, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 0x16e2);
+                char file_name[256];
+                split_path(league_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x16e2);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
-    if (a4 < -1 || a4 > 6) {
+    if (kind_a < -1 || kind_a > 6) {
         {
-            u8 local_200_1[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_009f15f4, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 0x16e6);
+                char file_type_2[256];
+                split_path(league_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 0x16e6);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
-    if (a5 < -1 || a5 >= 3) {
+    if (kind_b < -1 || kind_b >= 3) {
         {
-            u8 local_200_3[256];
+            char file_name_3[256];
             {
-                u8 local_100_4[256];
-                fn_00944cff((u32)g_009f15f4, 0, 0, (u32)local_200_3, (u32)local_100_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_3, (u32)local_100_4, 0x16ea);
+                char file_type_3[256];
+                split_path(league_source, 0, 0, file_name_3, file_type_3);
+                print_to_text(message_text, error_format, version_text(), file_name_3, file_type_3, 0x16ea);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
-    if (a6 < -1 || a6 > 4) {
+    if (kind_c < -1 || kind_c > 4) {
         {
-            u8 local_200_5[256];
+            char file_name_4[256];
             {
-                u8 local_100_6[256];
-                fn_00944cff((u32)g_009f15f4, 0, 0, (u32)local_200_5, (u32)local_100_6);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_5, (u32)local_100_6, 0x16ee);
+                char file_type_4[256];
+                split_path(league_source, 0, 0, file_name_4, file_type_4);
+                print_to_text(message_text, error_format, version_text(), file_name_4, file_type_4, 0x16ee);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
     }
-    *(s8 *)(a3 * 7 + a2 * 65 + a1 + 9) = a4;
-    *(s8 *)(a3 * 7 + a2 * 65 + a1 + 10) = a5;
-    *(s8 *)(a3 * 7 + a2 * 65 + a1 + 11) = a6;
-    *(s32 *)(a3 * 7 + a2 * 65 + a1 + 5) = a7;
-    return a3 * 7 + a2 * 65 + a1;
+    *(s8 *)(slot * 7 + round * 65 + rounds + 9) = kind_a;
+    *(s8 *)(slot * 7 + round * 65 + rounds + 10) = kind_b;
+    *(s8 *)(slot * 7 + round * 65 + rounds + 11) = kind_c;
+    *(s32 *)(slot * 7 + round * 65 + rounds + 5) = value;
+    return slot * 7 + round * 65 + rounds;
 }

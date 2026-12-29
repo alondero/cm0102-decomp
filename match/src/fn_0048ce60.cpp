@@ -1,11 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_0048ce60(s32, s32);
-};
-
-s8 T::fn_0048ce60(s32 a1, s32 a2)
+s8 Comp::is_finished(s32 value, s32 value_2)
 {
-    s32 self = (s32)this;
     return 0;
 }

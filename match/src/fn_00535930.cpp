@@ -1,52 +1,38 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00987da0[];
-extern "C" u8 g_009b62fc[];
-extern "C" u8 g_009b6304[];
-extern "C" u8 g_009b630c[];
-extern "C" u8 g_009b6314[];
-extern "C" u8 g_009b631c[];
-extern "C" u8 g_009b6324[];
-extern "C" u8 g_009b632c[];
-extern "C" u8 g_009b6334[];
-extern "C" u8 g_009b633c[];
-extern "C" u8 g_009b6344[];
-s32 fn_0090bde0(s32, s32);
-s32 fn_0090c120(s32);
-
-u32 fn_00535930(s32 a1)
+u32 has_language_file(s32 language)
 {
-    if (a1 != 0 && a1 != 1) {
-        if (a1 == 2) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b633c));
+    if (language != 0 && language != 1) {
+        if (language == 2) {
+            return does_file_exist(build_file_path(data_folder, g_009b633c));
         }
-        if (a1 == 3) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b6334));
+        if (language == 3) {
+            return does_file_exist(build_file_path(data_folder, g_009b6334));
         }
-        if (a1 == 4) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b6324));
+        if (language == 4) {
+            return does_file_exist(build_file_path(data_folder, g_009b6324));
         }
-        if (a1 == 5) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b630c));
+        if (language == 5) {
+            return does_file_exist(build_file_path(data_folder, g_009b630c));
         }
-        if (a1 == 6) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b62fc));
+        if (language == 6) {
+            return does_file_exist(build_file_path(data_folder, g_009b62fc));
         }
-        if (a1 == 7) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b6344));
+        if (language == 7) {
+            return does_file_exist(build_file_path(data_folder, g_009b6344));
         }
-        if (a1 == 8) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b6314));
+        if (language == 8) {
+            return does_file_exist(build_file_path(data_folder, g_009b6314));
         }
-        if (a1 == 9) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b631c));
+        if (language == 9) {
+            return does_file_exist(build_file_path(data_folder, g_009b631c));
         }
-        if (a1 == 10) {
-            return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b6304));
+        if (language == 10) {
+            return does_file_exist(build_file_path(data_folder, g_009b6304));
         }
-        if (a1 != 12 && a1 != 11) {
+        if (language != 12 && language != 11) {
             return 0;
         }
     }
-    return fn_0090c120(fn_0090bde0((u32)g_00987da0, (u32)g_009b632c));
+    return does_file_exist(build_file_path(data_folder, language_names_file));
 }

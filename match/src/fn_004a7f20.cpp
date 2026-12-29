@@ -8,9 +8,9 @@ struct T {
     s32 fn_004a7f20(P, s32);
 };
 
-s32 T::fn_004a7f20(P a1, s32 a2)
+s32 T::fn_004a7f20(P other, s32 value)
 {
-    if (a1.hi == hi && a1.lo == lo) {
+    if (other.hi == hi && other.lo == lo) {
         return 1;
     }
     return 0;

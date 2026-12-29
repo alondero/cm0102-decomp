@@ -1,166 +1,132 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s32 fn_009447e0(s32, s32);
+}
 
-void fn_00937e50(s32, s32, s32, s32);
-s32 fn_009447e0(s32, s32);
-s32 fn_00944840(s32, s32);
-s32 fn_009448b0(s32, s32);
-
-s16 fn_00939a00(s32 a1)
+s16 adjust_angle(s32 context)
 {
-    s16 v1;
-    s16 v2;
-    s16 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s16 v16;
-    s32 v17;
-    s16 v18;
-    s32 v19;
-    s16 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s16 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    v19 = *(s32 *)(a1 + 40);
-    v1 = *(s16 *)(a1 + 22);
-    v3 = *(s16 *)(a1 + 20);
-    v7 = *(s32 *)(a1 + 32) -= 4;
-    v31 = *(s32 *)(a1 + 12);
-    v6 = *(s32 *)v7;
-    v2 = *(s16 *)(a1 + 64);
-    v29 = *(s32 *)(a1 + 8);
-    v30 = *(s32 *)(a1 + 48) * 4;
-    v28 = *(s32 *)(*(s32 *)v31 + v6 * 4) - *(s32 *)(v30 + *(s32 *)v29);
-    v27 = *(s32 *)(*(s32 *)(v31 + 4) + v6 * 4) - *(s32 *)(*(s32 *)(v29 + 4) + v30);
-    if (v27 < 0) {
-        v27 = -v27;
-        v13 = 1;
-        v15 = 0;
+    TeamAward *move_distance;
+    TeamAward *y_offset;
+    s32 *pointer;
+    s32 *pointer_2;
+    s32 is_negative_y;
+    s32 is_negative_x;
+    s32 is_steep;
+    s16 *penalties;
+    s32 *reference_zone;
+    s32 *zone;
+    s32 error;
+    s32 graphics = *(s32 *)(context + 40);
+    s16 saved_free_y = *(s16 *)(context + 22);
+    s16 saved_free_x = *(s16 *)(context + 20);
+    s32 value = *(s32 *)(context + 32) -= 4;
+    zone = (s32 *)*(s32 *)(context + 12);
+    s32 point = *(s32 *)value;
+    s16 saved_dot = *(s16 *)(context + 64);
+    reference_zone = (s32 *)*(s32 *)(context + 8);
+    s32 value_2 = *(s32 *)(context + 48) * 4;
+    s32 dx = ((s32 *)*zone)[point] - *(s32 *)(value_2 + *reference_zone);
+    s32 dy = ((s32 *)zone[1])[point] - *(s32 *)(reference_zone[1] + value_2);
+    if (dy < 0) {
+        dy = -dy;
+        is_negative_y = 1;
+        is_steep = 0;
     } else {
-        v15 = 0;
-        v13 = 0;
+        is_steep = 0;
+        is_negative_y = 0;
     }
-    if (v28 < v15) {
-        v28 = -v28;
-        v14 = 1;
+    if (dx < is_steep) {
+        dx = -dx;
+        is_negative_x = 1;
     } else {
-        v14 = v15;
+        is_negative_x = is_steep;
     }
-    if (v27 > v28) {
-        v15 = 1;
+    if (dy > dx) {
+        is_steep = 1;
     } else {
-        v43 = v27;
-        v27 = v28;
-        v28 = v43;
+        s32 value_3 = dy;
+        dy = dx;
+        dx = value_3;
     }
-    v41 = v27 * 1024;
-    v42 = -(v28 * 1024);
-    v40 = fn_009448b0(v42, v41);
-    v39 = fn_00944840(v42, v40);
-    v37 = fn_00944840(v41, v40);
-    v34 = *(s32 *)(v19 + 192);
-    v21 = 640;
-    v24 = *(s32 *)(v19 + 196);
-    v17 = -1;
-    v18 = 0;
-    while (v18 < 20) {
-        v23 = *(s16 *)v24;
-        v24 = v24 + 2;
-        if (v23 >= v21) {
+    s32 scaled_major = dy * 1024;
+    s32 scaled_minor = -(dx * 1024);
+    s32 length = get_vector_length(scaled_minor, scaled_major);
+    s32 unit_minor = divide_fixed(scaled_minor, length);
+    s32 unit_major = divide_fixed(scaled_major, length);
+    s32 angle_ptr = *(s32 *)(graphics + 192);
+    s32 best_penalty = 640;
+    penalties = (s16 *)*(s32 *)(graphics + 196);
+    s32 best_index = -1;
+    s16 i = 0;
+    while (i < 20) {
+        s32 penalty = *penalties;
+        penalties++;
+        if (penalty >= best_penalty) {
             break;
         }
-        v33 = v34 + 4;
-        *(s16 *)(a1 + 20) = *(s16 *)v34;
-        v32 = *(s16 *)v33;
-        v36 = v32 - (s16)(v37 >> 2);
-        v34 = v33 + 4;
-        v38 = *(s16 *)(a1 + 20) - (s16)(v39 >> 2);
-        *(s16 *)(a1 + 22) = v32;
-        if (v38 < 0) {
-            v38 = -v38;
+        s32 value_4 = angle_ptr + 4;
+        *(s16 *)(context + 20) = *(s16 *)angle_ptr;
+        s16 angle_y = *(s16 *)value_4;
+        s32 error_y = angle_y - (s16)(unit_major >> 2);
+        angle_ptr = value_4 + 4;
+        s32 error_x = *(s16 *)(context + 20) - (s16)(unit_minor >> 2);
+        *(s16 *)(context + 22) = angle_y;
+        if (error_x < 0) {
+            error_x = -error_x;
         }
-        if (v36 < 0) {
-            v36 = -v36;
+        if (error_y < 0) {
+            error_y = -error_y;
         }
-        if (v38 > v36) {
-            v35 = (v36 >> 1) + v38;
+        if (error_x > error_y) {
+            error = (error_y >> 1) + error_x;
         } else {
-            v35 = (v38 >> 1) + v36;
+            error = (error_x >> 1) + error_y;
         }
-        if (v35 <= 0xc9107b7) {
-            v26 = fn_009447e0(v28, v32);
-            v25 = v26 + fn_009447e0(v27, *(s16 *)(a1 + 20));
-            if (v25 < 0) {
-                v25 = -v25;
+        if (error <= 0xc9107b7) {
+            s32 cross_y = here::fn_009447e0(dx, angle_y);
+            s32 cross = cross_y + here::fn_009447e0(dy, *(s16 *)(context + 20));
+            if (cross < 0) {
+                cross = -cross;
             }
-            v22 = (*(s16 *)(v19 + 134) * v25 >> 6) + v23;
-            if (v22 < v21) {
-                v17 = v18;
-                v21 = v22;
+            s32 score = (*(s16 *)(graphics + 134) * cross >> 6) + penalty;
+            if (score < best_penalty) {
+                best_index = i;
+                best_penalty = score;
             }
         }
-        v18 = v18 + 1;
+        i++;
     }
-    v4 = 0;
-    if (v17 >= 0) {
-        v20 = *(s16 *)(*(s32 *)(v19 + 192) + v17 * 8);
-        *(s16 *)(a1 + 20) = v20;
-        v16 = *(s16 *)(*(s32 *)(v19 + 192) + v17 * 8 + 4);
-        *(s16 *)(a1 + 22) = v16;
-        if (v15 != 0) {
-            *(s16 *)(a1 + 22) = v20;
-            *(s16 *)(a1 + 20) = v16;
+    move_distance = 0;
+    if (best_index >= 0) {
+        s16 best_x = *(s16 *)(*(s32 *)(graphics + 192) + best_index * 8);
+        *(s16 *)(context + 20) = best_x;
+        s16 best_y = *(s16 *)(*(s32 *)(graphics + 192) + best_index * 8 + 4);
+        *(s16 *)(context + 22) = best_y;
+        if (is_steep != 0) {
+            *(s16 *)(context + 22) = best_x;
+            *(s16 *)(context + 20) = best_y;
         }
-        if (v14 != 0) {
-            *(s16 *)(a1 + 20) = -*(s16 *)(a1 + 20);
+        if (is_negative_x != 0) {
+            *(s16 *)(context + 20) = -*(s16 *)(context + 20);
         }
-        if (v13 != 0) {
-            *(s16 *)(a1 + 22) = -*(s16 *)(a1 + 22);
+        if (is_negative_y != 0) {
+            *(s16 *)(context + 22) = -*(s16 *)(context + 22);
         }
-        v12 = (*(s16 *)(a1 + 26) * *(s16 *)(a1 + 22) + 0x2000 >> 14) + (*(s16 *)(a1 + 24) * *(s16 *)(a1 + 20) + 0x2000 >> 14);
-        if (v12 > -1024 && v12 < 1024) {
-            v12 = v12 < 0 ? -0x4000 : 0x4000;
+        s16 dot = (*(s16 *)(context + 26) * *(s16 *)(context + 22) + 0x2000 >> 14) + (*(s16 *)(context + 24) * *(s16 *)(context + 20) + 0x2000 >> 14);
+        if (dot > -1024 && dot < 1024) {
+            dot = dot < 0 ? -0x4000 : 0x4000;
         }
-        v11 = *(s32 *)(a1 + 12);
-        v9 = *(s32 *)(a1 + 8);
-        *(s16 *)(a1 + 64) = v12;
-        v10 = *(s32 *)(a1 + 48) * 4;
-        v8 = *(s32 *)(*(s32 *)(v11 + 4) + v10) - *(s32 *)(*(s32 *)(v9 + 4) + v6 * 4);
-        v5 = fn_009447e0(*(s32 *)(v10 + *(s32 *)v11) - *(s32 *)(*(s32 *)v9 + v6 * 4), *(s16 *)(a1 + 20));
-        v4 = v5 + fn_009447e0(v8, *(s16 *)(a1 + 22));
+        pointer_2 = (s32 *)*(s32 *)(context + 12);
+        pointer = (s32 *)*(s32 *)(context + 8);
+        *(s16 *)(context + 64) = dot;
+        s32 value_5 = *(s32 *)(context + 48) * 4;
+        y_offset = (TeamAward *)(*(s32 *)(pointer_2[1] + value_5) - ((s32 *)pointer[1])[point]);
+        s32 x_part = here::fn_009447e0(*(s32 *)(value_5 + *pointer_2) - ((s32 *)*pointer)[point], *(s16 *)(context + 20));
+        move_distance = (TeamAward *)(x_part + here::fn_009447e0((s32)y_offset, *(s16 *)(context + 22)));
     }
-    fn_00937e50(a1, *(s32 *)(a1 + 12), v6, v4);
-    *(s16 *)(a1 + 20) = v3;
-    *(s16 *)(a1 + 22) = v1;
-    *(s16 *)(a1 + 64) = v2;
-    return v1;
+    move_point_along_freedom(context, *(s32 *)(context + 12), point, move_distance);
+    *(s16 *)(context + 20) = saved_free_x;
+    *(s16 *)(context + 22) = saved_free_y;
+    *(s16 *)(context + 64) = saved_dot;
+    return saved_free_y;
 }

@@ -1,107 +1,104 @@
-#include "match.h"
+#include "game.h"
 
-
-extern "C" s32 fn_0094f4e0(s32 a1, s32 a2)
+extern "C" s32 fn_0094f4e0(char *count, char *count_2)
 {
-    u16 v1;
-    u8 v2;
-    s16 v3;
-    u8 v4;
-    u8 v5;
-    u8 v6;
-    u8 v7;
-    s32 v8;
-    u32 v9;
-    s8 v10;
-    u32 v11;
-    s8 v12;
-    u8 v13;
-    u8 v14;
-    s32 v15;
-    u8 v16;
-    if ((a1 & 3) != 0) {
-        if ((a1 & 1) != 0) {
-            v5 = *(u8 *)a1;
-            a1 = a1 + 1;
-            v6 = *(u8 *)a2;
-            if (v5 != v6) {
-                return v5 < v6 ? -1 : 1;
+    u16 value;
+    u8 value_2;
+    s16 value_3;
+    u8 value_4;
+    u8 value_5;
+    u8 value_6;
+    u8 value_7;
+    s32 value_8;
+    u32 value_9;
+    s8 value_10;
+    u32 value_11;
+    s8 value_12;
+    u8 value_13;
+    u8 value_14;
+    s32 value_15;
+    u8 value_16;
+    if (((s32)count & 3) != 0) {
+        if (((s32)count & 1) != 0) {
+            value_5 = *(u8 *)count;
+            count++;
+            value_6 = *(u8 *)count_2;
+            if (value_5 != value_6) {
+                return value_5 < value_6 ? -1 : 1;
             }
-            a2 = a2 + 1;
-            if ((s8)(v5 | v5) == 0) {
-                goto L10_l;
+            count_2++;
+            if ((s8)(value_5 | value_5) == 0) {
+                return 0;
             }
-            if ((a1 & 2) == 0) {
+            if (((s32)count & 2) == 0) {
                 goto L1_l;
             }
         }
-        v1 = *(u16 *)a1;
-        a1 = a1 + 2;
-        v4 = *(u8 *)a2;
-        if ((s8)v1 != (s8)v4) {
-            return (u8)v1 < v4 ? -1 : 1;
+        value = *(u16 *)count;
+        count += 2;
+        value_4 = *(u8 *)count_2;
+        if ((s8)value != (s8)value_4) {
+            return (u8)value < value_4 ? -1 : 1;
         }
-        if ((s8)(v1 | v1) == 0) {
-            goto L10_l;
+        if ((s8)(value | value) == 0) {
+            return 0;
         }
-        v3 = v1 >> 8;
-        v2 = *(u8 *)(a2 + 1);
-        if ((s8)v3 != (s8)v2) {
-            return (u8)v3 < v2 ? -1 : 1;
+        value_3 = value >> 8;
+        value_2 = *(u8 *)(count_2 + 1);
+        if ((s8)value_3 != (s8)value_2) {
+            return (u8)value_3 < value_2 ? -1 : 1;
         }
-        if ((s8)(v1 >> 8 | v1 >> 8) == 0) {
-            goto L10_l;
+        if ((s8)(value >> 8 | value >> 8) == 0) {
+            return 0;
         }
-        a2 = a2 + 2;
+        count_2 += 2;
     }
 L1_l:;
     ;
     while (1) {
-        v11 = *(u32 *)a1;
-        v16 = *(u8 *)a2;
-        if ((s8)v11 == (s8)v16) {
-            v12 = v11 | v11;
-            if (v12 != 0) {
-                v15 = v11 >> 8;
-                v14 = *(u8 *)(a2 + 1);
-                if ((s8)v15 == (s8)v14) {
-                    v10 = v11 >> 8 | v11 >> 8;
-                    if (v10 != 0) {
-                        v9 = v11 >> 16;
-                        v13 = *(u8 *)(a2 + 2);
-                        if ((s8)v9 == (s8)v13) {
-                            if ((s8)(v9 | v9) != 0) {
-                                v8 = v9 >> 8;
-                                v7 = *(u8 *)(a2 + 3);
-                                if ((s8)v8 == (s8)v7) {
-                                    a2 = a2 + 4;
-                                    a1 = a1 + 4;
-                                    if ((s8)(v9 >> 8 | v9 >> 8) == 0) {
+        value_11 = *(u32 *)count;
+        value_16 = *(u8 *)count_2;
+        if ((s8)value_11 == (s8)value_16) {
+            value_12 = value_11 | value_11;
+            if (value_12 != 0) {
+                value_15 = value_11 >> 8;
+                value_14 = *(u8 *)(count_2 + 1);
+                if ((s8)value_15 == (s8)value_14) {
+                    value_10 = value_11 >> 8 | value_11 >> 8;
+                    if (value_10 != 0) {
+                        value_9 = value_11 >> 16;
+                        value_13 = *(u8 *)(count_2 + 2);
+                        if ((s8)value_9 == (s8)value_13) {
+                            if ((s8)(value_9 | value_9) != 0) {
+                                value_8 = value_9 >> 8;
+                                value_7 = *(u8 *)(count_2 + 3);
+                                if ((s8)value_8 == (s8)value_7) {
+                                    count_2 += 4;
+                                    count += 4;
+                                    if ((s8)(value_9 >> 8 | value_9 >> 8) == 0) {
                                         break;
                                     }
                                 } else {
-                                    return (u8)v8 < v7 ? -1 : 1;
+                                    return (u8)value_8 < value_7 ? -1 : 1;
                                 }
                             } else {
                                 break;
                             }
                         } else {
-                            return (u8)v9 < v13 ? -1 : 1;
+                            return (u8)value_9 < value_13 ? -1 : 1;
                         }
                     } else {
                         break;
                     }
                 } else {
-                    return (u8)v15 < v14 ? -1 : 1;
+                    return (u8)value_15 < value_14 ? -1 : 1;
                 }
             } else {
                 break;
             }
         } else {
-            return (u8)v11 < v16 ? -1 : 1;
+            return (u8)value_11 < value_16 ? -1 : 1;
         }
     }
-L10_l:;
-    ;
     return 0;
 }

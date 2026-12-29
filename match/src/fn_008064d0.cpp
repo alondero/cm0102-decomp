@@ -1,39 +1,35 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00800000();
+}
 
-void fn_00800000();
-struct T {
-    void fn_008064d0();
-    void fn_00806630(s32, s32);
-};
-
-void T::fn_008064d0()
+void SearchFilters::reset_general_filters()
 {
-    s32 self = (s32)this;
-    ((T *)self)->fn_00806630(1, 0);
-    ((T *)self)->fn_00806630(128, 0);
-    ((T *)self)->fn_00806630(0x40000, 0);
-    ((T *)self)->fn_00806630(0x100000, 0);
-    ((T *)self)->fn_00806630(0x4000000, 0);
-    ((T *)self)->fn_00806630(0x10000000, 0);
-    ((T *)self)->fn_00806630(0x80000000u, 3);
-    ((T *)self)->fn_00806630(0, 4);
-    ((T *)self)->fn_00806630(0, 128);
-    ((T *)self)->fn_00806630(0, 2048);
-    ((T *)self)->fn_00806630(0, 0x2000);
-    ((T *)self)->fn_00806630(0, 0x8000);
-    ((T *)self)->fn_00806630(0, 0x200000);
-    ((T *)self)->fn_00806630(0, (u32)fn_00800000);
-    ((T *)self)->fn_00806630(0, 0x4000000);
-    *(s32 *)(self + 8) = 16;
-    *(s32 *)(self + 16) = (u32)fn_00800000;
-    *(s32 *)(self + 12) = 0;
-    *(s32 *)(self + 20) = 0;
-    *(s32 *)(self + 24) = -1;
-    *(s8 *)(self + 28) = -1;
-    *(s8 *)(self + 29) = 1;
-    *(s32 *)(self + 30) = -1;
-    *(s8 *)(self + 34) = -1;
-    *(s8 *)(self + 35) = 0;
-    *(s8 *)(self + 36) = 5;
-    *(s8 *)(self + 127) = 0;
+    set_filter_bit(1, 0);
+    set_filter_bit(128, 0);
+    set_filter_bit(0x40000, 0);
+    set_filter_bit(0x100000, 0);
+    set_filter_bit(0x4000000, 0);
+    set_filter_bit(0x10000000, 0);
+    set_filter_bit(0x80000000u, 3);
+    set_filter_bit(0, 4);
+    set_filter_bit(0, 128);
+    set_filter_bit(0, 2048);
+    set_filter_bit(0, 0x2000);
+    set_filter_bit(0, 0x8000);
+    set_filter_bit(0, 0x200000);
+    set_filter_bit(0, (u32)here::fn_00800000);
+    set_filter_bit(0, 0x4000000);
+    this->field_8 = 16;
+    this->field_10 = (u32)here::fn_00800000;
+    this->field_c = 0;
+    this->field_14 = 0;
+    this->field_18 = (Person *)-1;
+    this->field_1c = -1;
+    this->language_mode = 1;
+    this->field_1e = (Person *)-1;
+    this->field_22 = -1;
+    this->field_23 = 0;
+    this->level_filter = 5;
+    this->field_7f = 0;
 }

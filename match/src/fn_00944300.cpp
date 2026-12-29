@@ -1,19 +1,18 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    u32 fn_009452ca(u32) throw();
+}
 
-u32 fn_009445d0(u32, u32);
-extern "C" u32 fn_009452ca(u32);
-
-u32 fn_00944300(u32 self)
+u32 destroy_memory_pool(u32 self)
 {
-    u32 index;
-    u32 slot;
-    for (index = 0; index < 6; ++index) {
-        slot = self + 0x50u + index * 4u;
-        fn_009445d0(self, *(u32 *)slot);
+    Preferences *slot;
+    for (u32 index = 0; index < 6; ++index) {
+        slot = (Preferences *)(self + 0x50u + index * 4u);
+        check_guarded_memory((Finance *)self, (Club *)*(u32 *)slot);
         *(u32 *)slot = 0;
-        *(u32 *)(slot + 0x18u) = 0;
-        *(u32 *)(slot + 0x30u) = 1;
+        slot->disliked_clubs[2] = 0;
+        slot->disliked_staff[2] = (Person *)1;
     }
-    fn_009452ca(*(u32 *)(self + 0xcu));
-    return fn_009452ca(self);
+    here::fn_009452ca(*(u32 *)(self + 0xcu));
+    return here::fn_009452ca(self);
 }

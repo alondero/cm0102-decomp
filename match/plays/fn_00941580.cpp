@@ -1,12 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00941580(s32 a1)
+u32 read_dword(Club *stream)
 {
-    s32 v1;
-    s32 v2;
-    v2 = *(s32 *)(a1 + 4);
-    v1 = *(s32 *)a1 + v2;
-    *(s32 *)(a1 + 4) = v2 + 4;
-    return ((*(u8 *)v1 * 256 | *(u8 *)(v1 + 1)) * 256 | *(u8 *)(v1 + 2)) * 256 | *(u8 *)(v1 + 3);
+    u8 *bytes;
+    s32 position = *(s32 *)stream->name;
+    bytes = (u8 *)(*(s32 *)stream + position);
+    *(s32 *)stream->name = position + 4;
+    return ((*bytes * 256 | bytes[1]) * 256 | bytes[2]) * 256 | bytes[3];
 }

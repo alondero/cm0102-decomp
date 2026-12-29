@@ -15,33 +15,33 @@ extern "C" void fn_00952f86(s32, s32);
 extern "C" void fn_009531a6(s32, s32, s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
-extern "C" u32 fn_009525f9(u32 a1, u32 a2, s16 a3, s32 a4, s8 a5, s32 a6)
+extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 value_5, s32 value_6)
 {
     u8 whole_frame[32];
 
 
 
 
-    u32 v1;
-    u32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s8 v7;
-    s32 v8;
-    s16 v9;
-    u32 v10;
-    u16 v11;
-    s32 v12;
-    u32 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s16 v18;
-    v18 = a3 & 0x8000;
-    v11 = a3 & 0x7fff;
+    u32 value_7;
+    u32 count;
+    s32 value_8;
+    s32 count_2;
+    s32 result;
+    s8 value_9;
+    s8 value_10;
+    s32 count_3;
+    s16 count_4;
+    u32 value_11;
+    u16 value_12;
+    s32 value_13;
+    u32 value_14;
+    s8 value_15;
+    s32 count_5;
+    s32 value_16;
+    s32 left;
+    s16 value_17;
+    value_17 = value_3 & 0x8000;
+    value_12 = value_3 & 0x7fff;
     *(s8 *)(*(u8 (*)[12])(whole_frame + 0)) = -52;
     *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 1) = -52;
     *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 2) = -52;
@@ -54,109 +54,107 @@ extern "C" u32 fn_009525f9(u32 a1, u32 a2, s16 a3, s32 a4, s8 a5, s32 a6)
     *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 9) = -52;
     *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 10) = -5;
     *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 11) = 63;
-    v5 = 1;
-    if (v18 != 0) {
-        *(s8 *)(a6 + 2) = 45;
+    result = 1;
+    if (value_17 != 0) {
+        *(s8 *)(value_6 + 2) = 45;
     } else {
-        *(s8 *)(a6 + 2) = 32;
+        *(s8 *)(value_6 + 2) = 32;
     }
-    v13 = *(u32 *)((u8 *)&a1 + 4);
-    if (v11 != 0 || v13 != 0 || *(s32 *)&a1 != v13) {
-        if (v11 == 0x7fff) {
-            *(s16 *)a6 = 1;
-            if ((v13 != 0x80000000u || *(s32 *)&a1 != 0) && (v13 & 0x40000000) == 0) {
-                fn_0094c3a0(a6 + 4, (u32)g_009719dc);
+    value_14 = *(u32 *)((u8 *)&value + 4);
+    if (value_12 != 0 || value_14 != 0 || *(s32 *)&value != value_14) {
+        if (value_12 == 0x7fff) {
+            *(s16 *)value_6 = 1;
+            if ((value_14 != 0x80000000u || *(s32 *)&value != 0) && (value_14 & 0x40000000) == 0) {
+                fn_0094c3a0(value_6 + 4, (u32)g_009719dc);
                 goto L26_l;
             }
-            if (v18 != 0 && v13 == -0x40000000) {
-                if (*(s32 *)&a1 == 0) {
-                    fn_0094c3a0(a6 + 4, (u32)g_009719d4);
+            if (value_17 != 0 && value_14 == -0x40000000) {
+                if (*(s32 *)&value == 0) {
+                    fn_0094c3a0(value_6 + 4, (u32)g_009719d4);
                 } else {
                     goto L23_l;
                 }
-            } else if (v13 == 0x80000000u && *(s32 *)&a1 == 0) {
-                fn_0094c3a0(a6 + 4, (u32)g_009719cc);
+            } else if (value_14 == 0x80000000u && *(s32 *)&value == 0) {
+                fn_0094c3a0(value_6 + 4, (u32)g_009719cc);
             } else {
                 goto L23_l;
             }
-            *(s8 *)(a6 + 3) = 5;
+            *(s8 *)(value_6 + 3) = 5;
             goto L22_l;
         L23_l:;
             ;
-            fn_0094c3a0(a6 + 4, (u32)g_009719c4);
+            fn_0094c3a0(value_6 + 4, (u32)g_009719c4);
             goto L26_l;
         L22_l:;
             ;
-            v5 = 0;
+            result = 0;
             goto L52_l;
         L26_l:;
             ;
-            *(s8 *)(a6 + 3) = 6;
+            *(s8 *)(value_6 + 3) = 6;
             goto L22_l;
         }
-        v10 = v11;
+        value_11 = value_12;
         *&(*(s16 *)(whole_frame + 12)) = 0;
-        v12 = (v10 >> 8) + (v13 >> 24) * 2;
-        *&(*(s16 *)(whole_frame + 22)) = v11;
-        v9 = v12 * 77 + v10 * 0x4d10 - 0x134312f4 >> 16;
-        *(Words2 *)(*(u8 (*)[8])(whole_frame + 14)) = *(Words2 *)&a1;
-        fn_009531a6((u32)&(*(s16 *)(whole_frame + 12)), -v9, 1);
+        value_13 = (value_11 >> 8) + (value_14 >> 24) * 2;
+        *&(*(s16 *)(whole_frame + 22)) = value_12;
+        count_4 = value_13 * 77 + value_11 * 0x4d10 - 0x134312f4 >> 16;
+        *(Words2 *)(*(u8 (*)[8])(whole_frame + 14)) = *(Words2 *)&value;
+        fn_009531a6((u32)&(*(s16 *)(whole_frame + 12)), -count_4, 1);
         if (*(u16 *)&(*(s16 *)(whole_frame + 22)) >= 0x3fff) {
-            v9 = v9 + 1;
+            count_4++;
             fn_00952f86((u32)&(*(s16 *)(whole_frame + 12)), (u32)(*(u8 (*)[12])(whole_frame + 0)));
         }
-        *(s16 *)a6 = v9;
-        if ((s8)(a5 & 1) != 0) {
-            a4 = a4 + v9;
-            if (a4 <= 0) {
+        *(s16 *)value_6 = count_4;
+        if ((s8)(value_5 & 1) != 0) {
+            value_4 += count_4;
+            if (value_4 <= 0) {
                 goto L6_l;
             }
         }
-        if (a4 > 21) {
-            a4 = 21;
+        if (value_4 > 21) {
+            value_4 = 21;
         }
-        v16 = *(u16 *)&(*(s16 *)(whole_frame + 22)) - 0x3ffe;
+        value_16 = *(u16 *)&(*(s16 *)(whole_frame + 22)) - 0x3ffe;
         *&(*(s16 *)(whole_frame + 22)) = 0;
-        v17 = 8;
-        do {
+        for (left = 8; left != 0; left--) {
             fn_00952006((u32)&(*(s16 *)(whole_frame + 12)));
-            v17 = v17 - 1;
-        } while (v17 != 0);
-        if (v16 < 0) {
-            v15 = (u8)-v16;
-            if (v15 > 0) {
+        }
+        if (value_16 < 0) {
+            count_5 = (u8)-value_16;
+            if (count_5 > 0) {
                 do {
                     fn_00952034((u32)&(*(s16 *)(whole_frame + 12)));
-                    v15 = v15 - 1;
-                } while (v15 != 0);
+                    count_5--;
+                } while (count_5 != 0);
             }
         }
-        v8 = a4 + 1;
-        v4 = a6 + 4;
-        if (v8 > 0) {
+        count_3 = value_4 + 1;
+        count_2 = value_6 + 4;
+        if (count_3 > 0) {
             do {
-                memcpy((s32 *)&a1, (s32 *)&(*(s16 *)(whole_frame + 12)), 12);
+                memcpy((s32 *)&value, (s32 *)&(*(s16 *)(whole_frame + 12)), 12);
                 fn_00952006((u32)&(*(s16 *)(whole_frame + 12)));
                 fn_00952006((u32)&(*(s16 *)(whole_frame + 12)));
-                fn_00951fa8((u32)&(*(s16 *)(whole_frame + 12)), (u32)&a1);
+                fn_00951fa8((u32)&(*(s16 *)(whole_frame + 12)), (u32)&value);
                 fn_00952006((u32)&(*(s16 *)(whole_frame + 12)));
-                v14 = *(s8 *)((u8 *)&(*(s16 *)(whole_frame + 22)) + 1);
+                value_15 = *(s8 *)((u8 *)&(*(s16 *)(whole_frame + 22)) + 1);
                 *(s8 *)((u8 *)&(*(s16 *)(whole_frame + 22)) + 1) = 0;
-                v8 = v8 - 1;
-                *(s8 *)v4++ = v14 + 48;
-            } while (v8 != 0);
+                count_3--;
+                *(s8 *)count_2++ = value_15 + 48;
+            } while (count_3 != 0);
         }
-        v3 = v4 - 1;
-        v2 = v3 - 1;
-        v1 = a6 + 4;
-        if (*(s8 *)(v4 - 1) >= 53) {
+        value_8 = count_2 - 1;
+        count = value_8 - 1;
+        value_7 = value_6 + 4;
+        if (*(s8 *)(count_2 - 1) >= 53) {
             while (1) {
-                if (v2 >= v1) {
-                    if (*(s8 *)v2 == 57) {
-                        *(s8 *)v2 = 48;
-                        v2 = v2 - 1;
+                if (count >= value_7) {
+                    if (*(s8 *)count == 57) {
+                        *(s8 *)count = 48;
+                        count--;
                     } else {
-                        if (v2 < v1) {
+                        if (count < value_7) {
                             break;
                         }
                         goto L50_l;
@@ -165,20 +163,20 @@ extern "C" u32 fn_009525f9(u32 a1, u32 a2, s16 a3, s32 a4, s8 a5, s32 a6)
                     break;
                 }
             }
-            v2 = v2 + 1;
-            *(s16 *)a6 += 1;
+            count++;
+            *(s16 *)value_6 += 1;
         L50_l:;
             ;
-            v7 = v2;
-            *(s8 *)v2 += 1;
+            value_10 = count;
+            *(s8 *)count += 1;
         } else {
             while (1) {
-                v7 = v2;
-                if (v2 >= v1) {
-                    if (*(s8 *)v2 == 48) {
-                        v2 = v2 - 1;
+                value_10 = count;
+                if (count >= value_7) {
+                    if (*(s8 *)count == 48) {
+                        count--;
                     } else {
-                        if (v2 < v1) {
+                        if (count < value_7) {
                             break;
                         }
                         goto L51_l;
@@ -187,34 +185,34 @@ extern "C" u32 fn_009525f9(u32 a1, u32 a2, s16 a3, s32 a4, s8 a5, s32 a6)
                     break;
                 }
             }
-            *(s16 *)a6 = 0;
-            *(s8 *)(a6 + 2) = 32;
-            *(s8 *)(a6 + 3) = 1;
-            *(s8 *)v1 = 48;
+            *(s16 *)value_6 = 0;
+            *(s8 *)(value_6 + 2) = 32;
+            *(s8 *)(value_6 + 3) = 1;
+            *(s8 *)value_7 = 48;
             goto L59_l;
         }
     L51_l:;
         ;
-        v6 = v7 - a6 - 3;
-        *(s8 *)(a6 + 3) = v6;
-        *(s8 *)(v6 + a6 + 4) = 0;
+        value_9 = value_10 - value_6 - 3;
+        *(s8 *)(value_6 + 3) = value_9;
+        *(s8 *)(value_9 + value_6 + 4) = 0;
     L52_l:;
         ;
         goto L53_l;
     }
 L6_l:;
     ;
-    *(s16 *)a6 = 0;
-    *(s8 *)(a6 + 2) = 32;
-    *(s8 *)(a6 + 3) = 1;
-    *(s8 *)(a6 + 4) = 48;
+    *(s16 *)value_6 = 0;
+    *(s8 *)(value_6 + 2) = 32;
+    *(s8 *)(value_6 + 3) = 1;
+    *(s8 *)(value_6 + 4) = 48;
     goto L59_l;
 L53_l:;
     ;
-    return v5;
+    return result;
 L59_l:;
     ;
-    *(s8 *)(a6 + 5) = 0;
-    v5 = 1;
+    *(s8 *)(value_6 + 5) = 0;
+    result = 1;
     goto L53_l;
 }

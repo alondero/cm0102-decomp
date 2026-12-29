@@ -1,59 +1,53 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00640480(s32, s8, u8, u8, u8);
-    s32 fn_004a4850(s32);
-};
-
-void T::fn_00640480(s32 a1, s8 a2, u8 a3, u8 a4, u8 a5)
+void ItaSerA::set_club_status(Club *club, s8 stage_index, u8 first_value, u8 second_value, u8 third_value)
 {
-    s32 self = (s32)this;
-    s32 v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 < 7) {
-        switch (a4) {
+    u8 *record = (u8 *)this->statistics->find_club_record(club);
+    if (stage_index < 7) {
+        switch (second_value) {
         case 1:
-            a4 = 1;
+            second_value = 1;
             break;
         case 2:
-            a4 = 25;
+            second_value = 25;
             break;
         case 3:
-            a4 = 33;
+            second_value = 33;
             break;
         case 4:
-            a4 = 41;
+            second_value = 41;
             break;
         }
-        switch (a5) {
+        switch (third_value) {
         case 1:
-            a5 = 17;
+            third_value = 17;
             break;
         case 2:
-            a5 = 25;
+            third_value = 25;
             break;
         case 3:
-            a5 = 33;
+            third_value = 33;
             break;
         case 4:
-            a5 = 41;
+            third_value = 41;
             break;
         }
-        switch (a3) {
+        switch (first_value) {
         case 1:
-            a3 = 1;
+            first_value = 1;
             break;
         case 2:
-            a3 = 25;
+            first_value = 25;
             break;
         case 3:
-            a3 = 33;
+            first_value = 33;
             break;
         case 4:
-            a3 = 41;
+            first_value = 41;
             break;
         }
     }
-    *(u8 *)(v1 + 116) = a4;
-    *(u8 *)(v1 + 115) = a3;
-    *(u8 *)(v1 + 117) = a5;
+    record[116] = second_value;
+    record[115] = first_value;
+    record[117] = third_value;
 }

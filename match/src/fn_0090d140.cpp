@@ -15,10 +15,10 @@ fn_0090d140::fn_0090d140()
 {
     s32 self = (s32)this;
     u8 frame[4];
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
+    s32 unused;
+    s8 unused_2;
+    s32 unused_3;
+    s32 unused_4;
     check_disc();
 L9_l:;
     ;

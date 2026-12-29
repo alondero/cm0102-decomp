@@ -1,55 +1,50 @@
-#include "match.h"
-
-extern "C" s32 g_00b63d28;
-void fn_0053dba0(s32, s32, s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    s8 fn_0062c400(s32);
-    s16 fn_0062c590(s32, s32);
+    s8 get_injury_state(s32);  // fn_0062c400
+    s16 get_match_fitness(s32, s32);  // fn_0062c590
 };
+extern "C" s32 g_00b63d28;
+#pragma pack(1)
 
-s32 fn_008bb8d0(s32 a1, s32 a2)
+s32 compare_by_injury_transfer_manager(s32 first, s32 second)
 {
-    u8 whole_frame[400];
-
-
-    s32 v1;
-    s32 v2;
-    s16 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    if (a1 == 0) {
+    struct Frame {
+        char out[200];
+        char out_2[200];
+    } frame;
+    Person *name_person;
+    Person *person;
+    if (first == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (second == 0) {
         return -1;
     }
-    v6 = *(s32 *)a1;
-    if (v6 == 0) {
+    person = (Person *)*(s32 *)first;
+    if (person == 0) {
         return 1;
     }
-    if (*(s32 *)a2 == 0) {
+    if (*(s32 *)second == 0) {
         return -1;
     }
-    v5 = ((T *)g_00b63d28)->fn_0062c400(v6);
-    v4 = v5 - ((T *)g_00b63d28)->fn_0062c400(*(s32 *)a2);
-    if (v4 != 0) {
-        return v4;
+    s8 first_state = ((T *)g_00b63d28)->get_injury_state((s32)person);
+    s32 difference = first_state - ((T *)g_00b63d28)->get_injury_state(*(s32 *)second);
+    if (difference != 0) {
+        return difference;
     }
-    v3 = ((T *)g_00b63d28)->fn_0062c590(*(s32 *)a2, 1);
-    v2 = v3 - ((T *)g_00b63d28)->fn_0062c590(*(s32 *)a1, 1);
-    if (v2 != 0) {
-        return v2;
+    s16 second_days = ((T *)g_00b63d28)->get_match_fitness(*(s32 *)second, 1);
+    s32 days_difference = second_days - ((T *)g_00b63d28)->get_match_fitness(*(s32 *)first, 1);
+    if (days_difference != 0) {
+        return days_difference;
     }
-    v1 = *(s32 *)a1;
-    if (v1 == 0) {
+    name_person = (Person *)*(s32 *)first;
+    if (name_person == 0) {
         return 1;
     }
-    if (*(s32 *)a2 == 0) {
+    if (*(s32 *)second == 0) {
         return -1;
     }
-    fn_0053dba0(v1, (u32)(*(u8 (*)[200])(whole_frame + 200)), 200, 3);
-    fn_0053dba0(*(s32 *)a2, (u32)(*(u8 (*)[200])(whole_frame + 0)), 200, 3);
-    return fn_0090c1d0((u32)(*(u8 (*)[200])(whole_frame + 200)), (u32)(*(u8 (*)[200])(whole_frame + 0)), 1, 0);
+    format_person_name(name_person, frame.out_2, 200, 3);
+    format_person_name((Person *)*(s32 *)second, frame.out, 200, 3);
+    return compare_text_folded(frame.out_2, frame.out, 1, 0);
 }

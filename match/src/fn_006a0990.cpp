@@ -1,35 +1,26 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00ae2c90[];
 extern "C" u8 g_00b7431c[];
-extern "C" u8 g_00dd6ec8[];
 struct T {
-    void fn_006a0990(s32, s32, s16);
-    void fn_00785790(s32, s32);
-    void fn_007861e0(s32, s32);
     s32 fn_007875e0(s32);
 };
 
-void T::fn_006a0990(s32 a1, s32 a2, s16 a3)
+void ManagerManager::send_player_exit_news(Person *person, Club *club, s16 flags)
 {
-    s32 self = (s32)this;
-    u8 local_f4[8];
-    if (a1 != 0 && a2 != 0 && ((T *)*(s32 *)g_00b7431c)->fn_007875e0(a2) != 0) {
-        *(Words2 *)local_f4 = *(Words2 *)g_00dd6ec8;
-        if (date_later((u32)local_f4, (u32)g_00ae2c90) == 0) {
-            Message o_frame(0x1778, 0);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(0, *(s32 *)a1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(1, *(s32 *)(*(s32 *)(a1 + 4) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(2, *(s32 *)(*(s32 *)(a1 + 8) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(3, *(s32 *)(*(s32 *)(a1 + 12) + 51));
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(4, *(s32 *)a2);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(5, a3);
-            ((T *)*(s32 *)g_00b7431c)->fn_007861e0((u32)(u8 *)&o_frame, a2);
+    char text[8];
+    if (person != 0 && club != 0 && ((T *)*(s32 *)g_00b7431c)->fn_007875e0((s32)club) != 0) {
+        *(Words2 *)(s32)text = *(Words2 *)(s32)&g_00dd6ec8;
+        if (date_later((u32)text, (u32)&game_date) == 0) {
+            Message message(0x1778, 0);
+            ((NewsObject *)&message)->set_value(0, *(s32 *)person);
+            ((NewsObject *)&message)->set_value(1, person->first_name->id);
+            ((NewsObject *)&message)->set_value(2, person->second_name->id);
+            ((NewsObject *)&message)->set_value(3, person->common_name->id);
+            ((NewsObject *)&message)->set_value(4, *(s32 *)club);
+            ((NewsObject *)&message)->set_value(5, flags);
+            ((NewsObject *)*(s32 *)g_00b7431c)->send_to_club((char *)&message, club);
         }
     }
 }

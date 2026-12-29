@@ -1,161 +1,125 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
 
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae2c90[];
-void fn_0053bd10(s32, s32, s8, s32, s32, s32);
-void fn_0053c190(s32, s32, s32, s32, s32);
-s32 fn_00540a50(s32, s32, s32);
-extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00540130();
-
-void fn_00544970()
+void merge_reserves_into_parents()
 {
-    s32 local_4;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    v3 = *(s32 *)g_00ae23b4;
-    v1 = 0;
-    if (*(s32 *)g_00ae235c > 0) {
+    s32 out_info;
+    Club *linked_club;
+    Club *club;
+    Person *manager;
+    Person *person;
+    Person **physios;
+    s32 *physios_2;
+    Person *person_2;
+    Person **scouts;
+    s32 *scouts_2;
+    Person *person_3;
+    Person **coaches;
+    s32 *coaches_2;
+    Person **squad;
+    s32 *squad_2;
+    club = clubs;
+    s32 count = 0;
+    if (club_count > 0) {
         do {
-            v2 = fn_00540a50(v3, (u32)&local_4, 1);
-            if (v2 != 0 && *&local_4 != 0) {
-                v25 = 0;
-                v27 = v3 + 215;
-                v26 = 50;
-                do {
-                    if (*(s32 *)v27 != 0 && *(s32 *)*(s32 *)v27 < *(s32 *)g_00ae2364) {
-                        v25 = v25 + 1;
+            linked_club = get_linked_club(club, (Person *)&out_info, 1);
+            if (linked_club != 0 && out_info != 0) {
+                s32 player_count_2 = 0;
+                squad_2 = (s32 *)club->squad;
+                for (s32 left = 50; left != 0; left--) {
+                    if (*squad_2 != 0 && *(s32 *)*squad_2 < person_count) {
+                        player_count_2++;
                     }
-                    v27 = v27 + 4;
-                    v26 = v26 - 1;
-                } while (v26 != 0);
-                v24 = v2 + 215;
-                fn_00945333(v24, 50, 4, (u32)fn_00540130);
-                v23 = 50;
-                do {
-                    if (*(s32 *)v24 != 0 && *(s32 *)*(s32 *)v24 < *(s32 *)g_00ae2364) {
-                        v25 = v25 + 1;
-                        if (v25 > 50) {
-                            fn_0053c190(v2, *(s32 *)v24, 0, 1, 0);
+                    squad_2++;
+                }
+                squad = linked_club->squad;
+                here::fn_00945333((s32)squad, 50, 4, (u32)compare_people_by_age);
+                for (s32 left_2 = 50; left_2 != 0; left_2--) {
+                    if (*squad != 0 && *(s32 *)*squad < person_count) {
+                        player_count_2++;
+                        if (player_count_2 > 50) {
+                            remove_person_from_club(linked_club, *squad, 0, 1, 0);
                         }
                     }
-                    v24 = v24 + 4;
-                    v23 = v23 - 1;
-                } while (v23 != 0);
-                v20 = 0;
-                v22 = v3 + 415;
-                v21 = 5;
-                do {
-                    if (*(s32 *)v22 != 0 && *(s32 *)*(s32 *)v22 < *(s32 *)g_00ae2364) {
-                        v20 = v20 + 1;
+                    squad++;
+                }
+                s32 coach_count = 0;
+                coaches_2 = (s32 *)club->coaches;
+                for (s32 left_3 = 5; left_3 != 0; left_3--) {
+                    if (*coaches_2 != 0 && *(s32 *)*coaches_2 < person_count) {
+                        coach_count++;
                     }
-                    v22 = v22 + 4;
-                    v21 = v21 - 1;
-                } while (v21 != 0);
-                v17 = 5;
-                v19 = v2 + 415;
-                do {
-                    v18 = *(s32 *)v19;
-                    if (v18 != 0 && *(s32 *)v18 < *(s32 *)g_00ae2364) {
-                        fn_0053c190(v2, v18, 0, 1, 0);
-                        if (v20 < 5) {
-                            v20 = v20 + 1;
-                            fn_0053bd10(v3, v18, 8, (u32)g_00ae2c90, 1, 0);
+                    coaches_2++;
+                }
+                coaches = linked_club->coaches;
+                for (s32 left_4 = 5; left_4 != 0; left_4--) {
+                    person_3 = *coaches;
+                    if (person_3 != 0 && *(s32 *)person_3 < person_count) {
+                        remove_person_from_club(linked_club, person_3, 0, 1, 0);
+                        if (coach_count < 5) {
+                            coach_count++;
+                            add_person_to_club(club, person_3, 8, &game_date, 1, 0);
                         }
                     }
-                    v19 = v19 + 4;
-                    v17 = v17 - 1;
-                } while (v17 != 0);
-                v14 = 0;
-                v16 = v3 + 435;
-                v15 = 7;
-                do {
-                    if (*(s32 *)v16 != 0 && *(s32 *)*(s32 *)v16 < *(s32 *)g_00ae2364) {
-                        v14 = v14 + 1;
+                    coaches++;
+                }
+                s32 scout_count = 0;
+                scouts_2 = (s32 *)club->scouts;
+                for (s32 left_5 = 7; left_5 != 0; left_5--) {
+                    if (*scouts_2 != 0 && *(s32 *)*scouts_2 < person_count) {
+                        scout_count++;
                     }
-                    v16 = v16 + 4;
-                    v15 = v15 - 1;
-                } while (v15 != 0);
-                v11 = 7;
-                v13 = v2 + 435;
-                do {
-                    v12 = *(s32 *)v13;
-                    if (v12 != 0 && *(s32 *)v12 < *(s32 *)g_00ae2364) {
-                        fn_0053c190(v2, v12, 0, 1, 0);
-                        if (v14 < 7) {
-                            v14 = v14 + 1;
-                            fn_0053bd10(v3, v12, 9, (u32)g_00ae2c90, 1, 0);
+                    scouts_2++;
+                }
+                scouts = linked_club->scouts;
+                for (s32 left_6 = 7; left_6 != 0; left_6--) {
+                    person_2 = *scouts;
+                    if (person_2 != 0 && *(s32 *)person_2 < person_count) {
+                        remove_person_from_club(linked_club, person_2, 0, 1, 0);
+                        if (scout_count < 7) {
+                            scout_count++;
+                            add_person_to_club(club, person_2, 9, &game_date, 1, 0);
                         }
                     }
-                    v13 = v13 + 4;
-                    v11 = v11 - 1;
-                } while (v11 != 0);
-                v8 = 0;
-                v9 = 3;
-                v10 = v3 + 463;
-                do {
-                    if (*(s32 *)v10 != 0 && *(s32 *)*(s32 *)v10 < *(s32 *)g_00ae2364) {
-                        v8 = v8 + 1;
+                    scouts++;
+                }
+                s32 physio_count = 0;
+                physios_2 = (s32 *)club->physios;
+                for (s32 left_7 = 3; left_7 != 0; left_7--) {
+                    if (*physios_2 != 0 && *(s32 *)*physios_2 < person_count) {
+                        physio_count++;
                     }
-                    v10 = v10 + 4;
-                    v9 = v9 - 1;
-                } while (v9 != 0);
-                v5 = 3;
-                v7 = v2 + 463;
-                do {
-                    v6 = *(s32 *)v7;
-                    if (v6 != 0 && *(s32 *)v6 < *(s32 *)g_00ae2364) {
-                        fn_0053c190(v2, v6, 0, 1, 0);
-                        if (v8 < 3) {
-                            v8 = v8 + 1;
-                            fn_0053bd10(v3, v6, 10, (u32)g_00ae2c90, 1, 0);
+                    physios_2++;
+                }
+                physios = linked_club->physios;
+                for (s32 left_8 = 3; left_8 != 0; left_8--) {
+                    person = *physios;
+                    if (person != 0 && *(s32 *)person < person_count) {
+                        remove_person_from_club(linked_club, person, 0, 1, 0);
+                        if (physio_count < 3) {
+                            physio_count++;
+                            add_person_to_club(club, person, 10, &game_date, 1, 0);
                         }
                     }
-                    v7 = v7 + 4;
-                    v5 = v5 - 1;
-                } while (v5 != 0);
-                if (*(s32 *)(v3 + 207) != 0 && *(s32 *)(v2 + 207) != 0) {
-                    fn_0053c190(v2, *(s32 *)(v2 + 207), 0, 1, 0);
+                    physios++;
+                }
+                if (club->manager != 0 && linked_club->manager != 0) {
+                    remove_person_from_club(linked_club, linked_club->manager, 0, 1, 0);
                 } else {
-                    v4 = *(s32 *)(v2 + 207);
-                    if (v4 != 0) {
-                        fn_0053c190(v2, v4, 0, 1, 0);
-                        fn_0053bd10(v3, v4, *(s8 *)(v4 + 61), 0, 1, 0);
+                    manager = linked_club->manager;
+                    if (manager != 0) {
+                        remove_person_from_club(linked_club, manager, 0, 1, 0);
+                        add_person_to_club(club, manager, manager->club_job, 0, 1, 0);
                     }
                 }
-                if (*(s32 *)(v3 + 211) != 0 && *(s32 *)(v2 + 211) != 0) {
-                    fn_0053c190(v2, *(s32 *)(v2 + 211), 0, 1, 0);
+                if (club->assistant_manager != 0 && linked_club->assistant_manager != 0) {
+                    remove_person_from_club(linked_club, linked_club->assistant_manager, 0, 1, 0);
                 }
             }
-            v1 = v1 + 1;
-            v3 = v3 + 581;
-        } while (v1 < *(s32 *)g_00ae235c);
+            count++;
+            club++;
+        } while (count < club_count);
     }
 }

@@ -1,39 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00de1d08[];
-s32 fn_0053b3d0(s32);
-s32 fn_0053b4f0(s32);
-struct T {
-    void fn_00896c60(s32, s32, s32, s32);
-};
-
-u8 __stdcall fn_007762f0(s32 a1, s8 a2, s32 a3)
+u8 __stdcall fn_007762f0(s32 nation, s8 squad_type, s32 person)
 {
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    if (a2 != 0 && a2 != 1) {
-        v3 = fn_0053b4f0(a1);
+    Club *team;
+    if (squad_type != 0 && squad_type != 1) {
+        team = get_national_team_database((Nation *)nation);
     } else {
-        v3 = fn_0053b3d0(a1);
+        team = get_national_team((Nation *)nation);
     }
-    ((T *)*(s32 *)g_00de1d08)->fn_00896c60(v3, a3, 1, 1);
-    ((T *)*(s32 *)g_00de1d08)->fn_00896c60(v3, a3, 0, 1);
-    v2 = 0;
+    tactics_manager->remove_player_from_tactics(team, (Person *)person, 1, 1);
+    tactics_manager->remove_player_from_tactics(team, (Person *)person, 0, 1);
+    s8 i = 0;
     while (1) {
-        if (a3 != *(s32 *)(v3 + v2 * 4 + 215)) {
-            v2 = v2 + 1;
-            if (v2 >= 50) {
+        if (person != (s32)team->squad[i]) {
+            i++;
+            if (i >= 50) {
                 break;
             }
         } else {
-            *(s32 *)(v3 + v2 * 4 + 215) = 0;
-            v1 = *(s8 *)(a3 + 94) & 3;
-            *(s32 *)(a3 + 36) = 0;
-            *(s8 *)(a3 + 40) = 0;
-            *(s8 *)(a3 + 94) = v1;
-            return v1;
+            team->squad[i] = 0;
+            s8 squad_flags = *(s8 *)(person + 94) & 3;
+            *(s32 *)(person + 36) = 0;
+            *(s8 *)(person + 40) = 0;
+            *(s8 *)(person + 94) = squad_flags;
+            return squad_flags;
         }
     }
-    return v2;
+    return i;
 }

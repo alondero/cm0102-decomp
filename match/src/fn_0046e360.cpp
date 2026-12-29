@@ -1,27 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-struct T {
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-    s32 fn_00803320(s32);
-};
-
-u32 fn_0046e360(s16 a1)
+u32 select_record_type_club_screens(s16 item)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    if (a1 != -1) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(20, ((T *)(u32)g_00b74450)->fn_00803320(((T *)(u32)g_00b74450)->fn_007ff010(21)), 0);
+    if (item != -1) {
+        screens.set_page_value(20, screens.get_selected_row(screens.get_page_value(21)), 0);
     }
-    v3 = row_first_or_usual((u32)g_00b74450, a1);
-    if (v3 == 10) {
-        v2 = row_second((u32)g_00b74450, a1);
-        if (v2 != ((T *)(u32)g_00b74450)->fn_007ff010(19)) {
-            v1 = row_second((u32)g_00b74450, a1);
-            ((T *)(u32)g_00b74450)->fn_007ff270(19, v1, 0);
+    s32 action = row_first_or_usual((u32)&screens, item);
+    if (action == 10) {
+        s32 choice = row_second((u32)&screens, item);
+        if (choice != screens.get_page_value(19)) {
+            s32 value = row_second((u32)&screens, item);
+            screens.set_page_value(19, value, 0);
             return -11;
         }
     }

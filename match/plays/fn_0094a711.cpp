@@ -1,40 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 g_00ad8fd0;
-extern "C" s32 g_00ad91dc;
-extern "C" s8 g_00ad91e0;
-extern "C" s32 fn_009465fc(s32);
-extern "C" s32 fn_0094c322(s32, s32);
-
-extern "C" u32 fn_0094a711(s32 a1)
+extern "C" u32 fn_0094a711(s32 count)
 {
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s32 v5;
-    if (fn_009465fc(*(s8 *)a1) != 101) {
+    s8 result;
+    s32 value;
+    if (fn_009465fc(*(s8 *)count) != 101) {
         do {
-            a1 = a1 + 1;
-            if (g_00ad91dc > 1) {
-                v5 = fn_0094c322(*(s8 *)a1, 4);
+            count++;
+            if (max_char_bytes > 1) {
+                value = fn_0094c322(*(s8 *)count, 4);
             } else {
-                v5 = (u8)(*(s8 *)(g_00ad8fd0 + *(s8 *)a1 * 2) & 4);
+                value = (u8)(*(s8 *)(char_type_table + *(s8 *)count * 2) & 4);
             }
-        } while (v5 != 0);
+        } while (value != 0);
     }
-    v4 = *(s8 *)a1;
-    *(s8 *)a1 = g_00ad91e0;
-    v2 = a1 + 1;
+    s8 value_2 = *(s8 *)count;
+    *(s8 *)count = decimal_point;
+    s32 value_3 = count + 1;
     while (1) {
-        v1 = *(s8 *)v2;
-        *(s8 *)v2 = v4;
-        v3 = v2 + 1;
-        v4 = v1;
-        if (*(s8 *)v2 == 0) {
+        result = *(s8 *)value_3;
+        *(s8 *)value_3 = value_2;
+        s32 value_4 = value_3 + 1;
+        value_2 = result;
+        if (*(s8 *)value_3 == 0) {
             break;
         }
-        v2 = v3;
+        value_3 = value_4;
     }
-    return (u8)v1;
+    return (u8)result;
 }

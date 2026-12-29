@@ -1,7 +1,4 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     void *prev;
     void *handler;
@@ -9,17 +6,15 @@ struct A1 {
 };
 extern "C" u8 g_00b7431c[];
 struct T {
-    void fn_006a44a0(u32 *, s16, u32);
-    u32 fn_00785790(u32, u32);
-    u32 fn_00786090(u32, u32, u32, u32, u32, u32);
+
 };
 
-void T::fn_006a44a0(u32 *param_1, s16 param_2, u32 param_3)
+void ManagerManager::post_board_expectations_news(u32 *club, s16 expectations, u32 competition_id)
 {
     u32 unused_this = (u32)this;
     Message o_local(0x177e, 0);
-    ((T *)(u8 *)&o_local)->fn_00785790(0, *param_1);
-    ((T *)(u8 *)&o_local)->fn_00785790(1, (u32)(s32)param_2);
-    ((T *)(u8 *)&o_local)->fn_00785790(2, param_3);
-    ((T *)*(void **)g_00b7431c)->fn_00786090((u32)(u8 *)&o_local, (u32)param_1, 0, 0, 0, 0);
+    ((NewsObject *)&o_local)->set_value(0, *club);
+    ((NewsObject *)&o_local)->set_value(1, (u32)(s32)expectations);
+    ((NewsObject *)&o_local)->set_value(2, competition_id);
+    ((NewsObject *)(T *)*(void **)g_00b7431c)->send_to_scope((char *)&o_local, (Club *)club, 0, 0, 0, 0);
 }

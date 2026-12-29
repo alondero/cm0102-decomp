@@ -1,13 +1,13 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b8448[];
-extern "C" u8 g_009b8460[];
-extern "C" u8 g_009b8478[];
-extern "C" u8 g_009b8508[];
-extern "C" u8 g_009b8524[];
-extern "C" u8 g_009b8544[];
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 month_start_days[];  // g_009b8448
+extern "C" u8 leap_month_starts[];  // g_009b8460
+extern "C" u8 date_source_file[];  // g_009b8478
+extern "C" u8 date_format[];  // g_009b8508
+extern "C" u8 date_format_2[];  // g_009b8524
+extern "C" u8 date_format_3[];  // g_009b8544
 extern "C" u8 g_009b867c[];
 extern "C" u8 g_009b86f8[];
 extern "C" u8 g_009b887c[];
@@ -17,21 +17,21 @@ extern "C" u8 g_009b8888[];
 extern "C" u8 g_009b888c[];
 extern "C" u8 g_009b8890[];
 extern "C" u8 g_009b8894[];
-extern "C" u8 g_00ad9c64[];
-extern "C" u8 g_00ae2478[];
+extern "C" u8 empty_text[];  // g_00ad9c64
+extern "C" u8 long_date_text[];  // g_00ae2478
 extern "C" u8 g_00ae24ac[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void show_message(s32, s32, s32);  // fn_005e8290
+void format_text(s32, s32, ...);  // fn_0066f4e0
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u8 g_009b894c[];
 extern "C" u8 g_009b89b0[];
-s32 fn_0054d210(s8);
-s32 fn_0090c310(s32, s32);
+s32 get_short_month_name(s8);  // fn_0054d210
+s32 format_ordinal(s32, s32);  // fn_0090c310
 struct T {
     s16 day;
     u16 year;
@@ -45,34 +45,34 @@ struct T {
         else if ((s16)w == 0) w = 6;
         return w;
     }
-    u32 fn_0054b550(s32, s16, u8);
+    u32 format_short_day_month(s32, s16, u8);  // fn_0054b550
 };
 
-u32 T::fn_0054b550(s32 a1, s16 a2, u8 a3)
+u32 T::format_short_day_month(s32 out_text, s16 size, u8 time_of_day)
 {
-    if (a1 == 0) {
+    if (out_text == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009b8478, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 564);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)date_source_file, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 564);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return 0;
     }
-    if (a2 < 18) {
+    if (size < 18) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009b8478, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 571);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)date_source_file, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 571);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
         return 0;
     }
-    s16 *months = (s16 *)g_009b8460; if (leap == 0) months = (s16 *)g_009b8448;
+    s16 *months = (s16 *)leap_month_starts; if (leap == 0) months = (s16 *)month_start_days;
     s8 month;
     for (u32 i = 0; i < 12; i++) {
         if (months[i] < day) {
@@ -80,76 +80,76 @@ u32 T::fn_0054b550(s32 a1, s16 a2, u8 a3)
         }
     }
     s16 date = day - months[month];
-    if (a3 != 0 && a3 != 1 && a3 != 2) {
+    if (time_of_day != 0 && time_of_day != 1 && time_of_day != 2) {
     switch (weekday()) {
     case 6:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8894);
+        format_text((u32)long_date_text, (u32)g_009b8894);
         break;
     case 0:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8890);
+        format_text((u32)long_date_text, (u32)g_009b8890);
         break;
     case 1:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b888c);
+        format_text((u32)long_date_text, (u32)g_009b888c);
         break;
     case 2:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8888);
+        format_text((u32)long_date_text, (u32)g_009b8888);
         break;
     case 3:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8884);
+        format_text((u32)long_date_text, (u32)g_009b8884);
         break;
     case 4:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8880);
+        format_text((u32)long_date_text, (u32)g_009b8880);
         break;
     case 5:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b887c);
+        format_text((u32)long_date_text, (u32)g_009b887c);
         break;
     default:
-        strcpy((s8 *)g_00ae2478, (s8 *)g_00ad9c64);
+        strcpy((s8 *)long_date_text, (s8 *)empty_text);
         break;
     }
-        fn_0066f4e0(a1, (u32)g_009b89b0, (u32)g_00ae2478, fn_0090c310(date, 1), fn_0054d210(month));
+        format_text(out_text, (u32)g_009b89b0, (u32)long_date_text, format_ordinal(date, 1), get_short_month_name(month));
     } else {
-    switch (a3) {
+    switch (time_of_day) {
     default:
-        strcpy((s8 *)g_00ae24ac, (s8 *)g_00ad9c64);
+        strcpy((s8 *)g_00ae24ac, (s8 *)empty_text);
         break;
     case 2:
-        fn_0066f4e0((u32)g_00ae24ac, (u32)g_009b8544, (u32)g_00ad9c64);
+        format_text((u32)g_00ae24ac, (u32)date_format_3, (u32)empty_text);
         break;
     case 1:
-        fn_0066f4e0((u32)g_00ae24ac, (u32)g_009b8524, (u32)g_00ad9c64);
+        format_text((u32)g_00ae24ac, (u32)date_format_2, (u32)empty_text);
         break;
     case 0:
-        fn_0066f4e0((u32)g_00ae24ac, (u32)g_009b8508, (u32)g_00ad9c64);
+        format_text((u32)g_00ae24ac, (u32)date_format, (u32)empty_text);
         break;
     }
     switch (weekday()) {
     case 6:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8894);
+        format_text((u32)long_date_text, (u32)g_009b8894);
         break;
     case 0:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8890);
+        format_text((u32)long_date_text, (u32)g_009b8890);
         break;
     case 1:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b888c);
+        format_text((u32)long_date_text, (u32)g_009b888c);
         break;
     case 2:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8888);
+        format_text((u32)long_date_text, (u32)g_009b8888);
         break;
     case 3:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8884);
+        format_text((u32)long_date_text, (u32)g_009b8884);
         break;
     case 4:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b8880);
+        format_text((u32)long_date_text, (u32)g_009b8880);
         break;
     case 5:
-        fn_0066f4e0((u32)g_00ae2478, (u32)g_009b887c);
+        format_text((u32)long_date_text, (u32)g_009b887c);
         break;
     default:
-        strcpy((s8 *)g_00ae2478, (s8 *)g_00ad9c64);
+        strcpy((s8 *)long_date_text, (s8 *)empty_text);
         break;
     }
-    fn_0066f4e0(a1, (u32)g_009b894c, (u32)g_00ae2478, fn_0090c310(date, 1), fn_0054d210(month), (u32)g_00ae24ac);
+    format_text(out_text, (u32)g_009b894c, (u32)long_date_text, format_ordinal(date, 1), get_short_month_name(month), (u32)g_00ae24ac);
     }
     return 1;
 }

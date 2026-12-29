@@ -1,117 +1,104 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00b74c26[];
-extern "C" s16 g_00b77c7a;
-struct T {
-    s32 fn_0068d1b0();
-    void fn_0090d4f0(u32);
-    void fn_0090d860(s32, s32);
-    void fn_0090dae0(s32, s32, s32, s32, s32);
-    void fn_0090e760(s32, s32, s32, s32, s32);
-    void fn_0090e9a0(s32, s32, s32);
-};
-
-void T::fn_0090d4f0(u32 a1)
+void VirtualStaff::register_club_virtual_squad(Club *club)
 {
-    s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s8 v14;
-    s32 v15;
-    s32 v16;
-    v16 = *(s32 *)((u32)g_00b74c26 + g_00b77c7a * 768);
-    v7 = *(s32 *)g_00ae2364;
-    if (v16 == 0) {
-        *(s32 *)(local_8 + 4) = 16;
+    u8 out_person_id[8];
+    s32 club_address;
+    s32 slot;
+    s32 slot_index;
+    s8 found_virtual;
+    s8 k;
+    Person *player;
+    s32 first_virtual_id;
+    s32 j;
+    s32 entry;
+    LinkedList *list;
+    Person *old_club;
+    Preferences *fixture;
+    s8 has_virtual;
+    s8 i;
+    Person *person;
+    s32 match_info;
+    match_info = *(s32 *)((u32)page_managers + current_page * 768);
+    first_virtual_id = person_count;
+    if (match_info == 0) {
+        *(s32 *)&out_person_id[4] = 16;
     } else {
-        *(s32 *)(local_8 + 4) = (u16)(v7 - *(s16 *)v16) - 1;
+        *(s32 *)&out_person_id[4] = (u16)(first_virtual_id - *(s16 *)match_info) - 1;
     }
-    v3 = *(s16 *)(local_8 + 4);
-    v1 = *(s32 *)&a1;
-    v2 = self + v3 * 4 + 24;
-    if (*(s32 *)(self + v3 * 4 + 24) == v1) {
-        v13 = 0;
-        v14 = 0;
+    slot_index = *(s16 *)&out_person_id[4];
+    club_address = (s32)club;
+    slot = (s32)&this->field_18[slot_index];
+    if (this->field_18[slot_index] == club_address) {
+        has_virtual = 0;
+        i = 0;
         while (1) {
-            v15 = *(s32 *)(v1 + v14 * 4 + 215);
-            if (v15 != 0 && *(s32 *)v15 >= v7) {
-                if (*(s32 *)(v15 + 57) != v1 && *(s32 *)(v15 + 36) != v1) {
+            person = (Person *)*(s32 *)(club_address + i * 4 + 215);
+            if (person != 0 && *(s32 *)person >= first_virtual_id) {
+                if ((s32)person->club != club_address && (s32)person->national_job_nation != club_address) {
                     break;
                 }
-                v13 = 1;
+                has_virtual = 1;
             }
-            v14 = v14 + 1;
-            if (v14 >= 50) {
-                if (v13 == 0) {
+            i++;
+            if (i >= 50) {
+                if (has_virtual == 0) {
                     break;
                 }
                 return;
             }
         }
     }
-    if (*(s32 *)v2 != 0) {
-        v10 = self + 92;
-        *(s32 *)(v10 + 10) = *(s32 *)(self + 94);
-        v9 = ((T *)v10)->fn_0068d1b0();
-        if (v9 != 0) {
+    if (*(s32 *)slot != 0) {
+        list = (LinkedList *)((s32)this + 92);
+        list->field_a = this->field_5e;
+        entry = list->next_item();
+        if (entry != 0) {
             do {
-                v12 = *(s32 *)v9;
-                v11 = *(s32 *)v2;
-                if (*(s32 *)(v12 + 28) == v11 || *(s32 *)(v12 + 32) == v11) {
-                    ((T *)self)->fn_0090e760(*(s16 *)(v9 + 4), 1, *(s32 *)(*(s32 *)v9 + 28) == *(s32 *)v2, (u32)local_8, (u32)&a1);
-                    ((T *)self)->fn_0090e9a0(*(s32 *)v2, *(s32 *)local_8, *(s32 *)&a1);
+                fixture = (Preferences *)*(s32 *)entry;
+                old_club = (Person *)*(s32 *)slot;
+                if (fixture->favourite_staff[0] == old_club || fixture->favourite_staff[1] == old_club) {
+                    get_virtual_id_range(*(s16 *)(entry + 4), 1, *(s32 *)(*(s32 *)entry + 28) == *(s32 *)slot, (u32)out_person_id, (u32)&club);
+                    move_virtual_players((Club *)*(s32 *)slot, *(s32 *)out_person_id, (s32)club);
                     goto L25_l;
                 }
-                v9 = ((T *)v10)->fn_0068d1b0();
-            } while (v9 != 0);
+                entry = list->next_item();
+            } while (entry != 0);
         }
-        v8 = 0;
-        while ((s16)v8 < 16) {
-            if ((s16)v8 != *(s16 *)(local_8 + 4) && *(s32 *)(self + (s16)v8 * 4 + 24) == *(s32 *)v2) {
-                ((T *)self)->fn_0090e760(v8, 0, 0, (u32)local_8, (u32)&a1);
-                ((T *)self)->fn_0090e9a0(*(s32 *)v2, *(s32 *)local_8, *(s32 *)&a1);
+        j = 0;
+        while ((s16)j < 16) {
+            if ((s16)j != *(s16 *)&out_person_id[4] && this->field_18[(s16)j] == *(s32 *)slot) {
+                get_virtual_id_range(j, 0, 0, (u32)out_person_id, (u32)&club);
+                move_virtual_players((Club *)*(s32 *)slot, *(s32 *)out_person_id, (s32)club);
                 goto L25_l;
             }
-            v8 = v8 + 1;
+            j++;
         }
-        ((T *)self)->fn_0090d860(*(s32 *)v2, 0);
+        remove_virtual_players((u32 *)*(s32 *)slot, 0);
     L25_l:;
         ;
-        v7 = *(s32 *)g_00ae2364;
+        first_virtual_id = person_count;
     }
-    v4 = 0;
-    v5 = 0;
-    while (v5 < 50) {
-        v6 = *(s32 *)(v1 + v5 * 4 + 215);
-        if (v6 != 0 && *(s32 *)v6 >= v7) {
-            if (*(s32 *)(v6 + 57) != v1 && *(s32 *)(v6 + 36) != v1) {
+    found_virtual = 0;
+    k = 0;
+    while (k < 50) {
+        player = (Person *)*(s32 *)(club_address + k * 4 + 215);
+        if (player != 0 && *(s32 *)player >= first_virtual_id) {
+            if ((s32)player->club != club_address && (s32)player->national_job_nation != club_address) {
                 goto L34_l;
             }
-            v4 = 1;
+            found_virtual = 1;
         }
-        v5 = v5 + 1;
+        k++;
     }
-    if (v4 != 0) {
+    if (found_virtual != 0) {
         goto L35_l;
     }
 L34_l:;
     ;
-    ((T *)self)->fn_0090e760(*(s32 *)(local_8 + 4), 0, 0, (u32)local_8, (u32)&a1);
-    ((T *)self)->fn_0090dae0(v1, *(s32 *)local_8, *(s32 *)&a1, 0, 0);
+    get_virtual_id_range(*(s32 *)&out_person_id[4], 0, 0, (u32)out_person_id, (u32)&club);
+    create_missing_players((Club *)club_address, *(s32 *)out_person_id, (s32)club, 0, 0);
 L35_l:;
     ;
-    *(s32 *)v2 = v1;
+    *(s32 *)slot = club_address;
 }

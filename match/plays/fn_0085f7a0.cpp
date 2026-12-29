@@ -1,19 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0085f7a0(s8);
-};
-
-u32 T::fn_0085f7a0(s8 a1)
+u32 StaffContracts2::set_release_clause(s8 clause)
 {
-    s32 self = (s32)this;
-    if (a1 == 1) {
-        *(s32 *)(self + 28) = 0;
-        *(s8 *)(self + 32) = 0;
-        *(s8 *)(a1 + self + 28) = 1;
-        return a1;
+    if (clause == 1) {
+        this->field_1c = 0;
+        this->field_20 = 0;
+        *(s8 *)(clause + (s32)this + 28) = 1;
+        return clause;
     }
-    *(s8 *)(self + 29) = 0;
-    *(s8 *)(a1 + self + 28) = 1;
-    return a1;
+    *(s8 *)((s32)this + 29) = 0;
+    *(s8 *)(clause + (s32)this + 28) = 1;
+    return clause;
 }

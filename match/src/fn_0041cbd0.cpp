@@ -1,34 +1,30 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    s16 fn_0090cfc0(s32);
+}
 
-extern "C" u8 g_00989858[];
-extern "C" u8 g_00989882[];
-extern "C" u8 g_00989884[];
-s32 fn_005455a0(s32);
-s16 fn_0090cfc0(s32);
-extern "C" s32 fn_00951c50(s32, s32);
-
-u32 fn_0041cbd0(s32 a1, s32 a2)
+char *find_competition_picture(Competition *competition, s32 second_list)
 {
-    s16 v1;
-    if (*(s32 *)g_00989858 != 0 && *(s32 *)g_00989884 != 0) {
-        if (a1 == 0) {
-            v1 = fn_0090cfc0(*(s16 *)g_00989882);
+    s16 entry;
+    if (g_00989858 != 0 && competition_pictures != 0) {
+        if (competition == 0) {
+            entry = here::fn_0090cfc0(g_00989882);
         } else {
-            v1 = -1;
-            for (s16 i = 0; i < *(s16 *)g_00989882; i++) {
-                if (fn_00951c50(*(s32 *)(i * 16 + *(s32 *)g_00989884), fn_005455a0(a1)) == 0) {
-                    v1 = i;
+            entry = -1;
+            for (s16 i = 0; i < g_00989882; i++) {
+                if (string_length_checked((char *)*(s32 *)(i * 16 + competition_pictures), get_competition_name(competition)) == 0) {
+                    entry = i;
                 }
             }
         }
-        if (v1 != -1) {
-            if (a2 != 0) {
-                if (*(s32 *)(v1 * 16 + *(s32 *)g_00989884 + 12) != 0) {
-                    return *(s32 *)(*(s32 *)(v1 * 16 + *(s32 *)g_00989884 + 12) + fn_0090cfc0(*(s16 *)(v1 * 16 + *(s32 *)g_00989884 + 6)) * 4);
+        if (entry != -1) {
+            if (second_list != 0) {
+                if (*(s32 *)(entry * 16 + competition_pictures + 12) != 0) {
+                    return (char *)((s32 *)*(s32 *)(entry * 16 + competition_pictures + 12))[here::fn_0090cfc0(*(s16 *)(entry * 16 + competition_pictures + 6))];
                 }
             } else {
-                if (*(s32 *)(v1 * 16 + *(s32 *)g_00989884 + 8) != 0) {
-                    return *(s32 *)(*(s32 *)(v1 * 16 + *(s32 *)g_00989884 + 8) + fn_0090cfc0(*(s16 *)(v1 * 16 + *(s32 *)g_00989884 + 4)) * 4);
+                if (*(s32 *)(entry * 16 + competition_pictures + 8) != 0) {
+                    return (char *)((s32 *)*(s32 *)(entry * 16 + competition_pictures + 8))[here::fn_0090cfc0(*(s16 *)(entry * 16 + competition_pictures + 4))];
                 }
             }
         }

@@ -1,51 +1,33 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00b63c98[];
-extern "C" u8 g_00b67a50[];
-extern "C" u8 g_00b6b7a8[];
-extern "C" u8 g_00b6b7ac[];
-extern "C" u8 g_00b6b7b0[];
-extern "C" u8 g_00b74450[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-extern "C" u8 g_00b77c84[];
-s32 fn_00725860(s32);
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-s32 fn_0090c510();
-struct T {
-    s32 fn_005fd210(s32);
-    void fn_005fdd30(s32, s32);
-    void fn_00802d00(s32, s32);
-};
+namespace here {
+    s32 fn_0090c510();
+}
 
-s32 fn_0071b3d0(s32 a1)
+s32 click_latest_scores_screen(s32 row)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (*(s32 *)g_00b77c84 == 0) {
-        *(s32 *)g_00b6b7ac = 0;
-        *(s32 *)g_00b6b7b0 = 0;
-        *(s32 *)g_00b6b7a8 = 0;
-        if (*(s8 *)(*(s32 *)(*(s32 *)g_00b67a50 + 52) + 103) != 2 && *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768) != 0 && ((T *)*(s32 *)g_00b63c98)->fn_005fd210(0) != 0) {
-            ((T *)*(s32 *)g_00b63c98)->fn_005fdd30(fn_0090c510(), 0);
+    if (g_00b77c84 == 0) {
+        g_00b6b7ac = 0;
+        g_00b6b7b0 = 0;
+        g_00b6b7a8 = 0;
+        if (*(s8 *)(match_day->field_34 + 103) != 2 && *(s32 *)((u32)page_managers + current_page * 768) != 0 && ((HumanManager *)*(s32 *)g_00b63c98)->get_holiday_value(0) != 0) {
+            ((HumanManager *)*(s32 *)g_00b63c98)->set_manager_stored_value(here::fn_0090c510(), 0);
         }
-        v3 = fn_00725860(a1);
-        if (v3 != 0) {
-            return v3;
+        s32 result = click_latest_scores(row);
+        if (result != 0) {
+            return result;
         }
-        if (*(s32 *)g_00b6b7b0 != 0) {
+        if (g_00b6b7b0 != 0) {
             return -11;
         }
-        if (*(s32 *)g_00b6b7a8 != 0) {
-            ((T *)(u32)g_00b74450)->fn_00802d00(0, 0);
+        if (g_00b6b7a8 != 0) {
+            screens.send_refresh_packet(0, 0);
         }
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 result_2 = run_menubar_action(row);
+    if (result_2 == 0) {
+        s32 result_3 = follow_screen_link(row);
+        return result_3;
     }
-    return v2;
+    return result_2;
 }

@@ -1,13 +1,8 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
-struct T {
-    void fn_007cd960(s32, s32);
-};
 
-void T::fn_007cd960(s32 a1, s32 a2)
+void PorCup::set_cup_tiebreakers(s32 value, s32 rules)
 {
-    s32 self = (s32)this;
-    memset((s32 *)a2, -1, 42);
-    *(s8 *)(a2 + 2) = 5;
+    memset((s32 *)rules, -1, 42);
+    *(s8 *)(rules + 2) = 5;
 }

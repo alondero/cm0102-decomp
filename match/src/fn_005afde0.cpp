@@ -1,15 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-struct T {
-    u32 fn_005afde0(s32);
-};
-
-u32 T::fn_005afde0(s32 a1)
+Person *FogOfWar::get_fog_entry(Person *person)
 {
-    s32 self = (s32)this;
-    if (a1 == 0) {
-        return a1;
+    if (person == 0) {
+        return person;
     }
-    return *(s32 *)(self + *(s32 *)g_00ae2364 * 4 - *(s32 *)a1 * 4 - 4);
+    return (Person *)*(s32 *)((s32)this + person_count * 4 - *(s32 *)person * 4 - 4);
 }

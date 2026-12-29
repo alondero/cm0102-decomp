@@ -1,49 +1,39 @@
-#include "match.h"
+#include "game.h"
+SLOT(26, V68_0, void, (s32, s8, s32, s32, s32));
 
-struct T {
-    void fn_00420680();
-    void fn_00420ca0(s32, s8);
-    void fn_00684cd0();
-};
-struct V68_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void call(s32, s8, s32, s32, s32); };
-
-void T::fn_00420680()
+void League::check_period_winners()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    ((T *)self)->fn_00684cd0();
-    if (*(s8 *)(self + 246) == 0) {
-        v3 = 1;
+    s8 period;
+    update_table_status();
+    if (this->host_count == 0) {
+        period = 1;
     } else {
-        if (*(s8 *)(self + 247) == 0) {
-            v3 = 2;
+        if (*(s8 *)&this->group_slots == 0) {
+            period = 2;
         } else {
-            if (*(s8 *)(self + 248) != 0) {
+            if (*(s8 *)((s32)this + 248) != 0) {
                 return;
             }
-            v3 = 3;
+            period = 3;
         }
     }
-    if (*(s32 *)(self + 48) >= v3 - 1 && *(s8 *)(*(s32 *)(*(s32 *)(*(s32 *)(self + 12) + v3 * 4 - 4) + 177) + 55) == 1) {
-        v4 = *(s32 *)*(s32 *)(*(s32 *)(*(s32 *)(self + 12) + v3 * 4 - 4) + 177);
-        for (v1 = 0; v1 < *(s16 *)(self + 62); v1 = v1 + 1) {
-            if (*(s32 *)(v1 * 59 + *(s32 *)(self + 177)) == v4 && *(s8 *)(v1 * 59 + *(s32 *)(self + 177) + 55) == -1) {
-                *(s8 *)(v1 * 59 + *(s32 *)(self + 177) + 55) = 1;
-                ((T *)self)->fn_00420ca0(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)), v3);
-                ((V68_0 *)self)->call(*(s32 *)(v1 * 59 + *(s32 *)(self + 177)), *(s8 *)(self + 68), 2, 2, 7);
+    if ((s32)this->current_stage >= period - 1 && *(s8 *)(*(s32 *)(((s32 *)this->child_stages)[period - 1] + 177) + 55) == 1) {
+        s32 winner = *(s32 *)*(s32 *)(((s32 *)this->child_stages)[period - 1] + 177);
+        for (s32 index = 0; index < this->team_count; index++) {
+            if (*(s32 *)(index * 59 + (s32)this->table_entries) == winner && *(s8 *)(index * 59 + (s32)this->table_entries + 55) == -1) {
+                *(s8 *)(index * 59 + (s32)this->table_entries + 55) = 1;
+                post_period_winner_news((u32 *)*(s32 *)(index * 59 + (s32)this->table_entries), period);
+                ((V68_0 *)(s32)this)->call(*(s32 *)(index * 59 + (s32)this->table_entries), this->group_index, 2, 2, 7);
             }
         }
-        if (*(s8 *)(self + 246) == 0) {
-            *(s8 *)(self + 246) = 1;
+        if (this->host_count == 0) {
+            this->host_count = 1;
             return;
         }
-        if (*(s8 *)(self + 247) == 0) {
-            *(s8 *)(self + 247) = 1;
+        if (*(s8 *)&this->group_slots == 0) {
+            *(s8 *)&this->group_slots = 1;
             return;
         }
-        *(s8 *)(self + 248) = 1;
+        *(s8 *)((s32)this + 248) = 1;
     }
 }

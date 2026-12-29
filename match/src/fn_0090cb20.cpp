@@ -1,27 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u32 strlen(s8 *);
-
-u32 fn_0090cb20(s32 a1, s32 a2, s32 a3)
+u32 break_line_at_middle(char *text, s32 search_left, s32 search_right)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    if (a1 != 0 && strlen((s8 *)a1) != 0) {
-        v2 = strlen((s8 *)a1);
-        v1 = v2 / 2;
-        v3 = v1;
-        while (v3 > 0 || v1 < v2) {
-            if (a2 != 0 && v3 > 0 && *(s8 *)(v3 + a1) == 32) {
-                *(s8 *)(v3 + a1) = 10;
+    if (text != 0 && strlen(text) != 0) {
+        s32 length = strlen(text);
+        s32 right = length / 2;
+        s32 left = right;
+        while (left > 0 || right < length) {
+            if (search_left != 0 && left > 0 && *(s8 *)(left + (s32)text) == 32) {
+                *(s8 *)(left + (s32)text) = 10;
                 return 1;
             }
-            if (a3 != 0 && v1 < v2 && *(s8 *)(v1 + a1) == 32) {
-                *(s8 *)(v1 + a1) = 10;
+            if (search_right != 0 && right < length && *(s8 *)(right + (s32)text) == 32) {
+                *(s8 *)(right + (s32)text) = 10;
                 return 1;
             }
-            v3 = v3 - 1;
-            v1 = v1 + 1;
+            left--;
+            right++;
         }
     }
     return 0;

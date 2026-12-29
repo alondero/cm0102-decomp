@@ -1,83 +1,78 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a6a22c[];
-extern "C" s32 g_00ae2390;
-extern "C" s32 g_00ae23e8;
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_00539b90(s32);
-s32 fn_0053a0e0(s32);
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s16 fn_0090cfc0(s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 officials_manager_source[];  // g_00a6a22c
+extern "C" s32 official_count;  // g_00ae2390
+extern "C" s32 officials;  // g_00ae23e8
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+s32 random_first_name(s32);  // fn_00539b90
+s32 random_second_name(s32);  // fn_0053a0e0
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s16 random_below(s32);  // fn_0090cfc0
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void fn_00945333(s32, s32, s32, s32);
 extern "C" s32 fn_00945667(s32, s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
-void fn_0079d480();
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
+void compare_officials_by_nation();  // fn_0079d480
 struct T {
-    void fn_0079c5c0(s32, s32);
+    void add_random_officials(s32, s32);  // fn_0079c5c0
 };
 
-void T::fn_0079c5c0(s32 a1, s32 a2)
+void T::add_random_officials(s32 count, s32 nation)
 {
     u8 whole_frame[512];
     s32 self = (s32)this;
 
 
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    if (a2 == 0 || *(s32 *)(a2 + 113) != 0) {
-        v2 = fn_00945667(g_00ae23e8, g_00ae2390 * 43 + a1 * 43);
-        g_00ae23e8 = v2;
-        if (v2 == 0) {
+    if (nation == 0 || *(s32 *)(nation + 113) != 0) {
+        s32 records = fn_00945667(officials, official_count * 43 + count * 43);
+        officials = records;
+        if (records == 0) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                fn_00944cff((u32)g_00a6a22c, v2, v2, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 834);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+                split_path((u32)officials_manager_source, records, records, (s32)file_name, (s32)file_type);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 834);
+                show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)left_button_down = 0;
             }
-            fn_005cc7d0();
-            fn_005a8f60();
-            fn_00945934(-1);
+            shut_down_game();
+            do_nothing_finland_awards();
+            exit_program(-1);
         }
-        v5 = v2 + g_00ae2390 * 43;
-        if (a1 > 0) {
-            v4 = v5 + 8;
-            v3 = a1;
+        s32 new_records = records + official_count * 43;
+        if (count > 0) {
+            s32 value = new_records + 8;
+            s32 count_2 = count;
             do {
-                *(s32 *)(v4 - 4) = fn_00539b90(a2);
-                *(s32 *)v4 = fn_0053a0e0(a2);
-                *(s32 *)(v4 + 14) = a2;
-                *(s16 *)(v4 + 26) = (s8)(fn_0090cfc0(80) + 1);
-                *(s16 *)(v4 + 22) = (s8)(fn_0090cfc0(80) + 40);
-                *(s16 *)(v4 + 24) = (s8)(fn_0090cfc0(80) + 40);
-                *(s8 *)(v4 + 28) = fn_0090cfc0(10) + 5;
-                *(s8 *)(v4 + 29) = fn_0090cfc0(10) + 5;
-                *(s8 *)(v4 + 30) = fn_0090cfc0(10) + 5;
-                *(s8 *)(v4 + 31) = fn_0090cfc0(10) + 7;
-                *(s8 *)(v4 + 32) = fn_0090cfc0(10) + 7;
-                *(s8 *)(v4 + 33) = fn_0090cfc0(10) + 7;
-                *(s8 *)(v4 + 34) = fn_0090cfc0(10) + 7;
-                *(s32 *)(v4 + 18) = 0;
-                *(s16 *)(v4 + 6) = fn_0090cfc0(10) + 1960;
-                *(s16 *)(v4 + 4) = fn_0090cfc0(300) + 1;
-                v4 = v4 + 43;
-                v3 = v3 - 1;
-            } while (v3 != 0);
-            v2 = g_00ae23e8;
+                *(s32 *)(value - 4) = random_first_name(nation);
+                *(s32 *)value = random_second_name(nation);
+                *(s32 *)(value + 14) = nation;
+                *(s16 *)(value + 26) = (s8)(random_below(80) + 1);
+                *(s16 *)(value + 22) = (s8)(random_below(80) + 40);
+                *(s16 *)(value + 24) = (s8)(random_below(80) + 40);
+                *(s8 *)(value + 28) = random_below(10) + 5;
+                *(s8 *)(value + 29) = random_below(10) + 5;
+                *(s8 *)(value + 30) = random_below(10) + 5;
+                *(s8 *)(value + 31) = random_below(10) + 7;
+                *(s8 *)(value + 32) = random_below(10) + 7;
+                *(s8 *)(value + 33) = random_below(10) + 7;
+                *(s8 *)(value + 34) = random_below(10) + 7;
+                *(s32 *)(value + 18) = 0;
+                *(s16 *)(value + 6) = random_below(10) + 1960;
+                *(s16 *)(value + 4) = random_below(300) + 1;
+                value += 43;
+                count_2--;
+            } while (count_2 != 0);
+            records = officials;
         }
-        v1 = g_00ae2390 += a1;
-        fn_00945333(v2, v1, 43, (u32)fn_0079d480);
+        s32 new_total = official_count += count;
+        fn_00945333(records, new_total, 43, (u32)compare_officials_by_nation);
     }
 }

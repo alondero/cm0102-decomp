@@ -1,63 +1,46 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_4 {
     u8 field : 4;
 };
-struct T {
-    u32 fn_006d0f80();
-};
-
 #pragma optimize("p", on)
-u32 T::fn_006d0f80()
+
+u32 MatchEng::pick_man_of_match()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s16 v10;
-    s16 v11;
-    s16 v12;
-    s16 v13;
-    v4 = self + 0x4796;
-    v6 = ((Bits0_4 *)(*(s32 *)(self + 0x4792) + 77))->field + 11;
-    v5 = (u8)v6;
-    v2 = 0;
-    v9 = 0;
-    v12 = 0;
-    v8 = 2;
-    do {
-        if ((s8)v5 > 0) {
-            v7 = (s8)v5;
-            v3 = v4;
+    MatchPl *best_player;
+    MatchPl *match_pl;
+    MatchPl *team_players;
+    team_players = (MatchPl *)((s32)this + 0x4796);
+    s8 value = ((Bits0_4 *)((s32)this->fixture + 77))->field + 11;
+    s32 result = (u8)value;
+    best_player = 0;
+    s16 best_rating = 0;
+    s16 best_score = 0;
+    for (s32 left = 2; left != 0; left--) {
+        if ((s8)result > 0) {
+            s32 count = (s8)result;
+            match_pl = team_players;
             do {
-                if (*(s8 *)(v3 + 25) >= 0 || *(s8 *)(v3 + 32) != -1) {
-                    v11 = *(s16 *)(v3 + 53);
-                    v10 = (s32)((double)v11 * 0.001);
-                    v13 = *(u8 *)(v3 + 6) * 35 + *(u8 *)(v3 + 16) * 125 + *(u8 *)(v3 + 12) * 250 + v11 + *(u8 *)(v3 + 3) * 50;
-                    if (v2 == 0 || v13 > v12 && v10 >= v9) {
-                        v2 = v3;
-                        v12 = v13;
-                        v9 = v10;
+                if (match_pl->position_slot >= 0 || match_pl->minute_went_off != -1) {
+                    s16 rating_points = match_pl->rating_points;
+                    s16 value_2 = (s32)((double)rating_points * 0.001);
+                    s16 value_3 = match_pl->field_6 * 35 + *(u8 *)&match_pl->field_10 * 125 + *(u8 *)&match_pl->field_c * 250 + rating_points + *(u8 *)&match_pl->field_3 * 50;
+                    if (best_player == 0 || value_3 > best_score && value_2 >= best_rating) {
+                        best_player = match_pl;
+                        best_score = value_3;
+                        best_rating = value_2;
                     }
                 }
-                v3 = v3 + 446;
-                v7 = v7 - 1;
-            } while (v7 != 0);
-            v5 = (u8)v6;
+                match_pl = (MatchPl *)&match_pl->field_1ae[4];
+                count--;
+            } while (count != 0);
+            result = (u8)value;
         }
-        v4 = v4 + 0x22d8;
-        v8 = v8 - 1;
-    } while (v8 != 0);
-    if (v2 != 0) {
-        v1 = *(s32 *)*(s32 *)(v2 + 105);
-        *(s32 *)(self + 0x477a) = v1;
-        return v1;
+        team_players = (MatchPl *)((s32)team_players + 0x22d8);
     }
-    return v5;
+    if (best_player != 0) {
+        s32 person = *(s32 *)best_player->person;
+        this->field_477a = person;
+        return person;
+    }
+    return result;
 }

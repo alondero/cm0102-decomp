@@ -1,17 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_00945bfe(s32, s32, s32, s32);
-extern "C" s32 fn_00946a22(s32, s32, s32);
-
-s32 fn_005b2770(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 read_bytes_at(s32 file, s32 offset, char *text, s32 length)
 {
-    s32 v1;
-    v1 = *(s32 *)a1;
-    if (v1 == 0) {
-        return v1;
+    char *result;
+    result = (char *)*(s32 *)file;
+    if (result == 0) {
+        return (s32)result;
     }
-    if (fn_00946a22(v1, a2, 0) != 0) {
+    if (fn_00946a22((s32)result, offset, 0) != 0) {
         return 0;
     }
-    return fn_00945bfe(a3, a4, 1, *(s32 *)a1) - 1 == 0;
+    return read_file((s32)text, length, 1, (char *)*(s32 *)file) - 1 == 0;
 }

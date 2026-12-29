@@ -1,52 +1,50 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s32 fn_0094b307(s32);
-
-extern "C" u32 fn_0094700c(s32 a1, s32 a2, s32 a3)
+extern "C" char *fn_0094700c(char *result, s32 value, char *text)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    if (a2 <= 0) {
+    char *count;
+    s32 count_2;
+    s32 value_2;
+    s32 value_3;
+    s32 value_4;
+    if (value <= 0) {
         return 0;
     }
-    v2 = a2 - 1;
-    v1 = a1;
-    if (v2 != 0) {
-        v1 = a1;
+    count_2 = value - 1;
+    count = result;
+    if (count_2 != 0) {
+        count = result;
         while (1) {
-            v5 = *(s32 *)(a3 + 4) -= 1;
-            if (v5 >= 0) {
-                v4 = *(s32 *)a3;
-                v3 = *(u8 *)v4;
-                *(s32 *)a3 = v4 + 1;
+            value_4 = *(s32 *)(text + 4) -= 1;
+            if (value_4 >= 0) {
+                value_3 = *(s32 *)text;
+                value_2 = *(u8 *)value_3;
+                *(s32 *)text = value_3 + 1;
             } else {
-                v3 = fn_0094b307(a3);
+                value_2 = fn_0094b307((s32)text);
             }
-            if (v3 != -1) {
-                *(s8 *)v1 = v3;
-                v1 = v1 + 1;
-                if ((s8)v3 != 10) {
-                    v2 = v2 - 1;
-                    if (v2 == 0) {
+            if (value_2 != -1) {
+                *count = value_2;
+                count++;
+                if ((s8)value_2 != 10) {
+                    count_2--;
+                    if (count_2 == 0) {
                         break;
                     }
                 } else {
                     break;
                 }
             } else {
-                if (v1 == a1) {
-                    a1 = 0;
+                if (count == result) {
+                    result = 0;
                     goto L11_l;
                 }
                 break;
             }
         }
     }
-    *(s8 *)v1 = 0;
+    *count = 0;
 L11_l:;
     ;
-    return a1;
+    return result;
 }

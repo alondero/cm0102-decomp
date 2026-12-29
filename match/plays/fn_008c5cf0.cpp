@@ -1,116 +1,103 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2364[];
-struct T {
-    void fn_0068d0d0(s32, s32);
-    s32 fn_0068d1b0();
-    u32 fn_008c5cf0(s32, s32, s32);
-};
-
-u32 T::fn_008c5cf0(s32 a1, s32 a2, s32 a3)
+u32 TransferManager::find_offers_for_player(Person *person, LinkedList *out_list, LinkedList *include_dead)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    v8 = *(s32 *)a1;
-    if (a1 != 0 && v8 >= *(s32 *)g_00ae2364) {
+    s32 found;
+    s32 *offer_slot;
+    s8 own_stage;
+    s32 count;
+    s32 entry;
+    s32 other_offer;
+    s8 stage;
+    s32 person_id;
+    LinkedList *linked_offers;
+    s32 offer_count;
+    s32 i;
+    s32 offer;
+    person_id = *(s32 *)person;
+    if (person != 0 && person_id >= person_count) {
         return 0;
     }
-    v10 = *(s32 *)(self + 4);
-    v2 = *(s32 *)self;
-    for (v11 = 0; v11 < v10; v11 = v11 + 1, v2 = v2 + 4) {
-        v12 = *(s32 *)v2;
-        if (v12 != 0 && *(s32 *)(v12 + 12) == v8) {
-            v1 = *(s32 *)v2;
-            if (v1 == 0) {
-                goto L9_l;
+    offer_count = this->offer_total;
+    offer_slot = (s32 *)*(s32 *)this;
+    for (i = 0; i < offer_count; i = i + 1, offer_slot = offer_slot + 1) {
+        offer = *offer_slot;
+        if (offer != 0 && *(s32 *)(offer + 12) == person_id) {
+            found = *offer_slot;
+            if (found == 0) {
+                break;
             }
-            v9 = *(s32 *)v1;
-            if (v9 != 0) {
-                v4 = 0;
-                *(s32 *)(v9 + 10) = *(s32 *)(v9 + 2);
-                v5 = ((T *)*(s32 *)v1)->fn_0068d1b0();
-                v4 = 0;
-                if (v5 != 0) {
+            linked_offers = (LinkedList *)*(s32 *)found;
+            if (linked_offers != 0) {
+                count = 0;
+                linked_offers->field_a = linked_offers->field_2;
+                entry = ((LinkedList *)*(s32 *)found)->next_item();
+                count = 0;
+                if (entry != 0) {
                     do {
-                        v6 = *(s32 *)(*(s32 *)self + *(s32 *)v5 * 4);
-                        if (v6 != 0 && *(s32 *)(v6 + 12) == v8) {
-                            if (a3 == 0) {
-                                v7 = *(s8 *)(v6 + 44);
-                                if (v7 != 2 && v7 != 3 && v7 != 20) {
-                                    if (v7 != 15) {
-                                        if (v7 != 16 && v7 != 4) {
+                        other_offer = ((s32 *)*(s32 *)this)[*(s32 *)entry];
+                        if (other_offer != 0 && *(s32 *)(other_offer + 12) == person_id) {
+                            if (include_dead == 0) {
+                                stage = *(s8 *)(other_offer + 44);
+                                if (stage != 2 && stage != 3 && stage != 20) {
+                                    if (stage != 15) {
+                                        if (stage != 16 && stage != 4) {
                                             goto L24_l;
                                         }
                                     } else {
                                         goto L23_l;
                                     }
                                 }
-                                if (v7 != 15) {
+                                if (stage != 15) {
                                     goto L27_l;
                                 }
                             L23_l:;
                                 ;
-                                if (*(u8 *)(v6 + 46) >= 3) {
+                                if (*(u8 *)(other_offer + 46) >= 3) {
                                     goto L27_l;
                                 }
                             }
                         L24_l:;
                             ;
-                            if (a2 != 0) {
-                                ((T *)a2)->fn_0068d0d0(v5, 4);
+                            if (out_list != 0) {
+                                out_list->append_item(entry, 4);
                             }
-                            v4 = v4 + 1;
+                            count++;
                         }
                     L27_l:;
                         ;
-                        v5 = ((T *)*(s32 *)v1)->fn_0068d1b0();
-                    } while (v5 != 0);
+                        entry = ((LinkedList *)*(s32 *)found)->next_item();
+                    } while (entry != 0);
                 }
-                return v4;
+                return count;
             }
-            if (a3 == 0) {
-                v3 = *(s8 *)(v1 + 44);
-                if (v3 != 2 && v3 != 3 && v3 != 20) {
-                    if (v3 != 15) {
-                        if (v3 != 16 && v3 != 4) {
+            if (include_dead == 0) {
+                own_stage = *(s8 *)(found + 44);
+                if (own_stage != 2 && own_stage != 3 && own_stage != 20) {
+                    if (own_stage != 15) {
+                        if (own_stage != 16 && own_stage != 4) {
                             goto L39_l;
                         }
                     } else {
                         goto L37_l;
                     }
                 }
-                if (v3 != 15) {
-                    goto L38_l;
+                if (own_stage != 15) {
+                    return 0;
                 }
             L37_l:;
                 ;
-                if (*(u8 *)(v1 + 46) < 3) {
-                    goto L39_l;
+                if (!(*(u8 *)(found + 46) < 3)) {
+                    return 0;
                 }
-            L38_l:;
-                ;
-                return 0;
             }
         L39_l:;
             ;
-            if (a2 != 0) {
-                ((T *)a2)->fn_0068d0d0(v1 + 32, 4);
+            if (out_list != 0) {
+                out_list->append_item(found + 32, 4);
             }
             return 1;
         }
     }
-L9_l:;
-    ;
     return 0;
 }

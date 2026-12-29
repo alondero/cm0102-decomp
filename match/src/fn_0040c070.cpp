@@ -1,47 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00987a40[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_0040c070();
-    void fn_0040c110();
-    void fn_0040c3d0();
-};
-
-void T::fn_0040c070()
+void AsiaClubChamp::advance_stage()
 {
-    s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    v1 = *(s32 *)(self + 48);
-    if (v1 >= *(s32 *)(self + 44) - 1) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00987a40, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 853);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char unused[256];
+    char unused_2[256];
+    s32 stage_index = this->stage_index;
+    if (stage_index >= this->field_2c - 1) {
+        REPORT_ERROR(asia_club_champ_source, 853);
         return;
     }
-    v2 = v1 + 1;
-    *(s32 *)(self + 48) = v2;
-    switch (v2) {
+    s32 stage_index_2 = stage_index + 1;
+    this->stage_index = stage_index_2;
+    switch (stage_index_2) {
     case 3:
-        ((T *)self)->fn_0040c3d0();
+        create_knockout_stage();
         return;
     case 1:
-        ((T *)self)->fn_0040c110();
+        create_group_stages();
         break;
     }
 }

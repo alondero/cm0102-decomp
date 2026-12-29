@@ -7,34 +7,32 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-extern "C" u8 g_00ae3138[];
-void fn_00800000();
+extern "C" u8 game_settings[];  // g_00ae3138
+void fn_00800000();  // send_signal_packet
 struct T {
-    void fn_0043f4e0(u32);
-    void fn_00867b70();
+    void step_amount_up(u32);  // fn_0043f4e0
+    void round_wage_to_currency();  // fn_00867b70
 };
 
-void T::fn_00867b70()
+void T::round_wage_to_currency()
 {
     u32 self = (u32)this;
-    u32 global;
-    u32 flags;
     u32 result;
     Money o_value(0);
-    if (*(u32 *)(*(u32 *)g_00ae3138 + 4u) & (u32)fn_00800000) {
+    if (*(u32 *)(*(u32 *)game_settings + 4u) & (u32)fn_00800000) {
         *(u32 *)&o_value = *(u32 *)(self + 0xcu) * 52u;
-        ((T *)(u32)&*(u32 *)&o_value)->fn_0043f4e0(4);
+        ((T *)(u32)&*(u32 *)&o_value)->step_amount_up(4);
         result = *(u32 *)&o_value;
         *(u32 *)(self + 0xcu) = (u32)((s32)result / 52);
     } else {
-        if (*(u32 *)(*(u32 *)g_00ae3138 + 4u) & 0x400000u) {
+        if (*(u32 *)(*(u32 *)game_settings + 4u) & 0x400000u) {
             *(u32 *)&o_value = *(u32 *)(self + 0xcu) * 4u;
-            ((T *)(u32)&*(u32 *)&o_value)->fn_0043f4e0(8);
+            ((T *)(u32)&*(u32 *)&o_value)->step_amount_up(8);
             result = *(u32 *)&o_value;
             *(u32 *)(self + 0xcu) = (u32)((s32)result / 4);
         } else {
             *(u32 *)&o_value = *(u32 *)(self + 0xcu);
-            ((T *)(u32)&*(u32 *)&o_value)->fn_0043f4e0(8);
+            ((T *)(u32)&*(u32 *)&o_value)->step_amount_up(8);
             result = *(u32 *)&o_value;
             *(u32 *)(self + 0xcu) = result;
         }

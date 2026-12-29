@@ -1,21 +1,19 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
+namespace here {
+    u8 *fn_00951ce0(u8 *, u32) throw();
+}
 
-extern "C" s32 g_00de441c;
-extern "C" u8 g_00de4520[];
-extern "C" u8 *fn_00951ce0(u8 *, u32);
-
-extern "C" u8 *fn_0094e0f9(u8 *s, u32 c)
+extern "C" u8 *fn_0094e0f9(u8 *s, s32 c)
 {
     u8 *r = 0;
-    u32 cc;
     u8 ch;
-    if (g_00de441c == 0) {
-        return fn_00951ce0(s, c);
+    if (is_multibyte_codepage == 0) {
+        return here::fn_00951ce0(s, c);
     }
     do {
         ch = *s;
-        cc = ch;
+        u32 cc = ch;
         if (g_00de4520[(u8)cc + 1] & 4) {
             ch = *++s;
             if (ch != 0) {

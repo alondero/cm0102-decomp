@@ -1,22 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-void fn_00778fd0();
-void fn_00779610();
-struct T {
-    s32 fn_007fe600(s32, s32, s32, s32, s32);
-    s32 fn_007ff270(s32, s32, s32);
-};
-
-u32 fn_00778f60(s32 a1, s8 a2, s32 a3)
+u32 open_squad_change_screen(Person *person, s8 squad_type, s32 is_adding)
 {
-    s32 v1;
-    v1 = ((T *)(u32)g_00b74450)->fn_007fe600((u32)fn_00778fd0, (u32)fn_00779610, 1, 0, 0);
-    if (v1 != 0) {
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, a1, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(1, a2, 0);
-        ((T *)(u32)g_00b74450)->fn_007ff270(2, a3, 0);
-        v1 = ((T *)(u32)g_00b74450)->fn_007ff270(3, -1, 0);
+    s32 result = screens.open_page((u32)draw_squad_change_screen, (char *)(u32)run_squad_change_click, 1, 0, 0);
+    if (result != 0) {
+        screens.set_page_value(0, (s32)person, 0);
+        screens.set_page_value(1, squad_type, 0);
+        screens.set_page_value(2, is_adding, 0);
+        result = screens.set_page_value(3, -1, 0);
     }
-    return v1;
+    return result;
 }

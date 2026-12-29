@@ -1,10 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0075da80();
-};
-
-s32 T::fn_0075da80()
+Menubar *Menubar::clear_menubar()
 {
     s32 self = (s32)this;
     *(s8 *)self = 0;
@@ -24,5 +20,5 @@ s32 T::fn_0075da80()
     *(s32 *)(self + 234) = 0;
     *(s32 *)(self + 238) = 0;
     *(s32 *)(self + 242) = 0;
-    return self;
+    return (Menubar *)self;
 }

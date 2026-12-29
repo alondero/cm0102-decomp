@@ -1,13 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_004568f0();
-};
-
-s32 T::fn_004568f0()
+ClubScreens *ClubScreens::clear_date()
 {
-    s32 self = (s32)this;
-    *(s16 *)self = -1;
-    *(s16 *)(self + 2) = 0;
-    return self;
+    s16 *self = (s16 *)this;
+    *self = -1;
+    self[1] = 0;
+    return (ClubScreens *)self;
 }

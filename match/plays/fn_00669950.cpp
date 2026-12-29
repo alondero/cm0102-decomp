@@ -1,26 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" s16 g_00ae2c90;
-extern "C" s16 g_00ae2c92;
-extern "C" u8 g_00b63d60[];
-extern "C" u8 g_00b63d77[];
-s32 fn_0053b900(s32);
-s8 fn_00669360(s32);
-
-s16 fn_00669950(s32 a1)
+s16 get_club_season_year(Club *club)
 {
-    s16 v1;
-    s32 v2;
-    s32 v3;
-    s8 v4;
-    v1 = g_00ae2c92;
-    if (a1 != 0 && fn_0053b900(a1) == 0) {
-        v4 = fn_00669360(a1);
-        v3 = v4 * 9;
-        v2 = (u32)g_00b63d60 + v3 * 8;
-        if ((*(s32 *)((u32)g_00b63d77 + v3 * 8) != 0 || *(u16 *)(v2 + 21) < 60) && g_00ae2c90 < *(u16 *)(v2 + 21)) {
-            return v1 - 1;
+    s16 year = game_year;
+    if (club != 0 && is_human_club(club) == 0) {
+        s8 club_nation_slot = get_club_nation_slot(club);
+        s32 value = club_nation_slot * 9;
+        s32 value_2 = (u32)nation_season_table + value * 8;
+        if ((*(s32 *)((u32)g_00b63d77 + value * 8) != 0 || *(u16 *)(value_2 + 21) < 60) && *(s16 *)&game_date < *(u16 *)(value_2 + 21)) {
+            return year - 1;
         }
     }
-    return v1;
+    return year;
 }

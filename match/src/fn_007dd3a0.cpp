@@ -1,27 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae2c90[];
-struct T {
-    s32 fn_007dd3a0(s32, s32, s32, s32);
-};
-
-s32 T::fn_007dd3a0(s32 a1, s32 a2, s32 a3, s32 a4)
+s32 RbEngland::is_england_near_ban(s32 record, s32 out_count, s32 out_extra, s32 value)
 {
-    s32 self = (s32)this;
-    u8 v1;
-    s32 v2;
-    if (a2 != 0) {
-        *(s8 *)a2 = 1;
+    Club *day;
+    if (out_count != 0) {
+        *(s8 *)out_count = 1;
     }
-    if (a3 != 0) {
-        *(s8 *)a3 = -1;
+    if (out_extra != 0) {
+        *(s8 *)out_extra = -1;
     }
-    v1 = *(u8 *)(a1 + 4);
-    if (v1 != 4 && v1 != 9 && v1 != 14 && v1 != 19) {
+    u8 yellows = *(u8 *)(record + 4);
+    if (yellows != 4 && yellows != 9 && yellows != 14 && yellows != 19) {
         return 0;
     }
-    v2 = *(s32 *)g_00ae2c90;
-    if ((s16)v2 > 100 && (s16)v2 < 171 && v1 < 5) {
+    day = (Club *)*(s32 *)&game_date;
+    if ((s16)(s32)day > 100 && (s16)(s32)day < 171 && yellows < 5) {
         return 0;
     }
     return 1;

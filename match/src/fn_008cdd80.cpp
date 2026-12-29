@@ -1,20 +1,11 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
     s32 state;
 };
-extern "C" u8 g_00ae2364[];
-struct T {
-    u32 fn_0068d1b0();
-    u32 fn_008c5cf0(u32, u32, u32);
-    u32 fn_008cdd80(u32, u32, u32);
-};
 
-u32 T::fn_008cdd80(u32 arg1, u32 arg2, u32 arg3)
+TransferOffer *TransferManager::find_offer_from_club(Person *person, Club *club, u32 include_dead)
 {
     u8 *self = (u8 *)this;
     u32 index;
@@ -29,26 +20,26 @@ u32 T::fn_008cdd80(u32 arg1, u32 arg2, u32 arg3)
     u32 entry_key;
     {
     List o_cursor_block;
-    if (arg1 != 0) {
-        if ((s32)*(u32 *)arg1 >= (s32)*(u32 *)g_00ae2364) {
+    if (person != 0) {
+        if ((s32)*(u32 *)person >= (s32)*(u32 *)&person_count) {
             goto unlink_fail_l;
         }
     }
-    if (arg3 == 0) {
-        if (((u32)*(u8 *)(*(u32 *)(self + 0x86e) + *(u32 *)arg1 * 8u) & 1u) == 0) {
+    if (include_dead == 0) {
+        if (((u32)*(u8 *)(*(u32 *)(self + 2158) + *(u32 *)person * 8u) & 1u) == 0) {
             goto unlink_fail_l;
         }
     }
-    ((T *)(u32)self)->fn_008c5cf0(arg1, (u32)(u8 *)&o_cursor_block, arg3);
+    ((TransferManager *)self)->find_offers_for_player(person, (LinkedList *)&o_cursor_block, (LinkedList *)include_dead);
     *(u32 *)((u8 *)&o_cursor_block + 10) = *(u32 *)((u8 *)&o_cursor_block + 2);
-    node = ((T *)(u8 *)&o_cursor_block)->fn_0068d1b0();
+    node = ((LinkedList *)&o_cursor_block)->next_item();
     while (node != 0) {
         index = *(u32 *)node;
-        entry = *(u32 *)(*(u32 *)self + index * 4u);
-        if (*(u32 *)(entry + 8u) == *(u32 *)arg2) {
+        entry = ((u32 *)*(u32 *)self)[index];
+        if (*(u32 *)(entry + 8u) == *(u32 *)club) {
             goto found_l;
         }
-        node = ((T *)(u8 *)&o_cursor_block)->fn_0068d1b0();
+        node = ((LinkedList *)&o_cursor_block)->next_item();
     }
 unlink_fail_l:;
     ;
@@ -56,5 +47,5 @@ unlink_fail_l:;
     return 0;
 found_l:;
     ;
-    return entry;
+    return (TransferOffer *)entry;
 }

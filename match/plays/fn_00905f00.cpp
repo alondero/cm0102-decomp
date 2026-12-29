@@ -6,20 +6,20 @@ extern "C" s32 g_009cf6e8;
 extern "C" s32 g_009cf6f0;
 extern "C" s32 g_009cf6f8;
 extern "C" s32 g_009cfa10;
-extern "C" u8 g_00ae2350[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u16 g_00ae2c92;
+extern "C" u8 nation_count[];  // g_00ae2350
+extern "C" u8 club_count[];  // g_00ae235c
+extern "C" u8 clubs[];  // g_00ae23b4
+extern "C" u16 game_year;  // g_00ae2c92
 extern "C" s32 g_00b7431c;
 extern "C" void fn_00945333(s32, s32, s32, s32);
-void fn_00906410();
+void compare_qualifier_clubs();  // fn_00906410
 struct T {
-    s32 fn_00785790(s32, s32);
-    s32 fn_00786520(s32, s32);
-    u32 fn_00905f00();
+    s32 set_value(s32, s32);  // fn_00785790
+    s32 send_to_nation_clubs(s32, s32);  // fn_00786520
+    u32 send_europe_qualifiers_news();  // fn_00905f00
 };
 
-u32 T::fn_00905f00()
+u32 T::send_europe_qualifiers_news()
 {
     s32 self = (s32)this;
     u8 local_96c__0[2400];
@@ -38,8 +38,8 @@ u32 T::fn_00905f00()
     s32 v13;
     s32 v14;
     s32 v15;
-    v12 = *(s32 *)g_00ae23b4;
-    v11 = *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2;
+    v12 = *(s32 *)clubs;
+    v11 = *(s32 *)club_count - *(s32 *)nation_count * 2;
     v3 = 0;
     v4 = 0;
     v7 = 0;
@@ -61,34 +61,34 @@ u32 T::fn_00905f00()
         } while (v11 != 0);
     }
     v2 = v3;
-    fn_00945333((u32)local_96c__0, v2, 4, (u32)fn_00906410);
+    fn_00945333((u32)local_96c__0, v2, 4, (u32)compare_qualifier_clubs);
     Message o_frame(47, 0);
-    v1 = ((T *)(u32)(u8 *)&o_frame)->fn_00785790(30, g_00ae2c92);
+    v1 = ((T *)(u32)(u8 *)&o_frame)->set_value(30, game_year);
     if (v2 > 0) {
         v6 = (u32)local_96c__0;
         do {
             v5 = *(s32 *)v6;
             if (*(s32 *)(v5 + 83) != v4) {
                 if (v4 != 0) {
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v9, -1);
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v8 + 10), -1);
-                    ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v7 + 20), -1);
-                    ((T *)g_00b7431c)->fn_00786520((u32)(u8 *)&o_frame, v4);
+                    ((T *)(u32)(u8 *)&o_frame)->set_value(v9, -1);
+                    ((T *)(u32)(u8 *)&o_frame)->set_value((s8)(v8 + 10), -1);
+                    ((T *)(u32)(u8 *)&o_frame)->set_value((s8)(v7 + 20), -1);
+                    ((T *)g_00b7431c)->send_to_nation_clubs((u32)(u8 *)&o_frame, v4);
                     v9 = 0;
                     v8 = 0;
                     v7 = 0;
                 }
                 v4 = *(s32 *)(v5 + 83);
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(31, *(s32 *)v4);
+                ((T *)(u32)(u8 *)&o_frame)->set_value(31, *(s32 *)v4);
             }
             v10 = *(s32 *)(v5 + 475);
             if (v10 == g_009cf6e8) {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v9++, *(s32 *)v5);
+                ((T *)(u32)(u8 *)&o_frame)->set_value(v9++, *(s32 *)v5);
             } else if (v10 == g_009cf6f0) {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v8 + 10), *(s32 *)v5);
+                ((T *)(u32)(u8 *)&o_frame)->set_value((s8)(v8 + 10), *(s32 *)v5);
                 v8 = v8 + 1;
             } else if (v10 == g_009cf6f8) {
-                ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v7 + 20), *(s32 *)v5);
+                ((T *)(u32)(u8 *)&o_frame)->set_value((s8)(v7 + 20), *(s32 *)v5);
                 v7 = v7 + 1;
             }
             v6 = v6 + 4;
@@ -96,10 +96,10 @@ u32 T::fn_00905f00()
         } while (v2 != 0);
         v1 = v2;
         if (v4 != 0) {
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790(v9, -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v8 + 10), -1);
-            ((T *)(u32)(u8 *)&o_frame)->fn_00785790((s8)(v7 + 20), -1);
-            v1 = ((T *)g_00b7431c)->fn_00786520((u32)(u8 *)&o_frame, v4);
+            ((T *)(u32)(u8 *)&o_frame)->set_value(v9, -1);
+            ((T *)(u32)(u8 *)&o_frame)->set_value((s8)(v8 + 10), -1);
+            ((T *)(u32)(u8 *)&o_frame)->set_value((s8)(v7 + 20), -1);
+            v1 = ((T *)g_00b7431c)->send_to_nation_clubs((u32)(u8 *)&o_frame, v4);
         }
     }
     return v1;

@@ -1,42 +1,30 @@
-#include "match.h"
-
-extern "C" u8 g_00ae28f0[];
-extern "C" u8 g_00ae2c90[];
-extern "C" u8 g_00b63d28[];
-extern "C" u8 g_00b74318[];
-extern "C" u8 g_00de1d08[];
+#include "game.h"
 struct T {
-    s32 fn_0055d270(s32, s32, s32, s32);
-    s8 fn_0062c400(s32);
-    s8 fn_006dbb80();
-    s8 fn_006e0d00(s8, s32, s8);
-    s32 fn_007757d0(s32, s32, s32, s32, s32);
-    s32 fn_008968f0(s32, s8, s32);
+    s8 add_player_to_squad(s8, s32, s8);  // fn_006e0d00
+    s32 get_selected_player(s32, s8, s32);  // fn_008968f0
 };
+extern "C" u8 g_00ae28f0[];
+extern "C" u8 g_00b63d28[];
 
-s8 T::fn_006dbb80()
+s8 MatchMan::count_available_players()
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    v1 = 0;
-    v2 = 0;
-    v3 = 0;
-    if ((u8)(*(s8 *)(*(s32 *)(self + 55) + 77) & 15) + 11 > 0) {
+    Person *person;
+    Preferences *preferences_2;
+    s8 result = 0;
+    s8 count = 0;
+    s8 i = 0;
+    if ((u8)(*(s8 *)((s32)this->field_37 + 77) & 15) + 11 > 0) {
         do {
-            v4 = ((T *)*(s32 *)g_00de1d08)->fn_008968f0(*(s32 *)(self + 47), v3, *(s8 *)(self + 25));
-            if (v4 != 0 && ((T *)*(s32 *)g_00b63d28)->fn_0062c400(v4) != 2) {
-                v5 = *(s32 *)(self + 55);
-                if ((*(s32 *)v5 == -2 || ((T *)*(s32 *)g_00ae28f0)->fn_0055d270(v4, *(s32 *)(v5 + 20), 1, 0) == 0) && ((T *)*(s32 *)g_00b74318)->fn_007757d0(v4, (u32)g_00ae2c90, *(s32 *)(self + 47), 0, 0) == 0 && ((T *)self)->fn_006e0d00(v3, v4, v3) != 0) {
-                    v2 = v2 + 1;
+            person = (Person *)((T *)tactics_manager)->get_selected_player((s32)this->club, i, this->field_19);
+            if (person != 0 && ((Injury *)*(s32 *)g_00b63d28)->get_injury_state(person) != 2) {
+                preferences_2 = this->field_37;
+                if ((*(s32 *)preferences_2 == -2 || ((Discipline *)*(s32 *)g_00ae28f0)->check_player_suspended(person, (s32)preferences_2->disliked_clubs[1], 1, 0) == 0) && competition_manager->get_international_duty_team(person, &game_date, this->club, 0, 0) == 0 && ((T *)this)->add_player_to_squad(i, (s32)person, i) != 0) {
+                    count++;
                 }
             }
-            v3 = v3 + 1;
-        } while (v3 < (u8)(*(s8 *)(*(s32 *)(self + 55) + 77) & 15) + 11);
-        v1 = v2;
+            i++;
+        } while (i < (u8)(*(s8 *)((s32)this->field_37 + 77) & 15) + 11);
+        result = count;
     }
-    return v1;
+    return result;
 }

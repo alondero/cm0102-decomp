@@ -1,14 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_0068d2e0();
-};
-
-u32 T::fn_0068d2e0()
+u32 LinkedList::get_current_item()
 {
     u32 self = (u32)this;
-    u32 pointer;
-    pointer = *(u32 *)(self + 0xau);
+    ListNode *pointer;
+    pointer = (ListNode *)*(u32 *)(self + 0xau);
     if (pointer != 0) {
         return *(u32 *)pointer;
     }

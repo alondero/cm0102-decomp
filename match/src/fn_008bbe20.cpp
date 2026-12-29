@@ -1,119 +1,102 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
 struct Eache_fn_0068d040 { u8 body[0xe]; ~Eache_fn_0068d040(); };
-
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_009452ca(s32);
-struct T {
-    void fn_0068d040();
-    void fn_00839d90();
-    void fn_008e5710();
-    void fn_008e8540();
-};
-
 struct Blank { u8 body[1]; Blank() {} ~Blank() {} };
 #pragma pack(push, 1)
 struct fn_008bbe20 { u8 gap_0[0x18]; Eache_fn_0068d040 m_18[150]; u8 gap_84c[0x1]; Blank m_84d; u8 gap_84e[0x24]; List m_872; u8 gap_880[0xac]; List m_92c; ~fn_008bbe20(); };
 #pragma pack(pop)
+struct T {
+    void fn_008e5710();
+};
 
 fn_008bbe20::~fn_008bbe20()
 {
-    s32 self = (s32)this;
+    TransferManager *self = (TransferManager *)this;
     u8 frame[4];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
+    char *work_permits;
+    char **entry;
+    char *future_transfers;
+    char *bonus_clauses;
+    char *appearance_clauses;
+    char *next_sale_clauses;
+    char *text;
+    char *person_flags;
+    ShortlistManager *player_search;
+    char *past_transfers;
+    char *other_offer;
+    char *offer;
     if (*(s32 *)self != 0) {
-        for (v17 = 0; v17 < *(s32 *)(self + 4); v17 = v17 + 1) {
-            v18 = *(s32 *)(*(s32 *)self + v17 * 4);
-            if (v18 != 0) {
-                ((T *)v18)->fn_008e5710();
-                fn_00944c94(v18);
+        for (s32 i = 0; i < self->offer_total; i++) {
+            offer = (char *)((s32 *)*(s32 *)self)[i];
+            if (offer != 0) {
+                ((T *)offer)->fn_008e5710();
+                delete_object((s32)offer);
             }
         }
-        fn_009452ca(*(s32 *)self);
+        free_memory(*(s32 *)self);
     }
-    if (*(s32 *)(self + 12) != 0) {
-        for (v15 = 0; v15 < *(s32 *)(self + 16); v15 = v15 + 1) {
-            v16 = *(s32 *)(*(s32 *)(self + 12) + v15 * 4);
-            if (v16 != 0) {
-                ((T *)v16)->fn_008e5710();
-                fn_00944c94(v16);
+    if (self->offers != 0) {
+        for (s32 j = 0; j < self->field_10; j++) {
+            other_offer = (char *)((s32 *)self->offers)[j];
+            if (other_offer != 0) {
+                ((T *)other_offer)->fn_008e5710();
+                delete_object((s32)other_offer);
             }
         }
-        fn_009452ca(*(s32 *)(self + 12));
+        free_memory(self->offers);
     }
-    v14 = *(s32 *)(self + 2146);
-    if (v14 != 0) {
-        fn_009452ca(v14);
+    past_transfers = self->past_transfers;
+    if (past_transfers != 0) {
+        free_memory((s32)past_transfers);
     }
-    v13 = *(s32 *)(self + 2134);
-    if (v13 != 0) {
-        ((T *)v13)->fn_00839d90();
-        fn_00944c94(v13);
+    player_search = self->player_search;
+    if (player_search != 0) {
+        player_search->free_tables();
+        delete_object((s32)player_search);
     }
-    v12 = *(s32 *)(self + 2158);
-    if (v12 != 0) {
-        fn_009452ca(v12);
+    person_flags = self->person_flags;
+    if (person_flags != 0) {
+        free_memory((s32)person_flags);
     }
-    v11 = *(s32 *)(self + 2332);
-    if (v11 != 0) {
-        fn_009452ca(v11);
+    text = self->field_91c;
+    if (text != 0) {
+        free_memory((s32)text);
     }
-    v10 = *(s32 *)(self + 2176);
-    if (v10 != 0) {
-        fn_009452ca(v10);
+    next_sale_clauses = self->next_sale_clauses;
+    if (next_sale_clauses != 0) {
+        free_memory((s32)next_sale_clauses);
     }
-    v9 = *(s32 *)(self + 2188);
-    if (v9 != 0) {
-        fn_009452ca(v9);
+    appearance_clauses = self->appearance_clauses;
+    if (appearance_clauses != 0) {
+        free_memory((s32)appearance_clauses);
     }
-    v8 = *(s32 *)(self + 2200);
-    if (v8 != 0) {
-        fn_009452ca(v8);
+    bonus_clauses = self->bonus_clauses;
+    if (bonus_clauses != 0) {
+        free_memory((s32)bonus_clauses);
     }
-    v7 = *(s32 *)(self + 2336);
-    if (v7 != 0) {
-        fn_009452ca(v7);
+    future_transfers = self->future_transfers;
+    if (future_transfers != 0) {
+        free_memory((s32)future_transfers);
     }
-    v6 = self + 2220;
-    v4 = 28;
-    do {
-        v5 = *(s32 *)v6;
-        if (v5 != 0) {
-            ((T *)v5)->fn_008e8540();
-            fn_00944c94(v5);
+    entry = (char **)((s32)self + 2220);
+    for (s32 left = 28; left != 0; left--) {
+        s32 list = (s32)*entry;
+        if (list != 0) {
+            ((TransferOffer *)list)->destroy_transfer_rules();
+            delete_object(list);
         }
-        v6 = v6 + 4;
-        v4 = v4 - 1;
-    } while (v4 != 0);
-    v3 = *(s32 *)(self + 2212);
-    if (v3 != 0) {
-        fn_009452ca(v3);
+        entry++;
     }
-    v2 = *(s32 *)(self + 2362);
-    if (v2 != 0) {
-        fn_009452ca(v2);
+    s32 rule_dates = self->rule_dates;
+    if (rule_dates != 0) {
+        free_memory(rule_dates);
     }
-    v1 = *(s32 *)(self + 2374);
-    if (v1 != 0) {
-        ((T *)v1)->fn_0068d040();
-        fn_00944c94(v1);
+    work_permits = self->work_permits;
+    if (work_permits != 0) {
+        free_memory((s32)work_permits);
+    }
+    s32 rival_list = (s32)self->rival_list;
+    if (rival_list != 0) {
+        ((CompScreens *)rival_list)->delete_all_items();
+        delete_object(rival_list);
     }
 }

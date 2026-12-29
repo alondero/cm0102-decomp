@@ -1,180 +1,170 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" s32 g_00dd7ef0;
 extern "C" s32 abs(s32);
-s16 fn_005b7d20(s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
+#pragma optimize("p", on)
 struct T {
     s8 fn_0085a760(s32, s32);
-    s32 fn_0085add0(s32, s32);
-    u32 fn_008afa40(s32, s32, float, s16);
 };
 
-#pragma optimize("p", on)
-u32 T::fn_008afa40(s32 a1, s32 a2, float a3, s16 a4)
+u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s16 positions)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s8 v7;
-    s8 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    s8 v13;
-    s32 v14;
-    s32 v15;
-    s16 v16;
-    s32 v17;
-    s16 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s8 v22;
-    s32 v23;
-    v11 = 0;
-    v1 = *(s8 *)(self + 595) + 11;
-    if (a1 != 0 && *(s32 *)(a1 + 97) != 0 && a2 != 0) {
-        for (v22 = 0; v22 < v1; v22 = v22 + 1) {
-            if (*(s32 *)(v22 * 25 + self + 78) == *(s32 *)a1) {
-                v21 = v22 * 5;
-                v20 = self + v21 * 4;
-                if (a3 > *(float *)(v21 + v20 + 99)) {
-                    *(float *)(v21 + v20 + 99) = a3;
-                    goto L11_l;
+    s8 team_size;
+    s8 value;
+    s32 id;
+    PersonName *common_name;
+    PersonName *common_name_2;
+    s32 record;
+    s8 k;
+    s8 j;
+    PersonName *second_name;
+    PersonName *first_name;
+    s8 shirt;
+    s32 old_entry;
+    s8 m;
+    PersonName *second_name_2;
+    PersonName *first_name_2;
+    s16 other_positions;
+    s32 value_2;
+    s16 value_3;
+    s32 value_4;
+    s32 value_5;
+    s32 value_6;
+    s8 i;
+    s32 unused;
+    shirt = 0;
+    team_size = this->substitute_count + 11;
+    if (person != 0 && person->player != 0 && club != 0) {
+        for (i = 0; i < team_size; i++) {
+            if (*(s32 *)(i * 25 + (s32)this + 78) == *(s32 *)person) {
+                value_6 = i * 5;
+                value_5 = (s32)this + value_6 * 4;
+                if (rating > *(float *)(value_6 + value_5 + 99)) {
+                    *(float *)(value_6 + value_5 + 99) = rating;
                 }
                 goto L11_l;
             }
         }
-        if (a4 != 0) {
-        } else {
-            a4 = fn_005b7d20(*(s32 *)(a1 + 97));
+        if (positions == 0) {
+            positions = get_player_position_mask(person->player);
         }
-        if ((s8)(a4 & 2) != 0) {
-            a4 = a4 | 4;
+        if ((s8)(positions & 2) != 0) {
+            positions = positions | 4;
         }
-        if ((s8)(a4 & 8) != 0) {
-            a4 = a4 | 16;
+        if ((s8)(positions & 8) != 0) {
+            positions = positions | 16;
         }
-        if ((s8)(a4 & 32) != 0) {
-            a4 = a4 | 16;
+        if ((s8)(positions & 32) != 0) {
+            positions = positions | 16;
         }
-        if ((s8)(a4 & 64) != 0) {
-            if ((s8)(a4 & 128) != 0) {
-                a4 = a4 | 512;
+        if ((s8)(positions & 64) != 0) {
+            if ((s8)(positions & 128) != 0) {
+                positions = positions | 512;
             }
-            if ((s8)(a4 & 64) != 0 && (s16)(a4 & 2048) != 0) {
-                a4 = a4 | 512;
+            if ((s8)(positions & 64) != 0 && (s16)(positions & 2048) != 0) {
+                positions = positions | 512;
             }
         }
-        if (((T *)g_00dd7ef0)->fn_0085add0(a2, 0) != 0) {
-            v11 = abs(((T *)g_00dd7ef0)->fn_0085a760(a1, a2));
+        if (squad_numbers->has_numbered_squad(club, 0) != 0) {
+            shirt = abs(((T *)squad_numbers)->fn_0085a760((s32)person, (s32)club));
         }
-        for (v8 = 0; v8 < v1; v8 = v8 + 1) {
-            if (*(s32 *)(v8 * 25 + self + 78) == -1 && (s16)(*(s16 *)(self + v8 * 2 + 38) & a4) == *(s16 *)(self + v8 * 2 + 38)) {
-                v6 = v8 * 25 + self;
-                *(s32 *)(v6 + 78) = *(s32 *)a1;
-                *(float *)(v6 + 99) = a3;
-                *(s32 *)(v6 + 94) = *(s32 *)a2;
-                *(s8 *)(v6 + 98) = v11;
-                v15 = *(s32 *)(a1 + 4);
-                if (v15 != 0) {
-                    *(s32 *)(v6 + 82) = *(s32 *)(v15 + 51);
-                    v3 = -1;
+        for (j = 0; j < team_size; j++) {
+            if (*(s32 *)(j * 25 + (s32)this + 78) == -1 && (s16)(this->position_masks[j] & positions) == this->position_masks[j]) {
+                record = j * 25 + (s32)this;
+                *(s32 *)(record + 78) = *(s32 *)person;
+                *(float *)(record + 99) = rating;
+                *(s32 *)(record + 94) = *(s32 *)club;
+                *(s8 *)(record + 98) = shirt;
+                first_name_2 = person->first_name;
+                if (first_name_2 != 0) {
+                    *(s32 *)(record + 82) = first_name_2->id;
+                    id = -1;
                 } else {
-                    v3 = -1;
-                    *(s32 *)(v6 + 82) = -1;
+                    id = -1;
+                    *(s32 *)(record + 82) = -1;
                 }
-                v14 = *(s32 *)(a1 + 8);
-                if (v14 != 0) {
-                    *(s32 *)(v6 + 86) = *(s32 *)(v14 + 51);
+                second_name_2 = person->second_name;
+                if (second_name_2 != 0) {
+                    *(s32 *)(record + 86) = second_name_2->id;
                 } else {
-                    *(s32 *)(v6 + 86) = v3;
+                    *(s32 *)(record + 86) = id;
                 }
-                v5 = *(s32 *)(a1 + 12);
-                if (v5 != 0) {
-                    v3 = *(s32 *)(v5 + 51);
-                    goto L70_l;
+                common_name_2 = person->common_name;
+                if (common_name_2 != 0) {
+                    id = common_name_2->id;
                 }
                 goto L70_l;
             }
         }
-        v18 = a4;
-        for (v7 = 0; v7 < v1; v7 = v7 + 1) {
-            v17 = *(s32 *)(v7 * 25 + self + 78);
-            if (v17 != -1 && (s16)(*(s16 *)(self + v7 * 2 + 38) & v18) == *(s16 *)(self + v7 * 2 + 38)) {
-                v16 = fn_005b7d20(*(s32 *)(*(s32 *)g_00ae23bc + v17 * 110 + 97));
-                if ((s8)(v16 & 2) != 0) {
-                    v16 = v16 | 4;
+        value_3 = positions;
+        for (k = 0; k < team_size; k++) {
+            value_2 = *(s32 *)(k * 25 + (s32)this + 78);
+            if (value_2 != -1 && (s16)(this->position_masks[k] & value_3) == this->position_masks[k]) {
+                other_positions = get_player_position_mask((Player *)*(s32 *)(*(s32 *)g_00ae23bc + value_2 * 110 + 97));
+                if ((s8)(other_positions & 2) != 0) {
+                    other_positions = other_positions | 4;
                 }
-                if ((s8)(v16 & 8) != 0) {
-                    v16 = v16 | 16;
+                if ((s8)(other_positions & 8) != 0) {
+                    other_positions = other_positions | 16;
                 }
-                if ((s8)(v16 & 32) != 0) {
-                    v16 = v16 | 16;
+                if ((s8)(other_positions & 32) != 0) {
+                    other_positions = other_positions | 16;
                 }
-                if ((s8)(v16 & 64) != 0) {
-                    if ((s8)(v16 & 128) != 0) {
-                        v16 = v16 | 512;
+                if ((s8)(other_positions & 64) != 0) {
+                    if ((s8)(other_positions & 128) != 0) {
+                        other_positions = other_positions | 512;
                     }
-                    if ((s8)(v16 & 64) != 0 && (s16)(v16 & 2048) != 0) {
-                        v16 = v16 | 512;
+                    if ((s8)(other_positions & 64) != 0 && (s16)(other_positions & 2048) != 0) {
+                        other_positions = other_positions | 512;
                     }
                 }
-                v13 = 0;
+                m = 0;
                 do {
-                    if (*(s32 *)(v13 * 25 + self + 78) == -1 && (s16)(*(s16 *)(self + v13 * 2 + 38) & v16) == *(s16 *)(self + v13 * 2 + 38)) {
-                        v6 = v7 * 25 + self;
-                        v12 = v6 + 78;
-                        memcpy((s32 *)(v13 * 25 + self + 78), (s32 *)v12, 25);
-                        *(s32 *)v12 = *(s32 *)a1;
-                        *(float *)(v6 + 99) = a3;
-                        *(s32 *)(v6 + 94) = *(s32 *)a2;
-                        *(s8 *)(v6 + 98) = v11;
-                        v10 = *(s32 *)(a1 + 4);
-                        if (v10 != 0) {
-                            *(s32 *)(v6 + 82) = *(s32 *)(v10 + 51);
-                            v3 = -1;
+                    if (*(s32 *)(m * 25 + (s32)this + 78) == -1 && (s16)(this->position_masks[m] & other_positions) == this->position_masks[m]) {
+                        record = k * 25 + (s32)this;
+                        old_entry = record + 78;
+                        memcpy((s32 *)(m * 25 + (s32)this + 78), (s32 *)old_entry, 25);
+                        *(s32 *)old_entry = *(s32 *)person;
+                        *(float *)(record + 99) = rating;
+                        *(s32 *)(record + 94) = *(s32 *)club;
+                        *(s8 *)(record + 98) = shirt;
+                        first_name = person->first_name;
+                        if (first_name != 0) {
+                            *(s32 *)(record + 82) = first_name->id;
+                            id = -1;
                         } else {
-                            v3 = -1;
-                            *(s32 *)(v6 + 82) = -1;
+                            id = -1;
+                            *(s32 *)(record + 82) = -1;
                         }
-                        v9 = *(s32 *)(a1 + 8);
-                        if (v9 != 0) {
-                            *(s32 *)(v6 + 86) = *(s32 *)(v9 + 51);
+                        second_name = person->second_name;
+                        if (second_name != 0) {
+                            *(s32 *)(record + 86) = second_name->id;
                         } else {
-                            *(s32 *)(v6 + 86) = v3;
+                            *(s32 *)(record + 86) = id;
                         }
-                        v4 = *(s32 *)(a1 + 12);
-                        if (v4 != 0) {
-                            v3 = *(s32 *)(v4 + 51);
-                            goto L70_l;
+                        common_name = person->common_name;
+                        if (common_name != 0) {
+                            id = common_name->id;
                         }
                         goto L70_l;
                     }
-                    v13 = v13 + 1;
-                } while (v13 < v1);
-                v18 = a4;
+                    m++;
+                } while (m < team_size);
+                value_3 = positions;
             }
         }
-        v19 = 0;
+        value_4 = 0;
         goto L12_l;
     L70_l:;
         ;
-        *(s32 *)(v6 + 90) = v3;
-        v2 = *(s8 *)(self + 594) += 1;
-        return v2 == v1;
+        *(s32 *)(record + 90) = id;
+        value = this->field_252 += 1;
+        return value == team_size;
     }
 L11_l:;
     ;
-    v19 = 0;
+    value_4 = 0;
 L12_l:;
     ;
-    return (u8)(*(s8 *)(self + 594) == v1);
+    return (u8)(this->field_252 == team_size);
 }

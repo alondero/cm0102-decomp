@@ -1,52 +1,39 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00ad4134[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-s32 fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-
-s32 fn_0090ba90(s32 a1, s32 a2, s32 a3)
+s32 copy_page_row(s32 first, s32 second, s32 length)
 {
     u8 whole_frame[512];
-
-
-    s8 v1;
-    if (a1 == 0) {
+    if (first == 0) {
         {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_00ad4134, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 363);
-            s32 r = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name[256];
+            char file_type[256];
+            split_path(utils_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 363);
+            s32 r = show_message(error_title, message_text, 0);
+            left_button_down = 0;
             return r;
         }
     }
-    if (a2 == 0) {
+    if (second == 0) {
         {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_00ad4134, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 370);
-            s32 r = fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            char file_name_1[256];
+            char file_type_2[256];
+            split_path(utils_source, 0, 0, file_name_1, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 370);
+            s32 r = show_message(error_title, message_text, 0);
+            left_button_down = 0;
             return r;
         }
     }
-    if (a3 != 0) {
+    if (length != 0) {
         do {
-            v1 = *(s8 *)a1;
-            *(s8 *)a1 = *(s8 *)a2;
-            a1 = a1 + 1;
-            *(s8 *)a2 = v1;
-            a2 = a2 + 1;
-            a3 = a3 - 1;
-        } while (a3 != 0);
+            s8 byte = *(s8 *)first;
+            *(s8 *)first = *(s8 *)second;
+            first++;
+            *(s8 *)second = byte;
+            second++;
+            length--;
+        } while (length != 0);
     }
-    return a1;
+    return first;
 }

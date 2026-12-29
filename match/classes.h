@@ -2,6 +2,9 @@
    An inline empty destructor leaves no code in the function, only an entry in its cleanup code (005a53c0). */
 #ifndef CLASSES_H
 #define CLASSES_H
+#ifndef DATE_METHODS
+#define DATE_METHODS
+#endif
 #pragma pack(push, 1)
 struct Date {
     s16 day, year;
@@ -11,6 +14,7 @@ struct Date {
     Date(s16 day, s16 year);
     Date(s16 day, s8 month, s16 year, s16 weekday);
     ~Date() {}
+    DATE_METHODS
 };
 inline s32 operator==(const Date &a, const Date &b) { return a.year == b.year && a.day == b.day; }
 inline s16 year_of(const Date *d) { return d->year; }

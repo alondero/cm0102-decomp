@@ -1,15 +1,12 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    u8 fn_006cb650(s8);
+    u8 is_shot_action(s8);  // fn_006cb650
 };
 
-u8 T::fn_006cb650(s8 a1)
+u8 T::is_shot_action(s8 action)
 {
-    s32 self = (s32)this;
-    u32 v1;
-    v1 = a1 - 37;
-    switch ((s32)v1) {
+    u32 value = action - 37;
+    switch ((s32)value) {
     case 0:
     case 5:
     case 6:

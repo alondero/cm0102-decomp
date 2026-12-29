@@ -1,17 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" void fn_00944c94(u32);
-struct T {
-    u32 fn_005dce10(u32);
-    void fn_005dce30();
-};
-
-u32 T::fn_005dce10(u32 flags)
+GerRegional *GerRegional::delete_this(u32 flags)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_005dce30();
+    ((GerRegional *)self)->destroy_african_nations();
     if ((u8)flags & 1u) {
-        fn_00944c94(self);
+        delete_object(self);
     }
-    return self;
+    return (GerRegional *)self;
 }

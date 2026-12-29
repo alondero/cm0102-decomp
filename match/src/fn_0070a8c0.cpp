@@ -1,28 +1,22 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s8 fn_0070a8c0(s16);
-};
-
-s8 T::fn_0070a8c0(s16 a1)
+s8 MatchPl::is_loose_ball_action(s16 action)
 {
-    s32 self = (s32)this;
-    s8 v1;
-    if (a1 == 13) {
+    if (action == 13) {
         return 1;
     }
-    if (a1 == 12) {
+    if (action == 12) {
         return 1;
     }
-    if (a1 == 21) {
+    if (action == 21) {
         return 1;
     }
-    if (a1 == 46) {
+    if (action == 46) {
         return 1;
     }
-    if (a1 == 59) {
+    if (action == 59) {
         return 1;
     }
-    v1 = a1 == 37;
-    return v1;
+    s8 result = action == 37;
+    return result;
 }

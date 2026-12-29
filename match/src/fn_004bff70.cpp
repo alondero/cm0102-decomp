@@ -1,22 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-s8 fn_004ba8f0(s16, s8);
-
-s8 fn_004bff70(s32 a1, s16 a2, s16 a3, s8 a4)
+s8 get_stage_title_gender(s32 competition, s16 stage_id, s16 round_id, s8 style)
 {
-    if (a3 != 0) {
-        return fn_004ba8f0(a3, 0);
+    if (round_id != 0) {
+        return get_stage_name_gender(round_id, 0);
     }
-    if (a2 != 0) {
-        return fn_004ba8f0(a2, 0);
+    if (stage_id != 0) {
+        return get_stage_name_gender(stage_id, 0);
     }
-    if (a4 == 1) {
-        if (a1 != 0) {
-            return *(s8 *)(a1 + 55);
+    if (style == 1) {
+        if (competition != 0) {
+            return *(s8 *)(competition + 55);
         }
     } else {
-        if (a1 != 0) {
-            return *(s8 *)(a1 + 82);
+        if (competition != 0) {
+            return *(s8 *)(competition + 82);
         }
     }
     return 1;

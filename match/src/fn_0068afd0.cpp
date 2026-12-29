@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_0068afd0(s32 a1, s32 a2)
+s32 compare_score_descending(s32 left, s32 right)
 {
-    return *(s16 *)(a2 + 10) - *(s16 *)(a1 + 10);
+    return *(s16 *)(right + 10) - *(s16 *)(left + 10);
 }

@@ -1,37 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-
-extern "C" void fn_0094f84e(s32 a1, s32 a2)
+extern "C" void fn_0094f84e(s32 value, s32 value_2)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    u32 v8;
-    s32 v9;
-    v4 = 3;
-    v2 = a2 / 32;
-    v6 = a2 % 32;
-    v5 = 0;
-    v9 = a1;
+    s32 count = 3;
+    s32 value_3 = value_2 / 32;
+    s8 value_4 = value_2 % 32;
+    s32 value_5 = 0;
+    s32 value_6 = value;
     do {
-        v8 = *(u32 *)v9;
-        v7 = v8 & ~(-1 << v6);
-        *(s32 *)v9 = v8 >> v6 | v5;
-        v9 = v9 + 4;
-        v5 = v7 << 32 - v6;
-        v4 = v4 - 1;
-    } while (v4 != 0);
-    v3 = 2;
+        u32 value_7 = *(u32 *)value_6;
+        s32 value_8 = value_7 & ~(-1 << value_4);
+        *(s32 *)value_6 = value_7 >> value_4 | value_5;
+        value_6 += 4;
+        value_5 = value_8 << 32 - value_4;
+        count--;
+    } while (count != 0);
+    s32 count_2 = 2;
     do {
-        if (v3 >= v2) {
-            *(s32 *)(v3 * 4 + a1) = *(s32 *)(v3 * 4 + a1 - v2 * 4);
+        if (count_2 >= value_3) {
+            ((s32 *)value)[count_2] = *(s32 *)(count_2 * 4 + value - value_3 * 4);
         } else {
-            *(s32 *)(v3 * 4 + a1) = 0;
+            ((s32 *)value)[count_2] = 0;
         }
-        v3 = v3 - 1;
-    } while (v3 * 4 >= 0);
+        count_2--;
+    } while (count_2 * 4 >= 0);
 }

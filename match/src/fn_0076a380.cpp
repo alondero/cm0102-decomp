@@ -1,46 +1,28 @@
-#include "match.h"
+#include "game.h"
+SLOT(1, V4_0, void, (s32));
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a5b26c[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-s32 fn_00932e10(s32, s32, s32, s32);
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00767d60(s32);
-    void fn_0076a380(s32);
-};
-struct V4_0 { virtual void v0(); virtual void call(s32); };
-
-void T::fn_0076a380(s32 a1)
+void NationAwards::save_to_file(char *file)
 {
-    s32 self = (s32)this;
-    s32 local_204;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s16 v2;
-    *&local_204 = *(s32 *)(self + 10) != 0;
-    v2 = 0;
-    if (*(s16 *)(self + 8) > 0) {
+    char file_type[256];
+    char file_name[256];
+    MonthRatings *ratings;
+    s32 has_ratings = this->field_a != 0;
+    s16 i = 0;
+    if (this->field_8 > 0) {
         do {
-            ((V4_0 *)*(s32 *)(*(s32 *)(self + 4) + v2 * 4))->call(a1);
-            v2 = v2 + 1;
-        } while (v2 < *(s16 *)(self + 8));
+            ((V4_0 *)((s32 *)this->awards)[i])->call((s32)file);
+            i++;
+        } while (i < this->field_8);
     }
-    if (fn_00932e10((u32)&local_204, 4, 1, a1) != 1) {
-        fn_00944cff((u32)g_00a5b26c, 0, 0, (u32)local_100, (u32)local_200);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 2091);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+    if (write_buffered((char *)&has_ratings, 4, 1, file) != 1) {
+        split_path(nation_awards_source, 0, 0, file_name, file_type);
+        print_to_text(message_text, error_format, version_text(), file_name, file_type, 2091);
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return;
     }
-    v1 = *(s32 *)(self + 10);
-    if (v1 != 0) {
-        ((T *)v1)->fn_00767d60(a1);
+    ratings = this->field_a;
+    if (ratings != 0) {
+        ratings->save_to_disk(file);
     }
 }

@@ -1,13 +1,9 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s16 fn_007bd870();
-};
-
-s16 T::fn_007bd870()
+s16 PlayerSearch2::sum_form_goals()
 {
-    s8 n = *(s8 *)((u8 *)this + 417);
-    s8 idx = *(s8 *)((u8 *)this + 416);
+    s8 n = this->form_count;
+    s8 idx = this->form_index;
     s16 sum = 0;
     for (s8 i = 0; i < n; i++) {
         sum += *(s8 *)((u8 *)this + idx * 41 + 22);

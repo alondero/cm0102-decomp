@@ -1,14 +1,8 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00795550(s32 *, u32 *, s8 *, u32, u32, u8);
-    u32 fn_00795660(u32, u32);
-    void fn_00795710(u32, u32, u32, u32, u32, u32);
-};
-
-void T::fn_00795710(u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)
+void Notes::replace_dated_staff_note(Person *first, Person *second, char *third, Date *fourth, Date *fifth, u32 sixth)
 {
     u32 self = (u32)this;
-    ((T *)self)->fn_00795660(first, second);
-    ((T *)(u8 *)self)->fn_00795550((s32 *)first, (u32 *)second, (s8 *)third, fourth, fifth, (u8)sixth);
+    ((Notes *)self)->remove_staff_note(first, second);
+    ((Notes *)(u8 *)self)->add_dated_staff_note(first, second, third, fourth, fifth, (u8)sixth);
 }

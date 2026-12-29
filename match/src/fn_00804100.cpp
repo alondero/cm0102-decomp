@@ -1,12 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    s32 fn_0055f990(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    u32 fn_00804100(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-};
-
-u32 T::fn_00804100(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9)
+u32 SearchEditSession::add_label(s32 table, s32 column, s32 row, s32 style, s32 colour, s32 font, s32 align, s32 text_colour, char *text)
 {
-    s32 self = (s32)this;
-    return ((T *)*(s32 *)(*(s16 *)(self + 0x382a) * 768 + self + 2044))->fn_0055f990(1, 0, 0, 0, 0, a2, a3, a4, a5, 0, a6, a7, a8, a9, 0, 0, 0, a1);
+    return ((Display *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->draw_text_box(1, 0, 0, 0, 0, column, row, style, colour, 0, font, align, text_colour, text, 0, 0, 0, table);
 }

@@ -1,92 +1,91 @@
-#include "match.h"
+#include "game.h"
 
-
-u16 fn_00933b20(s32 a1, s32 a2)
+u16 find_blue_zone(s32 hinter, s32 point)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s16 v16;
-    s16 v17;
-    s16 v18;
-    s32 v19;
-    s32 v20;
-    s16 v21;
-    s16 v22;
-    v20 = *(s32 *)(*(s32 *)(a1 + 64) + a2 * 4);
-    if (v20 <= 0x3f07) {
-        v14 = 1;
-        if (*(s32 *)(*(s32 *)(a1 + 72) + a2 * 4) <= 0x3f07) {
+    s32 best;
+    s32 i;
+    s32 overshoot_distance;
+    s16 *zones;
+    s32 position;
+    s32 coords;
+    s32 best_distance;
+    s32 distance;
+    s32 zone_value;
+    s32 units;
+    s32 use_overshoot;
+    s16 is_round_zone;
+    s32 can_fall;
+    s32 can_rise;
+    s32 slope;
+    s16 near_limit;
+    s16 previous_delta;
+    s16 previous_point;
+    s32 on_curve;
+    s32 direction_x;
+    s16 next_delta;
+    s16 next_point;
+    direction_x = ((s32 *)*(s32 *)(hinter + 64))[point];
+    if (direction_x <= 0x3f07) {
+        can_rise = 1;
+        if (((s32 *)*(s32 *)(hinter + 72))[point] <= 0x3f07) {
             goto L3_l;
         }
     }
-    v14 = 0;
+    can_rise = 0;
 L3_l:;
     ;
-    if (v20 >= -0x3f07) {
-        v13 = 1;
-        if (*(s32 *)(*(s32 *)(a1 + 72) + a2 * 4) >= -0x3f07) {
+    if (direction_x >= -0x3f07) {
+        can_fall = 1;
+        if (((s32 *)*(s32 *)(hinter + 72))[point] >= -0x3f07) {
             goto L6_l;
         }
     }
-    v13 = 0;
+    can_fall = 0;
 L6_l:;
     ;
-    v22 = *(s16 *)(*(s32 *)(a1 + 28) + a2 * 2);
-    v6 = *(s32 *)(a1 + 22);
-    v18 = *(s16 *)(*(s32 *)(a1 + 32) + a2 * 2);
-    v5 = *(s16 *)(v6 + a2 * 2);
-    if (v14 != 0 && (s8)(*(s8 *)(*(s32 *)(a1 + 40) + a2 * 2) & 8) != 0 && v5 > *(s16 *)(v6 + v18 * 2) && v5 > *(s16 *)(v6 + v22 * 2)) {
-        v14 = 0;
+    next_point = ((s16 *)*(s32 *)(hinter + 28))[point];
+    coords = *(s32 *)(hinter + 22);
+    previous_point = ((s16 *)*(s32 *)(hinter + 32))[point];
+    position = ((s16 *)coords)[point];
+    if (can_rise != 0 && (s8)(*(s8 *)(*(s32 *)(hinter + 40) + point * 2) & 8) != 0 && position > ((s16 *)coords)[previous_point] && position > ((s16 *)coords)[next_point]) {
+        can_rise = 0;
     }
-    if (v13 != 0 && (s8)(*(s8 *)(*(s32 *)(a1 + 40) + a2 * 2) & 8) != 0 && v5 < *(s16 *)(v6 + v18 * 2) && v5 < *(s16 *)(v6 + v22 * 2)) {
-        v13 = 0;
+    if (can_fall != 0 && (s8)(*(s8 *)(*(s32 *)(hinter + 40) + point * 2) & 8) != 0 && position < ((s16 *)coords)[previous_point] && position < ((s16 *)coords)[next_point]) {
+        can_fall = 0;
     }
-    if (v14 != 0 && v13 != 0) {
+    if (can_rise != 0 && can_fall != 0) {
         return -1;
     }
-    v10 = *(s16 *)(a1 + 668);
-    v4 = a1 + 846;
-    v19 = *(s32 *)(a1 + 14);
-    v1 = -1;
-    v11 = 1;
-    v7 = v10 / 66;
-    v12 = *(s16 *)(a1 + 26);
-    if (*(s8 *)(v19 + a2) != 0) {
-        v16 = v10 / 16;
-        if (*(s8 *)(v19 + v22) != 0) {
-            v21 = *(s16 *)(*(s32 *)(a1 + 18) + a2 * 2) - *(s16 *)(*(s32 *)(a1 + 18) + v22 * 2);
-            if (v21 < 0) {
-                v21 = -v21;
+    units = *(s16 *)(hinter + 668);
+    zones = (s16 *)(hinter + 846);
+    on_curve = *(s32 *)(hinter + 14);
+    best = -1;
+    use_overshoot = 1;
+    best_distance = units / 66;
+    is_round_zone = *(s16 *)(hinter + 26);
+    if (*(s8 *)(on_curve + point) != 0) {
+        near_limit = units / 16;
+        if (*(s8 *)(on_curve + next_point) != 0) {
+            next_delta = ((s16 *)*(s32 *)(hinter + 18))[point] - ((s16 *)*(s32 *)(hinter + 18))[next_point];
+            if (next_delta < 0) {
+                next_delta = -next_delta;
             }
-            if (v21 > v16 && (v20 > 0x3fc2 || v20 < -0x3fc2)) {
+            if (next_delta > near_limit && (direction_x > 0x3fc2 || direction_x < -0x3fc2)) {
                 goto L32_l;
             }
         }
-        v11 = 1;
-        if (*(s8 *)(v19 + v18) != 0) {
-            v17 = *(s16 *)(*(s32 *)(a1 + 18) + a2 * 2) - *(s16 *)(*(s32 *)(a1 + 18) + v18 * 2);
-            if (v17 < 0) {
-                v17 = -v17;
+        use_overshoot = 1;
+        if (*(s8 *)(on_curve + previous_point) != 0) {
+            previous_delta = ((s16 *)*(s32 *)(hinter + 18))[point] - ((s16 *)*(s32 *)(hinter + 18))[previous_point];
+            if (previous_delta < 0) {
+                previous_delta = -previous_delta;
             }
-            v11 = 1;
-            if (v17 > v16) {
-                v15 = *(s32 *)(*(s32 *)(a1 + 72) + a2 * 4);
-                if (v15 <= 0x3fc2) {
-                    v11 = 1;
-                    if (v15 >= -0x3fc2) {
+            use_overshoot = 1;
+            if (previous_delta > near_limit) {
+                slope = ((s32 *)*(s32 *)(hinter + 72))[point];
+                if (slope <= 0x3fc2) {
+                    use_overshoot = 1;
+                    if (slope >= -0x3fc2) {
                         goto L33_l;
                     }
                 }
@@ -98,56 +97,56 @@ L6_l:;
         }
     L32_l:;
         ;
-        v11 = 0;
+        use_overshoot = 0;
     L33_l:;
         ;
     }
-    v2 = 0;
-    while (v2 <= 9) {
-        v9 = *(s16 *)v4;
-        if (v9 > (s16)(v10 / 4)) {
-            if (v14 == 0) {
+    i = 0;
+    while (i <= 9) {
+        zone_value = *zones;
+        if (zone_value > (s16)(units / 4)) {
+            if (can_rise == 0) {
             } else {
                 goto L53_l;
             }
-        } else if (v13 != 0) {
+        } else if (can_fall != 0) {
             goto L53_l;
         }
-        if (v2 != 2 && v2 != 6) {
-            if (v12 != 0) {
+        if (i != 2 && i != 6) {
+            if (is_round_zone != 0) {
                 goto L53_l;
             }
-        } else if (v12 == 0) {
+        } else if (is_round_zone == 0) {
             goto L53_l;
         }
-        v8 = v9 - v5;
-        if (v8 < 0) {
-            v8 = -v8;
+        distance = zone_value - position;
+        if (distance < 0) {
+            distance = -distance;
         }
-        if (v8 < v7) {
-            v1 = v2 * 2;
-            v7 = v8;
-            if (v8 == 0) {
+        if (distance < best_distance) {
+            best = i * 2;
+            best_distance = distance;
+            if (distance == 0) {
                 break;
             }
         }
-        if (v11 != 0) {
-            v3 = v5 - *(s16 *)(v4 + 2);
-            if (v3 < 0) {
-                v3 = -v3;
+        if (use_overshoot != 0) {
+            overshoot_distance = position - zones[1];
+            if (overshoot_distance < 0) {
+                overshoot_distance = -overshoot_distance;
             }
-            if (v3 < v7) {
-                v1 = v2 * 2 + 1;
-                v7 = v3;
-                if (v3 == 0) {
+            if (overshoot_distance < best_distance) {
+                best = i * 2 + 1;
+                best_distance = overshoot_distance;
+                if (overshoot_distance == 0) {
                     break;
                 }
             }
         }
     L53_l:;
         ;
-        v2 = v2 + 1;
-        v4 = v4 + 6;
+        i++;
+        zones += 3;
     }
-    return v1;
+    return best;
 }

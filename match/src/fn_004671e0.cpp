@@ -1,11 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_004671e0();
-};
-
-u32 T::fn_004671e0()
+Preferences *ClubScreens::get_settings_four()
 {
     u32 self = (u32)this;
-    return self + 0x110u;
+    return (Preferences *)(self + 0x110u);
 }

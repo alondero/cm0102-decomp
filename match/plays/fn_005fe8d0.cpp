@@ -1,53 +1,41 @@
 #include "match.h"
 
-extern "C" u8 g_00ae2364[];
+extern "C" u8 person_count[];  // g_00ae2364
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
-    s32 fn_005fe700(s32, s32);
-    u32 fn_005fe8d0();
+    s32 fn_005fe700(s32, s32);  // is_fixture_valid_to_pend
+    u32 clear_stale_pending_fixtures();  // fn_005fe8d0
 };
 
-u32 T::fn_005fe8d0()
+u32 T::clear_stale_pending_fixtures()
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
     s32 *to;
-    s32 n;
     s16 *to_1;
-    s32 n_2;
-    v7 = 0;
-    v1 = 16;
-    do {
-        v8 = *(s32 *)g_00ae23bc;
-        v6 = (v7 + *(s32 *)g_00ae2364 - 16) * 110 + v8;
-        v5 = v6;
-        if (*(s8 *)(v6 + 95) != 0) {
-            v2 = ((T *)self)->fn_005fe700(v7 * 42735 + *(s32 *)self + 0x9ad4, v5);
-            if (v2 == 0) {
-                to = (s32 *)(v7 * 42735 + *(s32 *)self + 0x9ad4);
-                n = 19;
+    s32 count = 0;
+    for (s32 left = 16; left != 0; left--) {
+        s32 value = *(s32 *)g_00ae23bc;
+        s32 value_2 = (count + *(s32 *)person_count - 16) * 110 + value;
+        s32 person = value_2;
+        if (*(s8 *)(value_2 + 95) != 0) {
+            s32 is_fixture_valid_to_pend = ((T *)self)->fn_005fe700(count * 42735 + *(s32 *)self + 0x9ad4, person);
+            if (is_fixture_valid_to_pend == 0) {
+                to = (s32 *)(count * 42735 + *(s32 *)self + 0x9ad4);
+                s32 n = 19;
                 for (; n > 0; n--) {
-                    *to++ = v2;
+                    *to++ = is_fixture_valid_to_pend;
                 }
-                v3 = v7 * 42735 + *(s32 *)self + 0x9b20;
-                to_1 = (s16 *)v3;
-                n_2 = 1;
+                s32 to_1_2 = count * 42735 + *(s32 *)self + 0x9b20;
+                to_1 = (s16 *)to_1_2;
+                s32 n_2 = 1;
                 for (; n_2 > 0; n_2--) {
-                    *to_1++ = v2;
+                    *to_1++ = is_fixture_valid_to_pend;
                 }
-                memset((s32 *)(v3 + 2), v2, 1);
+                memset((s32 *)(to_1_2 + 2), is_fixture_valid_to_pend, 1);
             }
         }
-        v7 = v7 + 1;
-        v1 = v1 - 1;
-    } while (v1 != 0);
+        count++;
+    }
     return 1;
 }

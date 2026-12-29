@@ -1,83 +1,57 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
-extern "C" u8 g_00a94fc0[];
-extern "C" u8 g_00a95000[];
-extern "C" u8 g_00a950d4[];
-extern "C" u8 g_00ae23b4[];
+#include "game.h"
 extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00de1f64[];
-void fn_00441c10(s32, s32, s64, s32);
-void fn_0053e140(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    s64 fn_0043f460(s8);
-    void fn_004ae660(s32);
-    s32 fn_004ae8a0(s32, s32, s32);
-    s32 fn_00785830(s8);
-    u32 fn_008d8af0(s32, s32, s32);
-};
 
-u32 T::fn_008d8af0(s32 a1, s32 a2, s32 a3)
+char *TransferManager::compose_player_removed_news(s32 a1, s32 a2, CompText *a3)
 {
-    s32 self = (s32)this;
-    u8 local_138__0[300];
-    u8 local_2c8__0[300];
-    u8 local_19c[100];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v2 = ((T *)a1)->fn_00785830(6);
-    v5 = ((T *)a1)->fn_00785830(7);
-    v4 = ((T *)a1)->fn_00785830(8);
-    v3 = ((T *)a1)->fn_00785830(9);
+    char local_138__0[300];
+    char local_2c8__0[300];
+    char local_19c[100];
+    char *v1;
+    char *v3;
+    Club *v4;
+    Club *v5;
+    char *v7;
+    Club *v8;
+    Club *v9;
+    s32 v2 = ((NewsObject *)a1)->get_value(6);
+    v5 = (Club *)((NewsObject *)a1)->get_value(7);
+    v4 = (Club *)((NewsObject *)a1)->get_value(8);
+    v3 = (char *)((NewsObject *)a1)->get_value(9);
     if (a2 != 0) {
-        v11 = ((T *)a1)->fn_00785830(0);
-        v10 = ((T *)a1)->fn_00785830(1);
-        v6 = ((T *)a1)->fn_00785830(2);
-        v9 = ((T *)a1)->fn_00785830(3);
-        v8 = ((T *)a1)->fn_00785830(4);
-        v7 = ((T *)a1)->fn_00785830(5);
-        v12 = ((T *)a1)->fn_00785830(10);
-        v13 = ((T *)a1)->fn_00785830(11);
-        fn_0053e140(v9, v8, v7, (u32)local_138__0, 300, 1, v6);
-        fn_0053e140(v5, v4, v3, (u32)local_2c8__0, 300, 1, v2);
+        s32 v11 = ((NewsObject *)a1)->get_value(0);
+        s32 v10 = ((NewsObject *)a1)->get_value(1);
+        s32 v6 = ((NewsObject *)a1)->get_value(2);
+        v9 = (Club *)((NewsObject *)a1)->get_value(3);
+        v8 = (Club *)((NewsObject *)a1)->get_value(4);
+        v7 = (char *)((NewsObject *)a1)->get_value(5);
+        s32 v12 = ((NewsObject *)a1)->get_value(10);
+        s32 v13 = ((NewsObject *)a1)->get_value(11);
+        format_name_by_indexes(v9, v8, v7, local_138__0, 300, 1, v6);
+        format_name_by_indexes(v5, v4, v3, local_2c8__0, 300, 1, v2);
         if (v12 > v13) {
             Money o_frame(v12);
-            fn_00441c10((u32)local_19c, 100, ((T *)(u32)(u8 *)&o_frame)->fn_0043f460(6), 6);
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a950d4, *(s8 *)(v10 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v10 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v11 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v11 * 581 + *(s32 *)g_00ae23b4 + 82), v10 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)local_2c8__0, v11 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)local_138__0, (u32)local_19c);
+            format_money_amount(local_19c, 100, ((Cash *)(u8 *)&o_frame)->get_converted_amount(6), 6);
+            format_text(text_buffer, g_00a950d4, clubs[v10].short_name_gender, clubs[v10].short_name_gender, clubs[v11].short_name_gender, clubs[v11].short_name_gender, clubs[v10].short_name, local_2c8__0, clubs[v11].short_name, local_138__0, local_19c);
         } else {
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_00a95000, *(s8 *)(v10 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v10 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v11 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v11 * 581 + *(s32 *)g_00ae23b4 + 82), v10 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)local_2c8__0, v11 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)local_138__0);
+            format_text(text_buffer, g_00a95000, clubs[v10].short_name_gender, clubs[v10].short_name_gender, clubs[v11].short_name_gender, clubs[v11].short_name_gender, clubs[v10].short_name, local_2c8__0, clubs[v11].short_name, local_138__0);
         }
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-        ((T *)a3)->fn_004ae8a0(v11 * 581 + *(s32 *)g_00ae23b4 + 56, 2005, v11 * 581 + *(s32 *)g_00ae23b4);
-        ((T *)a3)->fn_004ae8a0(v10 * 581 + *(s32 *)g_00ae23b4 + 56, 2005, v10 * 581 + *(s32 *)g_00ae23b4);
-        if (fn_0053e990(v6 * 110 + *(s32 *)g_00ae23bc, v9, v8, v7, 0) != 0) {
-            ((T *)a3)->fn_004ae8a0((u32)local_138__0, 2007, v6 * 110 + *(s32 *)g_00ae23bc);
+        a3->set_text(text_buffer);
+        a3->add_replacement(clubs[v11].short_name, 2005, (s32)&clubs[v11]);
+        a3->add_replacement(clubs[v10].short_name, 2005, (s32)&clubs[v10]);
+        if (matches_person_identity((Person *)(v6 * 110 + *(s32 *)g_00ae23bc), v9, v8, v7, 0) != 0) {
+            a3->add_replacement(local_138__0, 2007, v6 * 110 + *(s32 *)g_00ae23bc);
         }
-        v1 = fn_0053e990(v2 * 110 + *(s32 *)g_00ae23bc, v5, v4, v3, 0);
+        v1 = (char *)matches_person_identity((Person *)(v2 * 110 + *(s32 *)g_00ae23bc), v5, v4, v3, 0);
         if (v1 != 0) {
-            v1 = ((T *)a3)->fn_004ae8a0((u32)local_2c8__0, 2007, v2 * 110 + *(s32 *)g_00ae23bc);
+            v1 = a3->add_replacement(local_2c8__0, 2007, v2 * 110 + *(s32 *)g_00ae23bc);
         }
     } else {
-        fn_0053e140(v5, v4, v3, (u32)local_2c8__0, 300, 5, v2);
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_00a94fc0, (u32)local_2c8__0);
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-        v1 = fn_0053e990(v2 * 110 + *(s32 *)g_00ae23bc, v5, v4, v3, 0);
+        format_name_by_indexes(v5, v4, v3, local_2c8__0, 300, 5, v2);
+        format_text(text_buffer, g_00a94fc0, local_2c8__0);
+        a3->set_text(text_buffer);
+        v1 = (char *)matches_person_identity((Person *)(v2 * 110 + *(s32 *)g_00ae23bc), v5, v4, v3, 0);
         if (v1 != 0) {
-            v1 = ((T *)a3)->fn_004ae8a0((u32)local_2c8__0, 2007, v2 * 110 + *(s32 *)g_00ae23bc);
+            v1 = a3->add_replacement(local_2c8__0, 2007, v2 * 110 + *(s32 *)g_00ae23bc);
         }
     }
     return v1;

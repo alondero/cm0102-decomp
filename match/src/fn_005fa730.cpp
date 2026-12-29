@@ -1,37 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_005fa730(s32, s16, s32, s32, s32);
-};
-
-u8 T::fn_005fa730(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5)
+u8 HostCountry::get_host_nations(s32 competition, s16 year, s32 first_out, s32 second_out, s32 allow_undecided)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v7;
-    s16 v3;
-    s16 v4;
-    s8 v5;
-    s16 v6;
-    v2 = *(s32 *)self;
-    v3 = *(s16 *)(self + 4);
-    for (v4 = 0; v4 < v3; v4++, v2 += 34) {
-            if (*(s32 *)v2 == a1) {
-                v6 = *(s16 *)(v2 + 4);
-                if (v6 == a2 || v6 == 0) {
-                    v5 = *(s8 *)(v2 + 30);
-                    if (v5 > -1) {
-                        *(s32 *)a3 = *(s32 *)(v2 + *(s8 *)(v2 + 30) * 8 + 6);
-                        v1 = *(s32 *)(v2 + *(s8 *)(v2 + 30) * 8 + 10);
-                    } else if (v5 == -3 || v5 == -1 || a5 != 0) {
-                        *(s32 *)a3 = *(s32 *)(v2 + 6);
-                        v1 = *(s32 *)(v2 + 10);
+    s32 value;
+    s32 value_2 = *(s32 *)this;
+    s16 host_count = this->host_count;
+    for (s16 i = 0; i < host_count; i++, value_2 += 34) {
+            if (*(s32 *)value_2 == competition) {
+                s16 value_3 = *(s16 *)(value_2 + 4);
+                if (value_3 == year || value_3 == 0) {
+                    s8 value_4 = *(s8 *)(value_2 + 30);
+                    if (value_4 > -1) {
+                        *(s32 *)first_out = *(s32 *)(value_2 + *(s8 *)(value_2 + 30) * 8 + 6);
+                        value = *(s32 *)(value_2 + *(s8 *)(value_2 + 30) * 8 + 10);
+                    } else if (value_4 == -3 || value_4 == -1 || allow_undecided != 0) {
+                        *(s32 *)first_out = *(s32 *)(value_2 + 6);
+                        value = *(s32 *)(value_2 + 10);
                     } else {
                         continue;
                     }
-                    *(s32 *)a4 = v1;
-                    return (*(s32 *)a3 != -1) + (v1 != -1);
+                    *(s32 *)second_out = value;
+                    return (*(s32 *)first_out != -1) + (value != -1);
                 }
             }
     }

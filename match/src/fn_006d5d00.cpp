@@ -1,20 +1,14 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_006d5d00(s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_006d6f70(s32, s32, s32, s32, s32, s32, s32);
-};
-
-u32 T::fn_006d5d00(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
+u32 MatchEng2::replace_last_event(s32 event_id, MatchEng *engine, s32 player, s32 team, s32 other_player, s32 other_team, s32 extra)
 {
-    s32 self = (s32)this;
-    if (*(s16 *)(self + 8) == 0) {
-        *(s16 *)(self + 8) = 11;
+    if (this->event_count == 0) {
+        this->event_count = 11;
     } else {
-        *(s16 *)(self + 8) = *(s16 *)(self + 8) - 1;
+        this->event_count--;
     }
-    if (*(s16 *)(self + 6) > 0 && *(s16 *)(self + *(s16 *)(self + 6) * 14 + 1810) == *(s16 *)(self + *(s16 *)(self + 8) * 14 + 48)) {
-        *(s16 *)(self + 6) = *(s16 *)(self + 6) - 1;
+    if (this->field_6 > 0 && *(s16 *)((s32)this + this->field_6 * 14 + 1810) == *(s16 *)((s32)this + this->event_count * 14 + 48)) {
+        this->field_6--;
     }
-    return ((T *)self)->fn_006d6f70(a1, a2, a3, a4, a5, a6, a7);
+    return add_match_event(event_id, engine, player, team, other_player, other_team, extra);
 }

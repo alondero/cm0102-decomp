@@ -1,56 +1,51 @@
-#include "match.h"
+#include "game.h"
 
-
-extern "C" u32 fn_0094f5c6(s32 a1)
+extern "C" u32 fn_0094f5c6(s32 value)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v1 = 0;
-    if ((s8)(a1 & 1) != 0) {
-        v1 = 16;
+    s32 result = 0;
+    if ((s8)(value & 1) != 0) {
+        result = 16;
     }
-    if ((s8)(a1 & 4) != 0) {
-        v1 = v1 | 8;
+    if ((s8)(value & 4) != 0) {
+        result = result | 8;
     }
-    if ((s8)(a1 & 8) != 0) {
-        v1 = v1 | 4;
+    if ((s8)(value & 8) != 0) {
+        result = result | 4;
     }
-    if ((s8)(a1 & 16) != 0) {
-        v1 = v1 | 2;
+    if ((s8)(value & 16) != 0) {
+        result = result | 2;
     }
-    if ((s8)(a1 & 32) != 0) {
-        v1 = v1 | 1;
+    if ((s8)(value & 32) != 0) {
+        result = result | 1;
     }
-    if ((s8)(a1 & 2) != 0) {
-        v1 = v1 | 0x80000;
+    if ((s8)(value & 2) != 0) {
+        result = result | 0x80000;
     }
-    v3 = (u16)a1;
-    v4 = v3 & 3072;
-    if (v4 != 0) {
-        if (v4 != 1024) {
-            if (v4 != 2048) {
-                if (v4 == 3072) {
-                    v1 = v1 | 768;
+    s32 value_2 = (u16)value;
+    s32 value_3 = value_2 & 3072;
+    if (value_3 != 0) {
+        if (value_3 != 1024) {
+            if (value_3 != 2048) {
+                if (value_3 == 3072) {
+                    result = result | 768;
                 }
             } else {
-                v1 = v1 | 512;
+                result = result | 512;
             }
         } else {
-            v1 = v1 | 256;
+            result = result | 256;
         }
     }
-    v2 = v3 & 768;
-    if (v2 != 0) {
-        if (v2 == 512) {
-            v1 = v1 | 0x10000;
+    s32 value_4 = value_2 & 768;
+    if (value_4 != 0) {
+        if (value_4 == 512) {
+            result = result | 0x10000;
         }
     } else {
-        v1 = v1 | 0x20000;
+        result = result | 0x20000;
     }
-    if ((a1 & 0x1000) != 0) {
-        return v1 | 0x40000;
+    if ((value & 0x1000) != 0) {
+        return result | 0x40000;
     }
-    return v1;
+    return result;
 }

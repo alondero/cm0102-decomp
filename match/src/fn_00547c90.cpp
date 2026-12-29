@@ -1,38 +1,36 @@
-#include "match.h"
+#include "game.h"
 
-
-u8 fn_00547c90(s32 a1, s32 a2)
+u8 count_disliked_people_at_club(Person *person, Club *club)
 {
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v1 = 0;
-    if (a1 != 0) {
-        v3 = *(s32 *)(a1 + 101);
-        v1 = 0;
-        if (v3 != 0) {
-            v1 = 0;
-            if (a2 != 0) {
-                v5 = *(s32 *)(v3 + 40);
-                v1 = 0;
-                if (v5 != 0) {
-                    v1 = 0;
-                    if (*(s32 *)(v5 + 57) == a2) {
-                        v1 = 1;
+    Person *disliked_staff;
+    Preferences *preferences_2;
+    Person *disliked_staff_2;
+    Person *disliked_staff_3;
+    s8 count = 0;
+    if (person != 0) {
+        preferences_2 = person->preferences;
+        count = 0;
+        if (preferences_2 != 0) {
+            count = 0;
+            if (club != 0) {
+                disliked_staff_3 = preferences_2->disliked_staff[0];
+                count = 0;
+                if (disliked_staff_3 != 0) {
+                    count = 0;
+                    if (disliked_staff_3->club == club) {
+                        count = 1;
                     }
                 }
-                v4 = *(s32 *)(v3 + 44);
-                if (v4 != 0 && *(s32 *)(v4 + 57) == a2) {
-                    v1 = v1 + 1;
+                disliked_staff_2 = preferences_2->disliked_staff[1];
+                if (disliked_staff_2 != 0 && disliked_staff_2->club == club) {
+                    count++;
                 }
-                v2 = *(s32 *)(v3 + 48);
-                if (v2 != 0 && *(s32 *)(v2 + 57) == a2) {
-                    v1 = v1 + 1;
+                disliked_staff = preferences_2->disliked_staff[2];
+                if (disliked_staff != 0 && disliked_staff->club == club) {
+                    count++;
                 }
             }
         }
     }
-    return v1;
+    return count;
 }

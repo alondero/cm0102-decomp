@@ -1,96 +1,70 @@
-#include "match.h"
-
-extern "C" u8 g_00a94cc4[];
-extern "C" u8 g_00a94d20[];
-extern "C" u8 g_00a94d84[];
-extern "C" u8 g_00a94e04[];
-extern "C" u8 g_00a94e8c[];
-extern "C" u8 g_00a94f30[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae23bc[];
-extern "C" u8 g_00de1f64[];
-void fn_0053e140(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0053e990(s32, s32, s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
+#include "game.h"
 struct T {
-    void fn_004ae660(s32);
-    s32 fn_004ae8a0(s32, s32, s32);
-    s32 fn_00785830(s32);
-    void fn_008d84e0(s32, s32, s32);
-    s8 fn_008e4ae0(s32, s32, s32, s32, s32, s32, s32, s32);
+    s8 build_refusal_reasons(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008e4ae0
 };
+extern "C" u8 g_00ae23bc[];
 
-void T::fn_008d84e0(s32 a1, s32 a2, s32 a3)
+void TransferManager::compose_offer_rejected_news(s32 news, s32 full_text, CompText *comp_text)
 {
-    s32 self = (s32)this;
-    u8 local_190[400];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s8 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    v4 = ((T *)a1)->fn_00785830(0);
-    v7 = ((T *)a1)->fn_00785830(1);
-    v6 = ((T *)a1)->fn_00785830(2);
-    v5 = ((T *)a1)->fn_00785830(3);
-    v3 = ((T *)a1)->fn_00785830(5);
-    v10 = ((T *)a1)->fn_00785830(6);
-    v11 = ((T *)a1)->fn_00785830(7);
-    v13 = ((T *)a1)->fn_00785830(8);
-    v12 = ((T *)a1)->fn_00785830(9);
-    if (a2 != 0) {
-        v8 = ((T *)a1)->fn_00785830(4);
+    char extra_text[400];
+    char *result;
+    char *value;
+    Club *value_2;
+    Club *value_3;
+    s32 person_id = ((NewsObject *)news)->get_value(0);
+    value_3 = (Club *)((NewsObject *)news)->get_value(1);
+    value_2 = (Club *)((NewsObject *)news)->get_value(2);
+    value = (char *)((NewsObject *)news)->get_value(3);
+    s32 buyer_id = ((NewsObject *)news)->get_value(5);
+    s8 loan_flag = ((NewsObject *)news)->get_value(6);
+    s32 fee = ((NewsObject *)news)->get_value(7);
+    s32 value_4 = ((NewsObject *)news)->get_value(8);
+    s32 value_5 = ((NewsObject *)news)->get_value(9);
+    if (full_text != 0) {
+        s32 seller_id = ((NewsObject *)news)->get_value(4);
         {
-            u8 local_2bc[300];
-            fn_0053e140(v7, v6, v5, (u32)local_2bc, 300, 1, v4);
-            *(s8 *)local_190 = 0;
-            v9 = ((T *)self)->fn_008e4ae0(v8, v3, v13, v12, v11, 0, 0, (u32)local_190);
-            if (v8 != -1) {
-                if (v10 == 1) {
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a94f30, *(s8 *)(*(s32 *)g_00ae23b4 + v8 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v8 * 581 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s32 *)g_00ae23b4 + v8 * 581 + 56, (u32)local_2bc, v3 * 581 + *(s32 *)g_00ae23b4 + 56);
+            char person_name[300];
+            format_name_by_indexes(value_3, value_2, value, person_name, 300, 1, person_id);
+            extra_text[0] = 0;
+            s8 has_extra = ((T *)this)->build_refusal_reasons(seller_id, buyer_id, value_4, value_5, fee, 0, 0, (u32)extra_text);
+            if (seller_id != -1) {
+                if (loan_flag == 1) {
+                    format_text(text_buffer, g_00a94f30, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name);
                 } else {
-                    if (v9 != 0) {
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_00a94e8c, *(s8 *)(*(s32 *)g_00ae23b4 + v8 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v8 * 581 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s32 *)g_00ae23b4 + v8 * 581 + 56, (u32)local_2bc, v3 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)local_190);
+                    if (has_extra != 0) {
+                        format_text(text_buffer, g_00a94e8c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name, extra_text);
                     } else {
-                        fn_0066f4e0((u32)g_00de1f64, (u32)g_00a94e04, *(s8 *)(*(s32 *)g_00ae23b4 + v8 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + v8 * 581 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s32 *)g_00ae23b4 + v8 * 581 + 56, (u32)local_2bc, v3 * 581 + *(s32 *)g_00ae23b4 + 56);
+                        format_text(text_buffer, g_00a94e04, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name);
                     }
                 }
             } else {
-                if (v9 != 0) {
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a94d84, *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), (u32)local_2bc, v3 * 581 + *(s32 *)g_00ae23b4 + 56, (u32)local_190);
+                if (has_extra != 0) {
+                    format_text(text_buffer, g_00a94d84, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name, extra_text);
                 } else {
-                    fn_0066f4e0((u32)g_00de1f64, (u32)g_00a94d20, *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), (u32)local_2bc, v3 * 581 + *(s32 *)g_00ae23b4 + 56);
+                    format_text(text_buffer, g_00a94d20, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
                 }
             }
-            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-            if (v8 > -1) {
-                ((T *)a3)->fn_004ae8a0(*(s32 *)g_00ae23b4 + v8 * 581 + 56, 2005, *(s32 *)g_00ae23b4 + v8 * 581);
+            comp_text->set_text(text_buffer);
+            if (seller_id > -1) {
+                comp_text->add_replacement(clubs[seller_id].short_name, 2005, (s32)&clubs[seller_id]);
             }
-            ((T *)a3)->fn_004ae8a0(v3 * 581 + *(s32 *)g_00ae23b4 + 56, 2005, v3 * 581 + *(s32 *)g_00ae23b4);
-            v2 = fn_0053e990(v4 * 110 + *(s32 *)g_00ae23bc, v7, v6, v5, 0);
-            if (v2 != 0) {
-                ((T *)a3)->fn_004ae8a0((u32)local_2bc, 2007, v4 * 110 + *(s32 *)g_00ae23bc);
+            comp_text->add_replacement(clubs[buyer_id].short_name, 2005, (s32)&clubs[buyer_id]);
+            s32 result_2 = matches_person_identity((Person *)(person_id * 110 + *(s32 *)g_00ae23bc), value_3, value_2, value, 0);
+            if (result_2 != 0) {
+                comp_text->add_replacement(person_name, 2007, person_id * 110 + *(s32 *)g_00ae23bc);
                 return;
             }
         }
         return;
     }
     {
-        u8 local_2bc_2[300];
-        fn_0053e140(v7, v6, v5, (u32)local_2bc_2, 300, 5, v4);
-        fn_0066f4e0((u32)g_00de1f64, (u32)g_00a94cc4, *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), *(s8 *)(v3 * 581 + *(s32 *)g_00ae23b4 + 82), (u32)local_2bc_2, v3 * 581 + *(s32 *)g_00ae23b4 + 56);
-        ((T *)a3)->fn_004ae660((u32)g_00de1f64);
-        if (fn_0053e990(v4 * 110 + *(s32 *)g_00ae23bc, v7, v6, v5, 0) != 0) {
-            ((T *)a3)->fn_004ae8a0((u32)local_2bc_2, 2007, v4 * 110 + *(s32 *)g_00ae23bc);
+        char short_person_name[300];
+        format_name_by_indexes(value_3, value_2, value, short_person_name, 300, 5, person_id);
+        format_text(text_buffer, g_00a94cc4, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
+        comp_text->set_text(text_buffer);
+        if (matches_person_identity((Person *)(person_id * 110 + *(s32 *)g_00ae23bc), value_3, value_2, value, 0) != 0) {
+            comp_text->add_replacement(short_person_name, 2007, person_id * 110 + *(s32 *)g_00ae23bc);
         }
     }
-    v1 = ((T *)a3)->fn_004ae8a0(v3 * 581 + *(s32 *)g_00ae23b4 + 56, 2005, v3 * 581 + *(s32 *)g_00ae23b4);
+    result = comp_text->add_replacement(clubs[buyer_id].short_name, 2005, (s32)&clubs[buyer_id]);
 }

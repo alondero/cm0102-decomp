@@ -1,256 +1,248 @@
-#include "match.h"
-
-void fn_00940160(s32);
-void fn_00940290(s32, s32, s32, s32, s32);
-void fn_00940820(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_00944250(s32, s32, s32);
-s32 fn_009443a0(s32, s32);
+#include "game.h"
 extern "C" s32 *memset(s32 *, s32, u32);
 
-u32 fn_0093fd10(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, u8 a8, s8 a9, s8 a10, s8 a11, s32 a12)
+u32 rasterize_outline(Finance *memory, s16 contour_count, s32 starts, s32 ends, s32 x_points, s32 y_points, s32 on_curve, u8 grey_levels, s8 dropout_mode, s8 fill_flag, s8 smear_flag, s32 curve_limit)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    v1 = fn_00944250(a1, 0x2226, 4);
-    *(s32 *)(v1 + 0x2222) = a1;
-    *(s8 *)(v1 + 0x2200) = a8;
-    *(s32 *)(v1 + 0x21fc) = 4;
-    if (a12 > 4) {
-        *(s32 *)(v1 + 0x21fc) = a12;
+    s32 raster;
+    s32 first;
+    s32 contour;
+    s32 control;
+    s32 point;
+    s32 next;
+    s32 last;
+    s32 control_y;
+    s32 ys;
+    s32 control_x;
+    s32 xs;
+    s32 start_y;
+    s32 middle_y;
+    s32 next_y;
+    s32 start_x;
+    s32 middle_x;
+    s32 next_x;
+    s32 flags;
+    s32 pass;
+    s32 saved_pass;
+    s32 top;
+    s32 first_row;
+    s32 bottom;
+    s32 rows;
+    s32 row_count;
+    s32 height;
+    s32 axis;
+    s32 high;
+    s32 value;
+    s32 *point_ptr;
+    s32 low;
+    s32 remaining;
+    s32 last_point;
+    s32 zero;
+    s32 needs_columns;
+    raster = allocate_cached_block(memory, 0x2226, 4);
+    *(s32 *)(raster + 0x2222) = (s32)memory;
+    *(s8 *)(raster + 0x2200) = grey_levels;
+    *(s32 *)(raster + 0x21fc) = 4;
+    if (curve_limit > 4) {
+        *(s32 *)(raster + 0x21fc) = curve_limit;
     }
-    if (*(s32 *)(v1 + 0x21fc) > 16) {
-        *(s32 *)(v1 + 0x21fc) = 16;
+    if (*(s32 *)(raster + 0x21fc) > 16) {
+        *(s32 *)(raster + 0x21fc) = 16;
     }
-    *(s8 *)(v1 + 0x2201) = a10;
-    *(s8 *)(v1 + 0x2202) = a11;
-    if (a11 == 0 && a8 <= 0) {
-        v34 = 0;
-        v35 = 0;
+    *(s8 *)(raster + 0x2201) = fill_flag;
+    *(s8 *)(raster + 0x2202) = smear_flag;
+    if (smear_flag == 0 && grey_levels <= 0) {
+        zero = 0;
+        needs_columns = 0;
     } else {
-        v35 = 1;
-        v34 = 0;
+        needs_columns = 1;
+        zero = 0;
     }
-    *(s8 *)(v1 + 0x2203) = v35;
-    *(s32 *)(v1 + 0x220c) = a3;
-    *(s16 *)(v1 + 0x2214) = a2;
-    *(s32 *)(v1 + 0x221a) = a6;
-    *(s32 *)(v1 + 0x2204) = v34;
-    *(s32 *)(v1 + 0x2208) = v34;
-    *(s32 *)(v1 + 0x2210) = a4;
-    *(s32 *)(v1 + 0x2216) = a5;
-    *(s32 *)(v1 + 0x221e) = a7;
-    *(s32 *)(v1 + 32) = v34;
-    v33 = *(s16 *)(a4 + a2 * 2 - 2);
-    v27 = 0;
-    do {
-        v28 = *(s32 *)a5;
-        v31 = v28;
-        if (v33 >= 1) {
-            v30 = a5 + 4;
-            v31 = v28;
-            v32 = v33;
+    *(s8 *)(raster + 0x2203) = needs_columns;
+    *(s32 *)(raster + 0x220c) = starts;
+    *(s16 *)(raster + 0x2214) = contour_count;
+    *(s32 *)(raster + 0x221a) = y_points;
+    *(s32 *)(raster + 0x2204) = zero;
+    *(s32 *)(raster + 0x2208) = zero;
+    *(s32 *)(raster + 0x2210) = ends;
+    *(s32 *)(raster + 0x2216) = x_points;
+    *(s32 *)(raster + 0x221e) = on_curve;
+    *(s32 *)(raster + 32) = zero;
+    last_point = ((s16 *)ends)[contour_count - 1];
+    for (axis = 0; axis < 2; axis++) {
+        high = *(s32 *)x_points;
+        low = high;
+        if (last_point >= 1) {
+            point_ptr = (s32 *)(x_points + 4);
+            low = high;
+            remaining = last_point;
             do {
-                v29 = *(s32 *)v30;
-                if (v29 > v28) {
-                    v28 = v29;
-                } else if (v29 < v31) {
-                    v31 = v29;
+                value = *point_ptr;
+                if (value > high) {
+                    high = value;
+                } else if (value < low) {
+                    low = value;
                 }
-                v30 = v30 + 4;
-                v32 = v32 - 1;
-            } while (v32 != 0);
+                point_ptr++;
+                remaining--;
+            } while (remaining != 0);
         }
-        if (v27 == 0) {
-            *(s32 *)(v1 + 52) = v31;
-            *(s32 *)(v1 + 56) = v28;
-            a5 = a6;
+        if (axis == 0) {
+            *(s32 *)(raster + 52) = low;
+            *(s32 *)(raster + 56) = high;
+            x_points = y_points;
         } else {
-            *(s32 *)(v1 + 60) = v31;
-            *(s32 *)(v1 + 64) = v28;
+            *(s32 *)(raster + 60) = low;
+            *(s32 *)(raster + 64) = high;
         }
-        v27 = v27 + 1;
-    } while (v27 < 2);
-    v21 = *(s32 *)(v1 + 56);
-    v23 = *(s32 *)(v1 + 52);
-    v19 = 0;
-    v26 = v21 - v23;
-    *(s32 *)(v1 + 68) = 0;
-    if (v26 >= 0xb504 || *(s32 *)(v1 + 64) - *(s32 *)(v1 + 60) >= 0xb504) {
-        *(s32 *)(v1 + 68) = 1;
+    }
+    top = *(s32 *)(raster + 56);
+    bottom = *(s32 *)(raster + 52);
+    pass = 0;
+    height = top - bottom;
+    *(s32 *)(raster + 68) = 0;
+    if (height >= 0xb504 || *(s32 *)(raster + 64) - *(s32 *)(raster + 60) >= 0xb504) {
+        *(s32 *)(raster + 68) = 1;
     }
     do {
-        v21 = v21 + 64 >> 6;
-        v22 = v23 - 64 >> 6;
-        v25 = v21 - v22 + 1;
-        if (v19 == 0 && *(s8 *)(v1 + 0x2203) == 0) {
-            v24 = 0;
+        top = top + 64 >> 6;
+        first_row = bottom - 64 >> 6;
+        row_count = top - first_row + 1;
+        if (pass == 0 && *(s8 *)(raster + 0x2203) == 0) {
+            rows = 0;
         } else {
-            if (v25 <= 32) {
-                if (v19 == 0) {
-                    v24 = v1 + 216;
-                    v20 = v19;
+            if (row_count <= 32) {
+                if (pass == 0) {
+                    rows = raster + 216;
+                    saved_pass = pass;
                 } else {
-                    v24 = v1 + 72;
-                    v20 = v19;
+                    rows = raster + 72;
+                    saved_pass = pass;
                 }
             } else {
-                v24 = fn_009443a0(a1, v25 * 4);
-                v20 = v19;
+                rows = allocate_guarded_memory(memory, row_count * 4);
+                saved_pass = pass;
             }
-            if (v25 > 0) {
-                memset((s32 *)v24, 0, v25 * 4);
-                v20 = v19;
+            if (row_count > 0) {
+                memset((s32 *)rows, 0, row_count * 4);
+                saved_pass = pass;
             }
-            v19 = v20;
-            if (v20 != 0) {
-                *(s32 *)(v1 + 204) = v24;
-                *(s32 *)(v1 + 208) = v22;
-                *(s32 *)(v1 + 200) = v24 - v22 * 4;
-                *(s32 *)(v1 + 212) = v21;
-                v19 = v20;
-                v23 = v22;
+            pass = saved_pass;
+            if (saved_pass != 0) {
+                *(s32 *)(raster + 204) = rows;
+                *(s32 *)(raster + 208) = first_row;
+                *(s32 *)(raster + 200) = rows - first_row * 4;
+                *(s32 *)(raster + 212) = top;
+                pass = saved_pass;
+                bottom = first_row;
                 goto L38_l;
             }
         }
-        *(s32 *)(v1 + 348) = v24;
-        *(s32 *)(v1 + 352) = v22;
-        v23 = *(s32 *)(v1 + 60);
-        *(s32 *)(v1 + 356) = v21;
-        v21 = *(s32 *)(v1 + 64);
-        *(s32 *)(v1 + 344) = v24 - v22 * 4;
+        *(s32 *)(raster + 348) = rows;
+        *(s32 *)(raster + 352) = first_row;
+        bottom = *(s32 *)(raster + 60);
+        *(s32 *)(raster + 356) = top;
+        top = *(s32 *)(raster + 64);
+        *(s32 *)(raster + 344) = rows - first_row * 4;
     L38_l:;
         ;
-        v19 = v19 + 1;
-    } while (v19 < 2);
-    *(s32 *)(v1 + 0x21f4) = 0;
-    fn_00940160(v1);
-    v3 = 0;
-    *(s32 *)(v1 + 28) = 0;
-    if (a9 != 3) {
-        v11 = *(s32 *)(v1 + 0x2216);
-        v9 = *(s32 *)(v1 + 0x221a);
-        v18 = *(s32 *)(v1 + 0x221e);
+        pass++;
+    } while (pass < 2);
+    *(s32 *)(raster + 0x21f4) = 0;
+    grow_edge_pool(raster);
+    contour = 0;
+    *(s32 *)(raster + 28) = 0;
+    if (dropout_mode != 3) {
+        xs = *(s32 *)(raster + 0x2216);
+        ys = *(s32 *)(raster + 0x221a);
+        flags = *(s32 *)(raster + 0x221e);
     L41_l:;
         ;
         while (1) {
         L42_l:;
             ;
             while (1) {
-                if (v3 < *(s16 *)(v1 + 0x2214)) {
-                    v2 = *(s16 *)(*(s32 *)(v1 + 0x220c) + v3 * 2);
-                    v7 = *(s16 *)(*(s32 *)(v1 + 0x2210) + v3 * 2);
-                    if (*(s8 *)(v2 + v18) != 0) {
-                        v4 = -1;
-                        v8 = 0;
-                        v10 = 0;
-                        v15 = *(s32 *)(v11 + v2 * 4);
-                        v12 = *(s32 *)(v9 + v2 * 4);
-                        v5 = v2;
+                if (contour < *(s16 *)(raster + 0x2214)) {
+                    first = ((s16 *)*(s32 *)(raster + 0x220c))[contour];
+                    last = ((s16 *)*(s32 *)(raster + 0x2210))[contour];
+                    if (*(s8 *)(first + flags) != 0) {
+                        control = -1;
+                        control_y = 0;
+                        control_x = 0;
+                        start_x = ((s32 *)xs)[first];
+                        start_y = ((s32 *)ys)[first];
+                        point = first;
                     } else {
-                        v10 = *(s32 *)(v11 + v2 * 4);
-                        v8 = *(s32 *)(v9 + v2 * 4);
-                        v15 = *(s32 *)(v11 + v7 * 4);
-                        v12 = *(s32 *)(v9 + v7 * 4);
-                        if (*(s8 *)(v7 + v18) == 0) {
-                            v15 = v15 + v10 + 1 >> 1;
-                            v12 = v8 + v12 + 1 >> 1;
+                        control_x = ((s32 *)xs)[first];
+                        control_y = ((s32 *)ys)[first];
+                        start_x = ((s32 *)xs)[last];
+                        start_y = ((s32 *)ys)[last];
+                        if (*(s8 *)(last + flags) == 0) {
+                            start_x = start_x + control_x + 1 >> 1;
+                            start_y = control_y + start_y + 1 >> 1;
                         }
-                        v5 = v7;
-                        v4 = v2;
+                        point = last;
+                        control = first;
                     }
                     while (1) {
-                        if (v4 >= 0) {
+                        if (control >= 0) {
                             while (1) {
-                                v6 = v4 + 1;
-                                if (v6 > v7) {
-                                    v6 = v2;
+                                next = control + 1;
+                                if (next > last) {
+                                    next = first;
                                 }
-                                v17 = *(s32 *)(v11 + v6 * 4);
-                                v14 = *(s32 *)(v9 + v6 * 4);
-                                if (*(s8 *)(v6 + v18) == 0) {
-                                    v16 = v17 + v10 + 1 >> 1;
-                                    v13 = v14 + v8 + 1 >> 1;
-                                    fn_00940820(v1, v15, v12, v10, v8, v16, v13);
-                                    if (v6 != v2) {
-                                        v15 = v16;
-                                        v12 = v13;
-                                        v10 = v17;
-                                        v8 = v14;
-                                        if (v6 < 0) {
+                                next_x = ((s32 *)xs)[next];
+                                next_y = ((s32 *)ys)[next];
+                                if (*(s8 *)(next + flags) == 0) {
+                                    middle_x = next_x + control_x + 1 >> 1;
+                                    middle_y = next_y + control_y + 1 >> 1;
+                                    add_curve_edges(raster, start_x, start_y, control_x, control_y, middle_x, middle_y);
+                                    if (next != first) {
+                                        start_x = middle_x;
+                                        start_y = middle_y;
+                                        control_x = next_x;
+                                        control_y = next_y;
+                                        if (next < 0) {
                                             break;
                                         }
-                                        v4 = v6;
+                                        control = next;
                                     } else {
                                         goto L65_l;
                                     }
                                 } else {
-                                    fn_00940820(v1, v15, v12, v10, v8, v17, v14);
-                                    if (v6 != v2) {
-                                        v16 = v17;
-                                        v13 = v14;
-                                        v4 = v6;
+                                    add_curve_edges(raster, start_x, start_y, control_x, control_y, next_x, next_y);
+                                    if (next != first) {
+                                        middle_x = next_x;
+                                        middle_y = next_y;
+                                        control = next;
                                         break;
                                     }
                                     goto L65_l;
                                 }
                             }
-                            v5 = v4;
-                            v12 = v13;
-                            v15 = v16;
+                            point = control;
+                            start_y = middle_y;
+                            start_x = middle_x;
                             goto L58_l;
                         L65_l:;
                             ;
-                            v3 = v3 + 1;
+                            contour++;
                             goto L42_l;
                         }
                     L58_l:;
                         ;
                         while (1) {
-                            v4 = v5 + 1;
-                            if (v4 > v7) {
-                                v4 = v2;
+                            control = point + 1;
+                            if (control > last) {
+                                control = first;
                             }
-                            v10 = *(s32 *)(v11 + v4 * 4);
-                            v8 = *(s32 *)(v9 + v4 * 4);
-                            if (*(s8 *)(v4 + v18) != 0) {
-                                fn_00940290(v1, v15, v12, v10, v8);
-                                if (v4 != v2) {
-                                    v5 = v4;
-                                    v15 = v10;
-                                    v12 = v8;
+                            control_x = ((s32 *)xs)[control];
+                            control_y = ((s32 *)ys)[control];
+                            if (*(s8 *)(control + flags) != 0) {
+                                add_line_edges(raster, start_x, start_y, control_x, control_y);
+                                if (control != first) {
+                                    point = control;
+                                    start_x = control_x;
+                                    start_y = control_y;
                                 } else {
                                     goto L66_l;
                                 }
@@ -258,12 +250,12 @@ u32 fn_0093fd10(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, u8 a8, s
                                 break;
                             }
                         }
-                        if (v4 != v2) {
+                        if (control != first) {
                             continue;
                         }
                     L66_l:;
                         ;
-                        v3 = v3 + 1;
+                        contour++;
                         goto L41_l;
                     }
                     goto L65_l;
@@ -273,5 +265,5 @@ u32 fn_0093fd10(s32 a1, s16 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, u8 a8, s
             break;
         }
     }
-    return v1;
+    return raster;
 }

@@ -1,18 +1,15 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    void fn_007672e0(s16);
+    void start_new_year(s16);  // fn_007672e0
 };
 
-void T::fn_007672e0(s16 a1)
+void T::start_new_year(s16 year)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (*(s8 *)(self + 161) > 0 && a1 != *(s16 *)(self + 38)) {
-        for (v1 = 0; v1 < *(s8 *)(self + 161); v1 = v1 + 1) {
-            *(s16 *)(self + v1 * 11 + 38) += 1;
-            *(s32 *)(self + v1 * 11 + 29) = -1;
-            *(s32 *)(self + v1 * 11 + 33) = -1;
+    if (*(s8 *)((s32)this + 161) > 0 && year != *(s16 *)((s32)this + 38)) {
+        for (s32 i = 0; i < *(s8 *)((s32)this + 161); i++) {
+            *(s16 *)((s32)this + i * 11 + 38) += 1;
+            *(s32 *)((s32)this + i * 11 + 29) = -1;
+            *(s32 *)((s32)this + i * 11 + 33) = -1;
         }
     }
 }

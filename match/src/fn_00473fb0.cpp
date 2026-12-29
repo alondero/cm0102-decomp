@@ -1,49 +1,30 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-s32 fn_0053b900(s32);
-void fn_005a0650(s8, s32, s32, s8);
-s32 fn_007615d0(s32);
-s32 fn_007643d0(s32);
-struct T {
-    s32 fn_007ff010(s32);
-};
-
-s32 fn_00473fb0(s32 a1)
+s32 click_tournament_entrants(s32 item)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    v5 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    v4 = *(s32 *)v5;
-    v10 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v10 == 2) {
-        *(s32 *)(v5 + 41) = 0;
-        *(s32 *)(v5 + 45) = 0;
+    Club *host;
+    s32 tournament = screens.get_page_value(0);
+    host = (Club *)*(s32 *)tournament;
+    s32 value = row_first_or_usual((u32)&screens, (s16)item);
+    if (value == 2) {
+        *(s32 *)(tournament + 41) = 0;
+        *(s32 *)(tournament + 45) = 0;
         return -9;
     }
-    v6 = row_first_or_usual((u32)g_00b74450, (s16)a1);
-    if (v6 == 1) {
-        v3 = v4 + 83;
-        if (fn_0053b900(v4) != 0) {
-            fn_005a0650(1, *(s32 *)(*(s32 *)v3 + 113), *(s32 *)v3, 2);
+    s32 value_2 = row_first_or_usual((u32)&screens, (s16)item);
+    if (value_2 == 1) {
+        s32 value_3 = (s32)&host->nation;
+        if (is_human_club(host) != 0) {
+            open_friendly_picker(1, (Continent *)*(s32 *)(*(s32 *)value_3 + 113), (Nation *)*(s32 *)value_3, 2);
             return -4;
         }
-        fn_005a0650(3, *(s32 *)(*(s32 *)v3 + 113), *(s32 *)v3, 1);
+        open_friendly_picker(3, (Continent *)*(s32 *)(*(s32 *)value_3 + 113), (Nation *)*(s32 *)value_3, 1);
         return -4;
     }
-    v2 = fn_007615d0(a1);
-    if (v2 == 0) {
-        v1 = fn_007643d0(a1);
-        return v1;
+    s32 result = run_menubar_action(item);
+    if (result == 0) {
+        s32 result_2 = follow_screen_link(item);
+        return result_2;
     }
-    return v2;
+    return result;
 }

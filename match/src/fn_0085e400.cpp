@@ -1,7 +1,5 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0085e400()
+void destroy_default_date()
 {
-
 }

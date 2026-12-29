@@ -1,35 +1,24 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009b549c[];
-extern "C" u8 g_009b54d0[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00de1f64[];
-void fn_0066f4e0(s32, s32, ...);
-struct T {
-    void fn_0048c6d0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_007f3080(s32, s32, s8, s32, s32, s32, s32, s32, s32, s32);
-};
-
-void T::fn_007f3080(s32 a1, s32 a2, s8 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10)
+void ArgSecond::write_outcome_news_sco_second(s32 club_id, s32 outcome, s8 stage, s32 value, s32 stage_id, s32 round, s32 value_2, s32 leg, s32 champions, CompText *text_out)
 {
-    s32 self = (s32)this;
-    if (a3 == -1) {
-        if ((s8)a2 == 1) {
-            if (a9 != 0) {
-                fn_0066f4e0((u32)g_00de1f64, (u32)g_009b54d0, *(s8 *)(*(s32 *)g_00ae23b4 + a1 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + a1 * 581 + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s32 *)g_00ae23b4 + a1 * 581 + 56, *(s32 *)(self + 4) + 56);
+    if (stage == -1) {
+        if ((s8)outcome == 1) {
+            if (champions != 0) {
+                format_text(text_buffer, g_009b54d0, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_id].short_name, this->competition->short_name);
                 return;
             }
-            fn_0066f4e0((u32)g_00de1f64, (u32)g_009b549c, *(s8 *)(*(s32 *)g_00ae23b4 + a1 * 581 + 82), *(s8 *)(*(s32 *)g_00ae23b4 + a1 * 581 + 82), *(s32 *)g_00ae23b4 + a1 * 581 + 56);
+            format_text(text_buffer, g_009b549c, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[club_id].short_name);
             return;
         }
-        ((T *)self)->fn_0048c6d0(a1, a2, -1, a4, a5, a6, 0, a8, a9, a10);
+        format_league_fate_news(club_id, outcome, -1, value, stage_id, round, 0, leg, champions, text_out);
         return;
     }
-    if (a3 == 0) {
-        ((T *)self)->fn_0048c6d0(a1, a2, 0, a4, a5, a6, 0, a8, a9, a10);
+    if (stage == 0) {
+        format_league_fate_news(club_id, outcome, 0, value, stage_id, round, 0, leg, champions, text_out);
         return;
     }
-    if (a3 == 1) {
-        ((T *)self)->fn_0048c6d0(a1, a2, 1, a4, a5, a6, 0, a8, a9, a10);
+    if (stage == 1) {
+        format_league_fate_news(club_id, outcome, 1, value, stage_id, round, 0, leg, champions, text_out);
     }
 }

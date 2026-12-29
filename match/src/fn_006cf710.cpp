@@ -4,18 +4,16 @@
 struct E { u8 pad[25]; s8 b; u8 pad2[27]; s16 w; u8 pad3[391]; };
 #pragma pack(pop)
 struct T {
-    void fn_006cf710(s8, s16);
+    void add_stat_to_team(s8, s16);  // fn_006cf710
 };
 
-void T::fn_006cf710(s8 a1, s16 a2)
+void T::add_stat_to_team(s8 team, s16 amount)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    E *p = (E *)(self + a1 * 0x22d8 + 0x4796);
-    for (v2 = 0; v2 < 20; v2++, p++) {
+    E *p = (E *)(self + team * 0x22d8 + 0x4796);
+    for (s32 i = 0; i < 20; i++, p++) {
         if (p->b >= 0) {
-            p->w += a2;
+            p->w += amount;
         }
     }
 }

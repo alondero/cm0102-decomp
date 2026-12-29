@@ -1,279 +1,263 @@
-#include "match.h"
-
-extern "C" u8 g_00ae1050[];
-extern "C" s32 g_00ae2d0c;
+#include "game.h"
 extern "C" s32 g_00de1f54;
-s8 fn_00544410(s32, s32);
-s32 fn_005444a0(s32, s32);
-s32 fn_00544520(s32, s32);
-s32 fn_00547810(s32, s32);
-s32 fn_00547840(s32, s32);
-void fn_00547af0(s32, s32, s32);
-s32 fn_0090cfc0(s32);
-struct T {
-    s32 fn_004cf5f0(s32, s32);
-    u32 fn_00735870(s32, s32, s32);
-    double fn_00736720(s32, s32, s32, s32, s32, s32);
-    s32 fn_00849ce0(s32, s32, s32, s32);
-    s32 fn_00866f60();
-};
-
 #pragma optimize("p", on)
-u32 T::fn_00735870(s32 a1, s32 a2, s32 a3)
+namespace here {
+    s8 fn_00544410(s32, s32);
+}
+
+u32 Media::choose_manager_response(Person *manager, Person *person, s32 topic)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s8 v35;
-    s32 v36;
-    s32 v37;
-    s32 v38;
-    s8 v39;
-    s32 v40;
-    s32 v41;
-    s32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    s32 v62;
-    s32 v63;
-    s32 v64;
-    s32 v65;
-    s8 v66;
-    s32 v67;
-    s8 v68;
-    s8 v69;
-    if (a1 != 0 && *(s32 *)(a1 + 105) != 0 && (a2 == 0 || *(s32 *)(a2 + 97) != 0) && a1 != a2) {
-        v3 = *(s32 *)(a1 + 57);
-        if (v3 == 0) {
-            v3 = *(s32 *)(a1 + 36);
-            if (v3 == 0) {
+    s8 *contract;
+    s8 result;
+    Club *club;
+    s32 result_2;
+    s32 result_3;
+    s32 result_4;
+    s32 result_5;
+    s32 score;
+    s32 result_6;
+    s32 result_7;
+    s32 result_8;
+    s32 result_9;
+    s32 result_10;
+    s32 result_11;
+    s32 shortlist_slot;
+    s8 value;
+    s32 result_12;
+    s32 result_13;
+    s32 result_14;
+    s32 result_15;
+    s32 result_16;
+    s32 result_17;
+    s32 result_18;
+    s32 result_19;
+    s32 result_20;
+    s32 result_21;
+    s32 value_2;
+    s32 value_3;
+    s32 result_22;
+    s32 value_4;
+    s32 result_23;
+    s32 result_24;
+    s32 result_25;
+    s32 result_26;
+    s8 value_5;
+    s32 result_27;
+    s32 result_28;
+    s32 result_29;
+    s8 value_6;
+    s32 result_30;
+    s32 result_31;
+    s32 result_32;
+    s32 result_33;
+    s32 result_34;
+    s32 result_35;
+    s32 result_36;
+    s32 result_37;
+    s32 result_38;
+    s32 result_39;
+    s32 result_40;
+    s32 limit;
+    s32 result_41;
+    s32 result_42;
+    s32 value_7;
+    NonPlayer *non_player;
+    s32 result_43;
+    s32 result_44;
+    s32 result_45;
+    s32 result_46;
+    s32 result_47;
+    s32 result_48;
+    s32 result_49;
+    s32 result_50;
+    s32 result_51;
+    s32 result_52;
+    s8 professionalism;
+    s32 result_53;
+    s8 professionalism_2;
+    s8 value_8;
+    if (manager != 0 && manager->non_player != 0 && (person == 0 || person->player != 0) && manager != person) {
+        club = manager->club;
+        if (club == 0) {
+            club = (Club *)manager->national_job_nation;
+            if (club == 0) {
                 goto L208_l;
             }
         }
-        v1 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5f0(a2, v3);
-        if (v1 != 0) {
-            v8 = a1;
-            if (a2 != 0) {
-                v8 = (s32)(((T *)self)->fn_00736720(a2, v3, v1, a3, 3, 0) * 5.0);
+        contract = (s8 *)contract_manager_2->find_contract_with_club(person, club);
+        if (contract != 0) {
+            score = (s32)manager;
+            if (person != 0) {
+                score = (s32)(rate_player_for_comment(person, club, (Club *)contract, topic, 3, 0) * 5.0);
             }
-            if ((s16)a3 == 131) {
-                v69 = *(s8 *)(v1 + 79) & 240;
-                if (v69 != 16 && v69 != 32 && (v69 != 48 || *(s8 *)(v1 + 63) <= 1)) {
-                    if (*(s16 *)(*(s32 *)(a2 + 97) + 11) < 0x1482) {
-                        if (fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 20)) <= 15) {
-                        } else {
+            if ((s16)topic == 131) {
+                value_8 = contract[79] & 240;
+                if (value_8 != 16 && value_8 != 32 && (value_8 != 48 || contract[63] <= 1)) {
+                    if (person->player->current_reputation < 0x1482) {
+                        if (here::fn_00544410((s32)manager->non_player, manager->non_player->discipline) > 15) {
                             goto L152_l;
                         }
                     }
-                    if ((s8)(*(s8 *)(v1 + 79) & 240) == 112 && fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 20)) > 10) {
+                    if ((s8)(contract[79] & 240) == 112 && here::fn_00544410((s32)manager->non_player, manager->non_player->discipline) > 10) {
                         goto L152_l;
                     }
-                    return fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25))) != 0 ? 1 : 3;
+                    return random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) != 0 ? 1 : 3;
                 }
             } else {
-                if ((s16)a3 == 130) {
-                    if (fn_00547840(a2, a1) != 0) {
-                        v68 = *(s8 *)(a1 + 91);
-                        if (v68 < 15 && fn_0090cfc0(v68) == 0) {
-                            v67 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)));
-                            if (v67 < fn_0090cfc0(20)) {
+                if ((s16)topic == 130) {
+                    if (is_disliked_person_of(person, manager) != 0) {
+                        professionalism_2 = manager->professionalism;
+                        if (professionalism_2 < 15 && random_below(professionalism_2) == 0) {
+                            result_53 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
+                            if (result_53 < random_below(20)) {
                                 goto L152_l;
                             }
                         }
-                        v66 = *(s8 *)(a1 + 91);
-                        if (v66 > 14 && fn_0090cfc0(v66) > 10) {
-                            v65 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)));
-                            v64 = fn_0090cfc0(20);
+                        professionalism = manager->professionalism;
+                        if (professionalism > 14 && random_below(professionalism) > 10) {
+                            result_52 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
+                            result_51 = random_below(20);
                         } else {
                             goto L208_l;
                         }
-                    } else if (fn_00547810(a2, a1) != 0) {
-                        v63 = fn_0090cfc0(*(s8 *)(a1 + 91));
-                        if (v63 < fn_0090cfc0(10)) {
-                            v65 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)));
-                            v64 = fn_0090cfc0(15);
+                    } else if (is_favourite_person_of(person, manager) != 0) {
+                        result_50 = random_below(manager->professionalism);
+                        if (result_50 < random_below(10)) {
+                            result_52 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
+                            result_51 = random_below(15);
                         } else {
                             goto L208_l;
                         }
                     } else {
-                        if (*(s8 *)(a1 + 93) < 6 && *(s8 *)(a1 + 93) < fn_0090cfc0(20)) {
+                        if (manager->temperament < 6 && manager->temperament < random_below(20)) {
                             goto L33_l;
                         }
-                        v62 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)));
-                        if (v62 <= fn_0090cfc0(20)) {
-                            if (*(s8 *)(a1 + 92) > 15 && *(s8 *)(a1 + 92) > fn_0090cfc0(10)) {
+                        result_49 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
+                        if (result_49 <= random_below(20)) {
+                            if (manager->sportsmanship > 15 && manager->sportsmanship > random_below(10)) {
                                 goto L42_l;
                             }
                             goto L208_l;
                         }
                         goto L33_l;
                     }
-                } else if ((s16)a3 != 31) {
-                    if (fn_00547840(a2, a1) != 0 && v8 < 5) {
-                        if (fn_0090cfc0(*(s8 *)(a1 + 91)) == 0) {
-                            v61 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)));
-                            if (v61 < fn_0090cfc0(20)) {
+                } else if ((s16)topic != 31) {
+                    if (is_disliked_person_of(person, manager) != 0 && score < 5) {
+                        if (random_below(manager->professionalism) == 0) {
+                            result_48 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
+                            if (result_48 < random_below(20)) {
                                 return 2;
                             }
                             goto L208_l;
                         }
                         goto L208_l;
                     }
-                    if (fn_00547810(a2, a1) != 0 && v8 > -5) {
-                        v60 = fn_0090cfc0(*(s8 *)(a1 + 91));
-                        if (v60 < fn_0090cfc0(10)) {
-                            v59 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)));
-                            if (v59 < fn_0090cfc0(20)) {
+                    if (is_favourite_person_of(person, manager) != 0 && score > -5) {
+                        result_47 = random_below(manager->professionalism);
+                        if (result_47 < random_below(10)) {
+                            result_46 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
+                            if (result_46 < random_below(20)) {
                                 return 1;
                             }
                             goto L208_l;
                         }
                         goto L208_l;
                     }
-                    if ((s16)a3 != 60 && (s16)a3 != 61) {
-                        v30 = (s16)a3;
-                        if (v30 >= 40 && v30 <= 59) {
-                            v58 = fn_0090cfc0(*(s8 *)(a2 + 91));
-                            v57 = fn_0090cfc0(20);
-                            v55 = *(s32 *)(a1 + 105);
-                            v54 = v55 + 25;
-                            if (v58 > v57) {
-                                v56 = fn_0090cfc0(fn_00544410(v55, *(s8 *)v54));
-                                if (v56 <= fn_0090cfc0(-v8 + 20)) {
-                                    if (fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25))) == 0 && v8 < 10) {
+                    if ((s16)topic != 60 && (s16)topic != 61) {
+                        value_4 = (s16)topic;
+                        if (value_4 >= 40 && value_4 <= 59) {
+                            result_45 = random_below(person->professionalism);
+                            result_44 = random_below(20);
+                            non_player = manager->non_player;
+                            value_7 = (s32)&non_player->man_handling;
+                            if (result_45 > result_44) {
+                                result_43 = random_below(here::fn_00544410((s32)non_player, *(s8 *)value_7));
+                                if (result_43 <= random_below(-score + 20)) {
+                                    if (random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0 && score < 10) {
                                         return 2;
                                     }
                                     goto L208_l;
                                 }
                                 goto L33_l;
                             }
-                            v53 = fn_0090cfc0(fn_00544410(v55, *(s8 *)v54));
-                            if (v53 > fn_0090cfc0(10)) {
-                                if (*(s8 *)(*(s32 *)(a2 + 97) + 68) != 0) {
-                                    v52 = fn_0090cfc0(-((*(u8 *)(*(s32 *)a2 * 79 + g_00ae2d0c + 11) >> 7) * 20) + 40);
-                                    if (fn_0090cfc0(*(u8 *)(*(s32 *)a2 * 79 + g_00ae2d0c + 10)) > v52) {
-                                        v51 = 1;
+                            result_42 = random_below(here::fn_00544410((s32)non_player, *(s8 *)value_7));
+                            if (result_42 > random_below(10)) {
+                                if (person->player->work_rate != 0) {
+                                    result_41 = random_below(-((*(u8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 11) >> 7) * 20) + 40);
+                                    if (random_below(*(u8 *)(*(s32 *)person * 79 + (s32)person_contract_index + 10)) > result_41) {
+                                        limit = 1;
                                         goto L70_l;
                                     }
                                 }
-                                v51 = 0;
+                                limit = 0;
                             L70_l:;
                                 ;
-                                if (fn_0090cfc0(v51) == 0 && v8 < 10) {
+                                if (random_below(limit) == 0 && score < 10) {
                                     goto L152_l;
                                 }
                             }
-                            if (fn_0090cfc0(*(s8 *)(*(s32 *)(a2 + 97) + 69)) == 0) {
+                            if (random_below(person->player->morale) == 0) {
                                 goto L33_l;
                             }
-                            v65 = fn_0090cfc0(*(s8 *)(a1 + 89));
-                            v64 = fn_0090cfc0(-v8 + 20);
+                            result_52 = random_below(manager->loyalty);
+                            result_51 = random_below(-score + 20);
                         } else {
-                            if ((s16)a3 != 0 && (s16)a3 != 13 && (s16)a3 != 17 && (s16)a3 != 82 && (s16)a3 != 35 && (s16)a3 != 14 && (s16)a3 != 2 && (s16)a3 != 33 && (s16)a3 != 34 && (s16)a3 != 9 && (s16)a3 != 12) {
-                                if ((s16)a3 != 8 && (s16)a3 != 37) {
-                                    if ((s16)a3 == 1) {
-                                        if (fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25))) == 0) {
-                                            v50 = fn_0090cfc0(*(s8 *)(a1 + 93));
-                                            if (v50 < fn_0090cfc0(10)) {
-                                                v49 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29));
-                                                if (v49 < fn_0090cfc0(5) && fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25))) == 0) {
+                            if ((s16)topic != 0 && (s16)topic != 13 && (s16)topic != 17 && (s16)topic != 82 && (s16)topic != 35 && (s16)topic != 14 && (s16)topic != 2 && (s16)topic != 33 && (s16)topic != 34 && (s16)topic != 9 && (s16)topic != 12) {
+                                if ((s16)topic != 8 && (s16)topic != 37) {
+                                    if ((s16)topic == 1) {
+                                        if (random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0) {
+                                            result_40 = random_below(manager->temperament);
+                                            if (result_40 < random_below(10)) {
+                                                result_39 = random_below(manager->non_player->patience);
+                                                if (result_39 < random_below(5) && random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0) {
                                                     return 2;
                                                 }
                                             }
                                         }
-                                        v26 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)) + *(s8 *)(*(s32 *)(a1 + 105) + 29) + *(s8 *)(a1 + 89));
-                                        v25 = fn_0090cfc0(30);
-                                    } else if ((s16)a3 != 30 && (s16)a3 != 32) {
-                                        if ((s16)a3 != 99 && (s16)a3 != 98 && (s16)a3 != 93 && (s16)a3 != 63 && (s16)a3 != 95 && (s16)a3 != 96 && (s16)a3 != 67 && (s16)a3 != 92 && (s16)a3 != 90 && (s16)a3 != 68 && (s16)a3 != 91 && (s16)a3 != 66 && (s16)a3 != 97 && (s16)a3 != 64 && (s16)a3 != 65) {
-                                            if ((s16)a3 != 3 && (s16)a3 != 4) {
-                                                if ((s16)a3 == 5) {
-                                                    if (fn_0090cfc0(*(s8 *)(a1 + 89)) != 0 && fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25))) != 0 && fn_0090cfc0(*(s8 *)(a2 + 91)) != 0) {
-                                                        v48 = fn_0090cfc0(v8);
-                                                        if (v48 > fn_0090cfc0(-5)) {
+                                        result_21 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling) + manager->non_player->patience + manager->loyalty);
+                                        result_20 = random_below(30);
+                                    } else if ((s16)topic != 30 && (s16)topic != 32) {
+                                        if ((s16)topic != 99 && (s16)topic != 98 && (s16)topic != 93 && (s16)topic != 63 && (s16)topic != 95 && (s16)topic != 96 && (s16)topic != 67 && (s16)topic != 92 && (s16)topic != 90 && (s16)topic != 68 && (s16)topic != 91 && (s16)topic != 66 && (s16)topic != 97 && (s16)topic != 64 && (s16)topic != 65) {
+                                            if ((s16)topic != 3 && (s16)topic != 4) {
+                                                if ((s16)topic == 5) {
+                                                    if (random_below(manager->loyalty) != 0 && random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) != 0 && random_below(person->professionalism) != 0) {
+                                                        result_38 = random_below(score);
+                                                        if (result_38 > random_below(-5)) {
                                                             goto L33_l;
                                                         }
                                                     }
-                                                    if (fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25))) == 0) {
-                                                        v47 = fn_0090cfc0(*(s8 *)(a2 + 90));
-                                                        if (v47 < fn_0090cfc0(10)) {
-                                                            v32 = fn_0090cfc0(v8);
-                                                            v31 = fn_0090cfc0(-5);
+                                                    if (random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0) {
+                                                        result_37 = random_below(person->pressure);
+                                                        if (result_37 < random_below(10)) {
+                                                            result_24 = random_below(score);
+                                                            result_23 = random_below(-5);
                                                         } else {
                                                             goto L208_l;
                                                         }
                                                     } else {
                                                         goto L208_l;
                                                     }
-                                                } else if ((s16)a3 == 6) {
-                                                    if (fn_0090cfc0(*(s8 *)(a1 + 89)) != 0) {
-                                                        v46 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 31));
-                                                        if (v46 > fn_0090cfc0(10)) {
-                                                            v45 = fn_0090cfc0(*(s8 *)(a2 + 91));
-                                                            if (v45 > fn_0090cfc0(5)) {
-                                                                v44 = fn_0090cfc0(*(s8 *)(*(s32 *)(a2 + 97) + 37));
-                                                                if (v44 < fn_0090cfc0(30)) {
-                                                                    v43 = fn_0090cfc0(v8);
-                                                                    if (v43 > fn_0090cfc0(-5)) {
+                                                } else if ((s16)topic == 6) {
+                                                    if (random_below(manager->loyalty) != 0) {
+                                                        result_36 = random_below(manager->non_player->pressing);
+                                                        if (result_36 > random_below(10)) {
+                                                            result_35 = random_below(person->professionalism);
+                                                            if (result_35 > random_below(5)) {
+                                                                result_34 = random_below(person->player->dirtiness);
+                                                                if (result_34 < random_below(30)) {
+                                                                    result_33 = random_below(score);
+                                                                    if (result_33 > random_below(-5)) {
                                                                         goto L33_l;
                                                                     }
                                                                 }
                                                             }
                                                         }
                                                     }
-                                                    if (fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25))) == 0 && fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 31)) == 0) {
-                                                        v42 = fn_0090cfc0(*(s8 *)(*(s32 *)(a2 + 97) + 37));
-                                                        if (v42 > fn_0090cfc0(50)) {
-                                                            v32 = fn_0090cfc0(v8);
-                                                            v31 = fn_0090cfc0(-5);
+                                                    if (random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0 && random_below(manager->non_player->pressing) == 0) {
+                                                        result_32 = random_below(person->player->dirtiness);
+                                                        if (result_32 > random_below(50)) {
+                                                            result_24 = random_below(score);
+                                                            result_23 = random_below(-5);
                                                         } else {
                                                             goto L208_l;
                                                         }
@@ -284,37 +268,37 @@ u32 T::fn_00735870(s32 a1, s32 a2, s32 a3)
                                                     goto L208_l;
                                                 }
                                             } else {
-                                                v41 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 20));
-                                                if (v41 > fn_0090cfc0(50) && fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29)) == 0) {
-                                                    v40 = fn_0090cfc0(v8);
-                                                    if (v40 < fn_0090cfc0(-5)) {
-                                                        fn_00547af0(a1, a2, 1);
+                                                result_31 = random_below(manager->non_player->discipline);
+                                                if (result_31 > random_below(50) && random_below(manager->non_player->patience) == 0) {
+                                                    result_30 = random_below(score);
+                                                    if (result_30 < random_below(-5)) {
+                                                        add_disliked_person(manager, person, 1);
                                                         return 2;
                                                     }
                                                 }
-                                                v39 = *(s8 *)(v1 + 79) & 240;
-                                                if (v39 != 0 && v39 != 112 && v39 != -128 && fn_005444a0(a2, 0) == 0) {
-                                                    v38 = fn_0090cfc0(*(s8 *)(a1 + 89));
-                                                    if (v38 > fn_0090cfc0(6)) {
-                                                        v37 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)));
-                                                        if (v37 > fn_0090cfc0(6)) {
-                                                            v36 = fn_0090cfc0(v8);
-                                                            if (v36 > fn_0090cfc0(-5)) {
+                                                value_6 = contract[79] & 240;
+                                                if (value_6 != 0 && value_6 != 112 && value_6 != -128 && has_first_contract_flag(person, 0) == 0) {
+                                                    result_29 = random_below(manager->loyalty);
+                                                    if (result_29 > random_below(6)) {
+                                                        result_28 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
+                                                        if (result_28 > random_below(6)) {
+                                                            result_27 = random_below(score);
+                                                            if (result_27 > random_below(-5)) {
                                                                 goto L33_l;
                                                             }
                                                         }
                                                     }
                                                 }
-                                                v35 = *(s8 *)(v1 + 79) & 240;
-                                                if (v35 != 112 && v35 != 64) {
+                                                value_5 = contract[79] & 240;
+                                                if (value_5 != 112 && value_5 != 64) {
                                                     goto L208_l;
                                                 }
-                                                v34 = fn_0090cfc0(*(s8 *)(a1 + 89));
-                                                if (v34 < fn_0090cfc0(5)) {
-                                                    v33 = fn_0090cfc0(*(s8 *)(a1 + 91));
-                                                    if (v33 < fn_0090cfc0(5)) {
-                                                        v32 = fn_0090cfc0(v8);
-                                                        v31 = fn_0090cfc0(-5);
+                                                result_26 = random_below(manager->loyalty);
+                                                if (result_26 < random_below(5)) {
+                                                    result_25 = random_below(manager->professionalism);
+                                                    if (result_25 < random_below(5)) {
+                                                        result_24 = random_below(score);
+                                                        result_23 = random_below(-5);
                                                     } else {
                                                         goto L208_l;
                                                     }
@@ -322,103 +306,103 @@ u32 T::fn_00735870(s32 a1, s32 a2, s32 a3)
                                                     goto L208_l;
                                                 }
                                             }
-                                            if (v32 < v31) {
+                                            if (result_24 < result_23) {
                                                 goto L152_l;
                                             }
                                             goto L208_l;
                                         }
-                                        v27 = 0;
-                                        switch (v30) {
+                                        value_2 = 0;
+                                        switch (value_4) {
                                         case 98:
-                                            v27 = -7;
+                                            value_2 = -7;
                                             break;
                                         case 97:
-                                            v27 = 10;
+                                            value_2 = 10;
                                             break;
                                         case 93:
-                                            v27 = 5;
+                                            value_2 = 5;
                                             break;
                                         }
-                                        if (fn_0090cfc0(*(s8 *)(a1 + 90)) == 0) {
-                                            v28 = v27 + fn_0090cfc0(10);
-                                            v27 = v28 - fn_0090cfc0(10);
+                                        if (random_below(manager->pressure) == 0) {
+                                            value_3 = value_2 + random_below(10);
+                                            value_2 = value_3 - random_below(10);
                                         }
-                                        v29 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 20));
-                                        if (v29 > fn_0090cfc0(-v27 + 15)) {
+                                        result_22 = random_below(manager->non_player->discipline);
+                                        if (result_22 > random_below(-value_2 + 15)) {
                                             return 2;
                                         }
-                                        v26 = fn_0090cfc0(*(s8 *)(a1 + 87));
-                                        v25 = fn_0090cfc0(v27 + 15);
+                                        result_21 = random_below(manager->ambition);
+                                        result_20 = random_below(value_2 + 15);
                                     } else {
-                                        v24 = fn_0090cfc0(*(s8 *)(a1 + 93));
-                                        if (v24 < fn_0090cfc0(20)) {
-                                            v23 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29));
-                                            if (v23 < fn_0090cfc0(15)) {
+                                        result_19 = random_below(manager->temperament);
+                                        if (result_19 < random_below(20)) {
+                                            result_18 = random_below(manager->non_player->patience);
+                                            if (result_18 < random_below(15)) {
                                                 return 2;
                                             }
                                         }
-                                        v22 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29) + *(s8 *)(a1 + 89));
-                                        if (v22 > fn_0090cfc0(150)) {
-                                            if (*(s16 *)(*(s32 *)(a2 + 97) + 11) > *(s16 *)(v3 + 128) + 500) {
-                                                v21 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 20));
-                                                return v21 < fn_0090cfc0(5) ? 1 : 3;
+                                        result_17 = random_below(manager->non_player->patience + manager->loyalty);
+                                        if (result_17 > random_below(150)) {
+                                            if (person->player->current_reputation > club->reputation + 500) {
+                                                result_16 = random_below(manager->non_player->discipline);
+                                                return result_16 < random_below(5) ? 1 : 3;
                                             }
                                             goto L42_l;
                                         }
-                                        v20 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 20));
-                                        if (v20 >= fn_0090cfc0(5)) {
-                                            v19 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 20));
-                                            return v19 <= fn_0090cfc0(20) ? 3 : 2;
+                                        result_15 = random_below(manager->non_player->discipline);
+                                        if (result_15 >= random_below(5)) {
+                                            result_14 = random_below(manager->non_player->discipline);
+                                            return result_14 <= random_below(20) ? 3 : 2;
                                         }
                                         goto L33_l;
                                     }
                                 } else {
-                                    if (fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29) * 2) == 0) {
-                                        fn_00547af0(a1, a2, 1);
+                                    if (random_below(manager->non_player->patience * 2) == 0) {
+                                        add_disliked_person(manager, person, 1);
                                     }
-                                    if (fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)) < 10) {
-                                        v18 = fn_0090cfc0(*(s8 *)(a1 + 93));
-                                        if (v18 < fn_0090cfc0(10)) {
-                                            v17 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29));
-                                            if (v17 < fn_0090cfc0(10) && fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25))) == 0) {
+                                    if (here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling) < 10) {
+                                        result_13 = random_below(manager->temperament);
+                                        if (result_13 < random_below(10)) {
+                                            result_12 = random_below(manager->non_player->patience);
+                                            if (result_12 < random_below(10) && random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling)) == 0) {
                                                 return 2;
                                             }
                                         }
                                     }
-                                    v26 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)) + *(s8 *)(*(s32 *)(a1 + 105) + 29) + *(s8 *)(a1 + 89));
-                                    v25 = fn_0090cfc0(36);
+                                    result_21 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling) + manager->non_player->patience + manager->loyalty);
+                                    result_20 = random_below(36);
                                 }
-                                return v26 > v25 ? 1 : 3;
+                                return result_21 > result_20 ? 1 : 3;
                             }
-                            v16 = *(s8 *)(v1 + 79) & 240;
-                            if (v16 == 48 || v16 == 16 || v16 == 32) {
-                                v15 = ((T *)*(s32 *)(g_00de1f54 + 2134))->fn_00849ce0(v3, a2, 0, 0);
-                                if (v15 != 0 && *(s32 *)(v15 + 15) == *(s32 *)a2) {
-                                    if (v8 > -10) {
-                                        fn_0090cfc0(*(s8 *)(a1 + 89));
+                            value = contract[79] & 240;
+                            if (value == 48 || value == 16 || value == 32) {
+                                shortlist_slot = (s32)((ShortlistManager *)*(s32 *)(g_00de1f54 + 2134))->find_shortlist_slot(club, person, 0, 0);
+                                if (shortlist_slot != 0 && *(s32 *)(shortlist_slot + 15) == *(s32 *)person) {
+                                    if (score > -10) {
+                                        random_below(manager->loyalty);
                                     }
                                 }
                             }
-                            v14 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)));
-                            if (v14 < fn_0090cfc0(10)) {
-                                v13 = fn_0090cfc0(*(s8 *)(a1 + 93));
-                                if (v13 < fn_0090cfc0(10)) {
-                                    v12 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29));
-                                    if (v12 < fn_0090cfc0(10)) {
-                                        v11 = fn_0090cfc0(*(s8 *)(a1 + 89));
-                                        if (v11 < fn_0090cfc0(10)) {
-                                            v10 = fn_0090cfc0(v8);
-                                            if (v10 < fn_0090cfc0(-5)) {
+                            result_11 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling));
+                            if (result_11 < random_below(10)) {
+                                result_10 = random_below(manager->temperament);
+                                if (result_10 < random_below(10)) {
+                                    result_9 = random_below(manager->non_player->patience);
+                                    if (result_9 < random_below(10)) {
+                                        result_8 = random_below(manager->loyalty);
+                                        if (result_8 < random_below(10)) {
+                                            result_7 = random_below(score);
+                                            if (result_7 < random_below(-5)) {
                                                 return 2;
                                             }
                                         }
                                     }
                                 }
                             }
-                            v9 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 25)) + *(s8 *)(*(s32 *)(a1 + 105) + 29) + *(s8 *)(a1 + 89));
-                            if (v9 > fn_0090cfc0(36)) {
-                                v7 = fn_0090cfc0(v8);
-                                if (v7 <= fn_0090cfc0(-5)) {
+                            result_6 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->man_handling) + manager->non_player->patience + manager->loyalty);
+                            if (result_6 > random_below(36)) {
+                                result_5 = random_below(score);
+                                if (result_5 <= random_below(-5)) {
                                     return 3;
                                 }
                                 return 1;
@@ -426,34 +410,34 @@ u32 T::fn_00735870(s32 a1, s32 a2, s32 a3)
                             goto L208_l;
                         }
                     } else {
-                        v6 = fn_0090cfc0(fn_00544410(*(s32 *)(a1 + 105), *(s8 *)(*(s32 *)(a1 + 105) + 27)));
-                        if (v6 > fn_0090cfc0(23)) {
-                            v5 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29));
-                            if (v5 < fn_0090cfc0(10)) {
+                        result_4 = random_below(here::fn_00544410((s32)manager->non_player, manager->non_player->motivating));
+                        if (result_4 > random_below(23)) {
+                            result_3 = random_below(manager->non_player->patience);
+                            if (result_3 < random_below(10)) {
                                 goto L152_l;
                             }
                         }
-                        if (fn_0090cfc0(*(s8 *)(a1 + 90)) == 0) {
+                        if (random_below(manager->pressure) == 0) {
                             goto L33_l;
                         }
-                        v4 = fn_0090cfc0(*(s8 *)(a1 + 89));
-                        if (v4 > fn_0090cfc0(40)) {
+                        result_2 = random_below(manager->loyalty);
+                        if (result_2 > random_below(40)) {
                             goto L33_l;
                         }
-                        v65 = fn_0090cfc0(*(s8 *)(*(s32 *)(a1 + 105) + 29));
-                        v64 = fn_0090cfc0(50);
+                        result_52 = random_below(manager->non_player->patience);
+                        result_51 = random_below(50);
                     }
                 } else {
-                    if (fn_00544520(a2, v3) == 0) {
-                        v2 = *(s8 *)(v1 + 61);
-                        if (v2 > fn_0090cfc0(100) && ((T *)v1)->fn_00866f60() == 0 && *(s8 *)(v1 + 73) == 0 && fn_0090cfc0(3) != 0) {
+                    if (has_contract_status_flags(person, club) == 0) {
+                        result = contract[61];
+                        if (result > random_below(100) && ((StaffContracts *)contract)->wants_to_leave() == 0 && contract[73] == 0 && random_below(3) != 0) {
                             return 1;
                         }
                         goto L208_l;
                     }
                     goto L152_l;
                 }
-                if (v65 > v64) {
+                if (result_52 > result_51) {
                     goto L33_l;
                 }
                 goto L208_l;

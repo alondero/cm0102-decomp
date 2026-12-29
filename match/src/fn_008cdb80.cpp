@@ -1,47 +1,39 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b67a44[];
-struct T {
-    s32 fn_00696b10(s32, s32, s32, s8);
-    s32 fn_008cdb80(s32, s32, u32, s32, s32, s32);
-    s32 fn_008e7b50(s32, s32, s32, s32, s32);
-};
-
-s32 T::fn_008cdb80(s32 a1, s32 a2, u32 a3, s32 a4, s32 a5, s32 a6)
+s32 TransferManager::is_move_form_blocked(TransferOffer *offer, Club *club, Club *old_club, Person *person, Club *new_club, s32 out_reason)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v2 = ((T *)a1)->fn_008e7b50(0, 0, 1, 0, 1);
-    if (a1 != 0) {
-        v3 = *(s32 *)(a1 + 4);
-        if (v3 == 0 || *(s16 *)v3 == 0) {
-            v1 = ((T *)*(s32 *)g_00b67a44)->fn_00696b10(a4, a5, v2, (s8)(a5 == a2));
+    s32 flags;
+    s32 wage;
+    LinkedList *players_2;
+    wage = offer->get_perceived_value(0, 0, 1, 0, 1);
+    if (offer != 0) {
+        players_2 = offer->exchange_list;
+        if (players_2 == 0 || *(s16 *)players_2 == 0) {
+            flags = manager_manager->judge_player_loss(person, new_club, wage, (s8)(new_club == club));
             goto L5_l;
         }
     }
-    v1 = 0;
+    flags = 0;
 L5_l:;
     ;
-    if ((v1 & 0x2000) != 0) {
-        if (a6 != 0) {
-            *(s16 *)a6 = 36;
+    if ((flags & 0x2000) != 0) {
+        if (out_reason != 0) {
+            *(s16 *)out_reason = 36;
         }
-        *(s16 *)(*(s32 *)(a4 + 97) + 11) = (s32)((float)*(s16 *)(*(s32 *)(a4 + 97) + 11) * 0.9);
-        *(s16 *)(*(s32 *)(a4 + 97) + 9) = (s32)((float)*(s16 *)(*(s32 *)(a4 + 97) + 9) * 0.9);
-        *(s16 *)(*(s32 *)(a4 + 97) + 13) = (s32)((float)*(s16 *)(*(s32 *)(a4 + 97) + 13) * 0.9);
+        person->player->current_reputation = (s32)((float)person->player->current_reputation * 0.9);
+        person->player->home_reputation = (s32)((float)person->player->home_reputation * 0.9);
+        person->player->world_reputation = (s32)((float)person->player->world_reputation * 0.9);
         return 1;
     }
-    if ((v1 & 2048) != 0) {
-        if (a6 != 0) {
-            *(s16 *)a6 = 23;
+    if ((flags & 2048) != 0) {
+        if (out_reason != 0) {
+            *(s16 *)out_reason = 23;
         }
         return 1;
     }
-    if ((v1 & 512) != 0) {
-        if (a6 != 0) {
-            *(s16 *)a6 = 24;
+    if ((flags & 512) != 0) {
+        if (out_reason != 0) {
+            *(s16 *)out_reason = 24;
         }
         return 1;
     }

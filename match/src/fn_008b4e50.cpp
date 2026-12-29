@@ -1,15 +1,11 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_008b4e50(s8, s8);
-};
-
-void T::fn_008b4e50(s8 a1, s8 a2)
+void TrainingManager::set_default_schedule(s8 id, s8 kind)
 {
     s32 self = (s32)this;
-    *(s32 *)self = a1;
-    *(s8 *)(self + 21) = a2;
-    switch (a2) {
+    *(s32 *)self = id;
+    *(s8 *)(self + 21) = kind;
+    switch (kind) {
     case 1:
         *(s8 *)(self + 8) = 0;
         *(s8 *)(self + 4) = 25;

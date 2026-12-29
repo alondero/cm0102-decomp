@@ -1,8 +1,8 @@
 #include "match.h"
 
 
-void fn_00938c10(s32 a1)
+void fn_00938c10(s32 context)
 {
-    *(s32 *)*(s32 *)(a1 + 32) = *(s32 *)(a1 + 32) - *(s32 *)*(s32 *)(a1 + 40) >> 2;
-    *(s32 *)(a1 + 32) += 4;
+    *(s32 *)*(s32 *)(context + 32) = *(s32 *)(context + 32) - *(s32 *)*(s32 *)(context + 40) >> 2;
+    *(s32 *)(context + 32) += 4;
 }

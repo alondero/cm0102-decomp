@@ -1,361 +1,320 @@
-#include "match.h"
+#include "game.h"
 
-u32 fn_00940160(s32);
-s32 fn_009446e0(s32, s32);
-s32 fn_00944840(s32, s32);
-
-void fn_00940290(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+void add_line_edges(s32 raster, s32 start_x, s32 start_y, s32 end_x, s32 end_y)
 {
-    u32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    u8 v10;
-    s32 v11;
-    s32 v12;
-    u32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    u32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
-    s32 v28;
-    s32 v29;
-    u32 v30;
-    s32 v31;
-    s32 v32;
-    s32 v33;
-    s32 v34;
-    s32 v35;
-    s32 v36;
-    s32 v37;
-    u8 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    u32 v42;
-    s32 v43;
-    s32 v44;
-    s32 v45;
-    s32 v46;
-    s32 v47;
-    s32 v48;
-    s32 v49;
-    s32 v50;
-    s32 v51;
-    u32 v52;
-    s32 v53;
-    s32 v54;
-    s32 v55;
-    s32 v56;
-    s32 v57;
-    s32 v58;
-    s32 v59;
-    s32 v60;
-    s32 v61;
-    v11 = a2 | 1;
-    v4 = a3 | 1;
-    v12 = a4 | 1;
-    v5 = a5 | 1;
-    if (*(s8 *)(a1 + 0x2203) != 0) {
-        if (v11 < v12) {
-            v38 = 1;
-            v39 = v4;
-            v33 = v11;
-            v40 = v12;
-            v51 = v5;
+    s32 *last_edge;
+    s32 *last_head;
+    s32 *last_node;
+    u8 value;
+    s32 *column_edge;
+    s32 *column_head;
+    s32 *column_node;
+    s32 *result;
+    s32 *pointer;
+    s32 *pointer_2;
+    s32 *single_edge;
+    s32 start_along;
+    s32 *single_head;
+    s32 *single_node;
+    u8 direction;
+    s32 start_cross;
+    s32 end_along;
+    s32 *new_edge;
+    s32 *row_head;
+    s32 *link_entry;
+    s32 end_cross;
+    s32 *edge;
+    s32 *head;
+    s32 *node;
+    s32 ax = start_x | 1;
+    s32 ay = start_y | 1;
+    s32 bx = end_x | 1;
+    s32 by = end_y | 1;
+    if (*(s8 *)(raster + 0x2203) != 0) {
+        if (ax < bx) {
+            direction = 1;
+            start_cross = ay;
+            start_along = ax;
+            end_along = bx;
+            end_cross = by;
         } else {
-            v38 = 0;
-            v39 = v5;
-            v33 = v12;
-            v40 = v11;
-            v51 = v4;
+            direction = 0;
+            start_cross = by;
+            start_along = bx;
+            end_along = ax;
+            end_cross = ay;
         }
-        v32 = (v33 + 31 & 0xffffffc0u) + 32;
-        if (v32 <= v40) {
-            v48 = v40 - v33;
-            v31 = *(s32 *)(a1 + 344) + (v32 >> 6) * 4;
-            if (v48 != 0) {
-                v50 = v51 - v39;
-                if (*(s32 *)(a1 + 68) != 0 && (v48 >= 0xb504 || v50 >= 0xb504 || v50 <= -0xb504)) {
-                    v59 = v33;
+        s32 scan = (start_along + 31 & 0xffffffc0u) + 32;
+        if (scan <= end_along) {
+            s32 along_span = end_along - start_along;
+            s32 row_ptr = *(s32 *)(raster + 344) + (scan >> 6) * 4;
+            if (along_span != 0) {
+                s32 cross_span = end_cross - start_cross;
+                if (*(s32 *)(raster + 68) != 0 && (along_span >= 0xb504 || cross_span >= 0xb504 || cross_span <= -0xb504)) {
+                    s32 origin = start_along;
                     while (1) {
-                        v58 = fn_009446e0(v50, fn_00944840(v32 - v59, v48));
-                        v54 = *(s32 *)v31;
-                        v53 = v31 + 4;
-                        v52 = *(s32 *)(a1 + 360);
-                        v57 = v58 * 2 + v39 * 2 | v38;
-                        if (v52 >= *(u32 *)(a1 + 364)) {
-                            v52 = fn_00940160(a1);
+                        s32 offset = multiply_fixed(cross_span, divide_fixed(scan - origin, along_span));
+                        head = (s32 *)*(s32 *)row_ptr;
+                        s32 next_row = row_ptr + 4;
+                        edge = (s32 *)*(s32 *)(raster + 360);
+                        s32 key = offset * 2 + start_cross * 2 | direction;
+                        if ((u32)edge >= *(u32 *)(raster + 364)) {
+                            edge = (s32 *)grow_edge_pool(raster);
                         }
-                        *(s32 *)(a1 + 360) += 8;
-                        *(s32 *)v52 = v57;
-                        if (v54 != 0 && *(s32 *)v54 <= v57) {
-                            v55 = *(s32 *)(v54 + 4);
-                            if (v55 != 0) {
+                        *(s32 *)(raster + 360) += 8;
+                        *edge = key;
+                        if (head != 0 && *head <= key) {
+                            node = (s32 *)head[1];
+                            if (node != 0) {
                                 while (1) {
-                                    if (*(s32 *)v55 <= v57) {
-                                        v56 = *(s32 *)(v55 + 4);
-                                        if (v56 == 0) {
-                                            v54 = v55;
-                                            v55 = v56;
+                                    if (*node <= key) {
+                                        s32 next_node = node[1];
+                                        if (next_node == 0) {
+                                            head = node;
+                                            node = (s32 *)next_node;
                                             break;
                                         }
-                                        v54 = v55;
-                                        v55 = v56;
+                                        head = node;
+                                        node = (s32 *)next_node;
                                     } else {
                                         break;
                                     }
                                 }
                             }
-                            *(s32 *)(v52 + 4) = v55;
-                            *(s32 *)(v54 + 4) = v52;
+                            edge[1] = (s32)node;
+                            head[1] = (s32)edge;
                         } else {
-                            *(s32 *)(v52 + 4) = v54;
-                            *(s32 *)v31 = v52;
+                            edge[1] = (s32)head;
+                            *(s32 *)row_ptr = (s32)edge;
                         }
-                        v32 = v32 + 64;
-                        if (v32 > v40) {
+                        scan += 64;
+                        if (scan > end_along) {
                             break;
                         }
-                        v59 = v33;
-                        v31 = v53;
+                        origin = start_along;
+                        row_ptr = next_row;
                     }
                 } else {
-                    v49 = (v32 - v33) * v50;
+                    s32 accumulator = (scan - start_along) * cross_span;
                     while (1) {
-                        v43 = v31 + 4;
-                        v44 = *(s32 *)v31;
-                        v47 = v49 / v48 * 2 + v39 * 2 | v38;
-                        v42 = *(s32 *)(a1 + 360);
-                        v41 = v32;
-                        if (v42 >= *(u32 *)(a1 + 364)) {
-                            v42 = fn_00940160(a1);
-                            v41 = v32;
+                        s32 following_row = row_ptr + 4;
+                        row_head = (s32 *)*(s32 *)row_ptr;
+                        s32 row_key = accumulator / along_span * 2 + start_cross * 2 | direction;
+                        new_edge = (s32 *)*(s32 *)(raster + 360);
+                        s32 saved_scan = scan;
+                        if ((u32)new_edge >= *(u32 *)(raster + 364)) {
+                            new_edge = (s32 *)grow_edge_pool(raster);
+                            saved_scan = scan;
                         }
-                        *(s32 *)(a1 + 360) += 8;
-                        *(s32 *)v42 = v47;
-                        if (v44 != 0 && *(s32 *)v44 <= v47) {
-                            v45 = *(s32 *)(v44 + 4);
-                            if (v45 != 0) {
+                        *(s32 *)(raster + 360) += 8;
+                        *new_edge = row_key;
+                        if (row_head != 0 && *row_head <= row_key) {
+                            link_entry = (s32 *)row_head[1];
+                            if (link_entry != 0) {
                                 while (1) {
-                                    if (*(s32 *)v45 <= v47) {
-                                        v46 = *(s32 *)(v45 + 4);
-                                        if (v46 == 0) {
-                                            v44 = v45;
-                                            v45 = v46;
+                                    if (*link_entry <= row_key) {
+                                        s32 next_link = link_entry[1];
+                                        if (next_link == 0) {
+                                            row_head = link_entry;
+                                            link_entry = (s32 *)next_link;
                                             break;
                                         }
-                                        v44 = v45;
-                                        v45 = v46;
+                                        row_head = link_entry;
+                                        link_entry = (s32 *)next_link;
                                     } else {
                                         break;
                                     }
                                 }
                             }
-                            *(s32 *)(v42 + 4) = v45;
-                            *(s32 *)(v44 + 4) = v42;
+                            new_edge[1] = (s32)link_entry;
+                            row_head[1] = (s32)new_edge;
                         } else {
-                            *(s32 *)(v42 + 4) = v44;
-                            *(s32 *)v31 = v42;
-                            v32 = v41;
+                            new_edge[1] = (s32)row_head;
+                            *(s32 *)row_ptr = (s32)new_edge;
+                            scan = saved_scan;
                         }
-                        v49 = v49 + v50 * 64;
-                        v32 = v32 + 64;
-                        if (v32 > v40) {
+                        accumulator += cross_span * 64;
+                        scan += 64;
+                        if (scan > end_along) {
                             break;
                         }
-                        v31 = v43;
+                        row_ptr = following_row;
                     }
                 }
             } else {
-                v30 = *(s32 *)(a1 + 360);
-                v34 = *(s32 *)v31;
-                v37 = v39 * 2 | v38;
-                if (v30 >= *(u32 *)(a1 + 364)) {
-                    v30 = fn_00940160(a1);
+                single_edge = (s32 *)*(s32 *)(raster + 360);
+                single_head = (s32 *)*(s32 *)row_ptr;
+                s32 single_key = start_cross * 2 | direction;
+                if ((u32)single_edge >= *(u32 *)(raster + 364)) {
+                    single_edge = (s32 *)grow_edge_pool(raster);
                 }
-                *(s32 *)(a1 + 360) += 8;
-                *(s32 *)v30 = v37;
-                if (v34 != 0 && *(s32 *)v34 <= v37) {
-                    v35 = *(s32 *)(v34 + 4);
-                    if (v35 != 0) {
+                *(s32 *)(raster + 360) += 8;
+                *single_edge = single_key;
+                if (single_head != 0 && *single_head <= single_key) {
+                    single_node = (s32 *)single_head[1];
+                    if (single_node != 0) {
                         while (1) {
-                            if (*(s32 *)v35 <= v37) {
-                                v36 = *(s32 *)(v35 + 4);
-                                if (v36 == 0) {
-                                    v34 = v35;
-                                    v35 = v36;
+                            if (*single_node <= single_key) {
+                                s32 single_next = single_node[1];
+                                if (single_next == 0) {
+                                    single_head = single_node;
+                                    single_node = (s32 *)single_next;
                                     break;
                                 }
-                                v34 = v35;
-                                v35 = v36;
+                                single_head = single_node;
+                                single_node = (s32 *)single_next;
                             } else {
                                 break;
                             }
                         }
                     }
-                    *(s32 *)(v30 + 4) = v35;
-                    *(s32 *)(v34 + 4) = v30;
+                    single_edge[1] = (s32)single_node;
+                    single_head[1] = (s32)single_edge;
                 } else {
-                    *(s32 *)(v30 + 4) = v34;
-                    *(s32 *)v31 = v30;
+                    single_edge[1] = (s32)single_head;
+                    *(s32 *)row_ptr = (s32)single_edge;
                 }
             }
         }
     }
-    if (v4 < v5) {
-        v10 = 1;
+    if (ay < by) {
+        value = 1;
     } else {
-        v10 = 0;
-        v60 = v12;
-        v12 = v11;
-        v11 = v60;
-        v61 = v4;
-        v4 = v5;
-        v5 = v61;
+        value = 0;
+        s32 value_2 = bx;
+        bx = ax;
+        ax = value_2;
+        s32 value_3 = ay;
+        ay = by;
+        by = value_3;
     }
-    v3 = (v4 + 31 & 0xffffffc0u) + 32;
-    if (v3 <= v5) {
-        v19 = v5 - v4;
-        v2 = *(s32 *)(a1 + 200) + (v3 >> 6) * 4;
-        if (v19 != 0) {
-            v21 = v12 - v11;
-            if (*(s32 *)(a1 + 68) != 0 && (v19 >= 0xb504 || v21 >= 0xb504 || v21 <= -0xb504)) {
-                v29 = v4;
+    s32 column_scan = (ay + 31 & 0xffffffc0u) + 32;
+    if (column_scan <= by) {
+        s32 column_span = by - ay;
+        s32 column_ptr = *(s32 *)(raster + 200) + (column_scan >> 6) * 4;
+        if (column_span != 0) {
+            s32 column_step = bx - ax;
+            if (*(s32 *)(raster + 68) != 0 && (column_span >= 0xb504 || column_step >= 0xb504 || column_step <= -0xb504)) {
+                s32 value_4 = ay;
                 while (1) {
-                    v28 = fn_009446e0(v21, fn_00944840(v3 - v29, v19));
-                    v23 = v2 + 4;
-                    v24 = *(s32 *)v2;
-                    v22 = *(s32 *)(a1 + 360);
-                    v27 = v28 * 2 + v11 * 2 | v10;
-                    if (v22 >= *(u32 *)(a1 + 364)) {
-                        v22 = fn_00940160(a1);
+                    s32 result_2 = multiply_fixed(column_step, divide_fixed(column_scan - value_4, column_span));
+                    s32 value_5 = column_ptr + 4;
+                    pointer = (s32 *)*(s32 *)column_ptr;
+                    result = (s32 *)*(s32 *)(raster + 360);
+                    s32 value_6 = result_2 * 2 + ax * 2 | value;
+                    if ((u32)result >= *(u32 *)(raster + 364)) {
+                        result = (s32 *)grow_edge_pool(raster);
                     }
-                    *(s32 *)(a1 + 360) += 8;
-                    *(s32 *)v22 = v27;
-                    if (v24 != 0 && *(s32 *)v24 <= v27) {
-                        v25 = *(s32 *)(v24 + 4);
-                        if (v25 != 0) {
+                    *(s32 *)(raster + 360) += 8;
+                    *result = value_6;
+                    if (pointer != 0 && *pointer <= value_6) {
+                        pointer_2 = (s32 *)pointer[1];
+                        if (pointer_2 != 0) {
                             while (1) {
-                                if (*(s32 *)v25 <= v27) {
-                                    v26 = *(s32 *)(v25 + 4);
-                                    if (v26 == 0) {
-                                        v24 = v25;
-                                        v25 = v26;
+                                if (*pointer_2 <= value_6) {
+                                    s32 value_7 = pointer_2[1];
+                                    if (value_7 == 0) {
+                                        pointer = pointer_2;
+                                        pointer_2 = (s32 *)value_7;
                                         break;
                                     }
-                                    v24 = v25;
-                                    v25 = v26;
+                                    pointer = pointer_2;
+                                    pointer_2 = (s32 *)value_7;
                                 } else {
                                     break;
                                 }
                             }
                         }
-                        *(s32 *)(v22 + 4) = v25;
-                        *(s32 *)(v24 + 4) = v22;
+                        result[1] = (s32)pointer_2;
+                        pointer[1] = (s32)result;
                     } else {
-                        *(s32 *)(v22 + 4) = v24;
-                        *(s32 *)v2 = v22;
+                        result[1] = (s32)pointer;
+                        *(s32 *)column_ptr = (s32)result;
                     }
-                    v3 = v3 + 64;
-                    if (v3 > v5) {
+                    column_scan += 64;
+                    if (column_scan > by) {
                         break;
                     }
-                    v29 = v4;
-                    v2 = v23;
+                    value_4 = ay;
+                    column_ptr = value_5;
                 }
                 return;
             }
-            v20 = (v3 - v4) * v21;
+            s32 column_sum = (column_scan - ay) * column_step;
             while (1) {
-                v14 = v2 + 4;
-                v15 = *(s32 *)v2;
-                v18 = v20 / v19 * 2 + v11 * 2 | v10;
-                v13 = *(s32 *)(a1 + 360);
-                if (v13 >= *(u32 *)(a1 + 364)) {
-                    v13 = fn_00940160(a1);
+                s32 column_next_ptr = column_ptr + 4;
+                column_head = (s32 *)*(s32 *)column_ptr;
+                s32 column_key = column_sum / column_span * 2 + ax * 2 | value;
+                column_edge = (s32 *)*(s32 *)(raster + 360);
+                if ((u32)column_edge >= *(u32 *)(raster + 364)) {
+                    column_edge = (s32 *)grow_edge_pool(raster);
                 }
-                *(s32 *)(a1 + 360) += 8;
-                *(s32 *)v13 = v18;
-                if (v15 != 0 && *(s32 *)v15 <= v18) {
-                    v16 = *(s32 *)(v15 + 4);
-                    if (v16 != 0) {
+                *(s32 *)(raster + 360) += 8;
+                *column_edge = column_key;
+                if (column_head != 0 && *column_head <= column_key) {
+                    column_node = (s32 *)column_head[1];
+                    if (column_node != 0) {
                         while (1) {
-                            if (*(s32 *)v16 <= v18) {
-                                v17 = *(s32 *)(v16 + 4);
-                                if (v17 == 0) {
-                                    v15 = v16;
-                                    v16 = v17;
+                            if (*column_node <= column_key) {
+                                s32 column_next = column_node[1];
+                                if (column_next == 0) {
+                                    column_head = column_node;
+                                    column_node = (s32 *)column_next;
                                     break;
                                 }
-                                v15 = v16;
-                                v16 = v17;
+                                column_head = column_node;
+                                column_node = (s32 *)column_next;
                             } else {
                                 break;
                             }
                         }
                     }
-                    *(s32 *)(v13 + 4) = v16;
-                    *(s32 *)(v15 + 4) = v13;
+                    column_edge[1] = (s32)column_node;
+                    column_head[1] = (s32)column_edge;
                 } else {
-                    *(s32 *)(v13 + 4) = v15;
-                    *(s32 *)v2 = v13;
+                    column_edge[1] = (s32)column_head;
+                    *(s32 *)column_ptr = (s32)column_edge;
                 }
-                v20 = v20 + v21 * 64;
-                v3 = v3 + 64;
-                if (v3 > v5) {
+                column_sum += column_step * 64;
+                column_scan += 64;
+                if (column_scan > by) {
                     break;
                 }
-                v2 = v14;
+                column_ptr = column_next_ptr;
             }
             return;
         }
-        v1 = *(s32 *)(a1 + 360);
-        v6 = *(s32 *)v2;
-        v9 = v11 * 2 | v10;
-        if (v1 >= *(u32 *)(a1 + 364)) {
-            v1 = fn_00940160(a1);
+        last_edge = (s32 *)*(s32 *)(raster + 360);
+        last_head = (s32 *)*(s32 *)column_ptr;
+        s32 last_key = ax * 2 | value;
+        if ((u32)last_edge >= *(u32 *)(raster + 364)) {
+            last_edge = (s32 *)grow_edge_pool(raster);
         }
-        *(s32 *)(a1 + 360) += 8;
-        *(s32 *)v1 = v9;
-        if (v6 != 0 && *(s32 *)v6 <= v9) {
-            v7 = *(s32 *)(v6 + 4);
-            if (v7 != 0) {
+        *(s32 *)(raster + 360) += 8;
+        *last_edge = last_key;
+        if (last_head != 0 && *last_head <= last_key) {
+            last_node = (s32 *)last_head[1];
+            if (last_node != 0) {
                 while (1) {
-                    if (*(s32 *)v7 <= v9) {
-                        v8 = *(s32 *)(v7 + 4);
-                        if (v8 == 0) {
-                            v6 = v7;
-                            v7 = v8;
+                    if (*last_node <= last_key) {
+                        s32 last_next = last_node[1];
+                        if (last_next == 0) {
+                            last_head = last_node;
+                            last_node = (s32 *)last_next;
                             break;
                         }
-                        v6 = v7;
-                        v7 = v8;
+                        last_head = last_node;
+                        last_node = (s32 *)last_next;
                     } else {
                         break;
                     }
                 }
             }
-            *(s32 *)(v1 + 4) = v7;
-            *(s32 *)(v6 + 4) = v1;
+            last_edge[1] = (s32)last_node;
+            last_head[1] = (s32)last_edge;
             return;
         }
-        *(s32 *)(v1 + 4) = v6;
-        *(s32 *)v2 = v1;
+        last_edge[1] = (s32)last_head;
+        *(s32 *)column_ptr = (s32)last_edge;
     }
 }

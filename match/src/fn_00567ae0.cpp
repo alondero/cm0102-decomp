@@ -1,23 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 fn_00567ae0(u32, u32, u32, u32);
-};
-
-u32 T::fn_00567ae0(u32 first, u32 second, u32 third, u32 fourth)
+u32 Display::set_rect_a(u32 first, u32 second, u32 third, u32 fourth)
 {
-    u32 self = (u32)this;
-    u32 a;
-    u32 c;
-    u32 b;
-    u32 d;
-    a = first;
-    c = third;
-    *(u32 *)(self + 0x10u) = a;
-    b = second;
-    *(u32 *)(self + 0x18u) = c;
-    d = fourth;
-    *(u32 *)(self + 0x14u) = b;
-    *(u32 *)(self + 0x1cu) = d;
+    u32 *self = (u32 *)this;
+    u32 a = first;
+    u32 c = third;
+    self[4] = a;
+    u32 b = second;
+    self[6] = c;
+    u32 d = fourth;
+    self[5] = b;
+    self[7] = d;
     return b;
 }

@@ -1,32 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-
-s32 fn_004c0a40(s32 a1, s32 a2)
+s32 compare_clubs_by_last_finish(s32 first, s32 second)
 {
-    s8 v1;
-    s32 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    v4 = *(s32 *)a1;
-    v2 = *(s32 *)a2;
-    v6 = *(s32 *)(v4 + 91);
-    if (*(s32 *)(v4 + 91) == 0 && *(s32 *)(v2 + 91) == 0) return 0;
-    if (*(s32 *)(v4 + 91) == 0) return 1;
-    v7 = *(s32 *)(v2 + 91);
-    if (v7 == 0) return -1;
-    v8 = *(s16 *)(v7 + 105) - *(s16 *)(v6 + 105);
-    if (v8 == 0) {
-        v5 = *(s32 *)v7 - *(s32 *)v6;
-        if (v5 == 0) {
-            v1 = *(s8 *)(v2 + 95);
-            v3 = *(s8 *)(v4 + 95);
-            return v3 - v1;
+    Club *club;
+    Club *club_2;
+    Competition *last_division;
+    Competition *last_division_2;
+    club_2 = (Club *)*(s32 *)first;
+    club = (Club *)*(s32 *)second;
+    last_division = club_2->last_division;
+    if (club_2->last_division == 0 && club->last_division == 0) return 0;
+    if (club_2->last_division == 0) return 1;
+    last_division_2 = club->last_division;
+    if (last_division_2 == 0) return -1;
+    s32 result = last_division_2->reputation - last_division->reputation;
+    if (result == 0) {
+        s32 result_2 = *(s32 *)last_division_2 - *(s32 *)last_division;
+        if (result_2 == 0) {
+            s8 last_position = club->last_position;
+            s8 last_position_2 = club_2->last_position;
+            return last_position_2 - last_position;
         }
-        return v5;
+        return result_2;
     }
-    return v8;
+    return result;
 }

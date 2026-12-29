@@ -1,59 +1,49 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf54c[];
-extern "C" u8 g_009cf550[];
-struct T {
-    s32 fn_005e00e0(s32, s32, s32, s32, s32);
-    s32 fn_008e8560(s32, s32, s32, s32, s32);
-    s32 fn_008e8c40(s32, s32);
-    s32 fn_008e8e50(s32, s32);
-};
-
-s32 T::fn_005e00e0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s32 ItalyRules::check_transfer_allowed_germany_rules(Club *club, Person *person, Club *other_club, Date *date, s32 reason_out)
 {
-    s32 self = (s32)this;
-    s32 local_4;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    *&local_4 = 0;
-    if (((T *)self)->fn_008e8e50(a4, (u32)&local_4) != 0) {
-        if (((T *)self)->fn_008e8c40(a4, *(s32 *)(self + 4)) != 0) {
-            return ((T *)self)->fn_008e8560(a1, a2, a3, a4, a5);
+    s32 value;
+    Competition *division;
+    Competition *division_2;
+    s32 value_2;
+    Competition *division_3;
+    value = 0;
+    if (is_window_open(date, (u32)&value) != 0) {
+        if (is_date_in_window(date, this->transfer_windows) != 0) {
+            return can_register_signing(club, person, other_club, date, reason_out);
         }
-        if (((T *)self)->fn_008e8c40(a4, *(s32 *)(self + 4) + 12) != 0) {
-            if (a1 != 0 && *(s32 *)(a1 + 83) == *(s32 *)(self + 10)) {
-                v4 = *(s32 *)(a1 + 87);
-                if (v4 != 0) {
-                    v3 = *(s32 *)v4;
-                    if (v3 != *(s32 *)g_009cf54c && v3 != *(s32 *)g_009cf550) {
-                        if (a5 != 0) {
-                            *(s16 *)a5 = 9;
+        if (is_date_in_window(date, this->transfer_windows + 12) != 0) {
+            if (club != 0 && club->nation == this->nation) {
+                division_3 = club->division;
+                if (division_3 != 0) {
+                    value_2 = *(s32 *)division_3;
+                    if (value_2 != g_009cf54c && value_2 != g_009cf550) {
+                        if (reason_out != 0) {
+                            *(s16 *)reason_out = 9;
                             return 0;
                         }
                         goto L21_l;
                     }
                 }
             }
-            if (a3 != 0 && *(s32 *)(a3 + 83) == *(s32 *)(a1 + 83)) {
-                v1 = *(s32 *)(a1 + 87);
-                if (v1 != 0) {
-                    v2 = *(s32 *)(a3 + 87);
-                    if (v2 == 0 || *(s16 *)(v2 + 105) < *(s16 *)(v1 + 105)) {
-                        if (a5 != 0) {
-                            *(s16 *)a5 = 9;
+            if (other_club != 0 && other_club->nation == club->nation) {
+                division = club->division;
+                if (division != 0) {
+                    division_2 = other_club->division;
+                    if (division_2 == 0 || division_2->reputation < division->reputation) {
+                        if (reason_out != 0) {
+                            *(s16 *)reason_out = 9;
                             return 0;
                         }
                         goto L21_l;
                     }
                 }
             }
-            return ((T *)self)->fn_008e8560(a1, a2, a3, a4, a5);
+            return can_register_signing(club, person, other_club, date, reason_out);
         }
     }
-    if (a5 != 0) {
-        *(s16 *)a5 = 9;
+    if (reason_out != 0) {
+        *(s16 *)reason_out = 9;
     }
 L21_l:;
     ;

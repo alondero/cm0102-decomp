@@ -1,26 +1,21 @@
-#include "match.h"
-
+#include "game.h"
 struct T {
-    void fn_00417c10(s32, s32);
-    s32 fn_00786010(s32);
+    void copy_date(s32, s32);  // fn_00417c10
 };
 
-s32 T::fn_00786010(s32 a1)
+NewsObject2 *NewsObject2::copy_from(NewsObject2 *other)
 {
     s32 self = (s32)this;
-    u8 local_8[8];
-    s32 v1;
-    v1 = 0;
-    *(s32 *)self = *(s32 *)a1;
-    *(s8 *)(self + 4) = *(s8 *)(a1 + 4);
-    do {
-        *(s32 *)(self + v1 * 4 + 5) = *(s32 *)(a1 + v1 * 4 + 5);
-        v1 = v1 + 1;
-    } while (v1 < 50);
-    ((T *)(self + 205))->fn_00417c10((u32)local_8, a1 + 205);
-    *(s8 *)(self + 213) = *(s8 *)(a1 + 213);
-    *(s32 *)(self + 214) = *(s32 *)(a1 + 214);
-    *(s32 *)(self + 218) = *(s32 *)(a1 + 218);
-    *(s8 *)(self + 222) = *(s8 *)(a1 + 222);
-    return self;
+    char text[8];
+    *(s32 *)self = *(s32 *)other;
+    *(s8 *)(self + 4) = other->field_4;
+    for (s32 i = 0; i < 50; i++) {
+        *(s32 *)(self + i * 4 + 5) = *(s32 *)((s32)other + i * 4 + 5);
+    }
+    ((T *)(self + 205))->copy_date((u32)text, (s32)&other->field_cd);
+    *(s8 *)(self + 213) = other->field_d5;
+    *(s32 *)(self + 214) = other->news_id;
+    *(s32 *)(self + 218) = other->is_read;
+    *(s8 *)(self + 222) = other->field_de;
+    return (NewsObject2 *)self;
 }

@@ -1,8 +1,8 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
+#include "game.h"
+struct T {
+    s32 send_ban_news(s32, s32, s32);  // fn_00557280
+};
 struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
-
 struct Bits1_1 {
     u8 before : 1;
     u8 field : 1;
@@ -13,121 +13,113 @@ struct Bits2_1 {
 };
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00ae28f0;
-extern "C" u8 g_00ae2c90[];
-struct T {
-    Date fn_00417c10(s32);
-    void fn_00556940(s32, s32);
-    s32 fn_00557280(s32, s32, s32);
-    u32 fn_007e04e0(s32, s32);
-    s32 fn_007e82e0(s32, s32);
-};
+void before() {}
 
-u32 T::fn_007e04e0(s32 a1, s32 a2)
+u32 RuleBook::record_japan_league_cards(s32 card, Preferences *match)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s8 v2;
-    s8 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    u8 v7;
-    u8 v8;
-    s8 v9;
-    s8 v10;
-    s32 v11;
-    s32 v12;
-    s8 v13;
-    s8 v14;
-    s8 v15;
-    s8 v16;
-    s32 v17;
-    v5 = 0;
-    v17 = 255;
-    if (*(s8 *)(a1 + 44) == 0) {
-        v10 = *(s8 *)(a1 + 45);
-        v1 = (u8)v10;
-        if (v10 == 0) {
-            return v1;
+    s32 result;
+    s8 final_matches;
+    s8 ban_matches;
+    s32 record;
+    s32 yellow_ban;
+    s32 value;
+    u8 total;
+    u8 yellows;
+    s8 card_count;
+    s8 value_2;
+    Discipline *discipline;
+    char *person_id;
+    s8 value_3;
+    s8 suspended;
+    s8 weight;
+    s8 final_reason;
+    s32 reason;
+    yellow_ban = 0;
+    reason = 255;
+    if (*(s8 *)(card + 44) == 0) {
+        value_2 = *(s8 *)(card + 45);
+        result = (u8)value_2;
+        if (value_2 == 0) {
+            return result;
         }
     }
-    v4 = ((T *)self)->fn_007e82e0(*(s32 *)a1, 1);
-    v8 = *(u8 *)(a1 + 44);
-    if (v8 > 0) {
-        v7 = *(s8 *)(v4 + 4) += v8;
-        v6 = v7;
-        v4 = v6 / 3;
-        if (v6 % 3 == 0) {
-            v5 = 1;
-            v17 = 1;
-            v15 = 3;
+    record = get_player_record((char *)*(s32 *)card, 1);
+    yellows = *(u8 *)(card + 44);
+    if (yellows > 0) {
+        total = *(s8 *)(record + 4) += yellows;
+        value = total;
+        record = value / 3;
+        if (value % 3 == 0) {
+            yellow_ban = 1;
+            reason = 1;
+            weight = 3;
             goto L6_l;
         }
     }
-    v15 = a1;
+    weight = card;
 L6_l:;
     ;
-    v3 = v5;
-    v2 = v5;
-    v16 = v17;
-    if (*(s8 *)(a1 + 45) == 1) {
-        v9 = *(s8 *)(a1 + 44);
-        v4 = (u8)v9;
-        if (v9 == 0) {
-            v4 = (u8)*(s8 *)(a1 + 46);
-        } else if (v9 == 1) {
-            v4 = (u8)*(s8 *)(a1 + 47);
+    ban_matches = yellow_ban;
+    final_matches = yellow_ban;
+    final_reason = reason;
+    if (*(s8 *)(card + 45) == 1) {
+        card_count = *(s8 *)(card + 44);
+        record = (u8)card_count;
+        if (card_count == 0) {
+            record = (u8)*(s8 *)(card + 46);
+        } else if (card_count == 1) {
+            record = (u8)*(s8 *)(card + 47);
         } else {
             goto L19_l;
         }
-        if ((s8)v4 != -1 && (s8)v4 != 9) {
-            if ((s8)v4 == 10) {
-                v4 = (u8)(v5 + 2);
+        if ((s8)record != -1 && (s8)record != 9) {
+            if ((s8)record == 10) {
+                record = (u8)(yellow_ban + 2);
                 goto L20_l;
             }
-            if ((s8)v4 == 11) {
-                v4 = (u8)(v5 + 3);
+            if ((s8)record == 11) {
+                record = (u8)(yellow_ban + 3);
                 goto L20_l;
             }
-            if ((s8)v4 == 12) {
-                v4 = (u8)(v5 + 4);
+            if ((s8)record == 12) {
+                record = (u8)(yellow_ban + 4);
                 goto L20_l;
             }
             goto L21_l;
         }
     L19_l:;
         ;
-        v4 = (u8)(v5 + 1);
+        record = (u8)(yellow_ban + 1);
     L20_l:;
         ;
-        v3 = v4;
+        ban_matches = record;
     L21_l:;
         ;
-        v16 = 2;
-        v15 = 1;
-        v2 = v3;
+        final_reason = 2;
+        weight = 1;
+        final_matches = ban_matches;
     }
-    v1 = (u8)v2;
-    if (v2 != 0) {
-        Held4t14 o_frame_8;
-        *(s8 *)&o_frame_8 = v2;
-        *(s16 *)((u8 *)&o_frame_8 + 2) = -1;
-        *(s8 *)((u8 *)&o_frame_8 + 1) = 0;
-        ((T *)(u32)((u8 *)&o_frame_8 + 4))->fn_00417c10((u32)g_00ae2c90);
-        *(s8 *)((u8 *)&o_frame_8 + 16) = v16;
-        v14 = *(s8 *)(a1 + 72);
-        ((Bits1_1 *)((u8 *)&o_frame_8 + 19))->field = 0;
-        *(s8 *)((u8 *)&o_frame_8 + 12) = 19;
-        v13 = v14 == 0 & 1;
-        *(s16 *)((u8 *)&o_frame_8 + 17) = v15;
-        ((Bits2_1 *)((u8 *)&o_frame_8 + 19))->field = v13;
-        v12 = *(s32 *)a1;
-        v11 = g_00ae28f0;
-        *(s8 *)((u8 *)&o_frame_8 + 13) = -1;
-        *(s8 *)((u8 *)&o_frame_8 + 14) = -1;
-        *(s8 *)((u8 *)&o_frame_8 + 15) = -1;
-        ((T *)v11)->fn_00556940(v12, (u32)(u8 *)&o_frame_8);
-        v1 = ((T *)g_00ae28f0)->fn_00557280(*(s32 *)g_00ae23bc + *(s32 *)a1 * 110, (u32)(u8 *)&o_frame_8, a2);
+    result = (u8)final_matches;
+    if (final_matches != 0) {
+        Held4t14 held4t14;
+        *(s8 *)&held4t14 = final_matches;
+        *(s16 *)((u8 *)&held4t14 + 2) = -1;
+        *(s8 *)((u8 *)&held4t14 + 1) = 0;
+        ((ClubRecords2 *)(u32)((u8 *)&held4t14 + 4))->copy_date(&game_date);
+        *(s8 *)((u8 *)&held4t14 + 16) = final_reason;
+        suspended = *(s8 *)(card + 72);
+        ((Bits1_1 *)((u8 *)&held4t14 + 19))->field = 0;
+        *(s8 *)((u8 *)&held4t14 + 12) = 19;
+        value_3 = suspended == 0 & 1;
+        *(s16 *)((u8 *)&held4t14 + 17) = weight;
+        ((Bits2_1 *)((u8 *)&held4t14 + 19))->field = value_3;
+        person_id = (char *)*(s32 *)card;
+        discipline = (Discipline *)(g_00ae28f0);
+        *(s8 *)((u8 *)&held4t14 + 13) = -1;
+        *(s8 *)((u8 *)&held4t14 + 14) = -1;
+        *(s8 *)((u8 *)&held4t14 + 15) = -1;
+        discipline->add_ban(person_id, (u32)&held4t14);
+        result = ((T *)g_00ae28f0)->send_ban_news(*(s32 *)g_00ae23bc + *(s32 *)card * 110, (u32)&held4t14, (s32)match);
     }
-    return v1;
+    return result;
 }

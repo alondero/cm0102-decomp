@@ -1,61 +1,43 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099ebd8[];
-extern "C" u8 g_0099ec04[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c94(s32);
-extern "C" void fn_00944c9f(s32, ...);
-extern "C" s32 fn_00944cf1(s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" u32 strlen(s8 *);
-struct T {
-    s32 fn_004ae660(s32);
-    u32 fn_004ae770(s32);
-};
-
-u32 T::fn_004ae770(s32 a1)
+u32 CompText::append_text(char *drive)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (a1 == 0) {
+    char *old_text;
+    char *joined;
+    if (drive == 0) {
         {
-            u8 local_200[256];
+            char file_type[256];
             {
-                u8 local_100[256];
-                fn_00944cff((u32)g_0099ebd8, a1, a1, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 177);
+                char file_name[256];
+                split_path(comp_text_source, drive, drive, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 177);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
-    v1 = *(s32 *)self;
-    if (v1 != 0) {
-        v2 = fn_00944cf1(strlen((s8 *)v1) + strlen((s8 *)a1) + 1);
-        *(s32 *)self = v2;
-        if (v2 == 0) {
+    old_text = (char *)*(s32 *)self;
+    if (old_text != 0) {
+        joined = allocate_object(strlen(old_text) + strlen(drive) + 1);
+        *(s32 *)self = (s32)joined;
+        if (joined == 0) {
             {
-                u8 local_200_1[256];
+                char file_name_2[256];
                 {
-                    u8 local_100_2[256];
-                    fn_00944cff((u32)g_0099ebd8, v2, v2, (u32)local_200_1, (u32)local_100_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 192);
+                    char file_type_2[256];
+                    split_path(comp_text_source, joined, joined, file_name_2, file_type_2);
+                    print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 192);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
             return 0;
         }
-        fn_00944c9f(v2, (u32)g_0099ec04, v1, a1);
-        fn_00944c94(v1);
+        print_to_text(joined, g_0099ec04, old_text, drive);
+        delete_object((s32)old_text);
         return 1;
     }
-    return ((T *)self)->fn_004ae660(a1);
+    return ((CompText *)self)->set_text(drive);
 }

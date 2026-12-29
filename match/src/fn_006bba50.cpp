@@ -1,19 +1,15 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u8 fn_006bba50();
-};
-
-u8 T::fn_006bba50()
+u8 MatchEng::get_foul_beneficiary()
 {
     u32 self = (u32)this;
-    u32 object;
+    MatchPl *object;
     if (*(u8 *)(self + 0x475au) != 0) {
-        object = *(u32 *)(self + 0x4761u);
+        object = (MatchPl *)*(u32 *)(self + 0x4761u);
         if (object == 0) {
             return 0xffu;
         }
-        return *(u8 *)(object + 0x27u) == 0;
+        return *(u8 *)&object->team_side == 0;
     }
     return 0xffu;
 }

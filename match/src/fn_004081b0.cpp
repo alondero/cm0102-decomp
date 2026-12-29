@@ -1,106 +1,64 @@
-#include "match.h"
-#include "classes.h"
+#include "game.h"
+struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, u8, u8, u16, u16, s16, s32, u8); };
+SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009874ec[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" void fn_009452ca(s32);
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, u8, u8, u16, u16, s16, s32, u8); };
-struct T {
-    void fn_004081b0();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual s32 call(s32, s32, s32, s32); };
-
-void T::fn_004081b0()
+void League::create_group_stages()
 {
-    s32 self = (s32)this;
     u8 frame[4];
-    s32 local_420;
-    s32 local_41c;
-    s32 local_418;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    *(s8 *)&local_420 = 1;
-    *(s8 *)((u8 *)&local_420 + 1) = 0;
-    *(s8 *)((u8 *)&local_420 + 2) = 0;
-    *(s8 *)((u8 *)&local_420 + 3) = 0;
-    v6 = fn_00944e46(96);
-    if (v6 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009874ec, v6, v6, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 795);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 value;
+    s32 value_2;
+    s32 value_3;
+    s32 *child_stages;
+    Finance *groups;
+    *(s8 *)&value = 1;
+    *(s8 *)((u8 *)&value + 1) = 0;
+    *(s8 *)((u8 *)&value + 2) = 0;
+    *(s8 *)((u8 *)&value + 3) = 0;
+    groups = (Finance *)allocate(96);
+    if (groups == 0) {
+        REPORT_ERROR(arg_second_source, 795);
         return;
     }
-    v10 = v6 + 32;
-    *(s32 *)v6 = *(s32 *)(*(s32 *)(self + 177) + 59);
-    *(s32 *)(v6 + 4) = *(s32 *)(*(s32 *)(self + 177) + 590);
-    *(s32 *)(v6 + 8) = *(s32 *)(*(s32 *)(self + 177) + 649);
-    *(s32 *)(v6 + 12) = *(s32 *)(*(s32 *)(self + 177) + 708);
-    *(s32 *)(v6 + 16) = *(s32 *)(*(s32 *)(self + 177) + 767);
-    *(s32 *)(v6 + 20) = *(s32 *)(*(s32 *)(self + 177) + 826);
-    *(s32 *)(v6 + 24) = *(s32 *)(*(s32 *)(self + 177) + 885);
-    *(s32 *)(v6 + 28) = *(s32 *)(*(s32 *)(self + 177) + 1416);
-    *(s32 *)v10 = *(s32 *)(*(s32 *)(self + 177) + 118);
-    *(s32 *)(v6 + 36) = *(s32 *)(*(s32 *)(self + 177) + 413);
-    *(s32 *)(v6 + 40) = *(s32 *)(*(s32 *)(self + 177) + 472);
-    *(s32 *)(v6 + 44) = *(s32 *)(*(s32 *)(self + 177) + 531);
-    *(s32 *)(v6 + 48) = *(s32 *)(*(s32 *)(self + 177) + 944);
-    *(s32 *)(v6 + 52) = *(s32 *)(*(s32 *)(self + 177) + 1003);
-    *(s32 *)(v6 + 56) = *(s32 *)(*(s32 *)(self + 177) + 1062);
-    v5 = v6 + 64;
-    *(s32 *)(v6 + 60) = *(s32 *)(*(s32 *)(self + 177) + 1357);
-    *(s32 *)v5 = *(s32 *)(*(s32 *)(self + 177) + 177);
-    *(s32 *)(v6 + 68) = *(s32 *)(*(s32 *)(self + 177) + 236);
-    *(s32 *)(v6 + 72) = *(s32 *)(*(s32 *)(self + 177) + 295);
-    *(s32 *)(v6 + 76) = *(s32 *)(*(s32 *)(self + 177) + 354);
-    *(s32 *)(v6 + 80) = *(s32 *)(*(s32 *)(self + 177) + 1121);
-    *(s32 *)(v6 + 84) = *(s32 *)(*(s32 *)(self + 177) + 1180);
-    *(s32 *)(v6 + 88) = *(s32 *)(*(s32 *)(self + 177) + 1239);
-    *(s32 *)(v6 + 92) = *(s32 *)(*(s32 *)(self + 177) + 1298);
-    v11 = ((V3c_0 *)self)->call(0, (u32)&local_418, (u32)&local_41c, 0);
-    *(s32 *)*(s32 *)(self + 12) = (s32)(u32)new fn_0068b100(self, 8, v6, 2, *(s32 *)(self + 4), v11, *&local_418, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, (u32)&local_420, *(s16 *)(self + 64), 0, *&local_41c, *(s8 *)(self + 81), 1, 0, 8, -1, 0, 2);
-    fn_009452ca(v11);
-    v7 = ((V3c_0 *)self)->call(1, (u32)&local_418, (u32)&local_41c, 0);
-    *(s32 *)(*(s32 *)(self + 12) + 4) = (s32)(u32)new fn_0068b100(self, 8, v10, 2, *(s32 *)(self + 4), v7, *&local_418, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, (u32)&local_420, *(s16 *)(self + 64), 1, *&local_41c, *(s8 *)(self + 81), 1, 0, 8, -1, 0, 2);
-    fn_009452ca(v7);
-    v2 = ((V3c_0 *)self)->call(2, (u32)&local_418, (u32)&local_41c, 0);
-    *(s32 *)(*(s32 *)(self + 12) + 8) = (s32)(u32)new fn_0068b100(self, 8, v5, 2, *(s32 *)(self + 4), v2, *&local_418, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, (u32)&local_420, *(s16 *)(self + 64), 2, *&local_41c, *(s8 *)(self + 81), 1, 0, 8, -1, 0, 2);
-    fn_009452ca(v2);
-    v1 = *(s32 *)(self + 12);
-    if (*(s32 *)v1 == 0 || *(s32 *)(v1 + 4) == 0 || *(s32 *)(v1 + 8) == 0) {
-        {
-            u8 file_name_1[256];
-            u8 file_type_2[256];
-            fn_00944cff((u32)g_009874ec, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 857);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    s32 second_group = (s32)&groups->field_20;
+    *(s32 *)groups = *(s32 *)(this->table_entries + 59);
+    groups->competition = (Club *)*(s32 *)(this->table_entries + 590);
+    groups->club_id = *(s32 *)(this->table_entries + 649);
+    groups->stages = (Club *)*(s32 *)(this->table_entries + 708);
+    groups->field_10 = *(s32 *)(this->table_entries + 767);
+    groups->field_14 = *(s32 *)(this->table_entries + 826);
+    groups->average_table = (Club *)*(s32 *)(this->table_entries + 885);
+    groups->field_1c = (Club *)*(s32 *)(this->table_entries + 1416);
+    *(s32 *)second_group = *(s32 *)(this->table_entries + 118);
+    groups->field_24 = (Club *)*(s32 *)(this->table_entries + 413);
+    groups->field_28 = (Club *)*(s32 *)(this->table_entries + 472);
+    groups->field_2c = (Club *)*(s32 *)(this->table_entries + 531);
+    groups->current_stage = (Club *)*(s32 *)(this->table_entries + 944);
+    groups->average_count = (Club *)*(s32 *)(this->table_entries + 1003);
+    groups->field_38 = (Club *)*(s32 *)(this->table_entries + 1062);
+    s32 third_group = (s32)&groups->year;
+    groups->field_3c = (Club *)*(s32 *)(this->table_entries + 1357);
+    *(s32 *)third_group = *(s32 *)(this->table_entries + 177);
+    groups->group_index = (Club *)*(s32 *)(this->table_entries + 236);
+    groups->field_48 = (Club *)*(s32 *)(this->table_entries + 295);
+    groups->field_4c = (Club *)*(s32 *)(this->table_entries + 354);
+    groups->field_50 = (Club *)*(s32 *)(this->table_entries + 1121);
+    groups->field_54 = (Club *)*(s32 *)(this->table_entries + 1180);
+    groups->field_58 = (Club *)*(s32 *)(this->table_entries + 1239);
+    groups->field_5c = *(s32 *)(this->table_entries + 1298);
+    s32 fixtures_a = ((V3c_0 *)(s32)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
+    *(s32 *)this->child_stages = (s32)(u32)(new fn_0068b100((s32)this, 8, (s32)groups, 2, (s32)this->competition, fixtures_a, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&value, this->year, 0, value_2, this->field_51, 1, 0, 8, -1, 0, 2));
+    free_memory(fixtures_a);
+    s32 fixtures_b = ((V3c_0 *)(s32)this)->call(1, (u32)&value_3, (u32)&value_2, 0);
+    *(s32 *)(this->child_stages + 4) = (s32)(u32)(new fn_0068b100((s32)this, 8, second_group, 2, (s32)this->competition, fixtures_b, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&value, this->year, 1, value_2, this->field_51, 1, 0, 8, -1, 0, 2));
+    free_memory(fixtures_b);
+    s32 fixtures_c = ((V3c_0 *)(s32)this)->call(2, (u32)&value_3, (u32)&value_2, 0);
+    *(s32 *)(this->child_stages + 8) = (s32)(u32)(new fn_0068b100((s32)this, 8, third_group, 2, (s32)this->competition, fixtures_c, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&value, this->year, 2, value_2, this->field_51, 1, 0, 8, -1, 0, 2));
+    free_memory(fixtures_c);
+    child_stages = (s32 *)this->child_stages;
+    if (*child_stages == 0 || child_stages[1] == 0 || child_stages[2] == 0) {
+        REPORT_ERROR(arg_second_source, 857);
         return;
     }
-    *(s32 *)(self + 48) = 2;
+    this->current_stage = (Club *)2;
 }

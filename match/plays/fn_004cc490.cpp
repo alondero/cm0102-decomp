@@ -1,7 +1,7 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
+struct T {
+    Date add_days_to_date(s32);  // fn_0054c5b0
+};
 struct Bits0_4 {
     u8 field : 4;
 };
@@ -23,151 +23,134 @@ struct SBits6_1 {
     u8 before : 6;
     s8 field : 1;
 };
-extern "C" u8 g_00ae2c90[];
-extern "C" s32 g_00ae2d0c;
 extern "C" s32 g_00de1f54;
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct T {
-    Date fn_00417c10(s32);
-    void fn_004cc490(s32, s32, s32, s8, u32, s32, s32);
-    void fn_004cc810(s32);
-    void fn_004cd230(s32, s32);
-    Date fn_0054c5b0(s32);
-    void fn_0068d0d0(s32, s32);
-    s32 fn_0068d1b0();
-    void fn_008c1f80(s32);
-    void fn_008c2060(s32, s32);
-    s32 fn_008c61e0(s32);
-};
-
 struct Record_10 {
     Search at_0;
     u8 at_4f[2];
     Date at_51;
     u8 at_59[22];
 };
+void before() {}
 
-void T::fn_004cc490(s32 a1, s32 a2, s32 a3, s8 a4, u32 a5, s32 a6, s32 a7)
+void ContractManager::add_contract_offer(s32 offer, s32 transfer_id, s32 offer_value, s8 job, u32 value, s32 add_dated_entry, s32 is_renewal)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s8 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    ((T *)(u32)g_00ae2c90)->fn_0054c5b0(14);
-    Record_10 o_frame_10;
-    v14 = *(s32 *)a1;
-    if (*(s8 *)(v14 * 79 + g_00ae2d0c + 8) != 0) {
-        v15 = *(s32 *)(self + 52);
-        v13 = *(s32 *)(a1 + 4);
-        if (v15 != 0) {
-            *(s32 *)(v15 + 10) = *(s32 *)(v15 + 2);
-            v4 = ((T *)*(s32 *)(self + 52))->fn_0068d1b0();
-            if (v4 != 0) {
+    Person *person;
+    Person *offer_slot;
+    LinkedList *linked_list;
+    s32 item;
+    s8 value_2;
+    s8 *count;
+    s32 value_3;
+    s32 left;
+    s32 *count_2;
+    s32 unused;
+    LinkedList *offer_list;
+    s8 value_4;
+    Club *club;
+    s32 value_5;
+    LinkedList *offer_list_2;
+    ((T *)&game_date)->add_days_to_date(14);
+    Record_10 record_10;
+    value_5 = *(s32 *)offer;
+    if (*(s8 *)(value_5 * 79 + (s32)person_contract_index + 8) != 0) {
+        offer_list_2 = this->offer_list;
+        club = (Club *)*(s32 *)(offer + 4);
+        if (offer_list_2 != 0) {
+            offer_list_2->field_a = offer_list_2->field_2;
+            item = this->offer_list->next_item();
+            if (item != 0) {
                 do {
-                    if (*(s32 *)v4 == v14 && *(s32 *)(v4 + 4) == v13) {
-                        if (v4 != 0) {
-                            *(s32 *)v4 = *(s32 *)a1;
-                            *(s32 *)(v4 + 4) = *(s32 *)(a1 + 4);
-                            *(s32 *)(v4 + 8) = *(s32 *)(a1 + 8);
-                            *(s32 *)(v4 + 12) = *(s32 *)(a1 + 12);
-                            v9 = v4 + 16;
-                            v7 = a1 - v4;
-                            v8 = 3;
-                            do {
-                                *(s32 *)v9 = *(s32 *)(v7 + v9);
-                                v9 = v9 + 4;
-                                v8 = v8 - 1;
-                            } while (v8 != 0);
-                            v6 = v4 + 28;
-                            do {
-                                *(s8 *)v6 = *(s8 *)(v6 + v7);
-                                v6 = v6 + 1;
-                            } while ((u32)(v6 - v4 - 28) < 5);
-                            *(s32 *)(v4 + 33) = *(s32 *)(a1 + 33);
-                            ((T *)(v4 + 37))->fn_00417c10(a1 + 37);
-                            ((T *)(v4 + 45))->fn_00417c10(a1 + 45);
-                            ((SBits0_6 *)(v4 + 53))->field = ((SBits0_6 *)(a1 + 53))->field;
-                            ((SBits6_1 *)(v4 + 53))->field = ((SBits6_1 *)(a1 + 53))->field;
-                            ((Bits7_1 *)(v4 + 53))->field = ((Bits7_1 *)(a1 + 53))->field;
-                            *(s32 *)(v4 + 54) = *(s32 *)(a1 + 54);
-                            *(s8 *)(v4 + 58) = *(s8 *)(a1 + 58);
-                            *(s16 *)(v4 + 59) = *(s16 *)(a1 + 59);
-                            *(s8 *)(v4 + 61) = *(s8 *)(a1 + 61);
-                            *(s8 *)(v4 + 62) = *(s8 *)(a1 + 62);
-                            *(s8 *)(v4 + 63) = *(s8 *)(a1 + 63);
-                            *(s32 *)(v4 + 64) = *(s32 *)(a1 + 64);
-                            *(s8 *)(v4 + 68) = *(s8 *)(a1 + 68);
-                            *(s32 *)(v4 + 69) = *(s32 *)(a1 + 69);
-                            *(s8 *)(v4 + 73) = *(s8 *)(a1 + 73);
-                            *(s32 *)(v4 + 74) = *(s32 *)(a1 + 74);
-                            *(s8 *)(v4 + 78) = *(s8 *)(a1 + 78);
-                            ((Bits0_4 *)(v4 + 79))->field = ((Bits0_4 *)(a1 + 79))->field;
-                            ((Bits4_4 *)(v4 + 79))->field = ((Bits4_4 *)(a1 + 79))->field;
-                            if (a7 != 0) {
-                                *(s8 *)(v4 + 80) = 2;
-                            } else {
-                                *(s8 *)(v4 + 80) = 0;
+                    if (*(s32 *)item == value_5 && *(s32 *)(item + 4) == (s32)club) {
+                        if (item != 0) {
+                            *(s32 *)item = *(s32 *)offer;
+                            *(s32 *)(item + 4) = *(s32 *)(offer + 4);
+                            *(s32 *)(item + 8) = *(s32 *)(offer + 8);
+                            *(s32 *)(item + 12) = *(s32 *)(offer + 12);
+                            count_2 = (s32 *)(item + 16);
+                            value_3 = offer - item;
+                            for (left = 3; left != 0; left--) {
+                                *count_2 = *(s32 *)(value_3 + (s32)count_2);
+                                count_2++;
                             }
-                            ((T *)(v4 + 81))->fn_00417c10((u32)g_00ae2c90);
-                            *(s32 *)(v4 + 89) = a2;
-                            *(s32 *)(v4 + 93) = a3;
-                            *(s8 *)(v4 + 97) = a4;
-                            v5 = *(s8 *)(a1 + 53);
-                            *(s32 *)((u8 *)&o_frame_10.at_59 + 10) = -1;
-                            if ((s8)(v5 & 63) == 6) {
-                                *(s8 *)(v4 + 98) = 0;
+                            count = (s8 *)(item + 28);
+                            do {
+                                *count = *(s8 *)((s32)count + value_3);
+                                count++;
+                            } while ((u32)((s32)count - item - 28) < 5);
+                            *(s32 *)(item + 33) = *(s32 *)(offer + 33);
+                            ((ClubRecords2 *)(item + 37))->copy_date((Date *)(offer + 37));
+                            ((ClubRecords2 *)(item + 45))->copy_date((Date *)(offer + 45));
+                            ((SBits0_6 *)(item + 53))->field = ((SBits0_6 *)(offer + 53))->field;
+                            ((SBits6_1 *)(item + 53))->field = ((SBits6_1 *)(offer + 53))->field;
+                            ((Bits7_1 *)(item + 53))->field = ((Bits7_1 *)(offer + 53))->field;
+                            *(s32 *)(item + 54) = *(s32 *)(offer + 54);
+                            *(s8 *)(item + 58) = *(s8 *)(offer + 58);
+                            *(s16 *)(item + 59) = *(s16 *)(offer + 59);
+                            *(s8 *)(item + 61) = *(s8 *)(offer + 61);
+                            *(s8 *)(item + 62) = *(s8 *)(offer + 62);
+                            *(s8 *)(item + 63) = *(s8 *)(offer + 63);
+                            *(s32 *)(item + 64) = *(s32 *)(offer + 64);
+                            *(s8 *)(item + 68) = *(s8 *)(offer + 68);
+                            *(s32 *)(item + 69) = *(s32 *)(offer + 69);
+                            *(s8 *)(item + 73) = *(s8 *)(offer + 73);
+                            *(s32 *)(item + 74) = *(s32 *)(offer + 74);
+                            *(s8 *)(item + 78) = *(s8 *)(offer + 78);
+                            ((Bits0_4 *)(item + 79))->field = ((Bits0_4 *)(offer + 79))->field;
+                            ((Bits4_4 *)(item + 79))->field = ((Bits4_4 *)(offer + 79))->field;
+                            if (is_renewal != 0) {
+                                *(s8 *)(item + 80) = 2;
+                            } else {
+                                *(s8 *)(item + 80) = 0;
+                            }
+                            ((ClubRecords2 *)(item + 81))->copy_date(&game_date);
+                            *(s32 *)(item + 89) = transfer_id;
+                            *(s32 *)(item + 93) = offer_value;
+                            *(s8 *)(item + 97) = job;
+                            value_2 = *(s8 *)(offer + 53);
+                            *(s32 *)((u8 *)&record_10.at_59 + 10) = -1;
+                            if ((s8)(value_2 & 63) == 6) {
+                                *(s8 *)(item + 98) = 0;
                                 goto L24_l;
                             }
-                            *(s8 *)(v4 + 98) = 1;
+                            *(s8 *)(item + 98) = 1;
                             goto L24_l;
                         }
                         break;
                     }
-                    v4 = ((T *)*(s32 *)(self + 52))->fn_0068d1b0();
-                } while (v4 != 0);
+                    item = this->offer_list->next_item();
+                } while (item != 0);
             }
         }
     }
-    ((T *)(u32)(u8 *)&o_frame_10)->fn_004cc810(a1);
-    *(s8 *)((u8 *)&o_frame_10.at_4f + 1) = 0;
-    ((T *)(u32)(u8 *)&o_frame_10.at_51)->fn_00417c10((u32)g_00ae2c90);
-    v12 = ((Bits0_6 *)(a1 + 53))->field;
-    *(s32 *)((u8 *)&o_frame_10.at_59 + 4) = a3;
-    v11 = *(s32 *)(self + 52);
-    *(s32 *)&o_frame_10.at_59 = a2;
-    *(s8 *)((u8 *)&o_frame_10.at_59 + 8) = a4;
-    *(s32 *)((u8 *)&o_frame_10.at_59 + 10) = -1;
-    *(s8 *)((u8 *)&o_frame_10.at_59 + 9) = v12 != 6;
-    if (v11 == 0) {
-        v3 = (u32)new fn_0068d020();
-        *(s32 *)(self + 52) = v3;
+    ((ContractManager *)&record_10)->copy_contract((StaffContracts *)offer);
+    *(s8 *)((u8 *)&record_10.at_4f + 1) = 0;
+    ((ClubRecords2 *)(u8 *)&record_10.at_51)->copy_date(&game_date);
+    value_4 = ((Bits0_6 *)(offer + 53))->field;
+    *(s32 *)((u8 *)&record_10.at_59 + 4) = offer_value;
+    offer_list = this->offer_list;
+    *(s32 *)&record_10.at_59 = transfer_id;
+    *(s8 *)((u8 *)&record_10.at_59 + 8) = job;
+    *(s32 *)((u8 *)&record_10.at_59 + 10) = -1;
+    *(s8 *)((u8 *)&record_10.at_59 + 9) = value_4 != 6;
+    if (offer_list == 0) {
+        linked_list = (LinkedList *)(u32)(new fn_0068d020());
+        this->offer_list = linked_list;
     }
-    ((T *)*(s32 *)(self + 52))->fn_0068d0d0((u32)(u8 *)&o_frame_10, 111);
-    *(s8 *)(*(s32 *)a1 * 79 + g_00ae2d0c + 8) += 1;
+    this->offer_list->append_item((u32)&record_10, 111);
+    *(s8 *)(*(s32 *)offer * 79 + (s32)person_contract_index + 8) += 1;
 L24_l:;
     ;
-    if (a2 != -1) {
-        v2 = ((T *)g_00de1f54)->fn_008c61e0(a2);
-        v1 = *(s32 *)a1;
-        if (*(s32 *)(*(s32 *)v2 + 12) == v1) {
-            ((T *)g_00de1f54)->fn_008c1f80(a2);
+    if (transfer_id != -1) {
+        offer_slot = ((TransferManager *)(T *)g_00de1f54)->get_offer_slot((Person *)transfer_id);
+        person = (Person *)*(s32 *)offer;
+        if (*(s32 *)(*(s32 *)offer_slot + 12) == (s32)person) {
+            ((TransferManager *)(T *)g_00de1f54)->read_offer(transfer_id);
         } else {
-            ((T *)g_00de1f54)->fn_008c2060(a2, v1);
+            ((TransferManager *)(T *)g_00de1f54)->mark_exchange_player_agreed(transfer_id, person);
         }
     }
-    if (a6 != 0) {
-        ((T *)self)->fn_004cd230(*(s32 *)a1, a2);
+    if (add_dated_entry != 0) {
+        schedule_offer_decision((Person *)*(s32 *)offer, transfer_id);
     }
 }

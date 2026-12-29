@@ -1,29 +1,20 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_004197c0(s32);
-    s32 fn_0068d1b0();
-    void fn_0068d1f0(s32);
-};
-
-void T::fn_004197c0(s32 a1)
+void Awol::end_unfit_spell(Person *person)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (a1 != 0 && *(s32 *)(self + 12) != 0 && (s8)(*(s8 *)(*(s32 *)a1 + *(s32 *)(self + 12)) & 2) != 0) {
-        if ((s8)(*(s8 *)(*(s32 *)a1 + *(s32 *)(self + 12)) | 2) != 0) {
-            *(s8 *)(*(s32 *)a1 + *(s32 *)(self + 12)) = *(s8 *)(*(s32 *)a1 + *(s32 *)(self + 12)) ^ 2;
+    if (person != 0 && this->person_flags != 0 && (s8)(*(s8 *)(*(s32 *)person + (s32)this->person_flags) & 2) != 0) {
+        if ((s8)(*(s8 *)(*(s32 *)person + (s32)this->person_flags) | 2) != 0) {
+            *(s8 *)(*(s32 *)person + (s32)this->person_flags) = *(s8 *)(*(s32 *)person + (s32)this->person_flags) ^ 2;
         }
-        if (*(s32 *)(self + 4) != 0) {
-            *(s32 *)(*(s32 *)(self + 4) + 10) = *(s32 *)(*(s32 *)(self + 4) + 2);
-            for (v2 = 0; v2 < *(s16 *)*(s32 *)(self + 4); v2 = v2 + 1) {
-                v1 = ((T *)*(s32 *)(self + 4))->fn_0068d1b0();
-                if (v1 == 0) {
+        if (this->unfit_list != 0) {
+            this->unfit_list->field_a = this->unfit_list->field_2;
+            for (s32 i = 0; i < *(s16 *)this->unfit_list; i++) {
+                s32 item = this->unfit_list->next_item();
+                if (item == 0) {
                     break;
                 }
-                if (*(s32 *)v1 == *(s32 *)a1) {
-                    ((T *)*(s32 *)(self + 4))->fn_0068d1f0(v1);
+                if (*(s32 *)item == *(s32 *)person) {
+                    this->unfit_list->remove_matching_item((char *)item);
                     break;
                 }
             }

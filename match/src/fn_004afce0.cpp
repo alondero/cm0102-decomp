@@ -1,62 +1,53 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00ae237c[];
-extern "C" u8 g_00ae23d4[];
-extern "C" u8 g_00ae2c92[];
-s32 fn_00527f60(s32);
-
-void fn_004afce0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+void add_winner_history(s32 competition, s32 winner, s32 runner_up, s32 third, Club *host)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    v4 = *(s32 *)g_00ae237c;
-    v7 = 0;
-    v5 = *(s32 *)g_00ae23d4;
-    if (v4 > 0) {
-        v7 = v5 + v4 * 26 - 26;
+    s32 value;
+    s32 count;
+    s32 unused;
+    s32 competition_history_count_2;
+    char *competition_history_2;
+    s32 value_2;
+    s32 value_3;
+    competition_history_count_2 = competition_history_count;
+    value_3 = 0;
+    competition_history_2 = competition_history;
+    if (competition_history_count_2 > 0) {
+        value_3 = (s32)competition_history_2 + competition_history_count_2 * 26 - 26;
     }
-    v2 = v4 - 1;
-    if (v2 >= 0) {
-        v6 = v7 + 4;
+    count = competition_history_count_2 - 1;
+    if (count >= 0) {
+        value_2 = value_3 + 4;
         while (1) {
-            if (*(s32 *)v6 == 0) {
-                v2 = v2 - 1;
-                v6 = v6 - 26;
-                if (v2 < 0) {
+            if (*(s32 *)value_2 == 0) {
+                count--;
+                value_2 -= 26;
+                if (count < 0) {
                     break;
                 }
             } else {
-                if (v2 < v4 - 1) {
-                    v1 = v5 + v2 * 26 + 26;
-                    if (v1 == 0) {
-                        goto L9_l;
+                if (count < competition_history_count_2 - 1) {
+                    value = (s32)competition_history_2 + count * 26 + 26;
+                    if (value == 0) {
+                        break;
                     }
                     goto L11_l;
                 }
-                goto L9_l;
+                break;
             }
         }
     }
-L9_l:;
-    ;
-    if (fn_00527f60(20) != 0) {
-        v1 = *(s32 *)g_00ae23d4 + *(s32 *)g_00ae237c * 26 - 520;
+    if (grow_record_table(20) != 0) {
+        value = (s32)competition_history + competition_history_count * 26 - 520;
     } else {
-        goto L12_l;
+        return;
     }
 L11_l:;
     ;
-    *(s32 *)(v1 + 4) = *(s32 *)(a1 + 4);
-    *(s16 *)(v1 + 8) = *(s16 *)g_00ae2c92;
-    *(s32 *)(v1 + 10) = a2;
-    *(s32 *)(v1 + 14) = a3;
-    *(s32 *)(v1 + 18) = a4;
-    *(s32 *)(v1 + 22) = a5;
-L12_l:;
-    ;
+    *(s32 *)(value + 4) = *(s32 *)(competition + 4);
+    *(s16 *)(value + 8) = game_year;
+    *(s32 *)(value + 10) = winner;
+    *(s32 *)(value + 14) = runner_up;
+    *(s32 *)(value + 18) = third;
+    *(s32 *)(value + 22) = (s32)host;
 }

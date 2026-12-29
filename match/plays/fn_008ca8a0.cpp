@@ -1,119 +1,92 @@
-#include "match.h"
-
+#include "game.h"
+struct T {
+    void add_large_income(s32, s32);  // fn_00599800
+    void add_large_expense(s32, s32);  // fn_00599890
+};
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" s32 g_00ad9dac;
-extern "C" u8 g_00ae23b4[];
 extern "C" u8 g_00ae23bc[];
 extern "C" s32 g_00ae2a38;
-struct T {
-    void fn_00448ad0(s32, s32, s32);
-    void fn_00599800(s32, s32);
-    void fn_00599890(s32, s32);
-    s32 fn_005a0590(s32);
-    void fn_0068d0d0(s32, s32);
-    void fn_008ca8a0(s32);
-    void fn_008caaf0(s32);
-    void fn_008cac40(s32);
-    void fn_008cad90(s32);
-};
-
 #pragma optimize("p", on)
-void T::fn_008ca8a0(s32 a1)
+
+void TransferManager::pay_transfer_fee(TransferOffer *offer)
 {
-    s32 self = (s32)this;
-    u8 local_10[16];
-    s8 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s8 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s8 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s8 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s8 v22;
-    v12 = *(s32 *)g_00ae23b4 + *(s32 *)(a1 + 8) * 581;
-    v3 = club_unless_5(*(s32 *)g_00ae23bc + *(s32 *)(a1 + 12) * 110);
-    v20 = ((T *)g_00ae2a38)->fn_005a0590(v12);
-    if (v3 != 0) {
-        v19 = ((T *)g_00ae2a38)->fn_005a0590(v3);
+    u8 record[16];
+    Club *selling_club;
+    Club *player_id;
+    Club *buying_club;
+    Finance *finance;
+    Finance2 *seller_balance;
+    Finance2 *buyer_balance;
+    buying_club = &clubs[(s32)offer->buying_club_id];
+    selling_club = club_unless_5((Person *)(*(s32 *)g_00ae23bc + (s32)offer->person_id * 110));
+    buyer_balance = (Finance2 *)((Finance *)(T *)g_00ae2a38)->get_club_finances(buying_club);
+    if (selling_club != 0) {
+        seller_balance = (Finance2 *)((Finance *)(T *)g_00ae2a38)->get_club_finances(selling_club);
     }
-    v22 = *(s8 *)(a1 + 64);
-    v21 = *(s32 *)(a1 + 27);
-    if (v22 > 0) {
-        *(s64 *)local_10 = v21 / v22;
+    s8 instalments = offer->instalments;
+    s32 fee = (s32)offer->fee;
+    if (instalments > 0) {
+        *(s64 *)record = fee / instalments;
     } else {
-        *(s64 *)local_10 = v21;
+        *(s64 *)record = fee;
     }
-    ((T *)g_00ad9dac)->fn_00448ad0(v21, v12, v3);
-    ((T *)v20)->fn_00599890(*(s32 *)local_10, *(s32 *)(local_10 + 4));
-    if (v19 != 0) {
-        ((T *)v19)->fn_00599800(*(s32 *)local_10, *(s32 *)(local_10 + 4));
+    club_records->add_transfer_totals(fee, buying_club, selling_club);
+    ((T *)buyer_balance)->add_large_expense(*(s32 *)record, *(s32 *)&record[4]);
+    if (seller_balance != 0) {
+        ((T *)seller_balance)->add_large_income(*(s32 *)record, *(s32 *)&record[4]);
     }
-    v16 = *(s8 *)(a1 + 64);
-    if (v16 > 0) {
-        v17 = *(s32 *)(a1 + 27);
-        v18 = *(s32 *)v12;
-        *(s8 *)(local_10 + 12) = v16 - 1;
-        v15 = g_00ae2a38;
-        *(s32 *)(local_10 + 4) = v18;
-        *(s32 *)local_10 = v17 / v16;
-        *(s32 *)(local_10 + 8) = *(s32 *)v3;
-        v14 = ((T *)v15)->fn_005a0590(v12);
-        v13 = ((T *)g_00ae2a38)->fn_005a0590(v3);
-        if (v14 != 0) {
-            *(s32 *)(v14 + 28) += (s32)((double)*(s32 *)local_10 * -0.23809523809523808);
+    s8 payments = offer->instalments;
+    if (payments > 0) {
+        s32 total = (s32)offer->fee;
+        s32 club_id = *(s32 *)buying_club;
+        *(s8 *)&record[12] = payments - 1;
+        finance = (Finance *)(g_00ae2a38);
+        *(s32 *)&record[4] = club_id;
+        *(s32 *)record = total / payments;
+        *(s32 *)&record[8] = *(s32 *)selling_club;
+        s32 buyer_account = finance->get_club_finances(buying_club);
+        s32 seller_account = ((Finance *)(T *)g_00ae2a38)->get_club_finances(selling_club);
+        if (buyer_account != 0) {
+            *(s32 *)(buyer_account + 28) += (s32)((double)*(s32 *)record * -0.23809523809523808);
         }
-        if (v13 != 0) {
-            *(s32 *)(v13 + 28) += (s32)((double)*(s32 *)local_10 * 0.23809523809523808);
+        if (seller_account != 0) {
+            *(s32 *)(seller_account + 28) += (s32)((double)*(s32 *)record * 0.23809523809523808);
         }
-        ((T *)(self + 2162))->fn_0068d0d0((u32)local_10, 13);
+        ((LinkedList *)&this->field_872)->append_item((u32)record, 13);
     }
-    v11 = *(s8 *)(a1 + 63);
-    if (v11 > 0) {
-        v10 = *(s32 *)(a1 + 12);
-        *(s32 *)(local_10 + 1) = *(s32 *)v12;
-        *(s8 *)local_10 = v11;
-        v9 = *(s32 *)v3;
-        *(s32 *)(local_10 + 9) = v10;
-        *(s32 *)(local_10 + 5) = v9;
-        ((T *)self)->fn_008caaf0((u32)local_10);
-        *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)(a1 + 12) * 8) = *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)(a1 + 12) * 8) | 8;
+    s8 sell_on = offer->field_3f;
+    if (sell_on > 0) {
+        player_id = offer->person_id;
+        *(s32 *)&record[1] = *(s32 *)buying_club;
+        *(s8 *)record = sell_on;
+        s32 seller_id = *(s32 *)selling_club;
+        *(s32 *)&record[9] = (s32)player_id;
+        *(s32 *)&record[5] = seller_id;
+        add_next_sale_clause((u32)record);
+        *(s8 *)((s32)this->person_flags + (s32)offer->person_id * 8) = *(s8 *)((s32)this->person_flags + (s32)offer->person_id * 8) | 8;
     }
-    v8 = *(s32 *)(a1 + 53);
-    if (v8 > 0) {
-        v7 = *(s32 *)v3;
-        *(s32 *)local_10 = *(s32 *)(a1 + 12);
-        *(s32 *)(local_10 + 4) = v8;
-        v6 = *(s8 *)(a1 + 57);
-        *(s32 *)(local_10 + 9) = v7;
-        *(s8 *)(local_10 + 8) = v6;
-        ((T *)self)->fn_008cac40((u32)local_10);
-        *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)(a1 + 12) * 8) = *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)(a1 + 12) * 8) | 2;
+    s32 appearance_fee = offer->appearance_fee;
+    if (appearance_fee > 0) {
+        s32 club_id_b = *(s32 *)selling_club;
+        *(s32 *)record = (s32)offer->person_id;
+        *(s32 *)&record[4] = appearance_fee;
+        s8 appearances = offer->field_39;
+        *(s32 *)&record[9] = club_id_b;
+        *(s8 *)&record[8] = appearances;
+        add_next_sale_clause_2((u32)record);
+        *(s8 *)((s32)this->person_flags + (s32)offer->person_id * 8) = *(s8 *)((s32)this->person_flags + (s32)offer->person_id * 8) | 2;
     }
-    v5 = *(s32 *)(a1 + 58);
-    if (v5 > 0) {
-        v2 = *(s32 *)v3;
-        *(s32 *)local_10 = *(s32 *)(a1 + 12);
-        *(s32 *)(local_10 + 4) = v5;
-        v1 = *(s8 *)(a1 + 62);
-        *(s32 *)(local_10 + 9) = v2;
-        *(s8 *)(local_10 + 8) = v1;
-        ((T *)self)->fn_008cad90((u32)local_10);
-        *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)(a1 + 12) * 8) = *(s8 *)(*(s32 *)(self + 2158) + *(s32 *)(a1 + 12) * 8) | 4;
+    s32 goal_fee = offer->field_3a;
+    if (goal_fee > 0) {
+        s32 club_id_c = *(s32 *)selling_club;
+        *(s32 *)record = (s32)offer->person_id;
+        *(s32 *)&record[4] = goal_fee;
+        s8 goals = offer->field_3e;
+        *(s32 *)&record[9] = club_id_c;
+        *(s8 *)&record[8] = goals;
+        add_next_sale_clause_3((u32)record);
+        *(s8 *)((s32)this->person_flags + (s32)offer->person_id * 8) = *(s8 *)((s32)this->person_flags + (s32)offer->person_id * 8) | 4;
     }
 }

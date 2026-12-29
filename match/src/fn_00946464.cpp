@@ -1,6 +1,5 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
-
 typedef s32 (*CMP)(void *, void *);
 
 extern "C" void *fn_00946464(void *key, char *base, u32 num, u32 width, CMP compare)
@@ -12,18 +11,18 @@ extern "C" void *fn_00946464(void *key, char *base, u32 num, u32 width, CMP comp
     s32 result;
     while (lo <= hi) {
         if ((half = num / 2) != 0) {
-            mid = lo + (num & 1 ? half : (half - 1)) * width;
+            mid = (char *)(lo + (num & 1 ? half : (half - 1)) * width);
             if (!(result = compare(key, mid))) {
                 return mid;
             } else if (result < 0) {
-                hi = mid - width;
+                hi = (char *)(mid - width);
                 num = num & 1 ? half : half - 1;
             } else {
-                lo = mid + width;
+                lo = (char *)(mid + width);
                 num = half;
             }
         } else if (num) {
-            return compare(key, lo) ? 0 : lo;
+            return (void *)(compare(key, lo) ? 0 : lo);
         } else {
             break;
         }

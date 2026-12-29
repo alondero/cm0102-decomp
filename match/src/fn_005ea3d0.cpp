@@ -1,15 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_005ea3d0(s32);
-};
-
-void T::fn_005ea3d0(s32 a1)
+void GrePrm::set_fixture_rule_flags(s32 fixture)
 {
-    s32 self = (s32)this;
-    if (*(s16 *)(a1 + 48) == 10) {
-        *(u16 *)(a1 + 77) &= 0xff77; *(u16 *)(a1 + 77) |= 119;
+    if (*(s16 *)(fixture + 48) == 10) {
+        *(u16 *)(fixture + 77) &= 0xff77; *(u16 *)(fixture + 77) |= 119;
         return;
     }
-    *(u16 *)(a1 + 77) &= 0xff37; *(u16 *)(a1 + 77) |= 55;
+    *(u16 *)(fixture + 77) &= 0xff37; *(u16 *)(fixture + 77) |= 55;
 }

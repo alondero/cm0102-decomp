@@ -1,9 +1,8 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
 extern "C" s32 fn_00950fc4(double x)
 {
-    u16 top;
     if (((u32 *)&x)[1] == 0x7ff00000 && ((u32 *)&x)[0] == 0) {
         return 1;
     }

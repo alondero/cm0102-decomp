@@ -1,246 +1,197 @@
-#include "match.h"
+#include "game.h"
+namespace here {
+    void fn_0068a160(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+}
 // Emulator: differs, but only in bytes of a date that nothing has set before 549f70 sets it
-#include "classes.h"
 void before() {}
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" s32 g_009cf6c0;
-extern "C" u8 g_00a69740[];
-extern "C" u8 g_00ae235c[];
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_00521e60(s32, s32, s32, s32, s32, s32, s32);
-void fn_00521eb0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_005e8290(s32, s32, s32);
-void fn_0068a160(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_0068a1c0(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-struct T {
-    s32 fn_0054cdb0(s32, s32);
-    s32 fn_00790040(s8, s32, s32, s32);
-};
-
-s32 T::fn_00790040(s8 a1, s32 a2, s32 a3, s32 a4)
+s32 NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    if (a1 == -1) {
-        v10 = *(s32 *)g_00ae235c;
-        v14 = *(s32 *)g_00ae23b4;
-        v9 = 0;
-        v2 = 26;
-        if (v10 > 0) {
-            v11 = g_009cf6c0;
-            v13 = v14 + 87;
+    s32 rounds;
+    DbFiles *db_files;
+    Club **club;
+    DbFiles *db_files_2;
+    Club **club_2;
+    Club *division;
+    Club *all_clubs;
+    if (stage == -1) {
+        s32 left = club_count;
+        all_clubs = clubs;
+        s16 division_teams = 0;
+        s32 rounds_total = 26;
+        if (left > 0) {
+            s32 value = g_009cf6c0;
+            division = (Club *)&all_clubs->division;
             do {
-                v12 = *(s32 *)v13;
-                if (v12 != 0 && *(s32 *)v12 == v11) {
-                    v9 = v9 + 1;
+                s32 value_2 = *(s32 *)division;
+                if (value_2 != 0 && *(s32 *)value_2 == value) {
+                    division_teams++;
                 }
-                v13 = v13 + 581;
-                v10 = v10 - 1;
-            } while (v10 != 0);
-            v2 = 26;
-            if (v9 == 16) {
-                v2 = 30;
+                division++;
+                left--;
+            } while (left != 0);
+            rounds_total = 26;
+            if (division_teams == 16) {
+                rounds_total = 30;
             }
         }
-        if (a4 != 0) {
-            *(s32 *)a4 = 1;
+        if (is_league != 0) {
+            *(s32 *)is_league = 1;
         }
-        *(s16 *)a2 = v2;
-        *(s16 *)a3 = 0;
-        v1 = fn_00944e46((s16)v2 * 65);
-        if (v1 == 0) {
-            {
-                u8 file_name[256];
-                u8 file_type[256];
-                fn_00944cff((u32)g_00a69740, v1, v1, (s32)file_name, (s32)file_type);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 193);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v1);
-                *(s32 *)g_00b67a34 = v1;
-            }
+        *(s16 *)round_count = rounds_total;
+        *(s16 *)stage_id = 0;
+        rounds = allocate((s16)rounds_total * 65);
+        if (rounds == 0) {
+            REPORT_ERROR(nor_first_source, 193);
         } else {
-            fn_0068a160(v1, 0, 19, 3, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, 0, 0, -1, -1, -1, 0);
+            here::fn_0068a160(rounds, 0, 19, 3, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, 0, 0, -1, -1, -1, 0);
             {
-            Date o_frame_0(30, 3, *(s16 *)(self + 64), -1);
-            v8 = (u32)&o_frame_0;
-            v7 = (u32)&(Date(3, 4, *(s16 *)(self + 64), 6));
+            Date date(30, 3, this->year, -1);
+            club_2 = (Club **)&date;
+            db_files_2 = (DbFiles *)(u32)&Date(3, 4, this->year, 6);
             }
-            if (((T *)v7)->fn_0054cdb0(*(s32 *)v8, *(s32 *)(v8 + 4)) < 2) {
-                fn_0068a160(v1, 1, 26, 3, 0, 6, 1, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 1, 0, -1, -1, -1, 0);
-                fn_0068a160(v1, 2, 30, 3, 0, -1, 2, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 2, 0, -1, -1, -1, 0);
+            if (db_files_2->get_days_since(*club_2, (Person *)club_2[1]) < 2) {
+                here::fn_0068a160(rounds, 1, 26, 3, 0, 6, 1, this->year, 0);
+                set_round_draw(rounds, 1, 0, -1, -1, -1, 0);
+                here::fn_0068a160(rounds, 2, 30, 3, 0, -1, 2, this->year, 0);
+                set_round_draw(rounds, 2, 0, -1, -1, -1, 0);
             } else {
-                fn_0068a160(v1, 1, 30, 3, 0, -1, 2, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 1, 0, -1, -1, -1, 0);
-                fn_0068a160(v1, 2, 3, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 2, 0, -1, -1, -1, 0);
+                here::fn_0068a160(rounds, 1, 30, 3, 0, -1, 2, this->year, 0);
+                set_round_draw(rounds, 1, 0, -1, -1, -1, 0);
+                here::fn_0068a160(rounds, 2, 3, 4, 0, 6, 1, this->year, 0);
+                set_round_draw(rounds, 2, 0, -1, -1, -1, 0);
             }
-            fn_0068a160(v1, 3, 6, 4, 0, 2, 2, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, 3, 0, -1, -1, -1, 0);
-            fn_0068a160(v1, 4, 10, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, 4, 0, -1, -1, -1, 0);
+            here::fn_0068a160(rounds, 3, 6, 4, 0, 2, 2, this->year, 0);
+            set_round_draw(rounds, 3, 0, -1, -1, -1, 0);
+            here::fn_0068a160(rounds, 4, 10, 4, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, 4, 0, -1, -1, -1, 0);
             {
-            Date o_frame_10(13, 4, *(s16 *)(self + 64), 2);
-            v6 = (u32)&o_frame_10;
-            v5 = (u32)&(Date(16, 4, *(s16 *)(self + 64), -1));
+            Date date_2(13, 4, this->year, 2);
+            club = (Club **)&date_2;
+            db_files = (DbFiles *)(u32)&Date(16, 4, this->year, -1);
             }
-            if (((T *)v5)->fn_0054cdb0(*(s32 *)v6, *(s32 *)(v6 + 4)) < 2) {
-                fn_0068a160(v1, 5, 16, 4, 0, -1, 1, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 5, 0, -1, -1, -1, 0);
-                fn_0068a160(v1, 6, 20, 4, 0, 2, 2, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 6, 0, -1, -1, -1, 0);
+            if (db_files->get_days_since(*club, (Person *)club[1]) < 2) {
+                here::fn_0068a160(rounds, 5, 16, 4, 0, -1, 1, this->year, 0);
+                set_round_draw(rounds, 5, 0, -1, -1, -1, 0);
+                here::fn_0068a160(rounds, 6, 20, 4, 0, 2, 2, this->year, 0);
+                set_round_draw(rounds, 6, 0, -1, -1, -1, 0);
             } else {
-                fn_0068a160(v1, 5, 13, 4, 0, 2, 2, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 5, 0, -1, -1, -1, 0);
-                fn_0068a160(v1, 6, 16, 4, 0, -1, 1, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 6, 0, -1, -1, -1, 0);
+                here::fn_0068a160(rounds, 5, 13, 4, 0, 2, 2, this->year, 0);
+                set_round_draw(rounds, 5, 0, -1, -1, -1, 0);
+                here::fn_0068a160(rounds, 6, 16, 4, 0, -1, 1, this->year, 0);
+                set_round_draw(rounds, 6, 0, -1, -1, -1, 0);
             }
-            fn_0068a160(v1, 7, 24, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, 7, 0, -1, -1, -1, 0);
-            fn_0068a160(v1, 8, 27, 4, 0, 2, 2, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, 8, 0, -1, -1, -1, 0);
-            fn_0068a160(v1, 9, 31, 4, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, 9, 0, -1, -1, -1, 0);
-            v4 = 10;
-            if ((s16)v2 == 30) {
-                fn_0068a160(v1, 10, 7, 5, 0, 6, 1, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, 10, 0, -1, -1, -1, 0);
-                v4 = 11;
+            here::fn_0068a160(rounds, 7, 24, 4, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, 7, 0, -1, -1, -1, 0);
+            here::fn_0068a160(rounds, 8, 27, 4, 0, 2, 2, this->year, 0);
+            set_round_draw(rounds, 8, 0, -1, -1, -1, 0);
+            here::fn_0068a160(rounds, 9, 31, 4, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, 9, 0, -1, -1, -1, 0);
+            s32 round = 10;
+            if ((s16)rounds_total == 30) {
+                here::fn_0068a160(rounds, 10, 7, 5, 0, 6, 1, this->year, 0);
+                set_round_draw(rounds, 10, 0, -1, -1, -1, 0);
+                round = 11;
             }
-            fn_0068a160(v1, v4, 14, 5, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 17, 5, 0, 2, 2, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            if ((s16)v2 == 30) {
-                fn_0068a160(v1, v4, 17, 5, 0, 2, 2, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-                v4 = v4 + 1;
+            here::fn_0068a160(rounds, round, 14, 5, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 17, 5, 0, 2, 2, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            if ((s16)rounds_total == 30) {
+                here::fn_0068a160(rounds, round, 17, 5, 0, 2, 2, this->year, 0);
+                set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+                round++;
             }
-            fn_0068a160(v1, v4, 21, 5, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 28, 5, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 5, 6, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 12, 6, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 26, 6, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            if ((s16)v2 == 30) {
-                fn_0068a160(v1, v4, 29, 6, 0, 2, 2, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-                v4 = v4 + 1;
+            here::fn_0068a160(rounds, round, 21, 5, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 28, 5, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 5, 6, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 12, 6, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 26, 6, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            if ((s16)rounds_total == 30) {
+                here::fn_0068a160(rounds, round, 29, 6, 0, 2, 2, this->year, 0);
+                set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+                round++;
             }
-            fn_0068a160(v1, v4, 2, 7, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 5, 7, 0, 2, 2, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 9, 7, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            if ((s16)v2 == 30) {
-                fn_0068a160(v1, v4, 16, 7, 0, 6, 1, *(s16 *)(self + 64), 0);
-                fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-                v4 = v4 + 1;
+            here::fn_0068a160(rounds, round, 2, 7, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 5, 7, 0, 2, 2, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 9, 7, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            if ((s16)rounds_total == 30) {
+                here::fn_0068a160(rounds, round, 16, 7, 0, 6, 1, this->year, 0);
+                set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+                round++;
             }
-            fn_0068a160(v1, v4, 23, 7, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 30, 7, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 13, 8, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 20, 8, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v4 = v4 + 1;
-            fn_0068a160(v1, v4, 27, 8, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v4, 0, -1, -1, -1, 0);
-            v3 = v4 + 1;
-            fn_0068a160(v1, v3, 4, 9, 0, 6, 1, *(s16 *)(self + 64), 0);
-            fn_0068a1c0(v1, v3, 0, -1, -1, -1, 0);
-            if ((s16)(v3 + 1) != (s16)v2) {
-                {
-                    u8 file_name_1[256];
-                    u8 file_type_2[256];
-                    fn_00944cff((u32)g_00a69740, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 529);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+            here::fn_0068a160(rounds, round, 23, 7, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 30, 7, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 13, 8, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 20, 8, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            round++;
+            here::fn_0068a160(rounds, round, 27, 8, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, round, 0, -1, -1, -1, 0);
+            s32 last_round = round + 1;
+            here::fn_0068a160(rounds, last_round, 4, 9, 0, 6, 1, this->year, 0);
+            set_round_draw(rounds, last_round, 0, -1, -1, -1, 0);
+            if ((s16)(last_round + 1) != (s16)rounds_total) {
+                REPORT_ERROR(nor_first_source, 529);
             }
-            return v1;
+            return rounds;
         }
-    } else if (a1 == 0) {
-        if (a4 != 0) {
-            *(s32 *)a4 = 0;
+    } else if (stage == 0) {
+        if (is_league != 0) {
+            *(s32 *)is_league = 0;
         }
-        *(s16 *)a2 = 1;
-        *(s16 *)a3 = 0;
-        v1 = fn_00944e46(104);
-        if (v1 == 0) {
-            {
-                u8 file_name_3[256];
-                u8 file_type_4[256];
-                fn_00944cff((u32)g_00a69740, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_3, file_type_4, 548);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
-            }
+        *(s16 *)round_count = 1;
+        *(s16 *)stage_id = 0;
+        rounds = allocate(104);
+        if (rounds == 0) {
+            REPORT_ERROR(nor_first_source, 548);
         } else {
-            fn_00521e60(v1, 0, 19, 9, 0, 0, *(s16 *)(self + 64));
-            fn_00521eb0(v1, 0, 25, 9, 0, 6, 1, *(s16 *)(self + 64), 0);
-            *(s16 *)(v1 + 24) = 2;
-            *(s16 *)(v1 + 28) = 2;
-            *(s8 *)(v1 + 33) = 2;
-            *(s16 *)(v1 + 7) = 160;
-            *(s16 *)(v1 + 9) = 0;
-            *(s16 *)(v1 + 11) = 0;
-            *(s16 *)(v1 + 13) = 0;
-            *(s8 *)(v1 + 23) = 5;
-            *(s16 *)(v1 + 26) = 1;
-            *(s16 *)(v1 + 15) = 3;
-            *(s16 *)(v1 + 30) = 0;
-            *(s8 *)(v1 + 32) = 0;
-            *(s8 *)(v1 + 34) = 7;
-            *(s32 *)(v1 + 92) = 0;
-            *(s32 *)(v1 + 96) = 0;
-            *(s32 *)(v1 + 100) = 0;
-            return v1;
+            set_round_day(rounds, 0, 19, 9, 0, 0, this->year);
+            set_round_dates_with_time(rounds, 0, 25, 9, 0, 6, 1, this->year, 0);
+            *(s16 *)(rounds + 24) = 2;
+            *(s16 *)(rounds + 28) = 2;
+            *(s8 *)(rounds + 33) = 2;
+            *(s16 *)(rounds + 7) = 160;
+            *(s16 *)(rounds + 9) = 0;
+            *(s16 *)(rounds + 11) = 0;
+            *(s16 *)(rounds + 13) = 0;
+            *(s8 *)(rounds + 23) = 5;
+            *(s16 *)(rounds + 26) = 1;
+            *(s16 *)(rounds + 15) = 3;
+            *(s16 *)(rounds + 30) = 0;
+            *(s8 *)(rounds + 32) = 0;
+            *(s8 *)(rounds + 34) = 7;
+            *(s32 *)(rounds + 92) = 0;
+            *(s32 *)(rounds + 96) = 0;
+            *(s32 *)(rounds + 100) = 0;
+            return rounds;
         }
     }
-    v1 = 0;
-    return v1;
+    rounds = 0;
+    return rounds;
 }

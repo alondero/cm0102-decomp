@@ -1,17 +1,16 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_00547840(u32 target, u32 object)
+u32 is_disliked_person_of(Person *target, Person *object)
 {
-    u32 table;
+    Preferences *table;
     if (!target || !object) {
         return 0;
     }
-    table = *(u32 *)(object + 0x65);
+    table = object->preferences;
     if (!table) {
         return 0;
     }
-    if (*(u32 *)(table + 0x28) == target || *(u32 *)(table + 0x2c) == target || *(u32 *)(table + 0x30) == target) {
+    if (table->disliked_staff[0] == target || table->disliked_staff[1] == target || table->disliked_staff[2] == target) {
         return 1;
     }
     return 0;

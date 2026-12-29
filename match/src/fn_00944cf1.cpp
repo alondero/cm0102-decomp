@@ -1,9 +1,7 @@
-#include "match.h"
+#include "game.h"
 #pragma optimize("s", on)
 
-extern "C" s32 fn_00944e58(s32, s32);
-
-extern "C" u32 fn_00944cf1(s32 a1)
+extern "C" char *allocate_object(s32 value)
 {
-    return fn_00944e58(a1, 1);
+    return (char *)fn_00944e58(value, 1);
 }

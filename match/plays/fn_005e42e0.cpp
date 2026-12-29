@@ -1,97 +1,79 @@
-#include "match.h"
+#include "game.h"
+#pragma pack(1)
 
-extern "C" s32 g_00ae3168;
-extern "C" s32 g_00ae316c;
-extern "C" s32 g_00ae3170;
-extern "C" s32 g_00aebde4;
-extern "C" s32 g_00aebe0c;
-extern "C" u8 g_00aebe30[];
-extern "C" u8 g_00b0be2e[];
-s32 fn_005e3680(s32, s32, s32, s32, s32);
-
-void fn_005e42e0(s32 a1, s32 a2, s32 a3, s32 a4)
+void dim_screen_area(s32 left, s32 top, s32 right, s32 bottom)
 {
-    u8 whole_frame[144];
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s16 v7;
-    s32 v8;
-    s16 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    u16 v14;
-    s32 v15;
-    s32 v16;
-    if (g_00aebe0c == 0 && g_00aebde4 != 0 && fn_005e3680(a1, a2, a3, a4, (u32)(*(u8 (*)[32])(whole_frame + 4))) != 0) {
-        if (*(s16 *)g_00b0be2e == 0) {
-            v13 = g_00ae3170;
-            v12 = g_00ae316c;
-            v6 = (u32)g_00aebe30;
-            v16 = g_00ae3168;
-            v14 = 0;
+    struct Frame {
+        u8 unused[4];
+        char rect[32];
+        s32 values[27];
+    } frame;
+    s32 value;
+    s16 *u32_2;
+    s16 value_2;
+    s16 value_3;
+    if (is_display_disabled == 0 && screen_surface != 0 && clip_rect_to_screen(left, top, right, bottom, (u32)frame.rect) != 0) {
+        if (g_00b0be2e == 0) {
+            s32 value_4 = g_00ae3170;
+            s32 display_green_mask_2 = display_green_mask;
+            u32_2 = (s16 *)g_00aebe30;
+            s32 display_blue_mask_2 = display_blue_mask;
+            u16 count = 0;
             do {
-                if (g_00aebe0c != 0) {
-                    v7 = 0;
+                if (is_display_disabled != 0) {
+                    value_2 = 0;
                 } else {
-                    v15 = v12 + 1;
-                    *(s8 *)((*(u8 (*)[32])(whole_frame + 4)) + 24) = (u32)((v14 & v16) * 256) / (u32)(v16 + 1);
-                    *(s8 *)((*(u8 (*)[32])(whole_frame + 4)) + 16) = (u32)((v14 & v12) * 256) / (u32)v15;
-                    *(s8 *)((*(u8 (*)[32])(whole_frame + 4)) + 28) = (u32)((v14 & v13) * 256) / (u32)(v13 + 1);
-                    *(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 20) = (u8)*(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 24) * 60 / 100;
-                    v10 = (u8)*(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 16) * 60 / 100;
-                    v8 = (u8)*(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 28) * 60 / 100;
-                    if (v8 >= 255) {
-                        v8 = 255;
+                    s32 value_5 = display_green_mask_2 + 1;
+                    frame.rect[24] = (u32)((count & display_blue_mask_2) * 256) / (u32)(display_blue_mask_2 + 1);
+                    frame.rect[16] = (u32)((count & display_green_mask_2) * 256) / (u32)value_5;
+                    frame.rect[28] = (u32)((count & value_4) * 256) / (u32)(value_4 + 1);
+                    *(s32 *)&frame.rect[20] = (u8)*(s32 *)&frame.rect[24] * 60 / 100;
+                    s32 value_6 = (u8)*(s32 *)&frame.rect[16] * 60 / 100;
+                    s32 value_7 = (u8)*(s32 *)&frame.rect[28] * 60 / 100;
+                    if (value_7 >= 255) {
+                        value_7 = 255;
                     }
-                    if (v10 >= 255) {
-                        v10 = 255;
+                    if (value_6 >= 255) {
+                        value_6 = 255;
                     }
-                    v11 = *(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 20);
-                    if (v11 >= 255) {
-                        v11 = 255;
+                    s32 value_8 = *(s32 *)&frame.rect[20];
+                    if (value_8 >= 255) {
+                        value_8 = 255;
                     }
-                    if (v12 == 2016) {
-                        v9 = ((u8)(v11 & 248) * 32 | (u8)v10 & 0xfffc) * 8;
+                    if (display_green_mask_2 == 2016) {
+                        value_3 = ((u8)(value_8 & 248) * 32 | (u8)value_6 & 0xfffc) * 8;
                     } else {
-                        v9 = (((u8)v11 & 0xfff8) * 32 | (u8)v10 & 0xfff8) * 4;
+                        value_3 = (((u8)value_8 & 0xfff8) * 32 | (u8)value_6 & 0xfff8) * 4;
                     }
-                    v7 = v9 | (u8)((u8)v8 >> 3);
+                    value_2 = value_3 | (u8)((u8)value_7 >> 3);
                 }
-                *(s16 *)v6 = v7;
-                v6 = v6 + 2;
-                v14 = v14 + 1;
-            } while (v6 <= (s32)(u32)g_00b0be2e);
+                *u32_2 = value_2;
+                u32_2++;
+                count++;
+            } while ((s32)u32_2 <= (s32)(u32)&g_00b0be2e);
         }
-        v5 = g_00aebde4;
-        *(s32 *)(*(u8 (*)[108])(whole_frame + 36)) = 108;
-        if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)v5 + 100))(v5, (u32)(*(u8 (*)[32])(whole_frame + 4)), (u32)(*(u8 (*)[108])(whole_frame + 36)), 33, 0) == 0) {
-            v1 = *(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 4);
-            v3 = *(s32 *)((*(u8 (*)[108])(whole_frame + 36)) + 36);
-            if (v1 <= *(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 12)) {
+        s32 screen_surface_2 = screen_surface;
+        frame.values[0] = 108;
+        if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)frame.rect, (u32)frame.values, 33, 0) == 0) {
+            s32 count_2 = *(s32 *)&frame.rect[4];
+            s32 value_9 = frame.values[9];
+            if (count_2 <= *(s32 *)&frame.rect[12]) {
                 do {
-                    if (*(s32 *)(*(u8 (*)[32])(whole_frame + 4)) <= *(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 8)) {
-                        v2 = *(s32 *)(*(u8 (*)[32])(whole_frame + 4));
+                    if (*(s32 *)frame.rect <= *(s32 *)&frame.rect[8]) {
+                        s32 count_3 = *(s32 *)frame.rect;
                         do {
-                            v4 = v3 + 2;
-                            v2 = v2 + 1;
-                            *(s16 *)v3 = *(s16 *)((u32)g_00aebe30 + *(u16 *)v3 * 2);
-                            v3 = v4;
-                        } while (v2 <= *(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 8));
-                        v3 = v4;
+                            value = value_9 + 2;
+                            count_3++;
+                            *(s16 *)value_9 = ((s16 *)g_00aebe30)[*(u16 *)value_9];
+                            value_9 = value;
+                        } while (count_3 <= *(s32 *)&frame.rect[8]);
+                        value_9 = value;
                     }
-                    v1 = v1 + 1;
-                    v3 = v3 + *(s32 *)((*(u8 (*)[108])(whole_frame + 36)) + 16) / 2 * 2 + *(s32 *)(*(u8 (*)[32])(whole_frame + 4)) * 2 - *(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 8) * 2 - 2;
-                } while (v1 <= *(s32 *)((*(u8 (*)[32])(whole_frame + 4)) + 12));
+                    count_2++;
+                    value_9 = value_9 + frame.values[4] / 2 * 2 + *(s32 *)frame.rect * 2 - *(s32 *)&frame.rect[8] * 2 - 2;
+                } while (count_2 <= *(s32 *)&frame.rect[12]);
             }
-            ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)g_00aebde4 + 128))(g_00aebde4, 0);
+            ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
         }
     }
 }

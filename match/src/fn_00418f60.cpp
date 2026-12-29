@@ -1,33 +1,25 @@
-#include "match.h"
-
+#include "game.h"
 struct Bits0_1 {
     u8 field : 1;
 };
-extern "C" u8 g_00ae2364[];
-struct T {
-    u8 fn_00418f60(s32, s32);
-    void fn_004196a0(s32);
-};
 
-u8 T::fn_00418f60(s32 a1, s32 a2)
+u8 Awol::is_person_awol(Person *person, s32 no_check)
 {
     s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    if (a1 == 0) {
+    if (person == 0) {
         return 0;
     }
-    v2 = *(s32 *)a1;
-    if (v2 >= *(s32 *)g_00ae2364) {
+    s32 person_count_2 = *(s32 *)person;
+    if (person_count_2 >= person_count) {
         return 0;
     }
-    if (a2 != 0) {
-        return *(s8 *)(*(s32 *)(self + 12) + v2) & 1;
+    if (no_check != 0) {
+        return *(s8 *)(*(s32 *)(self + 12) + person_count_2) & 1;
     }
-    if (((Bits0_1 *)(*(s32 *)(self + 12) + v2))->field != 0) {
-        if (club_of(a1) == 0) {
-            ((T *)self)->fn_004196a0(a1);
+    if (((Bits0_1 *)(*(s32 *)(self + 12) + person_count_2))->field != 0) {
+        if (club_of(person) == 0) {
+            ((Awol *)self)->return_from_awol(person);
         }
     }
-    return *(s8 *)(*(s32 *)(self + 12) + *(s32 *)a1) & 1;
+    return *(s8 *)(*(s32 *)(self + 12) + *(s32 *)person) & 1;
 }

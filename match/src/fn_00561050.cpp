@@ -1,79 +1,56 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009c36ec[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a14[];
-extern "C" u8 g_00b67a34[];
-void fn_005e2eb0(s32, s32, s32, s32);
-void fn_005e3fd0(s32, s32, s32);
-void fn_005e42b0(s32);
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    void fn_00403c80();
-    void fn_00403ee0(s32);
-    s16 fn_00561050();
-};
-
-s16 T::fn_00561050()
+s16 Display::drag_scrollbar()
 {
     s32 self = (s32)this;
-    u8 local_200[256];
-    u8 local_100[256];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    v1 = *(s32 *)g_00b67a14;
-    v6 = v1 - *(s32 *)(self + 0x12f50d);
-    if (*(s32 *)g_00b67a34 != 0) {
-        if (v6 != 0) {
-            v3 = *(s16 *)(self + 0x12f52f) * 3057 + self + 2942;
-            if (v3 == 0) {
-                fn_00944cff((u32)g_009c36ec, v3, v3, (u32)local_100, (u32)local_200);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1249);
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, v3);
-                *(s32 *)g_00b67a34 = v3;
+    char file_type[256];
+    char file_name[256];
+    Person *favourite_staff;
+    Preferences *area;
+    Person *disliked_staff;
+    Club *disliked_club;
+    Person *favourite_staff_2;
+    Club *disliked_club_2;
+    s32 mouse_y_2 = mouse_y;
+    s32 delta = mouse_y_2 - *(s32 *)(self + 0x12f50d);
+    if (left_button_down != 0) {
+        if (delta != 0) {
+            area = (Preferences *)(*(s16 *)(self + 0x12f52f) * 3057 + self + 2942);
+            if (area == 0) {
+                split_path(display_source, (char *)area, (char *)area, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 1249);
+                show_message(error_title, message_text, (s32)area);
+                left_button_down = (s32)area;
                 return 0;
             }
-            v10 = *(s32 *)(v3 + 16);
-            v9 = *(s32 *)(v3 + 36);
-            if (v9 + v6 < v10) {
-                v6 = v10 - v9;
+            disliked_club_2 = area->disliked_clubs[0];
+            favourite_staff_2 = area->favourite_staff[2];
+            if ((s32)favourite_staff_2 + delta < (s32)disliked_club_2) {
+                delta = (s32)disliked_club_2 - (s32)favourite_staff_2;
             }
-            v7 = *(s32 *)(v3 + 40);
-            v8 = *(s32 *)(v3 + 20);
-            if (v7 + v6 > v8) {
-                v6 = v8 - v7;
+            disliked_staff = area->disliked_staff[0];
+            disliked_club = area->disliked_clubs[1];
+            if ((s32)disliked_staff + delta > (s32)disliked_club) {
+                delta = (s32)disliked_club - (s32)disliked_staff;
             }
-            if (v6 != 0) {
-                *(s32 *)(v3 + 36) = v9 + v6;
-                *(s32 *)(v3 + 40) = v7 + v6;
-                if (*(s32 *)(v3 + 44) != 0) {
-                    fn_005e3fd0(*(s32 *)v3, *(s32 *)(v3 + 4), *(s32 *)(v3 + 44));
-                    fn_005e42b0(*(s32 *)(v3 + 44));
-                    *(s32 *)(v3 + 44) = 0;
+            if (delta != 0) {
+                area->favourite_staff[2] = (Person *)((s32)favourite_staff_2 + delta);
+                area->disliked_staff[0] = (Person *)((s32)disliked_staff + delta);
+                if (area->disliked_staff[1] != 0) {
+                    draw_saved_image(*(s32 *)area, (s32)area->favourite_clubs[0], (char *)area->disliked_staff[1]);
+                    free_image((char *)area->disliked_staff[1]);
+                    area->disliked_staff[1] = 0;
                 }
-                ((T *)(*(s16 *)(self + 0x12f52f) * 3057 + self + 4))->fn_00403c80();
-                fn_005e2eb0(*(s32 *)v3, *(s32 *)(v3 + 4), *(s32 *)(v3 + 8), *(s32 *)(v3 + 12));
-                v2 = *(s32 *)(v3 + 28);
-                v4 = (*(s32 *)(v3 + 36) - *(s32 *)(v3 + 16)) * *(s32 *)(v3 + 24) / (*(s32 *)(v3 + 20) - *(s32 *)(v3 + 32) - *(s32 *)(v3 + 16) + 1);
-                *(s32 *)(v3 + 28) = v4;
-                if (v4 != v2) {
-                    ((T *)(*(s16 *)(self + 0x12f52f) * 3057 + self + 4))->fn_00403ee0(v4 - v2);
+                ((Area *)(*(s16 *)(self + 0x12f52f) * 3057 + self + 4))->draw_scrollbar();
+                present_screen_area(*(s32 *)area, (s32)area->favourite_clubs[0], (s32)area->favourite_clubs[1], (s32)area->favourite_clubs[2]);
+                favourite_staff = area->favourite_staff[0];
+                s32 favourite_staff_3 = ((s32)area->favourite_staff[2] - (s32)area->disliked_clubs[0]) * (s32)area->disliked_clubs[2] / ((s32)area->disliked_clubs[1] - (s32)area->favourite_staff[1] - (s32)area->disliked_clubs[0] + 1);
+                area->favourite_staff[0] = (Person *)favourite_staff_3;
+                if (favourite_staff_3 != (s32)favourite_staff) {
+                    ((Area *)(*(s16 *)(self + 0x12f52f) * 3057 + self + 4))->scroll_by_lines(favourite_staff_3 - (s32)favourite_staff);
                 }
             }
-            *(s32 *)(self + 0x12f50d) = v1;
+            *(s32 *)(self + 0x12f50d) = mouse_y_2;
             return -1;
         }
     } else {

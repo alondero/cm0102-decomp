@@ -1,22 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74450[];
-extern "C" void fn_00944c94(s32);
-struct T {
-    s32 fn_007ff010(s32);
-    void fn_007ff270(s32, s32, s32);
-    void fn_008a2ca0();
-    void fn_008a80d0();
-};
-
-void fn_008a2d70()
+void close_tactics_screen_applying()
 {
-    s32 v1;
-    v1 = ((T *)(u32)g_00b74450)->fn_007ff010(0);
-    if (v1 != 0) {
-        ((T *)v1)->fn_008a80d0();
-        ((T *)v1)->fn_008a2ca0();
-        fn_00944c94(v1);
-        ((T *)(u32)g_00b74450)->fn_007ff270(0, 0, 0);
+    TacticsScreens *state;
+    state = (TacticsScreens *)screens.get_page_value(0);
+    if (state != 0) {
+        state->commit_tactics();
+        state->destroy_contents();
+        delete_object((s32)state);
+        screens.set_page_value(0, 0, 0);
     }
 }

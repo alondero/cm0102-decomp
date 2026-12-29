@@ -1,42 +1,34 @@
-#include "match.h"
+#include "game.h"
+SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
-extern "C" u8 g_009cf858[];
-struct T {
-    s32 fn_007cbf40();
-};
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual s32 call(s32, s32, s32, s32); };
-
-s32 T::fn_007cbf40()
+s32 PolSecond::set_up_rules_3()
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    v2 = *(s16 *)(self + 64);
-    *(s16 *)(self + 60) = 2;
-    *(s8 *)(self + 194) = 3;
-    *(s8 *)(self + 195) = 1;
-    *(s8 *)(self + 196) = 2;
-    *(s16 *)(self + 171) = 0;
-    *(s16 *)(self + 219) = 0;
-    *(s8 *)(self + 66) = 1;
-    *(s8 *)(self + 197) = 4;
-    *(s8 *)(self + 198) = 1;
-    *(s8 *)(self + 199) = 2;
-    *(s8 *)(self + 190) = 2;
-    *(s8 *)(self + 191) = 2;
-    *(s8 *)(self + 192) = 0;
-    if (v2 == 2001) {
-        *(s8 *)(self + 193) = 6;
+    s16 year = this->year;
+    this->field_3c = 2;
+    this->points_for_win = 3;
+    this->points_for_draw = 1;
+    this->field_c4 = 2;
+    this->field_ab = 0;
+    this->field_db = 0;
+    this->field_42 = 1;
+    this->sort_rules = 4;
+    this->field_c6 = 1;
+    this->field_c7 = 2;
+    this->field_be = 2;
+    this->field_bf = 2;
+    this->field_c0 = 0;
+    if (year == 2001) {
+        this->field_c1 = 6;
     } else {
-        *(s8 *)(self + 193) = 4;
+        this->field_c1 = 4;
     }
-    v1 = *(s32 *)g_009cf858;
-    *(s32 *)(self + 28) = v1;
-    *(s8 *)(self + 82) = 0;
-    *(s8 *)(self + 74) = 3;
-    *(s16 *)(self + 217) = 3;
-    *(s32 *)(self + 32) = -1;
-    *(s8 *)(self + 73) = 7;
-    *(s32 *)(self + 186) = ((V3c_0 *)self)->call(-1, self + 169, self + 58, 0);
+    s32 nation = g_009cf858;
+    this->field_1c = nation;
+    this->field_52 = 0;
+    this->field_4a = 3;
+    this->field_d9 = 3;
+    this->field_20 = -1;
+    this->field_49 = 7;
+    this->rounds = ((V3c_0 *)(s32)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
     return 1;
 }

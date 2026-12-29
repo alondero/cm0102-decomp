@@ -1,18 +1,13 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009cf218[];
-extern "C" u8 g_009cf2ac[];
-extern "C" u8 g_009cf300[];
-
-s8 fn_005487d0(s32 a1)
+s8 is_outside_three_nations(Club *club)
 {
-    s32 v1;
-    s32 v2;
-    if (a1 != 0) {
-        v2 = *(s32 *)(a1 + 83);
-        if (v2 != 0) {
-            v1 = *(s32 *)v2;
-            if (v1 != *(s32 *)g_009cf218 && v1 != *(s32 *)g_009cf300 && v1 != *(s32 *)g_009cf2ac) {
+    Nation *nation;
+    if (club != 0) {
+        nation = club->nation;
+        if (nation != 0) {
+            s32 value = *(s32 *)nation;
+            if (value != g_009cf218 && value != g_009cf300 && value != g_009cf2ac) {
                 return 1;
             }
         }

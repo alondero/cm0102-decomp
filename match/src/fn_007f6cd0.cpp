@@ -1,67 +1,49 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_00a7b094[];
-extern "C" u8 g_00ae2364[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b74c26[];
-extern "C" u8 g_00b77c7a[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_007f6cd0(s8, s32);
-};
-
-u32 T::fn_007f6cd0(s8 a1, s32 a2)
+PlayerSearch *ScoutManager::get_scout_search(s8 slot, Person *manager)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    if (a1 >= 0 && a1 <= 9) {
-        if (a2 == 0) {
-            a2 = *(s32 *)((u32)g_00b74c26 + *(s16 *)g_00b77c7a * 768);
-            if (a2 == 0) {
+    if (slot >= 0 && slot <= 9) {
+        if (manager == 0) {
+            manager = (Person *)*(s32 *)((u32)page_managers + current_page * 768);
+            if (manager == 0) {
                 {
-                    u8 local_200[256];
+                    char file_type[256];
                     {
-                        u8 local_100[256];
-                        fn_00944cff((u32)g_00a7b094, a2, a2, (u32)local_100, (u32)local_200);
-                        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 265);
+                        char file_name[256];
+                        split_path(scout_manager_source, (char *)manager, (char *)manager, file_name, file_type);
+                        print_to_text(message_text, error_format, version_text(), file_name, file_type, 265);
                     }
                 }
-                fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                *(s32 *)g_00b67a34 = 0;
+                show_message(error_title, message_text, 0);
+                left_button_down = 0;
                 return 0;
             }
         }
-        v1 = a1 + *(s32 *)a2 * 10 - *(s32 *)g_00ae2364 * 10 + 160;
-        if (v1 >= 0 && v1 <= *(s32 *)(self + 8) - 1) {
-            return v1 * 688 + *(s32 *)self;
+        s32 index = slot + *(s32 *)manager * 10 - person_count * 10 + 160;
+        if (index >= 0 && index <= this->field_8 - 1) {
+            return (PlayerSearch *)(index * 688 + *(s32 *)this);
         }
         {
-            u8 local_200_1[256];
+            char file_name_2[256];
             {
-                u8 local_100_2[256];
-                fn_00944cff((u32)g_00a7b094, 0, 0, (u32)local_200_1, (u32)local_100_2);
-                fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 275);
+                char file_type_2[256];
+                split_path(scout_manager_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 275);
             }
         }
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(s32 *)g_00b67a34 = 0;
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
         return 0;
     }
     {
-        u8 local_200_3[256];
+        char file_name_3[256];
         {
-            u8 local_100_4[256];
-            fn_00944cff((u32)g_00a7b094, 0, 0, (u32)local_200_3, (u32)local_100_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_3, (u32)local_100_4, 255);
+            char file_type_3[256];
+            split_path(scout_manager_source, 0, 0, file_name_3, file_type_3);
+            print_to_text(message_text, error_format, version_text(), file_name_3, file_type_3, 255);
         }
     }
-    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-    *(s32 *)g_00b67a34 = 0;
+    show_message(error_title, message_text, 0);
+    left_button_down = 0;
     return 0;
 }

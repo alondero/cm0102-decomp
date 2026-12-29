@@ -1,36 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-s32 fn_009349a0(s32, s32, s32, s32, s32);
-void fn_009342c0();
-void fn_00934380();
-void fn_00934960();
-
-void fn_00933da0(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, s32 a11)
+void link_stem(s32 hinter, s32 outline, s32 coords, s32 is_x, s32 is_y, s32 first_delta, s32 second_delta, s32 third_delta, s32 fourth_delta, s32 first_point, s32 second_point)
 {
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    v5 = *(s16 *)(a3 + a11 * 2) - *(s16 *)(a3 + a10 * 2);
-    if (v5 >= 0) {
-        v4 = 1;
+    s32 is_forward;
+    s32 width = ((s16 *)coords)[second_point] - ((s16 *)coords)[first_point];
+    if (width >= 0) {
+        is_forward = 1;
     } else {
-        v5 = -v5;
-        v4 = 0;
+        width = -width;
+        is_forward = 0;
     }
-    v3 = fn_009349a0(a1, a4, a5, 0, v5);
-    if ((s16)v3 >= 0) {
-        v2 = (u32)fn_00934960;
-        if (v4 == 0) {
-            v2 = (u32)fn_00934960;
+    s32 width_index = find_standard_width(hinter, is_x, is_y, 0, width);
+    if ((s16)width_index >= 0) {
+        s32 action = (u32)call_stem_width;
+        if (is_forward == 0) {
+            action = (u32)call_stem_width;
         }
-        ((void (*)(s32, s32, s32, s32, s32, s32))v2)(a1, a2, v3, a10, a11, a4);
+        ((void (*)(s32, s32, s32, s32, s32, s32))action)(hinter, outline, width_index, first_point, second_point, is_x);
         return;
     }
-    v1 = (u32)fn_009342c0;
-    if ((s16)a4 == 0) {
-        v1 = (u32)fn_00934380;
+    s32 fallback = (u32)set_stem_width_x;
+    if ((s16)is_x == 0) {
+        fallback = (u32)set_stem_width_y;
     }
-    ((void (*)(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32))v1)(a1, a2, -1, 1, a6, a7, a8, a9, a10, a11);
+    ((void (*)(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32))fallback)(hinter, outline, -1, 1, first_delta, second_delta, third_delta, fourth_delta, first_point, second_point);
 }

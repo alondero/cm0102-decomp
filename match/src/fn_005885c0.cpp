@@ -1,66 +1,58 @@
-#include "match.h"
-#include "classes.h"
-void before() {}
-
+#include "game.h"
 struct A1 {
     u32 prev;
     u32 handler;
     u32 state;
 };
 extern "C" u8 g_00b7431c[];
-s32 fn_0090cfc0(s32);
 struct T {
-    u32 fn_00785790(u32, u32);
-    u32 fn_007861e0(u32, u32);
     u32 fn_007875e0(u32);
 };
 
-void fn_005885c0(u32 input)
+void post_staff_unhappiness_news(Person *input)
 {
     u32 result;
-    u32 receiver;
-    u32 pointer;
-    u32 value;
-    u32 club;
+    NewsObject *receiver;
+    Club *club;
     if (input == 0) {
         result;
         return;
     }
-    result = *(u32 *)(input + 0x61u);
+    result = (u32)input->player;
     if (result == 0) {
         result;
         return;
     }
-    result = *(u32 *)(input + 0x39u);
+    result = (u32)input->club;
     if (result == 0) {
         result;
         return;
     }
-    receiver = *(u32 *)g_00b7431c;
+    receiver = (NewsObject *)*(u32 *)g_00b7431c;
     result = ((T *)receiver)->fn_007875e0(result);
     if (result == 0) {
         result;
         return;
     }
     Message o_work(0xbcdu, 0);
-    value = *(u32 *)input;
-    ((T *)(u8 *)&o_work)->fn_00785790(0, value);
-    pointer = *(u32 *)(input + 4u);
+    u32 value = *(u32 *)input;
+    ((NewsObject *)&o_work)->set_value(0, value);
+    u32 pointer = (u32)input->first_name;
     value = *(u32 *)(pointer + 0x33u);
-    ((T *)(u8 *)&o_work)->fn_00785790(1, value);
-    pointer = *(u32 *)(input + 8u);
+    ((NewsObject *)&o_work)->set_value(1, value);
+    pointer = (u32)input->second_name;
     value = *(u32 *)(pointer + 0x33u);
-    ((T *)(u8 *)&o_work)->fn_00785790(2, value);
-    pointer = *(u32 *)(input + 0xcu);
+    ((NewsObject *)&o_work)->set_value(2, value);
+    pointer = (u32)input->common_name;
     value = *(u32 *)(pointer + 0x33u);
-    ((T *)(u8 *)&o_work)->fn_00785790(3, value);
-    pointer = *(u32 *)(input + 0x39u);
+    ((NewsObject *)&o_work)->set_value(3, value);
+    pointer = (u32)input->club;
     value = *(u32 *)pointer;
-    ((T *)(u8 *)&o_work)->fn_00785790(4, value);
-    value = (u32)fn_0090cfc0(3);
-    ((T *)(u8 *)&o_work)->fn_00785790(5, value);
-    club = *(u32 *)(input + 0x39u);
-    receiver = *(u32 *)g_00b7431c;
-    result = ((T *)receiver)->fn_007861e0((u32)(u8 *)&o_work, club);
+    ((NewsObject *)&o_work)->set_value(4, value);
+    value = (u32)random_below(3);
+    ((NewsObject *)&o_work)->set_value(5, value);
+    club = input->club;
+    receiver = (NewsObject *)*(u32 *)g_00b7431c;
+    result = (u32)receiver->send_to_club((char *)&o_work, club);
     result;
 }

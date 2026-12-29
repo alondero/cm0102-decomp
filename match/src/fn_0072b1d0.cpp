@@ -1,17 +1,12 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    u32 *fn_0072b1d0(s32);
-    u32 fn_0072b240(s32);
-};
-
-u32 *T::fn_0072b1d0(s32 param_2)
+u32 *Media::init_media(char *save_name)
 {
-    u32 *param_1 = (u32 *)this;
+    u32 *obj_2 = (u32 *)this;
     u32 *obj;
-    s32 arg;
-    obj = param_1;
-    arg = param_2;
+    char *arg;
+    obj = obj_2;
+    arg = save_name;
     obj[3] = 0;
     obj[4] = 0;
     obj[5] = 0;
@@ -19,7 +14,7 @@ u32 *T::fn_0072b1d0(s32 param_2)
     obj[1] = 0;
     obj[2] = 0;
     if (arg != 0) {
-        ((T *)(s32 *)param_1)->fn_0072b240(arg);
+        ((Media *)obj_2)->load_media_file(arg);
     }
-    return param_1;
+    return obj_2;
 }

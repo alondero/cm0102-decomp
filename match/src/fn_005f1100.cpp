@@ -1,33 +1,27 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b5deb8[];
-void fn_005f07c0(s8, s32, s32, s32);
-s32 fn_0090c1d0(s32, s32, s32, s32);
-
-s32 fn_005f1100(s32 a1, s32 a2)
+s32 compare_fame_categories(s32 left, s32 right)
 {
-    u8 local_190[200];
-    u8 local_c8[200];
-    s8 v1;
-    s8 v2;
-    if (a1 == 0) {
+    char out[200];
+    char out_2[200];
+    if (left == 0) {
         return 1;
     }
-    if (a2 == 0) {
+    if (right == 0) {
         return -1;
     }
-    v2 = *(s8 *)a1;
-    v1 = *(s8 *)a2;
-    if (v2 == 0) {
-        if (v1 != 0) {
+    s8 first = *(s8 *)left;
+    s8 second = *(s8 *)right;
+    if (first == 0) {
+        if (second != 0) {
             return -1;
         }
     } else {
-        if (v1 == 0) {
+        if (second == 0) {
             return 1;
         }
     }
-    fn_005f07c0(v2, (u32)local_c8, 200, *(s32 *)g_00b5deb8);
-    fn_005f07c0(v1, (u32)local_190, 200, *(s32 *)g_00b5deb8);
-    return fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    get_fame_category_name(first, out_2, 200, g_00b5deb8);
+    get_fame_category_name(second, out, 200, g_00b5deb8);
+    return compare_text_folded(out_2, out, 1, 0);
 }

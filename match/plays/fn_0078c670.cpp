@@ -1,76 +1,68 @@
-#include "match.h"
-
-extern "C" s32 g_009cf8b0;
+#include "game.h"
 extern "C" s32 g_00adadfc;
-struct T {
-    s32 fn_004a4850(s32);
-    s32 fn_0078c670(s32, s8, u8, s8, u8);
-};
 
-s32 T::fn_0078c670(s32 a1, s8 a2, u8 a3, s8 a4, u8 a5)
+char *NirLgeCup::set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b, u8 code_c)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    v1 = ((T *)*(s32 *)(self + 8))->fn_004a4850(a1);
-    if (a2 == -1) {
-        if (a4 == 2) {
-            a4 = 1;
+    char *record;
+    s32 value;
+    record = this->statistics->find_club_record(club);
+    if (mode == -1) {
+        if (code_b == 2) {
+            code_b = 1;
         }
-        if (a5 == 2) {
-            *(s8 *)(v1 + 116) = a4;
-            *(s8 *)(v1 + 115) = a3;
-            *(s8 *)(v1 + 117) = 3;
-            return v1;
+        if (code_c == 2) {
+            record[116] = code_b;
+            record[115] = code_a;
+            record[117] = 3;
+            return record;
         }
-    } else if (a2 == 0) {
-        v3 = g_009cf8b0;
-        if (*(s32 *)*(s32 *)(a1 + 87) == v3) {
-            v1 = ((T *)*(s32 *)(*(s32 *)(g_00adadfc + v3 * 4) + 8))->fn_004a4850(a1);
-            switch ((u8)a4) {
+    } else if (mode == 0) {
+        s32 division = g_009cf8b0;
+        if (*(s32 *)club->division == division) {
+            record = ((CompStats *)*(s32 *)(*(s32 *)(g_00adadfc + division * 4) + 8))->find_club_record(club);
+            switch ((u8)code_b) {
             case 2:
-                v2 = 10;
+                value = 10;
                 break;
             case 1:
-                v2 = 8;
+                value = 8;
                 break;
             default:
-                v2 = a4;
+                value = code_b;
                 break;
             }
-            a4 = v2;
-            switch (a5) {
+            code_b = value;
+            switch (code_c) {
             case 2:
-                a5 = 10;
+                code_c = 10;
                 break;
             case 1:
-                a5 = 8;
+                code_c = 8;
                 break;
             default:
                 break;
             }
-            switch (a3) {
+            switch (code_a) {
             case 2:
-                *(s8 *)(v1 + 116) = v2;
-                *(s8 *)(v1 + 115) = 10;
-                *(s8 *)(v1 + 117) = a5;
-                return v1;
+                record[116] = value;
+                record[115] = 10;
+                record[117] = code_c;
+                return record;
             case 1:
-                *(s8 *)(v1 + 116) = v2;
-                *(s8 *)(v1 + 115) = 8;
-                *(s8 *)(v1 + 117) = a5;
-                return v1;
+                record[116] = value;
+                record[115] = 8;
+                record[117] = code_c;
+                return record;
             }
         } else {
-            *(s8 *)(v1 + 116) = a4 * 2;
-            *(s8 *)(v1 + 115) = a3 * 2;
-            *(s8 *)(v1 + 117) = a5 * 2;
-            return v1;
+            record[116] = code_b * 2;
+            record[115] = code_a * 2;
+            record[117] = code_c * 2;
+            return record;
         }
     }
-    *(s8 *)(v1 + 116) = a4;
-    *(s8 *)(v1 + 115) = a3;
-    *(s8 *)(v1 + 117) = a5;
-    return v1;
+    record[116] = code_b;
+    record[115] = code_a;
+    record[117] = code_c;
+    return record;
 }

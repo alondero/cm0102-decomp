@@ -1,16 +1,10 @@
-#include "match.h"
+#include "game.h"
 
-struct T {
-    void fn_00555430(s32);
-    void fn_00769c70(s32, s32);
-};
-
-void T::fn_00555430(s32 a1)
+void ArgentinaRules::present_if_own_award_discipline(TeamAward *award)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    v1 = *(s32 *)(self + 4);
-    if (a1 == *(s32 *)(v1 + 4) || a1 == *(s32 *)(v1 + 16) || a1 == *(s32 *)(v1 + 28)) {
-        ((T *)self)->fn_00769c70(*(s32 *)*(s32 *)(a1 + 9), a1);
+    Preferences *own_awards;
+    own_awards = (Preferences *)this->windows;
+    if ((s32)award == (s32)own_awards->favourite_clubs[0] || (s32)award == (s32)own_awards->disliked_clubs[0] || (s32)award == (s32)own_awards->favourite_staff[0]) {
+        pick_team_of_week(*(s32 *)award->division, award);
     }
 }

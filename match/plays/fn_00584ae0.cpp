@@ -1,77 +1,72 @@
-#include "match.h"
-
-extern "C" s32 g_00dd7f00;
-s32 fn_004bf850(s32, s32, s32, s32);
+#include "game.h"
 struct T {
-    s32 fn_00584ae0(s32, s8, s8, s32, s32, s32);
-    void fn_0086a800(s32, s32, s32);
-    void fn_0086b0b0(s32, s32, s32);
-    void fn_0086bdd0(s32, s32, s32, s32, s32);
-    void fn_0086c000(s32, s32, s32, s32, s32);
-    void fn_0086c1d0(s32, s32, s32, s32);
+    void record_individual_award(s32, s32, s32, s32, s32);  // fn_0086bdd0
+    void record_monthly_award(s32, s32, s32, s32, s32);  // fn_0086c000
 };
+namespace here {
+    s32 fn_004bf850(s32, s32, s32, s32);
+}
 
-s32 T::fn_00584ae0(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s32 a6)
+s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, s32 match_info, s32 param_b)
 {
-    s32 self = (s32)this;
-    s16 v1;
-    if (a3 == -1) {
-        if (a2 != 0 && a2 != 1) {
-            if (a2 != -1 && a2 != 2) {
+    s16 value;
+    if (event == -1) {
+        if (stage != 0 && stage != 1) {
+            if (stage != -1 && stage != 2) {
                 goto L35_l;
             }
-            ((T *)g_00dd7f00)->fn_0086c000(a1, *(s32 *)(self + 4), *(s16 *)(a5 + 50), *(s16 *)(a5 + 48), fn_004bf850(1, 20, *(s16 *)(a5 + 52), 2));
+            ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, *(s16 *)(match_info + 50), *(s16 *)(match_info + 48), here::fn_004bf850(1, 20, *(s16 *)(match_info + 52), 2));
         } else {
-            v1 = *(s16 *)(a5 + 52);
-            if (v1 == 0) {
-                ((T *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), *(s16 *)(self + 58), *(s16 *)(*(s32 *)(self + 163) + 111), (s8)fn_004bf850(1, 20, 0, 2));
+            value = *(s16 *)(match_info + 52);
+            if (value == 0) {
+                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, this->field_3a, *(s16 *)(this->rounds + 111), (s8)here::fn_004bf850(1, 20, 0, 2));
                 return 0;
             }
-            ((T *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 1052, 0, (s8)fn_004bf850(1, 20, v1, 2));
+            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 1052, 0, (s8)here::fn_004bf850(1, 20, value, 2));
             return 0;
         }
     } else {
-        if (a3 < 8) {
-            if (a2 == 6) {
-                ((T *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 1098, -1, 50);
+        if (event < 8) {
+            if (stage == 6) {
+                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 1098, -1, 50);
                 return 0;
             }
-            if (a2 == -2) {
-                ((T *)g_00dd7f00)->fn_0086c1d0(a1, *(s32 *)(self + 4), 1097, 50);
-                *(s32 *)(a1 + 475) = -1;
-                return 0;
-            }
-            goto L35_l;
-        }
-        if (a3 < 12) {
-            if (a2 == 6) {
-                ((T *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 0, 120, 50);
-                return 0;
-            }
-            if (a2 == -2) {
-                ((T *)g_00dd7f00)->fn_0086c1d0(a1, *(s32 *)(self + 4), 1098, 50);
-                *(s32 *)(a1 + 475) = -1;
+            if (stage == -2) {
+                staff_records->record_yearly_award(club, this->competition, 1097, 50);
+                club->euro_flag = -1;
                 return 0;
             }
             goto L35_l;
         }
-        if (a3 == 12) {
-            if (a2 == 1) {
-                ((T *)g_00dd7f00)->fn_0086a800(a1, a5, a6);
-                *(s32 *)(a1 + 475) = -1;
+        if (event < 12) {
+            if (stage == 6) {
+                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, 120, 50);
                 return 0;
             }
-            if (a2 == 2) {
-                ((T *)g_00dd7f00)->fn_0086b0b0(a1, a5, a6);
-                *(s32 *)(a1 + 475) = -1;
+            if (stage == -2) {
+                staff_records->record_yearly_award(club, this->competition, 1098, 50);
+                club->euro_flag = -1;
                 return 0;
             }
-            if (a2 == 0) {
-                ((T *)g_00dd7f00)->fn_0086bdd0(a1, *(s32 *)(self + 4), 0, *(s16 *)(*(s32 *)(*(s32 *)(*(s32 *)(self + 12) + 48) + 163) + *(s16 *)(a5 + 52) * 104 + 111), (s8)fn_004bf850(75, 100, *(s16 *)(a5 + 52), 2));
+            goto L35_l;
+        }
+        if (event == 12) {
+            if (stage == 1) {
+                staff_records->record_cup_win(club, (Preferences *)match_info, param_b);
+                club->euro_flag = -1;
                 return 0;
             }
-            if (a2 == -1) {
-                ((T *)g_00dd7f00)->fn_0086c000(a1, *(s32 *)(self + 4), 0, *(s16 *)(a5 + 48), fn_004bf850(75, 100, *(s16 *)(a5 + 52), 2));
+            if (stage == 2) {
+                staff_records->record_cup_runner_up(club, (Preferences *)match_info, param_b);
+                club->euro_flag = -1;
+                return 0;
+            }
+            if (stage == 0) {
+                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, *(s16 *)(*(s32 *)(*(s32 *)(this->field_c + 48) + 163) + *(s16 *)(match_info + 52) * 104 + 111), (s8)here::fn_004bf850(75, 100, *(s16 *)(match_info + 52), 2));
+                return 0;
+            }
+            if (stage == -1) {
+                ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, 0, *(s16 *)(match_info + 48), here::fn_004bf850(75, 100, *(s16 *)(match_info + 52), 2));
             } else {
                 goto L35_l;
             }
@@ -79,7 +74,7 @@ s32 T::fn_00584ae0(s32 a1, s8 a2, s8 a3, s32 a4, s32 a5, s32 a6)
             goto L35_l;
         }
     }
-    *(s32 *)(a1 + 475) = -1;
+    club->euro_flag = -1;
 L35_l:;
     ;
     return 0;

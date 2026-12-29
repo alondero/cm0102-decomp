@@ -3,7 +3,7 @@
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(push, 1)
 struct Item {
-    void fn_007b7690(Item *);
+    void fn_007b7690(Item *);  // copy_search
     Item &operator=(const Item &o) { fn_007b7690((Item *)&o); return *this; }
     u8 pad[10];
     s8 state;
@@ -23,14 +23,14 @@ struct T {
     u8 pad2[22];
     s32 dirty;
     void save() { backup.copy(cur); saved = 1; }
-    s32 fn_00804c10(s32 a1);
+    s32 set_search_filters(s32 a1);  // fn_00804c10
 };
 
-s32 T::fn_00804c10(s32 a1)
+s32 T::set_search_filters(s32 filters)
 {
     save();
     Item *p = &cur.items[cur.sel];
-    memcpy((s32 *)p->block, (s32 *)a1, 153);
+    memcpy((s32 *)p->block, (s32 *)filters, 153);
     p->n = 0;
     cur.flags[cur.sel] = 1;
     cur.any = 1;

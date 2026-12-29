@@ -1,184 +1,158 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009b5ac8[];
-extern "C" s32 g_00ae2338;
-extern "C" u8 g_00ae2350[];
-extern "C" s32 g_00ae2398;
-extern "C" s32 g_00ae239c;
-extern "C" s32 g_00ae23a0;
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 database_source[];  // g_009b5ac8
+extern "C" s32 nation_name_ranges;  // g_00ae2338
+extern "C" u8 nation_count[];  // g_00ae2350
+extern "C" s32 first_name_count;  // g_00ae2398
+extern "C" s32 second_name_count;  // g_00ae239c
+extern "C" s32 common_name_count;  // g_00ae23a0
 extern "C" s32 g_00ae23a8;
-extern "C" s32 g_00ae23f0;
-extern "C" s32 g_00ae23f4;
-extern "C" s32 g_00ae23f8;
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005a8f60();
-void fn_005cc7d0();
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00944e46(s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" s32 first_names;  // g_00ae23f0
+extern "C" s32 second_names;  // g_00ae23f4
+extern "C" s32 common_names;  // g_00ae23f8
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void do_nothing_finland_awards();  // fn_005a8f60
+void shut_down_game();  // fn_005cc7d0
+void show_message(s32, s32, s32);  // fn_005e8290
+s32 version_text();  // fn_0090d130
+extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
+extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+extern "C" s32 allocate(s32);  // fn_00944e46
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 fn_00539750()
 {
     u8 whole_frame[512];
 
 
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    s32 v6;
-    s32 v7;
-    s32 v8;
-    s32 v9;
-    s32 v10;
-    s32 v11;
-    s32 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
-    s32 v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    v26 = fn_00944e46(*(s32 *)g_00ae2350 * 36);
-    v3 = 0;
-    v22 = 0;
-    g_00ae2338 = v26;
-    if (v26 == 0) {
+    s32 ranges = allocate(*(s32 *)nation_count * 36);
+    s32 count = 0;
+    s32 value = 0;
+    nation_name_ranges = ranges;
+    if (ranges == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009b5ac8, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x2c4f);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)database_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x2c4f);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
-        fn_005cc7d0();
-        fn_005a8f60();
-        fn_00945934(-1);
+        shut_down_game();
+        do_nothing_finland_awards();
+        exit_program(-1);
     }
-    v24 = 0;
-    if (*(s32 *)g_00ae2350 > 0) {
-        v25 = 0;
+    s32 count_2 = 0;
+    if (*(s32 *)nation_count > 0) {
+        s32 value_2 = 0;
         while (1) {
-            *(s32 *)(v25 + v26 + 12) = 0;
-            *(s32 *)(v25 + g_00ae2338 + 16) = 0;
-            *(s32 *)(v25 + g_00ae2338 + 20) = 0;
-            v24 = v24 + 1;
-            *(s32 *)(v25 + g_00ae2338) = -1;
-            *(s32 *)(v25 + g_00ae2338 + 4) = -1;
-            *(s32 *)(v25 + g_00ae2338 + 8) = -1;
-            *(s32 *)(v25 + g_00ae2338 + 24) = 0;
-            *(s32 *)(v25 + g_00ae2338 + 28) = 0;
-            *(s32 *)(v25 + g_00ae2338 + 32) = 0;
-            v25 = v25 + 36;
-            if (v24 >= *(s32 *)g_00ae2350) {
+            *(s32 *)(value_2 + ranges + 12) = 0;
+            *(s32 *)(value_2 + nation_name_ranges + 16) = 0;
+            *(s32 *)(value_2 + nation_name_ranges + 20) = 0;
+            count_2++;
+            *(s32 *)(value_2 + nation_name_ranges) = -1;
+            *(s32 *)(value_2 + nation_name_ranges + 4) = -1;
+            *(s32 *)(value_2 + nation_name_ranges + 8) = -1;
+            *(s32 *)(value_2 + nation_name_ranges + 24) = 0;
+            *(s32 *)(value_2 + nation_name_ranges + 28) = 0;
+            *(s32 *)(value_2 + nation_name_ranges + 32) = 0;
+            value_2 += 36;
+            if (count_2 >= *(s32 *)nation_count) {
                 break;
             }
-            v26 = g_00ae2338;
+            ranges = nation_name_ranges;
         }
     }
-    v19 = 0;
-    v17 = 0;
-    v21 = -1;
-    if (g_00ae239c > 0) {
-        v16 = 0;
+    s32 last_nation = 0;
+    s32 count_3 = 0;
+    s32 value_3 = -1;
+    if (second_name_count > 0) {
+        s32 count_4 = 0;
         do {
-            v23 = *(s32 *)(v16 * 60 + g_00ae23f4 + 55);
-            if (v23 > -1 && v23 < *(s32 *)g_00ae2350) {
-                if (v19 != g_00ae23a8 + v23 * 290) {
-                    if (v19 != 0) {
-                        v18 = *(s32 *)v19 * 36;
-                        *(s32 *)(v18 + g_00ae2338 + 16) = v22;
-                        *(s32 *)(v18 + g_00ae2338 + 4) = v21;
-                        *(s32 *)(v18 + g_00ae2338 + 28) = v17;
+            s32 value_4 = *(s32 *)(count_4 * 60 + second_names + 55);
+            if (value_4 > -1 && value_4 < *(s32 *)nation_count) {
+                if (last_nation != g_00ae23a8 + value_4 * 290) {
+                    if (last_nation != 0) {
+                        s32 value_5 = *(s32 *)last_nation * 36;
+                        *(s32 *)(value_5 + nation_name_ranges + 16) = value;
+                        *(s32 *)(value_5 + nation_name_ranges + 4) = value_3;
+                        *(s32 *)(value_5 + nation_name_ranges + 28) = count_3;
                     }
-                    v19 = g_00ae23a8 + *(s32 *)(v16 * 60 + g_00ae23f4 + 55) * 290;
-                    v17 = 1;
-                    v22 = *(s8 *)(v16 * 60 + g_00ae23f4 + 59);
-                    v21 = v16;
+                    last_nation = g_00ae23a8 + *(s32 *)(count_4 * 60 + second_names + 55) * 290;
+                    count_3 = 1;
+                    value = *(s8 *)(count_4 * 60 + second_names + 59);
+                    value_3 = count_4;
                 } else {
-                    v22 = v22 + *(s8 *)(v16 * 60 + g_00ae23f4 + 59);
-                    v17 = v17 + 1;
+                    value += *(s8 *)(count_4 * 60 + second_names + 59);
+                    count_3++;
                 }
             }
-            v16 = v16 + 1;
-        } while (v16 < g_00ae239c);
-        v3 = 0;
+            count_4++;
+        } while (count_4 < second_name_count);
+        count = 0;
     }
-    v11 = 0;
-    v14 = 0;
-    v9 = 0;
-    v13 = -1;
-    if (g_00ae2398 > v3) {
-        v12 = 0;
+    s32 value_6 = 0;
+    s32 value_7 = 0;
+    s32 count_5 = 0;
+    s32 value_8 = -1;
+    if (first_name_count > count) {
+        s32 value_9 = 0;
         do {
-            v15 = *(s32 *)(v12 + g_00ae23f0 + 55);
-            if (v15 > -1 && v15 < *(s32 *)g_00ae2350) {
-                if (v11 != g_00ae23a8 + v15 * 290) {
-                    if (v11 != 0) {
-                        v10 = *(s32 *)v11 * 36;
-                        *(s32 *)(v10 + g_00ae2338 + 12) = v14;
-                        *(s32 *)(v10 + g_00ae2338) = v13;
-                        *(s32 *)(v10 + g_00ae2338 + 24) = v9;
+            s32 value_10 = *(s32 *)(value_9 + first_names + 55);
+            if (value_10 > -1 && value_10 < *(s32 *)nation_count) {
+                if (value_6 != g_00ae23a8 + value_10 * 290) {
+                    if (value_6 != 0) {
+                        s32 value_11 = *(s32 *)value_6 * 36;
+                        *(s32 *)(value_11 + nation_name_ranges + 12) = value_7;
+                        *(s32 *)(value_11 + nation_name_ranges) = value_8;
+                        *(s32 *)(value_11 + nation_name_ranges + 24) = count_5;
                     }
-                    v14 = *(s8 *)(v12 + g_00ae23f0 + 59);
-                    v11 = g_00ae23a8 + *(s32 *)(v12 + g_00ae23f0 + 55) * 290;
-                    v9 = 1;
-                    v13 = v3;
+                    value_7 = *(s8 *)(value_9 + first_names + 59);
+                    value_6 = g_00ae23a8 + *(s32 *)(value_9 + first_names + 55) * 290;
+                    count_5 = 1;
+                    value_8 = count;
                 } else {
-                    v14 = v14 + *(s8 *)(v12 + g_00ae23f0 + 59);
-                    v9 = v9 + 1;
+                    value_7 += *(s8 *)(value_9 + first_names + 59);
+                    count_5++;
                 }
             }
-            v3 = v3 + 1;
-            v12 = v12 + 60;
-        } while (v3 < g_00ae2398);
-        v3 = 0;
+            count++;
+            value_9 += 60;
+        } while (count < first_name_count);
+        count = 0;
     }
-    v1 = 0;
-    v7 = 0;
-    v6 = -1;
-    if (g_00ae23a0 > v3) {
-        v2 = 0;
-        v4 = v3;
+    s32 result = 0;
+    s32 value_12 = 0;
+    s32 value_13 = -1;
+    if (common_name_count > count) {
+        s32 value_14 = 0;
+        s32 count_6 = count;
         do {
-            v8 = *(s32 *)(v2 + g_00ae23f8 + 55);
-            if (v8 > -1 && v8 < *(s32 *)g_00ae2350) {
-                if (v1 != g_00ae23a8 + v8 * 290) {
-                    if (v1 != 0) {
-                        v5 = *(s32 *)v1 * 36;
-                        *(s32 *)(v5 + g_00ae2338 + 20) = v7;
-                        *(s32 *)(v5 + g_00ae2338 + 8) = v6;
-                        *(s32 *)(v5 + g_00ae2338 + 32) = v4;
+            s32 value_15 = *(s32 *)(value_14 + common_names + 55);
+            if (value_15 > -1 && value_15 < *(s32 *)nation_count) {
+                if (result != g_00ae23a8 + value_15 * 290) {
+                    if (result != 0) {
+                        s32 value_16 = *(s32 *)result * 36;
+                        *(s32 *)(value_16 + nation_name_ranges + 20) = value_12;
+                        *(s32 *)(value_16 + nation_name_ranges + 8) = value_13;
+                        *(s32 *)(value_16 + nation_name_ranges + 32) = count_6;
                     }
-                    v7 = *(s8 *)(v2 + g_00ae23f8 + 59);
-                    v1 = g_00ae23a8 + *(s32 *)(v2 + g_00ae23f8 + 55) * 290;
-                    v4 = 1;
-                    v6 = v3;
+                    value_12 = *(s8 *)(value_14 + common_names + 59);
+                    result = g_00ae23a8 + *(s32 *)(value_14 + common_names + 55) * 290;
+                    count_6 = 1;
+                    value_13 = count;
                 } else {
-                    v7 = v7 + *(s8 *)(v2 + g_00ae23f8 + 59);
-                    v4 = v4 + 1;
+                    value_12 += *(s8 *)(value_14 + common_names + 59);
+                    count_6++;
                 }
             }
-            v3 = v3 + 1;
-            v2 = v2 + 60;
-        } while (v3 < g_00ae23a0);
-        return v1;
+            count++;
+            value_14 += 60;
+        } while (count < common_name_count);
+        return result;
     }
     return 0;
 }

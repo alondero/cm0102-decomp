@@ -1,5 +1,6 @@
 """Habits undo what the compiler made of ordinary source; moves are single changes the search may try."""
 import re
+import subprocess
 import sys
 import types
 from pathlib import Path
@@ -701,10 +702,15 @@ def test_one_address_or_one_value_read_gets_a_name_just_before_its_statement():
     assert moved("name-part", "a = *(u32 *)p;") == [] == moved("name-part", "while (*(u32 *)p) { cm_fn_00401200(1); }")
 
 
+def draft(va: int) -> str:
+    """A function as it was drafted, with addresses and declarations of its own: what the tool works on. The stored source has names now."""
+    return subprocess.run(["git", "show", f"c4952cf8:match/src/fn_{va:08x}.cpp"], cwd=match.HERE.parent, capture_output=True, text=True, check=True).stdout
+
+
 @pytest.mark.skipif(not match.GAME.exists() or not (match.COMPILER / "Bin/CL.EXE").exists(), reason="needs the game and the compiler")
 def test_a_draft_with_a_variable_inside_the_function_is_scored():
     """Its hidden byte is named in the source; several drafts in one file have one each."""
-    source = (match.SRC / "fn_008ba940.cpp").read_text(encoding="utf-8")
+    source = draft(0x8BA940)
     assert "// guard" in source
     first, other, last = rewrite.trial(0x8BA940, [source, source.replace("0x00de1f48", "0x00de1f49"), source])
     assert first == last == 0 < other

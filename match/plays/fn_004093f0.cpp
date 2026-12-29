@@ -1,90 +1,31 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_009874ec[];
-extern "C" s32 g_009cf658;
-extern "C" s32 g_009d00b8;
-extern "C" s32 g_009d00bc;
-extern "C" s32 g_009d00c0;
-extern "C" s32 g_009d00f0;
-extern "C" s32 g_009d00fc;
-extern "C" s32 g_009d01a4;
-extern "C" s32 g_009d01a8;
-extern "C" s32 g_009d01b0;
-extern "C" s32 g_009d01b8;
-extern "C" s32 g_009d01bc;
-extern "C" s32 g_009d01c0;
-extern "C" s32 g_009d01d0;
-extern "C" s32 g_009d01d8;
-extern "C" s32 g_009d01dc;
-extern "C" s32 g_009d01e0;
-extern "C" s32 g_009d01e8;
-extern "C" s32 g_009d01ec;
-extern "C" s32 g_009d01f0;
-extern "C" s32 g_009d0204;
-extern "C" s32 g_009d0208;
-extern "C" s32 g_009d020c;
-extern "C" s32 g_009d0210;
-extern "C" s32 g_009d021c;
-extern "C" s32 g_009d0228;
-extern "C" s32 g_009d022c;
-extern "C" u8 g_00ae23b4[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, ...);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-extern "C" void fn_009452ca(s32);
-extern "C" s32 fn_00945501(s32, s32);
-struct T {
-    void fn_004093f0();
-};
-
-void T::fn_004093f0()
+void ArgSecond::build_average_table()
 {
     u8 whole_frame[512];
     s32 self = (s32)this;
-
-
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s16 v5;
-    s8 v6;
-    s32 v7;
-    s8 v8;
-    s8 v9;
-    s32 v10;
-    s32 v11;
-    s16 v12;
-    v12 = *(s16 *)(self + 62);
-    *(s16 *)(self + 52) = v12;
-    v11 = fn_00945501(v12, 19);
-    v2 = 0;
-    *(s32 *)(self + 24) = v11;
-    if (v11 == 0) {
-        {
-            u8 file_name[256];
-            u8 file_type[256];
-            fn_00944cff((u32)g_009874ec, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1592);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
-        }
+    char *result;
+    Competition *division;
+    s8 value;
+    char *table;
+    s16 value_2 = *(s16 *)(self + 62);
+    *(s16 *)(self + 52) = value_2;
+    table = (char *)absolute_value(value_2, 19);
+    s32 value_3 = 0;
+    *(s32 *)(self + 24) = (s32)table;
+    if (table == 0) {
+        REPORT_ERROR(arg_second_source, 1592);
         return;
     }
-    v9 = 0;
+    s8 index = 0;
     if (*(s16 *)(self + 52) > 0) {
         do {
-            v8 = v9 + 1;
-            v10 = v9 * 19;
-            *(s32 *)(v10 + *(s32 *)(self + 24)) = -1;
-            *(s16 *)(v10 + *(s32 *)(self + 24) + 8) = *(s16 *)(self + 64);
-            v9 = v8;
-        } while (v8 < *(s16 *)(self + 52));
+            value = index + 1;
+            s32 value_4 = index * 19;
+            *(s32 *)(value_4 + *(s32 *)(self + 24)) = -1;
+            *(s16 *)(value_4 + *(s32 *)(self + 24) + 8) = *(s16 *)(self + 64);
+            index = value;
+        } while (value < *(s16 *)(self + 52));
     }
     *(s32 *)*(s32 *)(self + 24) = g_009d01a4;
     *(s16 *)(*(s32 *)(self + 24) + 10) = 0;
@@ -236,32 +177,25 @@ void T::fn_004093f0()
     *(s16 *)(*(s32 *)(self + 24) + 469) = 0;
     *(s8 *)(*(s32 *)(self + 24) + 471) = 0;
     *(s16 *)(*(s32 *)(self + 24) + 464) = *(s16 *)(self + 64);
-    v5 = *(s16 *)(self + 52);
-    for (v6 = 0; v6 < v5; v6 = v6 + 1) {
-        v7 = *(s32 *)(*(s32 *)g_00ae23b4 + *(s32 *)(*(s32 *)(self + 24) + v6 * 19) * 581 + 87);
-        if (v7 == 0 || *(s32 *)v7 != g_009cf658) {
-            fn_009452ca(*(s32 *)(self + 24));
-            v3 = fn_00945501(*(s16 *)(self + 52), 19);
-            *(s32 *)(self + 24) = v3;
-            if (v3 == 0) {
-                {
-                    u8 file_name_1[256];
-                    u8 file_type_2[256];
-                    fn_00944cff((u32)g_009874ec, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name_1, file_type_2, 1745);
-                    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-                    *(s32 *)g_00b67a34 = 0;
-                }
+    s16 value_5 = *(s16 *)(self + 52);
+    for (s8 i = 0; i < value_5; i++) {
+        division = clubs[*(s32 *)(*(s32 *)(self + 24) + i * 19)].division;
+        if (division == 0 || *(s32 *)division != g_009cf658) {
+            free_memory(*(s32 *)(self + 24));
+            result = (char *)absolute_value(*(s16 *)(self + 52), 19);
+            *(s32 *)(self + 24) = (s32)result;
+            if (result == 0) {
+                REPORT_ERROR(arg_second_source, 1745);
                 return;
             }
-            v1 = 0;
+            s32 count = 0;
             if (*(s16 *)(self + 52) > 0) {
                 do {
-                    v1 = v1 + 1;
-                    *(s32 *)(*(s32 *)(self + 24) + v2) = -1;
-                    *(s16 *)(*(s32 *)(self + 24) + v2 + 8) = *(s16 *)(self + 64);
-                    v2 = v2 + 19;
-                } while (v1 < *(s16 *)(self + 52));
+                    count++;
+                    *(s32 *)(*(s32 *)(self + 24) + value_3) = -1;
+                    *(s16 *)(*(s32 *)(self + 24) + value_3 + 8) = *(s16 *)(self + 64);
+                    value_3 += 19;
+                } while (count < *(s16 *)(self + 52));
             }
             return;
         }

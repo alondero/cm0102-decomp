@@ -1,14 +1,7 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_00b74438[];
-extern "C" void fn_0094627a(s32);
-void fn_007f6750();
-struct T {
-    void fn_0068d020();
-};
-
-void fn_007f6730()
+void init_scout_list()
 {
-    ((T *)(u32)g_00b74438)->fn_0068d020();
-    fn_0094627a((u32)fn_007f6750);
+    report_list.init_list();
+    at_exit((u32)clear_scout_list);
 }

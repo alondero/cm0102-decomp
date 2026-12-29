@@ -1,14 +1,14 @@
 #include "match.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0099ca94[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(u32, u32, u32);
-u32 fn_0090d130();
-extern "C" u32 fn_00944c9f(u32, u32, ...);
-extern "C" u32 fn_00944cff(u32, u32, u32, u32, u32);
+extern "C" u8 error_title[];  // g_009870e0
+extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 comp_stats_source[];  // g_0099ca94
+extern "C" u8 message_text[];  // g_00ae24d0
+extern "C" u8 left_button_down[];  // g_00b67a34
+void show_message(u32, u32, u32);  // fn_005e8290
+u32 version_text();  // fn_0090d130
+extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+extern "C" u32 split_path(u32, u32, u32, u32, u32);  // fn_00944cff
 struct T {
     u32 fn_004a25f0(u32);
 };
@@ -17,30 +17,24 @@ u32 T::fn_004a25f0(u32 match)
 {
     u32 self = (u32)this;
     u8 scratch[512];
-    u32 local;
-    u32 text;
-    u32 value;
     u32 old;
-    s32 side;
-    s32 index;
-    u32 row;
-    local = (u32)scratch;
+    u32 local = (u32)scratch;
     if (match == 0) {
-        fn_00944cff((u32)g_0099ca94, 0, 0, local + 0x100, local);
-        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), local + 0x100, local, 0x707);
-        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-        *(u32 *)g_00b67a34 = 0;
+        split_path((u32)comp_stats_source, 0, 0, local + 0x100, local);
+        print_to_text((u32)message_text, (u32)error_format, version_text(), local + 0x100, local, 0x707);
+        show_message((u32)error_title, (u32)message_text, 0);
+        *(u32 *)left_button_down = 0;
         return 0;
     }
     if (*(u8 *)(match + 0x4c) != 0) {
         return 0;
     }
-    value = *(u32 *)(self + 0x5ca);
+    u32 value = *(u32 *)(self + 0x5ca);
     *(u32 *)(self + 0x5ca) = value + 1;
-    side = 0;
+    s32 side = 0;
     do {
-        index = 0;
-        row = match + side * 0x625 + 0x1c2;
+        s32 index = 0;
+        u32 row = match + side * 0x625 + 0x1c2;
         do {
             if (*(u32 *)(row - 0x32) != 0xffffffffu && *(u32 *)(row - 0x2e) != 0xffffffffu && (index <= 10 || (s8)*(u8 *)row != -1)) {
                 do {

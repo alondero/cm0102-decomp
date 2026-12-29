@@ -1,39 +1,33 @@
-#include "match.h"
-
+#include "game.h"
 extern "C" __declspec(dllimport) void __stdcall HeapFree(s32, s32, s32);
 extern "C" s32 g_00de4400;
-extern "C" s32 g_00de4404;
-extern "C" s32 fn_00948b90(s32);
-extern "C" void fn_00948bbb(s32, s32);
-extern "C" s32 fn_009498eb(s32, s32, s32);
-extern "C" void fn_00949942(s32, s32, s32);
+namespace here {
+    s32 fn_00948b90(s32) throw();
+    void fn_00948bbb(s32, s32) throw();
+}
 
-extern "C" void fn_009452ca(s32 a1)
+extern "C" void free_memory(s32 value)
 {
-    s32 local_8;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    v1 = *&a1;
-    if (v1 != 0) {
-        v3 = g_00de4404;
-        if (v3 == 3) {
-            v4 = fn_00948b90(v1);
-            if (v4 != 0) {
-                fn_00948bbb(v4, v1);
+    s32 value_2;
+    s32 value_3 = value;
+    if (value_3 != 0) {
+        s32 active_heap_kind_2 = active_heap_kind;
+        if (active_heap_kind_2 == 3) {
+            s32 value_4 = here::fn_00948b90(value_3);
+            if (value_4 != 0) {
+                here::fn_00948bbb(value_4, value_3);
             } else {
-                HeapFree(g_00de4400, 0, v1);
+                HeapFree(g_00de4400, 0, value_3);
             }
         } else {
-            if (v3 == 2) {
-                v2 = fn_009498eb(v1, (u32)&local_8, (u32)&a1);
-                if (v2 != 0) {
-                    fn_00949942(*&local_8, *&a1, v2);
+            if (active_heap_kind_2 == 2) {
+                s32 value_5 = fn_009498eb(value_3, (u32)&value_2, (u32)&value);
+                if (value_5 != 0) {
+                    fn_00949942(value_2, value, value_5);
                     return;
                 }
             }
-            HeapFree(g_00de4400, 0, v1);
+            HeapFree(g_00de4400, 0, value_3);
         }
     }
 }

@@ -1,67 +1,47 @@
-#include "match.h"
+#include "game.h"
 
-extern "C" u8 g_009870e0[];
-extern "C" u8 g_009870e8[];
-extern "C" u8 g_0098b6a0[];
-extern "C" u8 g_00ae24d0[];
-extern "C" u8 g_00b67a34[];
-void fn_005e8290(s32, s32, s32);
-void fn_007e4920(s32, s32);
-s32 fn_0090d130();
-extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
-struct T {
-    u32 fn_00448cb0(s32, s32, s16, s16);
-    s32 fn_00449590(s8, s32, u8);
-    s32 fn_00452710(s32, s32);
-};
-
-u32 T::fn_00448cb0(s32 a1, s32 a2, s16 a3, s16 a4)
+u32 ClubRecords::record_player_totals(Person *person, Club *club, s16 appearances, s16 goals)
 {
-    s32 self = (s32)this;
-    s32 v1;
-    s16 v2;
-    s16 v3;
-    if (a1 != 0 && a2 != 0) {
-        v1 = ((T *)self)->fn_00452710(a2, 1);
-        if (v1 == 0) {
+    if (person != 0 && club != 0) {
+        s32 record = get_all_time_record(club, 1);
+        if (record == 0) {
             {
-                u8 local_200[256];
+                char file_type[256];
                 {
-                    u8 local_100[256];
-                    fn_00944cff((u32)g_0098b6a0, v1, v1, (u32)local_100, (u32)local_200);
-                    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_100, (u32)local_200, 1794);
+                    char file_name[256];
+                    split_path(club_records_source, (char *)record, (char *)record, file_name, file_type);
+                    print_to_text(message_text, error_format, version_text(), file_name, file_type, 1794);
                 }
             }
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
             return 0;
         }
-        if (((T *)self)->fn_00449590(23, a2, 1) != 0) {
-            v3 = *(s16 *)(v1 + 583);
-            if (v3 == -1 || a3 > v3) {
-                *(s16 *)(v1 + 583) = a3;
-                fn_007e4920(a1, v1 + 585);
+        if (is_record_tracked(23, club, 1) != 0) {
+            s16 value = *(s16 *)(record + 583);
+            if (value == -1 || appearances > value) {
+                *(s16 *)(record + 583) = appearances;
+                fill_person_record(person, record + 585);
             }
         }
-        if (((T *)self)->fn_00449590(24, a2, 1) != 0) {
-            v2 = *(s16 *)(v1 + 609);
-            if (v2 == -1 || a4 > v2) {
-                *(s16 *)(v1 + 609) = a4;
-                fn_007e4920(a1, v1 + 611);
+        if (is_record_tracked(24, club, 1) != 0) {
+            s16 value_2 = *(s16 *)(record + 609);
+            if (value_2 == -1 || goals > value_2) {
+                *(s16 *)(record + 609) = goals;
+                fill_person_record(person, record + 611);
             }
         }
         return 1;
     }
     {
-        u8 local_200_1[256];
+        char file_name_2[256];
         {
-            u8 local_100_2[256];
-            fn_00944cff((u32)g_0098b6a0, 0, 0, (u32)local_200_1, (u32)local_100_2);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (u32)local_200_1, (u32)local_100_2, 1786);
+            char file_type_2[256];
+            split_path(club_records_source, 0, 0, file_name_2, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 1786);
         }
     }
-    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-    *(s32 *)g_00b67a34 = 0;
+    show_message(error_title, message_text, 0);
+    left_button_down = 0;
     return 0;
 }

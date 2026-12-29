@@ -1,7 +1,6 @@
-#include "match.h"
+#include "game.h"
 
-
-void fn_0093b280(s32 a1, s32 a2, s32 a3, s32 a4)
+void add_to_control_value(s32 context, s32 zone, s32 entry_index, s32 delta)
 {
-    *(s32 *)(*(s32 *)(*(s32 *)(a1 + 40) + 8) + a3 * 4) += a4;
+    ((s32 *)*(s32 *)(*(s32 *)(context + 40) + 8))[entry_index] += delta;
 }

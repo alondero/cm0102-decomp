@@ -1,27 +1,26 @@
-#include "match.h"
+#include "game.h"
 
-
-u32 fn_009447e0(s32 a1, s16 a2)
+u32 multiply_by_fraction(TeamAward *team_award, s16 fraction)
 {
-    s32 v1;
-    if (a1 < 0) {
-        a1 = -a1;
-        v1 = -1;
-        if (a2 < 0) {
-            v1 = 1;
+    s32 sign;
+    if ((s32)team_award < 0) {
+        team_award = (TeamAward *)-(s32)team_award;
+        sign = -1;
+        if (fraction < 0) {
+            sign = 1;
         } else {
             goto L6_l;
         }
     } else {
-        v1 = 1;
-        if (a2 < 0) {
-            v1 = -1;
+        sign = 1;
+        if (fraction < 0) {
+            sign = -1;
         } else {
             goto L6_l;
         }
     }
-    a2 = -a2;
+    fraction = -fraction;
 L6_l:;
     ;
-    return (((u32)((u16)a1 * (u16)a2) >> 14) + (u16)(a1 >> 16) * (u16)a2 * 4) * v1;
+    return (((u32)((u16)(s32)team_award * (u16)fraction) >> 14) + (u16)((s32)team_award >> 16) * (u16)fraction * 4) * sign;
 }
