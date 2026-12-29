@@ -63,6 +63,7 @@ desktop and new kinds of publication.
 - `CM0102/Analysis/` and `CM0102/Runtime/` are ignored local work areas. Retain and
   back up acceptance evidence, raw witnesses, receipts and required reference
   states before cleaning scratch files; ignored does not mean disposable.
+- This repository holds the faithful game only. Patches and improvements go into a new repository, started when Adam says so.
 - Do not apply community patches; community offsets are hypotheses until verified
   against the pinned bytes ([docs/COMMUNITY-SOURCES.md](docs/COMMUNITY-SOURCES.md)).
 

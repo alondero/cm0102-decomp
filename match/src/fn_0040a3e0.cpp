@@ -20,8 +20,8 @@ u32 ArgentinaAwards::create_awards(char *record)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->field_4 = (s32)(u32)(new fn_008af520((((((((value = 1)))))), nation), 0, g_009cfc44, 2000, 0, ARGENTINE_PREMIER_DIVISION, 1, 0, (s32)record, 1));
-        result = (u32)(new fn_008af520(nation, value, g_009cfc48, 1000, 0, ARGENTINE_SECOND_DIVISION, 1, 0, (s32)record, 1));
+        *(s32 *)this->field_4 = (s32)(u32)(new fn_008af520((((((((value = 1)))))), nation), 0, ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 2000, 0, ARGENTINE_PREMIER_DIVISION, 1, 0, (s32)record, 1));
+        result = (u32)(new fn_008af520(nation, value, ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK, 1000, 0, ARGENTINE_SECOND_DIVISION, 1, 0, (s32)record, 1));
         *(s32 *)(this->field_4 + 4) = result;
     }
     return result;

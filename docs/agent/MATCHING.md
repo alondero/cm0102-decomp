@@ -33,6 +33,7 @@ the ones from before; a source that turned `idle` has other code now and must be
     py -3.13 match/play.py reference save-game                        once per machine: the original's save, to compare with (ten minutes)
     py -3.13 match/play.py check                                      all of match/plays plays three days and saves (two minutes)
     py -3.13 match/broken.py                                          functions broken on purpose: how many does playing catch?
+    py -3.13 match/broken.py 24 --more 4                              the same, and those missed go through four more scenarios each (29 December: 7 of 24, then 13)
     py -3.13 match/play.py store OUT                                  take the result over into match/plays
     py -3.13 match/play.py show                                       how much of the game is at which level, and what ran only by force
     py -3.13 match/play.py check OUT SCENARIO --seconds N             all of match/plays plays that scenario; `store OUT/SCENARIO` then takes over what ran

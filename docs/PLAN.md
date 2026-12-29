@@ -21,7 +21,7 @@ released together (ADR 0038):
 | R1: patchable preview | A hybrid a user builds from their own game: rebuilt code where we have it, original code elsewhere, patches as build options ([ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md)) | The [release bar](#r1-release-bar) passes |
 | M6: standalone game | The whole game runs from rebuilt source; no original code executes | A suite run executes zero original code, and the M6 gate in ROADMAP.md passes |
 | Readable source | Every function is readable C++ with names ([ADR 0040](adr/0040-names-and-readable-sources.md)); no generated code is left | Every function is `exact` or `plays`; what no scenario reaches is named |
-| M7: modern port | Enhancements, performance, community patches as toggles | Per ROADMAP.md, on the frozen faithful baseline |
+| M7: modern port | Patches, enhancements, performance, in a repository of its own that starts from this one | Per ROADMAP.md, on the frozen faithful baseline |
 
 Users always supply their own game files. Graphics, sounds and the database are
 never ours to distribute; until the readable stage ends, the build also generates
@@ -79,7 +79,7 @@ zero for R1.
 4. **One program from source**: `match/whole.py` builds the game with all its code from `match/`, and
    int3 where the original's code was. The data are still the user's own game.
 5. **Names, types and structure**, by script, with a run of the game as the safety net.
-6. **At most three small patches**, off by default, then the modern port.
+6. **Patches and improvements** go into a new repository, started when Adam says so. This one stays the faithful game.
 
 ## How to work
 
@@ -114,5 +114,6 @@ zero for R1.
 | 2026-12-23 | The three number lists (function addresses and sizes, body ranges, data ranges) may be published |
 | 2026-12-24 | 100 times faster and cheaper, a working base to extend; every rule may be challenged (ADR 0039) |
 | 2026-12-28 | Every function is readable: names, records and plain structure (ADR 0040) |
-| 2026-12-29 | Nations, competitions and clubs may have their names in the source (ADR 0040) |
+| 2026-12-29 | Nations, competitions, clubs and awards may have their names in the source (ADR 0040) |
+| 2026-12-29 | This repository is the decompilation only; patches and improvements get a new repository, as `gpm2x` is beside `gpm2-decomp` |
 | 2026-12-14 | Recompiled C stays local; the recompiler is published and users generate from their own executable (ADR 0036) |

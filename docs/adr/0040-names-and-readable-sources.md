@@ -32,7 +32,8 @@ its address in its name: `fn_00401000` could not be called anything else.
    game; correct it when you see it. Names are ours: none is taken in bulk from the texts of the game,
    with one exception (Adam, 29 December): the constants of nations, competitions and clubs (`ITALY`, `ITALIAN_SERIE_A`, `EVERTON`). `fn_00601a40` fills them
    when the game starts, by comparing names of the database, and reports a missing one by the name its programmers gave it. Colours and continents came with
-   them. So these 860 names are proven. Awards are filled in the same way; they keep their addresses until Adam says otherwise.
+   them. So these 860 names are proven. The 417 awards followed on the same day: 415 by the name the loader reports, two
+   (Belgian) by the title it looks up.
 
 ## Consequences
 

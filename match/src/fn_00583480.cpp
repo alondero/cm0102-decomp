@@ -20,10 +20,10 @@ u32 EuropeanAwards::create_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->competition = (s32)(u32)(new fn_0092fe80(continent, award_count++, g_009cfd6c, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 4) = (s32)(u32)(new fn_0092fe80(continent, award_count++, g_009cfd70, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1));
-        *(s32 *)(this->competition + 8) = (s32)(u32)(new fn_0092fe80(continent, award_count++, g_009cfd74, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1));
-        result = (u32)(new fn_0092fe80(continent, award_count, g_009cfd78, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1));
+        *(s32 *)this->competition = (s32)(u32)(new fn_0092fe80(continent, award_count++, EUROPEAN_GOALKEEPER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 4) = (s32)(u32)(new fn_0092fe80(continent, award_count++, EUROPEAN_DEFENDER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1));
+        *(s32 *)(this->competition + 8) = (s32)(u32)(new fn_0092fe80(continent, award_count++, EUROPEAN_MIDFIELDER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1));
+        result = (u32)(new fn_0092fe80(continent, award_count, EUROPEAN_STRIKER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1));
         *(s32 *)(this->competition + 12) = result;
     }
     return result;

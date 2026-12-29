@@ -21,16 +21,16 @@ u32 DenmarkAwards::create_denmark_awards(char *save_file)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, g_009cfab4, 0x1770, 2500, -1, 0, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_008af520(nation_index, award_index++, g_009cfcec, 0, 0, DANISH_PREMIER_DIVISION, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, g_009cfab8, 0x1388, 1500, DANISH_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, g_009cfabc, 0x1194, 1000, DANISH_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_008af520(nation_index, award_index++, g_009cfcf0, 0, 0, DANISH_FIRST_DIVISION, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, g_009cfac0, 3000, 0, DANISH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, g_009cfac4, 2000, 0, DANISH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(nation_index, award_index++, g_009cfcf4, 0, 0, DANISH_SECOND_DIVISION, 1, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, g_009cfacc, 2000, 0, DANISH_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1));
-        result = (u32)(new fn_0092fe80(nation_index, award_index, g_009cfad4, 1000, 0, DANISH_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, DANISH_PLAYER_OF_THE_YEAR, 0x1770, 2500, -1, 0, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_008af520(nation_index, award_index++, DANISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, DANISH_PREMIER_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, DANISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 0x1388, 1500, DANISH_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, DANISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 0x1194, 1000, DANISH_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_008af520(nation_index, award_index++, DANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, DANISH_FIRST_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, DANISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR, 3000, 0, DANISH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, DANISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 2000, 0, DANISH_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(nation_index, award_index++, DANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0, 0, DANISH_SECOND_DIVISION, 1, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_0092fe80(nation_index, award_index++, DANISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR, 2000, 0, DANISH_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1));
+        result = (u32)(new fn_0092fe80(nation_index, award_index, DANISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR, 1000, 0, DANISH_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 36) = result;
     }
     return result;

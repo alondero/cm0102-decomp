@@ -23,20 +23,20 @@ s32 FinlandAwards2::create_finland_awards(char *file_name_2)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(group, index++, g_009cfdcc, 3000, 1500, -1, 0, 0, 0, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(group, index++, g_009cfdd0, 1500, 1000, -1, 0, 0, 0, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(group, index++, g_009cfdd4, 1000, 500, -1, 0, 0, 0, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(group, index++, g_009cfdd8, 2000, 1000, -1, 0, 0, 0, (s32)file_name_2, 0));
-        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(group, index++, g_009cfddc, 2500, 1250, FINNISH_PREMIER_DIVISION, 0, 0, 1, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_00766e10(group, index++, g_009cfde0, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_00766e10(group, index++, g_009cff80, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)file_name_2, 0));
-        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(group, index++, g_009cfde4, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_008af520(group, index++, g_009cfde8, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_0092fe80(group, index++, g_009cfdec, 1200, 600, FINNISH_FIRST_DIVISION, 0, 0, 1, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_00766e10(group, index++, g_009cff7c, 500, 200, FINNISH_FIRST_DIVISION, 4, year, 9, year, (s32)file_name_2, 1));
-        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_00766e10(group, index++, g_009cff84, 500, 200, FINNISH_FIRST_DIVISION, 4, year, 9, year, (s32)file_name_2, 0));
-        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_008af520(group, index++, g_009cfdf0, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)file_name_2, 1));
-        result = (u32)(new fn_008af520(group, index, g_009cfdf4, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)file_name_2, 1));
+        *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(group, index++, FINNISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(group, index++, FINNISH_YOUNG_PLAYER_OF_THE_YEAR, 1500, 1000, -1, 0, 0, 0, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(group, index++, FINNISH_GOALKEEPER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(group, index++, FINNISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)file_name_2, 0));
+        *(s32 *)(this->awards + 16) = (s32)(u32)(new fn_0092fe80(group, index++, FINNISH_PREMIER_DIVISION_TOP_GOALSCORER, 2500, 1250, FINNISH_PREMIER_DIVISION, 0, 0, 1, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 20) = (s32)(u32)(new fn_00766e10(group, index++, FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 24) = (s32)(u32)(new fn_00766e10(group, index++, FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)file_name_2, 0));
+        *(s32 *)(this->awards + 28) = (s32)(u32)(new fn_008af520(group, index++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 32) = (s32)(u32)(new fn_008af520(group, index++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 36) = (s32)(u32)(new fn_0092fe80(group, index++, FINNISH_FIRST_DIVISION_TOP_GOALSCORER, 1200, 600, FINNISH_FIRST_DIVISION, 0, 0, 1, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 40) = (s32)(u32)(new fn_00766e10(group, index++, FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 500, 200, FINNISH_FIRST_DIVISION, 4, year, 9, year, (s32)file_name_2, 1));
+        *(s32 *)(this->awards + 44) = (s32)(u32)(new fn_00766e10(group, index++, FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 500, 200, FINNISH_FIRST_DIVISION, 4, year, 9, year, (s32)file_name_2, 0));
+        *(s32 *)(this->awards + 48) = (s32)(u32)(new fn_008af520(group, index++, FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)file_name_2, 1));
+        result = (u32)(new fn_008af520(group, index, FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)file_name_2, 1));
         *(s32 *)(this->awards + 52) = result;
     }
     return result;

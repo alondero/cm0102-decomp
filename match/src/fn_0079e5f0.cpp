@@ -26,11 +26,11 @@ u32 OldInternationalAwards::create_international_awards(char *save_file)
         *(s32 *)&text[5] = -1;
         *(s32 *)&text[9] = -1;
         *(s8 *)&text[13] = 10;
-        *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfa20, 0x2328, 0x1f40, -1, 1, (u32)text, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfa24, 0x2328, 0x1f40, -1, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfa30, 0x1b58, 0x1482, -1, 1, 0, 0, (s32)save_file, 1));
-        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(owner, award_count++, g_009cfa28, 0x2328, 0x1f40, -1, 1, 0, 0, (s32)save_file, 1));
-        result = (u32)(new fn_0092fe80(owner, award_count, g_009cfa2c, 0x1b58, 0x1770, -1, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)this->awards = (s32)(u32)(new fn_0092fe80(owner, award_count++, FIFA_WORLD_PLAYER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, (u32)text, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 4) = (s32)(u32)(new fn_0092fe80(owner, award_count++, WORLD_FOOTBALLER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 8) = (s32)(u32)(new fn_0092fe80(owner, award_count++, AFRICAN_FOOTBALLER_OF_THE_YEAR, 0x1b58, 0x1482, -1, 1, 0, 0, (s32)save_file, 1));
+        *(s32 *)(this->awards + 12) = (s32)(u32)(new fn_0092fe80(owner, award_count++, EUROPEAN_FOOTBALLER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, 0, 0, (s32)save_file, 1));
+        result = (u32)(new fn_0092fe80(owner, award_count, SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR, 0x1b58, 0x1770, -1, 1, 0, 0, (s32)save_file, 1));
         *(s32 *)(this->awards + 16) = result;
     }
     return result;

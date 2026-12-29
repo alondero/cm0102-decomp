@@ -1,6 +1,6 @@
 # ADR 0037: a patch is a verified byte edit of the input the build reads
 
-Status: proposed, 2026-12-22. Engineering design of the patch format that
+Status: not pursued here, 2026-12-29: Adam decided that patches get a repository of their own, so the questions below are for that one. Proposed 2026-12-22. Engineering design of the patch format that
 [ADR 0036](0036-release-bar-and-local-recompiled-c.md) decision 3 leaves to R1
 work. Which patches ship is a product decision (questions below).
 
