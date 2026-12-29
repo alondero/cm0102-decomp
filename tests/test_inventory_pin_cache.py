@@ -209,3 +209,18 @@ def test_header_functions_hash_is_checked_against_the_real_file_not_the_pin(monk
     monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in optional_exports})
     inventory.load.cache_clear()
     assert inventory.load().bodies == {}
+
+
+@pytest.mark.parametrize("cleared", (True, False))
+def test_the_facts_of_a_dropped_inventory_do_not_reach_the_next_test(pinned_inventory, monkeypatch, cleared):
+    """29 Dec: with both files in one process, test_cmre_function_table left facts of an inventory nobody else had,
+    and an entry that test_cmre_standalone added was then unknown to them."""
+    from conftest import drop_stale_facts
+    from cmre import translit
+    inventory.load()
+    facts = object()
+    monkeypatch.setattr(translit, "_facts", facts)
+    if cleared:
+        inventory.load.cache_clear()
+    drop_stale_facts()
+    assert translit._facts is (None if cleared else facts)

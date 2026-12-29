@@ -73,4 +73,18 @@ def own_match_cache(tmp_path_factory, monkeypatch):
             monkeypatch.setattr(rewrite, "TREES", folder / "trees")
 
 
+def drop_stale_facts():
+    """translit keeps the inventory it first loaded. Once a test has cleared the inventory's cache, the next load is
+    another object, and what a test adds to that one would be unknown to the kept facts."""
+    inventory, translit = sys.modules.get("cmre.inventory"), sys.modules.get("cmre.translit")
+    if translit and inventory and not (inventory._load_cached.cache_info().currsize or inventory._load_table.cache_info().currsize):
+        translit._facts = None
+
+
+@pytest.fixture(autouse=True)
+def one_inventory():
+    yield
+    drop_stale_facts()
+
+
 pytest_plugins = ['cmre.workspace_audit']
