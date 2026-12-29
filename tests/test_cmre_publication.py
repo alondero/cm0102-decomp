@@ -107,6 +107,17 @@ def test_identifiers_and_short_quotations_of_game_text_are_permitted(game_text):
     assert pub.scan_blob("docs/quotes.md", quotes, game_text) == []
 
 
+def test_an_identifier_matched_with_the_blank_beside_it_is_still_an_identifier(tmp_path):
+    names = [b"NATION_%02d_PREMIER_DIVISION_NAME" % i for i in range(20)]
+    (tmp_path / "game.exe").write_bytes(b"MZ\0\0" + b"\0\0".join(b"cannot find " + n + b" in the data" for n in names) + b"\0" + _random(3, 256))
+    index = pub.OriginalIndex.build([tmp_path])
+    header = b"".join(b"extern s32 " + n + b";\n" for n in names)
+    assert any(header[start:start + length].startswith(b" ") for start, length, _, _ in index.runs(header))
+    assert pub.scan_blob("match/globals.h", header, index) == []
+    messages = b"".join(b'"cannot find ' + n + b'",\n' for n in names)
+    assert kinds(pub.scan_blob("match/globals.h", messages, index)) == ["original-text"]
+
+
 def test_long_game_text_quotes_and_pasted_string_tables_are_blocked(game_text):
     sentence = b'"The chairman has decided to terminate your contract with immediate effect today."'
     assert kinds(pub.scan_blob("docs/quote.md", sentence, game_text)) == ["original-text"]
