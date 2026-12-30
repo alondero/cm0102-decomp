@@ -95,10 +95,12 @@ def pins_file(scenario: str) -> Path:
     return path
 
 
-def unpinned(va: int, scenario: str) -> list[int]:
-    """The pins of a function that this scenario lacks: there the original finds other values than our text sets."""
-    here = pins_of(pins_file(scenario).read_text(encoding="utf-8")).get(va, {})
-    return sorted(pins().get(va, {}).keys() - here.keys())
+def unpinned(scenario: str) -> dict[int, list[int]]:
+    """Function -> its pins that this scenario lacks: there the original finds other values than our text sets. What another scenario
+    forces is none of them: no game has that value."""
+    usual = json.loads(PINS.read_text(encoding="utf-8")) + [pin for pin in more_pins() if not pin.get("forced")]
+    here = pins_of(pins_file(scenario).read_text(encoding="utf-8"))
+    return {va: sorted(lacks) for va, all_of in pins_of(json.dumps(usual)).items() if (lacks := all_of.keys() - here.get(va, {}).keys())}
 
 
 def places(va: int) -> Counter:
@@ -340,10 +342,9 @@ def gather(folders: list[Path], exact: bool = False) -> dict[int, list[str]]:
     if exact:
         return {va: [source] for va, source in stored.items()}
     for folder in [f for folder in folders for f in (folder, folder / BARE)]:
-        for path in sorted(folder.glob("fn_????????.cpp")):
-            va = int(path.stem[3:], 16)
+        for va, source in match.load(folder).items():
             if va in match.game().functions and va not in stored:
-                found.setdefault(va, []).append(path.read_text(encoding="utf-8"))
+                found.setdefault(va, []).append(source)
     # with its stack like the game's first: 0066f4e0 played for days with a table cut in two, and crashed later in the season
     def height(va: int, source: str) -> int | None:
         return frame.top(match.game().read(va, 64)) if "Search o_frame_" in source else None
@@ -868,10 +869,11 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
             rest = []
         elif len(placed) == 1:
             va, why = next(iter(placed)), f"{found['verdict']} {found['error']} {found['where']}"[:300]
-            if lacks := unpinned(va, name):
-                raise SystemExit(f"fn_{va:08x} fails alone in {name}: {why}. The scenario lacks its pins at {', '.join(f'0x{at:08x}' for at in lacks)}: "
+            lacks = unpinned(name)
+            if va in lacks:
+                raise SystemExit(f"fn_{va:08x} fails alone in {name}: {why}. The scenario lacks its pins at {', '.join(f'0x{at:08x}' for at in lacks[va])}: "
                                  f"add it to them in {MORE_PINS.name}, record it and sort again")
-            if others := sorted(f"fn_{at:08x}" for at in found["reached"] if unpinned(at, name)):       # what they read hangs on the frames before them
+            if others := sorted(f"fn_{at:08x}" for at in found["reached"] & lacks.keys()):       # what they read hangs on the frames before them
                 why += f" (doubtful: {', '.join(others)} ran without its pin)"
             verdicts.add(placed, "wrong", f"{scenario}: {why}")
             rest = []
@@ -946,7 +948,7 @@ CHECKED = ("play-days", "save-game")
 
 def check(out: Path, names: tuple[str, ...] = CHECKED, seconds: int = 0) -> bool:
     """Whether all that is stored, together in one build, plays and saves like the original. Under two minutes."""
-    stored = {int(p.stem[3:], 16): [p.read_text(encoding="utf-8")] for p in sorted(PLAYS.glob("fn_*.cpp"))}
+    stored = {va: [text] for va, text in match.load(PLAYS).items()}
     sources = {va: text for va, [text] in placeable(stored).items()}
     builds = {}
     for name in names:
@@ -969,6 +971,9 @@ def check(out: Path, names: tuple[str, ...] = CHECKED, seconds: int = 0) -> bool
         (out / name / "together.txt").write_text(said["verdict"], encoding="utf-8")         # so that `store` can take over what was seen
         print(f"{name}: {said['verdict']}, {len(said['reached'] & sources.keys())} of them ran {said['suspect']} {said['where']}"
               + (f" {said['error']}" if said["verdict"] != "match" else ""))
+        lacks = unpinned(name) if said["verdict"] != "match" else {}
+        for va in sorted(said["reached"] & sources.keys() & lacks.keys()):      # the original finds there what lies on the stack, our text the value of the pin
+            print(f"{name} lacks pins of fn_{va:08x} at {', '.join(f'0x{one:08x}' for one in lacks[va])}: perhaps the cause ({MORE_PINS.name})")
     return not left_out and not original and not late and all(said["verdict"] == "match" for said in found.values())
 
 
@@ -987,18 +992,22 @@ def store(out: Path) -> None:
     before = seen()
     rows = {key: said for key, said in before.items() if "" in said}            # what was wrong once is not taken again
     rows |= {key: {"": "wrong"} for key, said in verdicts.said.items() if "" in said}
+    taken: dict[int, str] = {}
     for path in sorted((out / "src").glob("fn_*.cpp")) if not (out / "as-stored").exists() else ():     # `check` played what was stored then
         va, source = int(path.stem[3:], 16), path.read_text(encoding="utf-8")
         said = before.get(verdicts.key(va, source), {}) | verdicts.said.get(verdicts.key(va, source), {})
         if "" not in said and ("plays" in said.values() or said.get(emulator()) != "different"):
-            (PLAYS / path.name).write_text(source, encoding="utf-8", newline="\n")
-    for path in sorted(PLAYS.glob("fn_*.cpp")):
-        key = verdicts.key(int(path.stem[3:], 16), path.read_text(encoding="utf-8"))
+            taken[va] = source
+    exact, gone = match.load(match.SRC), set()
+    match.files.save(PLAYS, {va: source for va, source in taken.items() if va not in exact})
+    for va, source in match.load(PLAYS).items():
+        key = verdicts.key(va, source)
         said = before.get(key, {}) | verdicts.said.get(key, {})
-        if (match.SRC / path.name).exists() or "" in said:
-            path.unlink()
+        if va in exact or "" in said:
+            gone.add(va)
             continue
         rows[key] = said
+    match.files.remove(PLAYS, gone)
     write_seen(rows)
 
 
@@ -1087,14 +1096,13 @@ def levels() -> dict[int, str]:
     same in the emulator, which reached most of it.
     `idle`: neither. The answers hold for the text they were given for."""
     out, known = {}, seen()
-    for path in PLAYS.glob("fn_*.cpp"):
-        va = int(path.stem[3:], 16)
-        said = known.get(Verdicts.key(va, path.read_text(encoding="utf-8")), {})
+    for va, source in match.load(PLAYS).items():
+        said = known.get(Verdicts.key(va, source), {})
         if "" in said:
             continue
         plays = any(word == "plays" and where in answers() for where, word in said.items())
         out[va] = "plays" if plays else "same" if said.get(emulator()) == "same" else "idle"
-    return out | {int(p.stem[3:], 16): "exact" for p in match.SRC.glob("fn_*.cpp")}
+    return out | dict.fromkeys(match.load(match.SRC), "exact")
 
 
 
@@ -1115,9 +1123,8 @@ def only_forced() -> set[int]:
 
 def only_in(scenarios: set[str]) -> set[int]:
     known, present, found = seen(), answers(), set()
-    for path in PLAYS.glob("fn_*.cpp"):
-        va = int(path.stem[3:], 16)
-        where = {name for name, word in known.get(Verdicts.key(va, path.read_text(encoding="utf-8")), {}).items() if word == "plays" and name in present}
+    for va, source in match.load(PLAYS).items():
+        where = {name for name, word in known.get(Verdicts.key(va, source), {}).items() if word == "plays" and name in present}
         if where and {name.split("@")[0] for name in where} <= scenarios:
             found.add(va)
     return found
@@ -1142,7 +1149,7 @@ def show() -> None:
         named = [va for va in match.game().functions if known.get(va, "none") == level]
         print(f"{level:6}{len(named):6} functions {size(named):10,} bytes {size(named) / total:6.1%}  {text}")
     before = seen()
-    stored = {int(p.stem[3:], 16): before.get(Verdicts.key(int(p.stem[3:], 16), p.read_text(encoding="utf-8")), {}) for p in PLAYS.glob("fn_*.cpp")}
+    stored = {va: before.get(Verdicts.key(va, source), {}) for va, source in match.load(PLAYS).items()}
     earlier = [va for va, said in stored.items() if known.get(va) in ("same", "idle") and any(w == "plays" and "@" in where for where, w in said.items())]
     print(f"{len(earlier)} functions, {size(earlier):,} bytes played under earlier steps or rules, and have to play again")
     special = only_forced()
@@ -1204,7 +1211,7 @@ def main() -> None:
         sys.exit(found["verdict"] != "match")
     wanted = {int(line.split()[0].removeprefix("fn_"), 16) for line in a.only.read_text().splitlines() if line.strip()} if a.only else None
     if a.what == "draft":
-        stored = {int(p.stem[3:], 16) for folder in (match.SRC, a.out) for p in folder.glob("fn_????????.cpp")}
+        stored = {va for folder in (match.SRC, a.out) for va in match.load(folder)}
         return draft(a.out, sorted(va for va in match.game().functions if va not in stored and (wanted is None or va in wanted)))
     versions = placeable({va: texts for va, texts in gather(a.drafts or [PLAYS], a.exact).items() if wanted is None or va in wanted})
     a.out.mkdir(parents=True, exist_ok=True)

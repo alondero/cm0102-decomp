@@ -9,7 +9,7 @@ Pick by what changed, and report the command with its result.
 
 | Changed | Run | Time |
 | --- | --- | --- |
-| C++ in `match/plays` or `match/src`, or a tool in `match/` that writes it | `py -3.13 match/play.py check` | 2 minutes |
+| C++ in `match/game`, or a tool in `match/` that writes it | `py -3.13 match/play.py check` | 2 minutes |
 | Python in `match/`, `cmre/`, `scripts/` | the tests of the files you changed, `py -3.13 -m pytest -q tests/test_X.py` | under 2 minutes |
 | The checks themselves (`play.py`, `frame.py`, `cmre/rig*.py`) | both, then `py -3.13 match/broken.py` | 5 minutes |
 | Before a push | `py -3.13 scripts/cmre_session.py check` once | 10 minutes |

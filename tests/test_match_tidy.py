@@ -194,3 +194,10 @@ def test_only_a_declaration_gets_a_name_behind_it():
     names = {"functions": {"00401000": "stop"}, "new_globals": {}}
     text = "void fn_00401000();\n\nvoid fn_00402000()\n{\n    return fn_00401000();\n}\n"
     assert naming.noted(text, names) == text.replace("fn_00401000();\n\n", "fn_00401000();  // stop\n\n")
+
+
+def test_a_long_source_has_the_compiler_to_itself():
+    import tidy
+    rows = [(k, "x" * (400_000 if k < 2 else 1_000)) for k in range(60)]
+    groups = tidy.shared(rows)
+    assert sorted(r for g in groups for r in g) == sorted(rows) and [len(g) for g in groups] == [1, 1, 24, 24, 10]

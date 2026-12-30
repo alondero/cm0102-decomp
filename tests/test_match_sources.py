@@ -1,7 +1,8 @@
-"""What goes to git as match/src is C++ and nothing else: no comments, byte tables, texts of the game or assembly."""
+"""What goes to git as match/game is C++ and nothing else: no comments, byte tables, texts of the game or assembly."""
 import functools
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,34 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
 import match  # noqa: E402
 
-SRC = Path(__file__).resolve().parents[1] / "match/src"
+
+
+@dataclass(frozen=True)
+class Source:
+    """A stored function, with what a file of its own would answer"""
+    stem: str
+    text: str
+
+    @property
+    def name(self) -> str:
+        return self.stem + ".cpp"
+
+
+@functools.cache
+def stored(kind: str | None = None) -> tuple[Source, ...]:
+    return tuple(Source(f"fn_{va:08x}", text) for va, text in match.files.Store(match.HERE).load(kind).items())
+
+
+def source(stem: str) -> Source:
+    return next(s for s in stored() if s.stem == stem)
+
+
+def test_the_rules_below_see_every_function():
+    """They would find nothing wrong in no sources at all."""
+    assert len(stored("exact")) >= 5264 and len(stored()) == 7079
+    assert {p.suffix for p in (match.HERE / "game").iterdir()} == {".cpp"}
+
+
 PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+|)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
 # Every function of the game starts at a multiple of 16. From here on they do not: import thunks and Microsoft's runtime library, compiled for size.
 RUNTIME = 0x00944C10
@@ -88,15 +116,14 @@ def test_only_the_runtime_library_was_compiled_for_size(address, why):
 
 
 def test_every_stored_source_is_plain():
-    found = {p.name: why for p in SRC.glob("*")
-             if (why := unfit(p.read_text(encoding="utf-8"), int(p.stem[3:11], 16)) if p.suffix == ".cpp" else "no source")}
+    found = {s.name: why for s in stored("exact") if (why := unfit(s.text, int(s.stem[3:], 16)))}
     assert not found
 
 
 @functools.cache
-def told(path: Path) -> str:
+def told(path: Source) -> str:
     """A stored source for the rules below"""
-    return in_one_way(match.addressed(path.read_text(encoding="utf-8")))
+    return in_one_way(match.addressed(path.text))
 
 
 SIZE = {"char": 1, "s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "float": 4, "double": 8}
@@ -148,7 +175,7 @@ def test_places_in_buffers_are_told_in_one_way():
 
 def test_the_rules_see_addresses():
     """29 Dec: the sources got names, and a rule that looks for `fn_00785790(` would have found nothing and passed."""
-    texts = [told(p) for p in sorted((SRC.parent / "plays").glob("fn_*.cpp"))]
+    texts = [told(p) for p in stored("plays")]
     for wanted in ("fn_00785790", "fn_00729600", "fn_0068d040", "fn_004ae660", "fn_00450a90", "fn_0090d130", "fn_00944c9f", "fn_0066f4e0"):
         assert sum(f"{wanted}(" in text for text in texts) > 2, wanted
 
@@ -156,14 +183,14 @@ def test_the_rules_see_addresses():
 def test_a_sum_of_money_is_not_written_as_an_address():
     """10,000,000 pounds is 0x989680, where the game's texts stand. While the data keeps its place the two are equal, so no run
     of the game shows it; where the data moves, the transfer fee moves with it."""
-    wrong = {p.name for folder in (SRC, SRC.parent / "plays") for p in folder.glob("fn_*.cpp")
+    wrong = {p.name for p in stored()
              if any(int(address, 16) % 500_000 == 0 for address in re.findall(r"\bg_([0-9a-f]{8})\b", told(p)))}
     assert wrong == set()
 
 
 def test_a_length_less_one_is_compared_with_its_sign():
     """`n <= strlen(text) - 1` is true for every n when the text is empty; the game compares with a sign (jle) and stops."""
-    wrong = {p.name for folder in (SRC, SRC.parent / "plays") for p in folder.glob("fn_*.cpp")
+    wrong = {p.name for p in stored()
              if re.search(r"(?<!\(s32\))(?<!\(s32\)\()\bstrlen\([^;{}]*\) - 1\)+(?:;| \{)", told(p))}
     assert wrong == set()
 
@@ -189,7 +216,7 @@ def test_no_field_is_written_beside_its_record():
     assert written_only(apart.replace("s8 *)(other + 4) = 1", "s32 *)(other + 4) = self")) == []        # the compiler parks a pointer
     # 00742de0 looked for a key whose date alone was the key: the manager's answer to a player was lost (manager-season)
     assert written_only(apart.replace("*(s8 *)(other + 4) = 1", "*&(*(s16 *)(other + 4)) = 1")) == ["other"]
-    assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := written_only(told(p)))} == {}
+    assert {p.stem: names for p in stored() if (names := written_only(told(p)))} == {}
 
 
 WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "float": 4, "double": 8}
@@ -206,7 +233,7 @@ def test_no_place_lies_past_the_end_of_its_buffer():
     """004a1c50 gave a message to a list from a buffer of 8 bytes; the other 616 stood in the next one."""
     assert past_the_end("    u8 frame[8];\n    *(s32 *)(frame + 7) = v1;\n") == [("frame", 7)]
     assert past_the_end("    u8 frame[8];\n    *(s32 *)(frame + 4) = v1;\n") == []
-    assert {p.stem: places for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (places := past_the_end(told(p)))} == {}
+    assert {p.stem: places for p in stored() if (places := past_the_end(told(p)))} == {}
 
 
 PLAYED = 0xd7a          # the bytes fn_00729600 reads into the place it is given: one played match
@@ -223,7 +250,7 @@ def bytes_of(source, kind):
 def played_match_places(source):
     """Size of each local place that a source gives to fn_00729600"""
     found = []
-    for name, offset in re.findall(r"fn_00729600\(.*?, \(u32\)\(*(?:\(u8 \*\))?&?(\w+)(?: \+ (\d+))?\)", source):
+    for name, offset in re.findall(r"fn_00729600\(.*?, \((?:u32|s32|\w+ \*)\)\(*(?:\(u8 \*\))?&?(\w+)(?: \+ (\d+))?\)", source):
         if place := re.search(rf"^ +(\w+) {name}(?:\[(\d+)\])?;$", source, re.M):
             found.append(bytes_of(source, place[1]) * int(place[2] or 1) - int(offset or 0))
     return found
@@ -235,7 +262,8 @@ def test_a_played_match_has_room_for_all_its_bytes():
     assert played_match_places(small) == [287]
     record = "struct Side { u8 body[0x625]; Side(); };\nstruct Played { u8 head[287]; Side sides[2]; };\n    Played played;\n    fn_00729600(v26, (u32)&played);\n"
     assert played_match_places(record) == [3433]
-    found = {p.stem: played_match_places(told(p)) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert played_match_places(record.replace("(u32)&", "(Match *)&")) == [3433]
+    found = {p.stem: played_match_places(told(p)) for p in stored()}
     assert found["fn_00769c70"] and found["fn_005a69b0"]
     assert {stem: sizes for stem, sizes in found.items() if any(size < PLAYED for size in sizes)} == {}
 
@@ -257,7 +285,7 @@ def test_a_value_is_compared_with_its_limit_before_it_is_rounded():
     assert compared_rounded(rounded, "0.65") == ["v1"]
     assert compared_rounded(rounded.replace("float", "double"), "0.65") == []
     assert compared_rounded("    float share = a / b;\n    if (share < 0.65) {\n", "0.65") == ["share"]
-    found = {stem: compared_rounded(told(SRC.parent / f"plays/{stem}.cpp"), limit) for stem, limit in WIDE}
+    found = {stem: compared_rounded(told(source(stem)), limit) for stem, limit in WIDE}
     assert {stem: names for stem, names in found.items() if names} == {}
 
 
@@ -304,7 +332,7 @@ def test_a_buffer_is_filled_before_it_is_read():
     split = "    {\n        u8 local_64[100];\n        fn_0066f4e0((u32)local_64, v1);\n    }\n    {\n        u8 local_64_1[100];\n        ((T *)a3)->fn_004ae660((u32)local_64_1);\n    }\n"
     assert read_unwritten(split) == ["local_64_1"]
     assert read_unwritten(split.replace("    }\n    {\n        u8 local_64_1[100];\n", "").replace("local_64_1", "local_64")) == []
-    found = {p.stem: read_unwritten(told(p)) for p in sorted((SRC.parent / "plays").glob("fn_*.cpp"))}      # an exact source reads what the game reads
+    found = {p.stem: read_unwritten(told(p)) for p in stored("plays")}      # an exact source reads what the game reads
     # The two make a name that these callees write on every way that leads here
     assert {stem: names for stem, names in found.items() if names} == {"fn_00778fd0": ["old_squad_name", "squad_name"], "fn_007d4460": ["frame"]}
 
@@ -388,14 +416,13 @@ def test_a_place_in_a_buffer_is_set_before_it_is_read():
     assert read_unset(made) == [("record_5b", 8)]
     assert read_unset(made.replace("    v1", "    *(s16 *)(record_5b + 8) = v2;\n    v1")) == []
     assert read_unset("    u8 a[8];\n    if (fn(v1, (u32)a) != 0 && *(s32 *)a == 0) {\n") == []
-    found = {p.stem: read_unset(told(p)) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    found = {p.stem: read_unset(told(p)) for p in stored()}
     assert {stem: places for stem, places in found.items() if places} == NEVER_SET_THERE
 
 
 def test_a_source_that_sets_a_leftover_compiles():
     """Without the header the function is left out of the build, and the game matches with the original instructions."""
-    sources = [p for d in ("plays", "src") for p in (SRC.parent / d).glob("*.cpp")]
-    texts = {p.name: told(p) for p in sources}
+    texts = {p.name: told(p) for p in stored()}
     assert [n for n, t in texts.items() if "NEVER_SET(" in t and '#include "never_set.h"' not in t] == []
 
 
@@ -403,7 +430,7 @@ def test_a_negated_byte_has_a_variable_of_its_own():
     """Visual C++ 6 makes `a + (s8)-b` into `a - b`: 004cb250 lost the overflow of -128. As an argument the byte is safe."""
     dropped = re.compile(r"(?<!\()(?<!, )\((?:s8|s16)\)-(?!\d)")
     assert dropped.search("v12 = v11 + (s8)-v1;") and not dropped.search("fn(v1, (s8)-v2, v3)") and not dropped.search("fn((s8)-v2)")
-    found = [f"{p.stem}: {line.strip()[:80]}" for p in sorted(SRC.parent.glob("*/fn_*.cpp"))
+    found = [f"{p.stem}: {line.strip()[:80]}" for p in stored()
              for line in told(p).split("\n") if dropped.search(line)]
     assert found == []
 
@@ -412,7 +439,7 @@ def test_no_call_through_a_table_takes_a_float():
     """0068ac40 passed a share of points that lay in the place of the best rank: a team was never second there (regional-2002-03-02)."""
     taken = re.compile(r"virtual \w+ call\([^)]*\b(?:float|double)\b")
     assert taken.search("virtual void call(s32, s8, float, s32, s32);")
-    assert [p.stem for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if taken.search(told(p))] == []
+    assert [p.stem for p in stored() if taken.search(told(p))] == []
 
 
 def set_in_one_branch(text: str) -> list[str]:
@@ -447,7 +474,7 @@ def test_a_slot_that_is_read_is_not_set_in_one_branch_only():
     assert set_in_one_branch(one.replace(" if (a)", " *(s32 *)&o_frame_8_plain = 0;\n if (a)")) == []
     # Read beside the game's own code: it reads the same four numbers of a rectangle there, which it copies for a chosen row only.
     right = {"fn_0089f710"}
-    wrong = {path.stem: found for path in sorted((SRC.parent / "plays").glob("fn_*.cpp")) if (found := set_in_one_branch(told(path)))}
+    wrong = {path.stem: found for path in stored("plays") if (found := set_in_one_branch(told(path)))}
     assert {name: found for name, found in wrong.items() if name not in right} == {}
 
 
@@ -455,7 +482,7 @@ def test_a_slot_that_is_read_is_not_set_in_one_branch_only():
 def test_a_constructor_that_the_original_calls_is_called():
     """fn_00450a90 sets an amount of money. `Money o(v)` does the same inline, and the check of calls then finds the original's call missing."""
     game, at, missing = match.game(), 0x00450A90, []
-    for path in sorted((SRC.parent / "plays").glob("fn_*.cpp")):
+    for path in stored("plays"):
         va = int(path.stem[3:], 16)
         code = game.read(va, game.functions[va])
         calls = [i for i in range(len(code) - 4) if code[i] == 0xE8 and (va + i + 5 + int.from_bytes(code[i + 1:i + 5], "little")) & 0xFFFFFFFF == at]
@@ -481,12 +508,12 @@ def test_an_object_is_destroyed_once():
     assert destroyed_twice(twice.replace("    ((T *)v18)->fn_0068d040();\n", "")) == []
     assert destroyed_twice(twice.replace("v18", "all").replace("o_frame_30", "clubs")) == ["clubs"]
     assert destroyed_twice("    List clubs;\n    ((ArrayList *)&clubs)->fn_0068d040();\n") == ["clubs"]
-    assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := destroyed_twice(told(p)))} == {}
+    assert {p.stem: names for p in stored() if (names := destroyed_twice(told(p)))} == {}
 
 
 def test_an_error_report_gets_all_its_arguments():
     """fn_0090d130 takes nothing. 00931690 gave it the file name, type and line that belong to the report around it (28 Dec, found by the emulator)."""
-    wrong = {p.stem for p in SRC.parent.glob("*/fn_*.cpp") if re.search(r"^ +.*\bfn_0090d130\([^)]", told(p), re.M)}
+    wrong = {p.stem for p in stored() if re.search(r"^ +.*\bfn_0090d130\([^)]", told(p), re.M)}
     assert wrong == set()
 
 
@@ -501,7 +528,7 @@ def test_a_cleared_upper_half_stays_clear():
     call = "    fn_00785790(5, *(s16 *)(s32 *)(local_33c + 42));\n"
     assert signed_for_a_word(call) == ["fn_00785790(5, *(s16 *)(s32 *)(local_33c + 42));"]
     assert signed_for_a_word(call.replace("*(s16 *)(s32 *)", "*(u16 *)")) == []
-    assert {p.stem: lines for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (lines := signed_for_a_word(told(p)))} == {}
+    assert {p.stem: lines for p in stored() if (lines := signed_for_a_word(told(p)))} == {}
 
 
 def reports_into_the_next_case(source: str) -> list[str]:
@@ -516,7 +543,7 @@ def test_an_error_report_is_shown():
     assert reports_into_the_next_case(report.replace("default:", "    break;\ndefault:")) == []
     assert reports_into_the_next_case(report.replace("(u32)g_00ae24d0", "g_00ae24d0")) == ["0x34c2"]
     assert reports_into_the_next_case("        REPORT_ERROR(club_source, 812);\n    }\n    case 3:\n") == ["812"]
-    assert {p.stem: lines for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (lines := reports_into_the_next_case(told(p)))} == {}
+    assert {p.stem: lines for p in stored() if (lines := reports_into_the_next_case(told(p)))} == {}
 
 
 def test_two_dates_of_one_object_do_not_overlap():
@@ -525,13 +552,13 @@ def test_two_dates_of_one_object_do_not_overlap():
         at = lambda name: [int(n, 16) for n in name.partition("t")[0].split("x")]
         return [name for name in re.findall(r"\bstruct Held([0-9a-fx]+(?:t[0-9a-f]+)?) \{", source) if any(b - a < 8 for a, b in zip(at(name), at(name)[1:]))]
     assert overlapping("struct Held4x8x10t1a {") == ["4x8x10t1a"] and overlapping("struct Held8x10t1c {") == []
-    assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := overlapping(told(p)))} == {}
+    assert {p.stem: names for p in stored() if (names := overlapping(told(p)))} == {}
 
 
 def test_a_number_that_stays_in_a_register_is_not_rounded_to_a_float():
     """0085e960 cuts a price to a whole number and 00864550 multiplies one; the game keeps both as doubles where ours had floats (28 Dec)."""
-    price = (SRC.parent / "plays" / "fn_0085e960.cpp").read_text(encoding="utf-8")
-    points = (SRC.parent / "plays" / "fn_00864550.cpp").read_text(encoding="utf-8")
+    price = source("fn_0085e960").text
+    points = source("fn_00864550").text
     assert "    double price;\n" in price and "price = (price - 250.0) * 0.15 + 250.0;" in price and "= (s32)price;" in price
     assert not re.search(r"\n    float days_since;", points) and "\n    double days_since;" in points
 
@@ -539,8 +566,46 @@ def test_a_number_that_stays_in_a_register_is_not_rounded_to_a_float():
 def test_the_address_behind_a_name_is_that_of_the_headers():
     """The compiler's name is looked up in the headers; the address in the source is for the reader and must not say something else."""
     known, wrong = match.addresses(*match.headers()), {}
-    for path in SRC.parent.glob("*/fn_*.cpp"):
-        for line in re.findall(r"^.*;  // (?:fn|g)_[0-9a-f]{8}$", path.read_text(encoding="utf-8").replace("__declspec(noreturn) ", ""), re.M):
+    for path in stored():
+        for line in re.findall(r"^.*;  // (?:fn|g)_[0-9a-f]{8}$", path.text.replace("__declspec(noreturn) ", ""), re.M):
             if known.get(match.OWN.search(line)[1]) != line[-len(line.split()[-1]):]:
                 wrong[path.name] = line
     assert wrong == {}
+
+
+def test_deeply_indented_lines_do_not_stop_the_search_for_declarations(tmp_path):
+    """29 Dec: with a line 4,000 characters in, one search took four minutes, in every process that asked."""
+    import time
+
+    import declared
+    (tmp_path / "fn_00401000.cpp").write_text("s32 fn_00402000(s32, u8 *);\nvoid fn_00401000(s32 a1)\n{\n" + (" " * 4000 + "a = b\n") * 3 + "}\n")
+    begun = time.time()
+    found = declared.read_all(tmp_path)
+    assert found[0x402000]["callers"] == [["s32", ["s32", "u32"]]] and found[0x401000]["own"] == ["void", ["s32"]] and time.time() - begun < 2
+
+
+GLOBAL = re.compile(r"(?m)^extern [^;(]*?\b([A-Za-z_]\w*)(?:\[[^\]]*\])*;")
+RECORD = re.compile(r"(?ms)^struct (\w+)(?: : (?:public )?(\w+))? \{\n(.*?)^\};")
+METHOD_OF = re.compile(r"(?m)^[^\s/#].*?\b(\w+)::\w+\([^;]*\)\n\{")
+
+
+def hidden(source, fields, named):
+    """Globals that a method names although its class has a field of that name: the compiler takes the field"""
+    of = METHOD_OF.search(source)
+    text = re.sub(r"//.*", "", source)
+    return sorted(w for w in fields.get(of[1], set()) & named if re.search(rf"(?<![\w.:>]){w}\b", text[of.end():])) if of else []
+
+
+def test_a_field_does_not_hide_a_global():
+    """`records = (char *)officials` in a method of OfficialsManager read this->officials: the game crashed in 0079c7b0 when it picked a referee"""
+    head = "u8 Manager::pick(s32 n)\n{\n    "
+    fields, named = {"Manager": {"officials"}}, {"officials"}
+    assert hidden(head + "return *(char *)officials;\n}\n", fields, named) == ["officials"]
+    assert hidden(head + "return *::officials + this->officials[n] + self->officials[n];\n}\n", fields, named) == []
+    records, named = (match.HERE / "records.h").read_text(encoding="utf-8"), set(GLOBAL.findall((match.HERE / "globals.h").read_text(encoding="utf-8")))
+    own, base = {}, {}
+    for name, parent, body in RECORD.findall(records):
+        own[name], base[name] = set(re.findall(r"(?m)\b(\w+)(?:\[[^\]]*\])*;(?: *//.*)?$", body)), parent
+    fields = {name: own[name] | own.get(base[name], set()) for name in own}
+    assert len(fields) > 700 and len(named) > 3000
+    assert {s.stem: found for s in stored() if (found := hidden(s.text, fields, named))} == {}

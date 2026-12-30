@@ -175,8 +175,8 @@ def source_of(va: int) -> str:
     import decomp
 
     for folder in (match.SRC, match.PARTIAL):
-        if (path := folder / f"fn_{va:08x}.cpp").exists():
-            return path.read_text(encoding="utf-8")
+        if found := match.load(folder, [va]):
+            return found[va]
     return decomp.solve((va, 0))[3]
 
 
@@ -207,7 +207,7 @@ def main() -> None:
 
     sizes = match.game().functions
     wanted = [int(p.stem[3:], 16) for p in sorted(match.PARTIAL.glob("fn_*.cpp"))]
-    wanted = sorted((va for va in wanted if not (match.SRC / f"fn_{va:08x}.cpp").exists()), key=sizes.get)[::args.all]
+    wanted = sorted(set(wanted) - match.load(match.SRC).keys(), key=sizes.get)[::args.all]
     match.in_background()
     with ProcessPoolExecutor(args.workers) as pool:
         rows = list(pool.map(one, wanted, chunksize=4))

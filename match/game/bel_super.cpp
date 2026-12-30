@@ -1,0 +1,389 @@
+// bel_super.cpp: functions in the order of the game. How to read and compile it: match/files.py
+#include "game.h"
+
+// fn_00420ca0 exact
+struct A1 {
+    u32 prev;
+    u32 handler;
+    u32 state;
+};
+struct T {
+
+};
+
+void League::post_period_winner_news(u32 *club, s8 period)
+{
+    void *self = (void *)this;
+    u32 *esi;
+    u32 *arg;
+    esi = (u32 *)self;
+    arg = club;
+    Message o_local_ec(0x11, 0);
+    ((NewsObject *)&o_local_ec)->set_value(0, *arg);
+    ((NewsObject *)&o_local_ec)->set_value(1, (u32)(s32)period);
+    ((NewsObject *)&o_local_ec)->set_value(2, (u32)((Competition *)*(u32 **)(esi + 1))->id);
+    news_manager->send_to_division((char *)&o_local_ec, (Competition *)esi[1]);
+}
+
+// fn_00420d40 plays
+char *BelSuper2::record_club_placings(Club *club, s8 stage, s8 group_place, u8 cup_place, u8 final_place)
+{
+    char *stats_entry;
+    s8 current_state = -1;
+    s8 previous_state = -1;
+    stats_entry = this->field_8->find_club_record(club);
+    s16 group_total = this->field_3e;
+    s16 count = 0;
+    if (group_total > 0) {
+        s32 group_table = this->field_b1;
+        do {
+            if (*(s32 *)(count * 59 + group_table) == (s32)club) {
+                current_state = *(s8 *)(group_table + count * 59 + 55);
+                break;
+            }
+            count++;
+        } while (count < group_total);
+        previous_state = current_state;
+    }
+    if (stage == -1) {
+        if (previous_state != 1) {
+            if (cup_place >= 2 && cup_place <= 5) {
+                cup_place = 2;
+            }
+            if (final_place >= 2 && final_place <= 5) {
+                stats_entry[115] = group_place;
+                stats_entry[116] = cup_place;
+                stats_entry[117] = 5;
+                return stats_entry;
+            }
+        } else {
+            return stats_entry;
+        }
+    } else if (stage == 3) {
+        stats_entry[115] = group_place + 1;
+        stats_entry[116] = cup_place + 1;
+        stats_entry[117] = final_place + 1;
+        return stats_entry;
+    }
+    stats_entry[116] = cup_place;
+    stats_entry[115] = group_place;
+    stats_entry[117] = final_place;
+    return stats_entry;
+}
+
+// fn_00420e30 exact
+s32 BelSuper::load_extra_data(char *file)
+{
+    read_file((s32)this + 246, 1, 1, file);
+    read_file((s32)this + 247, 1, 1, file);
+    read_file((s32)this + 248, 1, 1, file);
+    read_file((s32)this + 238, 4, 2, file);
+    return 1;
+}
+
+// fn_00420e90 exact
+void BelSuper::save_extra_data(char *file)
+{
+    write_file((s32)this + 246, 1, 1, file);
+    write_file((s32)this + 247, 1, 1, file);
+    write_file((s32)this + 248, 1, 1, file);
+    write_file((s32)this + 238, 4, 2, file);
+}
+
+// fn_00420ef0 exact
+struct A1 {
+    u32 prev;
+    u32 handler;
+    u32 state;
+};
+struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(u32); };
+SLOT(15, V3c_0, u32, (u32, u32, u32, u32));
+struct fn_00518640_00518690 { virtual ~fn_00518640_00518690(); fn_00518640_00518690(); };
+#pragma pack(push, 1)
+struct fn_00420ef0_004210e0 : fn_00518640_00518690 { fn_00420ef0_004210e0(u16, u32); virtual ~fn_00420ef0_004210e0(); virtual void fn_0051a150(); virtual void fn_00421540(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_0051f890(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00519a90(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_004211b0(); virtual void fn_00519690(); virtual void fn_00519890(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_005223a0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00_34(); virtual void fn_00858e70(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+#pragma pack(pop)
+
+fn_00420ef0_004210e0::fn_00420ef0_004210e0(u16 year, u32 competition)
+    : fn_00518640_00518690()
+{
+    CompetitionBase *self = (CompetitionBase *)this;
+    self->year = year;
+    self->competition_id = competition;
+    self->field_ab = 0;
+    self->field_44 = -1;
+    self->stage_count = 0;
+    self->current_stage = 0xffffffffu;
+    self->field_42 = 1;
+    self->field_49 = 7;
+    self->field_4a = 7;
+    self->field_50 = 5;
+    self->field_b1 = 0;
+    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+        return;
+    }
+    if ((s32)((BelSuper *)self)->create_table_entries() < 0) {
+        {
+            char file_name[256];
+            char file_type[256];
+            split_path(bel_super_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x44);
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
+        }
+        return;
+    }
+    self->field_a3 = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->field_3a, 0);
+    if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
+        {
+            char file_name_1[256];
+            char file_type_2[256];
+            split_path(bel_super_source, 0, 0, file_name_1, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x52);
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
+        }
+        return;
+    }
+    CompStats *stats_object = (CompStats *)new fn_0049ee70((u32)self);
+    self->statistics = stats_object;
+    if (stats_object == 0) {
+        {
+            char file_name_3[256];
+            char file_type_4[256];
+            split_path(bel_super_source, 0, 0, file_name_3, file_type_4);
+            print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x59);
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
+        }
+    } else {
+        ((Cup2 *)self)->rank_teams();
+    }
+}
+
+// fn_004210c0 exact
+BelSuper *BelSuper::scalar_delete(u8 flags)
+{
+    BelSuper *self = this;
+    self->destroy_asia_super_cup();
+    if (flags & 1) {
+        delete_object((s32)self);
+    }
+    return self;
+}
+
+// fn_004210e0 exact
+struct A1 {
+    u32 prev;
+    u32 handler;
+    u32 state;
+};
+struct fn_00518690 { virtual ~fn_00518690(); };
+#pragma pack(push, 1)
+struct fn_004210e0 : fn_00518690 { virtual ~fn_004210e0(); virtual void fn_0051a150(); virtual void fn_00421540(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_0051f890(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00519a90(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_004211b0(); virtual void fn_00519690(); virtual void fn_00519890(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_005223a0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00_34(); virtual void fn_00858e70(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+#pragma pack(pop)
+struct T {
+    void fn_0049f450();
+};
+
+fn_004210e0::~fn_004210e0()
+{
+    u8 *self = (u8 *)this;
+    char *child;
+    u32 value = (u32)((Cup *)self)->entrants;
+    if (value != 0) {
+        free_memory(value);
+    }
+    value = (u32)((Cup *)self)->round_table;
+    if (value != 0) {
+        free_memory(value);
+    }
+    if (((Cup *)self)->round_ties != 0) {
+        for (s32 index = 0; index < ((Cup *)self)->round_count; index++) {
+            value = ((u32 *)((Cup *)self)->round_ties)[index];
+            if (value != 0) {
+                free_memory(value);
+            }
+        }
+        free_memory((u32)((Cup *)self)->round_ties);
+    }
+    child = (char *)((Cup *)self)->statistics;
+    if (child != 0) {
+        ((T *)child)->fn_0049f450();
+        delete_object((s32)child);
+    }
+}
+
+// fn_004211b0 exact
+RoundScheduleTable *BelSuper::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+{
+    char unused[256];
+    char unused_2[256];
+    if (stage == -1) {
+        if (has_groups != 0) {
+            *(s32 *)has_groups = 0;
+        }
+        *(s16 *)team_total = 1;
+        *(s16 *)name_id = 0;
+        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(104);
+        if (rounds == 0) {
+            REPORT_ERROR(bel_super_source, 157);
+        } else {
+            set_round_day((s32)rounds, 0, 5, 6, 0, 5, this->year);
+            set_round_dates_with_time((s32)rounds, 0, 5, 7, 0, 5, 2, this->year, 0);
+            rounds->team_count = 2;
+            rounds->field_1c = 2;
+            rounds->field_7 = 0;
+            rounds->field_9 = 0;
+            rounds->field_b = 8;
+            rounds->field_d = 513;
+            rounds->field_17 = 6;
+            rounds->tie_count = 1;
+            rounds->match_rule_flags = 0;
+            rounds->field_1e = 0;
+            rounds->field_20 = 0;
+            rounds->field_21 = 1;
+            rounds->field_22 = 0;
+            rounds->field_5c = 0;
+            rounds->field_60 = 0;
+            rounds->field_64 = 0;
+            return rounds;
+        }
+    }
+    return 0;
+}
+
+// fn_004212f0 exact
+u32 BelSuper::create_table_entries()
+{
+    this->field_3e = 2;
+    EntrantList *allocate_2 = (EntrantList *)allocate(12);
+    this->entry_records = allocate_2;
+    if (allocate_2 == 0) {
+        {
+            char file_type[256];
+            {
+                char file_name[256];
+                split_path(bel_super_source, 0, 0, file_name, file_type);
+                print_to_text(message_text, error_format, version_text(), file_name, file_type, 198);
+            }
+        }
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return -1;
+    }
+    this->entry_records->club = get_latest_placed_club(&competitions[BELGIAN_FIRST_DIVISION], 0);
+    if (this->entry_records->club == 0) {
+        {
+            char file_name_2[256];
+            {
+                char file_type_2[256];
+                split_path(bel_super_source, 0, 0, file_name_2, file_type_2);
+                print_to_text(message_text, error_format, version_text(), file_name_2, file_type_2, 207);
+            }
+        }
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return 0;
+    }
+    this->entry_records->second_club = get_latest_placed_club(&competitions[BELGIAN_CUP], 0);
+    EntrantList *entry_records = this->entry_records;
+    Club *second_club_2 = entry_records->second_club;
+    if (second_club_2 == 0) {
+        {
+            char file_name_3[256];
+            {
+                char file_type_3[256];
+                split_path(bel_super_source, 0, 0, file_name_3, file_type_3);
+                print_to_text(message_text, error_format, version_text(), file_name_3, file_type_3, 216);
+            }
+        }
+        show_message(error_title, message_text, 0);
+        left_button_down = 0;
+        return 0;
+    }
+    if (entry_records->club == second_club_2) {
+        this->entry_records->second_club = get_latest_placed_club(&competitions[BELGIAN_FIRST_DIVISION], 1);
+        entry_records = this->entry_records;
+        if (entry_records->second_club == 0) {
+            {
+                char file_name_4[256];
+                {
+                    char file_type_4[256];
+                    split_path(bel_super_source, 0, 0, file_name_4, file_type_4);
+                    print_to_text(message_text, error_format, version_text(), file_name_4, file_type_4, 228);
+                }
+            }
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
+            return 0;
+        }
+    }
+    entry_records->field_4 = 2;
+    this->entry_records->field_5 = 0;
+    this->entry_records->field_a = 1;
+    this->entry_records->field_b = 0;
+    if (this->year == 2001) {
+        EntrantList *entry_records_2 = this->entry_records;
+        Club *value_2 = entry_records_2->club;
+        entry_records_2->club = entry_records_2->second_club;
+        this->entry_records->second_club = value_2;
+    }
+    return 1;
+}
+
+// fn_00421540 exact
+struct T {
+    s32 fn_004212f0();
+};
+SLOT(35, V8c_0, s32, ());
+SLOT(37, V94_1, s32, ());
+SLOT(23, V5c_2, void, ());
+
+void BelSuper::reset_for_next_edition()
+{
+    char unused[256];
+    char unused_2[256];
+    CompStats *stats;
+    EntrantList *entry_records = this->entry_records;
+    this->field_4c = 0;
+    if (entry_records != 0) {
+        free_memory((s32)entry_records);
+        this->entry_records = 0;
+    }
+    s32 round_block = this->field_a3;
+    if (round_block != 0) {
+        free_memory(round_block);
+        this->field_a3 = 0;
+    }
+    if (this->round_ties != 0) {
+        for (s32 index = 0; index < this->field_3c; index++) {
+            s32 round_ty = ((s32 *)this->round_ties)[index];
+            if (round_ty != 0) {
+                free_memory(round_ty);
+                ((s32 *)this->round_ties)[index] = 0;
+            }
+        }
+        free_memory(this->round_ties);
+        this->round_ties = 0;
+    }
+    stats = this->field_8;
+    if (stats != 0) {
+        stats->close_stats_season(1);
+    }
+    this->year++;
+    this->field_ab = 0;
+    this->field_b1 = 0;
+    if (((T *)this)->fn_004212f0() < 0) {
+        REPORT_ERROR(bel_super_source, 308);
+        return;
+    }
+    if (((V8c_0 *)this)->call() < 0) {
+        REPORT_ERROR(bel_super_source, 315);
+        return;
+    }
+    if (((V94_1 *)this)->call() < 0) {
+        REPORT_ERROR(bel_super_source, 322);
+        return;
+    }
+    ((V5c_2 *)this)->call();
+}

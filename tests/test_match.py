@@ -387,13 +387,28 @@ def test_a_decimal_number_that_becomes_an_integer_unasked_is_an_error():
 
 
 @pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="Visual C++ 6 is not here")
-def test_no_stored_source_rounds_a_number_unasked():
-    sources = {p.stem: text for folder in ("src", "plays") for p in (match.HERE / folder).glob("fn_*.cpp")
-               if re.search(r"\b(double|float)\b", text := p.read_text(encoding="utf-8"))}
-    names = sorted(sources)
+def test_a_function_that_may_end_without_its_result_is_an_error():
+    """C4715, "not all control paths return a value", found three rewrites that had lost the way into a shared tail (30 Dec)."""
+    told = match.run_compiler({"lost": "int lost(int a) {\nif (a) { return 1; }\n}", "kept": "int kept(int a) { if (a) { return 1; } return 2; }",
+                               "none": "void none(int *a) { if (*a) { *a = 1; } }"}, match.FLAGS)
+    assert told["lost"][0] is None and re.match(r"line \d+: C4715", told["lost"][1])
+    assert told["kept"][0] and told["none"][0]
+
+
+@pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="Visual C++ 6 is not here")
+def test_no_stored_source_rounds_a_number_unasked_or_ends_without_its_result():
+    exact, plays = (match.load(match.HERE / folder) for folder in ("src", "plays"))
+    assert exact and plays
+    sources = {f"fn_{va:08x}": text for va, text in exact.items()} | {f"fn_{va:08x}": text for va, text in plays.items()}
+    names = sorted(sources, key=lambda name: len(sources[name]))
+    count = -(-len(names) // 32)
     with ThreadPoolExecutor(match.WORKERS) as pool:
-        told = pool.map(lambda n: match.run_compiler({name: sources[name] for name in names[n:n + 32]}, match.FLAGS), range(0, len(names), 32))
-    assert {name: error for part in told for name, (_, error) in part.items() if "C4244" in error} == {}
+        told = list(pool.map(lambda n: match.run_compiler({name: sources[name] for name in names[n::count]}, match.FLAGS, 900), range(count)))
+    answers = {name: answer for part in told for name, answer in part.items()}
+    for name in [name for name, answer in answers.items() if match.died(name, *answer)]:       # it stops without a message now and then
+        answers[name] = match.run_compiler({name: sources[name]}, match.FLAGS, 900)[name]
+    refused = {name: error or "no function in it" for name, (data, error) in answers.items() if data is None or match.died(name, data, error)}
+    assert refused == {}
 
 
 def test_a_new_rule_for_the_compiler_asks_about_every_source_again(monkeypatch):

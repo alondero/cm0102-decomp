@@ -30,8 +30,8 @@ def test_a_function_that_differs_already_is_not_broken_on_purpose(monkeypatch):
     monkeypatch.setattr(broken.play, "compared", lambda va, texts: (va, [(texts[0], "different")]))
     assert broken.broken(0x401000, SOURCE) is None
     key = broken.play.Verdicts.key
-    monkeypatch.setattr(broken.play, "seen", lambda: {key(int(p.stem[3:], 16), p.read_text(encoding="utf-8")): {broken.play.dated("save-game"): "plays"}
-                                                      for p in broken.play.PLAYS.glob("fn_0085e960.cpp")})
+    monkeypatch.setattr(broken.play, "seen", lambda: {key(va, text): {broken.play.dated("save-game"): "plays"}
+                                                      for va, text in broken.play.match.load(broken.play.PLAYS, [0x85e960]).items()})
     assert list(broken.candidates("save-game")) == [0x85e960]
 
 

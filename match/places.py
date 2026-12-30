@@ -66,7 +66,7 @@ def shape(place: tuple) -> str:
 
 def one(va: int) -> tuple:
     """(address, instructions, instructions equal, places, registers differ) or a reason."""
-    source = next((p.read_text(encoding="utf-8") for d in (match.SRC, match.PARTIAL) if (p := d / f"fn_{va:08x}.cpp").exists()), None)
+    source = (match.load(match.SRC, [va]) or match.load(match.PARTIAL, [va])).get(va)
     return (va, "no source") if source is None else one_source(va, source)
 
 
@@ -116,7 +116,8 @@ def main() -> None:
         wanted = [int(line, 16) for line in SAMPLE.read_text().split()]
     else:
         wanted = [int(p.stem[3:], 16) for p in sorted(match.PARTIAL.glob("fn_*.cpp"))]
-        wanted = [va for va in wanted if args.min <= sizes.get(va, 0) < args.max and not (match.SRC / f"fn_{va:08x}.cpp").exists()]
+        exact = match.load(match.SRC)
+        wanted = [va for va in wanted if args.min <= sizes.get(va, 0) < args.max and va not in exact]
     match.in_background()
     with ProcessPoolExecutor(args.workers) as pool:
         rows = list(pool.map(fresh if args.fresh else one, sorted(wanted, key=sizes.get, reverse=True), chunksize=1 if args.fresh else 8))

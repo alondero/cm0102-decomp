@@ -26,6 +26,8 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import files
+
 HERE = Path(__file__).resolve().parent
 SRC, PARTIAL, CACHE = HERE / "src", HERE / "partial", HERE / ".cache"
 
@@ -464,7 +466,7 @@ def key(source: str, flags=FLAGS) -> str:
     return hashlib.sha256("\0".join([source, *used, *own_names(source), *flags]).encode("latin-1", "replace")).hexdigest()
 
 
-COMPILE_RULES = "1"     # what `run_compiler` refuses: another number compiles every source again, and changes no answer about a source
+COMPILE_RULES = "2"     # what `run_compiler` refuses: another number compiles every source again, and changes no answer about a source
 
 
 def object_file(source: str, flags=FLAGS) -> Path:
@@ -530,7 +532,7 @@ def run_alone(command: list[str], folder, environment: dict, limit: float = 180,
         kernel.CloseHandle(job)
 
 
-ROUNDED = re.compile(r"(\w+)\.cpp\((\d+)\) : warning (C4244: .* from '(?:const )?(?:double|float)' to '(?!float|double).*)")
+REFUSED = re.compile(r"(\w+)\.cpp\((\d+)\) : warning (C4244: .* from '(?:const )?(?:double|float)' to '(?!float|double).*|C4715.*)")
 
 
 def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str, tuple[bytes | None, str]]:
@@ -543,17 +545,17 @@ def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str
                 Path(work, name).write_text(header(name), newline="\n")
         code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-W3", *flags, *(n + ".cpp" for n in sources)], work, environment, limit)
         errors: dict[str, str] = {}
-        rounded: dict[str, str] = {}
+        refused: dict[str, str] = {}
         for line in printed.splitlines():
             if m := re.match(r"(\w+)\.cpp\((\d+)\) : (?:fatal )?error (.*)", line):
                 errors.setdefault(m[1], f"line {m[2]}: {m[3]}")
-            elif m := ROUNDED.match(line):              # the original asks for it: it calls __ftol
-                rounded.setdefault(m[1], f"line {m[2]}: {m[3]}")
+            elif m := REFUSED.match(line):              # rounded unasked (the original calls __ftol), or an end without the result
+                refused.setdefault(m[1], f"line {m[2]}: {m[3]}")
         out = {}
         for name in sources:
             path = Path(work, name + ".obj")
-            if name in rounded:
-                out[name] = None, errors.get(name, rounded[name])
+            if name in refused:
+                out[name] = None, errors.get(name, refused[name])
                 continue
             out[name] = (path.read_bytes(), "") if path.exists() and path.stat().st_size else (None, errors.get(name, "" if code is not None else TOO_LONG))
         return out
@@ -606,8 +608,7 @@ def check(sources: dict[int, str], flags=FLAGS) -> dict[int, Result]:
 
 
 def load(folder: Path, wanted: list[int] = ()) -> dict[int, str]:
-    paths = [folder / f"fn_{va:08x}.cpp" for va in wanted] or sorted(folder.glob("fn_*.cpp"))
-    return {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for p in paths if p.exists()}
+    return files.load(folder, wanted)
 
 
 # --- showing differences ---------------------------------------------------------------------------------------------
@@ -713,15 +714,11 @@ def keep(sources: dict[int, str]) -> dict[int, Result]:
     results = check(sources)
     before = load(PARTIAL)
     old = check({va: before[va] for va in sources if va in before})
-    PARTIAL.mkdir(exist_ok=True)
-    for va, r in results.items():
-        name = f"fn_{va:08x}.cpp"
-        if r.status == "EXACT":
-            if not (SRC / name).exists():
-                (SRC / name).write_text(sources[va], encoding="utf-8", newline="\n")
-            (PARTIAL / name).unlink(missing_ok=True)
-        elif not (SRC / name).exists() and (va not in old or score(r, va) <= score(old[va], va)):
-            (PARTIAL / name).write_text(sources[va], encoding="utf-8", newline="\n")
+    stored = load(SRC)
+    exact = {va for va, r in results.items() if r.status == "EXACT"}
+    files.save(SRC, {va: sources[va] for va in exact - stored.keys()})
+    files.remove(PARTIAL, exact)
+    files.save(PARTIAL, {va: sources[va] for va, r in results.items() if va not in exact | stored.keys() and (va not in old or score(r, va) <= score(old[va], va))})
     return results
 
 

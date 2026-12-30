@@ -43,8 +43,7 @@ def broken(va: int, source: str) -> str | None:
 
 def candidates(scenario: str) -> dict[int, str]:
     known, found = play.seen(), {}
-    for path in sorted(play.PLAYS.glob("fn_*.cpp")):
-        va, source = int(path.stem[3:], 16), path.read_text(encoding="utf-8")
+    for va, source in play.match.load(play.PLAYS).items():
         said = known.get(play.Verdicts.key(va, source), {})
         if said.get(play.dated(scenario)) == "plays":
             found[va] = source

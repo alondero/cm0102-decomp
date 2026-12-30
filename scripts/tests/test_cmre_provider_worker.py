@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 
 import pytest
 
@@ -151,6 +152,20 @@ def test_success_audits_untracked_source_and_unknown_usage(setup):
 ])
 def test_bad_completion_and_scope(setup, code, state):
     assert launch(setup, code)['state'] == state
+
+
+@pytest.mark.parametrize('gone', [FileNotFoundError, ProcessLookupError])
+def test_a_process_that_ends_while_it_is_asked_about_is_gone(monkeypatch, gone):
+    """Linux opens /proc/PID/stat and then says `No such process` if the process ends before the read (GitHub, 30 Dec)."""
+    class Stat:
+        def __init__(self, path):
+            assert path == '/proc/4898/stat'
+
+        def read_text(self):
+            raise gone(3, 'No such process')
+    monkeypatch.setattr(worker, 'os', types.SimpleNamespace(name='posix'))
+    monkeypatch.setattr(worker, 'Path', Stat)
+    assert worker.identity(4898) is None
 
 
 def test_timeout_kills_surviving_descendant(setup, monkeypatch):

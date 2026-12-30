@@ -389,6 +389,8 @@ A stack place that nobody sets and that shows in a new scenario goes into `pins-
 where it holds; the C++ sets the same value with `NEVER_SET(place, value);` and includes `never_set.h`. Add a scenario
 to a pin only before it is recorded or when it is recorded again, and never while it runs.
 
+The key of a recording covers the whole row, its `why` included. So never touch a row that has recordings: a scenario that needs the pin later gets a row of its own.
+
 **Forced values.** A row of `pins-more.json` with `"forced": true` puts in a value that the game never has, to run
 code that no player can reach. `into` says where: nothing for the stack (`esp_disp`), a register (`"eax"`), memory
 behind a register (`"[esi]"` with `esp_disp`) or at an address (`"[]"`). Choose an instruction in an `exact` function,

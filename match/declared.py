@@ -32,9 +32,8 @@ def plain(text: str, named: bool) -> str:
 def read_all(folder: Path) -> dict[int, dict]:
     """va -> {"own": [return type, parameter types] or None, "callers": the same from each other source that declares it}"""
     out: dict[int, dict] = {}
-    for path in sorted(folder.glob("fn_*.cpp")):
-        me = int(path.stem[3:], 16)
-        for m in LINE.finditer(path.read_text(encoding="utf-8")):
+    for me, text in match.load(folder).items():
+        for m in filter(None, (LINE.match(line) for line in text.split("\n") if "fn_" in line)):
             va, defined = int(m[2], 16), not m[4]
             if (va == me) != defined:
                 continue
@@ -60,7 +59,7 @@ def saved() -> dict[int, dict]:
     """read_all of the stored exact sources, made again whenever one changes."""
     import lift
 
-    state = repr(sorted((p.name, (s := p.stat()).st_size, s.st_mtime_ns) for p in match.SRC.glob("fn_*.cpp")))
+    state = repr(sorted((p.name, (s := p.stat()).st_size, s.st_mtime_ns) for p in [*match.SRC.glob("fn_*.cpp"), *match.SRC.parent.glob("game/*.cpp")]))
     name = f"declared-{zlib.crc32(state.encode()):08x}"
     for old in match.CACHE.glob("declared-*.json"):
         if not old.name.startswith(name):

@@ -24,13 +24,13 @@ extern u8 g_009670ec[];
 extern u8 g_009670f4[];
 extern u8 g_009670f8[];
 extern u8 g_00967104[];
-extern u8 g_0096710c[];
+extern u8 virtual_free[]; // g_0096710c
 extern u8 g_00967110[];
 extern u8 g_00967114[];
 extern u8 g_00967118[];
 extern u32 g_00967120;
 extern u32 g_00967124;
-extern u8 g_00967138[];
+extern u8 get_module_handle[]; // g_00967138
 extern u8 g_0096713c[];
 extern u8 g_00967140[];
 extern u8 g_00967148[];
@@ -47,7 +47,7 @@ extern u8 g_0096718c[];
 extern u8 g_00967190[];
 extern u32 set_cursor_import; // g_009671bc
 extern s32 show_cursor_import; // g_009671c0
-extern u8 g_009671c8[];
+extern u8 get_cursor[]; // g_009671c8
 extern u8 g_009671cc[];
 extern s32 g_009671d0;
 extern u8 g_009671dc[];
@@ -62,7 +62,7 @@ extern double g_00967898;
 extern double g_00968968;
 extern float g_00968970;
 extern double g_009689b8;
-extern char g_009689e8[];
+extern char comp_vtable[]; // g_009689e8
 extern double g_00968e00;
 extern u8 g_00968f18[];
 extern double g_00968f20;
@@ -155,8 +155,8 @@ extern double g_009715d4;
 extern double g_009715dc;
 extern double g_009715e4;
 extern double g_009715ec;
-extern u8 g_009715f4[];
-extern u8 g_009715f8[];
+extern u8 probe_char[]; // g_009715f4
+extern u8 probe_char_2[]; // g_009715f8
 extern char g_00971658[];
 extern char g_0097165c[];
 extern char g_00971664[];
@@ -188,14 +188,14 @@ extern char outcome_news_format_3[]; // g_00987200
 extern char outcome_news_format_4[]; // g_00987264
 extern char outcome_news_format_5[]; // g_009872c8
 extern char outcome_news_format_6[]; // g_0098732c
-extern char g_0098737c[];
+extern char quarter_final_news_format[]; // g_0098737c
 extern char area_source[]; // g_009873c0
 extern char arg_prm_source[]; // g_009873e8
 extern char g_00987420[];
 extern char arg_second_source[]; // g_009874ec
-extern char g_00987528[];
+extern char promotion_miss_news_format[]; // g_00987528
 extern char placing_news_format[]; // g_00987564
-extern char g_00987594[];
+extern char avoid_relegation_format[]; // g_00987594
 extern char g_009875c8[];
 extern char g_0098760c[];
 extern char g_009876cc[];
@@ -222,9 +222,9 @@ extern char loan_window_format[]; // g_00987d38
 extern char g_00987d88[];
 extern char data_folder[]; // g_00987da0
 extern char g_00987dac[];
-extern char g_00987dc4[];
-extern char g_00987df4[];
-extern char g_00987e00[];
+extern char insert_cd_message[]; // g_00987dc4
+extern char insert_cd_title[]; // g_00987df4
+extern char cd_executable_path_format[]; // g_00987e00
 extern char g_00987e18[];
 extern char award_manager_source[]; // g_00987e24
 extern char g_00987e5c[];
@@ -232,23 +232,23 @@ extern char g_00987e94[];
 extern char g_00987ef4[];
 extern char g_00987f64[];
 extern char award_screens_source[]; // g_00987fa4
-extern char g_00987fd4[];
+extern char no_awards_text[]; // g_00987fd4
 extern char text_format[]; // g_00987ff0
-extern char g_00987ff8[];
-extern char g_00988004[];
+extern char nominations_label[]; // g_00987ff8
+extern char view_label_2[]; // g_00988004
 extern char g_0098800c[];
 extern char g_00988014[];
 extern char g_0098802c[];
 extern char g_0098804c[];
 extern char number_format[]; // g_0098806c
 extern char season_years_format[]; // g_00988070
-extern char g_00988078[];
+extern char date_label[]; // g_00988078
 extern char two_text_format[]; // g_00988080
-extern char g_00988088[];
-extern char g_00988090[];
+extern char forward_link_format[]; // g_00988088
+extern char back_link_format[]; // g_00988090
 extern char g_00988098[];
-extern char g_009880a0[];
-extern char g_009880a8[];
+extern char next_label[]; // g_009880a0
+extern char back_label[]; // g_009880a8
 extern char award_shortlist_source[]; // g_009880b0
 extern char g_009880e8[];
 extern char awol_source[]; // g_009880f4
@@ -288,40 +288,40 @@ extern char g_0098963c[];
 extern char g_00989718[];
 extern char g_009897ec[];
 extern char g_00989820[];
-extern s32 g_00989858;
+extern s32 use_random_backgrounds; // g_00989858
 extern u8 section_picture_counts[]; // g_00989864
-extern u8 picture_lists[]; // g_00989866
+extern PictureList picture_lists[]; // g_00989866
 extern s16 g_0098986e;
 extern s32 club_pictures; // g_00989870
 extern s16 g_00989878;
-extern s32 stadium_pictures; // g_0098987a
+extern CharacterMap *stadium_pictures; // g_0098987a
 extern s16 g_00989882;
-extern s32 competition_pictures; // g_00989884
+extern CharacterMap *competition_pictures; // g_00989884
 extern s16 g_0098988c;
-extern s32 club_colour_pictures; // g_0098988e
+extern CharacterMap *club_colour_pictures; // g_0098988e
 extern s16 g_00989896;
 extern s32 person_pictures; // g_00989898
 extern char g_009898f4[];
-extern char g_00989934[];
+extern char background_source_file[]; // g_00989934
 extern char g_00989964[];
 extern char g_009899a0[];
 extern char picture_file_extension[]; // g_009899d4
 extern char pictures_folder[]; // g_009899e0
 extern char g_009899f0[];
 extern char text_read_mode[]; // g_009899fc
-extern char g_00989a00[];
+extern char background_memory_error[]; // g_00989a00
 extern char g_00989a38[];
 extern char g_00989a70[];
 extern char g_00989a74[];
 extern char g_00989a78[];
 extern char g_00989ac8[];
-extern char g_00989ad8[];
-extern char g_00989adc[];
+extern char asterisk_text[]; // g_00989ad8
+extern char colon_text[]; // g_00989adc
 extern char bel_fa_cup_source[]; // g_00989ae0
 extern char bel_first_source[]; // g_00989b18
 extern char bel_second_source[]; // g_00989b54
 extern char g_00989b90[];
-extern char g_00989c18[];
+extern char win_promotion_format[]; // g_00989c18
 extern char g_00989c4c[];
 extern char bel_super_source[]; // g_00989ccc
 extern char bel_third_source[]; // g_00989d04
@@ -339,17 +339,17 @@ extern char g_0098a020[];
 extern char g_0098a070[];
 extern char g_0098a0c4[];
 extern char window_news_format_2[]; // g_0098a148
-extern char g_0098a198[];
-extern char g_0098a1a0[];
+extern char confirm_label[]; // g_0098a198
+extern char cancel_label[]; // g_0098a1a0
 extern char g_0098a1a8[];
 extern char g_0098a1d8[];
 extern char bra_champ_cup_source[]; // g_0098a1e8
 extern char g_0098a224[];
 extern char g_0098a25c[];
 extern char g_0098a294[];
-extern char g_0098a2a8[];
+extern char corinthians_name[]; // g_0098a2a8
 extern char g_0098a2c8[];
-extern char g_0098a2e4[];
+extern char flamengo_name[]; // g_0098a2e4
 extern char g_0098a304[];
 extern char g_0098a328[];
 extern char g_0098a344[];
@@ -429,7 +429,7 @@ extern char g_0098abe4[];
 extern char g_0098ac24[];
 extern char g_0098ac50[];
 extern char bra_reg_bahia_source[]; // g_0098acac
-extern char g_0098acec[];
+extern char won_competition_news_format[]; // g_0098acec
 extern char g_0098ad5c[];
 extern char g_0098ad98[];
 extern char bra_reg_central_source[]; // g_0098ae10
@@ -509,10 +509,10 @@ extern char g_0098b38c[];
 extern char g_0098b394[];
 extern char g_0098b39c[];
 extern char g_0098b3a4[];
-extern char g_0098b3a8[];
-extern char g_0098b3ac[];
+extern char spaced_trillion_suffix[]; // g_0098b3a8
+extern char spaced_billion_suffix[]; // g_0098b3ac
 extern char g_0098b3b0[];
-extern char g_0098b3b8[];
+extern char default_thousand_suffix[]; // g_0098b3b8
 extern char g_0098b3bc[];
 extern char g_0098b3c0[];
 extern char g_0098b3c4[];
@@ -521,11 +521,11 @@ extern char g_0098b3d0[];
 extern char g_0098b3d8[];
 extern char g_0098b3e0[];
 extern char g_0098b3e8[];
-extern char g_0098b3ec[];
-extern char g_0098b3f0[];
-extern char g_0098b3f4[];
-extern char g_0098b3f8[];
-extern char g_0098b3fc[];
+extern char trillion_letter[]; // g_0098b3ec
+extern char billion_letter[]; // g_0098b3f0
+extern char million_letter[]; // g_0098b3f4
+extern char thousand_letter[]; // g_0098b3f8
+extern char default_currency_symbol[]; // g_0098b3fc
 extern char g_0098b400[];
 extern char g_0098b408[];
 extern char g_0098b40c[];
@@ -606,7 +606,7 @@ extern char g_0098b9b0[];
 extern char g_0098b9c8[];
 extern char g_0098b9dc[];
 extern char g_0098b9f4[];
-extern char g_0098ba0c[];
+extern char dash_text[]; // g_0098ba0c
 extern char g_0098ba10[];
 extern char g_0098ba1c[];
 extern char g_0098ba38[];
@@ -630,12 +630,12 @@ extern char g_0098bf24[];
 extern char g_0098bf48[];
 extern char g_0098bf88[];
 extern char g_0098bfd0[];
-extern char g_0098c014[];
+extern char record_games_format[]; // g_0098c014
 extern char g_0098c018[];
 extern char g_0098c05c[];
 extern char record_text_format[]; // g_0098c09c
-extern char g_0098c114[];
-extern char g_0098c11c[];
+extern char hyphenated_numbers_format[]; // g_0098c114
+extern char long_number_format[]; // g_0098c11c
 extern char g_0098c120[];
 extern char g_0098c160[];
 extern char g_0098c1d8[];
@@ -746,12 +746,12 @@ extern char club_screens_source[]; // g_0098e598
 extern char g_0098e5c8[];
 extern char g_0098e5ec[];
 extern char g_0098e5f4[];
-extern char g_0098e5fc[];
-extern char g_0098e604[];
-extern char g_0098e614[];
-extern char g_0098e61c[];
-extern char g_0098e620[];
-extern char g_0098e628[];
+extern char loan_label[]; // g_0098e5fc
+extern char free_transfer_label[]; // g_0098e604
+extern char free_label[]; // g_0098e614
+extern char bosman_label[]; // g_0098e61c
+extern char exchange_short_label[]; // g_0098e620
+extern char cash_amount_format[]; // g_0098e628
 extern char g_0098e644[];
 extern char g_0098e670[];
 extern char g_0098e684[];
@@ -760,7 +760,7 @@ extern char g_0098e6b4[];
 extern char g_0098e6c4[];
 extern char g_0098e6d0[];
 extern char g_0098e6dc[];
-extern char g_0098e6e8[];
+extern char offer_label[]; // g_0098e6e8
 extern char g_0098e6f0[];
 extern char g_0098e730[];
 extern char g_0098e73c[];
@@ -777,57 +777,57 @@ extern char g_0098e7c8[];
 extern char g_0098e7f4[];
 extern char g_0098e800[];
 extern char g_0098e828[];
-extern char g_0098e834[];
-extern char g_0098e840[];
+extern char training_label[]; // g_0098e834
+extern char tactics_label[]; // g_0098e840
 extern char g_0098e848[];
 extern char g_0098e858[];
-extern char g_0098e868[];
+extern char fixtures_label[]; // g_0098e868
 extern char g_0098e874[];
-extern char g_0098e880[];
+extern char transfers_label[]; // g_0098e880
 extern char g_0098e88c[];
 extern char g_0098e894[];
-extern char g_0098e8c8[];
-extern char g_0098e8cc[];
-extern char g_0098e8d0[];
+extern char indented_dash_text[]; // g_0098e8c8
+extern char no_label[]; // g_0098e8cc
+extern char yes_label[]; // g_0098e8d0
 extern char percent_format[]; // g_0098e8d4
 extern char g_0098e8dc[];
-extern char g_0098e8e0[];
-extern char g_0098e8e8[];
-extern char g_0098e8f0[];
-extern char g_0098e8f8[];
-extern char g_0098e900[];
-extern char g_0098e904[];
-extern char g_0098e908[];
-extern char g_0098e934[];
-extern char g_0098e938[];
-extern char g_0098e96c[];
-extern char g_0098e970[];
-extern char g_0098e974[];
-extern char g_0098e978[];
-extern char g_0098e97c[];
-extern char g_0098e984[];
+extern char future_transfer_tag[]; // g_0098e8e0
+extern char unhappy_tag[]; // g_0098e8e8
+extern char bosman_tag[]; // g_0098e8f0
+extern char retiring_tag[]; // g_0098e8f8
+extern char contract_tag[]; // g_0098e900
+extern char loan_tag[]; // g_0098e904
+extern char transfer_listed_tag[]; // g_0098e908
+extern char transfer_requested_tag[]; // g_0098e934
+extern char scouted_column_label[]; // g_0098e938
+extern char wanted_tag[]; // g_0098e96c
+extern char transfer_agreed_tag[]; // g_0098e970
+extern char bid_tag[]; // g_0098e974
+extern char yellow_card_tag[]; // g_0098e978
+extern char shots_column_label[]; // g_0098e97c
+extern char foreign_tag[]; // g_0098e984
 extern char g_0098e988[];
-extern char g_0098e98c[];
-extern char g_0098e990[];
-extern char g_0098e994[];
-extern char g_0098e998[];
-extern char g_0098e9c8[];
-extern char g_0098e9cc[];
-extern char g_0098e9d4[];
-extern char g_0098e9dc[];
-extern char g_0098e9e0[];
-extern char g_0098e9e8[];
-extern char g_0098e9f0[];
-extern char g_0098e9f8[];
-extern char g_0098ea00[];
-extern char g_0098ea0c[];
-extern char g_0098ea14[];
-extern char g_0098ea20[];
-extern char g_0098ea34[];
-extern char g_0098ea44[];
-extern char g_0098ea4c[];
-extern char g_0098ea5c[];
-extern char g_0098ea64[];
+extern char injured_tag[]; // g_0098e98c
+extern char suspended_tag[]; // g_0098e990
+extern char ineligible_tag[]; // g_0098e994
+extern char cup_tied_tag[]; // g_0098e998
+extern char work_permit_tag[]; // g_0098e9c8
+extern char goals_label[]; // g_0098e9cc
+extern char caps_column_label[]; // g_0098e9d4
+extern char age_label_2[]; // g_0098e9dc
+extern char nation_column_label[]; // g_0098e9e0
+extern char condition_label_2[]; // g_0098e9e8
+extern char morale_label_2[]; // g_0098e9f0
+extern char form_label_2[]; // g_0098e9f8
+extern char position_column_label[]; // g_0098ea00
+extern char value_label[]; // g_0098ea0c
+extern char releases_column_label[]; // g_0098ea14
+extern char contract_expiry_column_label[]; // g_0098ea20
+extern char basic_wage_column_label[]; // g_0098ea34
+extern char club_column_label[]; // g_0098ea44
+extern char squad_status_column_label[]; // g_0098ea4c
+extern char indented_name_label[]; // g_0098ea5c
+extern char info_label[]; // g_0098ea64
 extern char g_0098ea68[];
 extern char shirt_number_format[]; // g_0098ea6c
 extern char g_0098ea88[];
@@ -837,70 +837,70 @@ extern char g_0098eb1c[];
 extern char g_0098eb30[];
 extern char g_0098eb40[];
 extern char g_0098eb6c[];
-extern char g_0098eb7c[];
-extern char g_0098eb8c[];
-extern char g_0098eb98[];
-extern char g_0098eba4[];
-extern char g_0098ebb0[];
-extern char g_0098ebbc[];
-extern char g_0098ebcc[];
-extern char g_0098ebd8[];
-extern char g_0098ebe8[];
-extern char g_0098ebf8[];
+extern char right_sided_label[]; // g_0098eb7c
+extern char central_label[]; // g_0098eb8c
+extern char left_sided_label[]; // g_0098eb98
+extern char all_sides_label[]; // g_0098eba4
+extern char attackers_label[]; // g_0098ebb0
+extern char midfielders_label[]; // g_0098ebbc
+extern char defenders_label[]; // g_0098ebcc
+extern char goalkeepers_label[]; // g_0098ebd8
+extern char all_positions_label[]; // g_0098ebe8
+extern char filter_label[]; // g_0098ebf8
 extern char g_0098ec00[];
 extern char g_0098ec0c[];
-extern char g_0098ec40[];
+extern char attacking_attributes_title[]; // g_0098ec40
 extern u8 g_0098ec54[];
-extern char g_0098ec58[];
+extern char attacking_label[]; // g_0098ec58
 extern char g_0098ec59[];
 extern char g_0098ec5a[];
 extern u8 g_0098ec5c[];
 extern u8 g_0098ec5d[];
 extern u8 g_0098ec5e[];
-extern char g_0098ec64[];
-extern char g_0098ec7c[];
-extern char g_0098ec88[];
-extern char g_0098eca0[];
-extern char g_0098ecac[];
-extern char g_0098ecc0[];
-extern char g_0098ecc8[];
-extern char g_0098ecdc[];
-extern char g_0098ece8[];
-extern char g_0098ecf4[];
-extern char g_0098ed14[];
-extern char g_0098ed18[];
-extern char g_0098ed28[];
-extern char g_0098ed34[];
-extern char g_0098ed40[];
-extern char g_0098ed4c[];
-extern char g_0098ed54[];
-extern char g_0098ed5c[];
-extern char g_0098ed70[];
-extern char g_0098ed84[];
-extern char g_0098ed90[];
-extern char g_0098ed9c[];
-extern char g_0098eda8[];
+extern char defensive_attributes_title[]; // g_0098ec64
+extern char defensive_label[]; // g_0098ec7c
+extern char goalkeeping_attributes_title[]; // g_0098ec88
+extern char goalkeeping_label[]; // g_0098eca0
+extern char mental_attributes_title[]; // g_0098ecac
+extern char mental_label[]; // g_0098ecc0
+extern char physical_attributes_title[]; // g_0098ecc8
+extern char physical_label[]; // g_0098ecdc
+extern char attributes_label_2[]; // g_0098ece8
+extern char stats_title_format[]; // g_0098ecf4
+extern char leading_space_format[]; // g_0098ed14
+extern char competitions_label[]; // g_0098ed18
+extern char average_rating_column_label[]; // g_0098ed28
+extern char assists_column_label[]; // g_0098ed34
+extern char conceded_column_label[]; // g_0098ed40
+extern char goals_column_label[]; // g_0098ed4c
+extern char value_column_label[]; // g_0098ed54
+extern char contract_protected_column_label[]; // g_0098ed5c
+extern char contract_expiry_label[]; // g_0098ed70
+extern char basic_wage_label[]; // g_0098ed84
+extern char international_goals_label[]; // g_0098ed90
+extern char international_caps_label[]; // g_0098ed9c
+extern char age_label[]; // g_0098eda8
 extern char g_0098edb0[];
-extern char g_0098edb8[];
-extern char g_0098edc8[];
-extern char g_0098edd4[];
-extern char g_0098eddc[];
-extern char g_0098ede4[];
-extern char g_0098edf4[];
-extern char g_0098ee04[];
-extern char g_0098ee0c[];
+extern char nationality_label[]; // g_0098edb8
+extern char condition_label[]; // g_0098edc8
+extern char morale_label[]; // g_0098edd4
+extern char form_label[]; // g_0098eddc
+extern char squad_number_label[]; // g_0098ede4
+extern char positions_label[]; // g_0098edf4
+extern char spaced_name_label[]; // g_0098ee04
+extern char sort_by_label[]; // g_0098ee0c
 extern char g_0098ee14[];
-extern char g_0098ee24[];
-extern char g_0098ee30[];
-extern char g_0098ee58[];
-extern char g_0098ee64[];
-extern char g_0098ee70[];
-extern char g_0098ee78[];
-extern char g_0098ee88[];
-extern char g_0098eeb4[];
-extern char g_0098eec4[];
-extern char g_0098eed0[];
-extern char g_0098eedc[];
+extern char other_info_title[]; // g_0098ee24
+extern char other_tab_label[]; // g_0098ee30
+extern char attributes_label[]; // g_0098ee58
+extern char more_stats_label[]; // g_0098ee64
+extern char stats_label[]; // g_0098ee70
+extern char selection_info_title[]; // g_0098ee78
+extern char selection_tab_label[]; // g_0098ee88
+extern char contract_info_title[]; // g_0098eeb4
+extern char contract_label[]; // g_0098eec4
+extern char positions_title[]; // g_0098eed0
+extern char traditional_label[]; // g_0098eedc
 extern char g_0098eeec[];
 extern char g_0098ef1c[];
 extern char g_0098ef6c[];
@@ -908,7 +908,7 @@ extern char g_0098efb8[];
 extern char g_0098efe4[];
 extern char g_0098f014[];
 extern char g_0098f078[];
-extern char g_0098f090[];
+extern char club_news_title_format[]; // g_0098f090
 extern char two_text_format_2[]; // g_0098f0b8
 extern char g_0098f0c0[];
 extern char g_0098f0d0[];
@@ -953,18 +953,18 @@ extern char g_0098f6fc[];
 extern char g_0098f714[];
 extern char g_0098f71c[];
 extern char g_0098f734[];
-extern char g_0098f74c[];
+extern char against_club_format[]; // g_0098f74c
 extern char g_0098f76c[];
 extern char g_0098f77c[];
 extern char g_0098f788[];
 extern char g_0098f7b8[];
 extern char g_0098f7f0[];
 extern char g_0098f834[];
-extern char g_0098f850[];
-extern char g_0098f858[];
+extern char tba_label[]; // g_0098f850
+extern char triple_dash_text[]; // g_0098f858
 extern char g_0098f85c[];
-extern char g_0098f868[];
-extern char g_0098f880[];
+extern char away_letter[]; // g_0098f868
+extern char home_letter[]; // g_0098f880
 extern char g_0098f898[];
 extern char g_0098f8a0[];
 extern char g_0098f8c4[];
@@ -1022,7 +1022,7 @@ extern char g_0098fcc4[];
 extern char g_0098fcd4[];
 extern char g_0098fce8[];
 extern char g_0098fcfc[];
-extern char g_0098fd10[];
+extern char highest_wage_label[]; // g_0098fd10
 extern char g_0098fd14[];
 extern char g_0098fd2c[];
 extern char g_0098fd44[];
@@ -1093,21 +1093,21 @@ extern char g_00990598[];
 extern char g_009905a8[];
 extern char g_009905cc[];
 extern char g_009905f8[];
-extern char g_0099062c[];
+extern char no_stats_text[]; // g_0099062c
 extern char g_00990640[];
 extern char g_00990680[];
-extern char g_009906ac[];
+extern char no_recent_matches_text[]; // g_009906ac
 extern char g_009906c0[];
 extern char g_009906f8[];
-extern char g_00990728[];
+extern char reserves_squad_name_format[]; // g_00990728
 extern char g_00990748[];
-extern char g_00990780[];
-extern char g_009907a0[];
+extern char b_squad_name_format[]; // g_00990780
+extern char no_tactics_text[]; // g_009907a0
 extern char g_009907b8[];
-extern char g_009907f4[];
-extern char g_00990804[];
-extern char g_0099080c[];
-extern char g_0099081c[];
+extern char enter_file_name_prompt[]; // g_009907f4
+extern char text_file_extension[]; // g_00990804
+extern char save_printout_title[]; // g_0099080c
+extern char unable_to_save_title[]; // g_0099081c
 extern char g_0099082c[];
 extern char g_0099085c[];
 extern char g_00990870[];
@@ -1116,34 +1116,34 @@ extern char g_009908c8[];
 extern char g_00990910[];
 extern char g_00990958[];
 extern char g_009909a8[];
-extern char g_009909b8[];
+extern char please_confirm_title[]; // g_009909b8
 extern char g_009909c8[];
 extern char g_00990a38[];
-extern char g_00990a80[];
+extern char players_tab_label[]; // g_00990a80
 extern char g_00990a88[];
-extern char g_00990a94[];
+extern char results_tab_label[]; // g_00990a94
 extern char g_00990a9c[];
 extern char g_00990aa8[];
-extern char g_00990ab4[];
+extern char records_tab_label[]; // g_00990ab4
 extern char g_00990abc[];
 extern char g_00990ac8[];
-extern char g_00990ae8[];
-extern char g_00990aec[];
-extern char g_00990af0[];
-extern char g_00990af4[];
-extern char g_00990b14[];
+extern char points_column_label[]; // g_00990ae8
+extern char goals_against_column_label[]; // g_00990aec
+extern char goals_for_column_label[]; // g_00990af0
+extern char lost_column_label[]; // g_00990af4
+extern char drawn_column_label[]; // g_00990b14
 extern char g_00990b18[];
-extern char g_00990b1c[];
-extern char g_00990b3c[];
+extern char games_won_label[]; // g_00990b1c
+extern char played_column_label[]; // g_00990b3c
 extern char g_00990b40[];
-extern char g_00990b48[];
+extern char padded_number_format[]; // g_00990b48
 extern char g_00990b50[];
 extern char g_00990b5c[];
 extern char g_00990b6c[];
 extern char g_00990b7c[];
 extern char g_00990b90[];
-extern char g_00990b98[];
-extern char g_00990bb4[];
+extern char neutral_venue_letter[]; // g_00990b98
+extern char match_score_format[]; // g_00990bb4
 extern char g_00990bd8[];
 extern char g_00990bec[];
 extern char g_00990c00[];
@@ -1167,14 +1167,14 @@ extern char g_00990d34[];
 extern char g_00990d4c[];
 extern char g_00990d70[];
 extern char g_00990d88[];
-extern char g_00990da4[];
+extern char all_nations_label[]; // g_00990da4
 extern char g_00990db4[];
 extern char g_00990dc4[];
 extern char g_00990ddc[];
 extern char g_00990de8[];
 extern char g_00990e10[];
 extern char g_00990e38[];
-extern char g_00990e40[];
+extern char penalties_column_label[]; // g_00990e40
 extern char g_00990e48[];
 extern char g_00990e68[];
 extern char g_00990e74[];
@@ -1189,9 +1189,9 @@ extern char g_00990ee8[];
 extern char g_00990f10[];
 extern char g_00990f38[];
 extern char g_00990f48[];
-extern char g_00990f4c[];
+extern char league_label[]; // g_00990f4c
 extern char g_00990f54[];
-extern char g_00990f7c[];
+extern char ok_label[]; // g_00990f7c
 extern char g_00990f80[];
 extern char g_00990f98[];
 extern char g_00990fac[];
@@ -1206,8 +1206,8 @@ extern char g_00991068[];
 extern char g_009910c0[];
 extern char g_009910c8[];
 extern char g_009910f8[];
-extern char g_00991124[];
-extern char g_00991128[];
+extern char european_squad_number_format[]; // g_00991124
+extern char squad_number_format[]; // g_00991128
 extern char g_0099112c[];
 extern char g_0099114c[];
 extern char g_00991160[];
@@ -1230,7 +1230,7 @@ extern char g_009913c8[];
 extern char g_00991438[];
 extern char g_00991488[];
 extern char g_00991494[];
-extern char g_009914d4[];
+extern char history_tab_label[]; // g_009914d4
 extern char g_00991504[];
 extern char g_00991514[];
 extern char g_00991524[];
@@ -1239,11 +1239,11 @@ extern char g_00991544[];
 extern char g_00991550[];
 extern char g_0099155c[];
 extern char g_0099156c[];
-extern char g_0099157c[];
+extern char invite_club_label[]; // g_0099157c
 extern char g_00991588[];
 extern char g_00991594[];
-extern char g_009918c4[];
-extern char g_009918d4[];
+extern char assign_scout_label[]; // g_009918c4
+extern char view_label[]; // g_009918d4
 extern char g_009918dc[];
 extern char g_009918e0[];
 extern char g_009918e4[];
@@ -1433,7 +1433,7 @@ extern char g_0099acbc[];
 extern char g_0099accc[];
 extern char g_0099ad58[];
 extern char g_0099ad68[];
-extern char g_0099adf0[];
+extern char marc_vaughan_name[]; // g_0099adf0
 extern char g_0099ae00[];
 extern char g_0099aebc[];
 extern char g_0099aecc[];
@@ -1481,15 +1481,15 @@ extern char g_0099bddc[];
 extern char g_0099be0c[];
 extern char g_0099be70[];
 extern char g_0099bf24[];
-extern s32 g_0099c00c;
+extern s32 is_competition_screen_shown; // g_0099c00c
 extern char g_0099c010[];
 extern char g_0099c01c[];
 extern char g_0099c02c[];
-extern char g_0099c04c[];
+extern char man_of_match_label[]; // g_0099c04c
 extern char g_0099c05c[];
-extern char g_0099c06c[];
+extern char assists_stat_label[]; // g_0099c06c
 extern char g_0099c074[];
-extern char g_0099c0a8[];
+extern char awards_tab_label[]; // g_0099c0a8
 extern char g_0099c0b0[];
 extern char g_0099c0c0[];
 extern char g_0099c0d0[];
@@ -1499,14 +1499,14 @@ extern char g_0099c0f8[];
 extern char g_0099c104[];
 extern char g_0099c134[];
 extern char g_0099c13c[];
-extern char g_0099c144[];
+extern char table_tab_label[]; // g_0099c144
 extern char g_0099c14c[];
 extern char g_0099c154[];
 extern char comp_screens_source[]; // g_0099c15c
 extern char g_0099c18c[];
 extern char g_0099c194[];
-extern char g_0099c1a4[];
-extern char g_0099c1b4[];
+extern char unknown_stadium_text[]; // g_0099c1a4
+extern char versus_label[]; // g_0099c1b4
 extern char g_0099c1b8[];
 extern char g_0099c1d4[];
 extern char g_0099c1f0[];
@@ -1519,17 +1519,17 @@ extern char g_0099c290[];
 extern char g_0099c2a0[];
 extern char g_0099c2b0[];
 extern char g_0099c2bc[];
-extern char g_0099c2e8[];
+extern char draw_date_text_format[]; // g_0099c2e8
 extern char g_0099c314[];
 extern char g_0099c33c[];
-extern char g_0099c34c[];
-extern char g_0099c354[];
-extern char g_0099c35c[];
-extern char g_0099c360[];
+extern char indented_text_format[]; // g_0099c34c
+extern char trailing_pad_format[]; // g_0099c354
+extern char letter_a_suffix[]; // g_0099c35c
+extern char letter_e_suffix[]; // g_0099c360
 extern char g_0099c364[];
-extern char g_0099c368[];
+extern char letter_s_suffix[]; // g_0099c368
 extern char g_0099c36c[];
-extern char g_0099c370[];
+extern char write_file_mode[]; // g_0099c370
 extern char g_0099c374[];
 extern char g_0099c38c[];
 extern char g_0099c39c[];
@@ -1575,7 +1575,7 @@ extern char g_0099c890[];
 extern char g_0099c8ac[];
 extern char g_0099c8c0[];
 extern char g_0099c8c8[];
-extern char g_0099c8fc[];
+extern char uefa_name[]; // g_0099c8fc
 extern char g_0099c904[];
 extern char g_0099c908[];
 extern char g_0099c924[];
@@ -1592,13 +1592,13 @@ extern char g_0099ca64[];
 extern char comp_stats_source[]; // g_0099ca94
 extern char g_0099cac8[];
 extern char line_break[]; // g_0099cae4
-extern char g_0099cae8[];
-extern char g_0099caf4[];
+extern char red_cards_label[]; // g_0099cae8
+extern char yellow_cards_label[]; // g_0099caf4
 extern char g_0099cb04[];
 extern char g_0099cb14[];
 extern char g_0099cb24[];
 extern char g_0099cb38[];
-extern char g_0099cb44[];
+extern char conceded_stat_label[]; // g_0099cb44
 extern char g_0099cb50[];
 extern char g_0099cb68[];
 extern char g_0099cb80[];
@@ -1616,13 +1616,13 @@ extern char g_0099cc24[];
 extern char g_0099cc34[];
 extern char g_0099cc40[];
 extern char empty_stat_text[]; // g_0099cc4c
-extern char g_0099cc54[];
+extern char zero_text[]; // g_0099cc54
 extern char appearances_format[]; // g_0099cc58
-extern char g_0099cc60[];
-extern char g_0099cc78[];
-extern char g_0099cc90[];
-extern char g_0099ccb0[];
-extern char g_0099ccc8[];
+extern char lost_letter_label[]; // g_0099cc60
+extern char drawn_letter_label[]; // g_0099cc78
+extern char score_draw_letter_label[]; // g_0099cc90
+extern char won_letter_label[]; // g_0099ccb0
+extern char one_decimal_format[]; // g_0099ccc8
 extern char g_0099ccd0[];
 extern char g_0099ccdc[];
 extern char g_0099cce4[];
@@ -1709,7 +1709,7 @@ extern char g_0099eb24[];
 extern char g_0099eb68[];
 extern char g_0099eba0[];
 extern char comp_text_source[]; // g_0099ebd8
-extern char g_0099ec04[];
+extern char string_join_format[]; // g_0099ec04
 extern char g_0099ec0c[];
 extern char character_format[]; // g_0099ec1c
 extern char comp_util_source[]; // g_0099ec20
@@ -1802,16 +1802,16 @@ extern char g_009a233c[];
 extern char g_009a23dc[];
 extern char g_009a2494[];
 extern char g_009a252c[];
-extern char g_009a25a0[];
-extern char g_009a2630[];
-extern char g_009a26dc[];
+extern char lost_cup_format[]; // g_009a25a0
+extern char lost_cup_format_2[]; // g_009a2630
+extern char lost_cup_format_3[]; // g_009a26dc
 extern char g_009a2778[];
 extern char g_009a2808[];
 extern char g_009a28b4[];
-extern char g_009a294c[];
-extern char g_009a29f0[];
-extern char g_009a2ab0[];
-extern char g_009a2b50[];
+extern char lost_cup_format_4[]; // g_009a294c
+extern char lost_cup_format_5[]; // g_009a29f0
+extern char lost_cup_format_6[]; // g_009a2ab0
+extern char lost_cup_format_7[]; // g_009a2b50
 extern char g_009a2c0c[];
 extern char g_009a2cb4[];
 extern char g_009a2d48[];
@@ -1832,14 +1832,14 @@ extern char g_009a369c[];
 extern char g_009a3754[];
 extern char g_009a380c[];
 extern char g_009a38ac[];
-extern char g_009a3964[];
-extern char g_009a3a0c[];
+extern char lost_cup_format_8[]; // g_009a3964
+extern char lost_cup_format_9[]; // g_009a3a0c
 extern char g_009a3acc[];
 extern char g_009a3b70[];
 extern char g_009a3c30[];
 extern char g_009a3ce4[];
 extern char two_text_format_3[]; // g_009a3d8c
-extern char g_009a3d94[];
+extern char scoreline_format[]; // g_009a3d94
 extern char g_009a3dbc[];
 extern char g_009a3e1c[];
 extern char g_009a3e74[];
@@ -2503,7 +2503,7 @@ extern char g_009a74cc[];
 extern char g_009a74e0[];
 extern char g_009a74f4[];
 extern char g_009a750c[];
-extern char g_009a751c[];
+extern char playoff_label[]; // g_009a751c
 extern char g_009a7524[];
 extern char g_009a7534[];
 extern char g_009a7548[];
@@ -2571,7 +2571,7 @@ extern char g_009a7ab0[];
 extern char g_009a7ac8[];
 extern char g_009a7ae0[];
 extern char g_009a7afc[];
-extern char g_009a7b10[];
+extern char third_round_name[]; // g_009a7b10
 extern char g_009a7b1c[];
 extern char g_009a7b34[];
 extern char g_009a7b4c[];
@@ -2603,7 +2603,7 @@ extern char conmebol_merc_source[]; // g_009a7e5c
 extern char outcome_news_format_8[]; // g_009a7e9c
 extern char conmebol_seeding_source[]; // g_009a7ed8
 extern char g_009a7f10[];
-extern char g_009a7f28[];
+extern char binary_write_mode[]; // g_009a7f28
 extern u8 g_009a7f30[];
 extern u8 g_009a7f48[];
 extern char error_message_format[]; // g_009a7ff8
@@ -2612,7 +2612,7 @@ extern char error_format_2[]; // g_009a8120
 extern char g_009a8134[];
 extern char contract_manager_source[]; // g_009a8190
 extern char g_009a81c4[];
-extern char g_009a820c[];
+extern char updating_data_text[]; // g_009a820c
 extern char g_009a8220[];
 extern char g_009a826c[];
 extern char g_009a8290[];
@@ -2873,8 +2873,8 @@ extern char g_009af740[];
 extern char g_009af78c[];
 extern char g_009af7d8[];
 extern char g_009af818[];
-extern char g_009af828[];
-extern char g_009af90c[];
+extern char save_game_failed_format[]; // g_009af828
+extern char save_game_error_title[]; // g_009af90c
 extern char g_009af91c[];
 extern char g_009af954[];
 extern char g_009af98c[];
@@ -2903,15 +2903,15 @@ extern char g_009afe1c[];
 extern char g_009afe2c[];
 extern char g_009afe40[];
 extern char g_009afe5c[];
-extern char g_009afe78[];
-extern char g_009afe7c[];
+extern char equals_sign_text[]; // g_009afe78
+extern char plus_sign_text[]; // g_009afe7c
 extern char g_009afe80[];
 extern char g_009afe94[];
 extern char g_009afebc[];
 extern char g_009afec4[];
 extern char g_009afecc[];
 extern char g_009afed4[];
-extern char g_009aff10[];
+extern char offer_contract_label[]; // g_009aff10
 extern char g_009aff20[];
 extern char g_009aff2c[];
 extern char g_009aff3c[];
@@ -2925,7 +2925,7 @@ extern char g_009b0230[];
 extern char g_009b0244[];
 extern char g_009b026c[];
 extern char g_009b0278[];
-extern char g_009b0288[];
+extern char month_year_format[]; // g_009b0288
 extern char g_009b02b4[];
 extern char g_009b02c4[];
 extern char g_009b02d8[];
@@ -2980,11 +2980,11 @@ extern char g_009b118c[];
 extern char g_009b119c[];
 extern char g_009b11b4[];
 extern char g_009b11c0[];
-extern char g_009b11d0[];
+extern char design_programming_heading[]; // g_009b11d0
 extern char g_009b11e8[];
 extern char g_009b11f0[];
-extern char g_009b1234[];
-extern char g_009b1240[];
+extern char chairman_title[]; // g_009b1234
+extern char developer_name[]; // g_009b1240
 extern char g_009b1254[];
 extern char g_009b1260[];
 extern char g_009b127c[];
@@ -3000,10 +3000,10 @@ extern char g_009b12f4[];
 extern char g_009b1304[];
 extern char g_009b1310[];
 extern char g_009b1328[];
-extern char g_009b1334[];
+extern char sweden_name[]; // g_009b1334
 extern char g_009b133c[];
 extern char g_009b1358[];
-extern char g_009b136c[];
+extern char spain_name[]; // g_009b136c
 extern char g_009b1374[];
 extern char g_009b1384[];
 extern char g_009b1394[];
@@ -3011,7 +3011,7 @@ extern char g_009b13ac[];
 extern char g_009b13bc[];
 extern char g_009b13c8[];
 extern char g_009b13dc[];
-extern char g_009b13ec[];
+extern char russia_name[]; // g_009b13ec
 extern char g_009b13f4[];
 extern char g_009b1404[];
 extern char g_009b1418[];
@@ -3020,20 +3020,20 @@ extern char g_009b143c[];
 extern char g_009b1450[];
 extern char g_009b1458[];
 extern char g_009b146c[];
-extern char g_009b147c[];
+extern char norway_name[]; // g_009b147c
 extern char g_009b1484[];
 extern char g_009b1494[];
 extern char g_009b14a8[];
 extern char g_009b14bc[];
 extern char g_009b14c4[];
-extern char g_009b14d0[];
+extern char south_korea_name[]; // g_009b14d0
 extern char g_009b14dc[];
-extern char g_009b14ec[];
+extern char japan_name[]; // g_009b14ec
 extern char g_009b14f4[];
 extern char g_009b150c[];
 extern char g_009b1514[];
 extern char g_009b1524[];
-extern char g_009b1534[];
+extern char holland_name[]; // g_009b1534
 extern char g_009b153c[];
 extern char g_009b1550[];
 extern char g_009b1558[];
@@ -3049,18 +3049,18 @@ extern char g_009b15d0[];
 extern char g_009b15e0[];
 extern char g_009b15f4[];
 extern char g_009b15fc[];
-extern char g_009b1608[];
+extern char china_name[]; // g_009b1608
 extern char g_009b1610[];
 extern char g_009b1620[];
 extern char g_009b1628[];
 extern char g_009b1638[];
-extern char g_009b164c[];
+extern char belgium_name[]; // g_009b164c
 extern char g_009b1654[];
 extern char g_009b1664[];
 extern char g_009b166c[];
 extern char g_009b167c[];
 extern char g_009b1688[];
-extern char g_009b1698[];
+extern char argentina_name[]; // g_009b1698
 extern char g_009b16a4[];
 extern char g_009b16b0[];
 extern char g_009b16bc[];
@@ -3085,7 +3085,7 @@ extern char g_009b1810[];
 extern char g_009b181c[];
 extern char g_009b182c[];
 extern char g_009b1850[];
-extern char g_009b185c[];
+extern char tom_sheldon_name[]; // g_009b185c
 extern char g_009b1868[];
 extern char g_009b187c[];
 extern char g_009b1888[];
@@ -3113,7 +3113,7 @@ extern char g_009b19d8[];
 extern char g_009b19e4[];
 extern char g_009b19f8[];
 extern char g_009b1a08[];
-extern char g_009b1a14[];
+extern char quality_assurance_heading[]; // g_009b1a14
 extern char g_009b1a18[];
 extern char g_009b1a28[];
 extern char g_009b1a34[];
@@ -3362,7 +3362,7 @@ extern char g_009b28ec[];
 extern char g_009b290c[];
 extern char g_009b291c[];
 extern char g_009b292c[];
-extern char g_009b2940[];
+extern char jamie_wire_name[]; // g_009b2940
 extern char g_009b294c[];
 extern char g_009b2958[];
 extern char g_009b2968[];
@@ -3954,9 +3954,9 @@ extern char g_009b5294[];
 extern char g_009b52a4[];
 extern char g_009b52b4[];
 extern char g_009b52c8[];
-extern char g_009b52d8[];
+extern char best_wishes_credit[]; // g_009b52d8
 extern char g_009b52ec[];
-extern char g_009b52fc[];
+extern char game_credits_title[]; // g_009b52fc
 extern char g_009b530c[];
 extern char g_009b531c[];
 extern char g_009b532c[];
@@ -3967,7 +3967,7 @@ extern char g_009b5364[];
 extern char g_009b537c[];
 extern char g_009b5394[];
 extern char g_009b53a4[];
-extern char g_009b53b4[];
+extern char web_sites_title[]; // g_009b53b4
 extern char cro_a1_source[]; // g_009b53c0
 extern char cro_a2a_source[]; // g_009b53f8
 extern char cro_a2b_source[]; // g_009b5430
@@ -3995,10 +3995,10 @@ extern char g_009b58dc[];
 extern char g_009b5914[];
 extern char cup_stage_source[]; // g_009b5944
 extern s8 g_009b5980;
-extern s8 g_009b5981;
+extern s8 use_real_players; // g_009b5981
 extern s32 current_language; // g_009b5984
 extern u8 g_009b5988[];
-extern s32 g_009b59b4;
+extern s32 blank_common_name_index; // g_009b59b4
 extern u8 g_009b59b8[];
 extern s8 g_009b59b9;
 extern u8 g_009b59c0[];
@@ -4012,7 +4012,7 @@ extern char database_source[]; // g_009b5ac8
 extern char g_009b5af4[];
 extern char g_009b5b10[];
 extern char database_temp_pattern[]; // g_009b5b38
-extern char g_009b5b40[];
+extern char reserve_competition_name[]; // g_009b5b40
 extern char g_009b5b48[];
 extern char g_009b5b80[];
 extern char g_009b5b9c[];
@@ -4021,7 +4021,7 @@ extern char g_009b5bd4[];
 extern char g_009b5bf0[];
 extern char g_009b5c10[];
 extern char g_009b5c3c[];
-extern char g_009b5c48[];
+extern char index_file_name[]; // g_009b5c48
 extern char g_009b5c54[];
 extern char g_009b5c68[];
 extern char g_009b5c98[];
@@ -4072,7 +4072,7 @@ extern char g_009b631c[];
 extern char g_009b6324[];
 extern char language_names_file[]; // g_009b632c
 extern char g_009b6334[];
-extern char g_009b633c[];
+extern char french_language_file[]; // g_009b633c
 extern char g_009b6344[];
 extern char g_009b634c[];
 extern char g_009b635c[];
@@ -4088,8 +4088,8 @@ extern char g_009b63e0[];
 extern char g_009b63f0[];
 extern char g_009b6414[];
 extern char g_009b642c[];
-extern char g_009b6440[];
-extern char g_009b6448[];
+extern char manager_job_name[]; // g_009b6440
+extern char coach_job_name[]; // g_009b6448
 extern char g_009b6450[];
 extern char g_009b6460[];
 extern char g_009b6484[];
@@ -4150,7 +4150,7 @@ extern char g_009b6aa4[];
 extern char g_009b6ab0[];
 extern char g_009b6ad4[];
 extern char g_009b6af8[];
-extern char g_009b6b04[];
+extern char unemployed_job_name[]; // g_009b6b04
 extern char g_009b6b10[];
 extern char g_009b6b38[];
 extern char g_009b6b60[];
@@ -4218,39 +4218,39 @@ extern char g_009b7398[];
 extern char g_009b73bc[];
 extern char g_009b73dc[];
 extern char g_009b7400[];
-extern char g_009b7408[];
-extern char g_009b7410[];
+extern char surname_initial_format[]; // g_009b7408
+extern char initial_surname_format[]; // g_009b7410
 extern char g_009b7418[];
-extern char g_009b7420[];
-extern char g_009b7428[];
-extern char g_009b7444[];
+extern char centre_position_label[]; // g_009b7420
+extern char centre_short_label[]; // g_009b7428
+extern char left_position_label[]; // g_009b7444
 extern char g_009b744c[];
-extern char g_009b7464[];
+extern char right_position_label[]; // g_009b7464
 extern char g_009b746c[];
-extern char g_009b7484[];
+extern char forward_role_label[]; // g_009b7484
 extern char g_009b74b0[];
 extern char g_009b74b4[];
 extern char g_009b74d0[];
 extern char g_009b74d8[];
 extern char g_009b74dc[];
-extern char g_009b74f8[];
+extern char midfielder_role_label[]; // g_009b74f8
 extern char g_009b7504[];
 extern char g_009b7508[];
-extern char g_009b7528[];
+extern char attacking_midfielder_role_label[]; // g_009b7528
 extern char g_009b7540[];
-extern char g_009b7544[];
-extern char g_009b756c[];
+extern char attacking_midfielder_short_label[]; // g_009b7544
+extern char defensive_midfielder_role_label[]; // g_009b756c
 extern char g_009b7584[];
 extern char g_009b7588[];
-extern char g_009b75b0[];
+extern char defender_role_label[]; // g_009b75b0
 extern char g_009b75bc[];
 extern char g_009b75c0[];
-extern char g_009b75dc[];
+extern char sweeper_label[]; // g_009b75dc
 extern char g_009b75e4[];
-extern char g_009b7600[];
+extern char goalkeeper_role_label[]; // g_009b7600
 extern char g_009b760c[];
 extern char g_009b7610[];
-extern char g_009b7630[];
+extern char slash_text[]; // g_009b7630
 extern char g_009b7634[];
 extern char g_009b7658[];
 extern char g_009b7678[];
@@ -4266,7 +4266,7 @@ extern char g_009b77ac[];
 extern char g_009b77cc[];
 extern char g_009b77f0[];
 extern char g_009b7814[];
-extern char g_009b7830[];
+extern char national_b_team_format[]; // g_009b7830
 extern char g_009b784c[];
 extern char g_009b786c[];
 extern char g_009b7878[];
@@ -4432,8 +4432,8 @@ extern char g_009b85ac[];
 extern char g_009b8610[];
 extern char g_009b8624[];
 extern char g_009b866c[];
-extern char g_009b867c[];
-extern char g_009b86f8[];
+extern char weekday_numeric_date_time_format[]; // g_009b867c
+extern char weekday_numeric_date_format[]; // g_009b86f8
 extern char weekday_name_text[]; // g_009b875c
 extern char weekday_name_text_2[]; // g_009b8768
 extern char weekday_name_text_3[]; // g_009b8770
@@ -4490,7 +4490,7 @@ extern char g_009b8d9c[];
 extern char g_009b8da4[];
 extern char g_009b8dac[];
 extern char g_009b8db8[];
-extern char g_009b8dc0[];
+extern char db_files_source_path[]; // g_009b8dc0
 extern char g_009b8df0[];
 extern char den_cup_source[]; // g_009b8dfc
 extern char den_first_source[]; // g_009b8e30
@@ -4627,17 +4627,17 @@ extern char g_009c098c[];
 extern char g_009c0a3c[];
 extern char g_009c0b08[];
 extern char g_009c0b98[];
-extern char g_009c0c30[];
-extern char g_009c0c7c[];
-extern char g_009c0cdc[];
-extern char g_009c0d30[];
+extern char global_ban_format[]; // g_009c0c30
+extern char global_ban_format_2[]; // g_009c0c7c
+extern char global_ban_format_3[]; // g_009c0cdc
+extern char global_ban_format_4[]; // g_009c0d30
 extern char g_009c0da8[];
 extern char g_009c0de4[];
 extern char g_009c0e1c[];
-extern char g_009c0e5c[];
-extern char g_009c0ea8[];
-extern char g_009c0efc[];
-extern char g_009c0f50[];
+extern char global_ban_format_5[]; // g_009c0e5c
+extern char global_ban_format_6[]; // g_009c0ea8
+extern char global_ban_format_7[]; // g_009c0efc
+extern char global_ban_format_8[]; // g_009c0f50
 extern char g_009c0fa8[];
 extern char g_009c1078[];
 extern char score_format[]; // g_009c116c
@@ -4712,12 +4712,12 @@ extern char path_separator[]; // g_009c3730
 extern char scrman_source[]; // g_009c3734
 extern char g_009c375c[];
 extern char g_009c3764[];
-extern char g_009c37b0[];
-extern char g_009c3814[];
+extern char send_data_error_format[]; // g_009c37b0
+extern char network_error_title[]; // g_009c3814
 extern char data_folder_name[]; // g_009c3824
 extern char media_folder[]; // g_009c382c
-extern char g_009c3838[];
-extern char g_009c3840[];
+extern char sounds_folder_name[]; // g_009c3838
+extern char pictures_folder_name[]; // g_009c3840
 extern char g_009c384c[];
 extern char dispute_source[]; // g_009c3858
 extern char g_009c3884[];
@@ -4752,7 +4752,7 @@ extern char eur_super_cup_source[]; // g_009c45f8
 extern char euro_champ_source[]; // g_009c4638
 extern char euro_champ_qual_source[]; // g_009c4674
 extern char g_009c46b8[];
-extern char g_009c470c[];
+extern char qualify_competition_news_format[]; // g_009c470c
 extern char g_009c4764[];
 extern char g_009c4800[];
 extern char g_009c48a4[];
@@ -4841,25 +4841,25 @@ extern char fifa_confed_source[]; // g_009c7474
 extern char g_009c74b4[];
 extern char fifa_rankings_source[]; // g_009c74f4
 extern char g_009c752c[];
-extern char g_009c7540[];
+extern char file_list_source_path[]; // g_009c7540
 extern char g_009c756c[];
-extern char g_009c75ac[];
-extern char g_009c75e4[];
+extern char file_list_offset_error[]; // g_009c75ac
+extern char file_list_write_error[]; // g_009c75e4
 extern char g_009c7614[];
 extern char g_009c764c[];
-extern char g_009c7680[];
-extern char g_009c7774[];
+extern char disk_write_error_format[]; // g_009c7680
+extern char disk_space_error_title[]; // g_009c7774
 extern char g_009c7788[];
 extern char g_009c77bc[];
 extern char g_009c77e8[];
-extern char g_009c781c[];
+extern char file_list_open_error[]; // g_009c781c
 extern char file_write_mode[]; // g_009c7848
 extern char g_009c784c[];
 extern char g_009c7880[];
-extern char g_009c78b0[];
-extern char g_009c7970[];
+extern char disk_read_error_format[]; // g_009c78b0
+extern char disk_io_error_title[]; // g_009c7970
 extern char g_009c7980[];
-extern char g_009c79b0[];
+extern char append_binary_mode[]; // g_009c79b0
 extern char g_009c79b4[];
 extern char g_009c79e4[];
 extern char g_009c7a14[];
@@ -4877,8 +4877,8 @@ extern char g_009c7b18[];
 extern char g_009c7b40[];
 extern char g_009c7b58[];
 extern char save_entry_name[]; // g_009c7b84
-extern char g_009c7b90[];
-extern char g_009c7ba4[];
+extern char file_missing_title[]; // g_009c7b90
+extern char file_missing_message_format[]; // g_009c7ba4
 extern char g_009c7bcc[];
 extern char g_009c7bdc[];
 extern char g_009c7bfc[];
@@ -4925,7 +4925,7 @@ extern u8 g_009c83e8[];
 extern u8 g_009c8498[];
 extern u8 g_009c8548[];
 extern u8 g_009c85f8[];
-extern u8 g_009c86a8[];
+extern u8 default_wage_limit[]; // g_009c86a8
 extern u8 g_009c8758[];
 extern char g_009c877c[];
 extern char finance_source[]; // g_009c8784
@@ -4993,33 +4993,33 @@ extern char g_009c9db4[];
 extern char g_009c9e34[];
 extern char find_screens_source[]; // g_009c9eb4
 extern char g_009c9ee4[];
-extern char g_009c9f10[];
+extern char continent_label[]; // g_009c9f10
 extern char g_009c9f1c[];
 extern char g_009c9f40[];
 extern char g_009c9f4c[];
 extern char g_009c9f58[];
-extern char g_009c9f64[];
+extern char nations_label[]; // g_009c9f64
 extern char g_009c9f6c[];
 extern char g_009c9f84[];
 extern char g_009c9fb4[];
 extern char g_009c9fe4[];
-extern char g_009ca010[];
+extern char nation_label[]; // g_009ca010
 extern char g_009ca018[];
 extern char g_009ca048[];
 extern char g_009ca078[];
 extern char g_009ca080[];
-extern char g_009ca08c[];
+extern char club_label[]; // g_009ca08c
 extern char g_009ca094[];
 extern char g_009ca0a8[];
 extern char g_009ca0bc[];
 extern char g_009ca0c8[];
-extern char g_009ca0f0[];
-extern char g_009ca0fc[];
+extern char search_for_label[]; // g_009ca0f0
+extern char unknown_division_text[]; // g_009ca0fc
 extern char g_009ca110[];
 extern char g_009ca120[];
 extern char g_009ca12c[];
 extern char g_009ca150[];
-extern char g_009ca15c[];
+extern char no_club_text[]; // g_009ca15c
 extern char g_009ca164[];
 extern char g_009ca174[];
 extern char g_009ca1a0[];
@@ -5054,7 +5054,7 @@ extern char g_009cab50[];
 extern char g_009cabb4[];
 extern char g_009cac88[];
 extern char g_009cacec[];
-extern char g_009cadbc[];
+extern char fine_accepted_news_format[]; // g_009cadbc
 extern char g_009cae0c[];
 extern char g_009cae94[];
 extern char g_009caf64[];
@@ -5072,7 +5072,7 @@ extern char g_009cb760[];
 extern char g_009cb7d8[];
 extern char g_009cb858[];
 extern char g_009cb930[];
-extern char g_009cba00[];
+extern char warning_accepted_news_format[]; // g_009cba00
 extern char g_009cba54[];
 extern char g_009cba74[];
 extern char g_009cbb3c[];
@@ -5083,10 +5083,10 @@ extern char g_009cbd54[];
 extern char g_009cbdf8[];
 extern char g_009cbedc[];
 extern char g_009cbffc[];
-extern char g_009cc01c[];
+extern char weekly_fine_format[]; // g_009cc01c
 extern char g_009cc03c[];
 extern char g_009cc050[];
-extern char g_009cc060[];
+extern char official_warning_text[]; // g_009cc060
 extern char g_009cc074[];
 extern char g_009cc08c[];
 extern char g_009cc0e8[];
@@ -5098,12 +5098,12 @@ extern char fix_man_source[]; // g_009cc208
 extern char g_009cc238[];
 extern char g_009cc248[];
 extern char g_009cc258[];
-extern s8 g_009cc270;
+extern s8 is_fog_enabled; // g_009cc270
 extern char g_009cc274[];
 extern char fog_of_war_source[]; // g_009cc27c
 extern char g_009cc2ac[];
 extern s32 current_font; // g_009cc2c4
-extern char g_009cc2c8[];
+extern char fonts_folder_name[]; // g_009cc2c8
 extern char g_009cc2d0[];
 extern char g_009cc2d8[];
 extern char g_009cc2e0[];
@@ -5114,7 +5114,7 @@ extern char g_009cc30c[];
 extern char g_009cc318[];
 extern char g_009cc33c[];
 extern char g_009cc360[];
-extern u8 g_009cc368[];
+extern u8 pitch_position_ids[]; // g_009cc368
 extern char g_009cc3a8[];
 extern char g_009cc3b8[];
 extern char formation_source[]; // g_009cc3dc
@@ -5168,8 +5168,8 @@ extern char g_009cce30[];
 extern char g_009cce90[];
 extern char g_009ccee0[];
 extern char g_009ccf60[];
-extern char g_009ccfbc[];
-extern char g_009cd030[];
+extern char loan_recall_limit_format[]; // g_009ccfbc
+extern char loan_return_wait_format[]; // g_009cd030
 extern char friendly_source[]; // g_009cd0a0
 extern char g_009cd0d0[];
 extern char g_009cd0e0[];
@@ -5181,7 +5181,7 @@ extern char g_009cd168[];
 extern char g_009cd188[];
 extern char g_009cd1d4[];
 extern s32 g_009cd1f8;
-extern char *g_009cd1fc;
+extern char *is_memory_check_enabled; // g_009cd1fc
 extern u8 g_009cd200[];
 extern s16 g_009cd216;
 extern s8 g_009cd218;
@@ -5196,13 +5196,13 @@ extern char g_009cd27c[];
 extern char g_009cd28c[];
 extern char g_009cd298[];
 extern char source_file_path_2[]; // g_009cd2a4
-extern char g_009cd2cc[];
+extern char sound_init_error_text[]; // g_009cd2cc
 extern char window_title[]; // g_009cd328
 extern char g_009cd344[];
 extern char g_009cd354[];
 extern char g_009cd360[];
-extern char g_009cd36c[];
-extern char g_009cd378[];
+extern char prefs_folder_name[]; // g_009cd36c
+extern char game_config_file_name[]; // g_009cd378
 extern char g_009cd384[];
 extern char g_009cd38c[];
 extern char game_config_source[]; // g_009cd3a0
@@ -5221,8 +5221,8 @@ extern u8 g_009cd67c[];
 extern u8 g_009cd67d;
 extern u8 g_009cd69c[];
 extern u8 g_009cd69d;
-extern u8 g_009cd6bc[];
-extern u8 g_009cd6bd;
+extern u8 scroll_up_arrow_mask[]; // g_009cd6bc
+extern u8 scroll_arrow_height; // g_009cd6bd
 extern u8 g_009cd6dc[];
 extern u8 g_009cd6dd;
 extern u8 g_009cd6fc[];
@@ -5233,12 +5233,12 @@ extern u8 g_009cd774[];
 extern u8 g_009cd775;
 extern u8 g_009cd7bc[];
 extern u8 g_009cd7bd;
-extern u32 g_009cd804;
+extern u32 current_cursor_kind; // g_009cd804
 extern s32 g_009cd808;
 extern char g_009cd80c[];
 extern char display_error_message[]; // g_009cd828
 extern char display_error_message_2[]; // g_009cd8f0
-extern char g_009cd9b4[];
+extern char window_class_name[]; // g_009cd9b4
 extern char g_009cd9bc[];
 extern char g_009cd9d4[];
 extern char g_009cd9ec[];
@@ -5264,13 +5264,13 @@ extern char g_009cdc60[];
 extern u8 cipher_key_table[]; // g_009cdc88
 extern char hall_of_fame_source[]; // g_009ce408
 extern char g_009ce438[];
-extern char g_009ce448[];
+extern char slash_pair_format[]; // g_009ce448
 extern char g_009ce450[];
 extern char g_009ce464[];
 extern char g_009ce4e4[];
 extern char g_009ce4fc[];
 extern char g_009ce50c[];
-extern char g_009ce514[];
+extern char hall_of_fame_title[]; // g_009ce514
 extern char g_009ce524[];
 extern char g_009ce534[];
 extern char g_009ce564[];
@@ -5346,7 +5346,7 @@ extern char g_009ced18[];
 extern char g_009ced58[];
 extern char g_009ced98[];
 extern char g_009cedb0[];
-extern char g_009cedb8[];
+extern char history_folder_name[]; // g_009cedb8
 extern char g_009cedc4[];
 extern char g_009cedcc[];
 extern char hol_cup_source[]; // g_009cedd4
@@ -5431,7 +5431,7 @@ extern s32 BRAZIL; // g_009cf260
 extern s32 BRUNEI_DARUSSALAM; // g_009cf264
 extern s32 BULGARIA; // g_009cf268
 extern s32 BURKINO_FASO; // g_009cf26c
-extern s32 g_009cf270;
+extern s32 BURMA; // g_009cf270
 extern s32 BURUNDI; // g_009cf274
 extern s32 COMMONWEALTH_OF_SOVIET_STATES; // g_009cf278
 extern s32 CAMEROON; // g_009cf27c
@@ -5750,12 +5750,12 @@ extern s32 SCOTTISH_CUP; // g_009cf75c
 extern s32 SCOTTISH_LEAGUE_CUP; // g_009cf760
 extern s32 A_LOWER_DIVISION; // g_009cf764
 extern s32 JAPANESE_J_LEAGUE_2; // g_009cf768
-extern s32 WORLD_CUP_OCEANIA_QUALIFYING_SECTION; // g_009cf76c
-extern s32 WORLD_CUP_CONCACAF_QUALIFYING_SECTION; // g_009cf770
-extern s32 WORLD_CUP_ASIAN_QUALIFYING_SECTION; // g_009cf774
+extern MatchFixture *WORLD_CUP_OCEANIA_QUALIFYING_SECTION; // g_009cf76c
+extern MatchFixture *WORLD_CUP_CONCACAF_QUALIFYING_SECTION; // g_009cf770
+extern MatchFixture *WORLD_CUP_ASIAN_QUALIFYING_SECTION; // g_009cf774
 extern s32 WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION; // g_009cf778
-extern s32 WORLD_CUP_AFRICAN_QUALIFYING_SECTION; // g_009cf77c
-extern s32 WORLD_CUP_EUROPEAN_QUALIFYING_SECTION; // g_009cf780
+extern MatchFixture *WORLD_CUP_AFRICAN_QUALIFYING_SECTION; // g_009cf77c
+extern MatchFixture *WORLD_CUP_EUROPEAN_QUALIFYING_SECTION; // g_009cf780
 extern s32 EUROPEAN_CHAMPIONSHIP_QUALIFYING; // g_009cf784
 extern s32 ASIAN_CUP_QUALIFYING; // g_009cf788
 extern s32 FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES; // g_009cf78c
@@ -5839,7 +5839,7 @@ extern s32 NORTHERN_IRISH_CUP; // g_009cf8c0
 extern s32 NORTHERN_IRISH_GOLD_CUP; // g_009cf8c4
 extern s32 NORTHERN_IRISH_LEAGUE_CUP; // g_009cf8c8
 extern s32 TURKISH_LOWER_DIVISION; // g_009cf8cc
-extern s32 g_009cf8d0;
+extern s32 no_competition_id; // g_009cf8d0
 extern s32 g_009cf8d4;
 extern s32 TURKISH_PREMIER_DIVISION; // g_009cf8d8
 extern s32 TURKISH_2_DIVISION_CATEGORY_A; // g_009cf8dc
@@ -6656,7 +6656,7 @@ extern char g_009d0b94[];
 extern char g_009d0d08[];
 extern char g_009d0d14[];
 extern char g_009d0d20[];
-extern char g_009d0d2c[];
+extern char asia_adjective_masculine[]; // g_009d0d2c
 extern char g_009d0d38[];
 extern char g_009d0d44[];
 extern char g_009d0de0[];
@@ -6676,9 +6676,9 @@ extern char g_009d101c[];
 extern char g_009d1028[];
 extern char g_009d1034[];
 extern char g_009d1040[];
-extern char g_009d104c[];
+extern char africa_adjective_feminine[]; // g_009d104c
 extern char g_009d1058[];
-extern char g_009d1064[];
+extern char africa_adjective_masculine[]; // g_009d1064
 extern char g_009d1070[];
 extern char g_009d1088[];
 extern char g_009d109c[];
@@ -7942,14 +7942,14 @@ extern char g_009d939c[];
 extern char g_009d93ac[];
 extern char g_009d93bc[];
 extern char index_source[]; // g_009d93cc
-extern char g_009d93f4[];
+extern char missing_index_format[]; // g_009d93f4
 extern char g_009d9410[];
-extern char g_009d9420[];
-extern char g_009d9430[];
-extern char g_009d9438[];
+extern char south_america_region_name[]; // g_009d9420
+extern char oceania_region_name[]; // g_009d9430
+extern char north_america_region_name[]; // g_009d9438
 extern char g_009d9448[];
-extern char g_009d9450[];
-extern char g_009d9458[];
+extern char asia_region_name[]; // g_009d9450
+extern char africa_region_name[]; // g_009d9458
 extern char g_009d9460[];
 extern char g_009d9468[];
 extern char g_009d9470[];
@@ -8039,7 +8039,7 @@ extern char g_009d9820[];
 extern char g_009d9828[];
 extern char g_009d9838[];
 extern char g_009d984c[];
-extern char g_009d9860[];
+extern char san_marino_name[]; // g_009d9860
 extern char g_009d986c[];
 extern char g_009d9874[];
 extern char g_009d987c[];
@@ -8081,7 +8081,7 @@ extern char g_009d9a14[];
 extern char g_009d9a20[];
 extern char g_009d9a30[];
 extern char g_009d9a38[];
-extern char g_009d9a40[];
+extern char lesotho_name[]; // g_009d9a40
 extern char g_009d9a48[];
 extern char g_009d9a50[];
 extern char g_009d9a58[];
@@ -8428,7 +8428,7 @@ extern char g_009db8f4[];
 extern char g_009db910[];
 extern char g_009db928[];
 extern char g_009db93c[];
-extern char g_009db958[];
+extern char friendly_competition_name[]; // g_009db958
 extern char g_009db964[];
 extern char g_009db96c[];
 extern char g_009db97c[];
@@ -9303,7 +9303,7 @@ extern char g_009e20cc[];
 extern char g_009e20d4[];
 extern char g_009e20e0[];
 extern char g_009e20ec[];
-extern char g_009e20f4[];
+extern char europe_adjective_masculine[]; // g_009e20f4
 extern char g_009e20fc[];
 extern char g_009e2108[];
 extern char g_009e2114[];
@@ -9457,7 +9457,7 @@ extern char g_009e27c4[];
 extern char g_009e27d0[];
 extern char g_009e27d8[];
 extern char g_009e27e0[];
-extern char g_009e27e8[];
+extern char slovakia_adjective[]; // g_009e27e8
 extern char g_009e27f0[];
 extern char g_009e27f8[];
 extern char g_009e2800[];
@@ -9609,7 +9609,7 @@ extern char g_009e2e20[];
 extern char g_009e2e2c[];
 extern char g_009e2e38[];
 extern char g_009e2e44[];
-extern char g_009e2e4c[];
+extern char algeria_adjective_german[]; // g_009e2e4c
 extern char g_009e2e58[];
 extern char g_009e2e60[];
 extern char g_009e2e68[];
@@ -9617,7 +9617,7 @@ extern char g_009e2e70[];
 extern char g_009e2e7c[];
 extern char g_009e2e88[];
 extern char g_009e2e90[];
-extern char g_009e2e98[];
+extern char spanish_east_timor_adjective[]; // g_009e2e98
 extern char g_009e2ea4[];
 extern char g_009e2eb0[];
 extern char g_009e2ebc[];
@@ -9647,12 +9647,12 @@ extern char g_009e2fd0[];
 extern char g_009e2fdc[];
 extern char g_009e2fe8[];
 extern char g_009e2ff8[];
-extern char g_009e3008[];
+extern char vanuatu_adjective[]; // g_009e3008
 extern char g_009e3014[];
 extern char g_009e3020[];
 extern char g_009e302c[];
 extern char g_009e3038[];
-extern char g_009e3040[];
+extern char spanish_solomon_islands_adjective[]; // g_009e3040
 extern char g_009e3058[];
 extern char g_009e3060[];
 extern char g_009e3068[];
@@ -9665,7 +9665,7 @@ extern char g_009e30b4[];
 extern char g_009e30c0[];
 extern char g_009e30cc[];
 extern char g_009e30d4[];
-extern char g_009e30dc[];
+extern char spanish_cook_islands_adjective[]; // g_009e30dc
 extern char g_009e30ec[];
 extern char g_009e30f8[];
 extern char g_009e3104[];
@@ -9725,13 +9725,13 @@ extern char g_009e3340[];
 extern char g_009e3350[];
 extern char g_009e3360[];
 extern char g_009e3370[];
-extern char g_009e3384[];
+extern char liechtenstein_adjective[]; // g_009e3384
 extern char g_009e3394[];
 extern char g_009e339c[];
 extern char g_009e33a4[];
 extern char g_009e33ac[];
 extern char g_009e33b4[];
-extern char g_009e33c0[];
+extern char israel_adjective[]; // g_009e33c0
 extern char g_009e33c8[];
 extern char g_009e33d4[];
 extern char g_009e33e0[];
@@ -9762,7 +9762,7 @@ extern char g_009e34d0[];
 extern char g_009e34d8[];
 extern char g_009e34e0[];
 extern char g_009e34e8[];
-extern char g_009e34f4[];
+extern char cyprus_adjective[]; // g_009e34f4
 extern char g_009e3500[];
 extern char g_009e3508[];
 extern char g_009e3510[];
@@ -9772,7 +9772,7 @@ extern char g_009e352c[];
 extern char g_009e3538[];
 extern char g_009e3544[];
 extern char g_009e3550[];
-extern char g_009e3558[];
+extern char azerbaijan_adjective[]; // g_009e3558
 extern char g_009e3560[];
 extern char g_009e356c[];
 extern char g_009e3578[];
@@ -9788,11 +9788,11 @@ extern char g_009e3604[];
 extern char g_009e3618[];
 extern char g_009e362c[];
 extern char g_009e3640[];
-extern char g_009e3650[];
+extern char spanish_cis_adjective[]; // g_009e3650
 extern char g_009e3660[];
-extern char g_009e3670[];
+extern char united_states_adjective[]; // g_009e3670
 extern char g_009e3680[];
-extern char g_009e368c[];
+extern char trinidad_tobago_adjective[]; // g_009e368c
 extern char g_009e3698[];
 extern char g_009e36a4[];
 extern char g_009e36b0[];
@@ -9805,9 +9805,9 @@ extern char g_009e36f8[];
 extern char g_009e3708[];
 extern char g_009e3718[];
 extern char g_009e3728[];
-extern char g_009e3738[];
+extern char spanish_st_kitts_adjective[]; // g_009e3738
 extern char g_009e3750[];
-extern char g_009e3760[];
+extern char saint_lucia_adjective[]; // g_009e3760
 extern char g_009e3770[];
 extern char g_009e3780[];
 extern char g_009e3790[];
@@ -9817,7 +9817,7 @@ extern char g_009e37bc[];
 extern char g_009e37c8[];
 extern char g_009e37d4[];
 extern char g_009e37e0[];
-extern char g_009e37f0[];
+extern char nicaragua_adjective[]; // g_009e37f0
 extern char g_009e3800[];
 extern char g_009e380c[];
 extern char g_009e3818[];
@@ -9842,31 +9842,31 @@ extern char g_009e38fc[];
 extern char g_009e390c[];
 extern char g_009e391c[];
 extern char g_009e3928[];
-extern char g_009e3934[];
+extern char spanish_dominica_adjective[]; // g_009e3934
 extern char g_009e3940[];
-extern char g_009e3950[];
-extern char g_009e3960[];
+extern char costa_rica_adjective[]; // g_009e3950
+extern char spanish_cayman_adjective[]; // g_009e3960
 extern char g_009e3974[];
-extern char g_009e3980[];
+extern char canada_adjective[]; // g_009e3980
 extern char g_009e398c[];
 extern char g_009e3998[];
 extern char g_009e39a4[];
 extern char g_009e39b0[];
-extern char g_009e39bc[];
+extern char spanish_belize_adjective[]; // g_009e39bc
 extern char g_009e39c8[];
-extern char g_009e39d4[];
+extern char barbados_adjective[]; // g_009e39d4
 extern char g_009e39e0[];
 extern char g_009e39ec[];
 extern char g_009e39f8[];
 extern char g_009e3a00[];
-extern char g_009e3a08[];
+extern char spanish_antigua_adjective[]; // g_009e3a08
 extern char g_009e3a20[];
-extern char g_009e3a2c[];
+extern char yemen_adjective[]; // g_009e3a2c
 extern char g_009e3a34[];
 extern char g_009e3a3c[];
 extern char g_009e3a44[];
 extern char g_009e3a4c[];
-extern char g_009e3a54[];
+extern char spanish_uae_adjective[]; // g_009e3a54
 extern char g_009e3a64[];
 extern char g_009e3a70[];
 extern char g_009e3a7c[];
@@ -9900,20 +9900,20 @@ extern char g_009e3ba4[];
 extern char g_009e3bb4[];
 extern char g_009e3bc0[];
 extern char g_009e3bcc[];
-extern char g_009e3bd4[];
+extern char saudi_arabia_adjective[]; // g_009e3bd4
 extern char g_009e3bdc[];
-extern char g_009e3be8[];
+extern char qatar_adjective[]; // g_009e3be8
 extern char g_009e3bf0[];
-extern char g_009e3bfc[];
+extern char pakistan_adjective[]; // g_009e3bfc
 extern char g_009e3c08[];
-extern char g_009e3c10[];
+extern char oman_adjective[]; // g_009e3c10
 extern char g_009e3c18[];
 extern char g_009e3c24[];
 extern char g_009e3c30[];
 extern char g_009e3c3c[];
 extern char g_009e3c48[];
-extern char g_009e3c54[];
-extern char g_009e3c5c[];
+extern char nepal_adjective[]; // g_009e3c54
+extern char spanish_myanmar_adjective[]; // g_009e3c5c
 extern char g_009e3c68[];
 extern char g_009e3c74[];
 extern char g_009e3c80[];
@@ -9922,7 +9922,7 @@ extern char g_009e3c90[];
 extern char g_009e3c98[];
 extern char g_009e3ca0[];
 extern char g_009e3ca8[];
-extern char g_009e3cb0[];
+extern char spanish_macao_adjective[]; // g_009e3cb0
 extern char g_009e3cbc[];
 extern char g_009e3cc8[];
 extern char g_009e3cd4[];
@@ -9936,7 +9936,7 @@ extern char g_009e3d24[];
 extern char g_009e3d30[];
 extern char g_009e3d3c[];
 extern char g_009e3d48[];
-extern char g_009e3d54[];
+extern char kuwait_adjective[]; // g_009e3d54
 extern char g_009e3d5c[];
 extern char g_009e3d64[];
 extern char g_009e3d6c[];
@@ -9947,9 +9947,9 @@ extern char g_009e3d94[];
 extern char g_009e3da0[];
 extern char g_009e3dac[];
 extern char g_009e3db4[];
-extern char g_009e3dc0[];
+extern char iraq_adjective[]; // g_009e3dc0
 extern char g_009e3dc8[];
-extern char g_009e3dd0[];
+extern char iran_adjective[]; // g_009e3dd0
 extern char g_009e3dd8[];
 extern char g_009e3de4[];
 extern char g_009e3df0[];
@@ -9963,11 +9963,11 @@ extern char g_009e3e40[];
 extern char g_009e3e4c[];
 extern char g_009e3e54[];
 extern char g_009e3e5c[];
-extern char g_009e3e64[];
+extern char spanish_brunei_adjective[]; // g_009e3e64
 extern char g_009e3e70[];
-extern char g_009e3e7c[];
+extern char bengali_adjective[]; // g_009e3e7c
 extern char g_009e3e84[];
-extern char g_009e3e90[];
+extern char bahrain_adjective[]; // g_009e3e90
 extern char g_009e3e98[];
 extern char g_009e3ea0[];
 extern char g_009e3ea8[];
@@ -10013,19 +10013,19 @@ extern char g_009e406c[];
 extern char g_009e407c[];
 extern char g_009e4088[];
 extern char g_009e4094[];
-extern char g_009e40a0[];
+extern char somalia_adjective[]; // g_009e40a0
 extern char g_009e40a8[];
 extern char g_009e40b8[];
 extern char g_009e40c8[];
 extern char g_009e40d8[];
-extern char g_009e40e8[];
+extern char spanish_seychelles_adjective[]; // g_009e40e8
 extern char g_009e40f8[];
 extern char g_009e4104[];
 extern char g_009e4110[];
 extern char g_009e411c[];
 extern char g_009e4128[];
 extern char g_009e4134[];
-extern char g_009e4144[];
+extern char sao_tome_adjective[]; // g_009e4144
 extern char g_009e4150[];
 extern char g_009e415c[];
 extern char g_009e4168[];
@@ -10042,18 +10042,18 @@ extern char g_009e41dc[];
 extern char g_009e41ec[];
 extern char g_009e41fc[];
 extern char g_009e420c[];
-extern char g_009e4218[];
+extern char morocco_adjective[]; // g_009e4218
 extern char g_009e4224[];
 extern char g_009e4230[];
 extern char g_009e423c[];
 extern char g_009e4248[];
-extern char g_009e4254[];
+extern char mali_adjective[]; // g_009e4254
 extern char g_009e4260[];
 extern char g_009e426c[];
 extern char g_009e4278[];
 extern char g_009e4284[];
 extern char g_009e4290[];
-extern char g_009e429c[];
+extern char madagascar_adjective[]; // g_009e429c
 extern char g_009e42a8[];
 extern char g_009e42b0[];
 extern char g_009e42b8[];
@@ -10062,7 +10062,7 @@ extern char g_009e42c8[];
 extern char g_009e42d4[];
 extern char g_009e42e0[];
 extern char g_009e42e8[];
-extern char g_009e42f4[];
+extern char kenya_adjective[]; // g_009e42f4
 extern char g_009e42fc[];
 extern char g_009e4308[];
 extern char g_009e4314[];
@@ -10079,7 +10079,7 @@ extern char g_009e4380[];
 extern char g_009e438c[];
 extern char g_009e4394[];
 extern char g_009e439c[];
-extern char g_009e43a8[];
+extern char gabon_adjective[]; // g_009e43a8
 extern char g_009e43b4[];
 extern char g_009e43c4[];
 extern char g_009e43d4[];
@@ -10113,7 +10113,7 @@ extern char g_009e4540[];
 extern char g_009e454c[];
 extern char g_009e4558[];
 extern char g_009e4564[];
-extern char g_009e4570[];
+extern char burkina_faso_adjective[]; // g_009e4570
 extern char g_009e457c[];
 extern char g_009e4588[];
 extern char g_009e4594[];
@@ -10130,10 +10130,10 @@ extern char g_009e4608[];
 extern char g_009e4610[];
 extern char g_009e4618[];
 extern char g_009e4620[];
-extern char g_009e4628[];
+extern char zaire_phrase[]; // g_009e4628
 extern char g_009e4634[];
 extern char g_009e4640[];
-extern char g_009e464c[];
+extern char burma_phrase[]; // g_009e464c
 extern char g_009e4658[];
 extern char g_009e4664[];
 extern char g_009e4670[];
@@ -10178,7 +10178,7 @@ extern char g_009e4828[];
 extern char g_009e4830[];
 extern char g_009e4838[];
 extern char g_009e4840[];
-extern char g_009e4848[];
+extern char vanuatu_phrase[]; // g_009e4848
 extern char g_009e4850[];
 extern char g_009e4858[];
 extern char g_009e4860[];
@@ -10279,7 +10279,7 @@ extern char g_009e4c38[];
 extern char g_009e4c40[];
 extern char g_009e4c48[];
 extern char g_009e4c50[];
-extern char g_009e4c58[];
+extern char liechtenstein_phrase[]; // g_009e4c58
 extern char g_009e4c6c[];
 extern char g_009e4c74[];
 extern char g_009e4c7c[];
@@ -10362,7 +10362,7 @@ extern char g_009e4f98[];
 extern char g_009e4fa4[];
 extern char g_009e4fb0[];
 extern char g_009e4fbc[];
-extern char g_009e4fc8[];
+extern char west_germany_phrase[]; // g_009e4fc8
 extern char g_009e4fdc[];
 extern char g_009e4fe8[];
 extern char g_009e4ff4[];
@@ -10375,7 +10375,7 @@ extern char g_009e505c[];
 extern char g_009e506c[];
 extern char g_009e507c[];
 extern char g_009e508c[];
-extern char g_009e509c[];
+extern char commonwealth_phrase[]; // g_009e509c
 extern char g_009e50ac[];
 extern char g_009e50b8[];
 extern char g_009e50c4[];
@@ -10534,7 +10534,7 @@ extern char g_009e57cc[];
 extern char g_009e57d8[];
 extern char g_009e57e4[];
 extern char g_009e57f0[];
-extern char g_009e57fc[];
+extern char myanmar_phrase[]; // g_009e57fc
 extern char g_009e5808[];
 extern char g_009e5814[];
 extern char g_009e5820[];
@@ -10623,7 +10623,7 @@ extern char g_009e5ba0[];
 extern char g_009e5bac[];
 extern char g_009e5bb8[];
 extern char g_009e5bc4[];
-extern char g_009e5bd0[];
+extern char swaziland_adjective[]; // g_009e5bd0
 extern char g_009e5bd8[];
 extern char g_009e5be4[];
 extern char g_009e5bf0[];
@@ -10763,139 +10763,139 @@ extern char g_009e623c[];
 extern char g_009e6248[];
 extern char g_009e6254[];
 extern char g_009e6260[];
-extern char g_009e6268[];
+extern char basque_adjective_plural[]; // g_009e6268
 extern char g_009e6270[];
-extern char g_009e6278[];
-extern char g_009e6280[];
-extern char g_009e628c[];
-extern char g_009e6298[];
-extern char g_009e62a4[];
+extern char basque_adjective_singular[]; // g_009e6278
+extern char zaire_adjective_plural[]; // g_009e6280
+extern char zaire_adjective_singular[]; // g_009e628c
+extern char timor_adjective_plural[]; // g_009e6298
+extern char timor_adjective_singular[]; // g_009e62a4
 extern char g_009e62b0[];
 extern char g_009e62bc[];
 extern char g_009e62c8[];
 extern char g_009e62d0[];
 extern char g_009e62d8[];
-extern char g_009e62e4[];
+extern char palestine_adjective[]; // g_009e62e4
 extern char g_009e62f0[];
-extern char g_009e62fc[];
+extern char spanish_palestinian_adjective[]; // g_009e62fc
 extern char g_009e6308[];
-extern char g_009e6318[];
+extern char venezuela_adjective_plural[]; // g_009e6318
 extern char g_009e6328[];
-extern char g_009e6334[];
+extern char venezuela_adjective_singular[]; // g_009e6334
 extern char g_009e6340[];
-extern char g_009e634c[];
+extern char uruguay_adjective_plural[]; // g_009e634c
 extern char g_009e6358[];
-extern char g_009e6364[];
+extern char uruguay_adjective_singular[]; // g_009e6364
 extern char g_009e6370[];
-extern char g_009e637c[];
+extern char peru_adjective[]; // g_009e637c
 extern char g_009e6388[];
-extern char g_009e6390[];
+extern char spanish_peruvian_adjective[]; // g_009e6390
 extern char g_009e6398[];
-extern char g_009e63a4[];
+extern char paraguay_adjective_plural[]; // g_009e63a4
 extern char g_009e63b0[];
-extern char g_009e63bc[];
+extern char paraguay_adjective_singular[]; // g_009e63bc
 extern char g_009e63c8[];
-extern char g_009e63d8[];
+extern char ecuador_adjective_plural[]; // g_009e63d8
 extern char g_009e63e8[];
-extern char g_009e63f4[];
+extern char ecuador_adjective_singular[]; // g_009e63f4
 extern char g_009e6400[];
-extern char g_009e640c[];
+extern char colombia_adjective[]; // g_009e640c
 extern char g_009e6418[];
-extern char g_009e6424[];
+extern char spanish_colombian_adjective[]; // g_009e6424
 extern char g_009e6430[];
-extern char g_009e643c[];
+extern char chile_adjective[]; // g_009e643c
 extern char g_009e6448[];
-extern char g_009e6450[];
+extern char spanish_chilean_adjective[]; // g_009e6450
 extern char g_009e6458[];
-extern char g_009e6464[];
+extern char brazil_adjective_plural[]; // g_009e6464
 extern char g_009e6470[];
-extern char g_009e647c[];
+extern char brazil_adjective_singular[]; // g_009e647c
 extern char g_009e6488[];
-extern char g_009e6494[];
+extern char bolivia_adjective[]; // g_009e6494
 extern char g_009e64a0[];
-extern char g_009e64ac[];
+extern char spanish_bolivian_adjective[]; // g_009e64ac
 extern char g_009e64b8[];
-extern char g_009e64c4[];
-extern char g_009e64d0[];
+extern char argentina_adjective[]; // g_009e64c4
+extern char spanish_argentine_adjective[]; // g_009e64d0
 extern char g_009e64dc[];
-extern char g_009e64e8[];
+extern char samoan_adjective[]; // g_009e64e8
 extern char g_009e64f4[];
-extern char g_009e64fc[];
+extern char spanish_samoan_adjective[]; // g_009e64fc
 extern char g_009e6504[];
-extern char g_009e6510[];
+extern char tahiti_adjective[]; // g_009e6510
 extern char g_009e651c[];
-extern char g_009e6528[];
-extern char g_009e6534[];
+extern char spanish_tahitian_adjective[]; // g_009e6528
+extern char papua_adjective_plural[]; // g_009e6534
 extern char g_009e653c[];
-extern char g_009e6544[];
+extern char papua_adjective_singular[]; // g_009e6544
 extern char g_009e654c[];
 extern char g_009e6558[];
 extern char g_009e6564[];
 extern char g_009e6570[];
 extern char g_009e657c[];
-extern char g_009e658c[];
+extern char australia_adjective[]; // g_009e658c
 extern char g_009e659c[];
-extern char g_009e65a8[];
+extern char spanish_australian_adjective[]; // g_009e65a8
 extern char g_009e65b4[];
-extern char g_009e65c0[];
+extern char yugoslavia_adjective_plural[]; // g_009e65c0
 extern char g_009e65cc[];
-extern char g_009e65d8[];
+extern char yugoslavia_adjective_singular[]; // g_009e65d8
 extern char g_009e65e4[];
-extern char g_009e65ec[];
+extern char wales_adjective_plural[]; // g_009e65ec
 extern char g_009e65f4[];
-extern char g_009e65fc[];
+extern char wales_adjective_singular[]; // g_009e65fc
 extern char g_009e6604[];
-extern char g_009e6610[];
+extern char ukraine_adjective[]; // g_009e6610
 extern char g_009e661c[];
-extern char g_009e6628[];
+extern char spanish_ukrainian_adjective[]; // g_009e6628
 extern char g_009e6634[];
-extern char g_009e663c[];
+extern char turkey_adjective[]; // g_009e663c
 extern char g_009e6644[];
-extern char g_009e664c[];
+extern char spanish_turkish_adjective[]; // g_009e664c
 extern char g_009e6654[];
-extern char g_009e665c[];
+extern char switzerland_adjective_plural[]; // g_009e665c
 extern char g_009e6664[];
-extern char g_009e666c[];
+extern char switzerland_adjective_singular[]; // g_009e666c
 extern char g_009e6674[];
-extern char g_009e667c[];
+extern char sweden_adjective[]; // g_009e667c
 extern char g_009e6684[];
-extern char g_009e668c[];
+extern char spanish_swedish_adjective[]; // g_009e668c
 extern char g_009e6694[];
-extern char g_009e66a0[];
+extern char spain_adjective_plural[]; // g_009e66a0
 extern char g_009e66ac[];
-extern char g_009e66b8[];
+extern char spain_adjective_singular[]; // g_009e66b8
 extern char g_009e66c4[];
-extern char g_009e66d0[];
+extern char slovenia_adjective[]; // g_009e66d0
 extern char g_009e66dc[];
-extern char g_009e66e8[];
+extern char spanish_slovenian_adjective[]; // g_009e66e8
 extern char g_009e66f4[];
-extern char g_009e6700[];
+extern char slovakia_adjective_plural[]; // g_009e6700
 extern char g_009e670c[];
-extern char g_009e6718[];
+extern char spanish_slovak_adjective[]; // g_009e6718
 extern char g_009e6724[];
 extern char g_009e6730[];
 extern char g_009e673c[];
 extern char g_009e6748[];
 extern char g_009e6750[];
-extern char g_009e6758[];
+extern char russia_adjective_plural[]; // g_009e6758
 extern char g_009e6760[];
-extern char g_009e6768[];
+extern char russia_adjective_singular[]; // g_009e6768
 extern char g_009e6770[];
-extern char g_009e6778[];
+extern char romania_adjective_plural[]; // g_009e6778
 extern char g_009e6780[];
-extern char g_009e6788[];
+extern char romania_adjective_singular[]; // g_009e6788
 extern char g_009e6790[];
 extern char g_009e679c[];
 extern char g_009e67a8[];
 extern char g_009e67b4[];
 extern char g_009e67c0[];
-extern char g_009e67cc[];
+extern char portugal_adjective_plural[]; // g_009e67cc
 extern char g_009e67d8[];
-extern char g_009e67e4[];
+extern char portugal_adjective_singular[]; // g_009e67e4
 extern char g_009e67f0[];
-extern char g_009e67f8[];
+extern char poland_adjective[]; // g_009e67f8
 extern char g_009e6800[];
-extern char g_009e6808[];
+extern char spanish_polish_adjective[]; // g_009e6808
 extern char g_009e6810[];
 extern char g_009e681c[];
 extern char g_009e6828[];
@@ -10905,13 +10905,13 @@ extern char g_009e6854[];
 extern char g_009e6868[];
 extern char g_009e6878[];
 extern char g_009e6888[];
-extern char g_009e6894[];
+extern char holland_adjective_plural[]; // g_009e6894
 extern char g_009e68a0[];
-extern char g_009e68ac[];
+extern char holland_adjective_singular[]; // g_009e68ac
 extern char g_009e68b8[];
-extern char g_009e68c4[];
+extern char moldova_adjective[]; // g_009e68c4
 extern char g_009e68d0[];
-extern char g_009e68d8[];
+extern char spanish_moldovan_adjective[]; // g_009e68d8
 extern char g_009e68e0[];
 extern char g_009e68ec[];
 extern char g_009e68f8[];
@@ -10927,14 +10927,14 @@ extern char g_009e6968[];
 extern char g_009e6978[];
 extern char g_009e6984[];
 extern char g_009e6990[];
-extern char g_009e6998[];
+extern char lithuania_adjective[]; // g_009e6998
 extern char g_009e69a0[];
 extern char g_009e69a8[];
 extern char g_009e69b0[];
 extern char g_009e69b8[];
 extern char g_009e69c4[];
 extern char g_009e69d0[];
-extern char g_009e69dc[];
+extern char italy_adjective[]; // g_009e69dc
 extern char g_009e69e8[];
 extern char g_009e69f4[];
 extern char g_009e6a00[];
@@ -10944,7 +10944,7 @@ extern char g_009e6a24[];
 extern char g_009e6a30[];
 extern char g_009e6a3c[];
 extern char g_009e6a48[];
-extern char g_009e6a50[];
+extern char hungary_adjective[]; // g_009e6a50
 extern char g_009e6a58[];
 extern char g_009e6a60[];
 extern char g_009e6a68[];
@@ -10956,7 +10956,7 @@ extern char g_009e6a90[];
 extern char g_009e6a98[];
 extern char g_009e6aa4[];
 extern char g_009e6ab0[];
-extern char g_009e6abc[];
+extern char georgia_adjective[]; // g_009e6abc
 extern char g_009e6ac8[];
 extern char g_009e6ad4[];
 extern char g_009e6ae0[];
@@ -10979,15 +10979,15 @@ extern char g_009e6b98[];
 extern char g_009e6ba4[];
 extern char g_009e6bac[];
 extern char g_009e6bb4[];
-extern char g_009e6bbc[];
+extern char czech_republic_adjective[]; // g_009e6bbc
 extern char g_009e6bc4[];
 extern char g_009e6bd0[];
-extern char g_009e6bdc[];
-extern char g_009e6be4[];
+extern char croatia_adjective[]; // g_009e6bdc
+extern char spanish_croatian_adjective[]; // g_009e6be4
 extern char g_009e6bec[];
 extern char g_009e6bf8[];
 extern char g_009e6c04[];
-extern char g_009e6c0c[];
+extern char bulgaria_adjective[]; // g_009e6c0c
 extern char g_009e6c14[];
 extern char g_009e6c1c[];
 extern char g_009e6c24[];
@@ -10996,14 +10996,14 @@ extern char g_009e6c34[];
 extern char g_009e6c40[];
 extern char g_009e6c4c[];
 extern char g_009e6c58[];
-extern char g_009e6c64[];
-extern char g_009e6c6c[];
+extern char belgium_adjective[]; // g_009e6c64
+extern char spanish_belgian_adjective[]; // g_009e6c6c
 extern char g_009e6c74[];
 extern char g_009e6c7c[];
 extern char g_009e6c84[];
 extern char g_009e6c90[];
 extern char g_009e6c9c[];
-extern char g_009e6ca8[];
+extern char austria_adjective[]; // g_009e6ca8
 extern char g_009e6cb4[];
 extern char g_009e6cc0[];
 extern char g_009e6ccc[];
@@ -11011,7 +11011,7 @@ extern char g_009e6cd4[];
 extern char g_009e6cdc[];
 extern char g_009e6ce8[];
 extern char g_009e6cf4[];
-extern char g_009e6d00[];
+extern char andorra_adjective[]; // g_009e6d00
 extern char g_009e6d0c[];
 extern char g_009e6d18[];
 extern char g_009e6d24[];
@@ -11019,11 +11019,11 @@ extern char g_009e6d30[];
 extern char g_009e6d38[];
 extern char g_009e6d44[];
 extern char g_009e6d50[];
-extern char g_009e6d5c[];
+extern char soviet_union_adjective[]; // g_009e6d5c
 extern char g_009e6d68[];
 extern char g_009e6d78[];
 extern char g_009e6d88[];
-extern char g_009e6d98[];
+extern char czechoslovakia_adjective[]; // g_009e6d98
 extern char g_009e6da8[];
 extern char g_009e6dbc[];
 extern char g_009e6dd0[];
@@ -11041,11 +11041,11 @@ extern char g_009e6e74[];
 extern char g_009e6e80[];
 extern char g_009e6e8c[];
 extern char g_009e6e98[];
-extern char g_009e6ea4[];
+extern char mexico_adjective[]; // g_009e6ea4
 extern char g_009e6eb0[];
 extern char g_009e6ebc[];
 extern char g_009e6ec8[];
-extern char g_009e6ed4[];
+extern char jamaica_adjective[]; // g_009e6ed4
 extern char g_009e6ee0[];
 extern char g_009e6eec[];
 extern char g_009e6ef8[];
@@ -11053,7 +11053,7 @@ extern char g_009e6f04[];
 extern char g_009e6f10[];
 extern char g_009e6f1c[];
 extern char g_009e6f28[];
-extern char g_009e6f34[];
+extern char haiti_adjective[]; // g_009e6f34
 extern char g_009e6f40[];
 extern char g_009e6f4c[];
 extern char g_009e6f58[];
@@ -11063,13 +11063,13 @@ extern char g_009e6f88[];
 extern char g_009e6f98[];
 extern char g_009e6fa8[];
 extern char g_009e6fb8[];
-extern char g_009e6fc4[];
-extern char g_009e6fd0[];
-extern char g_009e6fdc[];
+extern char dominican_republic_adjective_plural[]; // g_009e6fc4
+extern char dominican_republic_adjective_feminine[]; // g_009e6fd0
+extern char dominican_republic_adjective_masculine[]; // g_009e6fdc
 extern char g_009e6fe8[];
 extern char g_009e6ff0[];
 extern char g_009e6ff8[];
-extern char g_009e7000[];
+extern char cuba_adjective[]; // g_009e7000
 extern char g_009e7008[];
 extern char g_009e7018[];
 extern char g_009e7028[];
@@ -11078,8 +11078,8 @@ extern char g_009e7048[];
 extern char g_009e7054[];
 extern char g_009e7060[];
 extern char g_009e706c[];
-extern char g_009e7078[];
-extern char g_009e7084[];
+extern char vietnam_adjective[]; // g_009e7078
+extern char spanish_vietnamese_adjective[]; // g_009e7084
 extern char g_009e7090[];
 extern char g_009e709c[];
 extern char g_009e70a4[];
@@ -11091,13 +11091,13 @@ extern char g_009e70d8[];
 extern char g_009e70e4[];
 extern char g_009e70f0[];
 extern char g_009e70fc[];
-extern char g_009e7108[];
+extern char philippines_adjective[]; // g_009e7108
 extern char g_009e7114[];
 extern char g_009e7120[];
 extern char g_009e712c[];
 extern char g_009e7138[];
-extern char g_009e7144[];
-extern char g_009e714c[];
+extern char tajikistan_adjective[]; // g_009e7144
+extern char taiwan_adjective[]; // g_009e714c
 extern char g_009e7158[];
 extern char g_009e7160[];
 extern char g_009e7168[];
@@ -11150,7 +11150,7 @@ extern char g_009e73a4[];
 extern char g_009e73b0[];
 extern char g_009e73bc[];
 extern char g_009e73c8[];
-extern char g_009e73d0[];
+extern char jordan_adjective[]; // g_009e73d0
 extern char g_009e73d8[];
 extern char g_009e73e4[];
 extern char g_009e73f0[];
@@ -11182,7 +11182,7 @@ extern char g_009e74fc[];
 extern char g_009e7504[];
 extern char g_009e7510[];
 extern char g_009e751c[];
-extern char g_009e7528[];
+extern char zambia_adjective[]; // g_009e7528
 extern char g_009e7534[];
 extern char g_009e7540[];
 extern char g_009e754c[];
@@ -11219,11 +11219,11 @@ extern char g_009e76b0[];
 extern char g_009e76bc[];
 extern char g_009e76c8[];
 extern char g_009e76d8[];
-extern char g_009e76e4[];
+extern char rwanda_adjective[]; // g_009e76e4
 extern char g_009e76ec[];
 extern char g_009e76f8[];
 extern char g_009e7704[];
-extern char g_009e7710[];
+extern char nigeria_adjective[]; // g_009e7710
 extern char g_009e771c[];
 extern char g_009e7728[];
 extern char g_009e7734[];
@@ -11236,11 +11236,11 @@ extern char g_009e7784[];
 extern char g_009e7790[];
 extern char g_009e779c[];
 extern char g_009e77a8[];
-extern char g_009e77b4[];
+extern char spanish_mauritian_adjective[]; // g_009e77b4
 extern char g_009e77c0[];
 extern char g_009e77cc[];
 extern char g_009e77d8[];
-extern char g_009e77e4[];
+extern char mauritania_adjective[]; // g_009e77e4
 extern char g_009e77f0[];
 extern char g_009e77f8[];
 extern char g_009e7800[];
@@ -11253,7 +11253,7 @@ extern char g_009e7840[];
 extern char g_009e7848[];
 extern char g_009e7854[];
 extern char g_009e7860[];
-extern char g_009e786c[];
+extern char liberia_adjective[]; // g_009e786c
 extern char g_009e7878[];
 extern char g_009e7884[];
 extern char g_009e7890[];
@@ -11267,15 +11267,15 @@ extern char g_009e78e8[];
 extern char g_009e78f0[];
 extern char g_009e78fc[];
 extern char g_009e7908[];
-extern char g_009e7914[];
+extern char gambia_adjective[]; // g_009e7914
 extern char g_009e7920[];
 extern char g_009e792c[];
 extern char g_009e7938[];
 extern char g_009e7944[];
-extern char g_009e794c[];
-extern char g_009e7954[];
+extern char ethiopia_adjective[]; // g_009e794c
+extern char spanish_ethiopian_adjective[]; // g_009e7954
 extern char g_009e795c[];
-extern char g_009e7968[];
+extern char spanish_guinean_adjective[]; // g_009e7968
 extern char g_009e7974[];
 extern char g_009e7980[];
 extern char g_009e798c[];
@@ -11302,8 +11302,8 @@ extern char g_009e7a9c[];
 extern char g_009e7aa8[];
 extern char g_009e7ab4[];
 extern char g_009e7ac0[];
-extern char g_009e7acc[];
-extern u8 injury_categories[]; // g_009e7ad9
+extern char algeria_adjective_spanish[]; // g_009e7acc
+extern InjuryCategory injury_categories[]; // g_009e7ad9
 extern u8 g_009e7ada[];
 extern u8 g_009e7adb[];
 extern u8 g_009e7add[];
@@ -11311,7 +11311,7 @@ extern u8 g_009e7adf[];
 extern u8 injury_recurring_levels[]; // g_009e7ae0
 extern u8 g_009e7ae4[];
 extern u8 g_009e7f05[];
-extern u8 g_009e7f06[];
+extern u8 injury_types[]; // g_009e7f06
 extern char injury_source[]; // g_009e7f28
 extern char g_009e7f54[];
 extern char g_009e7f68[];
@@ -11510,7 +11510,7 @@ extern char g_009e9bf4[];
 extern char g_009e9c10[];
 extern char g_009e9c84[];
 extern char g_009e9cfc[];
-extern char g_009e9d6c[];
+extern char team_goals_format[]; // g_009e9d6c
 extern char inter_amer_cup_source[]; // g_009e9d94
 extern char g_009e9dd4[];
 extern char intertoto_cup_source[]; // g_009e9e14
@@ -11542,139 +11542,139 @@ extern char ita_c_cup_source[]; // g_009ea204
 extern char ita_cup_source[]; // g_009ea23c
 extern char g_009ea270[];
 extern char ita_ser_a_source[]; // g_009ea2a8
-extern char g_009ea2e4[];
-extern char g_009ea2ec[];
-extern char g_009ea2f4[];
-extern char g_009ea2fc[];
-extern char g_009ea304[];
-extern char g_009ea30c[];
-extern char g_009ea314[];
-extern char g_009ea31c[];
-extern char g_009ea328[];
-extern char g_009ea334[];
-extern char g_009ea33c[];
-extern char g_009ea344[];
-extern char g_009ea34c[];
-extern char g_009ea358[];
-extern char g_009ea360[];
-extern char g_009ea368[];
-extern char g_009ea370[];
-extern char g_009ea378[];
+extern char verona_name[]; // g_009ea2e4
+extern char roma_name[]; // g_009ea2ec
+extern char udinese_name[]; // g_009ea2f4
+extern char torino_name[]; // g_009ea2fc
+extern char lecce_name[]; // g_009ea304
+extern char parma_name[]; // g_009ea30c
+extern char lazio_name[]; // g_009ea314
+extern char piacenza_name[]; // g_009ea31c
+extern char juventus_name[]; // g_009ea328
+extern char venezia_name[]; // g_009ea334
+extern char inter_name[]; // g_009ea33c
+extern char perugia_name[]; // g_009ea344
+extern char fiorentina_name[]; // g_009ea34c
+extern char chievo_name[]; // g_009ea358
+extern char brescia_name[]; // g_009ea360
+extern char milan_name[]; // g_009ea368
+extern char bologna_name[]; // g_009ea370
+extern char atalanta_name[]; // g_009ea378
 extern char ita_ser_b_source[]; // g_009ea384
-extern char g_009ea3c0[];
-extern char g_009ea3c8[];
-extern char g_009ea3d4[];
-extern char g_009ea3dc[];
-extern char g_009ea3e4[];
-extern char g_009ea3f0[];
-extern char g_009ea3fc[];
-extern char g_009ea404[];
-extern char g_009ea40c[];
-extern char g_009ea414[];
-extern char g_009ea41c[];
-extern char g_009ea424[];
-extern char g_009ea42c[];
-extern char g_009ea434[];
-extern char g_009ea440[];
-extern char g_009ea448[];
-extern char g_009ea450[];
-extern char g_009ea45c[];
-extern char g_009ea464[];
-extern char g_009ea46c[];
+extern char vicenza_club_name[]; // g_009ea3c0
+extern char pistoiese_club_name[]; // g_009ea3c8
+extern char ternana_club_name[]; // g_009ea3d4
+extern char siena_club_name[]; // g_009ea3dc
+extern char salernitana_club_name[]; // g_009ea3e4
+extern char sampdoria_club_name[]; // g_009ea3f0
+extern char modena_club_name[]; // g_009ea3fc
+extern char bari_club_name[]; // g_009ea404
+extern char genoa_club_name[]; // g_009ea40c
+extern char napoli_club_name[]; // g_009ea414
+extern char empoli_club_name[]; // g_009ea41c
+extern char palermo_club_name[]; // g_009ea424
+extern char cosenza_club_name[]; // g_009ea42c
+extern char cittadella_club_name[]; // g_009ea434
+extern char como_club_name[]; // g_009ea440
+extern char crotone_club_name[]; // g_009ea448
+extern char cagliari_club_name[]; // g_009ea450
+extern char messina_club_name[]; // g_009ea45c
+extern char ancona_club_name[]; // g_009ea464
+extern char reggina_club_name[]; // g_009ea46c
 extern char ita_ser_c1a_source[]; // g_009ea474
-extern char g_009ea4b0[];
-extern char g_009ea4b8[];
-extern char g_009ea4c4[];
-extern char g_009ea4cc[];
-extern char g_009ea4d4[];
-extern char g_009ea4dc[];
-extern char g_009ea4e4[];
-extern char g_009ea4f0[];
-extern char g_009ea4fc[];
-extern char g_009ea504[];
-extern char g_009ea50c[];
-extern char g_009ea518[];
-extern char g_009ea520[];
-extern char g_009ea528[];
-extern char g_009ea530[];
-extern char g_009ea538[];
-extern char g_009ea540[];
-extern char g_009ea54c[];
+extern char varese_club_name[]; // g_009ea4b0
+extern char lucchese_club_name[]; // g_009ea4b8
+extern char spezia_club_name[]; // g_009ea4c4
+extern char monza_club_name[]; // g_009ea4cc
+extern char spal_club_name[]; // g_009ea4d4
+extern char padova_club_name[]; // g_009ea4dc
+extern char reggiana_club_name[]; // g_009ea4e4
+extern char triestina_club_name[]; // g_009ea4f0
+extern char pisa_club_name[]; // g_009ea4fc
+extern char treviso_club_name[]; // g_009ea504
+extern char lumezzane_club_name[]; // g_009ea50c
+extern char lecco_club_name[]; // g_009ea518
+extern char cesena_club_name[]; // g_009ea520
+extern char livorno_club_name[]; // g_009ea528
+extern char alzano_club_name[]; // g_009ea530
+extern char arezzo_club_name[]; // g_009ea538
+extern char albinoleffe_club_name[]; // g_009ea540
+extern char carrarese_club_name[]; // g_009ea54c
 extern char ita_ser_c1b_source[]; // g_009ea558
-extern char g_009ea594[];
-extern char g_009ea5a0[];
-extern char g_009ea5a8[];
-extern char g_009ea5b0[];
-extern char g_009ea5bc[];
-extern char g_009ea5c4[];
-extern char g_009ea5d0[];
-extern char g_009ea5d8[];
-extern char g_009ea5e0[];
-extern char g_009ea5ec[];
-extern char g_009ea5f8[];
-extern char g_009ea604[];
-extern char g_009ea60c[];
-extern char g_009ea614[];
-extern char g_009ea620[];
-extern char g_009ea62c[];
-extern char g_009ea638[];
-extern char g_009ea640[];
+extern char viterbese_club_name[]; // g_009ea594
+extern char torres_club_name[]; // g_009ea5a0
+extern char taranto_club_name[]; // g_009ea5a8
+extern char vis_pesaro_club_name[]; // g_009ea5b0
+extern char sora_club_name[]; // g_009ea5bc
+extern char nocerina_club_name[]; // g_009ea5c4
+extern char pescara_club_name[]; // g_009ea5d0
+extern char fermana_club_name[]; // g_009ea5d8
+extern char lodigiani_club_name[]; // g_009ea5e0
+extern char lanciano_club_name[]; // g_009ea5ec
+extern char giulianova_club_name[]; // g_009ea5f8
+extern char chieti_club_name[]; // g_009ea604
+extern char catania_club_name[]; // g_009ea60c
+extern char benevento_club_name[]; // g_009ea614
+extern char avellino_club_name[]; // g_009ea620
+extern char l_aquila_club_name[]; // g_009ea62c
+extern char ascoli_club_name[]; // g_009ea638
+extern char castel_di_sangro_name[]; // g_009ea640
 extern char ita_ser_c2a_source[]; // g_009ea654
-extern char g_009ea690[];
-extern char g_009ea69c[];
-extern char g_009ea6a8[];
-extern char g_009ea6b4[];
-extern char g_009ea6bc[];
-extern char g_009ea6cc[];
-extern char g_009ea6dc[];
-extern char g_009ea6e8[];
-extern char g_009ea6f4[];
-extern char g_009ea6fc[];
-extern char g_009ea704[];
-extern char g_009ea710[];
-extern char g_009ea71c[];
-extern char g_009ea724[];
-extern char g_009ea730[];
-extern char g_009ea738[];
-extern char g_009ea744[];
-extern char g_009ea750[];
+extern char valenzana_club_name[]; // g_009ea690
+extern char pro_patria_club_name[]; // g_009ea69c
+extern char rondinella_club_name[]; // g_009ea6a8
+extern char novara_club_name[]; // g_009ea6b4
+extern char pro_vercelli_club_name[]; // g_009ea6bc
+extern char sangiovannese_club_name[]; // g_009ea6cc
+extern char pro_sesto_club_name[]; // g_009ea6dc
+extern char biellese_club_name[]; // g_009ea6e8
+extern char pavia_club_name[]; // g_009ea6f4
+extern char prato_club_name[]; // g_009ea6fc
+extern char montevarchi_club_name[]; // g_009ea704
+extern char castelnuovo_club_name[]; // g_009ea710
+extern char meda_club_name[]; // g_009ea71c
+extern char viareggio_club_name[]; // g_009ea724
+extern char legnano_club_name[]; // g_009ea730
+extern char alessandria_club_name[]; // g_009ea738
+extern char cremonese_club_name[]; // g_009ea744
+extern char poggibonsi_club_name[]; // g_009ea750
 extern char ita_ser_c2b_source[]; // g_009ea75c
-extern char g_009ea798[];
-extern char g_009ea7a0[];
-extern char g_009ea7a8[];
-extern char g_009ea7b4[];
-extern char g_009ea7bc[];
-extern char g_009ea7c8[];
-extern char g_009ea7d4[];
-extern char g_009ea7e4[];
-extern char g_009ea7ec[];
-extern char g_009ea7f4[];
-extern char g_009ea7fc[];
-extern char g_009ea804[];
-extern char g_009ea80c[];
-extern char g_009ea818[];
-extern char g_009ea820[];
-extern char g_009ea82c[];
-extern char g_009ea834[];
+extern char thiene_club_name[]; // g_009ea798
+extern char faenza_club_name[]; // g_009ea7a0
+extern char alto_adige_club_name[]; // g_009ea7a8
+extern char poggese_club_name[]; // g_009ea7b4
+extern char sassuolo_club_name[]; // g_009ea7bc
+extern char montichiari_club_name[]; // g_009ea7c8
+extern char sambenedettese_club_name[]; // g_009ea7d4
+extern char teramo_club_name[]; // g_009ea7e4
+extern char rimini_club_name[]; // g_009ea7ec
+extern char gualdo_club_name[]; // g_009ea7f4
+extern char mestre_club_name[]; // g_009ea7fc
+extern char mantova_club_name[]; // g_009ea804
+extern char brescello_club_name[]; // g_009ea80c
+extern char imolese_club_name[]; // g_009ea818
+extern char fiorenzuola_club_name[]; // g_009ea820
+extern char gubbio_club_name[]; // g_009ea82c
+extern char trento_club_name[]; // g_009ea834
 extern char ita_ser_c2c_source[]; // g_009ea83c
-extern char g_009ea878[];
-extern char g_009ea880[];
-extern char g_009ea890[];
-extern char g_009ea898[];
-extern char g_009ea8a0[];
-extern char g_009ea8a8[];
-extern char g_009ea8b0[];
-extern char g_009ea8bc[];
-extern char g_009ea8c4[];
-extern char g_009ea8cc[];
-extern char g_009ea8d8[];
-extern char g_009ea8e0[];
-extern char g_009ea8e8[];
-extern char g_009ea8f4[];
-extern char g_009ea900[];
-extern char g_009ea90c[];
-extern char g_009ea918[];
-extern char g_009ea924[];
+extern char tricase_club_name[]; // g_009ea878
+extern char sant_anastasia_club_name[]; // g_009ea880
+extern char nardo_club_name[]; // g_009ea890
+extern char palmese_club_name[]; // g_009ea898
+extern char gela_club_name[]; // g_009ea8a0
+extern char fasano_club_name[]; // g_009ea8a8
+extern char frosinone_club_name[]; // g_009ea8b0
+extern char paterno_club_name[]; // g_009ea8bc
+extern char foggia_club_name[]; // g_009ea8c4
+extern char puteolana_club_name[]; // g_009ea8cc
+extern char cavese_club_name[]; // g_009ea8d8
+extern char martina_club_name[]; // g_009ea8e0
+extern char catanzaro_club_name[]; // g_009ea8e8
+extern char giugliano_club_name[]; // g_009ea8f4
+extern char campobasso_club_name[]; // g_009ea900
+extern char igea_virtus_club_name[]; // g_009ea90c
+extern char acireale_club_name[]; // g_009ea918
+extern char fidelis_andria_club_name[]; // g_009ea924
 extern char ita_super_source[]; // g_009ea934
 extern char italy_awards_source[]; // g_009ea96c
 extern char g_009ea9a4[];
@@ -11738,9 +11738,9 @@ extern char fallback_language_name[]; // g_009ed8dc
 extern char g_009ed8fc[];
 extern char g_009ed910[];
 extern char g_009ed914[];
-extern char g_009ed918[];
+extern char paragraph_break[]; // g_009ed918
 extern char g_009ed91c[];
-extern char g_009ed930[];
+extern char spanish_phrase_increase[]; // g_009ed930
 extern char g_009ed944[];
 extern char g_009ed954[];
 extern char g_009ed968[];
@@ -12358,7 +12358,7 @@ extern char g_009ef2c4[];
 extern char g_009ef2cc[];
 extern char g_009ef2d4[];
 extern char g_009ef2dc[];
-extern char g_009ef2e4[];
+extern char german_verb_tried_padded[]; // g_009ef2e4
 extern char g_009ef2f0[];
 extern char g_009ef2fc[];
 extern char g_009ef308[];
@@ -12544,57 +12544,57 @@ extern char g_009efa58[];
 extern char g_009efa60[];
 extern char g_009efa68[];
 extern char g_009efa74[];
-extern char g_009efa80[];
+extern char cup_games_dative[]; // g_009efa80
 extern char g_009efa90[];
-extern char g_009efa9c[];
+extern char oceania_games_dative[]; // g_009efa9c
 extern char g_009efab0[];
-extern char g_009efacc[];
+extern char north_america_games_dative[]; // g_009efacc
 extern char g_009efae8[];
-extern char g_009efb00[];
+extern char asia_games_dative[]; // g_009efb00
 extern char g_009efb14[];
-extern char g_009efb2c[];
+extern char international_games_dative[]; // g_009efb2c
 extern char g_009efb44[];
 extern char g_009efb58[];
-extern char g_009efb5c[];
+extern char cup_competition[]; // g_009efb5c
 extern char g_009efb6c[];
-extern char g_009efb7c[];
+extern char oceania_competition[]; // g_009efb7c
 extern char g_009efb94[];
-extern char g_009efbb4[];
+extern char north_america_competition[]; // g_009efbb4
 extern char g_009efbd4[];
-extern char g_009efbf0[];
+extern char asia_competition[]; // g_009efbf0
 extern char g_009efc08[];
-extern char g_009efc20[];
+extern char international_competition[]; // g_009efc20
 extern char g_009efc3c[];
-extern char g_009efc54[];
+extern char cup_match[]; // g_009efc54
 extern char g_009efc60[];
-extern char g_009efc6c[];
+extern char oceania_match[]; // g_009efc6c
 extern char g_009efc80[];
-extern char g_009efc98[];
+extern char north_america_match[]; // g_009efc98
 extern char g_009efcb4[];
-extern char g_009efcc8[];
+extern char asia_match[]; // g_009efcc8
 extern char g_009efcdc[];
-extern char g_009efcf0[];
+extern char international_match[]; // g_009efcf0
 extern char g_009efd08[];
 extern char g_009efd1c[];
-extern char g_009efd20[];
+extern char cup_matches[]; // g_009efd20
 extern char g_009efd2c[];
-extern char g_009efd38[];
+extern char oceania_matches[]; // g_009efd38
 extern char g_009efd4c[];
-extern char g_009efd64[];
+extern char north_america_matches[]; // g_009efd64
 extern char g_009efd80[];
-extern char g_009efd94[];
+extern char asia_matches[]; // g_009efd94
 extern char g_009efda8[];
-extern char g_009efdbc[];
+extern char international_matches[]; // g_009efdbc
 extern char g_009efdd4[];
-extern char g_009efde8[];
+extern char cup_word[]; // g_009efde8
 extern char g_009efdf0[];
-extern char g_009efdf8[];
+extern char oceania_adjective[]; // g_009efdf8
 extern char g_009efe04[];
-extern char g_009efe18[];
+extern char north_america_adjective[]; // g_009efe18
 extern char g_009efe2c[];
-extern char g_009efe3c[];
+extern char asia_adjective[]; // g_009efe3c
 extern char g_009efe48[];
-extern char g_009efe54[];
+extern char international_adjective[]; // g_009efe54
 extern char g_009efe64[];
 extern char g_009efe70[];
 extern char g_009efe78[];
@@ -12613,25 +12613,25 @@ extern char g_009eff08[];
 extern char g_009eff14[];
 extern char g_009eff1c[];
 extern char g_009eff24[];
-extern char g_009eff30[];
+extern char german_verb_stood[]; // g_009eff30
 extern char g_009eff38[];
 extern char g_009eff44[];
-extern char g_009eff54[];
+extern char german_verb_undertook[]; // g_009eff54
 extern char g_009eff60[];
 extern char g_009eff6c[];
-extern char g_009eff7c[];
+extern char german_verb_undertakes[]; // g_009eff7c
 extern char g_009eff88[];
 extern char g_009eff94[];
-extern char g_009effa0[];
+extern char german_verb_begins[]; // g_009effa0
 extern char g_009effa8[];
 extern char g_009effb4[];
 extern char g_009effc0[];
 extern char g_009effcc[];
 extern char g_009effd4[];
-extern char g_009effe0[];
+extern char german_verb_showed[]; // g_009effe0
 extern char g_009effe8[];
 extern char g_009efff0[];
-extern char g_009efff8[];
+extern char german_verb_shows[]; // g_009efff8
 extern char g_009f0000[];
 extern char g_009f000c[];
 extern char g_009f0018[];
@@ -12646,37 +12646,37 @@ extern char g_009f005c[];
 extern char g_009f0068[];
 extern char g_009f0070[];
 extern char g_009f007c[];
-extern char g_009f0088[];
+extern char german_verb_played[]; // g_009f0088
 extern char g_009f0090[];
 extern char g_009f0098[];
-extern char g_009f00a0[];
+extern char german_verb_met[]; // g_009f00a0
 extern char g_009f00a8[];
 extern char g_009f00b0[];
-extern char g_009f00bc[];
+extern char german_verb_meets[]; // g_009f00bc
 extern char g_009f00c4[];
 extern char g_009f00cc[];
-extern char g_009f00d8[];
+extern char german_verb_won[]; // g_009f00d8
 extern char g_009f00e0[];
 extern char g_009f00e8[];
-extern char g_009f00f0[];
+extern char german_verb_was[]; // g_009f00f0
 extern char g_009f00f4[];
 extern char g_009f00fc[];
-extern char g_009f0104[];
+extern char german_verb_built[]; // g_009f0104
 extern char g_009f010c[];
 extern char g_009f0114[];
-extern char g_009f011c[];
+extern char german_verb_builds[]; // g_009f011c
 extern char g_009f0124[];
 extern char g_009f0130[];
-extern char g_009f013c[];
+extern char german_verb_tries[]; // g_009f013c
 extern char g_009f0148[];
 extern char g_009f0154[];
-extern char g_009f0160[];
+extern char german_verb_brought[]; // g_009f0160
 extern char g_009f0168[];
 extern char g_009f0174[];
-extern char g_009f0180[];
+extern char german_verb_switched[]; // g_009f0180
 extern char g_009f018c[];
 extern char g_009f0194[];
-extern char g_009f019c[];
+extern char german_verb_took[]; // g_009f019c
 extern char g_009f01a4[];
 extern char g_009f01b0[];
 extern char g_009f01bc[];
@@ -12685,13 +12685,13 @@ extern char g_009f01d4[];
 extern char g_009f01e0[];
 extern char g_009f01e8[];
 extern char g_009f01f0[];
-extern char g_009f01fc[];
+extern char german_verb_led[]; // g_009f01fc
 extern char g_009f0204[];
 extern char g_009f020c[];
-extern char g_009f0218[];
+extern char german_verb_resembled[]; // g_009f0218
 extern char g_009f0220[];
 extern char g_009f022c[];
-extern char g_009f0238[];
+extern char german_verb_resembles[]; // g_009f0238
 extern char g_009f0240[];
 extern char g_009f024c[];
 extern char g_009f0258[];
@@ -12723,12 +12723,12 @@ extern char g_009f034c[];
 extern char g_009f0350[];
 extern char g_009f0354[];
 extern char g_009f035c[];
-extern char g_009f0364[];
+extern char german_verb_had[]; // g_009f0364
 extern char g_009f036c[];
 extern char g_009f037c[];
 extern char g_009f038c[];
-extern char g_009f039c[];
-extern char g_009f03a8[];
+extern char german_verb_tried[]; // g_009f039c
+extern char german_phrase_tried_the[]; // g_009f03a8
 extern char g_009f03b8[];
 extern char g_009f03c4[];
 extern char g_009f03d0[];
@@ -12841,7 +12841,7 @@ extern char g_009f079c[];
 extern char g_009f07a0[];
 extern char g_009f07a4[];
 extern char g_009f07a8[];
-extern char g_009f07b0[];
+extern char german_article[]; // g_009f07b0
 extern char g_009f07b8[];
 extern char g_009f07c0[];
 extern char g_009f07c4[];
@@ -12855,8 +12855,8 @@ extern char g_009f07f8[];
 extern char g_009f0804[];
 extern char g_009f0810[];
 extern char g_009f081c[];
-extern char g_009f0824[];
-extern char g_009f082c[];
+extern char italian_days_padded[]; // g_009f0824
+extern char italian_day_word[]; // g_009f082c
 extern char g_009f0834[];
 extern char g_009f083c[];
 extern char g_009f0848[];
@@ -12884,7 +12884,7 @@ extern char g_009f0990[];
 extern char g_009f099c[];
 extern char g_009f09a8[];
 extern char g_009f09b4[];
-extern char g_009f09c4[];
+extern char italian_matches_word[]; // g_009f09c4
 extern char g_009f09d0[];
 extern char g_009f09dc[];
 extern char g_009f09e4[];
@@ -12959,7 +12959,7 @@ extern char g_009f0d24[];
 extern char g_009f0d28[];
 extern char g_009f0d34[];
 extern char g_009f0d40[];
-extern char g_009f0d4c[];
+extern char italian_qualified_word[]; // g_009f0d4c
 extern char g_009f0d58[];
 extern char g_009f0d60[];
 extern char g_009f0d68[];
@@ -13104,8 +13104,8 @@ extern char g_009f12c0[];
 extern char g_009f12d4[];
 extern char g_009f12e8[];
 extern char g_009f12f8[];
-extern char g_009f1308[];
-extern char g_009f130c[];
+extern char single_space_text[]; // g_009f1308
+extern char article_la_padded[]; // g_009f130c
 extern char g_009f1310[];
 extern char g_009f1318[];
 extern char g_009f1320[];
@@ -13151,18 +13151,18 @@ extern char g_009f148c[];
 extern char g_009f1494[];
 extern char g_009f149c[];
 extern char g_009f14a8[];
-extern char g_009f14b0[];
+extern char article_la_capital_padded[]; // g_009f14b0
 extern char g_009f14b4[];
 extern char g_009f14b8[];
-extern char g_009f14bc[];
-extern char g_009f14c0[];
+extern char article_la_bare[]; // g_009f14bc
+extern char preposition_de_padded[]; // g_009f14c0
 extern char g_009f14c4[];
 extern char g_009f14c8[];
-extern char g_009f14d4[];
-extern char g_009f14d8[];
+extern char article_le_padded[]; // g_009f14d4
+extern char article_l_elided[]; // g_009f14d8
 extern char g_009f14dc[];
-extern char g_009f14e8[];
-extern char g_009f14ec[];
+extern char article_le_capital_padded[]; // g_009f14e8
+extern char article_l_elided_capital[]; // g_009f14ec
 extern char g_009f14f0[];
 extern char g_009f14fc[];
 extern char g_009f1504[];
@@ -13173,23 +13173,23 @@ extern char g_009f1520[];
 extern char g_009f152c[];
 extern char g_009f1538[];
 extern char g_009f1544[];
-extern char g_009f1548[];
+extern char preposition_en_padded[]; // g_009f1548
 extern char g_009f154c[];
 extern char g_009f1550[];
 extern char g_009f1554[];
-extern char g_009f1558[];
+extern char en_suffix_keyword[]; // g_009f1558
 extern char g_009f155c[];
 extern char g_009f1564[];
 extern char g_009f156c[];
 extern char g_009f1574[];
 extern char g_009f157c[];
-extern char g_009f1584[];
+extern char three_string_format[]; // g_009f1584
 extern char g_009f158c[];
 extern char g_009f1594[];
 extern char g_009f15a0[];
-extern char g_009f15ac[];
-extern char g_009f15b8[];
-extern char g_009f15c0[];
+extern char concacaf_name[]; // g_009f15ac
+extern char fifa_name[]; // g_009f15b8
+extern char lower_case_keyword[]; // g_009f15c0
 extern char g_009f15c8[];
 extern char g_009f15cc[];
 extern char g_009f15d0[];
@@ -13198,8 +13198,8 @@ extern char g_009f15d8[];
 extern char g_009f15dc[];
 extern char g_009f15e0[];
 extern char g_009f15e4[];
-extern char g_009f15e8[];
-extern char g_009f15ec[];
+extern char capital_s_suffix[]; // g_009f15e8
+extern char upper_case_keyword[]; // g_009f15ec
 extern char league_source[]; // g_009f15f4
 extern char g_009f1624[];
 extern char league_stage_source[]; // g_009f1630
@@ -13375,7 +13375,7 @@ extern char g_009f95fc[];
 extern char g_009f96f4[];
 extern char g_009f9788[];
 extern char g_009f9850[];
-extern char g_009f9920[];
+extern char board_extreme_verdict_text[]; // g_009f9920
 extern char g_009f998c[];
 extern char g_009f9a28[];
 extern char g_009f9ac8[];
@@ -13492,14 +13492,14 @@ extern char g_00a0036c[];
 extern char g_00a00438[];
 extern char g_00a004f8[];
 extern char g_00a005c0[];
-extern char g_00a00684[];
+extern char board_hoping_text[]; // g_00a00684
 extern char g_00a00750[];
 extern char g_00a0081c[];
 extern char g_00a00910[];
 extern char g_00a009f4[];
 extern char g_00a00a60[];
 extern char g_00a00acc[];
-extern char g_00a00b34[];
+extern char board_hoping_text_2[]; // g_00a00b34
 extern char g_00a00ba4[];
 extern char g_00a00c18[];
 extern char g_00a00cb0[];
@@ -14002,10 +14002,10 @@ extern char g_00a14af0[];
 extern char g_00a14c18[];
 extern char g_00a14d30[];
 extern char g_00a14e5c[];
-extern s32 g_00a14f54;
+extern s32 current_nation_index; // g_00a14f54
 extern s8 g_00a14f58;
 extern char g_00a14f5c[];
-extern char g_00a14f84[];
+extern char player_placeholder_text[]; // g_00a14f84
 extern char g_00a14f88[];
 extern char g_00a14fa4[];
 extern char g_00a14fb8[];
@@ -14066,28 +14066,28 @@ extern char g_00a156a0[];
 extern char g_00a156c8[];
 extern char g_00a156e8[];
 extern char g_00a156f4[];
-extern s32 g_00a15704;
+extern s32 quick_sim_flag; // g_00a15704
 extern char match_day_source[]; // g_00a15708
 extern char g_00a15734[];
 extern char g_00a157b4[];
 extern u8 g_00a15850[];
 extern s8 g_00a15854;
-extern char g_00a15858[];
+extern char away_players_error_text[]; // g_00a15858
 extern char match_eng_source[]; // g_00a15884
-extern char g_00a158b0[];
+extern char home_players_error_text[]; // g_00a158b0
 extern char g_00a158dc[];
 extern char g_00a158ec[];
 extern char g_00a158f8[];
-extern char g_00a15934[];
-extern char g_00a1593c[];
-extern char g_00a1594c[];
+extern char not_set_text[]; // g_00a15934
+extern char attacking_352_formation_name[]; // g_00a1593c
+extern char formation_343_text[]; // g_00a1594c
 extern char g_00a15954[];
-extern s32 g_00a1599c;
+extern s32 commentary_language_cache; // g_00a1599c
 extern char g_00a159a0[];
 extern char g_00a159ac[];
 extern char match_events_source[]; // g_00a159b0
 extern char commentary_format[]; // g_00a159e0
-extern char g_00a159ec[];
+extern char referee_title_format[]; // g_00a159ec
 extern char commentary_format_2[]; // g_00a15a14
 extern char commentary_format_3[]; // g_00a15a20
 extern char g_00a15a48[];
@@ -14118,7 +14118,7 @@ extern u8 position_selection_scores[]; // g_00a15d50
 extern char match_man_source[]; // g_00a15da4
 extern char g_00a15dd0[];
 extern char g_00a15e10[];
-extern u8 distance_table[]; // g_00a15e44
+extern Row36 distance_table[]; // g_00a15e44
 extern char g_00a15ff4[];
 extern char match_pl_source[]; // g_00a16058
 extern char g_00a16084[];
@@ -14137,14 +14137,14 @@ extern char g_00a161d0[];
 extern char match_screens_source[]; // g_00a161d4
 extern char g_00a16204[];
 extern char g_00a16210[];
-extern char g_00a16248[];
-extern char g_00a16284[];
+extern char international_competition_text[]; // g_00a16248
+extern char world_cup_text[]; // g_00a16284
 extern char g_00a16290[];
 extern char g_00a162b0[];
 extern char g_00a162d0[];
 extern char g_00a162f0[];
-extern char g_00a16310[];
-extern char g_00a1631c[];
+extern char reserves_competition_text[]; // g_00a16310
+extern char friendlies_competition_text[]; // g_00a1631c
 extern char g_00a16328[];
 extern char g_00a16354[];
 extern char club_name_format[]; // g_00a16364
@@ -14159,10 +14159,10 @@ extern char g_00a16400[];
 extern char g_00a16408[];
 extern char g_00a16414[];
 extern char club_name_format_2[]; // g_00a16428
-extern char g_00a16440[];
-extern char g_00a16444[];
+extern char forward_button_text[]; // g_00a16440
+extern char back_button_text[]; // g_00a16444
 extern char g_00a16448[];
-extern char g_00a16454[];
+extern char aggregate_score_format[]; // g_00a16454
 extern char g_00a16478[];
 extern char g_00a164a4[];
 extern char g_00a164c4[];
@@ -14194,7 +14194,7 @@ extern char g_00a16770[];
 extern char g_00a1677c[];
 extern char g_00a16788[];
 extern char g_00a167a0[];
-extern char g_00a167b8[];
+extern char full_time_text[]; // g_00a167b8
 extern char g_00a167e0[];
 extern char g_00a167ec[];
 extern char g_00a167f8[];
@@ -14218,14 +14218,14 @@ extern char g_00a16924[];
 extern char g_00a16944[];
 extern char g_00a16968[];
 extern char g_00a16988[];
-extern char g_00a169a8[];
-extern char g_00a169cc[];
+extern char shots_on_target_label[]; // g_00a169a8
+extern char shots_label[]; // g_00a169cc
 extern char g_00a169e8[];
 extern char g_00a16a08[];
-extern char g_00a16a2c[];
-extern char g_00a16a40[];
-extern char g_00a16a54[];
-extern char g_00a16a68[];
+extern char shirt_on_minute_format[]; // g_00a16a2c
+extern char shirt_sub_minute_format[]; // g_00a16a40
+extern char shirt_off_minute_format[]; // g_00a16a54
+extern char shirt_injured_minute_format[]; // g_00a16a68
 extern char g_00a16a7c[];
 extern char g_00a16a90[];
 extern char g_00a16ac8[];
@@ -14252,14 +14252,14 @@ extern char g_00a16d0c[];
 extern char g_00a16d10[];
 extern char g_00a16d14[];
 extern char g_00a16d1c[];
-extern char g_00a16d24[];
-extern char g_00a16d34[];
+extern char continue_button_text[]; // g_00a16d24
+extern char waiting_text[]; // g_00a16d34
 extern char g_00a16d48[];
 extern char g_00a16d54[];
 extern char g_00a16d5c[];
 extern char g_00a16d6c[];
 extern char g_00a16d7c[];
-extern char g_00a16d8c[];
+extern char waiting_text_2[]; // g_00a16d8c
 extern char g_00a16d94[];
 extern char g_00a16db4[];
 extern char g_00a16dcc[];
@@ -14310,9 +14310,9 @@ extern char g_00a17a9c[];
 extern char tactics_warning_format[]; // g_00a17af4
 extern char tactics_warning_format_2[]; // g_00a17b18
 extern char tactics_warning_format_3[]; // g_00a17b40
-extern char g_00a17b64[];
+extern char team_selection_title[]; // g_00a17b64
 extern char g_00a17b74[];
-extern char g_00a17b88[];
+extern char match_stats_file_name[]; // g_00a17b88
 extern char match_stats_source[]; // g_00a17ba0
 extern char g_00a17bd0[];
 extern u8 g_00a17be0[];
@@ -14376,14 +14376,14 @@ extern char g_00a19644[];
 extern char g_00a196d0[];
 extern char g_00a1975c[];
 extern char g_00a197c4[];
-extern char g_00a1984c[];
+extern char grievance_manager_text_1[]; // g_00a1984c
 extern char g_00a198d8[];
-extern char g_00a1996c[];
+extern char grievance_manager_text_2[]; // g_00a1996c
 extern char g_00a199ec[];
-extern char g_00a19a70[];
-extern char g_00a19b10[];
-extern char g_00a19b94[];
-extern char g_00a19c1c[];
+extern char manager_told_president_text[]; // g_00a19a70
+extern char grievance_manager_text_3[]; // g_00a19b10
+extern char grievance_manager_text_4[]; // g_00a19b94
+extern char grievance_manager_text_5[]; // g_00a19c1c
 extern char g_00a19ca0[];
 extern char g_00a19d2c[];
 extern char g_00a19e14[];
@@ -14399,7 +14399,7 @@ extern char g_00a1a440[];
 extern char g_00a1a4e8[];
 extern char g_00a1a580[];
 extern char g_00a1a5ec[];
-extern char g_00a1a65c[];
+extern char grievance_losing_text[]; // g_00a1a65c
 extern char g_00a1a6ac[];
 extern char g_00a1a714[];
 extern char g_00a1a77c[];
@@ -14419,13 +14419,13 @@ extern char g_00a1acdc[];
 extern char g_00a1ad78[];
 extern char g_00a1ae44[];
 extern char g_00a1ae98[];
-extern char g_00a1aefc[];
+extern char grievance_player_text_1[]; // g_00a1aefc
 extern char g_00a1af60[];
 extern char g_00a1afa4[];
-extern char g_00a1b008[];
+extern char grievance_player_text_2[]; // g_00a1b008
 extern char g_00a1b074[];
 extern char g_00a1b0d0[];
-extern char g_00a1b14c[];
+extern char grievance_utility_text[]; // g_00a1b14c
 extern char g_00a1b18c[];
 extern char g_00a1b1fc[];
 extern char g_00a1b268[];
@@ -14543,16 +14543,16 @@ extern char g_00a211e0[];
 extern char g_00a212ac[];
 extern char g_00a213f4[];
 extern char g_00a2151c[];
-extern char g_00a21684[];
+extern char club_name_tag_1[]; // g_00a21684
 extern char g_00a216d0[];
 extern char g_00a21834[];
 extern char g_00a21998[];
 extern char g_00a21acc[];
 extern char g_00a21bdc[];
 extern char g_00a21cb4[];
-extern char g_00a21d74[];
-extern char g_00a21dc0[];
-extern char g_00a21e0c[];
+extern char club_name_tag_2[]; // g_00a21d74
+extern char club_name_tag_3[]; // g_00a21dc0
+extern char club_name_paragraph_format[]; // g_00a21e0c
 extern char g_00a21e60[];
 extern char g_00a21f7c[];
 extern char g_00a22094[];
@@ -14585,27 +14585,27 @@ extern char g_00a23d38[];
 extern char g_00a23e0c[];
 extern char g_00a23efc[];
 extern char g_00a23ffc[];
-extern char g_00a24110[];
-extern char g_00a2413c[];
-extern char g_00a24144[];
-extern char g_00a24174[];
-extern char g_00a24184[];
-extern char g_00a241b0[];
-extern char g_00a241bc[];
-extern char g_00a241f4[];
-extern char g_00a24208[];
-extern char g_00a24238[];
-extern char g_00a24250[];
-extern char g_00a24284[];
-extern char g_00a24294[];
-extern char g_00a242cc[];
+extern char nationality_website_format[]; // g_00a24110
+extern char website_outlet_name[]; // g_00a2413c
+extern char nationality_sports_paper_format[]; // g_00a24144
+extern char sports_paper_outlet_name[]; // g_00a24174
+extern char nationality_magazine_format[]; // g_00a24184
+extern char magazine_outlet_name[]; // g_00a241b0
+extern char nationality_local_radio_format[]; // g_00a241bc
+extern char local_radio_outlet_name[]; // g_00a241f4
+extern char nationality_radio_station_format[]; // g_00a24208
+extern char national_radio_outlet_name[]; // g_00a24238
+extern char nationality_local_paper_format[]; // g_00a24250
+extern char local_newspaper_outlet_name[]; // g_00a24284
+extern char nationality_national_paper_format[]; // g_00a24294
+extern char national_newspaper_outlet_name[]; // g_00a242cc
 extern char g_00a242e0[];
-extern char g_00a242f0[];
+extern char player_thanks_text[]; // g_00a242f0
 extern char g_00a24328[];
 extern char g_00a24364[];
 extern char g_00a24384[];
 extern char g_00a243bc[];
-extern char g_00a243f8[];
+extern char player_private_meeting_text[]; // g_00a243f8
 extern char g_00a24474[];
 extern char g_00a244d8[];
 extern char g_00a24638[];
@@ -14708,7 +14708,7 @@ extern char g_00a2773c[];
 extern char g_00a27770[];
 extern char g_00a27798[];
 extern char g_00a277c8[];
-extern char g_00a27808[];
+extern char no_comment_text[]; // g_00a27808
 extern char g_00a27814[];
 extern char g_00a27874[];
 extern char g_00a278d8[];
@@ -14723,7 +14723,7 @@ extern char g_00a27c14[];
 extern char g_00a27c6c[];
 extern char g_00a27cd8[];
 extern char g_00a27d38[];
-extern char g_00a27db0[];
+extern char board_confidence_text[]; // g_00a27db0
 extern char g_00a27e28[];
 extern char g_00a27eb0[];
 extern char g_00a27f34[];
@@ -14792,7 +14792,7 @@ extern char g_00a2b220[];
 extern char g_00a2b2e4[];
 extern char g_00a2b39c[];
 extern char g_00a2b450[];
-extern char g_00a2b504[];
+extern char club_spokesman_text[]; // g_00a2b504
 extern char g_00a2b5f4[];
 extern char g_00a2b6a4[];
 extern char g_00a2b74c[];
@@ -15033,7 +15033,7 @@ extern char g_00a35dbc[];
 extern char g_00a35dec[];
 extern char g_00a35e04[];
 extern char g_00a35e28[];
-extern char g_00a35e50[];
+extern char fans_concern_text[]; // g_00a35e50
 extern char g_00a35e84[];
 extern char g_00a35eb8[];
 extern char g_00a35ee0[];
@@ -15284,12 +15284,12 @@ extern char g_00a3e2e8[];
 extern char g_00a3e400[];
 extern char g_00a3e54c[];
 extern char g_00a3e5f4[];
-extern char g_00a3e6b4[];
+extern char player_praise_text_1[]; // g_00a3e6b4
 extern char g_00a3e77c[];
 extern char g_00a3e8c8[];
 extern char g_00a3e980[];
 extern char g_00a3ea64[];
-extern char g_00a3eb20[];
+extern char player_praise_text_2[]; // g_00a3eb20
 extern char g_00a3ebe4[];
 extern char g_00a3ed14[];
 extern char g_00a3ee64[];
@@ -15305,11 +15305,11 @@ extern char g_00a3fb20[];
 extern char g_00a3fc3c[];
 extern char g_00a3fd7c[];
 extern char g_00a3fef0[];
-extern char g_00a3ff94[];
+extern char country_played_out_text[]; // g_00a3ff94
 extern char g_00a400e8[];
 extern char g_00a40168[];
 extern char g_00a40214[];
-extern char g_00a40290[];
+extern char country_saw_off_text[]; // g_00a40290
 extern char g_00a403ec[];
 extern char g_00a40530[];
 extern char g_00a40608[];
@@ -15878,7 +15878,7 @@ extern char g_00a59f70[];
 extern char g_00a5a080[];
 extern char g_00a5a1ec[];
 extern char g_00a5a304[];
-extern s8 g_00a5a390;
+extern s8 is_match_engine_enabled; // g_00a5a390
 extern char g_00a5a394[];
 extern char g_00a5a3c0[];
 extern char g_00a5a3d0[];
@@ -15887,7 +15887,7 @@ extern char g_00a5a3f0[];
 extern char g_00a5a418[];
 extern char g_00a5a42c[];
 extern char g_00a5a458[];
-extern char g_00a5a46c[];
+extern char game_settings_text[]; // g_00a5a46c
 extern char g_00a5a47c[];
 extern char g_00a5a48c[];
 extern char g_00a5a4b4[];
@@ -16342,16 +16342,16 @@ extern char g_00a69414[];
 extern char g_00a6941c[];
 extern char g_00a69424[];
 extern char g_00a69434[];
-extern char g_00a6943c[];
+extern char negotiate_action_label[]; // g_00a6943c
 extern char g_00a69448[];
 extern char g_00a69454[];
-extern char g_00a69488[];
+extern char respond_action_label[]; // g_00a69488
 extern char g_00a69490[];
 extern char g_00a6949c[];
 extern char g_00a694ac[];
 extern char g_00a694dc[];
 extern char g_00a694e8[];
-extern char g_00a694f4[];
+extern char news_headline_format[]; // g_00a694f4
 extern char g_00a694fc[];
 extern char g_00a69504[];
 extern char g_00a69518[];
@@ -16408,7 +16408,7 @@ extern char g_00a69d24[];
 extern char g_00a69d9c[];
 extern char g_00a69e4c[];
 extern char g_00a69f14[];
-extern char g_00a69fb4[];
+extern char delete_button_text[]; // g_00a69fb4
 extern char g_00a69fbc[];
 extern char g_00a69fd0[];
 extern char g_00a69fe4[];
@@ -16450,7 +16450,7 @@ extern u8 g_00a6a3f0[];
 extern char g_00a6a400[];
 extern char g_00a6a458[];
 extern char g_00a6a48c[];
-extern char g_00a6a4e0[];
+extern char physio_report_format[]; // g_00a6a4e0
 extern char g_00a6a4ec[];
 extern char g_00a6a5a8[];
 extern char g_00a6a66c[];
@@ -16567,7 +16567,7 @@ extern char g_00a6b834[];
 extern char g_00a6b83c[];
 extern char g_00a6b840[];
 extern char g_00a6b848[];
-extern char g_00a6b868[];
+extern char player_config_error_text[]; // g_00a6b868
 extern char g_00a6b89c[];
 extern char g_00a6b8b4[];
 extern char g_00a6b8dc[];
@@ -16601,7 +16601,7 @@ extern char g_00a6bed4[];
 extern char config_line_format[]; // g_00a6bf0c
 extern char g_00a6bf18[];
 extern char g_00a6bf54[];
-extern char g_00a6bf94[];
+extern char none_keyword[]; // g_00a6bf94
 extern char player_regen_source[]; // g_00a6bf9c
 extern char g_00a6bfcc[];
 extern char g_00a6bfec[];
@@ -16655,7 +16655,7 @@ extern char g_00a6df18[];
 extern char g_00a6e000[];
 extern char g_00a6e04c[];
 extern char g_00a6e09c[];
-extern char g_00a6e164[];
+extern char retirement_news_format[]; // g_00a6e164
 extern char g_00a6e1b8[];
 extern char g_00a6e1f0[];
 extern char g_00a6e224[];
@@ -16831,7 +16831,7 @@ extern char g_00a74854[];
 extern char g_00a74920[];
 extern char g_00a74a08[];
 extern char g_00a74aec[];
-extern char g_00a74bd0[];
+extern char reserve_squad_word[]; // g_00a74bd0
 extern char g_00a74bd8[];
 extern char g_00a74cb0[];
 extern char g_00a74d84[];
@@ -16969,14 +16969,14 @@ extern char g_00a7828c[];
 extern char g_00a78298[];
 extern char g_00a782a0[];
 extern char g_00a782a8[];
-extern char g_00a782b0[];
+extern char formation_442_text[]; // g_00a782b0
 extern char g_00a782b8[];
 extern char g_00a782c0[];
 extern char g_00a782d0[];
 extern char g_00a782f4[];
 extern char g_00a78300[];
 extern char player_stats_source[]; // g_00a78310
-extern char g_00a78340[];
+extern char stats_history_file_name[]; // g_00a78340
 extern char g_00a7835c[];
 extern char g_00a78368[];
 extern char g_00a783a4[];
@@ -16985,22 +16985,22 @@ extern char rating_format[]; // g_00a7841c
 extern char g_00a78420[];
 extern char g_00a78428[];
 extern char g_00a7842c[];
-extern char g_00a78434[];
+extern char average_rating_label[]; // g_00a78434
 extern char g_00a7843c[];
 extern char g_00a78440[];
 extern char g_00a78444[];
 extern char g_00a7844c[];
 extern char g_00a78454[];
-extern char g_00a7845c[];
-extern char g_00a78464[];
-extern char g_00a78490[];
+extern char assists_label[]; // g_00a7845c
+extern char goals_conceded_label[]; // g_00a78464
+extern char goals_column_heading[]; // g_00a78490
 extern char g_00a78494[];
 extern char average_format[]; // g_00a7849c
 extern char percentage_format[]; // g_00a784a8
 extern char g_00a784b4[];
 extern char g_00a784c0[];
-extern char g_00a784d0[];
-extern char g_00a784d8[];
+extern char pair_of_numbers_format[]; // g_00a784d0
+extern char new_history_file_name[]; // g_00a784d8
 extern char g_00a784e8[];
 extern char g_00a784fc[];
 extern char source_file_path_4[]; // g_00a7853c
@@ -17018,16 +17018,16 @@ extern char por_second_b_source[]; // g_00a78798
 extern char por_super_source[]; // g_00a787d4
 extern char portugal_awards_source[]; // g_00a7880c
 extern char g_00a78844[];
-extern char g_00a78880[];
+extern char dashed_separator_line[]; // g_00a78880
 extern char g_00a78884[];
 extern char g_00a788ec[];
-extern char g_00a78950[];
+extern char equals_separator_line[]; // g_00a78950
 extern char g_00a789b4[];
-extern char g_00a789bc[];
+extern char report_star_divider[]; // g_00a789bc
 extern char g_00a78a20[];
 extern char print_file_path[]; // g_00a78a40
 extern char printouts_source[]; // g_00a78a50
-extern char g_00a78a7c[];
+extern char report_dash_divider[]; // g_00a78a7c
 extern char g_00a78ae0[];
 extern char g_00a78b40[];
 extern char g_00a78b64[];
@@ -17077,7 +17077,7 @@ extern char g_00a793c8[];
 extern char g_00a793d4[];
 extern char g_00a793d8[];
 extern char g_00a793e0[];
-extern char g_00a793ec[];
+extern char pundit_file_name[]; // g_00a793ec
 extern char g_00a793f8[];
 extern char g_00a79404[];
 extern char g_00a79410[];
@@ -17094,8 +17094,8 @@ extern char g_00a79488[];
 extern char g_00a79490[];
 extern char g_00a79498[];
 extern char g_00a794a8[];
-extern char g_00a794b8[];
-extern char g_00a794cc[];
+extern char football_magazine_outlet[]; // g_00a794b8
+extern char radio_station_outlet[]; // g_00a794cc
 extern char rb_argentina_source[]; // g_00a794dc
 extern char rb_asia_source[]; // g_00a79518
 extern char rb_australia_source[]; // g_00a79550
@@ -17166,7 +17166,7 @@ extern char record_utils_source[]; // g_00a7a088
 extern char g_00a7a0b8[];
 extern char g_00a7a0d0[];
 extern char g_00a7a0d8[];
-extern char g_00a7a0ec[];
+extern char one_week_text[]; // g_00a7a0ec
 extern char g_00a7a0f4[];
 extern char g_00a7a108[];
 extern char g_00a7a110[];
@@ -17303,13 +17303,13 @@ extern char g_00a7dccc[];
 extern char g_00a7dcf8[];
 extern char g_00a7dd2c[];
 extern char g_00a7dd5c[];
-extern char g_00a7dd74[];
-extern char g_00a7dd84[];
-extern char g_00a7dd94[];
+extern char staff_search_title[]; // g_00a7dd74
+extern char player_search_title[]; // g_00a7dd84
+extern char short_list_title[]; // g_00a7dd94
 extern char g_00a7dda0[];
 extern char scrman_source_2[]; // g_00a7ddbc
 extern char g_00a7dde4[];
-extern char g_00a7de14[];
+extern char local_player_reason_text[]; // g_00a7de14
 extern char g_00a7de24[];
 extern char g_00a7de30[];
 extern char g_00a7de44[];
@@ -17327,7 +17327,7 @@ extern char g_00a7df1c[];
 extern char g_00a7df24[];
 extern char g_00a7df2c[];
 extern char search_filters_source[]; // g_00a7df38
-extern u8 g_00a7df6c[];
+extern u8 search_column_ids[]; // g_00a7df6c
 extern u8 search_columns[]; // g_00a7df78
 extern u8 g_00a7df84[];
 extern u8 g_00a7df90[];
@@ -17357,13 +17357,13 @@ extern char g_00a7e1ac[];
 extern char g_00a7e1b4[];
 extern char g_00a7e1bc[];
 extern char g_00a7e1c4[];
-extern char g_00a7e1d4[];
-extern char g_00a7e1d8[];
+extern char mat_column_heading[]; // g_00a7e1d4
+extern char reputation_label[]; // g_00a7e1d8
 extern char g_00a7e1e0[];
 extern char g_00a7e1e8[];
 extern char g_00a7e1f4[];
-extern char g_00a7e204[];
-extern char g_00a7e208[];
+extern char sqd_column_heading[]; // g_00a7e204
+extern char rec_column_heading[]; // g_00a7e208
 extern char g_00a7e20c[];
 extern char g_00a7e234[];
 extern char g_00a7e244[];
@@ -17407,22 +17407,22 @@ extern char g_00a7e6f8[];
 extern char g_00a7e708[];
 extern char g_00a7e710[];
 extern char g_00a7e71c[];
-extern char g_00a7e728[];
+extern char numbered_list_format[]; // g_00a7e728
 extern char g_00a7e730[];
-extern char g_00a7e768[];
+extern char reset_button_text[]; // g_00a7e768
 extern char g_00a7e770[];
 extern char g_00a7e778[];
 extern char g_00a7e780[];
 extern char g_00a7e790[];
 extern char g_00a7e7a4[];
 extern char g_00a7e7b0[];
-extern char g_00a7e7c4[];
+extern char save_as_label[]; // g_00a7e7c4
 extern char g_00a7e7cc[];
-extern char g_00a7e7dc[];
+extern char save_label[]; // g_00a7e7dc
 extern char g_00a7e7e4[];
-extern char g_00a7e7f4[];
-extern char g_00a7e7fc[];
-extern char g_00a7e80c[];
+extern char load_label[]; // g_00a7e7f4
+extern char recall_scout_title[]; // g_00a7e7fc
+extern char region_label[]; // g_00a7e80c
 extern char g_00a7e814[];
 extern char g_00a7e824[];
 extern char g_00a7e82c[];
@@ -17438,7 +17438,7 @@ extern char g_00a7e9c8[];
 extern char g_00a7e9d8[];
 extern char g_00a7ea18[];
 extern char g_00a7ea58[];
-extern char g_00a7ea98[];
+extern char changes_made_title[]; // g_00a7ea98
 extern char g_00a7eaa8[];
 extern char g_00a7eae8[];
 extern char g_00a7eafc[];
@@ -17456,11 +17456,11 @@ extern char g_00a7ed70[];
 extern char g_00a7ed84[];
 extern char g_00a7ede0[];
 extern char g_00a7edf4[];
-extern char g_00a7ee4c[];
+extern char staff_search_unsaved_text[]; // g_00a7ee4c
 extern char g_00a7ee64[];
-extern char g_00a7eeb4[];
+extern char quick_search_unsaved_text[]; // g_00a7eeb4
 extern char g_00a7eecc[];
-extern char g_00a7ef1c[];
+extern char short_list_unsaved_text[]; // g_00a7ef1c
 extern char g_00a7ef34[];
 extern char g_00a7ef80[];
 extern char g_00a7efb8[];
@@ -17474,7 +17474,7 @@ extern char g_00a7f170[];
 extern char g_00a7f1a4[];
 extern char g_00a7f208[];
 extern char g_00a7f238[];
-extern char g_00a7f29c[];
+extern char scout_search_unsaved_title[]; // g_00a7f29c
 extern char g_00a7f2b4[];
 extern char g_00a7f314[];
 extern char g_00a7f348[];
@@ -17492,39 +17492,39 @@ extern char g_00a7f5e4[];
 extern char g_00a7f61c[];
 extern char g_00a7f654[];
 extern char g_00a7f68c[];
-extern char g_00a7f6c0[];
-extern char g_00a7f6d4[];
-extern char g_00a7f6e8[];
-extern char g_00a7f6fc[];
-extern char g_00a7f710[];
-extern char g_00a7f724[];
+extern char delete_scout_search_title[]; // g_00a7f6c0
+extern char delete_staff_search_title[]; // g_00a7f6d4
+extern char delete_quick_search_title[]; // g_00a7f6e8
+extern char delete_short_list_title[]; // g_00a7f6fc
+extern char unable_to_delete_title[]; // g_00a7f710
+extern char file_locked_message[]; // g_00a7f724
 extern char g_00a7f760[];
 extern char g_00a7f794[];
 extern char g_00a7f7c8[];
 extern char g_00a7f7fc[];
-extern char g_00a7f830[];
+extern char save_scout_search_title[]; // g_00a7f830
 extern char g_00a7f844[];
-extern char g_00a7f8b8[];
+extern char save_staff_search_title[]; // g_00a7f8b8
 extern char g_00a7f8cc[];
-extern char g_00a7f940[];
+extern char save_quick_search_title[]; // g_00a7f940
 extern char g_00a7f954[];
-extern char g_00a7f9c8[];
+extern char save_short_list_title[]; // g_00a7f9c8
 extern char g_00a7f9d8[];
-extern char g_00a7fa4c[];
-extern char g_00a7fa80[];
+extern char scout_search_load_error[]; // g_00a7fa4c
+extern char staff_search_load_error[]; // g_00a7fa80
 extern char g_00a7fab4[];
 extern char g_00a7fae8[];
-extern char g_00a7fb1c[];
-extern char g_00a7fb60[];
+extern char scout_search_locked_text[]; // g_00a7fb1c
+extern char staff_search_locked_text[]; // g_00a7fb60
 extern char g_00a7fba4[];
-extern char g_00a7fbe8[];
+extern char unable_to_load_title[]; // g_00a7fbe8
 extern char g_00a7fbf8[];
-extern char g_00a7fc38[];
-extern char g_00a7fc4c[];
-extern char g_00a7fc60[];
-extern char g_00a7fc74[];
-extern char g_00a7fc84[];
-extern char g_00a7fc90[];
+extern char load_scout_search_title[]; // g_00a7fc38
+extern char load_staff_search_title[]; // g_00a7fc4c
+extern char load_quick_search_title[]; // g_00a7fc60
+extern char load_short_list_title[]; // g_00a7fc74
+extern char select_file_title[]; // g_00a7fc84
+extern char search_file_extension[]; // g_00a7fc90
 extern char g_00a7fc98[];
 extern char g_00a7fcbc[];
 extern char g_00a7fce0[];
@@ -17594,12 +17594,12 @@ extern char g_00a80110[];
 extern char g_00a80138[];
 extern char g_00a8016c[];
 extern char g_00a8019c[];
-extern s32 g_00a801bc;
+extern s32 has_unsaved_match_result; // g_00a801bc
 extern s32 g_00a801c4;
 extern char g_00a801c8[];
 extern char g_00a801d4[];
 extern char setup_source[]; // g_00a801dc
-extern char g_00a80204[];
+extern char quick_start_folder_key[]; // g_00a80204
 extern char g_00a80210[];
 extern char g_00a80220[];
 extern char g_00a80230[];
@@ -17607,14 +17607,14 @@ extern char g_00a80244[];
 extern char g_00a80258[];
 extern char g_00a8026c[];
 extern char g_00a8027c[];
-extern char g_00a80288[];
+extern char game_title_text[]; // g_00a80288
 extern char g_00a802a8[];
 extern char g_00a802c0[];
 extern char g_00a8030c[];
-extern char g_00a80340[];
+extern char auto_setup_file_name[]; // g_00a80340
 extern char g_00a80350[];
 extern char g_00a80398[];
-extern char g_00a803a4[];
+extern char quick_start_file_name[]; // g_00a803a4
 extern char quick_start_extension[]; // g_00a803b4
 extern char g_00a803bc[];
 extern char g_00a803c4[];
@@ -17624,9 +17624,9 @@ extern char g_00a803ec[];
 extern char g_00a80404[];
 extern char g_00a80418[];
 extern char g_00a8042c[];
-extern char g_00a80440[];
-extern char g_00a80470[];
-extern char g_00a80484[];
+extern char league_memory_error_text[]; // g_00a80440
+extern char out_of_memory_text[]; // g_00a80470
+extern char dont_check_ram_switch[]; // g_00a80484
 extern char g_00a80494[];
 extern char g_00a8049c[];
 extern char g_00a804ac[];
@@ -17668,7 +17668,7 @@ extern char g_00a80860[];
 extern char g_00a8086c[];
 extern char g_00a80894[];
 extern char g_00a808a8[];
-extern char g_00a80900[];
+extern char already_controlled_title[]; // g_00a80900
 extern char g_00a80914[];
 extern char g_00a80954[];
 extern char g_00a80964[];
@@ -17749,8 +17749,8 @@ extern char g_00a8127c[];
 extern char g_00a81288[];
 extern char g_00a81298[];
 extern char g_00a812a4[];
-extern char g_00a812bc[];
-extern char g_00a812c0[];
+extern char answer_no_text[]; // g_00a812bc
+extern char answer_yes_text[]; // g_00a812c0
 extern char g_00a812c4[];
 extern char g_00a812dc[];
 extern char g_00a812e8[];
@@ -17771,7 +17771,7 @@ extern char g_00a813b4[];
 extern char g_00a813c4[];
 extern char g_00a813d4[];
 extern char g_00a813e0[];
-extern char g_00a81418[];
+extern char staff_runtime_read_error[]; // g_00a81418
 extern char g_00a81450[];
 extern char g_00a81490[];
 extern char g_00a814cc[];
@@ -17835,7 +17835,7 @@ extern char g_00a821c0[];
 extern char g_00a821f4[];
 extern char g_00a8222c[];
 extern char g_00a82260[];
-extern char g_00a82294[];
+extern char competition_alloc_error_text[]; // g_00a82294
 extern char g_00a822c8[];
 extern char g_00a822fc[];
 extern char g_00a82338[];
@@ -17918,7 +17918,7 @@ extern s32 g_00a835ac;
 extern char stadium_source[]; // g_00a835b0
 extern char g_00a835e0[];
 extern char g_00a835ec[];
-extern char g_00a83608[];
+extern char max_contract_years[]; // g_00a83608
 extern char staff_contracts_source[]; // g_00a8360c
 extern char g_00a83640[];
 extern char g_00a8365c[];
@@ -18107,16 +18107,16 @@ extern char g_00a855b8[];
 extern char g_00a855cc[];
 extern char g_00a855e4[];
 extern char g_00a855f8[];
-extern char g_00a8560c[];
+extern char action_menu_label[]; // g_00a8560c
 extern char g_00a85614[];
-extern char g_00a8562c[];
+extern char vote_for_award_title[]; // g_00a8562c
 extern char g_00a8563c[];
-extern char g_00a85654[];
+extern char player_with_club_format[]; // g_00a85654
 extern char g_00a85674[];
 extern char g_00a856a0[];
 extern char g_00a856d8[];
 extern char g_00a85718[];
-extern char g_00a85738[];
+extern char player_comparison_format[]; // g_00a85738
 extern char g_00a8573c[];
 extern char g_00a85740[];
 extern char g_00a8574c[];
@@ -18139,12 +18139,12 @@ extern char g_00a858c0[];
 extern char g_00a858d0[];
 extern char g_00a858e0[];
 extern char g_00a858ec[];
-extern char g_00a858f8[];
-extern char g_00a85900[];
-extern char g_00a85904[];
-extern char g_00a8590c[];
-extern char g_00a85914[];
-extern char g_00a8591c[];
+extern char not_available_text[]; // g_00a858f8
+extern char single_star_marker[]; // g_00a85900
+extern char two_stars_suffix[]; // g_00a85904
+extern char three_stars_suffix[]; // g_00a8590c
+extern char four_stars_suffix[]; // g_00a85914
+extern char five_stars_suffix[]; // g_00a8591c
 extern char g_00a85924[];
 extern char g_00a85934[];
 extern char g_00a85980[];
@@ -18289,9 +18289,9 @@ extern char g_00a86dc8[];
 extern char g_00a86dec[];
 extern char g_00a86e0c[];
 extern char g_00a86e50[];
-extern char g_00a86e78[];
+extern char transfer_comment_loan[]; // g_00a86e78
 extern char g_00a86eb4[];
-extern char g_00a86eec[];
+extern char transfer_comment_enthusiastic[]; // g_00a86eec
 extern char g_00a86f18[];
 extern char g_00a86f4c[];
 extern char g_00a86f98[];
@@ -18388,7 +18388,7 @@ extern char g_00a881a8[];
 extern char g_00a88214[];
 extern char g_00a8822c[];
 extern char g_00a88258[];
-extern char g_00a8827c[];
+extern char transfer_comment_considering[]; // g_00a8827c
 extern char g_00a88298[];
 extern char g_00a882d0[];
 extern char g_00a882e8[];
@@ -18430,7 +18430,7 @@ extern char g_00a88a90[];
 extern char g_00a88ad0[];
 extern char g_00a88b24[];
 extern char g_00a88b68[];
-extern char g_00a88b90[];
+extern char unsettled_status_text[]; // g_00a88b90
 extern char g_00a88b9c[];
 extern char g_00a88c10[];
 extern char g_00a88c74[];
@@ -18623,7 +18623,7 @@ extern char g_00a8b124[];
 extern char g_00a8b134[];
 extern char g_00a8b144[];
 extern char g_00a8b16c[];
-extern char g_00a8b1c8[];
+extern char cannot_scout_text[]; // g_00a8b1c8
 extern char g_00a8b1e4[];
 extern char g_00a8b224[];
 extern char g_00a8b23c[];
@@ -18645,22 +18645,22 @@ extern char swe_prm_source[]; // g_00a8b578
 extern char swe_second_source[]; // g_00a8b5b0
 extern char g_00a8b5ec[];
 extern char g_00a8b624[];
-extern char g_00a8b62c[];
+extern char formation_532_attacking_name[]; // g_00a8b62c
 extern char g_00a8b63c[];
-extern char g_00a8b658[];
+extern char formation_532_defensive_name[]; // g_00a8b658
 extern char g_00a8b668[];
 extern char g_00a8b684[];
 extern char g_00a8b694[];
 extern char g_00a8b6a4[];
 extern char g_00a8b6b4[];
 extern char g_00a8b6c8[];
-extern char g_00a8b6e4[];
+extern char formation_352_defensive_name[]; // g_00a8b6e4
 extern char g_00a8b6f4[];
 extern char g_00a8b710[];
-extern char g_00a8b720[];
+extern char formation_442_diamond_name[]; // g_00a8b720
 extern char g_00a8b730[];
-extern char g_00a8b748[];
-extern char g_00a8b758[];
+extern char formation_442_attacking_name[]; // g_00a8b748
+extern char formation_442_defensive_name[]; // g_00a8b758
 extern char g_00a8b768[];
 extern char g_00a8b784[];
 extern char g_00a8b794[];
@@ -18711,14 +18711,14 @@ extern char g_00a8bbfc[];
 extern char g_00a8bc1c[];
 extern char g_00a8bc3c[];
 extern char g_00a8bc58[];
-extern char g_00a8bc78[];
-extern char g_00a8bc98[];
-extern char g_00a8bcb8[];
+extern char tackling_hard_label[]; // g_00a8bc78
+extern char tackling_easy_label[]; // g_00a8bc98
+extern char tackling_normal_label[]; // g_00a8bcb8
 extern char g_00a8bcd8[];
-extern char g_00a8bcf8[];
-extern char g_00a8bd24[];
-extern char g_00a8bd50[];
-extern char g_00a8bd7c[];
+extern char passing_long_label[]; // g_00a8bcf8
+extern char passing_direct_label[]; // g_00a8bd24
+extern char passing_short_label[]; // g_00a8bd50
+extern char passing_mixed_label[]; // g_00a8bd7c
 extern char g_00a8bda8[];
 extern char g_00a8bdd4[];
 extern char g_00a8bddc[];
@@ -18746,15 +18746,15 @@ extern char g_00a8befc[];
 extern char g_00a8bf08[];
 extern char g_00a8bf18[];
 extern char g_00a8bf28[];
-extern char g_00a8bf34[];
-extern char g_00a8bf40[];
-extern char g_00a8bf4c[];
+extern char pressing_heading_text[]; // g_00a8bf34
+extern char tackling_heading_text[]; // g_00a8bf40
+extern char passing_heading_text[]; // g_00a8bf4c
 extern char g_00a8bf58[];
 extern char g_00a8bf68[];
 extern char g_00a8bf78[];
 extern char g_00a8bf84[];
 extern char g_00a8bf94[];
-extern char g_00a8bfa4[];
+extern char team_instructions_title[]; // g_00a8bfa4
 extern char g_00a8bfb8[];
 extern char g_00a8bffc[];
 extern char g_00a8c00c[];
@@ -18762,20 +18762,20 @@ extern char g_00a8c060[];
 extern char g_00a8c074[];
 extern char g_00a8c0c8[];
 extern char g_00a8c0d0[];
-extern char g_00a8c11c[];
+extern char formation_not_saved_text[]; // g_00a8c11c
 extern char g_00a8c130[];
 extern char g_00a8c184[];
-extern char g_00a8c1b8[];
+extern char delete_formation_title[]; // g_00a8c1b8
 extern char g_00a8c1cc[];
 extern char g_00a8c1e8[];
 extern char g_00a8c224[];
-extern char g_00a8c254[];
+extern char save_formation_title[]; // g_00a8c254
 extern char g_00a8c264[];
 extern char g_00a8c2dc[];
 extern char g_00a8c2f4[];
 extern char g_00a8c32c[];
-extern char g_00a8c360[];
-extern char g_00a8c3a0[];
+extern char formation_locked_message[]; // g_00a8c360
+extern char load_formation_title[]; // g_00a8c3a0
 extern char tactics_file_extension[]; // g_00a8c3b0
 extern char g_00a8c3b8[];
 extern char g_00a8c3d0[];
@@ -18801,7 +18801,7 @@ extern char g_00a8c5ec[];
 extern char g_00a8c64c[];
 extern char g_00a8c6a8[];
 extern char tcpip_source[]; // g_00a8c6d4
-extern char g_00a8c6fc[];
+extern char loopback_address_text[]; // g_00a8c6fc
 extern char g_00a8c708[];
 extern char g_00a8c728[];
 extern char g_00a8c730[];
@@ -18859,10 +18859,10 @@ extern char g_00a8d20c[];
 extern char g_00a8d220[];
 extern char g_00a8d270[];
 extern char g_00a8d28c[];
-extern char g_00a8d2c8[];
+extern char save_training_schedule_title[]; // g_00a8d2c8
 extern char g_00a8d2e0[];
 extern char g_00a8d318[];
-extern char g_00a8d354[];
+extern char load_training_schedule_title[]; // g_00a8d354
 extern char schedule_file_extension[]; // g_00a8d36c
 extern char g_00a8d374[];
 extern char g_00a8d3a0[];
@@ -19029,7 +19029,7 @@ extern char g_00a90e3c[];
 extern char g_00a90f08[];
 extern char g_00a90f8c[];
 extern char g_00a9101c[];
-extern char g_00a910ec[];
+extern char club_desperate_offer_text[]; // g_00a910ec
 extern char g_00a911b4[];
 extern char g_00a91260[];
 extern char g_00a91314[];
@@ -19044,9 +19044,9 @@ extern char g_00a91870[];
 extern char g_00a91980[];
 extern char g_00a91a80[];
 extern char g_00a91afc[];
-extern char g_00a91ba0[];
-extern char g_00a91bc0[];
-extern char g_00a91c40[];
+extern char player_number_format[]; // g_00a91ba0
+extern char offer_players_list_text[]; // g_00a91bc0
+extern char offer_two_players_text[]; // g_00a91c40
 extern char g_00a91c98[];
 extern char g_00a91cd4[];
 extern char g_00a91d28[];
@@ -19182,9 +19182,9 @@ extern char g_00a96a90[];
 extern char g_00a96ae4[];
 extern char g_00a96b3c[];
 extern char g_00a96b90[];
-extern char g_00a96bb4[];
+extern char club_name_tag_4[]; // g_00a96bb4
 extern char g_00a96bf8[];
-extern char g_00a96c38[];
+extern char club_name_tag_5[]; // g_00a96c38
 extern char g_00a96c7c[];
 extern char g_00a96ca8[];
 extern char g_00a96cfc[];
@@ -19370,20 +19370,20 @@ extern char g_00a9e34c[];
 extern char g_00a9e368[];
 extern char g_00a9e388[];
 extern char g_00a9e3a0[];
-extern char g_00a9e3b4[];
-extern char g_00a9e3bc[];
-extern char g_00a9e3c4[];
+extern char delay_button_label[]; // g_00a9e3b4
+extern char accept_button_text[]; // g_00a9e3bc
+extern char reject_button_label[]; // g_00a9e3c4
 extern char g_00a9e3cc[];
 extern char g_00a9e3d8[];
 extern char g_00a9e3e4[];
-extern char g_00a9e3e8[];
+extern char negotiated_bid_label[]; // g_00a9e3e8
 extern char g_00a9e3f8[];
 extern char g_00a9e414[];
 extern char g_00a9e448[];
 extern char g_00a9e468[];
 extern char g_00a9e498[];
 extern char g_00a9e4b0[];
-extern char g_00a9e4c8[];
+extern char contract_months_format[]; // g_00a9e4c8
 extern char g_00a9e4e8[];
 extern char g_00a9e500[];
 extern char g_00a9e510[];
@@ -19514,7 +19514,7 @@ extern char g_00aa0fe8[];
 extern char g_00aa1020[];
 extern char g_00aa107c[];
 extern char g_00aa1140[];
-extern char g_00aa1170[];
+extern char trial_weeks_format[]; // g_00aa1170
 extern char g_00aa118c[];
 extern char g_00aa119c[];
 extern char g_00aa11cc[];
@@ -19578,7 +19578,7 @@ extern char usa_open_cup_source[]; // g_00aa20e0
 extern char g_00aa211c[];
 extern u8 g_00aa2154[];
 extern u8 g_00aa2155[];
-extern u8 g_00aa2156[];
+extern u8 accent_strip_entries[]; // g_00aa2156
 extern char random_table[]; // g_00aa2454
 extern char g_00ad4130[];
 extern char utils_source[]; // g_00ad4134
@@ -19780,7 +19780,7 @@ extern u8 g_00ad6bfc[];
 extern s32 g_00ad6c14;
 extern double g_00ad6c20;
 extern u8 g_00ad6c28[];
-extern s32 g_00ad6c30;
+extern s32 rng_seed; // g_00ad6c30
 extern s32 application_type; // g_00ad6c44
 extern s8 *g_00ad6c48;
 extern u16 *g_00ad6c4c;
@@ -19788,8 +19788,8 @@ extern u8 g_00ad6c50[];
 extern char small_heap_list[]; // g_00ad6d58
 extern char *small_heap_rover; // g_00ad6d5c
 extern s32 g_00ad6d68;
-extern Preferences *g_00ad8d78;
-extern u32 g_00ad8d7c;
+extern Preferences *small_heap_search_rover; // g_00ad8d78
+extern u32 small_block_limit; // g_00ad8d7c
 extern s32 g_00ad8da0;
 extern s32 g_00ad8da4;
 extern s32 g_00ad8da8;
@@ -19812,10 +19812,10 @@ extern s32 has_daylight_time; // g_00ad91fc
 extern s32 daylight_bias; // g_00ad9200
 extern char *standard_zone_name; // g_00ad9284
 extern char *daylight_zone_name; // g_00ad9288
-extern s32 g_00ad9290;
+extern s32 cached_year_1; // g_00ad9290
 extern s32 dst_start_day; // g_00ad9294
 extern s32 g_00ad9298;
-extern s32 g_00ad92a0;
+extern s32 cached_year_2; // g_00ad92a0
 extern s32 dst_end_day; // g_00ad92a4
 extern s32 dst_transition_ms; // g_00ad92a8
 extern char g_00ad92ac[];
@@ -19827,7 +19827,7 @@ extern u8 g_00ad9558[];
 extern s32 g_00ad95c8;
 extern s32 g_00ad95cc;
 extern s32 g_00ad95d0;
-extern s32 g_00ad95d4;
+extern s32 float_exception_code; // g_00ad95d4
 extern u8 g_00ad9670[];
 extern u8 g_00ad9688[];
 extern u8 g_00ad96a0[];
@@ -19836,11 +19836,11 @@ extern float g_00ad96b4;
 extern float g_00ad96b8;
 extern double double_infinity; // g_00ad9800
 extern double g_00ad9808;
-extern double g_00ad9810;
+extern double double_max_value; // g_00ad9810
 extern double g_00ad9820;
 extern u8 g_00ad9824[];
 extern u8 g_00ad9828[];
-extern u8 g_00ad9858[];
+extern u8 month_day_offsets[]; // g_00ad9858
 extern u8 g_00ad985c[];
 extern u32 g_00ad9978;
 extern u8 g_00ad997c[];
@@ -19864,9 +19864,9 @@ extern char billion_suffix[]; // g_00ad9ccc
 extern char thousand_suffix[]; // g_00ad9d00
 extern char trillion_suffix[]; // g_00ad9d34
 extern char million_suffix[]; // g_00ad9d68
-extern double g_00ad9da0;
+extern double preset_money_multiplier; // g_00ad9da0
 extern u8 g_00ad9da4[];
-extern s32 club_history; // g_00ad9da8
+extern ClubHistory *club_history; // g_00ad9da8
 extern ClubRecords *club_records; // g_00ad9dac
 extern Club *sort_club; // g_00ad9db0
 extern s8 sort_nation; // g_00ad9db4
@@ -19876,28 +19876,28 @@ extern u8 g_00ad9f0c[];
 extern u8 g_00ad9f48[];
 extern s8 g_00adab32;
 extern s8 name_style; // g_00adab33
-extern s32 g_00adab34;
+extern s32 sort_squad_type; // g_00adab34
 extern s32 g_00adab38;
 extern Club *sort_contract_club; // g_00adab3c
-extern Preferences *g_00adab44;
+extern Preferences *sort_preferences; // g_00adab44
 extern s16 green_colour; // g_00adab48
 extern s8 g_00adab4a;
-extern char g_00adab50[];
+extern char club_table_records[]; // g_00adab50
 extern Person *sort_viewer; // g_00adadf0
 extern ClubScreens g_00adadf4;
 extern s32 competition_count; // g_00adadf8
-extern s8 g_00adae04;
+extern s8 sort_column_2; // g_00adae04
 extern s32 g_00adae08;
 extern s32 g_00adae0c;
 extern CompStats *sorting_stats; // g_00adae10
-extern s32 record_history_file; // g_00adae14
+extern FileLlist *record_history_file; // g_00adae14
 extern u8 g_00adae17[];
 extern s32 competition_stats_count; // g_00adae18
 extern char text_lines[]; // g_00adae1c
 extern u8 g_00adae1d[];
 extern Club *g_00ae0ff8;
 extern Club *g_00ae0ffc;
-extern s32 contract_manager; // g_00ae1000
+extern ContractManager2 *contract_manager; // g_00ae1000
 extern ClubRecords2 date_eighteen_months_ahead; // g_00ae1008
 extern ClubRecords2 date_three_months_ahead; // g_00ae1010
 extern Person *g_00ae1014;
@@ -19919,7 +19919,7 @@ extern Person *g_00ae1064;
 extern Date date_year_ahead; // g_00ae1068
 extern ClubRecords2 week_later_date; // g_00ae1070
 extern ClubRecords2 ten_weeks_date; // g_00ae1078
-extern Person *found_contract; // g_00ae1080
+extern PersonContract *found_contract; // g_00ae1080
 extern ClubRecords2 three_months_date; // g_00ae1088
 extern ClubRecords2 date_six_months_ahead; // g_00ae1090
 extern Person *g_00ae1094;
@@ -19928,16 +19928,16 @@ extern s16 credits_line; // g_00ae1868
 extern s32 credits_box; // g_00ae186c
 extern s16 credits_panel; // g_00ae1870
 extern s8 g_00ae1872;
-extern s16 g_00ae1874;
+extern s16 credits_view_box; // g_00ae1874
 extern s32 credits_scroll_row; // g_00ae1878
 extern s16 credits_drawing; // g_00ae187c
 extern s16 credits_page; // g_00ae187e
 extern u8 g_00ae1880[];
-extern u8 g_00ae18bc[];
+extern u8 unpacked_staff_attributes[]; // g_00ae18bc
 extern u8 g_00ae18be[];
 extern char staff_job_name[]; // g_00ae1980
 extern char job_title_text[]; // g_00ae19b4
-extern char g_00ae1a80[];
+extern char database_file_table[]; // g_00ae1a80
 extern u8 g_00ae1ab3[];
 extern u8 g_00ae1ab7[];
 extern u8 font_table[]; // g_00ae1dac
@@ -19946,23 +19946,23 @@ extern u8 g_00ae1db8[];
 extern u8 g_00ae1dbc[];
 extern u8 g_00ae2030[];
 extern u8 g_00ae2040[];
-extern u8 g_00ae2044[];
+extern u8 unpacked_player_attributes[]; // g_00ae2044
 extern u8 g_00ae2046[];
 extern u8 g_00ae2075[];
 extern u8 g_00ae2079[];
-extern u8 g_00ae2104[];
+extern u8 sorted_positions[]; // g_00ae2104
 extern u8 g_00ae2114[];
 extern u8 g_00ae2116[];
 extern char language_name_text[]; // g_00ae21d4
-extern u8 g_00ae2238[];
+extern u8 staff_attributes[]; // g_00ae2238
 extern u8 g_00ae223a[];
-extern s8 g_00ae232b;
+extern s8 position_name_style; // g_00ae232b
 extern Date current_date; // g_00ae2330
 extern s16 g_00ae2332;
-extern Person *g_00ae2334;
-extern s32 nation_name_ranges; // g_00ae2338
-extern s8 g_00ae233c;
-extern s32 g_00ae2340;
+extern Person *run_until_date; // g_00ae2334
+extern NationNameRange *nation_name_ranges; // g_00ae2338
+extern s8 fifa_transfer_rules_mode; // g_00ae233c
+extern s32 database_load_mode; // g_00ae2340
 extern u8 g_00ae2344[];
 extern u8 g_00ae2348[];
 extern s32 continent_count; // g_00ae234c
@@ -19970,63 +19970,63 @@ extern s32 nation_count; // g_00ae2350
 extern s32 city_count; // g_00ae2354
 extern s32 stadium_count; // g_00ae2358
 extern s32 club_count; // g_00ae235c
-extern s32 g_00ae2360;
+extern s32 extra_club_count; // g_00ae2360
 extern s32 person_count; // g_00ae2364
 extern s32 non_player_count; // g_00ae2368
 extern s32 player_count; // g_00ae236c
 extern s32 preference_count; // g_00ae2370
-extern s32 g_00ae2374;
+extern s32 staff_history_count; // g_00ae2374
 extern s32 competition_count_2; // g_00ae2378
 extern s32 competition_history_count; // g_00ae237c
-extern s32 g_00ae2380;
-extern s32 g_00ae2384;
+extern s32 extra_competition_count; // g_00ae2380
+extern s32 extra_competition_history_count; // g_00ae2384
 extern s32 total_awards; // g_00ae2388
-extern s32 g_00ae238c;
+extern s32 award_history_count; // g_00ae238c
 extern s32 official_count; // g_00ae2390
 extern s32 colour_count; // g_00ae2394
 extern s32 first_name_count; // g_00ae2398
 extern s32 second_name_count; // g_00ae239c
 extern s32 common_name_count; // g_00ae23a0
 extern Continent *continents; // g_00ae23a4
-extern char *g_00ae23ac;
+extern char *cities_3; // g_00ae23ac
 extern Stadium *stadiums; // g_00ae23b0
 extern Club *clubs; // g_00ae23b4
 extern Club *club_table; // g_00ae23b8
 extern NonPlayer *non_players; // g_00ae23c0
 extern Player *players; // g_00ae23c4
 extern Preferences *preferences; // g_00ae23c8
-extern StaffHistory *g_00ae23cc;
+extern StaffHistory *staff_histories; // g_00ae23cc
 extern Competition *competitions; // g_00ae23d0
 extern char *competition_history; // g_00ae23d4
 extern Competition *competition_table; // g_00ae23d8
-extern char *g_00ae23dc;
+extern char *competition_histories; // g_00ae23dc
 extern char *all_awards; // g_00ae23e0
-extern char *g_00ae23e4;
+extern char *award_history; // g_00ae23e4
 extern char *officials; // g_00ae23e8
 extern char *colours; // g_00ae23ec
 extern PersonName *first_names; // g_00ae23f0
 extern PersonName *second_names; // g_00ae23f4
 extern PersonName *common_names; // g_00ae23f8
-extern char *g_00ae23fc;
+extern char *club_original_indexes; // g_00ae23fc
 extern s32 g_00ae2400;
 extern char *g_00ae2404;
-extern s32 g_00ae2408;
+extern Database *language_name_tables; // g_00ae2408
 extern s8 g_00ae2418;
 extern ClubRecords2 added_days_date; // g_00ae2420
-extern s16 g_00ae2422;
+extern s16 date_base_year; // g_00ae2422
 extern s32 g_00ae2424;
 extern u8 g_00ae2428[];
 extern char date_text[]; // g_00ae2434
-extern char g_00ae2450[];
+extern char month_name_buffer[]; // g_00ae2450
 extern s8 g_00ae2469;
-extern ClubRecords2 g_00ae2470;
+extern ClubRecords2 reference_date; // g_00ae2470
 extern s16 days_since_year; // g_00ae2472
 extern s32 g_00ae2474;
 extern char long_date_text[]; // g_00ae2478
-extern char g_00ae2484[];
+extern char long_date_buffer[]; // g_00ae2484
 extern u8 g_00ae249d[];
-extern char g_00ae24a0[];
-extern char g_00ae24ac[];
+extern char short_month_name_buffer[]; // g_00ae24a0
+extern char numeric_date_buffer[]; // g_00ae24ac
 extern char message_text[]; // g_00ae24d0
 extern char message_body[]; // g_00ae26c4
 extern char message_title[]; // g_00ae28bc
@@ -20034,18 +20034,18 @@ extern Display network_packet; // g_00ae28f8
 extern char *packet_cursor; // g_00ae28fc
 extern u32 packet_length; // g_00ae2900
 extern Display outgoing_packet_buffer; // g_00ae2908
-extern char *g_00ae290c;
+extern char *screen_sequence_number; // g_00ae290c
 extern u32 g_00ae2910;
 extern s16 remote_player; // g_00ae2914
 extern s32 shared_buffer; // g_00ae2918
-extern s16 g_00ae291c;
+extern s16 widget_image_use_count; // g_00ae291c
 extern char loaded_image_path[]; // g_00ae2920
 extern char *g_00ae2a24;
 extern u32 g_00ae2a28;
 extern u32 g_00ae2a2c;
 extern Dispute *dispute_manager; // g_00ae2a30
-extern s32 g_00ae2a3c;
-extern s16 g_00ae2a40;
+extern s32 fine_manager; // g_00ae2a3c
+extern s16 schedule_attempt_count; // g_00ae2a40
 extern LinkedList fixture_leg_list; // g_00ae2a48
 extern s32 g_00ae2a4a;
 extern s32 g_00ae2a52;
@@ -20053,33 +20053,33 @@ extern FixMan *fixture_manager; // g_00ae2a58
 extern char *club_dates; // g_00ae2a5c
 extern FogOfWar fog_of_war; // g_00ae2a60
 extern char font_folder[]; // g_00ae2a64
-extern s8 g_00ae2b67;
+extern s8 font_folder_last_char; // g_00ae2b67
 extern s32 is_font_list_loaded; // g_00ae2c68
-extern char *g_00ae2c6c;
+extern char *loaded_font_list; // g_00ae2c6c
 extern s32 font_count; // g_00ae2c70
 extern u8 second_game_date[]; // g_00ae2c78
 extern s32 g_00ae2c7c;
-extern Date g_00ae2c80;
+extern Date default_date_2; // g_00ae2c80
 extern s16 g_00ae2c82;
 extern s8 time_of_day; // g_00ae2c88
 extern s8 g_00ae2c89;
 extern Date game_date; // g_00ae2c90
 extern s16 game_year; // g_00ae2c92
-extern Person *g_00ae2c94;
-extern char g_00ae2c98[];
-extern char g_00ae2cfc[];
+extern Person *game_date_second_word; // g_00ae2c94
+extern char command_line_options[]; // g_00ae2c98
+extern char last_time_of_day[]; // g_00ae2cfc
 extern s32 selected_league_count; // g_00ae2d00
 extern s32 background_league_count; // g_00ae2d04
 extern Nation *main_nation; // g_00ae2d08
 extern char *person_contract_index; // g_00ae2d0c
 extern s32 person_contract_count; // g_00ae2d10
-extern char *g_00ae2d14;
-extern s32 g_00ae2d18;
+extern char *club_season_states; // g_00ae2d14
+extern s32 club_season_state_count; // g_00ae2d18
 extern char *sorted_club_ids; // g_00ae2d1c
 extern s32 g_00ae2d20;
 extern s32 g_00ae2d24;
-extern u8 g_00ae2d28[];
-extern u8 g_00ae2d2c[];
+extern u8 allowed_fonts_start[]; // g_00ae2d28
+extern u8 allowed_fonts_end[]; // g_00ae2d2c
 extern GameConfig *game_settings; // g_00ae3138
 extern u8 font_table_end[]; // g_00ae313c
 extern s16 g_00ae3140;
@@ -20092,22 +20092,22 @@ extern s16 silver_colour; // g_00ae3154
 extern u8 pixel_format[]; // g_00ae3158
 extern s32 display_blue_mask; // g_00ae3168
 extern s32 display_green_mask; // g_00ae316c
-extern s32 g_00ae3170;
-extern s32 g_00ae3178;
+extern s32 colour_channel_mask; // g_00ae3170
+extern s32 marked_position_count; // g_00ae3178
 extern s16 dark_grey_colour; // g_00ae317c
 extern s16 grey_colour; // g_00ae317e
 extern s32 window_frame_width; // g_00ae3180
 extern s16 light_grey_colour; // g_00ae3184
-extern s32 g_00ae3188;
+extern s32 marked_position; // g_00ae3188
 extern s32 window_frame_height; // g_00ae318c
-extern s16 g_00ae3190;
+extern s16 brown_colour; // g_00ae3190
 extern s16 dark_purple_colour; // g_00ae3192
 extern s32 direct_draw; // g_00ae3194
-extern s32 g_00ae3198;
-extern s32 g_00ae319c;
+extern s32 display_height; // g_00ae3198
+extern s32 is_fullscreen_mode; // g_00ae319c
 extern s16 g_00ae31a0;
-extern s16 g_00ae31a2;
-extern s32 g_00ae31a4;
+extern s16 default_text_colour; // g_00ae31a2
+extern s32 primary_screen_surface; // g_00ae31a4
 extern s16 red_colour; // g_00ae31a8
 extern s16 dark_green_colour; // g_00ae31aa
 extern u8 g_00ae3444[];
@@ -20127,8 +20127,8 @@ extern u8 g_00aebdc8[];
 extern s16 dark_red_colour; // g_00aebdcc
 extern s32 screen_height; // g_00aebdd0
 extern s16 orange_colour; // g_00aebdd4
-extern s16 g_00aebdd6;
-extern s32 g_00aebdd8;
+extern s16 dark_blue_colour; // g_00aebdd6
+extern s32 display_width; // g_00aebdd8
 extern s16 g_00aebddc;
 extern s16 light_blue_colour; // g_00aebdde
 extern s32 g_00aebde0;
@@ -20137,30 +20137,30 @@ extern s16 pale_cyan_colour; // g_00aebde8
 extern s16 black_colour; // g_00aebdea
 extern s16 yellow_colour; // g_00aebdec
 extern s16 g_00aebdee;
-extern s16 g_00aebdf0;
-extern u8 g_00aebdf4[];
+extern s16 blue_colour; // g_00aebdf0
+extern u8 loaded_fonts[]; // g_00aebdf4
 extern Formation small_text_renderer; // g_00aebdf8
 extern Formation text_renderer; // g_00aebdfc
 extern Formation large_text_renderer; // g_00aebe00
 extern s16 navy_colour; // g_00aebe04
 extern s32 screen_width; // g_00aebe08
 extern s32 is_display_disabled; // g_00aebe0c
-extern s32 g_00aebe10;
-extern u32 g_00aebe14;
+extern s32 is_redraw_pending; // g_00aebe10
+extern u32 is_cursor_hidden; // g_00aebe14
 extern s32 original_cursor; // g_00aebe18
-extern s32 g_00aebe1c;
+extern s32 wait_cursor; // g_00aebe1c
 extern s32 arrow_cursor; // g_00aebe20
-extern s32 g_00aebe24;
+extern s32 normal_cursor; // g_00aebe24
 extern s32 g_00aebe28;
 extern s32 screen_clipper; // g_00aebe2c
 extern u8 g_00aebe30[];
 extern s16 g_00b0be2e;
 extern s32 g_00b0be30;
 extern char hall_of_fame_entries[]; // g_00b0be38
-extern s32 g_00b5deb8;
-extern u8 g_00b5debc[];
+extern s32 fame_name_style; // g_00b5deb8
+extern u8 sorted_fame_categories[]; // g_00b5debc
 extern HallOfFame *hall_of_fame; // g_00b5ded8
-extern char g_00b5dedc[];
+extern char history_file_name[]; // g_00b5dedc
 extern char history_title[]; // g_00b5e008
 extern HostCountry *host_countries; // g_00b5e134
 extern u8 g_00b5e138[];
@@ -20192,34 +20192,34 @@ extern s32 VFB_STUTTGART_A; // g_00b63cf4
 extern s32 KARLSRUHER_SC_A; // g_00b63cf8
 extern s32 VFL_BOCHUM; // g_00b63cfc
 extern s32 SV_WERDER_BREMEN_A; // g_00b63d00
-extern Date g_00b63d08;
+extern Date fitness_check_date; // g_00b63d08
 extern s16 g_00b63d0a;
 extern s8 g_00b63d10;
-extern Date g_00b63d18;
-extern Date g_00b63d20;
+extern Date club_season_start; // g_00b63d18
+extern Date club_season_end; // g_00b63d20
 extern Person *g_00b63d24;
 extern Club *g_00b63d2c;
 extern s32 g_00b63d30;
-extern u8 g_00b63d38[];
+extern u8 sorted_nation_slots[]; // g_00b63d38
 extern s32 g_00b63d5c;
-extern char nation_season_table[]; // g_00b63d60
+extern NationSeasonEntry nation_season_table[]; // g_00b63d60
 extern u8 nation_slot_continents[]; // g_00b63d64
 extern u8 nation_slot_handlers[]; // g_00b63d68
 extern u8 nation_competition_counts[]; // g_00b63d6c
 extern u8 nation_competition_lists[]; // g_00b63d70
 extern u8 nation_slot_details[]; // g_00b63d74
-extern u8 g_00b63d75[];
-extern u8 g_00b63d77[];
+extern Row72_328 nation_award_days[]; // g_00b63d75
+extern u8 nation_season_active_flags[]; // g_00b63d77
 extern u8 g_00b63d7b[];
-extern u8 g_00b63d7d[];
+extern u8 retirement_flags[]; // g_00b63d7d
 extern u8 nation_slot_competitions[]; // g_00b63d7e
 extern u8 g_00b63d82[];
-extern ClubRecords2 g_00b63d8a;
-extern u8 g_00b63d8c[];
+extern ClubRecords2 nation_season_start_dates; // g_00b63d8a
+extern u8 nation_season_start_years[]; // g_00b63d8c
 extern u8 g_00b63d8e[];
 extern u8 g_00b63d94[];
-extern ClubRecords2 g_00b63d99;
-extern u8 g_00b63d9b[];
+extern ClubRecords2 nation_season_end_dates; // g_00b63d99
+extern u8 nation_season_end_years[]; // g_00b63d9b
 extern u8 g_00b63d9d[];
 extern s32 g_00b63da8;
 extern s32 g_00b63dac;
@@ -20495,77 +20495,77 @@ extern u8 nation_handlers_end[]; // g_00b64740
 extern u8 g_00b64744[];
 extern u8 g_00b6474c[];
 extern u8 g_00b6474d[];
-extern u8 g_00b64764[];
-extern s32 g_00b647b0;
+extern u8 available_languages[]; // g_00b64764
+extern s32 is_cache_enabled; // g_00b647b0
 extern s32 translation_count; // g_00b647b4
 extern char grammar_text[]; // g_00b64804
 extern char language_name[]; // g_00b65004
-extern s32 g_00b65868;
-extern char g_00b6586c[];
+extern s32 loaded_translation_count; // g_00b65868
+extern char database_file_path[]; // g_00b6586c
 extern s32 language_count; // g_00b6616c
 extern s32 available_language_count; // g_00b66170
-extern u8 g_00b66174[];
+extern u8 translation_pointers[]; // g_00b66174
 extern u8 g_00b66178[];
 extern char translation_buffer[]; // g_00b6619c
-extern char g_00b669c4[];
-extern char g_00b671ec[];
+extern char format_text_buffer[]; // g_00b669c4
+extern char translation_text_buffer[]; // g_00b671ec
 extern char *language_strings; // g_00b679f0
 extern s32 g_00b679f4;
 extern League *sorting_league; // g_00b679fc
 extern s32 custom_row_compare; // g_00b67a00
 extern s32 last_key_pressed; // g_00b67a04
 extern s32 current_tick_count; // g_00b67a08
-extern s32 g_00b67a0c;
+extern s32 is_left_click_pending; // g_00b67a0c
 extern s32 mouse_y; // g_00b67a14
 extern s32 app_instance; // g_00b67a18
 extern s32 g_00b67a1c;
 extern s32 mouse_x; // g_00b67a20
-extern s8 g_00b67a24;
+extern s8 pressed_hotkey; // g_00b67a24
 extern s32 instance_mutex; // g_00b67a28
 extern s32 main_window; // g_00b67a2c
 extern s32 is_game_running; // g_00b67a30
 extern s32 left_button_down; // g_00b67a34
 extern s32 right_button_down; // g_00b67a38
 extern s32 input_block_timer; // g_00b67a3c
-extern s8 g_00b67a40;
+extern s8 last_month_index; // g_00b67a40
 extern ManagerManager *manager_manager; // g_00b67a44
 extern s32 is_showing_scores; // g_00b67a48
-extern s32 g_00b67a4c;
+extern s32 is_match_day_playing; // g_00b67a4c
 extern MatchDay *match_day; // g_00b67a50
 extern s32 background_step_count; // g_00b67a54
 extern u8 g_00b67a58[];
 extern MatchEng *g_00b67a64;
 extern u8 direction_table[]; // g_00b67c30
-extern LinkedList *g_00b67dc8;
-extern char g_00b67dd8[];
-extern char g_00b67ea0[];
-extern u8 g_00b68670[];
+extern LinkedList *match_incident_list; // g_00b67dc8
+extern char commentary_line_buffer[]; // g_00b67dd8
+extern char folded_commentary_text[]; // g_00b67ea0
+extern u8 match_events_sentinel[]; // g_00b68670
 extern s16 g_00b68672;
 extern s8 g_00b68674;
 extern char *g_00b68778;
 extern char *g_00b6877c;
 extern s32 g_00b68780;
 extern u8 g_00b68788[];
-extern u8 g_00b68789[];
+extern u8 commentary_slots[]; // g_00b68789
 extern u8 g_00b6878a[];
 extern u8 g_00b6878b[];
 extern u8 g_00b6878c[];
 extern u8 g_00b6878d[];
 extern u8 g_00b6878e[];
 extern u8 g_00b6878f[];
-extern u8 g_00b68790[];
-extern u8 g_00b68794[];
-extern u8 g_00b68796[];
+extern CommentaryTable commentary_line_tables[]; // g_00b68790
+extern u8 commentary_line_counts[]; // g_00b68794
+extern u8 match_event_counters[]; // g_00b68796
 extern u8 g_00b6b722[];
 extern s8 is_commentary_loaded; // g_00b6b723
 extern u8 g_00b6b72a[];
-extern s16 g_00b6b7a4;
-extern s32 g_00b6b7a8;
-extern s32 g_00b6b7ac;
-extern s32 g_00b6b7b0;
+extern s16 action_zone_colour; // g_00b6b7a4
+extern s32 has_match_view_changed; // g_00b6b7a8
+extern s32 has_match_advanced; // g_00b6b7ac
+extern s32 is_match_redraw_needed; // g_00b6b7b0
 extern s8 g_00b6b7b4;
 extern Date g_00b6b7b8;
-extern s32 match_stats; // g_00b6b7c0
+extern MatchStats *match_stats; // g_00b6b7c0
 extern s8 g_00b6b7c4;
 extern u8 manager_chat_flags[]; // g_00b6b7d0
 extern u8 g_00b6b810[];
@@ -20573,17 +20573,17 @@ extern u8 chat_line_authors[]; // g_00b6b876
 extern u8 g_00b6bf60[];
 extern char menubars[]; // g_00b73390
 extern u8 g_00b742f0[];
-extern u8 g_00b74310[];
+extern u8 list_scroll_start[]; // g_00b74310
 extern s32 g_00b74314;
 extern NationalTeams *competition_manager; // g_00b74318
-extern Notes *g_00b7433c;
+extern Notes *staff_note_manager; // g_00b7433c
 extern OfficialsManager *officials_2; // g_00b74340
 extern Physio g_00b74344;
-extern s8 g_00b74348;
-extern s8 g_00b74349;
+extern s8 is_player_config_loaded; // g_00b74348
+extern s8 is_colourblind_mode; // g_00b74349
 extern s8 g_00b7434a;
 extern PlayerRegen *player_regen; // g_00b7434c
-extern s32 player_stats; // g_00b74350
+extern PlayerStats2 *player_stats; // g_00b74350
 extern ClubRecords2 print_end_date; // g_00b74358
 extern s16 g_00b7435a;
 extern ClubRecords2 print_start_date; // g_00b74360
@@ -20598,29 +20598,29 @@ extern s32 g_00b74442;
 extern ScoutManager scout_manager; // g_00b74448
 extern Scrman screens; // g_00b74450
 extern u8 g_00b74bf4[];
-extern u8 g_00b74c24[];
-extern u8 page_managers[]; // g_00b74c26
+extern ManagerPageState seat_page_history[]; // g_00b74c24
+extern Row768_12 page_managers[]; // g_00b74c26
 extern s32 g_00b74c2a;
 extern s32 g_00b74c2e;
 extern s32 g_00b74c32;
-extern u8 g_00b74c36[];
+extern Row768_412 seat_modal_page_counts[]; // g_00b74c36
 extern s16 g_00b74c38;
 extern s32 g_00b74c3a;
 extern s32 g_00b74c3e;
 extern s16 g_00b74c46;
 extern s32 g_00b74c48;
-extern u8 page_displays[]; // g_00b74c4c
-extern u8 g_00b74c50[];
+extern Row768 page_displays[]; // g_00b74c4c
+extern Row768_432 seat_continue_countdown_starts[]; // g_00b74c50
 extern u8 g_00b74c54[];
 extern s32 g_00b77c3e;
 extern s32 g_00b77c42;
 extern s32 g_00b77c46;
 extern Person *g_00b77c4a;
-extern u8 g_00b77c5a[];
+extern u8 seat_page_depths[]; // g_00b77c5a
 extern s16 current_page; // g_00b77c7a
 extern s16 g_00b77c7c;
-extern s32 g_00b77c80;
-extern s32 g_00b77c84;
+extern s32 is_network_host; // g_00b77c80
+extern s32 is_resuming_page; // g_00b77c84
 extern s32 g_00b77c88;
 extern s32 g_00b77c8c;
 extern Tcpip *network_connection; // g_00b77c90
@@ -20629,45 +20629,45 @@ extern u8 g_00c100c0[];
 extern u8 g_00c520c2[];
 extern u8 g_00ca0000[];
 extern s32 g_00ca71c9;
-extern Display g_00ca72f5;
+extern Display scratch_buffer_pool; // g_00ca72f5
 extern s32 g_00dd6956;
 extern u32 g_00dd6bda;
-extern s16 g_00dd6bde;
+extern s16 fallback_widget_id; // g_00dd6bde
 extern s32 pending_command; // g_00dd6be0
 extern s32 command_argument; // g_00dd6be4
 extern s16 g_00dd6bec;
 extern s32 password_callback; // g_00dd6bf0
 extern s32 resume_control_callback; // g_00dd6bf4
-extern s32 g_00dd6bf8;
+extern s32 is_left_button_down; // g_00dd6bf8
 extern char person_name_text[]; // g_00dd6bfc
 extern s8 g_00dd6cc4;
 extern s16 filter_button_colour; // g_00dd6cc6
-extern s32 player_search_options; // g_00dd6cc8
-extern Person *g_00dd6ccc;
-extern u8 g_00dd6cd0[];
+extern PlayerSearchOptions *player_search_options; // g_00dd6cc8
+extern Person *attribute_manager; // g_00dd6ccc
+extern u8 network_game_list[]; // g_00dd6cd0
 extern s16 bright_green_colour; // g_00dd6ec4
-extern Date g_00dd6ec8;
-extern s16 g_00dd6eca;
-extern Person *g_00dd6ecc;
+extern Date game_start_date; // g_00dd6ec8
+extern s16 game_start_year; // g_00dd6eca
+extern Person *game_start_date_second_word; // g_00dd6ecc
 extern s32 g_00dd6ed0;
 extern char last_save_name[]; // g_00dd6ed4
 extern char entered_save_name[]; // g_00dd6f9c
 extern ClubRecords2 last_autosave_date; // g_00dd70a0
 extern Person *g_00dd70a4;
 extern char title_text[]; // g_00dd70a8
-extern char g_00dd70dc[];
+extern char network_game_name[]; // g_00dd70dc
 extern s8 g_00dd710f;
 extern s32 save_version; // g_00dd7110
-extern char g_00dd7114[];
-extern s32 g_00dd7118;
-extern s32 g_00dd711c;
+extern char database_file[]; // g_00dd7114
+extern s32 is_game_in_progress; // g_00dd7118
+extern s32 is_game_world_ready; // g_00dd711c
 extern s32 random_seed; // g_00dd7120
-extern s32 g_00dd7124;
-extern s32 g_00dd7128;
-extern s32 g_00dd712c;
-extern s32 g_00dd7130;
-extern s32 g_00dd7134;
-extern s32 g_00dd7138;
+extern s32 is_starting_new_game; // g_00dd7124
+extern s32 is_loading_saved_game; // g_00dd7128
+extern s32 is_network_game_requested; // g_00dd712c
+extern s32 has_save_file_name; // g_00dd7130
+extern s32 is_disk_full; // g_00dd7134
+extern s32 is_out_of_memory; // g_00dd7138
 extern s32 g_00dd713c;
 extern s32 total_play_time; // g_00dd7140
 extern s32 session_start_time; // g_00dd7144
@@ -20675,23 +20675,23 @@ extern char g_00dd7148[];
 extern s8 g_00dd7160;
 extern char g_00dd7168[];
 extern char g_00dd7287[];
-extern s32 simulated_stats; // g_00dd7ee4
-extern SimulatedStats g_00dd7ee8;
+extern SimulatedStats *simulated_stats; // g_00dd7ee4
+extern SimulatedStats printer; // g_00dd7ee8
 extern SpaCup *sound_manager; // g_00dd7eec
 extern SquadManager *squad_numbers; // g_00dd7ef0
-extern StadiumObject *g_00dd7ef4;
+extern StadiumObject *stadium_manager; // g_00dd7ef4
 extern Date g_00dd7ef8;
 extern StaffRecords *staff_records; // g_00dd7f00
-extern u8 g_00dd7f6c[];
+extern u8 comparison_hidden_flags[]; // g_00dd7f6c
 extern s16 attacking_midfield_difference; // g_00dda67c
 extern s8 g_00dda67e;
 extern u8 g_00dda680[];
-extern u8 g_00dda6e4[];
+extern u8 comparison_seen_attributes[]; // g_00dda6e4
 extern s8 g_00ddac05;
 extern u8 g_00ddcdf8[];
 extern u8 attribute_differences[]; // g_00ddce5c
 extern u8 attribute_name_list[]; // g_00ddf570
-extern u8 g_00ddf5d4[];
+extern u8 comparison_attribute_values[]; // g_00ddf5d4
 extern s8 g_00ddfaf5;
 extern char g_00de01ab[];
 extern s8 g_00de020f;
@@ -20701,7 +20701,7 @@ extern char g_00de0275[];
 extern s8 g_00de02d9;
 extern char g_00de02da[];
 extern s8 g_00de033e;
-extern char g_00de033f[];
+extern char player_text_buffer[]; // g_00de033f
 extern s8 g_00de03a3;
 extern char g_00de03a4[];
 extern s8 g_00de0408;
@@ -20732,14 +20732,14 @@ extern s8 g_00de1d02;
 extern s32 g_00de1d04;
 extern Tactics *tactics_manager; // g_00de1d08
 extern s16 g_00de1d0c;
-extern s16 g_00de1d0e;
+extern s16 green_64_colour; // g_00de1d0e
 extern s8 g_00de1d10;
 extern char g_00de1d14[];
 extern s16 g_00de1e18;
 extern s8 g_00de1e1a;
 extern s16 g_00de1e1c;
-extern s16 g_00de1e1e;
-extern s8 g_00de1e20;
+extern s16 green_96_colour; // g_00de1e1e
+extern s8 pitch_flags; // g_00de1e20
 extern s16 g_00de1e22;
 extern s16 pitch_stripe_colour; // g_00de1e24
 extern s16 instruction_highlight_colour; // g_00de1e26
@@ -20757,12 +20757,12 @@ extern s8 g_00de1f3e;
 extern s8 g_00de1f3f;
 extern s8 g_00de1f40;
 extern TrainingManager *training_manager; // g_00de1f44
-extern s32 training_schedule; // g_00de1f50
-extern UefaSeeding *g_00de1f58;
-extern s32 g_00de1f5c;
+extern TrainingViewState *training_schedule; // g_00de1f50
+extern UefaSeeding *uefa_seeding_2; // g_00de1f58
+extern s32 random_offset; // g_00de1f5c
 extern char *random_table_cursor; // g_00de1f60
 extern char text_buffer[]; // g_00de1f64
-extern char g_00de1f65[];
+extern char scratch_text_buffer[]; // g_00de1f65
 extern char long_text_buffer[]; // g_00de1f66
 extern s8 g_00de1f7c;
 extern char g_00de234c[];
@@ -20770,12 +20770,12 @@ extern s8 g_00de2733;
 extern char number_text[]; // g_00de2734
 extern char *g_00de2798;
 extern char path_buffer[]; // g_00de279c
-extern s32 virtual_staff; // g_00de2f70
+extern VirtualStaff *virtual_staff; // g_00de2f70
 extern Weather *match_weather; // g_00de2f74
 extern u32 g_00de2f84;
 extern s32 g_00de2f88;
 extern s32 error_number; // g_00de2f8c
-extern s32 g_00de2f90;
+extern s32 dos_error_code; // g_00de2f90
 extern s32 g_00de2f94;
 extern u32 g_00de2f98;
 extern s8 g_00de2f99;
@@ -20786,7 +20786,7 @@ extern s32 g_00de2fa8;
 extern char **g_00de2fac;
 extern s32 environment_table; // g_00de2fb4
 extern s32 g_00de2fb8;
-extern s32 wide_environment_table; // g_00de2fbc
+extern RoundScheduleEntry *wide_environment_table; // g_00de2fbc
 extern char *g_00de2fc4;
 extern s8 g_00de2fcc;
 extern s32 g_00de2fd0;
@@ -20810,13 +20810,13 @@ extern u32 g_00de302c;
 extern u8 g_00de3030;
 extern u8 g_00de3034[];
 extern s32 string_map_method; // g_00de303c
-extern s32 g_00de3048;
+extern s32 lc_ctype_locale; // g_00de3048
 extern u32 locale_codepage; // g_00de3058
 extern s32 g_00de3060;
 extern char *last_timezone_name; // g_00de3114
 extern s32 g_00de3118;
 extern s32 g_00de3144;
-extern u8 g_00de314c[];
+extern u8 module_path_buffer[]; // g_00de314c
 extern s32 env_strings_method; // g_00de3250
 extern s32 g_00de3254;
 extern s32 string_type_method; // g_00de3258
@@ -20831,9 +20831,9 @@ extern u8 g_00de32a8[];
 extern u8 g_00de32ac[];
 extern u8 g_00de32b0[];
 extern s32 g_00de32b8;
-extern s32 g_00de42c0;
+extern s32 stream_capacity; // g_00de42c0
 extern u8 g_00de42e4[];
-extern u32 g_00de43e0;
+extern u32 file_handle_count; // g_00de43e0
 extern s32 heap_header_capacity; // g_00de43e4
 extern s32 heap_defer_group; // g_00de43e8
 extern s32 heap_header_count; // g_00de43f4
@@ -20842,13 +20842,25 @@ extern s32 active_heap_kind; // g_00de4404
 extern s32 multibyte_codepage; // g_00de4408
 extern s32 is_multibyte_codepage; // g_00de441c
 extern u8 case_map_table[]; // g_00de4420
-extern u8 g_00de4520[];
+extern u8 multibyte_char_types[]; // g_00de4520
 extern u8 multibyte_type_flags[]; // g_00de4521
 extern s32 multibyte_locale; // g_00de4624
-extern s32 g_00de4628;
+extern s32 command_line_text; // g_00de4628
 extern s32 g_00de462c;
 extern s32 is_termination_done; // g_00de4630
 extern s32 exit_table_end; // g_00de4634
 extern u32 exit_table; // g_00de4638
 }
 #endif
+extern Person *persons; // g_00ae23bc
+extern Comp **competition_objects; // g_00adadfc
+extern NewsObject *news_manager; // g_00b7431c
+extern Nation *nations; // g_00ae23a8
+extern TransferManager *all_transfers; // g_00de1f54
+extern HumanManager *human_managers; // g_00b63c98
+extern Injury *injury_manager; // g_00b63d28
+extern Finance *finance_manager; // g_00ae2a38
+extern Discipline *discipline_manager; // g_00ae28f0
+extern Friendly *friendly_manager; // g_00ae2c74
+extern Media *media_manager; // g_00b6b7c8
+extern Awol *awol_manager; // g_00ad9c6c

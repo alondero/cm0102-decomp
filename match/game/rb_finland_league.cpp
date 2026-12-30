@@ -1,0 +1,165 @@
+// rb_finland_league.cpp: functions in the order of the game. How to read and compile it: match/files.py
+#include "game.h"
+
+// fn_007ddc20 exact
+void RbFinlandLeague::get_finnish_league_name(char *out, s32 size, s32 form)
+{
+    char unused[256];
+    char unused_2[256];
+    if (size < 20) {
+        REPORT_ERROR(rb_finland_league_source, 180);
+        return;
+    }
+    format_text(out, g_00a79810);
+}
+
+// fn_007ddcc0 exact
+RbArgentina *RbArgentina::construct_france_rules(u32 input)
+{
+    RbArgentina *self = this;
+    self->construct_rule_book(input);
+    self->field_0 = g_0096eb94;
+    self->field_4 = 0;
+    self->field_5 = 0xc;
+    self->field_6 = 5;
+    u32 first = FRANCE;
+    self->nation_id = first;
+    u32 second = EUROPE;
+    self->continent_id = second;
+    self->field_1f = 0xc;
+    self->field_20 = 0xff;
+    self->field_21 = 1;
+    self->field_22 = 0;
+    return self;
+}
+
+// fn_007ddd10 plays
+struct T {
+    s16 weekday();  // fn_0054a3f0
+    Date add_days_to_date(s32);  // fn_0054c5b0
+};
+struct Held4 { u8 gap[0x4]; Date date; Held4() {} ~Held4() {} };
+struct Held4n14t70 { Held4 part; u8 gap_c[0x8]; Date date_14; u8 rest[0x54]; Held4n14t70() {} ~Held4n14t70() {} };
+struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
+struct Bits0_1 {
+    u8 field : 1;
+};
+struct Bits1_1 {
+    u8 before : 1;
+    u8 field : 1;
+};
+struct Bits2_1 {
+    u8 before : 2;
+    u8 field : 1;
+};
+struct Bits7_1 {
+    u8 before : 7;
+    u8 field : 1;
+};
+extern "C" s32 *memcpy(s32 *, s32 *, u32);
+void before() {}
+
+s8 RuleBook::record_france_cards(PlayerCardTally *card, MatchFixture *match)
+{
+    u8 text[8];
+    Discipline *discipline;
+    char *person_id;
+    s32 ban_matches = 0;
+    s32 reason = 255;
+    s32 record = (s32)get_player_record((char *)card->person_id, 1);
+    u8 card_flags = ((Bits1_1 *)(record + 10))->field | *(u8 *)(record + 10) & 254;
+    u8 value_2 = card_flags >> 1 & 2 | card_flags & 253;
+    s8 value_3 = value_2 >> 1;
+    u8 value_4 = (value_3 ^ value_2) & 4 ^ value_2;
+    u8 value_5 = value_4 >> 1 & 8 | value_4 & 247;
+    u8 value_6 = value_5 >> 1 & 16 | value_5 & 239;
+    u8 value_7 = value_6 >> 1 & 32 | value_6 & 223;
+    u8 value_8 = value_7 >> 1 & 64 | value_7 & 191;
+    s8 value_9 = (card_flags & 1) + (value_3 & 1) + (value_4 >> 2 & 1) + (value_5 >> 3 & 1) + (value_6 >> 4 & 1) + (value_7 >> 5 & 1) + (value_8 >> 6 & 1);
+    s8 value_10 = *(s8 *)(record + 11);
+    *(s8 *)(record + 10) = value_8 & 127 | value_10 * 128;
+    s8 value_11 = *(s8 *)(record + 12);
+    s32 value_12 = record + 10;
+    s8 value_13 = (value_10 ^ value_11) & 1;
+    ((Bits0_1 *)(record + 11))->field = value_11;
+    s8 recent_count = value_9 + (((Bits7_1 *)value_12)->field + ((value_13 ^ value_10) & 1));
+    if ((s8)card->field_2d == 1) {
+        {
+            Held4n14t70 card_ban;
+            Date date_2;
+            if (build_ban_from_card((BanRecord *)&card_ban, card, 1) != 0) {
+                ((ClubRecords2 *)&date_2)->copy_date(&((T *)&game_date)->add_days_to_date(1));
+                if (((T *)&date_2)->weekday() != 3) {
+                    do {
+                        ((ClubRecords2 *)&date_2)->copy_date(&((T *)&date_2)->add_days_to_date(1));
+                    } while (((T *)&date_2)->weekday() != 3);
+                }
+                ((ClubRecords2 *)((u8 *)&card_ban + 20))->copy_date(&date_2);
+                *(s8 *)((u8 *)&card_ban + 12) = 12;
+                *(s8 *)((u8 *)&card_ban + 13) = -1;
+                *(s8 *)((u8 *)&card_ban + 14) = -1;
+                *(s8 *)((u8 *)&card_ban + 15) = -1;
+                memcpy((s32 *)((u8 *)&card_ban + 32), (s32 *)match, 79);
+                this->pending_bans->append_item((u32)&card_ban, 112);
+            }
+        }
+        ban_matches = 1;
+        reason = 2;
+        *(s32 *)text = 1;
+    }
+    if (card->field_2c > 0) {
+        s8 next_count = recent_count + 1;
+        *(s8 *)(record + 12) = *(s8 *)(record + 12) | 1;
+        if (next_count == 3) {
+            Held4n14t70 three_card_ban;
+            *(s32 *)((u8 *)&three_card_ban + 28) = card->person_id;
+            *(s8 *)&three_card_ban = 1;
+            *(s8 *)((u8 *)&three_card_ban + 1) = 0;
+            *(s16 *)((u8 *)&three_card_ban + 2) = -1;
+            ((ClubRecords2 *)((u8 *)&three_card_ban + 4))->copy_date(&game_date);
+            *(s8 *)((u8 *)&three_card_ban + 12) = 12;
+            *(s8 *)((u8 *)&three_card_ban + 13) = -1;
+            *(s8 *)((u8 *)&three_card_ban + 14) = -1;
+            *(s8 *)((u8 *)&three_card_ban + 15) = -1;
+            *(s8 *)((u8 *)&three_card_ban + 16) = 1;
+            *(s16 *)((u8 *)&three_card_ban + 17) = 3;
+            memcpy((s32 *)((u8 *)&three_card_ban + 32), (s32 *)match, 79);
+            Date ban_date = ((T *)&game_date)->add_days_to_date(1);
+            if (((T *)&ban_date)->weekday() != 3) {
+                do {
+                    ((ClubRecords2 *)&ban_date)->copy_date(&((T *)&ban_date)->add_days_to_date(1));
+                } while (((T *)&ban_date)->weekday() != 3);
+            }
+            ((ClubRecords2 *)((u8 *)&three_card_ban + 20))->copy_date(&ban_date);
+            this->pending_bans->append_item((u32)&three_card_ban, 112);
+            s8 value_15 = *(s8 *)(record + 12) & 254;
+            *(s8 *)(record + 10) = 0;
+            ((Bits0_1 *)(record + 11))->field = 0;
+            *(s8 *)(record + 12) = value_15;
+        }
+    } else {
+        *(s8 *)(record + 12) = *(s8 *)(record + 12) & 254;
+    }
+    s8 result = ban_matches;
+    if (result != 0) {
+        Held4t14 suspension;
+        *(s8 *)&suspension = ban_matches;
+        *(s16 *)((u8 *)&suspension + 2) = -1;
+        *(s8 *)((u8 *)&suspension + 1) = 0;
+        ((ClubRecords2 *)((u8 *)&suspension + 4))->copy_date(&game_date);
+        *(s8 *)((u8 *)&suspension + 16) = reason;
+        ((Bits1_1 *)((u8 *)&suspension + 19))->field = 0;
+        s8 suspended = card->field_48 == 0 & 1;
+        *(s16 *)((u8 *)&suspension + 17) = *(s16 *)text;
+        ((Bits2_1 *)((u8 *)&suspension + 19))->field = suspended;
+        person_id = (char *)card->person_id;
+        discipline = discipline_manager;
+        *(s8 *)((u8 *)&suspension + 12) = 12;
+        *(s8 *)((u8 *)&suspension + 13) = -1;
+        *(s8 *)((u8 *)&suspension + 14) = -1;
+        *(s8 *)((u8 *)&suspension + 15) = -1;
+        discipline->add_ban(person_id, (BanRecord *)&suspension);
+        result = discipline_manager->send_ban_news(&persons[card->person_id], (BanRecord *)&suspension, match);
+    }
+    return result;
+}

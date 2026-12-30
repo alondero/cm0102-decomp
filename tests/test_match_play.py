@@ -11,6 +11,7 @@ pytest.importorskip("unicorn")
 import brackets  # noqa: E402
 import match  # noqa: E402
 import play  # noqa: E402
+from cmre.rig import load_pins  # noqa: E402
 
 compiler = pytest.mark.skipif(not (match.COMPILER / "Bin" / "CL.EXE").exists(), reason="Visual C++ 6 is not here")
 AT = 0xDE7000
@@ -116,7 +117,7 @@ def acted(monkeypatch, tmp_path):
     monkeypatch.setattr(play, "dated", lambda scenario: f"{scenario}@1")
     monkeypatch.setattr(play, "emulator", lambda: "emulator@1")
     monkeypatch.setattr(play, "set_too_late", lambda sources: {})
-    monkeypatch.setattr(play, "unpinned", lambda va, scenario: [])
+    monkeypatch.setattr(play, "unpinned", lambda scenario: {})
     monkeypatch.setattr(play, "PLAYS", tmp_path / "plays")
     monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
     (tmp_path / "game").write_bytes(b"")
@@ -184,7 +185,7 @@ def test_a_text_that_reads_what_nothing_set_is_not_played(acted, monkeypatch, tm
 
 def test_a_function_is_not_wrong_where_a_pin_of_its_own_is_missing(acted, monkeypatch, tmp_path):
     """Our text sets the value that the original was seen to find; without the pin, the original of this scenario finds another."""
-    monkeypatch.setattr(play, "unpinned", lambda va, scenario: [0x00401004] if va == VAS[1] else [])
+    monkeypatch.setattr(play, "unpinned", lambda scenario: {VAS[1]: [0x00401004]})
     with pytest.raises(SystemExit, match="fn_00401010.*any.*hybrid-differs.*draw 7.*0x00401004"):
         acted(lambda group: {"verdict": "hybrid-differs", "where": "draw 7"} if VAS[1] in group else {})
     assert "wrong" not in (tmp_path / "verdicts.tsv").read_text()
@@ -192,7 +193,7 @@ def test_a_function_is_not_wrong_where_a_pin_of_its_own_is_missing(acted, monkey
 
 def test_a_wrong_function_names_the_others_that_ran_without_a_pin_of_theirs(acted, monkeypatch, tmp_path):
     """They read what the frames before them leave on the stack, so the fault may be there."""
-    monkeypatch.setattr(play, "unpinned", lambda va, scenario: [0x00401024] if va == VAS[2] else [])
+    monkeypatch.setattr(play, "unpinned", lambda scenario: {VAS[2]: [0x00401024]})
     acted(lambda group: {"verdict": "hybrid-differs", "where": "draw 7"} if VAS[1] in group else {})
     assert "draw 7 (doubtful: fn_00401020 ran without its pin)" in (tmp_path / "verdicts.tsv").read_text()
 
@@ -431,6 +432,16 @@ def test_an_answer_of_the_library_holds_for_the_questions_it_was_asked(monkeypat
         assert (names[0] != names[1]) == asks
 
 
+def test_the_rig_takes_the_catalogue_of_each_scenario(monkeypatch, tmp_path):
+    """tests/test_rig_pins.py has the rules for the rows."""
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    shared, more = load_pins(play.PINS), play.more_pins()
+    scenarios = {scenario for pin in more for scenario in pin["scenarios"]}
+    assert scenarios
+    for scenario in scenarios:
+        assert len(load_pins(play.pins_file(scenario))) == len(shared) + sum(scenario in pin["scenarios"] for pin in more)
+
+
 def test_two_runs_can_need_the_same_catalogue_of_pins_at_once(monkeypatch, tmp_path):
     """Windows refuses to replace a file that another process has open."""
     monkeypatch.setattr(play.env, "ROOT", tmp_path)
@@ -485,8 +496,20 @@ def test_a_pin_for_some_scenarios_leaves_the_runs_of_the_others_valid(monkeypatc
     assert play.dated("days") == before[0] and play.dated("year") != before[1]
     assert play.pins_file("days") == play.PINS
     monkeypatch.setattr(play.match, "game", lambda: match.Image([(0x5CE2D0, bytes(16))], {}, {0x5CE2D0: 0x4000}))
-    assert play.unpinned(0x5CE2D0, "days") == [0x005CE311] and play.unpinned(0x5CE2D0, "year") == []
+    assert play.unpinned("days") == {0x5CE2D0: [0x005CE311]} and play.unpinned("year") == {}
     assert json.loads(play.pins_file("year").read_text(encoding="utf-8")) == [usual, {k: v for k, v in one.items() if k != "scenarios"}]
+
+
+def test_a_scenario_does_not_lack_a_value_that_another_one_forces(monkeypatch, tmp_path):
+    """Letters are drawn without fitting in every game: `play-days` was told to lack the flag that `letters-0x100` forces (review, 30 Dec)."""
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", tmp_path / "pins-play.json")
+    monkeypatch.setattr(play, "MORE_PINS", tmp_path / "pins-more.json")
+    play.PINS.write_text("[]")
+    seen = {"va": "0x00401014", "esp_disp": "0x10", "value": "0", "why": "seen", "scenarios": ["year"]}
+    play.MORE_PINS.write_text(json.dumps([seen, {"va": "0x00401018", "into": "edi", "value": "5", "why": "Forced", "scenarios": ["letters"], "forced": True}]))
+    monkeypatch.setattr(play.match, "game", lambda: match.Image([(VAS[1], bytes(16))], {}, {VAS[1]: 16}))
+    assert [play.unpinned(name) for name in ("days", "year", "letters")] == [{VAS[1]: [0x00401014]}, {}, {VAS[1]: [0x00401014]}]
 
 
 @pytest.mark.parametrize("why, word", [("on 60 of 60 inputs, 50 to the end, 80% of the function", "same"), ("on 60 of 60 inputs, 2 to the end, 79% of the function", "partly")])
@@ -590,7 +613,7 @@ def test_a_variable_that_is_set_too_late_is_named(body, why):
 
 def test_every_variable_of_a_stored_function_is_set():
     """26 Dec: 00535a80 took an index from a variable that nothing set, and the game with all leagues crashed there."""
-    stored = {p.name: play.never_set(p.read_text(encoding="utf-8")) for p in play.PLAYS.glob("fn_*.cpp")}
+    stored = {va: play.never_set(text) for va, text in match.load(play.PLAYS).items()}
     assert {name: names for name, names in stored.items() if names} == {}
 
 
@@ -896,6 +919,7 @@ def test_the_check_plays_the_stored_text_itself(folders, monkeypatch, tmp_path):
     monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
     (tmp_path / "game").write_bytes(b"")
     monkeypatch.setattr(play, "pins", dict)
+    monkeypatch.setattr(play, "unpinned", lambda scenario: {})
     monkeypatch.setattr(play, "build", lambda sources, original: (b"", {
         "replaced_functions": len(sources), "excluded": {}, "replaced": [{"va": hex(va), "key": match.key(s)} for va, s in sources.items()]}))
     good = {"verdict": "match", "suspect": "", "error": "", "where": "", "reached": {VAS[1]}}
@@ -909,6 +933,25 @@ def test_the_check_plays_the_stored_text_itself(folders, monkeypatch, tmp_path):
     assert play.check(tmp_path / "check", ("holiday",)) and (tmp_path / "check/holiday/together.txt").exists()
     bad["save-game"] = {"verdict": "save-differs"}
     assert not play.check(tmp_path / "check") and (saved / "together.txt").read_text() == "save-differs"
+
+
+def test_a_check_that_differs_names_what_ran_without_its_pin(monkeypatch, tmp_path, capsys):
+    """The original of world-2001-12 read a leftover of the stack that the C++ sets to 0, and only a day of bisection showed it (30 Dec)."""
+    monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
+    (tmp_path / "game").write_bytes(b"")
+    monkeypatch.setattr(play.match, "load", lambda folder: {VAS[1]: "one", VAS[2]: "two"})
+    monkeypatch.setattr(play, "placeable", lambda stored: stored)
+    monkeypatch.setattr(play, "set_too_late", lambda sources: {})
+    monkeypatch.setattr(play, "write", lambda folder, sources, original: {"replaced_functions": 2, "excluded": {}})
+    monkeypatch.setattr(play, "learn", lambda *said: None)
+    monkeypatch.setattr(play, "side_by_side", lambda out, games: 1)
+    monkeypatch.setattr(play, "unpinned", lambda scenario: {VAS[1]: [0x00401004]})
+    said = {"verdict": "different", "suspect": "", "error": "", "where": "draw 5", "reached": set(VAS)}
+    monkeypatch.setattr(play, "play", lambda folder, name, seconds: said)
+    assert not play.check(tmp_path / "check", ("days",))
+    assert f"days lacks pins of fn_{VAS[1]:08x} at 0x00401004" in capsys.readouterr().out
+    said["verdict"] = "match"
+    assert play.check(tmp_path / "check", ("days",)) and "lacks pins" not in capsys.readouterr().out
 
 
 def test_a_copy_of_the_game_with_read_only_files_can_be_removed(tmp_path):
@@ -1334,3 +1377,16 @@ def test_a_frame_with_named_parts_is_a_buffer_too(name, late, tag):
     """29 Dec: `u8 whole_frame[8]` became `struct { s32 kind; s32 id; } frame;`, the same bytes; another structure is no buffer."""
     text = f"s32 fn_00401000(s32 a1)\n{{\n    struct {tag}{{\n        s32 kind;\n        s32 id;\n    }} {name};\n    *(s8 *)&{name}.kind = 51;\n    return {name}.id + {name}.kind + a1;\n}}\n"
     assert play.set_too_late({0x401000: '#include "match.h"\n' + text}) == ({0x401000: late} if late else {})
+
+
+def test_the_words_of_a_pin_are_part_of_the_key_of_its_recordings(tmp_path, monkeypatch):
+    """One sentence added to a `why` made the recordings of 60 scenarios useless (30 Dec): a scenario added later gets its own row."""
+    row = {"va": "0x005ce311", "esp_disp": "0x7c", "value": "0", "scenarios": ["one"], "why": "old"}
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "more_pins", lambda: rows)
+    rows = [row]
+    before = play.pins_file("one")
+    rows = [row, row | {"scenarios": ["two"], "why": "old, and seen again"}]
+    assert play.pins_file("one") == before != play.pins_file("two")
+    rows = [row | {"why": "other words"}]
+    assert play.pins_file("one") != before

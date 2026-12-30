@@ -180,8 +180,8 @@ def main() -> None:
     if va not in match.game().functions:
         parser.error(f"no function starts at {va:08x}")
     if args.command == "open":
-        if (match.SRC / path.name).exists():
-            return print(f"{va:08x} is exact already: {match.SRC / path.name}")
+        if match.load(match.SRC, [va]):
+            return print(f"{va:08x} is exact already")
         if not path.exists():
             source, origin = beginning(va)
             print(origin)
@@ -215,10 +215,10 @@ def main() -> None:
         result = match.check({va: text})[va]
         if result.status != "EXACT":
             raise SystemExit(f"not stored: {result.status} {result.why}")
-        write(match.SRC / path.name, text)
+        match.files.save(match.SRC, {va: text})
         (match.PARTIAL / path.name).unlink(missing_ok=True)
         record(va, "store", 0, 0)
-        return print(f"stored {match.SRC / path.name}")
+        return print(f"stored {va:08x}")
     if not args.note:
         parser.error("a note of what remains is needed")
     texts = [text, *([best.read_text(encoding="utf-8")] if best.exists() else [])]

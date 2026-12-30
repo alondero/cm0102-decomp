@@ -12,11 +12,11 @@ is nearly right.
 ## Commands
 
 Run them from your worktree, with `py -3.13`. They read the game and the compiler from the main checkout and write only to
-`match/partial/hand/` (ignored by git) and, for exact sources, `match/src/`.
+`match/partial/hand/` (ignored by git) and, for exact sources, `match/game/`.
 
     py -3.13 match/hand.py open 005f4820          draft, the game's code, first differences
     py -3.13 match/hand.py test 005f4820 [-n 6]   compile the source strictly, show the first 6 differing places
-    py -3.13 match/hand.py store 005f4820         exact: goes to match/src
+    py -3.13 match/hand.py store 005f4820         exact: goes to its file in match/game
     py -3.13 match/hand.py leave 005f4820 "..."   stop, with a note of what remains
     py -3.13 match/hand.py log                    minutes, compiles, places and result of each function
 
@@ -36,7 +36,7 @@ because they are usually a result of another place. The offsets differ everywher
 
 After `store`, commit that one file:
 
-    git add match/src/fn_005f4820.cpp
+    git add match/game
     git commit -m "match: fn_005f4820 by hand"
 
 Never put the listing, game bytes or game texts into git, and never edit `match/*.py` or the `.tsv` tables for one function.

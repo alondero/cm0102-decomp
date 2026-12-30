@@ -115,5 +115,6 @@ zero for R1.
 | 2026-12-24 | 100 times faster and cheaper, a working base to extend; every rule may be challenged (ADR 0039) |
 | 2026-12-28 | Every function is readable: names, records and plain structure (ADR 0040) |
 | 2026-12-29 | Nations, competitions, clubs and awards may have their names in the source (ADR 0040) |
+| 2026-12-29 | "Complete the readability work on the source": one file for each original source file, fields, names, plain structure (ADR 0040, 0041) |
 | 2026-12-29 | This repository is the decompilation only; patches and improvements get a new repository, as `gpm2x` is beside `gpm2-decomp` |
 | 2026-12-14 | Recompiled C stays local; the recompiler is published and users generate from their own executable (ADR 0036) |
