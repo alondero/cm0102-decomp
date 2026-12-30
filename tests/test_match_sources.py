@@ -608,5 +608,4 @@ def test_a_field_does_not_hide_a_global():
         own[name], base[name] = set(re.findall(r"(?m)\b(\w+)(?:\[[^\]]*\])*;(?: *//.*)?$", body)), parent
     fields = {name: own[name] | own.get(base[name], set()) for name in own}
     assert len(fields) > 700 and len(named) > 3000
-    texts = {**match.load(match.SRC), **match.load(match.HERE / "plays")}
-    assert {f"fn_{va:08x}": found for va, text in texts.items() if (found := hidden(text, fields, named))} == {}
+    assert {s.stem: found for s in stored() if (found := hidden(s.text, fields, named))} == {}

@@ -95,10 +95,12 @@ def pins_file(scenario: str) -> Path:
     return path
 
 
-def unpinned(va: int, scenario: str) -> list[int]:
-    """The pins of a function that this scenario lacks: there the original finds other values than our text sets."""
-    here = pins_of(pins_file(scenario).read_text(encoding="utf-8")).get(va, {})
-    return sorted(pins().get(va, {}).keys() - here.keys())
+def unpinned(scenario: str) -> dict[int, list[int]]:
+    """Function -> its pins that this scenario lacks: there the original finds other values than our text sets. What another scenario
+    forces is none of them: no game has that value."""
+    usual = json.loads(PINS.read_text(encoding="utf-8")) + [pin for pin in more_pins() if not pin.get("forced")]
+    here = pins_of(pins_file(scenario).read_text(encoding="utf-8"))
+    return {va: sorted(lacks) for va, all_of in pins_of(json.dumps(usual)).items() if (lacks := all_of.keys() - here.get(va, {}).keys())}
 
 
 def places(va: int) -> Counter:
@@ -867,10 +869,11 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
             rest = []
         elif len(placed) == 1:
             va, why = next(iter(placed)), f"{found['verdict']} {found['error']} {found['where']}"[:300]
-            if lacks := unpinned(va, name):
-                raise SystemExit(f"fn_{va:08x} fails alone in {name}: {why}. The scenario lacks its pins at {', '.join(f'0x{at:08x}' for at in lacks)}: "
+            lacks = unpinned(name)
+            if va in lacks:
+                raise SystemExit(f"fn_{va:08x} fails alone in {name}: {why}. The scenario lacks its pins at {', '.join(f'0x{at:08x}' for at in lacks[va])}: "
                                  f"add it to them in {MORE_PINS.name}, record it and sort again")
-            if others := sorted(f"fn_{at:08x}" for at in found["reached"] if unpinned(at, name)):       # what they read hangs on the frames before them
+            if others := sorted(f"fn_{at:08x}" for at in found["reached"] & lacks.keys()):       # what they read hangs on the frames before them
                 why += f" (doubtful: {', '.join(others)} ran without its pin)"
             verdicts.add(placed, "wrong", f"{scenario}: {why}")
             rest = []
@@ -968,9 +971,9 @@ def check(out: Path, names: tuple[str, ...] = CHECKED, seconds: int = 0) -> bool
         (out / name / "together.txt").write_text(said["verdict"], encoding="utf-8")         # so that `store` can take over what was seen
         print(f"{name}: {said['verdict']}, {len(said['reached'] & sources.keys())} of them ran {said['suspect']} {said['where']}"
               + (f" {said['error']}" if said["verdict"] != "match" else ""))
-        lacks = {va: at for va in said["reached"] & sources.keys() if (at := unpinned(va, name))} if said["verdict"] != "match" else {}
-        for va, at in sorted(lacks.items()):        # the original finds there what lies on the stack, our text the value of the pin
-            print(f"{name} lacks pins of fn_{va:08x} at {', '.join(f'0x{one:08x}' for one in at)}: perhaps the cause ({MORE_PINS.name})")
+        lacks = unpinned(name) if said["verdict"] != "match" else {}
+        for va in sorted(said["reached"] & sources.keys() & lacks.keys()):      # the original finds there what lies on the stack, our text the value of the pin
+            print(f"{name} lacks pins of fn_{va:08x} at {', '.join(f'0x{one:08x}' for one in lacks[va])}: perhaps the cause ({MORE_PINS.name})")
     return not left_out and not original and not late and all(said["verdict"] == "match" for said in found.values())
 
 

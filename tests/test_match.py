@@ -407,7 +407,7 @@ def test_no_stored_source_rounds_a_number_unasked_or_ends_without_its_result():
     answers = {name: answer for part in told for name, answer in part.items()}
     for name in [name for name, answer in answers.items() if match.died(name, *answer)]:       # it stops without a message now and then
         answers[name] = match.run_compiler({name: sources[name]}, match.FLAGS, 900)[name]
-    refused = {name: error or "no message" for name, (data, error) in answers.items() if data is None}
+    refused = {name: error or "no function in it" for name, (data, error) in answers.items() if data is None or match.died(name, data, error)}
     assert refused == {}
 
 

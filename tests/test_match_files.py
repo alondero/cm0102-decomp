@@ -59,7 +59,23 @@ def test_a_function_that_is_exact_is_never_replaced_by_one_that_plays(store):
     assert store.load("exact") == {0x401000: ONE}
 
 
-@pytest.mark.parametrize("mark", ["// fn_00401200 plays \n", "// fn_00401200 Plays\n", "// fn_401200 plays\n", "//fn_00401200 plays\n"])
+FAULTS = ["// fn_00401200 plays \n", "// fn_00401200 Plays\n", "// fn_401200 plays\n", "//fn_00401200 plays\n"]
+
+
+@pytest.mark.parametrize("mark", FAULTS)
+def test_a_text_that_nobody_could_read_again_is_refused(store, mark):
+    """It was written, and from then on no function could be loaded (review, 30 Dec)."""
+    with pytest.raises(ValueError, match="fn_00401000 cannot stand in club.cpp"):
+        store.put({0x401000: ONE + mark}, "exact")
+    assert store.load() == {0x401000: ONE, 0x401200: TWO, 0x402000: ALONE}
+
+
+def test_nothing_to_store_or_drop_reads_nothing(store, monkeypatch):
+    monkeypatch.setattr(files.Store, "files", lambda self: pytest.fail("all files were read"))
+    store.put({}, "plays"), store.drop(set(), "plays")
+
+
+@pytest.mark.parametrize("mark", FAULTS)
 def test_a_mark_with_a_fault_is_told(store, mark):
     path = store.folder / "club.cpp"
     path.write_text(path.read_text().replace("// fn_00401200 plays\n", mark), newline="\n")

@@ -54,7 +54,7 @@ def joined(name: str, sources: dict[int, tuple[str, str]]) -> str:
     """The text of one file"""
     parts = []
     for va, (text, kind) in sorted(sources.items()):
-        if not text.endswith("\n") or MARK.search(text):
+        if not text.endswith("\n") or LIKE_MARK.search(text):       # `split` refuses all that looks like a mark
             raise ValueError(f"fn_{va:08x} cannot stand in {name}: it has no end of line, or a mark in it")
         own = text.startswith(HEAD)
         parts.append(f"// fn_{va:08x} {kind}{'' if own else ' alone'}\n{text[len(HEAD):] if own else text}")
@@ -148,6 +148,8 @@ class Store:
 
     def put(self, sources: dict[int, str], kind: str) -> None:
         """Store these; a function that is there already is replaced, a new one goes to the file of its neighbours"""
+        if not sources:
+            return
         with self.alone():
             files = self.files()
             home = {va: name for name, of in files.items() for va in of}
@@ -161,6 +163,8 @@ class Store:
             self.write({name: files[name] for name in touched})
 
     def drop(self, functions, kind: str | None = None) -> None:
+        if not functions:
+            return
         with self.alone():
             for name, of in self.files().items():
                 left = {va: s for va, s in of.items() if va not in functions or kind not in (None, s[1])}
