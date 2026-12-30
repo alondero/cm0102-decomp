@@ -264,7 +264,7 @@ def identity(pid):
     try:
         fields = path.read_text().rsplit(')', 1)[1].split()
         return None if fields[0] == 'Z' else fields[19]
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):  # it ended before the open, or between open and read
         return None
 
 
