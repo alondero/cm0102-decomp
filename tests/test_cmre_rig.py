@@ -3781,10 +3781,9 @@ def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
     folder = Path(rig.__file__).parent / "rig_scenarios"
     shared = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins.json")}
     # pins-more.json is no catalogue: match/play.py adds its pins to those of pins-play.json, for the scenarios each one names
+    # (tests/test_match_play.py loads what each scenario gets)
     for path in (p for p in folder.glob("pins-*.json") if p.name != "pins-more.json"):
         assert shared <= {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(path)}, path.name
-    taken, more = {p.va for p in rig.load_pins(folder / "pins-play.json")}, rig.load_pins(folder / "pins-more.json")
-    assert more and not taken & {p.va for p in more}            # one pin for each instruction
     season = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins-season.json")}
     # stale local bytes found on the season, each pinned before its function's body to the byte the original read
     # where the season parted: fn_006c9cd0's [esp+0x16], fn_00697c40's [esp+0x2b] and fn_0041add0's record byte; and

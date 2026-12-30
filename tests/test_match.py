@@ -404,7 +404,10 @@ def test_no_stored_source_rounds_a_number_unasked_or_ends_without_its_result():
     count = -(-len(names) // 32)
     with ThreadPoolExecutor(match.WORKERS) as pool:
         told = list(pool.map(lambda n: match.run_compiler({name: sources[name] for name in names[n::count]}, match.FLAGS, 900), range(count)))
-    refused = {name: error for part in told for name, (data, error) in part.items() if data is None}
+    answers = {name: answer for part in told for name, answer in part.items()}
+    for name in [name for name, answer in answers.items() if match.died(name, *answer)]:       # it stops without a message now and then
+        answers[name] = match.run_compiler({name: sources[name]}, match.FLAGS, 900)[name]
+    refused = {name: error or "no message" for name, (data, error) in answers.items() if data is None}
     assert refused == {}
 
 

@@ -11,6 +11,7 @@ pytest.importorskip("unicorn")
 import brackets  # noqa: E402
 import match  # noqa: E402
 import play  # noqa: E402
+from cmre.rig import load_pins  # noqa: E402
 
 compiler = pytest.mark.skipif(not (match.COMPILER / "Bin" / "CL.EXE").exists(), reason="Visual C++ 6 is not here")
 AT = 0xDE7000
@@ -429,6 +430,21 @@ def test_an_answer_of_the_library_holds_for_the_questions_it_was_asked(monkeypat
             monkeypatch.setattr(play.rig_partner, "digest", lambda digest=digest: digest)
             names.append(play.dated("days"))
         assert (names[0] != names[1]) == asks
+
+
+def test_each_scenario_gets_one_pin_for_an_instruction_and_all_get_the_same_one(monkeypatch, tmp_path):
+    """An instruction may have several rows, so that a new scenario leaves the recordings of the others valid."""
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    shared, more = load_pins(play.PINS), play.more_pins()
+    scenarios = {scenario for pin in more for scenario in pin["scenarios"]}
+    assert scenarios
+    for scenario in scenarios:
+        assert len(load_pins(play.pins_file(scenario))) == len(shared) + sum(scenario in pin["scenarios"] for pin in more)
+    rows = {}
+    for pin in more:
+        if not pin.get("forced"):
+            rows.setdefault(int(pin["va"], 16), set()).add(json.dumps({k: v for k, v in pin.items() if k not in ("scenarios", "why")}, sort_keys=True))
+    assert not {hex(va): told for va, told in rows.items() if len(told) > 1}
 
 
 def test_two_runs_can_need_the_same_catalogue_of_pins_at_once(monkeypatch, tmp_path):
