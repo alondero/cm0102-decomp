@@ -92,7 +92,7 @@ def make() -> World:
     s = solved()
     with ProcessPoolExecutor(14, initializer=facts.start) as pool:
         rows = list(pool.map(heads, facts.sources().items(), chunksize=60))
-    exact = {int(p.stem[3:], 16) for p in (ROOT / "match/src").glob("fn_*.cpp")}
+    exact = set(facts.files.Store(ROOT / "match").load("exact"))
     said, own, declared = collections.defaultdict(collections.Counter), {}, collections.defaultdict(collections.Counter)
     for va, mine, functions, globals_ in rows:
         if mine:

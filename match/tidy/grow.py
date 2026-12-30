@@ -25,10 +25,11 @@ SHIFTS = {16, 32, 64, 128, 256, 512, 1024, 2048}
 
 
 class Group:
-    __slots__ = ("nodes", "uses", "step")
+    __slots__ = ("nodes", "uses", "step", "near")
 
     def __init__(self, node, uses, step):
         self.nodes, self.uses, self.step = [node], uses, step
+        self.near: collections.Counter = collections.Counter()      # steps with which values equal to it are reached
 
 
 def folded(uses, size_of) -> tuple[collections.Counter, int]:
@@ -74,10 +75,18 @@ class Growth:
     def __init__(self, solved):
         self.solved, self.s = solved, solved.s
         self.uses = {n: folded(u, self.s.size) for n, u in solved.uses().items()}
+        for f in solved.found.values():
+            for x, k in f["strides"]:
+                n = solved.node(x)
+                uses, step = self.uses.get(n, (collections.Counter(), 0))
+                if not step and k not in SHIFTS and all(0 <= at < k for at, _ in uses):
+                    self.uses[n] = uses, k
+        self.steps = sorted({step for _, step in self.uses.values() if 12 < step < 1200})
+        self.words = {re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", r).lower() for r in self.s.fields}
 
     def open(self, node) -> bool:
         """Whether this value may get a record"""
-        if node in self.solved.known or node in self.solved.numbers and not self.uses.get(node, ({}, 0))[1] or node[0] == "T":
+        if node in self.solved.known or node in self.solved.fixed and (self.declared(node) or "") not in LOOSE and node[0] != "A" or node in self.solved.numbers and not self.uses.get(node, ({}, 0))[1] or node[0] == "T":
             return False
         if node[0] == "A":
             return bool(self.uses.get(node, ({}, 0))[1])
@@ -87,6 +96,8 @@ class Growth:
             return False
         kind = self.declared(node)
         if kind is None or kind in WORDS:
+            return True
+        if kind.endswith("*") and self.solved.against(node, kind[:-1]):
             return True
         uses, step = self.uses.get(node, ({}, 0))
         return kind in LOOSE and (step or len({at for at, _ in uses}) > 1 and len({self.s.size(k) for _, k in uses}) > 1)
@@ -117,6 +128,9 @@ class Growth:
         for (a, b), _ in sorted(pairs.items(), key=lambda p: (-p[1], str(p[0]))):
             if (x := of.get(a)) is None or (y := of.get(b)) is None or x is y:
                 continue
+            for g, h in ((x, y), (y, x)):
+                if g.step and not h.step and any(at >= g.step for at, _ in h.uses):
+                    h.near[g.step] += 1
             if x.step and y.step and x.step != y.step or clash(x.uses, y.uses, self.s.size) > .03:
                 continue
             step = x.step or y.step
@@ -125,10 +139,21 @@ class Growth:
             if len(x.nodes) < len(y.nodes):
                 x, y = y, x
             x.nodes += y.nodes
+            x.near += y.near
             x.uses, x.step = x.uses + y.uses, step
             for n in y.nodes:
                 of[n] = x
         found = sorted({id(g): g for g in of.values() if g.uses}.values(), key=lambda g: -sum(g.uses.values()))
+        near = collections.defaultdict(collections.Counter)
+        for g in found:
+            near[label(g)] += g.near
+        for g in found:
+            g.near = g.near or (near[label(g)] if label(g) else g.near)
+            if step := self.periodic(g):
+                rows = collections.Counter()
+                for (at, kind), n in g.uses.items():
+                    rows[at % step, kind] += n
+                g.uses, g.step = rows, step
         return self.joined(found)
 
     def joined(self, found: list[Group]) -> list[Group]:
@@ -137,6 +162,8 @@ class Growth:
         out = []
         for g in found:
             word = label(g)
+            if word in self.words:                              # it either fits that record or is something else
+                word = ""
             home = next((h for h in by[word] if not (h.step and g.step and h.step != g.step) and clash(h.uses, g.uses, self.s.size) <= .03
                          and not (h.step or g.step) or h.step and h.step == g.step and clash(h.uses, g.uses, self.s.size) <= .03), None) if word else None
             if home is None:
@@ -144,6 +171,7 @@ class Growth:
                 by[word].append(g)
             else:
                 home.nodes += g.nodes
+                home.near += g.near
                 home.uses = home.uses + g.uses
         return sorted(out, key=lambda g: -sum(g.uses.values()))
 
@@ -181,11 +209,44 @@ class Growth:
         return usual[0] if usual else best[0] if len(told) == 1 else None
 
     def share(self, g: Group, record: str) -> float:
+        """How much of what the group uses is a field of this record, or of a date in it"""
         good = 0
         for (at, kind), n in g.uses.items():
-            if (field := self.s.at(record, at)) and self.s.size(field[1]) == self.s.size(kind) and (at - field[0]) % self.s.size(kind) == 0:
+            field = self.s.at(record, at)
+            if field and self.s.is_record(field[1]) and not field[3]:
+                field, at = self.s.at(field[1], at - field[0]), at - field[0]
+            if field and self.s.size(field[1]) == self.s.size(kind) and (at - field[0]) % self.s.size(kind) == 0:
                 good += n
         return good / sum(g.uses.values())
+
+    def periodic(self, g: Group) -> int:
+        """The size of the rows of a table whose rows are reached by constants: 28, 132 and 236 are one field of rows of 104 bytes"""
+        offsets = {at for at, _ in g.uses}
+        if g.step or len(offsets) < 12 or min(offsets) < 0:
+            return 0
+        if g.near and (step := g.near.most_common(1)[0][0]) in self.steps and max(offsets) >= 2 * step:
+            return step
+        best = (.5 * len(offsets), 0)
+        for step in self.steps:
+            if max(offsets) < 2 * step:
+                continue
+            rows = collections.Counter()
+            for (at, kind), n in g.uses.items():
+                rows[at % step, kind] += n
+            if (left := len({at for at, _ in rows})) < best[0] and clash(rows, rows, self.s.size) <= .03 and not self.cut(rows, step):
+                best = left, step
+        return best[1]
+
+    def cut(self, rows, step: int) -> bool:
+        """Whether some use reaches over the end of a row, or into another"""
+        has = spans(rows, self.s.size)
+        taken = [at + i for at, w in has.items() for i in range(w)]
+        return len(taken) - len(set(taken)) > .03 * len(taken) or max(taken) >= step
+
+    def table(self, g: Group) -> bool:
+        """Numbers of four bytes in a row, most of them addresses, and nothing else"""
+        words = sum(n for (at, kind), n in g.uses.items() if self.s.size(kind) == 4 and kind != "float" and at % 4 == 0 and at >= 0)
+        return not g.step and len({at for at, _ in g.uses}) >= 4 and words == sum(g.uses.values())
 
     def make(self, g: Group, name: str) -> str:
         """A record of these uses; what overlaps a field that is used more often stays out"""
@@ -201,6 +262,8 @@ class Growth:
                 continue
             fields[at] = kind
             taken |= {at + i: at for i in range(w)}
+        if not fields:
+            return ""
         size = g.step or max(taken) + 1
         rows, spot, full = [], 0, {}
         for at in [*sorted(fields), size]:
@@ -215,32 +278,47 @@ class Growth:
         return f"struct {name} {{\n" + "\n".join(rows) + "\n};\n"
 
 
-def grown(solved, least: int = 12) -> tuple[dict[str, str], dict[str, Group], collections.Counter]:
-    """({name: text of a new record}, {name: its group}, what came of the groups)"""
-    g, made, of, told = Growth(solved), {}, {}, collections.Counter()
-    count = 0
+def grown(solved, least: int = 12, turns: int = 3) -> tuple[dict[str, str], dict[str, Group], collections.Counter]:
+    """({name: text of a new record}, {name: its group}, what came of the groups). What a new record holds may tell of others, so it goes on."""
+    made, of = {}, {}
+    for _ in range(turns):
+        told = grow_once(solved, made, of, least)
+        solved.run()
+    return made, of, told
+
+
+def unused(first: int, *taken) -> str:
+    return next(name for k in range(first, 1 << 20) if not any((name := f"Block{k}") in names for names in taken))
+
+
+def grow_once(solved, made: dict[str, str], of: dict[str, Group], least: int) -> collections.Counter:
+    g, told = Growth(solved), collections.Counter()
+    own = {m for f in solved.found.values() for m in f["structs"]}     # what some source declares itself
     for group in g.groups():
         n = sum(group.uses.values())
-        name = g.like(group)
+        name = "s32" if g.table(group) else g.like(group)
         if name:
-            told["fits a record"] += n
-        elif n >= least and len({at for at, _ in group.uses}) >= 3 or group.step and n >= 8 and len({at for at, _ in group.uses}) >= 2:
+            told["table of words" if name == "s32" else "fits a record"] += n
+        elif n >= least and len({at for at, _ in group.uses}) >= 3 or group.step and n >= 8:
             if group.step:
                 name = f"Row{group.step}"
-                while name in made or name in solved.s.fields:
+                while name in made or name in solved.s.fields or name in own:
                     name = re.sub(r"_?(\d*)$", "", name) + f"{group.step}_{len(made)}" if "_" not in name else name + "b"
             else:
-                count += 1
-                name = f"Block{count}"
-            made[name] = g.make(group, name)
+                name = unused(1, solved.s.fields, made, own)
+            if not (text := g.make(group, name)):
+                told["no place for a field"] += n
+                continue
+            made[name] = text
             of[name] = group
             told["new record"] += n
         else:
             told["too little"] += n
             continue
         for node in group.nodes:
-            solved.known[node] = name
-    return made, of, told
+            if not solved.against(node, name):
+                solved.known[node] = name
+    return told
 
 
 def headers(solved, made: dict[str, str], refused: frozenset[str] = frozenset()) -> tuple[dict[str, str], collections.Counter]:
@@ -248,7 +326,7 @@ def headers(solved, made: dict[str, str], refused: frozenset[str] = frozenset())
     s, known, told = solved.s, solved.known, collections.Counter()
 
     def better(node, kind: str, name: str) -> str | None:
-        return known[node] + " *" if (kind in WORDS or kind in LOOSE) and node in known and name not in refused else None
+        return known[node] + " *" if (kind in WORDS or kind in LOOSE or kind.endswith("*") and solved.against(node, kind[:-1]) and known.get(node) != kind[:-1]) and node in known and name not in refused else None
 
     def function(line: str) -> str:
         m = kinds.METHOD.match(line)
@@ -267,7 +345,9 @@ def headers(solved, made: dict[str, str], refused: frozenset[str] = frozenset())
         return head + ", ".join(p.strip() for p in parts) + line[m.end(4):]
 
     out, owner, macro = [], "", False
-    for line in match.header("records.h").splitlines():
+    text = match.header("records.h")
+    end = text.rindex("#pragma pack(pop)")
+    for line in (text[:end] + "".join(made.values()) + text[end:]).splitlines():
         if m := re.match(r"struct (\w+) \{$", line):
             owner = m[1]
             at_of = {f: at for at, (_, f, _) in s.fields[owner].items()}
@@ -286,8 +366,6 @@ def headers(solved, made: dict[str, str], refused: frozenset[str] = frozenset())
     text = "\n".join(out) + "\n"
     first = text.index("#define DATE_METHODS")
     text = text[:first] + "".join(f"struct {name};\n" for name in made) + text[first:]
-    end = text.rindex("#pragma pack(pop)")
-    text = text[:end] + "".join(made.values()) + text[end:]
     functions = "\n".join(function(line) for line in match.header("functions.h").splitlines()) + "\n"
     rows = []
     for line in match.header("globals.h").splitlines():
@@ -296,7 +374,7 @@ def headers(solved, made: dict[str, str], refused: frozenset[str] = frozenset())
             if many and ("A", name) in known and kind in ("char", "u8", "s8") and name not in refused:
                 line = line.replace(f"extern {m[1]} {name}", f"extern {known['A', name]} {name}", 1)
                 told["tables"] += 1
-            elif not many and (new := better(("G", name), kind, name)):
+            elif not many and (not kind.endswith("*") or solved.against(("G", name), kind[:-1])) and (new := better(("G", name), kind, name)):
                 line = line.replace(f"extern {m[1]} {m[2]}{name}", f"extern {new}{name}", 1)
                 told["globals"] += 1
         rows.append(line)
@@ -312,3 +390,11 @@ def described(solved, of: dict[str, Group]) -> str:
         functions = sorted({n[1] for n in g.nodes if n[0] == "L"})
         out.append(f"{name}: {sum(g.uses.values())} uses, {len(solved.s.fields[name])} fields, {solved.s.size(name)} bytes; as {', '.join(w for w, _ in where.most_common(8))}; in {' '.join(functions[:12])}")
     return "\n".join(out) + "\n"
+
+
+if __name__ == "__main__":
+    solved = kinds.Solved(kinds.gather({va: t for va, (t, _) in kinds.sources().items()}))
+    solved.run()
+    made, of, told = grown(solved)
+    print(told.most_common(), len(made), "new records")
+    print(described(solved, of))

@@ -41,3 +41,16 @@ def test_declarations_and_uses_get_the_name():
 def test_a_word_that_the_source_uses_is_no_choice(monkeypatch):
     monkeypatch.setattr(match, "headers", lambda: ["void set_value(s32 a); // fn_00000001\nvoid a(); // fn_00000003\n"])
     assert calls.choices(SOURCE) == {"fn_00000001": "set_value"}
+
+
+def test_several_variables_of_one_line_are_declared_each_on_its_own_line():
+    source = '#include "match.h"\nextern "C" s32 g_00000001, total;\nextern "C" char g_00000002[], g_00000003[4], *g_00000004;\nvoid f(s32 a, s32 b)\n{\n    s32 g, h;\n}\n'
+    assert calls.apart(source).split("\n")[1:7] == [
+        'extern "C" s32 g_00000001;', 'extern "C" s32 total;', 'extern "C" char g_00000002[];', 'extern "C" char g_00000003[4];',
+        'extern "C" char *g_00000004;', "void f(s32 a, s32 b)"]
+    assert "    s32 g, h;\n" in calls.apart(source)
+
+
+def test_a_line_with_functions_or_values_stays_as_it_is():
+    source = 'extern "C" s32 fn_00000001(s32, s32), g_00000002;\nextern "C" s32 a, b = 3;\nvoid f()\n{\n}\n'
+    assert calls.apart(source) == source

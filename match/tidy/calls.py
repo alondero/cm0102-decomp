@@ -17,6 +17,19 @@ DECLARED = re.compile(r"^(?P<head>(?: +|extern \"C\" |)(?!return)[A-Za-z_][\w ]*
                       r"(?P<tail>(?:\(.*\)(?: throw\(\))?|\[\w*\])?;)(?:  // \w+)?$")
 
 
+SEVERAL = re.compile(r'^(extern "C" (?:const |unsigned |struct )?\w+) (\**\w+(?:\[\w*\])*(?:, \**\w+(?:\[\w*\])*)+);$')
+
+
+def apart(source: str) -> str:
+    """The source with a line of its own for each variable that it declares before its function"""
+    top = source.find("\n{\n")
+    lines = []
+    for line in source[:top].split("\n"):
+        m = SEVERAL.match(line)
+        lines += [f"{m[1]} {one};" for one in m[2].split(", ")] if m else [line]
+    return "\n".join(lines) + source[top:]
+
+
 def declared(source: str) -> list[str]:
     """The addresses that a source declares before its function, each once"""
     top = source[:source.find("\n{\n")]
@@ -42,14 +55,15 @@ def choices(source: str) -> dict[str, str]:
     return {address: name_of[address] for address in declared(source) if address in name_of and name_of[address] not in words}
 
 
-def best(path: str) -> tuple[str, int, int]:
-    """Writes the source with as many names as its code allows: (file, names given, names possible)"""
-    source = Path(path).read_text(encoding="utf-8")
-    va, exact, names = int(Path(path).stem[3:], 16), Path(path).parent.name == "src", choices(source)
+def best(job: tuple[int, str, bool]) -> tuple[int, str, int, int]:
+    """The source with as many names as its code allows: (function, text, names given, names possible)"""
+    va, source, exact = job
+    before, source = source, apart(source)
+    names = choices(source)
 
     def same(some: list[str]) -> bool:
         text = renamed(source, {a: names[a] for a in some})
-        return tidy.compiled([(va, text, source, exact)])[0][1]
+        return tidy.compiled([(va, text, before, exact)])[0][1]
 
     def settle(taken: list[str], more: list[str]) -> list[str]:
         if not more or same(taken + more):
@@ -59,20 +73,22 @@ def best(path: str) -> tuple[str, int, int]:
         return settle(settle(taken, more[:len(more) // 2]), more[len(more) // 2:])
 
     taken = settle([], list(names))
-    if taken:
-        Path(path).write_text(renamed(source, {a: names[a] for a in taken}), encoding="utf-8", newline="\n")
-    return Path(path).name, len(taken), len(names)
+    return va, renamed(source, {a: names[a] for a in taken}) if taken else before, len(taken), len(names)
 
 
 def main() -> None:
-    files = sys.argv[1:] or [str(p) for folder in ("src", "plays") for p in sorted((match.HERE / folder).glob("fn_*.cpp"))]
-    given = possible = 0
+    asked, given, possible, better = {int(a.removeprefix("fn_"), 16) for a in sys.argv[1:]}, 0, 0, {"src": {}, "plays": {}}
+    jobs = [(va, text, folder == "src") for folder in better for va, text in match.load(match.HERE / folder).items() if not asked or va in asked]
     with ProcessPoolExecutor(14) as pool:
-        for name, some, every in pool.map(best, files, chunksize=4):
+        for (va, _, exact), (_, text, some, every) in zip(jobs, pool.map(best, jobs, chunksize=4)):
+            if some:
+                better["src" if exact else "plays"][va] = text
             given, possible = given + some, possible + every
             if some < every:
-                print(f"{name}: {some} of {every}", flush=True)
-    print(f"{given} of {possible} names given in {len(files)} files")
+                print(f"fn_{va:08x}: {some} of {every}", flush=True)
+    print(f"{given} of {possible} names given in {len(jobs)} functions")
+    for folder, texts in better.items():
+        match.files.save(match.HERE / folder, texts)
 
 
 if __name__ == "__main__":

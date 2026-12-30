@@ -1,0 +1,363 @@
+// jap_j_cup.cpp: functions in the order of the game. How to read and compile it: match/files.py
+#include "game.h"
+
+// fn_00665380 exact
+struct A1 {
+    u32 prev;
+    u32 handler;
+    u32 state;
+};
+struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(u32); };
+SLOT(15, V3c_0, u32, (u32, u32, u32, u32));
+struct fn_00518640_00518690 { virtual ~fn_00518640_00518690(); fn_00518640_00518690(); };
+#pragma pack(push, 1)
+struct fn_00665380_00665570 : fn_00518640_00518690 { fn_00665380_00665570(u16, u32); virtual ~fn_00665380_00665570(); virtual void fn_0051a150(); virtual void fn_00665bc0(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_0051f890(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00519a90(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_00665640(); virtual void fn_00519690(); virtual void fn_00519890(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_005223a0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00_34(); virtual void fn_004c15f0(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+#pragma pack(pop)
+
+fn_00665380_00665570::fn_00665380_00665570(u16 year, u32 competition)
+    : fn_00518640_00518690()
+{
+    CupCompetition *self = (CupCompetition *)this;
+    u32 scratch[130];
+    self->season_year = year;
+    self->competition = competition;
+    self->current_round = 0;
+    self->group_index = -1;
+    self->current_stage = 0xffffffffu;
+    self->stage_count = 0;
+    self->field_42 = 1;
+    self->field_49 = 5;
+    self->field_4a = 3;
+    self->field_50 = 0x14;
+    self->field_b1 = 0;
+    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+        return;
+    }
+    if (((JapJCup *)self)->pick_cup_entrants() == 0) {
+        {
+            char file_name[256];
+            char file_type[256];
+            split_path(jap_j_cup_source, 0, 0, file_name, file_type);
+            print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x45u);
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
+        }
+        return;
+    }
+    self->prize_fund = 0x1e8480u;
+    self->rounds = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3cu, (u32)self + 0x3au, 0);
+    if (((Cup *)self)->map_fixture_tree() == 0) {
+        {
+            char file_name_1[256];
+            char file_type_2[256];
+            split_path(jap_j_cup_source, 0, 0, file_name_1, file_type_2);
+            print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 0x53u);
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
+        }
+        return;
+    }
+    CompStats *result = (CompStats *)new fn_0049ee70((u32)self);
+    self->statistics = result;
+    if (result == 0) {
+        {
+            char file_name_3[256];
+            char file_type_4[256];
+            split_path(jap_j_cup_source, 0, 0, file_name_3, file_type_4);
+            print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 0x5au);
+            show_message(error_title, message_text, 0);
+            left_button_down = 0;
+        }
+    } else {
+        ((Cup2 *)self)->rank_teams();
+    }
+}
+
+// fn_00665550 exact
+JapJCup *JapJCup::delete_this(u8 flags)
+{
+    JapJCup *self = this;
+    JapJCup *saved;
+    saved = self;
+    self->destroy_cup();
+    if (flags & 1) {
+        delete_object((s32)self);
+    }
+    return saved;
+}
+
+// fn_00665570 exact
+struct A1 {
+    u32 prev;
+    u32 handler;
+    u32 state;
+};
+struct fn_00518690 { virtual ~fn_00518690(); };
+#pragma pack(push, 1)
+struct fn_00665570 : fn_00518690 { virtual ~fn_00665570(); virtual void fn_0051a150(); virtual void fn_00665bc0(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_0051f890(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00519a90(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_00665640(); virtual void fn_00519690(); virtual void fn_00519890(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_005223a0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00_34(); virtual void fn_004c15f0(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+#pragma pack(pop)
+struct T {
+    void fn_0049f450();
+};
+
+fn_00665570::~fn_00665570()
+{
+    JapJCup *self = (JapJCup *)this;
+    char *child;
+    u32 pointer = self->entrant_records;
+    if (pointer != 0) {
+        free_memory(pointer);
+    }
+    pointer = self->field_a3;
+    if (pointer != 0) {
+        free_memory(pointer);
+    }
+    if (self->rounds != 0) {
+        for (s32 index = 0; index < self->field_3c; ++index) {
+            pointer = ((u32 *)self->rounds)[index];
+            if (pointer != 0) {
+                free_memory(pointer);
+            }
+        }
+        free_memory((u32)self->rounds);
+    }
+    child = (char *)self->statistics;
+    if (child != 0) {
+        ((T *)child)->fn_0049f450();
+        delete_object((s32)child);
+    }
+}
+
+// fn_00665640 exact
+Row65_73 *JapJCup::get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
+{
+    char unused[256];
+    char unused_2[256];
+    if (stage == -1) {
+        if (flag_out != 0) {
+            *(s32 *)flag_out = 0;
+        }
+        *(s16 *)count_out = 5;
+        *(s16 *)extra_out = 0;
+        Row65_73 *rounds = (Row65_73 *)allocate(520);
+        if (rounds == 0) {
+            REPORT_ERROR(jap_j_cup_source, 158);
+        } else {
+            set_round_day((s32)rounds, 0, 10, 1, 0, -1, this->year);
+            set_round_dates_with_time((s32)rounds, 0, 12, 3, 0, 2, 2, this->year, 0);
+            rounds->field_7 = 10;
+            rounds->field_9 = 0;
+            rounds->field_b = 0;
+            rounds->field_d = 0;
+            *(s8 *)((s32)rounds + 23) = 4;
+            rounds->field_18 = 24;
+            rounds->field_1a = 12;
+            rounds->field_1c = 24;
+            rounds->field_f = 131;
+            rounds->field_1e = 0;
+            rounds->field_20 = 0;
+            rounds->field_21 = 2;
+            rounds->field_22 = 7;
+            *(s32 *)((s32)rounds + 92) = 0;
+            *(s32 *)((s32)rounds + 96) = -1;
+            *(s32 *)((s32)rounds + 100) = 0;
+            set_round_day((s32)rounds, 1, 20, 3, 0, 3, this->year);
+            set_round_dates_with_time((s32)rounds, 1, 5, 6, 0, 2, 2, this->year, 0);
+            *(s16 *)((s32)rounds + 111) = 20;
+            *(s16 *)((s32)rounds + 113) = 1;
+            *(s16 *)((s32)rounds + 115) = 0;
+            *(s16 *)((s32)rounds + 117) = 0;
+            *(s16 *)((s32)rounds + 119) = 131;
+            *(s8 *)((s32)rounds + 127) = 4;
+            *(s16 *)((s32)rounds + 128) = 16;
+            *(s16 *)((s32)rounds + 130) = 8;
+            *(s16 *)((s32)rounds + 132) = 4;
+            *(s16 *)((s32)rounds + 134) = 24;
+            *(s8 *)((s32)rounds + 136) = 0;
+            *(s8 *)((s32)rounds + 137) = 2;
+            *(s8 *)((s32)rounds + 138) = 7;
+            *(s32 *)((s32)rounds + 196) = 0;
+            *(s32 *)((s32)rounds + 200) = -1;
+            *(s32 *)((s32)rounds + 204) = 0;
+            set_round_day((s32)rounds, 2, 13, 6, 0, 3, this->year);
+            set_round_dates_with_time((s32)rounds, 2, 30, 7, 0, 2, 2, this->year, 0);
+            *(s16 *)((s32)rounds + 215) = 120;
+            *(s16 *)((s32)rounds + 217) = 2;
+            *(s16 *)((s32)rounds + 219) = 0;
+            *(s16 *)((s32)rounds + 221) = 0;
+            *(s16 *)((s32)rounds + 223) = 131;
+            *(s8 *)((s32)rounds + 231) = 4;
+            *(s16 *)((s32)rounds + 232) = 8;
+            *(s16 *)((s32)rounds + 234) = 4;
+            *(s16 *)((s32)rounds + 236) = 0;
+            *(s16 *)((s32)rounds + 238) = 0;
+            *(s8 *)((s32)rounds + 240) = 0;
+            *(s8 *)((s32)rounds + 241) = 2;
+            *(s8 *)((s32)rounds + 242) = 7;
+            *(s32 *)((s32)rounds + 300) = 0;
+            *(s32 *)((s32)rounds + 304) = -1;
+            *(s32 *)((s32)rounds + 308) = 0;
+            set_round_day((s32)rounds, 3, 7, 8, 0, 3, this->year);
+            set_round_dates_with_time((s32)rounds, 3, 11, 9, 0, 2, 2, this->year, 0);
+            *(s16 *)((s32)rounds + 319) = 130;
+            *(s16 *)((s32)rounds + 321) = 3;
+            *(s16 *)((s32)rounds + 323) = 0;
+            *(s16 *)((s32)rounds + 325) = 0;
+            *(s8 *)((s32)rounds + 335) = 6;
+            *(s16 *)((s32)rounds + 336) = 4;
+            *(s16 *)((s32)rounds + 338) = 2;
+            *(s16 *)((s32)rounds + 340) = 0;
+            *(s16 *)((s32)rounds + 327) = 131;
+            *(s16 *)((s32)rounds + 342) = 0;
+            *(s8 *)((s32)rounds + 344) = 0;
+            *(s8 *)((s32)rounds + 345) = 2;
+            *(s8 *)((s32)rounds + 346) = 7;
+            *(s32 *)((s32)rounds + 404) = 0;
+            *(s32 *)((s32)rounds + 408) = -1;
+            *(s32 *)((s32)rounds + 412) = 0;
+            set_round_day((s32)rounds, 4, 19, 9, 0, 3, this->year);
+            set_round_dates_with_time((s32)rounds, 4, 4, 10, 0, 5, 1, this->year, 4);
+            *(s32 *)((s32)rounds + 512) = -1;
+            *(s16 *)((s32)rounds + 423) = 150;
+            *(s16 *)((s32)rounds + 425) = 4;
+            *(s16 *)((s32)rounds + 427) = 0;
+            *(s16 *)((s32)rounds + 429) = 3;
+            *(s8 *)((s32)rounds + 439) = 6;
+            *(s16 *)((s32)rounds + 440) = 2;
+            *(s16 *)((s32)rounds + 442) = 1;
+            *(s16 *)((s32)rounds + 444) = 0;
+            *(s16 *)((s32)rounds + 431) = 0;
+            *(s16 *)((s32)rounds + 446) = 0;
+            *(s8 *)((s32)rounds + 448) = 0;
+            *(s8 *)((s32)rounds + 449) = 1;
+            *(s8 *)((s32)rounds + 450) = 0;
+            *(s32 *)((s32)rounds + 508) = 0;
+            *(s32 *)((s32)rounds + 516) = 0;
+            return rounds;
+        }
+    }
+    return 0;
+}
+
+// fn_00665a00 exact
+namespace here {
+    void fn_00945333(s32, s32, s32, s32) throw();
+}
+
+u32 JapJCup::pick_cup_entrants()
+{
+    JapJCup *self = this;
+    char unused[256];
+    char unused_2[256];
+    Club *clubs_2;
+    Competition *division;
+    Club *club;
+    Competition *division_2;
+    s32 added = 0;
+    s16 index = 0;
+    self->team_count = 28;
+    s32 allocate_2 = allocate(168);
+    self->entrant_records = allocate_2;
+    if (allocate_2 == 0) {
+        REPORT_ERROR(jap_j_cup_source, 282);
+        return -1;
+    }
+    club = clubs;
+    if (0 < club_count) {
+        s32 entry_offset = 0;
+        do {
+            division_2 = club->division;
+            if (division_2 != 0 && division_2->id == JAPANESE_J_LEAGUE_2 && added < self->team_count) {
+                added++;
+                *(s32 *)(entry_offset + self->entrant_records) = (s32)club;
+                *(s8 *)(entry_offset + self->entrant_records + 4) = 0;
+                *(s8 *)(entry_offset + self->entrant_records + 5) = 0;
+                entry_offset += 6;
+                if (added == self->team_count) {
+                    break;
+                }
+            }
+            index++;
+            club++;
+        } while (index < club_count);
+    }
+    clubs_2 = clubs;
+    s16 count = 0;
+    if (club_count > 0) {
+        s32 entrant_offset = added * 6;
+        do {
+            division = clubs_2->division;
+            if (division != 0 && division->id == JAPANESE_J_LEAGUE_1 && added < self->team_count) {
+                *(s32 *)(entrant_offset + self->entrant_records) = (s32)clubs_2;
+                *(s8 *)(entrant_offset + self->entrant_records + 4) = random_below(20);
+                added++;
+                *(s8 *)(entrant_offset + self->entrant_records + 5) = 0;
+                entrant_offset += 6;
+                if (added == self->team_count) {
+                    break;
+                }
+            }
+            clubs_2++;
+            count++;
+        } while (count < club_count);
+    }
+    here::fn_00945333(self->entrant_records + 66, 16, 6, (u32)compare_entrants);
+    return added == self->team_count;
+}
+
+// fn_00665bc0 exact
+struct T {
+    s32 fn_00665a00();
+};
+SLOT(35, V8c_0, s32, ());
+SLOT(37, V94_1, s32, ());
+SLOT(23, V5c_2, void, ());
+
+void JapJCup::start_new_season_2()
+{
+    char unused[256];
+    char unused_2[256];
+    CompStats *stats;
+    s32 entrant_block = this->entrant_records;
+    this->field_4c = 0;
+    if (entrant_block != 0) {
+        free_memory(entrant_block);
+        this->entrant_records = 0;
+    }
+    s32 extra_block = this->field_a3;
+    if (extra_block != 0) {
+        free_memory(extra_block);
+        this->field_a3 = 0;
+    }
+    if (this->rounds != 0) {
+        for (s32 index = 0; index < this->field_3c; index++) {
+            s32 round = ((s32 *)this->rounds)[index];
+            if (round != 0) {
+                free_memory(round);
+                ((s32 *)this->rounds)[index] = 0;
+            }
+        }
+        free_memory(this->rounds);
+        this->rounds = 0;
+    }
+    stats = this->statistics;
+    if (stats != 0) {
+        stats->close_stats_season(1);
+    }
+    this->year++;
+    this->field_ab = 0;
+    this->field_b1 = 0;
+    if (((T *)this)->fn_00665a00() < 0) {
+        REPORT_ERROR(jap_j_cup_source, 419);
+        return;
+    }
+    if (((V8c_0 *)this)->call() < 0) {
+        REPORT_ERROR(jap_j_cup_source, 426);
+        return;
+    }
+    if (((V94_1 *)this)->call() < 0) {
+        REPORT_ERROR(jap_j_cup_source, 433);
+        return;
+    }
+    ((V5c_2 *)this)->call();
+}

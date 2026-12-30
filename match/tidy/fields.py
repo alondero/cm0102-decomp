@@ -48,6 +48,8 @@ class Editor(kinds.Reader):
     def __init__(self, va: int, source: str, tree_parser, solved, off: frozenset[str]):
         super().__init__(va, source, tree_parser)
         self.solved, self.off, self.sites, self.now = solved, off, set(), {}
+        self.read: set[int] = set()
+        self.result = ""          # the type of the result, if it has a new one
         self.n = solved.s         # the headers as they will be; `self.s` has them as they were
 
     def on(self, site: str) -> bool:
@@ -72,6 +74,7 @@ class Editor(kinds.Reader):
         result, parts = m["result"], kinds.facts_split(m["parameters"])
         if new[2] != old[2] and kind_of(result) == old[2]:
             result = spell(new[2]) + ("" if new[2].endswith("*") else " ")
+            self.result = new[2]
         for i, ((a, _), (b, _)) in enumerate(zip(old[3], new[3])):
             if a != b and i < len(parts) and i < len(self.u.params) and kind_of(re.sub(r"\w+\s*$", "", parts[i])) == a:
                 parts[i] = f"{spell(b)}{'' if b.endswith('*') else ' '}{self.u.params[i]}"
@@ -89,8 +92,13 @@ class Editor(kinds.Reader):
                     if len(names) > 1 or d.type not in ("identifier", "init_declarator") or n.start_byte and self.text(n).startswith(("static", "register", "extern")):
                         bad.add(name)
         for name, n in declared.items():
-            if n == 1 and name not in bad and self.types.get(name) in WORDS and name not in self.now and (record := self.solved.known.get(("L", self.fn, name))) and record not in self.own and self.on(f"var {name}"):
+            if n == 1 and name not in bad and (self.types.get(name) in WORDS or self.wrong(name, self.types.get(name))) and name not in self.now and (record := self.solved.known.get(("L", self.fn, name))) and record not in self.own and self.on(f"var {name}"):
                 self.now[name] = record + "*"
+
+    @staticmethod
+    def wrong(name: str, kind: str | None) -> bool:
+        """Whether a variable has the type of a record against which its name speaks"""
+        return bool(kind and kind.endswith("*") and kinds.speaks_against(name, kind[:-1]))
 
     def record_of(self, n) -> str | None:
         """The record that this base points to"""
@@ -139,10 +147,12 @@ class Editor(kinds.Reader):
             out.append(self.u.data[at:c.start_byte].decode("latin-1"))
             if c.is_named:
                 x = self.e(c)
-                out.append((x if any(c.start_byte == r.start_byte and c.end_byte == r.end_byte for r in raw if r is not None) else self.was(x)).text)
+                x = x if any(c.start_byte == r.start_byte and c.end_byte == r.end_byte for r in raw if r is not None) else self.was(x)
+                out.append(x.at(POST) if n.type == "subscript_expression" and c.start_byte == n.start_byte else x.text)
             else:
                 out.append(self.text(c))
             at = c.end_byte
+        out.append(self.u.data[at:n.end_byte].decode("latin-1"))
         return Text("".join(out), kind, kind, PREC.get(n.type, POST))
 
     def e_identifier(self, n) -> Text:
@@ -169,6 +179,8 @@ class Editor(kinds.Reader):
                 x = x.inner
                 if x.kind == kind and kind.endswith("*"):
                     return replace(x, old=kind)
+        if kind not in WORDS and not kind.endswith("*"):        # a number as a float or a byte: an address cannot be one
+            x = self.was(x)
         return Text(f"({to}){x.at(UNARY)}", kind, kind, UNARY, x)
 
     def access(self, n) -> Text | None:
@@ -180,6 +192,11 @@ class Editor(kinds.Reader):
         for base in bases:
             if isinstance(base, tuple) or (record := self.record_of(base)) is None:
                 continue
+            if record == "s32":                                 # a table of numbers or addresses
+                i = [f"{self.was(self.e(i)).at(UNARY)} * {k // 4}" if k != 4 else self.was(self.e(i)).at(BINARY) for i, k in steps]
+                if len(bases) > 1 or width != 4 or old == "float" or constant % 4 or any(k <= 0 or k % 4 for _, k in steps) or not self.on(f"at {n.start_byte}"):
+                    continue
+                return Text(f"{self.fit(self.e(base), 's32*').at(POST)}[{' + '.join([*i, *([str(constant // 4)] if constant or not i else [])])}]", "s32", old)
             size = self.n.size(record)
             others = [b for b in bases if b is not base]
             if others and any(isinstance(b, tuple) for b in others):
@@ -233,15 +250,21 @@ class Editor(kinds.Reader):
     def inside(self, n) -> Text | None:
         """`clubs + id * 581 + 4` as `clubs[id].name`: an address in a record"""
         old = self.static(n)
+        if n.start_byte in self.read:
+            return None
         if not old or old not in WORDS and not old.endswith("*"):
             return None
         bases, constant, steps = self.split(n)
         if len(bases) != 1 or isinstance(bases[0], tuple) or (record := self.record_of(bases[0])) is None or not (size := self.n.size(record)):
             return None
         row, at = divmod(constant, size)
+        if not steps and row and not at and self.on(f"in {n.start_byte}"):
+            return Text(f"{self.fit(self.e(bases[0]), record + '*').at(BINARY)} {'-' if row < 0 else '+'} {abs(row)}", record + "*", old, BINARY)
         if len(steps) > 1 or any(k % size for _, k in steps) or not steps and row:
             return None
         kind, name, many = record, "", 0
+        if record == "s32":
+            return None
         if at or not steps:
             field = self.n.at(record, at)
             if field is None or field[0] != at or field[2].startswith("unknown_"):
@@ -273,6 +296,10 @@ class Editor(kinds.Reader):
                 return x
             if (x := self.itself(n)) is not None:
                 return x
+            address = self.bare(inner)
+            while cast := cast_of(self.u, address):
+                address = self.bare(cast[1])
+            self.read.add(address.start_byte)               # what is read here is no field, so its address is not that of one
             y = self.e(inner)
             return Text("*" + self.was(y).at(UNARY), self.static(n), self.static(n), UNARY)
         x, old = self.e(inner), self.static(n)
@@ -287,7 +314,19 @@ class Editor(kinds.Reader):
         name = self.text(n.child_by_field_name("field"))
         if (found := self.field(n)) and (now := next((f for f in self.n.fields[found[0]].values() if f[1] == name), None)):
             new = now[0] + ("*" if now[2] else "")
+        x = self.e(base)
+        if op == "->" and found and x.kind != x.old and x.kind and x.kind.endswith("*") and self.n.is_record(x.kind[:-1]) and x.old == found[0] + "*":
+            other = self.n.at(x.kind[:-1], found[1])
+            if other and other[0] == found[1] and not other[2].startswith("unknown_") and bool(other[3]) == bool(found[3]) and \
+                    (other[1] == found[2] or not other[3] and self.s.size(found[2]) == self.n.size(other[1]) and not self.n.is_record(other[1]) and {found[2], other[1]}.isdisjoint({"float", "double"})):
+                return Text(f"{x.at(POST)}->{other[2]}", other[1] + ("*" if other[3] else ""), kind)
         return Text(self.was(self.e(base)).at(POST) + op + name, new, kind)
+
+    def counted(self, x: Text) -> str:
+        """An address that is counted with as a number"""
+        if x.text in self.now and f"var {x.text}" in self.sites:
+            raise Refused(x.text)
+        return f"*({spell(x.old)}{'' if x.old.endswith('*') else ' '}*)&{x.at(UNARY)}"
 
     def e_assignment_expression(self, n) -> Text:
         op = self.text(n.child_by_field_name("operator"))
@@ -295,12 +334,12 @@ class Editor(kinds.Reader):
         if op in ("+=", "-=") and a.kind != a.old and a.kind and a.kind.endswith("*"):
             size, c = self.n.size(a.kind[:-1]), number(b.text)
             if not size or c is None or c % size:
-                raise Refused(a.text)
+                return Text(f"{self.counted(a)} {op} {self.was(b).text}", a.old, a.old, LOW)
             return Text(f"{a.text}{op[0] * 2}" if c == size else f"{a.text} {op} {c // size}", a.kind, a.old, LOW)
         if op != "=":
-            if a.kind and a.kind.endswith("*") and a.kind != a.old:
-                raise Refused(a.text)
             b = self.was(b)
+            if a.kind and a.kind.endswith("*") and a.kind != a.old:
+                return Text(f"{self.counted(a)} {op} {b.text}", a.old, a.old, LOW)
         elif a.kind and (a.kind.endswith("*") or a.kind in WORDS and b.kind and b.kind.endswith("*")):
             b = self.fit(b, a.kind) if a.kind == a.old else self.into(b, a.kind)
         elif b.kind and b.kind.endswith("*") or b.kind not in WHOLE or b.old not in WHOLE:
@@ -321,8 +360,8 @@ class Editor(kinds.Reader):
 
     def e_declaration(self, n) -> Text | None:
         parts = n.children_by_field_name("declarator")
-        if len(parts) == 1 and (name := self.text(parts[0]).split("=")[0].strip()) in self.now:
-            return Text(f"{spell(self.now[name])}{self.e(parts[0]).text if parts[0].type != 'identifier' else name};")
+        if len(parts) == 1 and (name := self.text(parts[0]).split("=")[0].strip("* ")) in self.now:
+            return Text(f"{spell(self.now[name])}{self.e(parts[0]).text.lstrip('* ') if parts[0].type == 'init_declarator' else name};")
         return None
 
     def e_binary_expression(self, n) -> Text:
@@ -357,7 +396,8 @@ class Editor(kinds.Reader):
     def e_update_expression(self, n) -> Text | None:
         x = self.e(n.child_by_field_name("argument"))
         if x.kind != x.old and x.kind and x.kind.endswith("*"):
-            raise Refused(x.text)
+            y, op = self.counted(x), self.text(n.child_by_field_name("operator"))
+            return Text(f"({y}){op}" if self.text(n).endswith(op) else f"{op}{y}", x.old, x.old, UNARY)
         return None
 
     def condition(self, n) -> Text:
@@ -406,13 +446,18 @@ class Editor(kinds.Reader):
         kind = self.static(n)
         return Text(f"{self.e(f).at(POST)}({', '.join(out)})", fresh[2] if fresh else kind, kind)
 
+    def returns(self) -> str:
+        """The type that the source itself gives the result"""
+        f = self.u.function
+        kind, d = f.child_by_field_name("type"), f.child_by_field_name("declarator")
+        return (self.text(kind) if kind is not None else "") + ("*" if d is not None and d.type == "pointer_declarator" else "")
+
     def e_return_statement(self, n) -> Text | None:
         if not n.named_children or n.named_children[0].type == "comment":
             return None
         x = self.e(n.named_children[0])
-        want = self.n.owner.get(self.fn, ("", "", ""))[2] if self.said not in self.own else ""
-        changed = want != self.s.owner.get(self.fn, ("", "", ""))[2] and self.said == self.s.owner[self.fn][0]
-        x = self.into(x, want) if want.endswith("*") and changed else self.fit(x, want) if want.endswith("*") and x.kind != x.old else self.was(x)
+        want = self.result or self.returns()
+        x = self.into(x, want) if self.result.endswith("*") else self.fit(x, want) if want.endswith("*") and x.kind != x.old else self.was(x)
         return Text(f"return {x.text};")
 
 
@@ -514,8 +559,8 @@ def main() -> None:
     a = parser.parse_args()
     if a.take:
         taken = [p for p in a.out.glob("*/fn_*.cpp")]
-        for p in taken:
-            (match.HERE / p.parent.name / p.name).write_text(p.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        for folder in ("src", "plays"):
+            match.files.save(match.HERE / folder, match.load(a.out / folder))
         for p in (a.out / "headers").glob("*.h"):
             (match.HERE / p.name).write_text(p.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
         print(len(taken), "sources taken over")

@@ -2579,7 +2579,7 @@ def run_all(args) -> None:
     reach.lists()
     wanted = [va for va, n in sizes.items() if args.min <= n < args.max and (framed if args.frames else plain)(va, args.float)][::args.sample]
     wanted.sort(key=lambda va: -sizes[va])
-    already = {va for va in wanted if (match.SRC / f"fn_{va:08x}.cpp").exists()}
+    already = match.load(match.SRC).keys() & set(wanted)
     started, rows = time.time(), []
     with ProcessPoolExecutor(args.workers, initializer=limits.cap_memory) as pool:
         for row in pool.map(solve, [(va, args.rounds) for va in wanted], chunksize=2):

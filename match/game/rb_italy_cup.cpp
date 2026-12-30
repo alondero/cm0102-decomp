@@ -1,0 +1,140 @@
+// rb_italy_cup.cpp: functions in the order of the game. How to read and compile it: match/files.py
+#include "game.h"
+
+// fn_007dfc90 exact
+void RbItalyCup::get_italy_cup_name(char *out, s32 size, s32 form)
+{
+    char unused[256];
+    char unused_2[256];
+    if (size < 20) {
+        REPORT_ERROR(rb_italy_cup_source, 203);
+        return;
+    }
+    format_text(out, g_00a79a34);
+}
+
+// fn_007dfd30 exact
+s32 RbItalyCup::is_italy_cup_near_ban(s32 record, s32 out_count, s32 out_extra, s32 value)
+{
+    if (out_count != 0) {
+        *(s8 *)out_count = 1;
+    }
+    if (out_extra != 0) {
+        *(s8 *)out_extra = -1;
+    }
+    return *(u8 *)(record + 4) % 2 - 1 == 0;
+}
+
+// fn_007dfd70 exact
+RbArgentina *RbArgentina::construct_brazil_national_rules_rb_italy_cup(u32 input)
+{
+    RbArgentina *self = this;
+    self->construct_rule_book(input);
+    self->field_0 = g_0096ec94;
+    self->field_4 = 0;
+    self->field_5 = 0x11;
+    self->field_6 = 8;
+    u32 first = ITALY;
+    self->nation_id = first;
+    u32 second = EUROPE;
+    self->continent_id = second;
+    self->field_1f = 0x11;
+    self->field_20 = 0x12;
+    self->field_21 = 1;
+    self->field_22 = 0;
+    return self;
+}
+
+// fn_007dfdc0 exact alone
+#include "match.h"
+#include "classes.h"
+
+extern "C" Date game_date;  // g_00ae2c90
+struct Row { u8 rest[110]; };
+extern "C" Row *persons;  // g_00ae23bc
+struct Extra_ { u8 bytes[79]; };
+struct Today_ : Date { Today_(const Date &d) : Date(d) {} s16 fn_0054a3f0(); Date fn_0054c5b0(s16 n); };
+#pragma pack(push, 1)
+struct Head_ { s32 head; Date date; Head_() {} ~Head_() {} };
+struct Msg_ {
+    Head_ first;
+    s8 kind, fd, fe, ff;
+    s32 gap;
+    Date when;
+    u8 gap2[4];
+    Extra_ extra;
+    u8 rest[0x54 - 4 - 79];
+};
+struct Own_ { u8 pad[7]; struct Box_ *box; };
+#pragma pack(pop)
+struct Box_ { void fn_0068d0d0(Msg_ *, s16); };
+struct T {
+    void add_ban(s32, News *);  // fn_00556940
+    void send_ban_news(Row *, News *, s32);  // fn_00557280
+    u8 *get_player_record(s32, s32);  // fn_007e82e0
+    s32 build_ban_from_card(Msg_ *, u8 *, s32);  // fn_007e8e10
+    void fn_007dfdc0(u8 *, Extra_ *);
+};
+extern "C" T *discipline_manager;  // g_00ae28f0
+
+inline s8 pick_(const u8 *a1, s8 i)
+{
+    if (i == 0) return a1[0x2e];
+    if (i == 1) return a1[0x2f];
+    return -1;
+}
+
+void T::fn_007dfdc0(u8 *card, Extra_ *match)
+{
+    u8 count = 0;
+    s8 reason = -1;
+    s8 amount;
+    if (card[0x2c] || card[0x2d]) {
+        u8 *p = get_player_record(*(s32 *)card, 1);
+        if (card[0x2d] == 1) {
+            Msg_ msg;
+            Today_ day = game_date;
+            if (pick_(card, card[0x2c]) > 9 && build_ban_from_card(&msg, card, 1)) {
+                day.fn_00417c10(((Today_ *)&game_date)->fn_0054c5b0(1));
+                while (day.fn_0054a3f0() != 3) {
+                    day.fn_00417c10(day.fn_0054c5b0(1));
+                }
+                msg.when.fn_00417c10(day);
+                msg.kind = 17;
+                msg.fd = -1;
+                msg.fe = -1;
+                msg.ff = -1;
+                msg.extra = *match;
+                ((Own_ *)this)->box->fn_0068d0d0(&msg, 112);
+            }
+            count = 1;
+            reason = 2;
+            amount = 1;
+        }
+        if (card[0x2c] > 0) {
+            p[4]++;
+            if (p[4] == 4 || p[4] == 7 || (p[4] > 8 && p[4] % 2 == 1)) {
+                count++;
+                reason = 1;
+                amount = p[4] == 4 ? p[4] : p[4] == 7 ? 3 : 2;
+            }
+        }
+        if (count) {
+            News news;
+            news.count = count;
+            news.f2 = -1;
+            news.f1 = 0;
+            news.date.fn_00417c10(game_date);
+            news.reason = reason;
+            news.amount = amount;
+            news.b1 = 0;
+            news.kind = 17;
+            news.b2 = !card[0x48];
+            news.fd = -1;
+            news.fe = -1;
+            news.ff = -1;
+            discipline_manager->add_ban(*(s32 *)card, &news);
+            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, (s32)match);
+        }
+    }
+}

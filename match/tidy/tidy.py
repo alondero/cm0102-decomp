@@ -25,7 +25,9 @@ from emit import Emitter, Refused  # noqa: E402
 from polish import Polisher  # noqa: E402
 
 BATCH = 24
+LARGE = 300_000          # characters in one run of the compiler; a function longer than that has one to itself
 WORKERS = 14
+PATIENCE = 60           # seconds for one run of the compiler: a text that takes longer is not taken, and all the others wait for it
 AT = 0x01000000         # where code is placed to be compared
 _WORLD, _UNITS = None, {}
 HOLLOW = re.compile(r"\bif \(.*\) \{\n\s*\} else")
@@ -47,13 +49,29 @@ def apart(source: str) -> str:
     return re.sub(rf"\b({'|'.join(sorted(names))})\b", r"Own\1", source) if names else source
 
 
+def by_address(source: str) -> str:
+    """A source that declares functions and variables itself by the names of the headers, with their addresses again: the printer knows only these"""
+    behind = dict(re.findall(r"\b(\w+)(?:\([^()]*\)|\[\w*\])?;  // ((?:fn|g)_[0-9a-f]{8})$", source, re.M))
+    source = re.sub(r";  // (?:fn|g)_[0-9a-f]{8}$", ";", source, flags=re.M)
+    return match.addressed(re.sub(r"\b[A-Za-z_]\w*\b", lambda m: behind.get(m[0], m[0]), source))
+
+
+def by_name(text: str) -> str:
+    """What was printed, with the names of the headers where the text has no other use for them"""
+    names = {m[2]: m[1] for h in match.headers() for line in h.splitlines() if (m := match.NAMED.search(line))}
+    head = text[:max(0, text.find("\n{\n"))]
+    own = set(re.findall(r"(?m)^[ \w*\"()]*?\b((?:fn|g)_[0-9a-f]{8})\b[^{}\n]*;", head))             # declared here, perhaps otherwise than in the headers
+    words = set(re.findall(r"[A-Za-z_]\w*", text)) | own
+    return re.sub(r"\b(?:fn|g)_[0-9a-f]{8}\b", lambda m: names[m[0]] if m[0] in names and m[0] not in own and names[m[0]] not in words else m[0], text)
+
+
 def emit(job: tuple[int, str, frozenset]) -> tuple[str | None, set[str], str]:
     """(text, its sites, why there is none)"""
     va, source, off = job
     if _POLISH:
         polisher = Polisher(va, source, off, facts._PARSER)
         return polisher.run(), polisher.sites, ""
-    source = apart(source)
+    source = apart(by_address(source))
     unit = _UNITS.get(va)
     if unit is None or unit.source != source:
         unit = _UNITS[va] = facts.Unit(va, source, facts._PARSER)
@@ -68,7 +86,7 @@ def emit(job: tuple[int, str, frozenset]) -> tuple[str | None, set[str], str]:
         emitter = Emitter(unit, _WORLD, frozenset(refused))
         try:
             polisher = Polisher(va, emitter.file(), frozenset(refused), facts._PARSER)
-            return polisher.run(), emitter.sites | polisher.sites, ""
+            return by_name(polisher.run()), emitter.sites | polisher.sites, ""
         except Refused as e:
             if (name := "self" if str(e) == "self" else "var " + str(e)) in refused or name not in emitter.sites:
                 return None, set(), f"refused: {e}"
@@ -89,7 +107,7 @@ def code(va: int, data: bytes, source: str):
 
 def compiled(job: list[tuple[int, str, str, bool]]) -> list[tuple[int, bool, str]]:
     """For each (function, text, original text, exact): is its code the same as before?"""
-    objects = match.run_compiler({f"fn_{va:08x}": text for va, text, _, _ in job}, match.FLAGS)
+    objects = match.run_compiler({f"fn_{va:08x}": text for va, text, _, _ in job}, match.FLAGS, PATIENCE)
     out = []
     for va, text, before, exact in job:
         data, error = objects[f"fn_{va:08x}"]
@@ -102,6 +120,21 @@ def compiled(job: list[tuple[int, str, str, bool]]) -> list[tuple[int, bool, str
             old, _ = match.compile_all({f"fn_{va:08x}": before})[f"fn_{va:08x}"]
             a, b = code(va, data, text), code(va, old, before) if old else "the old one does not compile"
             out.append((va, a == b and not isinstance(a, str), a if isinstance(a, str) else "" if a == b else "differs"))
+    return out
+
+
+def shared(rows: list[tuple]) -> list[list[tuple]]:
+    """Rows of (function, text, ...) in groups that take the compiler about as long"""
+    out, filled = [], []
+    for row in sorted(rows, key=lambda r: -len(r[1])):
+        size = len(row[1])
+        k = next((i for i, n in enumerate(filled) if n + size <= LARGE and len(out[i]) < BATCH), None)
+        if k is None:
+            out.append([])
+            filled.append(0)
+            k = len(out) - 1
+        out[k].append(row)
+        filled[k] += size
     return out
 
 
@@ -177,7 +210,7 @@ def run(sources: dict[int, tuple[str, bool]], out: Path, rounds: int = 60, only_
             for va, forms in texts.items():
                 for i, text in enumerate(forms):
                     layers[i].append((va, text, *sources[va]))
-            batches = [rows[i::-(-len(rows) // BATCH)] for rows in layers.values() for i in range(-(-len(rows) // BATCH))]
+            batches = [batch for rows in layers.values() for batch in shared(rows)]
             batches.sort(key=lambda rows: -sum(len(r[1]) for r in rows))
             for batch, rows in zip(batches, compiling.map(compiled, batches)):
                 for (va, text, *_), (_, good, why) in zip(batch, rows):
@@ -209,11 +242,10 @@ def run(sources: dict[int, tuple[str, bool]], out: Path, rounds: int = 60, only_
                         best[va] = found[va].get(e.value, best[va])          # with every site off that there is: the first good one
                     active.pop(va)
                     found.pop(va)
+            for exact, folder in ((True, "src"), (False, "plays")):             # after each round: a run that is stopped has done something
+                match.files.save(out / folder, {va: text for va, text in best.items() if sources[va][1] == exact})
             print(f"round {turn + 1}: {len(jobs)} tried, {len(active)} functions go on, {time.time() - begun:.0f} s", flush=True)
-    for va, text in best.items():
-        folder = out / ("src" if sources[va][1] else "plays")
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / f"fn_{va:08x}.cpp").write_text(text, encoding="utf-8", newline="\n")
+    for va in best:
         report[va]["done"] = True
     (out / "report.json").write_text(json.dumps({f"{va:08x}": r for va, r in sorted(report.items())}, indent=1), encoding="utf-8")
     return report

@@ -650,7 +650,7 @@ def test_a_change_to_any_part_that_shapes_a_draft_starts_the_search_anew():
         if name not in parts:
             parts.add(name)
             todo += [n for n in re.findall(r"^\s*import (\w+)", (here / f"{name}.py").read_text("utf-8"), re.M) if (here / f"{n}.py").exists()]
-    assert parts - {"match"} == set(rewrite.TOOL)
+    assert parts - {"match", "files"} == set(rewrite.TOOL)          # where the sources stand shapes no draft
 
 
 def test_a_tree_without_a_row_is_not_searched_place_by_place(monkeypatch):

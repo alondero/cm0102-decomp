@@ -25,6 +25,9 @@ METHOD = re.compile(r"(?:    |)(?:virtual |static )?([A-Za-z_]\w*) ?(\**) ?(\w+)
 SCALAR = re.compile(r"extern (?:const )?([A-Za-z_]\w*) (\**)(\w+)(\[\d*\])?;")
 
 
+NUMERIC = re.compile(r"(?:\w+_)?(?:id|count|year|day|month|fee|score|goals|age|amount|total|wage|flags|colour|width|height|size|length|left|right|top|bottom)(?:_\d+)?")   # no address has such a name
+
+
 def kind_of(text: str) -> str:
     return re.sub(r"\b(?:const|struct|unsigned|signed)\b|\s", "", text)
 
@@ -90,7 +93,7 @@ class Shapes:
                 owner, macro = "", False
         self.late = late
         for line in read("functions.h").splitlines():
-            if m := METHOD.match(line):
+            if m := METHOD.match(line.removeprefix("extern \"C\" ")):
                 self.function("", m)
         for line in read("globals.h").splitlines():
             if m := SCALAR.match(line):
@@ -132,6 +135,41 @@ def alone() -> dict[str, str]:
     return match.addresses(*match.headers())
 
 
+FAMILY = {"club": {"Club"}, "nation": {"Nation"}, "competition": {"Competition"}, "division": {"Competition"}, "stadium": {"Stadium"},
+          **dict.fromkeys(("person", "manager", "staff", "chairman", "scout", "coach", "physio"), {"Person", "NonPlayer"}), "player": {"Person", "Player"},
+          **dict.fromkeys(("surname", "forename", "nickname"), {"PersonName"})}
+PLAIN = {"Club", "Person", "Nation", "Competition", "Finance", "Finance2", "Finance3", "Preferences", "Player", "NonPlayer", "Stadium", "PersonName", "City", "Continent"}
+THINGS = {"contract", "contracts", "stream", "font", "date", "price", "fee", "offer", "offers", "fixture", "fixtures", "match", "slot", "engine", "profile", "pool", "graphics", "memory",
+          "leap", "award", "awards", "score", "entry", "table", "list", "news", "human", "glyph", "date", "report", "page", "early", "rounds", "round", "stage", "key", "bitmap", "filter"}
+
+
+def speaks_against(name: str, record: str, result: bool = False) -> bool:
+    """Whether a name contradicts the record that a value is taken to point to: many records have a number at offset 0, so the offsets
+    alone deceive. A function that gives such a record has to say so in its name."""
+    if record not in PLAIN:
+        return False
+    word = re.sub(r"(?:_\d+)+$", "", name)
+    last = word.split("_")[-1]
+    if last in FAMILY:
+        return record not in FAMILY[last]
+    return last in THINGS or word.startswith(("is_", "has_")) or result and last not in ("team", "opponent", "holder", "winner", "owner", "name", "finances", "city", "continent", "preferences", "seller", "buyer")
+
+
+def defined(unit, name: str = ""):
+    """The definition of the function of a source, by its address or by its name in the headers"""
+    name = name or shapes().owner.get(f"{unit.va:08x}", ("", ""))[1]
+    wanted = [rf"(?:\w+::)?{name}" if name else "", rf"(?:\w+::)?fn_{unit.va:08x}(?:_[0-9a-f]{{8}})?"]
+    found = None
+    for n in unit.root.named_children:
+        if n.type == "linkage_specification" and n.child_by_field_name("body").type == "function_definition":
+            n = n.child_by_field_name("body")
+        if n.type == "function_definition":
+            head = unit.data[n.start_byte:n.child_by_field_name("body").start_byte].decode("latin-1")
+            if any(w and re.search(rf"\b{w}\(", head) for w in wanted):
+                found = n
+    return found
+
+
 class Reader:
     """One source with the types it declares; `known` says which record a value points to where the source does not."""
 
@@ -144,15 +182,10 @@ class Reader:
         self.u.root = tree_parser.parse(facts.certain(self.u.data)).root_node
         self.u.types, self.u.params, self.u.arrays, self.u.scalars, self.u.function = {}, [], {}, {}, None
         self.owner = name[0]
-        wanted = [rf"(?:\w+::)?{name[1]}" if name[1] else "", rf"(?:\w+::)?fn_{self.fn}(?:_[0-9a-f]{{8}})?"]
-        for n in self.u.root.named_children:
-            if n.type == "linkage_specification" and n.child_by_field_name("body").type == "function_definition":
-                n = n.child_by_field_name("body")
-            if n.type == "function_definition":
-                head = self.u.data[n.start_byte:n.child_by_field_name("body").start_byte].decode("latin-1")
-                if any(w and re.search(rf"\b{w}\(", head) for w in wanted):
-                    self.u.function = n
-                    self.said = (re.search(r"(\w+)::", head) or [None, ""])[1]
+        self.u.function = defined(self.u, name[1])
+        if self.u.function is not None:
+            n = self.u.function
+            self.said = (re.search(r"(\w+)::", self.u.data[n.start_byte:n.child_by_field_name("body").start_byte].decode("latin-1")) or [None, ""])[1]
         if self.u.function is not None:
             self.u.declared()
             self.types = {k: kind_of(v) for k, v in self.u.types.items()}
@@ -402,7 +435,13 @@ class Reader:
         return n.type == "binary_expression" and self.text(n.child_by_field_name("operator")) in ("*", "/", "%", "&", "|", "^", "<<", ">>", "<", ">", "==", "!=", "&&", "||", "<=", ">=")
 
     def facts(self) -> dict:
-        equal, access, numbers = [], [], set()
+        equal, access, numbers, strides = [], [], set(), []
+
+        def step(x, right) -> None:
+            """`entry = entry + 45`: rows of 45 bytes"""
+            bases, constant, steps = self.split(right)
+            if x and len(bases) == 1 and not steps and abs(constant) > 8 and self.value(bases[0]) == x:
+                strides.append((x, abs(constant)))
 
         def same(a, b) -> None:
             x, y = self.value(a) if not isinstance(a, tuple) else a, self.value(b)
@@ -416,6 +455,8 @@ class Reader:
                 op = self.text(n.child_by_field_name("operator"))
                 if op == "=":
                     same(n.child_by_field_name("left"), n.child_by_field_name("right"))
+                    if self.bare(n.child_by_field_name("right")).type == "binary_expression":
+                        step(self.value(n.child_by_field_name("left")), n.child_by_field_name("right"))
                 elif op not in ("+=", "-=") and (x := self.value(n.child_by_field_name("left"))):
                     numbers.add(x)
             elif t == "init_declarator" and (d := n.child_by_field_name("declarator")).type in ("identifier", "pointer_declarator"):
@@ -444,7 +485,7 @@ class Reader:
                     access.append((x, constant, kind, tuple(abs(k) for _, k in steps)))
         for i, p in enumerate(self.u.params):
             equal.append((("P", self.fn, i), ("L", self.fn, p)))
-        return {"equal": equal, "access": access, "numbers": numbers, "params": self.u.params, "types": self.types}
+        return {"equal": equal, "access": access, "numbers": numbers, "strides": strides, "structs": set(re.findall(r"^struct (\w+) \{", self.u.source, re.M)), "params": self.u.params, "types": self.types}
 
     def split_place(self, n):
         bases, constant, steps = [], 0, []
@@ -506,9 +547,13 @@ class Solved:
             elif many:
                 self.fixed.add(("A", name))
         for record, fields in self.s.fields.items():
-            for at, (kind, _, _) in fields.items():
+            for at, (kind, name, _) in fields.items():
                 if kind.endswith("*"):
                     self.fix(("M", record, at), kind)
+                elif NUMERIC.fullmatch(name):
+                    self.fixed.add(("M", record, at))
+        self.fixed |= {("G", name) for name in self.s.globals if NUMERIC.fullmatch(name)}
+        self.fixed |= {("L", f"{va:08x}", name) for va, f in found.items() for name in f["types"] if NUMERIC.fullmatch(name)}
         self.numbers = {self.node(x) for f in found.values() for x in f["numbers"]}
         self.refused: set[tuple] = set()
 
@@ -516,7 +561,19 @@ class Solved:
         """Functions whose result is of the caller's own kind"""
         return bool(re.search(r"alloc|memory|^get_item|^get_slot|^fn_", self.s.owner.get(address, ("", "fn_"))[1]))
 
+    def against(self, node, record: str) -> bool:
+        """Whether the name of a value speaks against a record"""
+        if node[0] in "LGA":
+            return speaks_against(node[-1], record)
+        if node[0] == "R" and node[1] in self.s.owner:
+            return speaks_against(self.s.owner[node[1]][1], record, result=True)
+        if node[0] == "M" and node[1] in self.s.fields and (field := self.s.at(node[1], node[2])):
+            return speaks_against(field[2], record)
+        return False
+
     def fix(self, node, kind: str) -> None:
+        if self.against(node, kind[:-1]):
+            return
         self.fixed.add(node)
         if self.s.is_record(kind[:-1]):
             self.known[node] = kind[:-1]
@@ -528,7 +585,7 @@ class Solved:
         if x[0] == "F":
             base = self.node(x[1])
             record = self.known.get(base)
-            if record:
+            if record and record in self.s.fields:
                 size = self.s.size(record)
                 rest = [k for k in x[3] if k != size]
                 if not rest:
@@ -582,7 +639,7 @@ class Solved:
                     continue
                 if node[0] == "R" and (len(said) > 1 or self.gives_memory(node[1])):
                     continue
-                best = next((r for r, n in said.most_common() if n >= .75 * said.total() and (node, r) not in self.refused and self.fits(uses.get(node, {}), r)), None)
+                best = next((r for r, n in said.most_common() if r in self.s.fields and n >= .75 * said.total() and (node, r) not in self.refused and not self.against(node, r) and self.fits(uses.get(node, {}), r)), None)
                 if best and self.known.get(node) != best:
                     self.known[node] = best
                     changed += 1

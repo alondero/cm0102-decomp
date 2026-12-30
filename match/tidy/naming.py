@@ -410,22 +410,23 @@ def main() -> None:
     (out / "headers").mkdir(parents=True, exist_ok=True)
     for name, text in new.items():
         (out / "headers" / name).write_text(text, encoding="utf-8", newline="\n")
-    originals = {int(p.stem[3:], 16): p for kind in ("plays", "src") for p in (HERE.parent / kind).glob("fn_*.cpp")}
-    texts = {va: q for va, p in originals.items() if not sources.is_dir() or (q := next((c for c in (sources / p.parent.name / p.name, p) if c.exists()), None))}
+    kinds = {va: kind for kind in ("plays", "src") for va in match.load(HERE.parent / kind)}
+    originals = {va: text for kind in ("plays", "src") for va, text in match.load(HERE.parent / kind).items()}
+    texts = originals | {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for p in sources.glob("*/fn_*.cpp")}
     wanted = {int(p.stem[3:], 16) for p in sources.glob("*/fn_*.cpp")} if "--given" in sys.argv else set(texts)
-    texts = {va: texts[va].read_text(encoding="utf-8") for va in sorted(wanted)}
+    texts = {va: texts[va] for va in sorted(wanted)}
     todo, why = dict.fromkeys(texts, 0), {}
     with ProcessPoolExecutor(14, initializer=with_headers, initargs=(str(out / "headers"), state)) as pool:
         for level in (0, 1, 2, 3):
-            jobs = [(va, texts[va] if level < 3 else originals[va].read_text(encoding="utf-8"), level) for va in todo]
+            jobs = [(va, texts[va] if level < 3 else originals[va], level) for va in todo]
             made = dict(zip(todo, pool.map(named, jobs, chunksize=16)))
-            rows = [(va, text, originals[va].read_text(encoding="utf-8"), originals[va].parent.name == "src") for va, text in made.items()]
+            rows = [(va, text, originals[va], kinds[va] == "src") for va, text in made.items()]
             rows.sort(key=lambda r: len(r[1]))
             batches = [rows[i::max(1, -(-len(rows) // 24))] for i in range(max(1, -(-len(rows) // 24)))]
             said = {r[0]: s for batch, done in zip(batches, pool.map(compiled, batches)) for r, s in zip(batch, done)}
             for va, (good, reason) in said.items():
                 if good:
-                    path = out / originals[va].parent.name / originals[va].name
+                    path = out / kinds[va] / f"fn_{va:08x}.cpp"
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(made[va], encoding="utf-8", newline="\n")
                 else:

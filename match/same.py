@@ -1311,8 +1311,8 @@ def rules() -> str:
 def main() -> None:
     for name in sys.argv[1:]:
         va = int(name.removeprefix("fn_"), 16)
-        path = next((p for p in (match.SRC / f"fn_{va:08x}.cpp", match.PARTIAL / f"fn_{va:08x}.cpp") if p.exists()), None)
-        print(f"fn_{va:08x}", *(compared(va, path.read_text(encoding="utf-8")) if path else ("not checked", "no source")))
+        source = (match.load(match.SRC, [va]) or match.load(match.PARTIAL, [va])).get(va)
+        print(f"fn_{va:08x}", *(compared(va, source) if source else ("not checked", "no source")))
 
 
 if __name__ == "__main__":

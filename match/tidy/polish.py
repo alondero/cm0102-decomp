@@ -17,6 +17,7 @@ def empty(u: Unit, n) -> bool:
 class Polisher:
     def __init__(self, va: int, text: str, off: frozenset[str], parser):
         self.va, self.text, self.off, self.parser, self.sites = va, text, off, parser, set()
+        self.up, self.next = {}, {}
 
     def on(self, site: str) -> bool:
         self.sites.add(site)
@@ -89,29 +90,44 @@ class Polisher:
                 take(self.without(u, g, labels[name]))
         return out
 
+    def neighbours(self, u: Unit) -> None:
+        """The parser looks for the parent and the next statement of a node from the beginning each time, which takes minutes in a large function"""
+        self.up, self.next = {}, {}
+        for n in walk(u.function):
+            row = n.children
+            self.up.update((c.id, n) for c in row)
+            row = [c for c in row if c.is_named]
+            self.next.update((a.id, b) for a, b in zip(row, [*row[1:], None]))
+
+    def above(self, n):
+        return self.up[n.id] if n.id in self.up else n.parent
+
+    def after(self, n):
+        return self.next[n.id] if n.id in self.next else n.next_named_sibling
+
     def without(self, u: Unit, g, label) -> list:
         if self.leads_to(u, g, label):
             return [self.line(u, g)]
         n, loops = g, []
-        while n.parent is not None and n.id != u.function.id:
-            n = n.parent
+        while self.above(n) is not None and n.id != u.function.id:
+            n = self.above(n)
             if n.type in ("do_statement", "while_statement", "for_statement", "switch_statement"):
                 loops.append(n)
         if loops and self.leads_to(u, loops[0], label):
             return [(g.start_byte, g.end_byte, "break;")]
         if loops and loops[0].type != "switch_statement" and loops[0].child_by_field_name("body").type == "compound_statement" and \
-                self.last(u, label) and label.parent.id == loops[0].child_by_field_name("body").id:
+                self.last(u, label) and self.above(label).id == loops[0].child_by_field_name("body").id:
             return [(g.start_byte, g.end_byte, "continue;")]
         after = self.first_behind(u, label)
         if after is not None and after.type == "return_statement" and after.end_byte - after.start_byte < 24:
             return [(g.start_byte, g.end_byte, u.text(after))]
-        if after is None and label.parent.id == u.function.child_by_field_name("body").id:
+        if after is None and self.above(label).id == u.function.child_by_field_name("body").id:
             return [(g.start_byte, g.end_byte, "return;")]
         # if (x) { ...; goto L; } rest L:   as   if (x) { ... } else { rest } L:
-        block = g.parent
-        holder = block.parent if block.type == "compound_statement" else None
+        block = self.above(g)
+        holder = self.above(block) if block.type == "compound_statement" else None
         if holder is not None and holder.type == "if_statement" and holder.child_by_field_name("consequence").id == block.id and \
-                holder.child_by_field_name("alternative") is None and holder.parent.type == "compound_statement" and self.last_in(block, g):
+                holder.child_by_field_name("alternative") is None and self.above(holder).type == "compound_statement" and self.last_in(block, g):
             rest = self.rest(u, holder, label)
             if rest and self.leads_to(u, rest[-1], label) and not self.entered(rest):
                 begin = u.data.rfind(b"\n", 0, rest[0].start_byte) + 1
@@ -129,8 +145,8 @@ class Polisher:
                 return [(holder.start_byte, rest[-1].end_byte, f"{kept}\n{margin}}} else {other}")]
         # if (x) { A } else { goto L; } rest L:   as   if (x) { A rest } L:
         clause = holder
-        if clause is not None and clause.type == "else_clause" and len(block.named_children) == 1 and clause.parent.parent.type == "compound_statement":
-            holder = clause.parent
+        if clause is not None and clause.type == "else_clause" and len(block.named_children) == 1 and self.above(self.above(clause)).type == "compound_statement":
+            holder = self.above(clause)
             first = holder.child_by_field_name("consequence")
             rest = self.rest(u, holder, label)
             own = [c for c in first.named_children if c.type != "comment"] if first.type == "compound_statement" else []
@@ -157,32 +173,36 @@ class Polisher:
     def last_in(block, n) -> bool:
         return [c for c in block.named_children if c.type != "comment"][-1].id == n.id
 
-    @staticmethod
-    def rest(u: Unit, n, label) -> list:
+    def rest(self, u: Unit, n, label) -> list:
         """What stands behind n in its block, up to the label"""
         out = []
-        while (n := n.next_named_sibling) is not None and n.id != label.id:
+        while (n := self.after(n)) is not None and n.id != label.id:
             out.append(n)
         return out
 
     def leads_to(self, u: Unit, n, label) -> bool:
         """Whether control that leaves this statement at its end comes to the label next"""
         while True:
-            after = n.next_named_sibling
+            after = self.after(n)
             while after is not None and (after.type == "comment" or empty(u, after)):
-                after = after.next_named_sibling
+                after = self.after(after)
             if after is not None and after.type != "else_clause":
                 while after.type == "labeled_statement" and after.id != label.id and after.named_children[-1].type == "labeled_statement":
                     after = after.named_children[-1]
                 if after.type == "goto_statement" and after.id != n.id:
-                    return u.text(after.child_by_field_name("label")) == u.text(label.child_by_field_name("label"))
+                    return self.aim(u, after) == u.text(label.child_by_field_name("label"))
                 return after.id == label.id
-            up = n.parent
+            up = self.above(n)
             if up is None or up.type not in ("compound_statement", "if_statement", "else_clause"):
                 return False
-            if up.parent is not None and up.type == "compound_statement" and up.parent.type not in ("compound_statement", "if_statement", "else_clause"):
+            if self.above(up) is not None and up.type == "compound_statement" and self.above(up).type not in ("compound_statement", "if_statement", "else_clause"):
                 return False
             n = up
+
+    @staticmethod
+    def aim(u: Unit, n) -> str:
+        """The label that a jump leads to"""
+        return u.text(n.child_by_field_name("label"))
 
     @staticmethod
     def last(u: Unit, label) -> bool:

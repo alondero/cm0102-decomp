@@ -12,7 +12,12 @@ tools the address back ([ADR 0040](../adr/0040-names-and-readable-sources.md)). 
     py -3.13 match/play.py carry [COMMIT]                             the answers of sources whose code is the same as in that commit (HEAD)
     py -3.13 match/tidy/tidy.py OUT                                   print sources again in their most readable form with the same code
     py -3.13 match/tidy/naming.py SOURCES OUT NAMES...                give functions, fields, globals and variables their names
-    py -3.13 match/tidy/calls.py [FILES]                              the same names for what a source declares itself
+    py -3.13 match/tidy/calls.py [ADDRESSES]                          the same names for what a source declares itself
+    py -3.13 match/tidy/fields.py OUT [--grow]                        `*(s32 *)(v1 + 97)` as a field of its record; --grow finds new records and fields
+    py -3.13 match/tidy/rename.py OUT LISTS...                        new names for records, fields, globals and variables
+    py -3.13 match/tidy/flow.py OUT                                   fewer jumps, equal cases as one, names for labels
+    py -3.13 match/tidy/paths.py OLD NEW                              does a rewrite with other code take the same paths? If not: the first step that differs, and rows of calls only one can make
+    py -3.13 match/tidy/fields.py OUT --take                          take over what one of these wrote to OUT; then play.py carry
 
 After a rename in a header or any other rewrite: `match.py check` for the exact ones, then `play.py carry`, then `play.py show`. Its numbers must be
 the ones from before; a source that turned `idle` has other code now and must be played.
@@ -31,12 +36,12 @@ the ones from before; a source that turned `idle` has other code now and must be
     py -3.13 match/play.py sort OUT world-start --drafts DIR          a new game with every league (nine minutes a run)
     py -3.13 match/unset.py RUN.json                                  where the original hands on stack bytes it never set (two minutes)
     py -3.13 match/play.py reference save-game                        once per machine: the original's save, to compare with (ten minutes)
-    py -3.13 match/play.py check                                      all of match/plays plays three days and saves (two minutes)
+    py -3.13 match/play.py check                                      all that is stored plays three days and saves (two minutes)
     py -3.13 match/broken.py                                          functions broken on purpose: how many does playing catch?
     py -3.13 match/broken.py 24 --more 4                              the same, and those missed go through four more scenarios each (29 December: 7 of 24, then 13)
-    py -3.13 match/play.py store OUT                                  take the result over into match/plays
+    py -3.13 match/play.py store OUT                                  take the result over into match/game
     py -3.13 match/play.py show                                       how much of the game is at which level, and what ran only by force
-    py -3.13 match/play.py check OUT SCENARIO --seconds N             all of match/plays plays that scenario; `store OUT/SCENARIO` then takes over what ran
+    py -3.13 match/play.py check OUT SCENARIO --seconds N             all that is stored plays that scenario; `store OUT/SCENARIO` then takes over what ran
 
 A build puts every draft into a new section of a copy of the game and turns the first five bytes of the old function into a
 jump. `sort` plays groups of functions side by side, compares every random number with the original's, halves the groups that
@@ -50,7 +55,8 @@ numbers in the data that may point there; pointers into the middle of a replaced
 
 A new line in a header can change the registers of functions that do not use it: Visual C++ 6 does that. `carry` names them, and they play again.
 
-`match/plays` holds the C++ that is not exact, and `seen.tsv` there what each source was seen to do: `plays` in a scenario, `same`
+`match/game` holds the C++ in files as the game had them (ADR 0041), each function with its mark `// fn_<address> exact` or `plays`.
+`match/plays/seen.tsv` says what each source was seen to do: `plays` in a scenario, `same`
 in the emulator, or `partly` where the inputs compared less than 80% of it or fewer than ten came to the end. `idle` means that
 nothing has checked the function. An answer holds for one source text with its headers, and for one state of the scenario with its
 pins or of the emulator's rules (`same.rules`): change those and everything is asked again, which takes half an hour. What was
@@ -154,7 +160,7 @@ stack slots of a function that plays are left alone. The rest of this page is fo
 
 ## Use
 
-    py -3.13 match/match.py check            every source in match/src; must end with all EXACT
+    py -3.13 match/match.py check            every `exact` function; must end with all EXACT
     py -3.13 match/match.py check VA --partial
     py -3.13 match/match.py diff VA          instructions that differ, beside the source line
     py -3.13 match/match.py status           exact functions and bytes by size

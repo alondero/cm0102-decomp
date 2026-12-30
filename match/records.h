@@ -442,6 +442,414 @@ struct YearAward;
 struct YearRatings;
 struct YearRatings2;
 struct YearRatings3;
+struct Row768;
+struct MatchFixture;
+struct Fixture;
+struct ClubBoardStanding;
+struct ScheduledRound2;
+struct AutoHinter;
+struct PlayerCardTally;
+struct BytecodeInterpreter;
+struct ClubRecordBook;
+struct RoundScheduleTable;
+struct ClubShortlist;
+struct Glyph;
+struct Row768_12;
+struct HostedTournament;
+struct PersonContract;
+struct RecordBook;
+struct EntrantTrio;
+struct PersonContractIndex;
+struct TeamEntry;
+struct Row37;
+struct Block12;
+struct LeagueTableEntry4;
+struct Block13;
+struct ScheduledMatch;
+struct GlyphRasterizer;
+struct ClubForm;
+struct GlyphScaler;
+struct RoundSchedule2;
+struct AverageTableEntry;
+struct ContractOffer;
+struct MatchParticipant;
+struct StageList;
+struct PlayerCompetitionTally;
+struct Row80;
+struct EntrantList;
+struct Row65;
+struct Row65_37;
+struct Row65_38;
+struct Row65_39;
+struct NewsItem;
+struct GlyphHinter;
+struct ShortlistSlot;
+struct Row65_43;
+struct Row65_44;
+struct Row65_45;
+struct TransferWindowDate;
+struct Row65_47;
+struct SearchSlot;
+struct BelThirdRound;
+struct GlyphInterpreter;
+struct PersonTransferState;
+struct NationAwardSet;
+struct GraphicsState;
+struct Row65_54;
+struct Row65_55;
+struct EngAutoCupRound;
+struct Row65_57;
+struct ClubRecordSet;
+struct KnockoutStage;
+struct SaveTouchResult;
+struct Row18;
+struct RoundScheduleEntry;
+struct CupTie;
+struct FriendlyTournament;
+struct Row65_65;
+struct Row65_66;
+struct Row65_67;
+struct Row65_68;
+struct Row65_69;
+struct Row65_70;
+struct Row65_71;
+struct Row65_72;
+struct Row65_73;
+struct Row65_74;
+struct Row65_75;
+struct RoundSchedule3;
+struct PlayerSearchOptions;
+struct MatchSummary;
+struct LiveMatchStats;
+struct Block39;
+struct ManagerPerson;
+struct FontFace;
+struct Block42;
+struct PlayerStreaks;
+struct BanRecord;
+struct Block45;
+struct ClubAccounts2;
+struct PendingRetirement;
+struct Row65_89;
+struct RoundSchedule;
+struct Row65_91;
+struct WinnerHistoryEntry;
+struct DomesticLeague;
+struct Row36;
+struct CareerStatTotals;
+struct Block50;
+struct FriendlyClub;
+struct SquadStatistics;
+struct Block53;
+struct Row24;
+struct PlayerStatTotals;
+struct FontMetrics;
+struct CharacterMap;
+struct ClubEuropeanStatus;
+struct NationSeasonEntry;
+struct PersonSearchCriteria;
+struct Block60;
+struct AwardWinners;
+struct PlayedMatch;
+struct Row65_113;
+struct TrainingViewState;
+struct UsaMlsRound;
+struct MatchReportPlayer;
+struct Block66;
+struct CupRound;
+struct FontStream;
+struct Row65_121;
+struct Row65_122;
+struct ZipArchive;
+struct Row65_124;
+struct LeagueRound;
+struct Row65_126;
+struct Row65_127;
+struct ScheduledRound;
+struct Row65_129;
+struct Row65_130;
+struct SearchCriteria;
+struct Row65_132;
+struct Row65_133;
+struct Row65_134;
+struct Row65_135;
+struct ItaSerCRound;
+struct Row65_137;
+struct Row65_138;
+struct Row65_139;
+struct Row65_140;
+struct HintingContext2;
+struct PlayerFitness;
+struct ContractOffer2;
+struct GlyphOutline;
+struct Block73;
+struct Block74;
+struct StatTotals;
+struct OfficialRecord;
+struct Block76;
+struct Block77;
+struct Block78;
+struct MatchOverview;
+struct AreaLine;
+struct Block81;
+struct Row9_157;
+struct Block82;
+struct Block83;
+struct CupEntrant;
+struct GlyphZone;
+struct PictureList;
+struct Block86;
+struct AppearanceEntry;
+struct DrawEntry;
+struct BufferedFile;
+struct Row65_167;
+struct MatchWeather;
+struct Row101;
+struct Block89;
+struct GlyphStemLink;
+struct OfficialStats;
+struct NationRankingHistory;
+struct PlayerInjury;
+struct MatchPerformance;
+struct ManagerStatsEntry;
+struct Block94;
+struct HintingContext;
+struct Block96;
+struct Row65_181;
+struct Row65_182;
+struct Row65_183;
+struct Row65_184;
+struct Row65_185;
+struct ManagerSlot;
+struct MatchRecordSummary;
+struct SquadRegistrationRules;
+struct NationCompetitionSlot;
+struct Row65_191;
+struct Row65_192;
+struct Row65_193;
+struct Row65_194;
+struct Row65_195;
+struct Row65_196;
+struct Row65_197;
+struct Row65_198;
+struct Row65_199;
+struct MatchIncident;
+struct Row65_201;
+struct CompetitionBase;
+struct Row65_203;
+struct Block102;
+struct RegionCompetitions;
+struct ClubTransferEntry;
+struct PeriodStats;
+struct PeriodStatistics2;
+struct MatchReport;
+struct PeriodStatistics;
+struct ScoutReport;
+struct Block112;
+struct Block113;
+struct NationCompetitions;
+struct CachedGlyph;
+struct Row65_218;
+struct SquadLimits;
+struct StaffCareerRecord;
+struct NationCoefficients;
+struct Block119;
+struct Block120;
+struct SeasonAreaStats;
+struct HintingState;
+struct ClubTacticsChoice;
+struct GlyphCache;
+struct TournamentSetup;
+struct SuspensionSlot;
+struct Block126;
+struct NationUefaPlaces;
+struct Block129;
+struct OppositionForm;
+struct Block131;
+struct Block132;
+struct Block134;
+struct MatchRecordNews;
+struct LeagueFixtureDate;
+struct CupCompetition;
+struct ClubAccounts;
+struct Block138;
+struct PendingFoul;
+struct Block140;
+struct Row1573;
+struct Block141;
+struct RecordHolder;
+struct Block143;
+struct Block144;
+struct Block145;
+struct Block146;
+struct ScreenPage;
+struct CommentaryTable;
+struct Block148;
+struct ShortlistSlot2;
+struct Block150;
+struct Block151;
+struct ManagerHistory;
+struct Block153;
+struct ManagerPageState;
+struct Row14_264;
+struct Block154;
+struct ContinentSetup;
+struct Block156;
+struct LeagueTableEntry3;
+struct Block158;
+struct Block159;
+struct Block162;
+struct Block163;
+struct Block164;
+struct PeriodRating;
+struct PlayoffStages;
+struct StemLink;
+struct CommentaryEvent;
+struct Row106;
+struct Block171;
+struct Row73_284;
+struct Row73_285;
+struct SearchResultEntry;
+struct CupCompetitionBase;
+struct Block175;
+struct Block177;
+struct AwardPageState;
+struct OfficialProfile;
+struct Row258;
+struct Row43_297;
+struct Block181;
+struct Block182;
+struct Block183;
+struct Block184;
+struct Block185;
+struct Block186;
+struct Block187;
+struct SuperCupEntrants;
+struct FileSearch;
+struct Row118;
+struct Block192;
+struct WorldClubStages;
+struct Block196;
+struct Block197;
+struct AwardTeamPlayer;
+struct LineMetrics;
+struct Block201;
+struct OfficialListEntry;
+struct Block203;
+struct Block204;
+struct Block207;
+struct Row72_328;
+struct BonusClause;
+struct SelectionRule;
+struct Row24_331;
+struct Block211;
+struct MediaEntry;
+struct FormationResults;
+struct Block213;
+struct Block214;
+struct CupFinalists;
+struct OfficialMatchReport;
+struct Block217;
+struct Pundit;
+struct RecordHolder2;
+struct Block220;
+struct Block221;
+struct FriendlyTournament2;
+struct Block223;
+struct Row909;
+struct ClubPayment;
+struct RatedPerformer;
+struct Block226;
+struct Block227;
+struct Block228;
+struct Row59_352;
+struct PlotSeries;
+struct Block229;
+struct SplitSeasonStages;
+struct TransferScreenEntry;
+struct Block232;
+struct Block234;
+struct MatchKnock;
+struct ContractOfferDetails;
+struct KerningSubtable;
+struct Block238;
+struct FontTableDirectory;
+struct SearchSnapshot;
+struct Block241;
+struct CardTally;
+struct Row28;
+struct StandingEntry;
+struct Row56;
+struct LeagueTableEntry;
+struct Block243;
+struct SquadContract;
+struct Block244;
+struct CommentaryLine;
+struct PlayerLimitRule;
+struct FontDirectory;
+struct Block250;
+struct PlayerCondition;
+struct TranslationEntry;
+struct AwardListing;
+struct Row619;
+struct Block255;
+struct CityWeather;
+struct Block257;
+struct Block258;
+struct AsiaClubCupLayout;
+struct TransferInstalment;
+struct StatsHistoryEntry;
+struct PlayerBan;
+struct CrtStream;
+struct Row24_397;
+struct InstructionContext;
+struct LeagueDivision;
+struct MatchInjuryEntry;
+struct Block267;
+struct LiveMatchProgress;
+struct SweCupLayout;
+struct Row59_404;
+struct Block270;
+struct Block273;
+struct Row59_409;
+struct NextSaleClause;
+struct Row216;
+struct Row768_412;
+struct Row14_413;
+struct PricedListEntry;
+struct TableEntry;
+struct Row1573_416;
+struct Row20_417;
+struct Row1573_418;
+struct Row37_419;
+struct LeagueTableEntry2;
+struct RunLengthWriter;
+struct Row59_422;
+struct InjuryCategory;
+struct Row104_424;
+struct CoachAssignment;
+struct Row216_426;
+struct Row22;
+struct NationNameRange;
+struct ScheduledDate;
+struct Row25;
+struct Row768_432;
+struct PlayerRatingTally;
+struct WorkPermit;
+struct Row14_435;
+struct Row104_436;
+struct Row12_437;
+struct Row1600;
+struct JLeagueTableEntry;
+struct Row37_440;
+struct HintStackSlot;
+struct Block276;
+struct Block277;
+struct Row79_444;
+struct CityLocation;
+struct Row59_446;
+struct HeadToHeadEntry;
+struct StageRound;
 #define DATE_METHODS \
 s32 init_year_day(s16 day_number, s16 year_number); /* fn_00549ef0 */    \
 Date *set_date(s16 day, s8 month, u16 year, s32 leap); /* fn_00549f70 */    \
@@ -496,7 +904,7 @@ struct AfricanNationsCup {
     s8 field_c7;
     u8 unknown_c8[38];
     s32 field_ee;
-    s16 field_f2;
+    s16 entrant_count;
     u8 unknown_f4[264];
     s32 field_1fc;
     s32 field_200;
@@ -523,29 +931,29 @@ struct AfricanNationsCup {
     void ignore_slot43(s32 first, s32 second); // fn_004011f0
     AfricanNationsCup *scalar_delete(u32 flags); // fn_00401200
     void destroy_african_nations(); // fn_00401220
-    s32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_004012e0
+    ScheduledRound2 *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_004012e0
     u32 set_up_rules_2(); // fn_00401ab0
     void finish_season(); // fn_00401b90
-    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 unused, s32 match, s32 extra); // fn_00401ba0
+    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 unused, Fixture *match, Row1573_418 *extra); // fn_00401ba0
     void record_final_placings(); // fn_004027d0
     void record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place); // fn_004029c0
     void set_up_area(s32 left_edge, s32 top_edge, s16 width_id, u32 left, u32 top, u32 right, u32 bottom, u8 flags, char *row_heights, u8 column_count, char *column_widths, u32 style, u16 font, s16 parent); // fn_00402ac0
 };
 struct Area {
-    s32 field_0;
+    Block42 *left;
     s32 top;
-    s32 field_8;
-    s32 field_c;
+    Block42 *right;
+    s32 bottom;
     s32 field_10;
     s32 last_line;
-    s32 field_18;
-    s32 field_1c[30];
-    s32 field_94[30];
+    s32 flags;
+    s32 column_lefts[30];
+    s32 row_tops[30];
     s32 column_edges[60];
     s32 scroll_line;
     char *saved_image;
     s32 field_204;
-    s32 rows;
+    AreaLine *rows;
     s16 field_20c;
     s16 field_20e;
     u8 unknown_210[2];
@@ -555,22 +963,22 @@ struct Area {
     s16 first_row;
     u8 unknown_b78[2];
     s32 bar_left;
-    s32 field_b7e;
+    s32 bar_top;
     s32 bar_right;
-    s32 field_b86;
-    s32 field_b8a;
-    s32 field_b8e;
+    s32 bar_bottom;
+    s32 thumb_top;
+    s32 thumb_bottom;
     s32 field_b92;
-    s32 field_b96;
+    s32 thumb_scroll_line;
     s32 field_b9a;
     s32 field_b9e;
     s32 field_ba2;
-    char *field_ba6;
-    s8 field_baa;
+    char *saved_bar_image;
+    s8 pressed_arrow;
     u8 column_count;
     u8 visible_lines;
     u8 unknown_bad[60];
-    s32 field_be9;
+    s32 is_shown;
     s32 field_bed;
     char *redraw_and_refresh(); // fn_00402d10
     void hide_and_restore(); // fn_00402d80
@@ -593,11 +1001,11 @@ struct ArgPrm {
     u8 unknown_8[4];
     s32 field_c;
     u8 unknown_10[8];
-    char *field_18;
+    AverageTableEntry *average_table;
     u8 unknown_1c[24];
-    s16 field_34;
+    s16 average_entry_count;
     u8 unknown_36[8];
-    s16 field_3e;
+    s16 team_count;
     s16 year;
     u8 unknown_42[103];
     s16 field_a9;
@@ -619,7 +1027,7 @@ struct ArgSecond {
     CompStats *statistics;
     s32 stages;
     u8 unknown_10[8];
-    char *average_table;
+    AverageTableEntry *average_table;
     u8 unknown_1c[20];
     s32 current_stage;
     s16 average_count;
@@ -631,52 +1039,52 @@ struct ArgSecond {
     void describe_placing_news(s32 club_index, s32 round, s32 stage, s32 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_00406aa0
     char *record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place); // fn_00406b80
     char *scalar_delete(u32 flags); // fn_00406e20
-    s32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00406f00
+    RoundSchedule3 *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00406f00
     u32 set_up_rules_2(); // fn_00407e50
     void notify_link_target(); // fn_00408eb0
     void describe_placing_news_2(s32 club_index, s32 round, s32 stage, s32 place, s32 match, s32 extra, s32 competition_id, s32 data, s32 is_board, CompText *text); // fn_00408ec0
     void build_average_table(); // fn_004093f0
     void update_average_table(s32 keep_year); // fn_00409c20
     void record_final_placings(); // fn_00409fe0
-    void describe_placing_news_asia_club_champ(s32 club_index, s32 round, s32 stage, s32 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0040b460
-    void describe_placing_news_asia_cup_winner(s32 club_index, s32 round, s32 stage, s32 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0040d460
-    s8 describe_placing_news_bel_second(s32 club_index, char *round, s8 stage, s32 place, s32 match, s32 extra, s32 competition_id, s32 data, s32 is_board, CompText *text); // fn_004209c0
-    void describe_placing_news_bel_third(s32 club_index, char *round, s32 stage, s32 place, s32 match, s32 extra, s32 competition_id, s32 data, s32 is_board, CompText *text); // fn_00423310
+    void describe_placing_news_asia_club_champ(Club *club_index, s32 round, s32 stage, s32 place, Fixture *match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0040b460
+    void describe_placing_news_asia_cup_winner(Club *club_index, s32 round, s32 stage, s32 place, Fixture *match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0040d460
+    s8 describe_placing_news_bel_second(Club *club_index, char *round, s8 stage, s32 place, Fixture *match, s32 extra, s32 competition_id, s32 data, s32 is_board, CompText *text); // fn_004209c0
+    void describe_placing_news_bel_third(s32 club_index, char *round, s32 stage, s32 place, Fixture *match, s32 extra, s32 competition_id, s32 data, s32 is_board, CompText *text); // fn_00423310
     s8 write_outcome_news(s32 club_index, s32 outcome, s8 stage, s32 extra_one, s32 extra_two, s32 extra_three, s32 extra_four, s32 extra_five, s32 long_form, CompText *news); // fn_0042ac70
     s8 write_outcome_news_bra_nat_third(s32 club_index, s32 outcome, s8 stage, s32 extra_one, s32 extra_two, s32 extra_three, s32 extra_four, s32 extra_five, s32 long_form, CompText *news); // fn_0042d0d0
     char *write_outcome_news_2(s32 club_index, char *outcome, s32 stage, s32 extra_one, s32 extra_two, s32 extra_three, s32 extra_four, s32 extra_five, s32 long_form, CompText *news); // fn_0042ec60
     void write_outcome_news_bra_reg_gaucho(s32 club_index, s32 outcome, s8 stage, s32 extra_one, s32 extra_two, s32 extra_three, s32 extra_four, s32 extra_five, s32 long_form, CompText *news); // fn_00432770
     void write_outcome_news_bra_reg_rio(s32 club_index, s32 outcome, s8 stage, s32 extra_one, s32 extra_two, s32 extra_three, s32 extra_four, s32 extra_five, s32 long_form, CompText *news); // fn_0043ab20
     char *format_league_fate_news(s32 club_index, s32 fate, s32 unused_a, s32 unused_b, s32 stage_id, s32 round, s32 unused_c, s32 leg, s32 is_past, CompText *text_out); // fn_0048c6d0
-    void write_outcome_news_eng_auto_cup(s32 club, s32 round, s32 stage, s32 leg, s32 opponent, s32 score, s32 venue, s32 match_info, s32 is_alternate, CompText *text); // fn_0056b2b0
+    void write_outcome_news_eng_auto_cup(Club *club, s32 round, s32 stage, s32 leg, Fixture *opponent, s32 score, s32 venue, s32 match_info, s32 is_alternate, CompText *text); // fn_0056b2b0
     void write_outcome_news_england_awards(s32 club, s32 round, s32 stage, s32 leg, s32 opponent, s32 score, s32 venue, s32 match_info, s32 is_alternate, CompText *text); // fn_005785b0
-    s8 write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32 leg, s32 match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text); // fn_00584550
-    void write_outcome_news_fin_first(s32, s32, s8, s32, s32, s32, s32, s32, s32, CompText *); // fn_00594a10
+    s8 write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32 leg, Block145 *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text); // fn_00584550
+    void write_outcome_news_fin_first(Club *club, s32, s8, s32, s32, s32, s32, s32, s32, CompText *); // fn_00594a10
     void write_outcome_news_hol_prm(s32 club, s32 outcome, s32 stage, s32 round, s32 group, s32 extra, s32 competition_id, s32 match, s32 fixture, CompText *text); // fn_005f7110
-    void write_outcome_news_intertoto_cup(s32 club_index, s32 outcome, s32 stage, s32 round, s32 group, s32 extra, s32 competition_kind, s32 match, s32 is_full, CompText *text); // fn_00633af0
+    void write_outcome_news_intertoto_cup(Club *club_index, s32 outcome, s32 stage, s32 round, Fixture *group, s32 extra, s32 competition_kind, s32 match, s32 is_full, CompText *text); // fn_00633af0
     void write_outcome_news_ire_leinster_cup(s32 club_id, s32 is_promotion, s32 is_relegation, s32 extra_a, s32 extra_b, s32 extra_c, s32 competition_id, s32 extra_d, s32 show_base, CompText *out_text); // fn_00636210
     void write_outcome_news_ita_ser_c2a(s32 club_id, s32 is_promotion, s32 is_relegation, s32 extra_a, s32 extra_b, s32 extra_c, s32 competition_id, s32 extra_d, s32 show_base, CompText *out_text); // fn_00654390
     s8 write_outcome_news_jap_j2(s32 club_id, s32 outcome, s8 stage, s32 extra_a, s32 extra_b, s32 extra_c, s32 half, s32 extra_d, s32 is_done, CompText *out_text); // fn_006640a0
     void write_outcome_news_nir_lge_cup(s32 club_id, s32 is_promotion, s32 is_relegation, s32 extra_a, s32 extra_b, s32 extra_c, s32 competition_id, s32 extra_d, s32 show_base, CompText *out_text); // fn_0078c4f0
     void write_outcome_news_nor_prm(s32 club_id, s32 is_promotion, s32 is_relegation, s32 extra_a, s32 extra_b, s32 extra_c, s32 competition_id, s32 extra_d, s32 show_base, CompText *out_text); // fn_00791270
-    s8 write_outcome_news_oceania_club_champ(s32 club_index, s32 place, s8 stage, s32 second_value, s32 third_value, s32 fourth_value, s32 fifth_value, s32 sixth_value, s32 is_short, CompText *text); // fn_007976b0
+    s8 write_outcome_news_oceania_club_champ(Club *club_index, s32 place, s8 stage, s32 second_value, Fixture *third_value, s32 fourth_value, s32 fifth_value, s32 sixth_value, s32 is_short, CompText *text); // fn_007976b0
     void write_outcome_news_pol_first(s32 club_index, s32 position, s8 stage, s32 value_a, s32 value_b, s32 value_c, s32 unused_value, s32 value_d, s32 is_long, CompText *text); // fn_007ca320
     void write_outcome_news_pol_super(s32 club_id, s32 is_promotion, s32 is_relegation, s32 extra_a, s32 extra_b, s32 extra_c, s32 competition_id, s32 extra_d, s32 show_base, CompText *out_text); // fn_007cc680
     char *write_outcome_news_sco_lge_cup(s32 club_id, s32 outcome, s32 stage, s32 a4, s32 a5, s32 a6, s32 division_id, s32 a8, s32 champions, CompText *text); // fn_007ef7c0
     void write_outcome_news_sco_second(s32 club_id, s32 outcome, s8 stage, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 champions, CompText *text); // fn_007f3080
     s8 write_outcome_news_spa_second_b(s32, char *, char *, s32, s32, s32, s32, s32, s32, CompText *); // fn_00857e20
-    void write_outcome_news_swe_cup(s32, s32, s32, s32, s32, s32, s32, s32, s32, CompText *); // fn_0088d910
+    void write_outcome_news_swe_cup(Club *club, s32, s32, s32, Fixture *match, s32, s32, s32, s32, CompText *); // fn_0088d910
     char *write_outcome_news_swe_prm(s32, s32, s32, s32, s32, s32, s32, s32, s32, CompText *); // fn_0088f7f0
-    void write_outcome_news_swe_second(s32, char *, s32, s32, s32, s32, s32, s32, s32, CompText *); // fn_00893160
+    void write_outcome_news_swe_second(Club *club, char *, s32, s32, Fixture *match, s32, s32, s32, s32, CompText *); // fn_00893160
     s8 write_outcome_news_tur_second_b(s32, char *, char *, s32, s32, s32, s32, s32, s32, CompText *); // fn_009015f0
 };
 struct ArgentinaAwards {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *record); // fn_0040a3e0
+    TeamAward *create_awards(char *record); // fn_0040a3e0
 };
 struct ArgentinaAwards2 {
     u8 unknown_0[8];
@@ -685,7 +1093,7 @@ struct ArgentinaAwards2 {
 };
 struct ArgentinaRules {
     u8 unknown_0[4];
-    s32 windows;
+    s32 *windows;
     s8 field_8;
     u8 unknown_9[1];
     Nation *field_a;
@@ -697,7 +1105,7 @@ struct ArgentinaRules {
     void create_transfer_windows(); // fn_0040a620
     void reset_counts_on_window(s32 date); // fn_0040a710
     Date get_date_in_year(s32 year); // fn_0040a7d0
-    void count_club_transfer(s32 transfer); // fn_0040a810
+    void count_club_transfer(ClubTransferEntry *transfer); // fn_0040a810
     void present_if_own_award_belgium_rules(TeamAward *award); // fn_00424b60
     void refresh_own_award(TeamAward *award); // fn_0043f070
     void forward_award_winner(TeamAward *award); // fn_005184d0
@@ -729,7 +1137,7 @@ struct AsiaClubChamp {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *history;
-    s32 stages;
+    s32 *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 stage_index;
@@ -762,7 +1170,7 @@ struct AsiaClubChamp {
     void advance_stage(); // fn_0040c070
     void create_group_stages(); // fn_0040c110
     u32 create_knockout_stage(); // fn_0040c3d0
-    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 match, s32 extra); // fn_0040c5b0
+    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 prize, Fixture *match, Row1573_418 *extra); // fn_0040c5b0
     s32 record_final_placings(); // fn_0040c720
     void describe_window_news(NewsObject *news, s32 is_board, CompText *text); // fn_004250b0
     s8 fill_transfer_restriction_text(NewsObject *message, s32 is_done, CompText *text); // fn_005c1b90
@@ -775,11 +1183,11 @@ struct AsiaCupWinner {
     u32 field_0;
     Competition *competition;
     CompStats *history;
-    s32 stages;
+    s32 *stages;
     u8 unknown_10[24];
     u32 field_28;
     s32 field_2c;
-    s32 field_30;
+    s32 current_stage_index;
     u8 unknown_34[8];
     s16 field_3c;
     s16 entrant_count;
@@ -789,8 +1197,8 @@ struct AsiaCupWinner {
     u8 unknown_50[1];
     u8 field_51;
     u8 unknown_52[81];
-    s32 field_a3;
-    s32 entry_records;
+    s32 round_table;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -800,7 +1208,7 @@ struct AsiaCupWinner {
     char *record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, u8 final_place); // fn_0040ca20
     AsiaCupWinner *scalar_delete(u32 flags); // fn_0040ce50
     void destroy_asia_club_champ(); // fn_0040ce70
-    u32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0040cf90
+    ScheduledRound2 *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0040cf90
     u32 create_table_entries(); // fn_0040d4d0
     void reset_for_next_edition(); // fn_0040d5b0
     u32 set_fixtures_and_prize(); // fn_0040d800
@@ -808,7 +1216,7 @@ struct AsiaCupWinner {
     void create_first_cup(); // fn_0040ddf0
     void advance_stage(); // fn_0040dfa0
     void create_knockout_stage(); // fn_0040e030
-    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 match, s32 extra); // fn_0040e260
+    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 prize, Fixture *match, Row1573_418 *extra); // fn_0040e260
     s32 record_final_placings(); // fn_0040e3b0
 };
 struct AsiaNations {
@@ -841,15 +1249,15 @@ struct AsiaNations {
     s8 field_c7;
     u8 unknown_c8[38];
     s32 field_ee;
-    s16 field_f2;
+    s16 placed_club_count;
     void record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place); // fn_0040e6b0
     AsiaNations *scalar_delete(u32 flags); // fn_0040ea20
     void destroy_african_nations(); // fn_0040ea40
-    s32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0040eb00
-    void describe_placing_news(s32 club_index, s32 round, s8 stage, s32 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0040f130
+    ScheduledRound2 *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0040eb00
+    void describe_placing_news(Club *club_index, s32 round, s8 stage, s32 place, Fixture *match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0040f130
     u32 set_up_rules_2(); // fn_0040f4c0
     void finish_season(); // fn_0040f590
-    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 unused, s32 match, s32 extra); // fn_0040f5a0
+    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 unused, Fixture *match, Row1573_418 *extra); // fn_0040f5a0
     void record_final_placings(); // fn_004103a0
 };
 struct AsiaSuperCup {
@@ -860,19 +1268,19 @@ struct AsiaSuperCup {
     void record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place); // fn_00410560
     AsiaSuperCup *scalar_delete(u32 flags); // fn_00410820
     void destroy_asia_super_cup(); // fn_00410840
-    u32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00410910
+    RoundScheduleTable *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00410910
 };
 struct AusNsl {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *field_8;
-    s32 field_c;
+    s32 stages;
     u8 unknown_10[12];
     s32 field_1c;
     s32 field_20;
     u8 unknown_24[8];
     s32 field_2c;
-    s32 field_30;
+    s32 current_stage;
     u8 unknown_34[8];
     s16 field_3c;
     u8 unknown_3e[2];
@@ -906,9 +1314,9 @@ struct AusNsl {
     void update_on_date(Date *date, s32 news); // fn_00410e20
     AusNsl *scalar_delete(u8 flag); // fn_004110c0
     void destroy_african_nations(); // fn_004110e0
-    s32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_004111a0
+    RoundScheduleTable *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_004111a0
     s32 award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 match, s32 extra); // fn_00411980
-    void describe_placing_news(s32 club_index, char *round, s8 stage, s16 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_00411a30
+    void describe_placing_news(Club *club_index, char *round, s8 stage, s16 place, Fixture *match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_00411a30
     u32 set_up_rules_2(); // fn_00411ce0
     void award_finalist_prizes(); // fn_00411d90
     void advance_stage(); // fn_00411f70
@@ -918,7 +1326,7 @@ struct AusNsl {
 };
 struct AustraliaAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -927,7 +1335,7 @@ struct AustraliaAwards {
 struct AwardManager2 {
     char *field_0;
     char *field_4;
-    char *field_8;
+    char *nation_awards;
     char *field_c;
     char *field_10;
     s32 field_14;
@@ -946,7 +1354,7 @@ struct AwardManager2 {
 };
 struct AustraliaRules2 {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 month_awards;
     u8 unknown_8[2];
     Nation *field_a;
     void present_season_awards(); // fn_00412c20
@@ -955,10 +1363,10 @@ struct AwardManager {
     u32 field_0;
     u32 team_award_list;
     AwardManager *nation_awards;
-    s32 year_ratings;
+    YearRatings *year_ratings;
     s32 recent_ratings;
-    s32 field_14;
-    s16 field_18;
+    s32 shortlists;
+    s16 shortlist_count;
     s16 field_1a;
     u8 unknown_1c[192];
     s32 field_dc;
@@ -973,7 +1381,7 @@ struct AwardManager {
     u32 describe_award_item(Club *nation_slot, Club *award_slot, NewsObject2 *news, CompText *text, s32 extra); // fn_004143f0
     void describe_shortlist_news(NewsObject2 *news, CompText *text, s32 is_voting); // fn_00414420
     s16 add_shortlist(AwardShortlist2 *shortlist); // fn_004147f0
-    void set_manager_vote(s32 manager, Person *nominee, Person *context, s32 value); // fn_004148e0
+    void set_manager_vote(ManagerPerson *manager, Person *nominee, Person *context, s32 value); // fn_004148e0
     u32 find_manager_vote(Person *manager, Person *nominee); // fn_004149a0
     u32 find_award_by_name(s32); // fn_00414a60
     u32 find_award_by_competition(Competition *); // fn_00414ac0
@@ -995,25 +1403,25 @@ struct AwardShortlist {
     u8 load_awol(char *save_file); // fn_00418670
 };
 struct AwardShortlist2 {
-    s32 field_0;
+    YearRatings *nominees;
     s16 nominee_count;
     s16 nominee_limit;
     s16 manager_votes[16];
     s8 scope;
-    s32 field_29;
-    s32 field_2d;
-    s32 field_31;
+    s32 division_id;
+    s32 nation_id;
+    s32 continent_id;
     u8 unknown_35[1];
     s16 field_36;
-    u32 add_nominee(Person *person, s32 club, float score); // fn_004178a0
+    u32 add_nominee(Person *person, Club *club, float score); // fn_004178a0
     s8 announce_shortlist(Date *date, s32 nation_slot, s32 award_slot); // fn_00417a20
     s16 count_votes_and_rank(s32 winners, s16 winner_count); // fn_00417c50
-    void cast_manager_vote(s32 manager, Person *nominee); // fn_00417fe0
+    void cast_manager_vote(ManagerPerson *manager, Person *nominee); // fn_00417fe0
     u16 get_manager_vote_index(Person *person); // fn_00418140
     void clear_nominees(); // fn_00418320
 };
 struct Awol {
-    LinkedList *field_0;
+    LinkedList *awol_list;
     LinkedList *unfit_list;
     LinkedList *offence_list;
     char *person_flags;
@@ -1028,12 +1436,12 @@ struct Awol {
     void end_unfit_spell(Person *person); // fn_004197c0
     void send_person_awol(Person *person, Club *club, s32 reason); // fn_00419840
     void post_awol_news(Person *person, Club *club, s8 kind, s16 days); // fn_00419ad0
-    void describe_awol_news(s32 news, s32 is_board, CompText *text); // fn_00419c60
-    s32 check_return_fitness(Person *person); // fn_0041a360
+    void describe_awol_news(NewsObject *news, s32 is_board, CompText *text); // fn_00419c60
+    PersonContract *check_return_fitness(Person *person); // fn_0041a360
     void post_unfit_return_news(Person *person, Club *club); // fn_0041a630
-    char *describe_unfit_news(s32 news, s32 is_board, CompText *text); // fn_0041a8e0
+    char *describe_unfit_news(NewsObject *news, s32 is_board, CompText *text); // fn_0041a8e0
     void record_discipline_offence(Person *person, Club *club); // fn_0041add0
-    void describe_fitness_news(s32 news, s32 is_board, CompText *text); // fn_0041b030
+    void describe_fitness_news(NewsObject *news, s32 is_board, CompText *text); // fn_0041b030
 };
 struct BelFaCup {
     u8 unknown_0[8];
@@ -1053,7 +1461,7 @@ struct BelFaCup {
     s8 field_b1;
     BelFaCup *scalar_delete(u32 flags); // fn_0041d220
     void destroy_asia_super_cup(); // fn_0041d240
-    u32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0041d310
+    Row65 *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0041d310
     u32 pick_cup_entrants(); // fn_0041d8d0
     void reset_for_next_edition(); // fn_0041db90
 };
@@ -1074,7 +1482,7 @@ struct BelSecond {
     s32 field_2c;
     s32 field_30;
     u8 unknown_34[10];
-    s16 field_3e;
+    s16 team_count;
     s16 year;
     u8 unknown_42[2];
     s8 field_44;
@@ -1084,11 +1492,11 @@ struct BelSecond {
     s8 field_c4;
     BelSecond *scalar_delete(u32 flags); // fn_0041f260
     void destroy_african_nations(); // fn_0041f280
-    s32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0041f340
+    Row65_139 *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0041f340
     u32 set_up_rules_2(); // fn_0041fea0
     void advance_stage(); // fn_004201a0
     void create_playoff_group(); // fn_00420230
-    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 match, s32 extra); // fn_00420790
+    s32 award_placing_news(Club *club, s8 round, s8 stage, s32 prize, Fixture *match, s32 extra); // fn_00420790
 };
 struct BelSuper {
     u8 unknown_0[8];
@@ -1096,12 +1504,12 @@ struct BelSuper {
     u8 unknown_c[48];
     s16 field_3c;
     s16 field_3e;
-    s16 field_40;
+    s16 year;
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 entry_records;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -1110,7 +1518,7 @@ struct BelSuper {
     void save_extra_data(char *file); // fn_00420e90
     BelSuper *scalar_delete(u8 flags); // fn_004210c0
     void destroy_asia_super_cup(); // fn_004210e0
-    u32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_004211b0
+    RoundScheduleTable *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_004211b0
     u32 create_table_entries(); // fn_004212f0
     void reset_for_next_edition(); // fn_00421540
 };
@@ -1127,7 +1535,7 @@ struct BelThird {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    StageList *stages;
     u8 unknown_10[12];
     s32 field_1c;
     u32 field_20;
@@ -1141,7 +1549,7 @@ struct BelThird {
     u8 unknown_42[2];
     s8 group_index;
     u8 unknown_45[108];
-    s32 field_b1;
+    LeagueTableEntry2 *table;
     u8 unknown_b5[5];
     u32 field_ba;
     u8 unknown_be[27];
@@ -1153,11 +1561,11 @@ struct BelThird {
     s32 field_fa;
     BelThird *scalar_delete(u32 flags); // fn_00421920
     void destroy_african_nations(); // fn_00421940
-    s32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00421a00
+    BelThirdRound *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00421a00
     u32 set_up_rules_2(); // fn_004226f0
     s32 award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 match, s32 extra); // fn_004230d0
     void advance_stage(); // fn_00423640
-    u32 create_champions_playoff(); // fn_00423710
+    Cup *create_champions_playoff(); // fn_00423710
     void create_promotion_playoff(); // fn_00423880
     void create_final_round(); // fn_00423ba0
     void get_league_clubs(s32 out_clubs, s32 out_count); // fn_00423f00
@@ -1168,32 +1576,32 @@ struct BelThird {
 };
 struct BelgiumAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *record); // fn_00424510
+    MonthAward *create_awards(char *record); // fn_00424510
 };
 struct BelgiumRules {
     u8 unknown_0[4];
-    u32 field_4;
+    TransferWindowDate *transfer_windows;
     u8 field_8;
     s8 field_9;
     Nation *field_a;
-    u32 create_transfer_windows(); // fn_00424c00
+    TransferWindowDate *create_transfer_windows(); // fn_00424c00
     void fill_info_block(s32 unused, s32 info); // fn_00424f80
-    void post_window_news(s32 window, s8 kind, s32 year); // fn_00424fa0
+    void post_window_news(Block223 *window, s8 kind, s32 year); // fn_00424fa0
 };
 struct BraChampCup {
     u8 unknown_0[4];
-    Competition *field_4;
+    Competition *competition;
     CompStats *history;
     s32 stages;
     u8 unknown_10[4];
     char *entrant_clubs;
     u8 unknown_18[20];
     s32 field_2c;
-    s32 field_30;
+    s32 stage_index;
     u8 unknown_34[2];
     s16 field_36;
     s16 field_38;
@@ -1213,13 +1621,13 @@ struct BraChampCup {
     s16 field_d9;
     BraChampCup *scalar_delete(u32 flags); // fn_00425b30
     void destroy_african_nations(); // fn_00425b50
-    s32 build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00425c10
-    void describe_placing_news(s32 club_index, char *round, s8 stage, s32 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_00425fd0
+    Row65_192 *build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00425c10
+    void describe_placing_news(s32 club_index, char *round, s8 stage, s32 place, Fixture *match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_00425fd0
     u32 set_up_rules_2(); // fn_00426230
     void advance_stage(); // fn_004263c0
     s32 create_group_stages(); // fn_00426470
     u32 create_knockout_stage(); // fn_00426720
-    s32 award_placing_news(Club *club, s8 round, s8 stage, u32 prize, u32 match, u32 extra); // fn_00426900
+    s32 award_placing_news(Club *club, s8 round, s8 stage, u32 prize, Fixture *match, Row1573_418 *extra); // fn_00426900
     void record_final_placings(); // fn_00426ab0
     char *record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place); // fn_00426c20
     void pick_qualifying_clubs(); // fn_00426d80
@@ -1237,8 +1645,8 @@ struct BraCup {
     s16 field_38;
     u8 unknown_3a[2];
     s16 field_3c;
-    s16 field_3e;
-    s16 field_40;
+    s16 entrant_count;
+    s16 year;
     u8 unknown_42[9];
     s8 field_4b;
     s32 field_4c;
@@ -1264,14 +1672,14 @@ struct BraNatFirst {
     s32 field_c;
     u8 unknown_10[28];
     s32 field_2c;
-    s32 field_30;
+    s32 current_stage;
     u8 unknown_34[12];
     s16 year;
     u8 unknown_42[111];
     s32 field_b1;
     BraNatFirst *delete_self(u32); // fn_00429a70
     void destroy_african_nations(); // fn_00429a90
-    s32 build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00429b50
+    Row65_182 *build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00429b50
     u32 set_league_rules(); // fn_0042a5a0
     void advance_stage(); // fn_0042a950
     void start_playoff_cup(); // fn_0042a9e0
@@ -1283,14 +1691,14 @@ struct BraNatSecond {
     s32 field_c;
     u8 unknown_10[28];
     s32 field_2c;
-    s32 field_30;
+    s32 current_stage;
     u8 unknown_34[12];
     s16 year;
     u8 unknown_42[111];
-    s32 field_b1;
+    s32 table;
     BraNatSecond *delete_self(u32); // fn_0042c060
     void destroy_african_nations(); // fn_0042c080
-    s32 build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0042c140
+    Row65_181 *build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0042c140
     u32 set_league_rules(); // fn_0042cb70
     void advance_stage(); // fn_0042cdd0
     u32 start_playoff_cup(); // fn_0042ce60
@@ -1299,18 +1707,18 @@ struct BraNatThird {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *history;
-    s32 stages;
+    s32 *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 field_30;
     u8 unknown_34[12];
     s16 year;
     u8 unknown_42[172];
-    s32 placed_clubs;
+    NationAwardSet *placed_clubs;
     void set_club_position_range(Club *club, s8 stage, s8 low, u8 middle, u8 high); // fn_0042d260
     BraNatThird *delete_self(u8); // fn_0042d520
     void destroy_2(); // fn_0042d540
-    s32 build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0042d620
+    RoundScheduleTable *build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0042d620
     u32 set_league_rules(); // fn_0042de50
     char *set_club_position_range_2(Club *club, s8 stage, s8 low, u8 middle, u8 high); // fn_0042e100
     void advance_stage(); // fn_0042e380
@@ -1335,10 +1743,10 @@ struct BraRegBahia {
     s32 table;
     BraRegBahia *delete_self(u32); // fn_0042f4f0
     void destroy_2(); // fn_0042f510
-    s32 build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0042f5d0
+    Row65_197 *build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0042f5d0
     void advance_stage(); // fn_0042ffc0
     u32 start_playoff_cup(); // fn_00430050
-    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_one, s32 match, s32 extra_three); // fn_00430210
+    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_one, Fixture *match, s32 extra_three); // fn_00430210
     void record_final_standings(); // fn_00430340
 };
 struct BraRegCentral {
@@ -1363,7 +1771,7 @@ struct BraRegCentral {
     u8 unknown_4b[96];
     s16 field_ab;
     u8 unknown_ad[4];
-    s32 table;
+    Row59_409 *table;
     u8 unknown_b5[5];
     s32 rounds;
     s8 field_be;
@@ -1380,11 +1788,11 @@ struct BraRegCentral {
     s16 field_d9;
     s16 field_db;
     char *delete_this(u8 flags); // fn_004306d0
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_004307b0
+    Row65_132 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_004307b0
     u32 set_up_rules_2(); // fn_00430ff0
     void advance_stage(); // fn_00431240
     void start_playoff_cup(); // fn_004312d0
-    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_one, s32 match, s32 extra_three); // fn_004314e0
+    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_one, Fixture *match, s32 extra_three); // fn_004314e0
     void rank_entrants(); // fn_00431610
 };
 struct BraRegGaucho {
@@ -1427,7 +1835,7 @@ struct BraRegGaucho {
     s16 field_db;
     BraRegGaucho *delete_this(u32); // fn_004319e0
     void destroy_2(); // fn_00431a00
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00431ac0
+    Row65_199 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00431ac0
     u32 set_up_rules_2(); // fn_004322d0
     void advance_stage(); // fn_00432520
     u32 start_playoff_cup(); // fn_004325b0
@@ -1456,7 +1864,7 @@ struct BraRegGoias {
     u8 unknown_4b[96];
     s16 field_ab;
     u8 unknown_ad[4];
-    u32 table;
+    Row59_422 *table;
     u8 unknown_b5[5];
     s32 rounds;
     s8 field_be;
@@ -1474,7 +1882,7 @@ struct BraRegGoias {
     s16 field_db;
     void set_club_status(Club *club, s8 stage, s8 low, u8 middle, u8 high); // fn_00432af0
     char *delete_this(u8 flags); // fn_00432d70
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00432e50
+    Row65_138 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00432e50
     u32 set_up_rules_2(); // fn_00433640
     void advance_stage(); // fn_004338a0
     void start_playoff_cup(); // fn_00433930
@@ -1496,10 +1904,10 @@ struct BraRegMinasGerais {
     void set_club_status(Club *club, s8 stage, s8 low, u8 middle, u8 high); // fn_00433cf0
     BraRegMinasGerais *delete_this(u32); // fn_00433f70
     void destroy_2(); // fn_00433f90
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00434050
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00434050
     void advance_stage(); // fn_00434ae0
     s32 start_title_decider(); // fn_00434b70
-    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_one, s32 match, s32 extra_three); // fn_00434d90
+    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_one, Fixture *match, s32 extra_three); // fn_00434d90
     void rank_entrants(); // fn_00434f80
     void set_club_status_2(Club *club, s8 stage, s8 low, u8 middle, u8 high); // fn_004350d0
 };
@@ -1517,7 +1925,7 @@ struct BraRegNorth {
     u8 unknown_42[111];
     u32 table;
     char *delete_this(u8 flags); // fn_00435560
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00435640
+    Row65_196 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00435640
     void advance_stage(); // fn_00436030
     u32 start_playoff_cup(); // fn_004360c0
     void rank_entrants(); // fn_00436280
@@ -1536,7 +1944,7 @@ struct BraRegNortheast {
     u8 unknown_42[111];
     u32 table;
     char *delete_this(u8 flags); // fn_00436610
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_004366f0
+    Row65_203 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_004366f0
     void advance_stage(); // fn_00437040
     u32 start_playoff_cup(); // fn_004370d0
     void rank_entrants(); // fn_00437290
@@ -1581,7 +1989,7 @@ struct BraRegParana {
     s16 field_db;
     BraRegParana *delete_this(u32); // fn_00437620
     void destroy_2(); // fn_00437640
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00437700
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00437700
     u32 set_up_rules_2(); // fn_00437fc0
     void advance_stage(); // fn_00438230
     s32 start_title_decider(); // fn_004382c0
@@ -1626,7 +2034,7 @@ struct BraRegPern {
     s16 field_d9;
     s16 field_db;
     char *delete_this(u8 flags); // fn_00438b10
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00438bf0
+    Row65_193 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00438bf0
     u32 set_up_rules_2(); // fn_00439430
     void advance_stage(); // fn_00439680
     u32 start_playoff_cup(); // fn_00439710
@@ -1671,7 +2079,7 @@ struct BraRegRio {
     s16 field_d9;
     s16 field_db;
     char *delete_this(u8 flags); // fn_00439c60
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00439d40
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_00439d40
     u32 set_up_rules_2(); // fn_0043a600
     void advance_stage(); // fn_0043a870
     s32 start_title_decider(); // fn_0043a900
@@ -1717,7 +2125,7 @@ struct BraRegSanta {
     s16 field_db;
     BraRegSanta *delete_this(u8); // fn_0043b350
     void destroy_2(); // fn_0043b370
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0043b430
+    Row65_201 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0043b430
     u32 set_up_rules_2(); // fn_0043bc70
     void advance_stage(); // fn_0043bec0
     void start_playoff_cup(); // fn_0043bf50
@@ -1738,7 +2146,7 @@ struct BraRegSp {
     u32 table;
     void choose_winner(s32 first, s32 second); // fn_0043c4a0
     char *delete_this(u8 flags); // fn_0043c4c0
-    s32 get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0043c5a0
+    Row65_198 *get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league); // fn_0043c5a0
     void advance_stage(); // fn_0043cef0
     void start_playoff_cup(); // fn_0043cf80
     void rank_entrants(); // fn_0043d140
@@ -1746,7 +2154,7 @@ struct BraRegSp {
 };
 struct BrazilAwards {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -1757,20 +2165,20 @@ struct BrazilRules {
     s32 field_4;
     u8 unknown_8[13];
     s32 field_15;
-    s8 check_player_eligibility(Person *person, Preferences *match); // fn_0043f210
-    void set_squad_limits(s32 competition, s32 limits); // fn_0043f2a0
-    s8 is_transfer_blocked(Person *person, Preferences *offer); // fn_0057a090
-    s8 is_transfer_blocked_european_awards(Person *person, s32 offer); // fn_005832e0
+    s8 check_player_eligibility(Person *person, MatchFixture *match); // fn_0043f210
+    void set_squad_limits(Competition *competition, SquadLimits *limits); // fn_0043f2a0
+    s8 is_transfer_blocked(Person *person, MatchFixture *offer); // fn_0057a090
+    s8 is_transfer_blocked_european_awards(Person *person, MatchFixture *offer); // fn_005832e0
     s8 is_cup_tied(Person *person, Preferences *rules); // fn_0063c350
     void is_cup_tied_korea_rules(Person *person, Preferences *rules); // fn_0066e770
     s8 is_cup_tied_northern_ireland_rules(Person *person, Preferences *rules); // fn_007937f0
-    s8 check_signing_eligibility(Person *person, s32 offer); // fn_00794610
-    s8 is_loan_recall_blocked(Person *, s32); // fn_007f65d0
+    s8 check_signing_eligibility(Person *person, MatchFixture *offer); // fn_00794610
+    s8 is_loan_recall_blocked(Person *, MatchFixture *preferences_2); // fn_007f65d0
     s8 allows_nationality_move(Person *, Preferences *); // fn_008595e0
-    s8 get_signing_block_reason(Person *person, Preferences *offer); // fn_008e8a60
+    s8 get_signing_block_reason(Person *person, MatchFixture *offer); // fn_008e8a60
 };
 struct Cash {
-    s32 field_0;
+    s32 amount;
     s32 get_symbol_length(); // fn_0043f440
     s64 get_converted_amount(s32 flags); // fn_0043f460
     u32 set_from_converted(s64); // fn_0043f4c0
@@ -1833,12 +2241,12 @@ struct Club {
 };
 struct ClubHistory {
     s32 field_0;
-    s32 field_4;
-    char *field_8;
+    FileLlist *history_file;
+    char *club_index_table;
     s32 field_c;
     ClubHistory *construct(char *path); // fn_00442ab0
     char *destroy_2(); // fn_00442e20
-    u32 record_season(s32 competition); // fn_00442e80
+    u32 record_season(League *competition); // fn_00442e80
     LinkedList *get_league_history(Club *club); // fn_00443380
     LinkedList *get_cup_history(Club *club); // fn_00443520
     LinkedList *make_sorted_unique_list(LinkedList *list); // fn_00443770
@@ -1854,20 +2262,20 @@ struct ClubRecords {
     char *field_10;
     s32 field_14;
     s32 field_18;
-    char *club_records;
+    Row106 *club_records;
     s32 field_20;
     char *field_24;
     char *field_28;
     char *field_2c;
     ClubRecords *construct(char *path); // fn_00444520
     void destroy_2(); // fn_004448a0
-    u32 update_match_records(s32 match, char *stats); // fn_00444930
+    u32 update_match_records(MatchFixture *match, char *stats); // fn_00444930
     u32 update_league_position_records(s32 competition, s32 update_all_time); // fn_00447430
-    u32 update_nation_season_records(s32 nation); // fn_00447880
+    u32 update_nation_season_records(Block151 *nation); // fn_00447880
     ClubRecords *copy_dated_pair(u8 *); // fn_00448170
     ClubRecords *construct_records(); // fn_00448260
     void construct_empty_dated_value(); // fn_00448670
-    u8 is_record_fee_paid(s32 offer, s32 strict); // fn_004486c0
+    u8 is_record_fee_paid(TransferOffer *offer, s32 strict); // fn_004486c0
     u32 record_transfer_fee(TransferOffer *offer); // fn_00448760
     u32 add_transfer_totals(s32 fee, Club *buyer, Club *seller); // fn_00448ad0
     u32 record_player_totals(Person *person, Club *club, s16 appearances, s16 goals); // fn_00448cb0
@@ -1876,14 +2284,14 @@ struct ClubRecords {
     u32 format_record_title(s32 record_type, char *out, s32 size); // fn_004490b0
     u32 is_record_tracked(s8 record_type, Club *club, s8 period); // fn_00449590
     u32 describe_club_record(Club *club, s8 period, s8 record_type, s32 text); // fn_004496d0
-    u32 format_record_text(Club *club, s32 record, s8 record_type, s32 text); // fn_00449810
-    u32 format_record_news(s32 news, s32 unused, CompText *text); // fn_0044c650
+    u32 format_record_text(Club *club, ClubRecordBook *record, s8 record_type, s32 text); // fn_00449810
+    u32 format_record_news(NewsObject *news, s32 unused, CompText *text); // fn_0044c650
     ClubRecords *set_amount(s32); // fn_00450a90
     ClubRecords *construct_dated_streak(); // fn_00450c60
     ClubRecords *construct_dated_count(); // fn_00450d30
     ClubRecords *construct_dated_person(); // fn_00450d40
-    u32 collect_record_history(Club *club, s32 out_count); // fn_00450d50
-    ClubRecords *copy_all_records(s32 source); // fn_00451200
+    Row909 *collect_record_history(Club *club, s32 out_count); // fn_00450d50
+    ClubRecords *copy_all_records(ClubRecordSet *source); // fn_00451200
     ClubRecords *copy_match_streak_record(u8 *); // fn_00451570
     u32 load(char *path); // fn_004515a0
     u32 save(char *path); // fn_00451ff0
@@ -1891,13 +2299,13 @@ struct ClubRecords {
     u32 get_season_record(Club *club, s32 create); // fn_004528d0
     u32 update_best_rating(Club *club); // fn_00452a90
     u32 queue_record_news(u32, u8); // fn_00452cb0
-    u32 pick_player_of_year(Club *club, s32 record); // fn_00452da0
+    u32 pick_player_of_year(Club *club, ClubRecordSet *record); // fn_00452da0
     ClubRecords *copy_scored_record(u8 *); // fn_004ab5d0
 };
 struct ClubRecords2 {
     s32 field_0;
     u8 unknown_4[4];
-    Club *field_8;
+    Club *person_id;
     Club *field_c;
     Club *field_10;
     Club *field_14;
@@ -1943,7 +2351,7 @@ struct ClubScreens {
     s16 field_0;
     u16 field_2;
     u8 unknown_4[14374];
-    s16 field_382a;
+    s16 current_seat;
     u32 destroy_pages(); // fn_00453bc0
     ClubScreens *construct_pages(); // fn_00453be0
     void destroy_rows(); // fn_00453c10
@@ -1978,7 +2386,7 @@ struct ClubScreens2 {
     ClubScreens2 *construct(); // fn_00487810
 };
 struct Coach {
-    char *build_coach_news_text(s32 news, s32 full_text, CompText *text_out); // fn_00487f60
+    char *build_coach_news_text(NewsObject *news, s32 full_text, CompText *text_out); // fn_00487f60
     u8 get_player_age_stage(u8 *); // fn_0048af30
     void assess_player_for_report(Person *coach, Person *player, s32 strengths, s32 weaknesses); // fn_0048aff0
     u32 get_report_error_margin(Person *coach, Person *player); // fn_0048ba10
@@ -1994,9 +2402,9 @@ struct Comp {
     char *field_0;
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    StageList *stages;
     s32 field_10;
-    s32 entry_records;
+    EntrantList *entry_records;
     s32 average_table;
     s32 field_1c;
     s32 field_20;
@@ -2023,7 +2431,7 @@ struct Comp {
     s8 field_51;
     s8 field_52;
     u8 unknown_53[80];
-    s32 rounds;
+    StageRound *rounds;
     s32 matches_per_team;
     s8 field_ab;
     s8 round_count;
@@ -2047,16 +2455,16 @@ struct Comp {
     u32 get_stage(s32 index); // fn_0048d200
     u32 find_first_stage_of_group(s32 index); // fn_0048d2b0
     u32 is_stage_round_available(s32 stage_index, s32 round_index); // fn_0048d410
-    u32 collect_match_dates(s32 out_count); // fn_0048d500
+    ScheduledDate *collect_match_dates(s32 out_count); // fn_0048d500
     u8 can_club_play_in(Club *club); // fn_0048db80
     char *format_club_group_label(char *out, Club *club, s32 stage_index); // fn_0048dfa0
-    u32 forward_to_match_stage(s32 match, s32 first, s32 second); // fn_0048e190
+    u32 forward_to_match_stage(Fixture *match, s32 first, s32 second); // fn_0048e190
     s16 collect_entered_clubs(s32 out_list, s32 unused); // fn_0048e1c0
     s32 is_round_flag_clear(s32 record, s32 unused); // fn_0048e360
     void set_club_stat_bytes(Club *club, s32 unused, s32 first_byte, s32 second_byte, s32 third_byte); // fn_0048e380
-    void format_prize_money_news(s32 news, s32 full_text, CompText *text_out); // fn_0048e590
+    void format_prize_money_news(NewsObject *news, s32 full_text, CompText *text_out); // fn_0048e590
     void send_promotion_news(Competition *, Club *, u32, s8); // fn_0048ece0
-    void format_promotion_news(s32 news, s32 competition_side, CompText *text_out); // fn_0048ee40
+    void format_promotion_news(NewsObject *news, s32 competition_side, CompText *text_out); // fn_0048ee40
     u32 get_first_match_date(s32 out); // fn_0048f340
     Comp *construct_cup(); // fn_00518640
     s16 list_entrants(s32 out_list, s8 filter); // fn_00586660
@@ -2075,9 +2483,9 @@ struct Comp2 {
 };
 struct CompScreens {
     u8 unknown_0[2];
-    s32 field_2;
+    ListNode *first_node;
     CompScreens *destroy_fixture_list(s32); // fn_00497910
-    u32 delete_all_items(); // fn_0068d040
+    ListNode *delete_all_items(); // fn_0068d040
 };
 struct CompStats {
     char *field_0;
@@ -2087,12 +2495,12 @@ struct CompStats {
     s32 club_record_capacity;
     s32 club_record_count;
     s8 club_sort_stat;
-    char *player_records;
+    PlayerCompetitionTally *player_records;
     s32 player_record_capacity;
     s32 player_record_count;
     s8 player_sort_stat;
     s8 most_titles;
-    s32 field_27;
+    s32 most_titles_club_id;
     s16 field_2b;
     s32 field_2d;
     s16 field_31;
@@ -2149,7 +2557,7 @@ struct CompStats {
     u8 unknown_1a1[8];
     s32 field_1a9;
     s16 field_1ad;
-    float field_1af;
+    float all_time_best_rating;
     u8 unknown_1b3[24];
     s8 field_1cb;
     s32 field_1cc;
@@ -2279,7 +2687,7 @@ struct CompStats {
     Club *field_4f8;
     Club *field_4fc;
     s16 season_count;
-    s32 comp;
+    League *comp;
     u8 unknown_506[4];
     s32 field_50a;
     s32 field_50e;
@@ -2330,41 +2738,41 @@ struct CompStats {
     u32 field_5c2;
     u32 field_5c6;
     u32 field_5ca;
-    CompStats *init_competition_stats(s32 comp); // fn_0049ee70
+    CompStats *init_competition_stats(League *comp); // fn_0049ee70
     CompStats *init_record_book(); // fn_0049f160
-    u32 add_match_to_stats(Preferences *match, s32 match_info, s32 unused_a, s32 unused_b); // fn_0049f570
+    u32 add_match_to_stats(MatchSummary *match, Block145 *match_info, s32 unused_a, s32 unused_b); // fn_0049f570
     u32 update_season_end_records(); // fn_004a19f0
     u32 close_stats_season(s32 save_history); // fn_004a1c50
     u32 pack_club_totals(); // fn_004a2090
-    void restore_club_totals(s32 record); // fn_004a22f0
+    void restore_club_totals(ClubForm *record); // fn_004a22f0
     u32 send_new_record_news(); // fn_004a2450
     void add_club_result(Club *club, s32 kind); // fn_004a2540
     u32 fn_004a25f0(u32);
     u32 get_club_stat_name(s8 stat, char *out, s32 out_size); // fn_004a2810
     u32 get_club_stat_name_2(s8 stat, char *out, s32 out_size); // fn_004a2b10
     double get_club_stat(Club *, s32); // fn_004a2e10
-    float get_club_record_stat(char *record, s8 stat); // fn_004a2ec0
+    float get_club_record_stat(Block129 *record, s8 stat); // fn_004a2ec0
     double get_player_stat(Player *, u32); // fn_004a31a0
-    float get_player_record_stat(s32 record, s8 stat); // fn_004a3250
-    u32 format_club_record_stat(s32 record, s8 stat, char *out, s32 out_size, s32 with_detail); // fn_004a39c0
-    u32 format_player_record_stat(s32 record, s8 stat, char *out, s32 out_size, s32 with_subs); // fn_004a3ee0
+    float get_player_record_stat(PlayerCompetitionTally *record, s8 stat); // fn_004a3250
+    u32 format_club_record_stat(Row118 *record, s8 stat, char *out, s32 out_size, s32 with_detail); // fn_004a39c0
+    u32 format_player_record_stat(PlayerCompetitionTally *record, s8 stat, char *out, s32 out_size, s32 with_subs); // fn_004a3ee0
     char *find_club_record(Club *club); // fn_004a4850
-    u32 find_player_record(Player *player); // fn_004a4a30
-    u32 get_sorted_club_records(s8 stat, s32 out_count, s32 limit); // fn_004a4b20
-    s32 get_sorted_player_records(s32 stat, s32 out_count, s32 limit, s32 position_mask); // fn_004a4dc0
+    PlayerCompetitionTally *find_player_record(Player *player); // fn_004a4a30
+    Row118 *get_sorted_club_records(s8 stat, s32 out_count, s32 limit); // fn_004a4b20
+    PlayerCompetitionTally *get_sorted_player_records(s32 stat, s32 out_count, s32 limit, s32 position_mask); // fn_004a4dc0
     u32 format_record_period(s8 period, char *out, s32 size); // fn_004a5010
     u32 get_record_title(s32 record_type, char *out, s32 out_size); // fn_004a5120
     u32 is_record_available(s32 record_type); // fn_004a54c0
     u32 describe_competition_record(s8 book_kind, s8 record_type, s32 text_out); // fn_004a5530
-    u32 describe_record_from_book(s32 book, s8 record_type, s32 text_out); // fn_004a5690
-    u32 format_record_news(s32 news, CompText *text_out); // fn_004a7f50
-    s32 collect_record_history(s32 out_count); // fn_004ab0c0
-    CompStats *copy_history_entry(s32); // fn_004ab5b0
+    u32 describe_record_from_book(RecordBook *book, s8 record_type, s32 text_out); // fn_004a5690
+    u32 format_record_news(NewsObject *news, CompText *text_out); // fn_004a7f50
+    Row619 *collect_record_history(s32 out_count); // fn_004ab0c0
+    CompStats *copy_history_entry(Block177 *src); // fn_004ab5b0
     CompStats *assign_record_book(s32 source); // fn_004ab5f0
     u32 load_competition_stats(char *file); // fn_004ab890
     u32 save_competition_stats(char *file); // fn_004ac4e0
     char *add_club_record(Club *club); // fn_004aceb0
-    s32 add_player_record(Player *player, s32 club_index); // fn_004ad030
+    PlayerCompetitionTally *add_player_record(Player *player, s32 club_index); // fn_004ad030
     u32 update_most_titles_record(); // fn_004ad680
     u32 update_best_rating_record(); // fn_004ad7f0
     u32 get_club_status_values(Club *club, s32 out_first, s32 out_second, s32 out_third); // fn_004ae300
@@ -2431,14 +2839,14 @@ struct ConChamp {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    char *field_a7;
+    char *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     ConChamp *delete_continental_championship(u8); // fn_004c0e10
     void destroy_bra_cup(); // fn_004c0e30
-    u32 build_champion_cup_rounds(s8 stage_index, s32 out_round_count, s32 out_type, s32 out_extra); // fn_004c0f00
+    ScheduledRound2 *build_champion_cup_rounds(s8 stage_index, s32 out_round_count, s32 out_type, s32 out_extra); // fn_004c0f00
     void start_next_season(); // fn_004c1440
     u32 set_fixtures_and_prize(); // fn_004c15f0
 };
@@ -2457,16 +2865,16 @@ struct ConMercCup {
     u8 unknown_b5[9];
     s8 field_be;
     u8 unknown_bf[47];
-    s32 field_ee;
-    s32 field_f2;
+    s32 ranked_clubs;
+    s32 ranked_club_count;
     ConMercCup *delete_this(u32); // fn_004c1880
     void destroy_african_nations(); // fn_004c18a0
-    s32 get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_stage_name, s32 out_is_group); // fn_004c1960
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_004c1cc0
+    Row65_191 *get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_stage_name, s32 out_is_group); // fn_004c1960
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_004c1cc0
     u32 set_up_rules_2(); // fn_004c1ed0
     void advance_stage(); // fn_004c20b0
     void create_knockout_stage(); // fn_004c2330
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_004c2940
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_004c2940
     void rank_entrants(); // fn_004c2a90
 };
 struct ConmebolLiber {
@@ -2506,17 +2914,17 @@ struct ConmebolLiber {
     s8 field_c6;
     s8 field_c7;
     u8 unknown_c8[38];
-    s32 field_ee;
-    s32 field_f2;
+    s32 ranked_clubs;
+    s32 ranked_club_count;
     void set_club_status(Club *club, s8 stage_index, u8 first_value, u8 second_value, u8 third_value); // fn_004c2e40
     ConmebolLiber *delete_this(u32); // fn_004c30e0
     void destroy_african_nations(); // fn_004c3100
-    s32 get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_stage_name, s32 out_is_group); // fn_004c31c0
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_004c3680
+    Row65_91 *get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_stage_name, s32 out_is_group); // fn_004c31c0
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_004c3680
     u32 set_up_rules_2(); // fn_004c3890
     void advance_stage(); // fn_004c3a80
     void create_knockout_stage(); // fn_004c3d10
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_004c4080
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_004c4080
     void rank_entrants(); // fn_004c4210
 };
 struct ConmebolMerc {
@@ -2540,7 +2948,7 @@ struct ConmebolMerc {
     s8 field_49;
     s8 field_4a;
     u8 unknown_4b[102];
-    s32 field_b1;
+    s32 table;
     u8 unknown_b5[1];
     s16 field_b6;
     s16 field_b8;
@@ -2556,17 +2964,17 @@ struct ConmebolMerc {
     s8 field_c6;
     s8 field_c7;
     u8 unknown_c8[38];
-    s32 field_ee;
-    s32 field_f2;
+    s32 entrant_clubs;
+    s32 entrant_count;
     char *set_club_status(Club *club, s8 stage_index, u8 first_value, u8 second_value, u8 third_value); // fn_004c4610
     ConmebolMerc *delete_this(u32); // fn_004c4850
     void destroy_african_nations(); // fn_004c4870
-    s32 get_round_schedule(s8 stage_index, u32 out_round_count, s32 out_stage_name, s32 out_is_group); // fn_004c4930
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_004c4d40
+    Row65_121 *get_round_schedule(s8 stage_index, u32 out_round_count, s32 out_stage_name, s32 out_is_group); // fn_004c4930
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_004c4d40
     u32 set_up_rules_2(); // fn_004c4f50
     void advance_stage(); // fn_004c5140
     void create_merc_knockout_stage(); // fn_004c53d0
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_004c5960
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_004c5960
     void rank_entrants(); // fn_004c5a90
     void set_club_status_2(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place); // fn_004c5ee0
 };
@@ -2588,8 +2996,8 @@ struct ContractManager2 {
     LinkedList *field_38;
     u8 unknown_3c[50];
     s8 field_6e;
-    s16 field_6f;
-    s32 field_71;
+    s16 seeding_year;
+    s32 holder_club_id;
     ContractManager2 *init_conmebol_seeding(); // fn_004c5fe0
     void refresh_conmebol_seeding(s32 skip_update); // fn_004c61b0
     s16 list_south_american_clubs(s32 out_list); // fn_004c6280
@@ -2609,16 +3017,16 @@ struct Continent {
     double field_be;
 };
 struct ContractManager {
-    char *field_0;
+    SquadContract *contracts;
     s32 field_4;
-    s32 field_8;
+    s32 contract_count;
     char *decisions;
     s32 field_10;
     s32 decision_count;
     s32 next_decision;
     s32 field_1c;
     u8 unknown_20[8];
-    char *field_28;
+    char *blocked_approaches;
     s32 blocked_approach_count;
     s32 field_30;
     LinkedList *offer_list;
@@ -2628,24 +3036,24 @@ struct ContractManager {
     void add_staff_contract(Person *, s32); // fn_004c7950
     u32 get_free_contract_slot(s32 append_only); // fn_004c79a0
     void update_contracts_daily(Date *today, s32 mode, s8 process_people); // fn_004c7ac0
-    void add_blocked_approach(Person *person, s32 other_person, s32 club, s8 kind); // fn_004c9f60
-    void remove_blocked_approaches(Person *person, s32 other_person, s32 club); // fn_004ca1c0
+    void add_blocked_approach(Person *person, s32 other_person, Club *club, s8 kind); // fn_004c9f60
+    void remove_blocked_approaches(Person *person, s32 other_person, Club *club); // fn_004ca1c0
     char *find_blocked_approach(Person *, u32, Club *); // fn_004ca2a0
     s8 get_current_contract_offers(Club *club, s32 out_list); // fn_004ca300
     u8 get_player_happiness_level(Person *person, StaffContracts *contract); // fn_004ca470
-    void apply_match_to_contracts(s32, char *); // fn_004ca6d0
+    void apply_match_to_contracts(MatchFixture *match, char *); // fn_004ca6d0
     void raise_happiness_after_playing(Person *person, Club *club, StaffContracts *contract); // fn_004cb0a0
-    void lower_happiness_left_out(Person *person, Club *club, s32 contract); // fn_004cb250
+    void lower_happiness_left_out(Person *person, Club *club, PersonContract *contract); // fn_004cb250
     u32 is_suited_to_job(s8 job, Person *person); // fn_004cb990
     u8 get_club_link_kind(Person *person, Club *club); // fn_004cbb60
     u32 recall_or_move_staff(Person *person, Club *club, u32 out_club); // fn_004cbd20
     u32 recall_if_at_link(Person *, Club *); // fn_004cc0b0
     u32 recall_if_at_link_2(Person *, Club *); // fn_004cc0f0
     u8 get_squad_of_person(Person *person, Club *club); // fn_004cc130
-    s8 compare_staff_morale(s32, Person *, char *, u32); // fn_004cc3a0
-    void add_contract_offer(s32 offer, s32 transfer_id, s32 offer_value, s8 job, u32 unused, s32 add_dated_entry, s32 is_renewal); // fn_004cc490
+    s8 compare_staff_morale(Person *person, Person *, char *, u32); // fn_004cc3a0
+    void add_contract_offer(StaffContracts *offer, s32 transfer_id, s32 offer_value, s8 job, u32 unused, s32 add_dated_entry, s32 is_renewal); // fn_004cc490
     ContractManager *copy_contract(StaffContracts *source); // fn_004cc810
-    s32 respond_to_offer_entry(s32 decision); // fn_004cc930
+    s32 respond_to_offer_entry(TransferOffer *decision); // fn_004cc930
     Club *find_offer(Club *, Club *); // fn_004cc9e0
     ListNode *find_agreed_offer(char *); // fn_004cca30
     void remove_offer(Person *person, Club *club); // fn_004cca70
@@ -2658,14 +3066,14 @@ struct ContractManager {
     u32 schedule_offer_decision(Person *person, s32 transfer_id); // fn_004cd230
     u32 add_decision_date(Person *person, Date *date, s8 period, s8 kind); // fn_004cd6d0
     void run_due_decisions(s32 date, s8 period); // fn_004cd9c0
-    u32 offer_new_contract(Person *, Club *, char *, s32, double, u8); // fn_004cda70
+    u32 offer_new_contract(Person *, Club *, StaffContracts *out_contract, s32, double, u8); // fn_004cda70
     s32 get_minimum_wage_demand(Person *, Club *); // fn_004ce450
     void decide_contract_offers(Person *person); // fn_004ce4e0
     u32 confirm_club_offers(Club *club); // fn_004cf4a0
     void remove_club_offers(Club *); // fn_004cf560
-    Person *find_contract(Person *person); // fn_004cf5a0
-    u32 find_contract_with_club(Person *person, Club *club); // fn_004cf5f0
-    u32 find_second_contract(Person *); // fn_004cf6d0
+    StaffContracts *find_contract(Person *person); // fn_004cf5a0
+    PersonContract *find_contract_with_club(Person *person, Club *club); // fn_004cf5f0
+    StaffContracts *find_second_contract(Person *); // fn_004cf6d0
     u32 sign_contract(StaffContracts *contract, s8 job); // fn_004cf720
     void sign_loan_contract(StaffContracts *contract); // fn_004d01e0
     void end_loan_spell(Person *person); // fn_004d07e0
@@ -2679,30 +3087,30 @@ struct ContractManager {
     s32 get_days_of_contract_period(Club *club); // fn_004d45f0
     u32 is_free_to_approach(StaffContracts *offer); // fn_004d4660
     void match_offer_total_value(StaffContracts *contract); // fn_004d4830
-    void send_contract_news(s32 offer, s32 check_expiry); // fn_004d49a0
-    void write_contract_news(s32 news, s32 unused, CompText *text); // fn_004d4fb0
+    void send_contract_news(ContractOffer2 *offer, s32 check_expiry); // fn_004d49a0
+    void write_contract_news(NewsObject *news, s32 unused, CompText *text); // fn_004d4fb0
     void post_contract_news(Person *, Club *); // fn_004d64e0
-    void fill_contract_news_text(s32 message, s32 is_signed, CompText *text); // fn_004d65c0
-    void post_contract_message(s32 contract, s8 kind, s32 detail, s32 notify_clubs); // fn_004d6790
-    void fill_contract_kind_text(s32 message, s32 is_signed, CompText *text); // fn_004d6a00
-    Club *post_contract_change_news(s32 contract, s32 other_club); // fn_004d6d70
-    void fill_transfer_news_text(s32 message, s32 is_signed, CompText *text); // fn_004d6ee0
+    void fill_contract_news_text(NewsObject *message, s32 is_signed, CompText *text); // fn_004d65c0
+    void post_contract_message(PersonContract *contract, s8 kind, s32 detail, s32 notify_clubs); // fn_004d6790
+    void fill_contract_kind_text(NewsObject *message, s32 is_signed, CompText *text); // fn_004d6a00
+    Club *post_contract_change_news(PersonContract *contract, s32 other_club); // fn_004d6d70
+    void fill_transfer_news_text(NewsObject *message, s32 is_signed, CompText *text); // fn_004d6ee0
     void post_transfer_interest_news(Person *person, Club *club); // fn_004d71b0
-    void fill_unhappy_player_text(s32 message, s32 with_reasons, CompText *text); // fn_004d7770
+    void fill_unhappy_player_text(NewsObject *message, s32 with_reasons, CompText *text); // fn_004d7770
     s8 check_contract_request(StaffContracts *contract); // fn_004d8610
-    char *fill_move_request_text(s32 message, s32 with_reasons, CompText *text); // fn_004d8990
+    char *fill_move_request_text(NewsObject *message, s32 with_reasons, CompText *text); // fn_004d8990
     void post_contract_status_news(StaffContracts *contract, s32 kind); // fn_004d9460
-    void fill_renewal_news_text(s32 message, s32 is_signed, CompText *text); // fn_004d95e0
+    void fill_renewal_news_text(NewsObject *message, s32 is_signed, CompText *text); // fn_004d95e0
     void post_no_contract_news(StaffContracts *contract); // fn_004d9840
-    char *fill_playing_time_text(s32 message, s32 is_signed, CompText *text); // fn_004d9a90
+    char *fill_playing_time_text(NewsObject *message, s32 is_signed, CompText *text); // fn_004d9a90
     void post_contract_terms_news(StaffContracts *contract); // fn_004d9f80
     void fill_contract_wish_text(NewsObject2 *message, s32 is_signed, CompText *text); // fn_004da190
     void post_contract_wish_news(Person *person, s8 kind, s32 flag); // fn_004da590
-    void fill_staff_contract_text(s32 message, s32 is_signed, CompText *text); // fn_004daa00
+    void fill_staff_contract_text(NewsObject *message, s32 is_signed, CompText *text); // fn_004daa00
     void post_person_club_news(Person *, Club *); // fn_004dade0
-    void fill_offer_text(s32 message, s32 is_signed, CompText *text); // fn_004daec0
-    s32 post_transfer_news(Person *person, Club *club); // fn_004db0b0
-    void fill_loan_news_text(s32 message, s32 is_signed, CompText *text); // fn_004db2e0
+    void fill_offer_text(NewsObject *message, s32 is_signed, CompText *text); // fn_004daec0
+    PersonContract *post_transfer_news(Person *person, Club *club); // fn_004db0b0
+    void fill_loan_news_text(NewsObject *message, s32 is_signed, CompText *text); // fn_004db2e0
     char *save_contracts(char *folder_path); // fn_004dc3a0
     u8 clear_contract_flag_one(Person *); // fn_00844280
     u8 clear_contract_flag_two(Person *); // fn_008442d0
@@ -2730,12 +3138,12 @@ struct CroA1 {
     u8 unknown_c6[32];
     s32 field_e6;
     u8 unknown_ea[4];
-    s8 field_ee;
+    s8 playoff_tie_count;
     void draw_game_credits(); // fn_00513180
     void draw_credits_publishers(); // fn_00513500
     CroA1 *delete_this(u32); // fn_00514030
     void destroy_bel_first(); // fn_00514050
-    s32 get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag); // fn_005140e0
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag); // fn_005140e0
     u32 set_up_rules_2(); // fn_005148e0
     void advance_stage(); // fn_00514bd0
     void create_relegation_playoff(); // fn_00514c60
@@ -2762,7 +3170,7 @@ struct CroA2a {
     s32 load_extra_data(char *file); // fn_005152f0
     CroA2a *delete_this(u32); // fn_00515530
     void destroy_bel_first(); // fn_00515550
-    s32 get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag); // fn_005155e0
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag); // fn_005155e0
     u32 set_up_rules_2(); // fn_00515de0
     void advance_stage(); // fn_00516060
     void create_relegation_playoff(); // fn_005160f0
@@ -2785,10 +3193,10 @@ struct CroA2b {
     u8 unknown_c6[32];
     s32 field_e6;
     u8 unknown_ea[4];
-    s8 field_ee;
+    s8 playoff_tie_count;
     CroA2b *delete_this(u32); // fn_00516650
     void destroy_bel_first(); // fn_00516670
-    s32 get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag); // fn_00516700
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag); // fn_00516700
     u32 set_up_rules_2(); // fn_00516f00
     void advance_stage(); // fn_00517180
     void create_relegation_playoff(); // fn_00517210
@@ -2811,30 +3219,30 @@ struct CroCup {
     s8 field_b1;
     CroCup *delete_this(u32); // fn_00517650
     void destroy_bra_cup(); // fn_00517670
-    u32 get_round_schedule(u8, u32, u32, u32); // fn_00517740
+    RoundSchedule2 *get_round_schedule(u8, u32, u32, u32); // fn_00517740
     u32 pick_cup_entrants(); // fn_00517bb0
     void start_new_season_2(); // fn_00517d60
 };
 struct CroatiaAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *file); // fn_00517fa0
+    MonthAward *create_awards(char *file); // fn_00517fa0
 };
 struct Cup {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    s32 *stages;
     u8 unknown_10[4];
     s32 field_14;
     s32 average_table;
     u8 unknown_1c[8];
     s32 field_24;
     s32 prize_fund;
-    s32 field_2c;
+    s32 stage_count;
     s32 current_stage;
     s16 average_count;
     u8 unknown_36[4];
@@ -2849,16 +3257,16 @@ struct Cup {
     s32 field_4c;
     s8 field_50;
     u8 unknown_51[82];
-    s32 round_table;
-    char *entrants;
+    CupRound *round_table;
+    EntrantList *entrants;
     s8 current_round;
     s8 drawn_rounds;
-    s32 round_ties;
-    s32 table_entries;
+    Block12 *round_ties;
+    CupFinalists *table_entries;
     s8 field_b5;
     s32 field_b6;
     u8 unknown_ba[35];
-    s32 field_dd;
+    s32 is_finished;
     s8 field_e1;
     u8 unknown_e2[4];
     s32 field_e6;
@@ -2875,10 +3283,10 @@ struct Cup {
     s32 get_round_schedule(s32 stage, s32 out_round_count, s32 out_start, s32 out_flag); // fn_005186a0
     void start_new_season_2(); // fn_00518780
     u32 map_fixture_tree(); // fn_00518790
-    s32 send_cup_progress_news(Club *club, s32 outcome, s32 outcome_data, s32 match, s32 extra); // fn_00519690
-    u32 record_club_cup_outcome(Club *club, s8 outcome, u32 unused_a, u32 unused_b, s32 match, s32 extra); // fn_00519890
-    u32 find_match_tie(s32 match); // fn_00519c90
-    u32 apply_match_result(s32 match, s32 extra); // fn_0051a150
+    s32 send_cup_progress_news(Club *club, s32 outcome, s32 outcome_data, Fixture *match, s32 extra); // fn_00519690
+    u32 record_club_cup_outcome(Club *club, s8 outcome, u32 unused_a, u32 unused_b, Fixture *match, Row1573_418 *extra); // fn_00519890
+    u32 find_match_tie(Fixture *match); // fn_00519c90
+    u32 apply_match_result(Fixture *match, Block145 *extra); // fn_0051a150
     u32 draw_round(s32 round); // fn_0051c410
     u32 advance_to_round(s32 round); // fn_0051c800
     u32 schedule_tie_match(s16 round, s16 tie, s32 is_first_leg); // fn_0051cb90
@@ -2887,12 +3295,12 @@ struct Cup {
     void draw_round_randomly(s16 round); // fn_0051e220
     void swap_home_and_away(s16 round, s16 tie); // fn_0051e870
     void move_clashing_matches(char *date, s32 round); // fn_0051ebe0
-    s32 decide_two_leg_winner(s32 tie, s32 match); // fn_0051f2f0
+    s32 decide_two_leg_winner(City *tie, Fixture *match); // fn_0051f2f0
     s8 update_on_date(s32 date, s32 after_matches); // fn_0051f890
     s32 report_entrant_round(s16 entrant, s16 round); // fn_00521b30
-    void set_tie_match_rules(s32 match, s32 tie); // fn_00521d60
+    void set_tie_match_rules(MatchFixture *match, s32 tie); // fn_00521d60
     s8 is_stage_complete(s32 full_check, s32 unused); // fn_00521e00
-    void pay_round_prize_money(s32 winner, s32 loser, s16 round, s32 match); // fn_00522240
+    void pay_round_prize_money(s32 winner, s32 loser, s16 round, Fixture *match); // fn_00522240
     s32 pick_lower_club(s32 first, s32 second); // fn_00522360
     void separate_shared_ground_ties(s16 round); // fn_00522610
     void send_next_round_opponent_news(s16 round, s16 tie); // fn_00522950
@@ -2902,12 +3310,12 @@ struct Cup {
     s8 update_for_date_eng_fa_cup(s32 date, s32 allow_setup); // fn_00570550
     u32 init_super_cup_teams(); // fn_0057a500
     void start_new_season_eur_super_cup(); // fn_0057a6d0
-    void record_match_result(s32 match, s32 flags); // fn_00583b10
+    void record_match_result(Fixture *match, s32 flags); // fn_00583b10
     s32 advance_stage(); // fn_005851d0
     void draw_first_group_stage(); // fn_00585290
     void draw_second_group_stage(s8 flag); // fn_00585ab0
     void draw_quarter_finals(); // fn_00586330
-    u32 record_match_result_intertoto_cup(u32, u32); // fn_00633290
+    u32 record_match_result_intertoto_cup(Fixture *input, Block145 *argument); // fn_00633290
     u32 choose_entrant_clubs(); // fn_006336c0
     void start_new_season_intertoto_cup(); // fn_00633920
     s8 update_for_date_intertoto_cup(s32 date, s32 news); // fn_00633d40
@@ -2920,14 +3328,14 @@ struct Cup {
     s8 update_for_date_spa_cup(s32 date, s32 allow_setup); // fn_0084d740
     u32 pick_cup_entrants(); // fn_0084d910
     void update_for_date_swe_cup(s32 date, s32 news); // fn_0088d8a0
-    void award_club_outcome(Club *club, s32 outcome, s32 stage, s32 first_extra, s32 second_extra, s32 third_extra); // fn_009030e0
+    void award_club_outcome(Club *club, s32 outcome, s32 stage, s32 first_extra, Fixture *second_extra, Row1573_418 *third_extra); // fn_009030e0
     u32 update_for_date_usa_mls_all_stars(s32 date, s32 is_daily); // fn_0090a900
     void pick_all_star_squads(); // fn_0090a980
     u32 update_for_date_wc_concacaf_cup(s32 date, s32 news); // fn_00915e40
 };
 struct Cup2 {
     char *field_0;
-    s32 competition;
+    Competition *competition;
     CompStats *statistics;
     s32 stages;
     u8 unknown_10[4];
@@ -2938,7 +3346,7 @@ struct Cup2 {
     u8 unknown_36[2];
     s16 field_38;
     s16 field_3a;
-    s16 field_3c;
+    s16 round_count;
     s16 team_count;
     s16 year;
     u8 unknown_42[3];
@@ -2946,17 +3354,17 @@ struct Cup2 {
     u8 unknown_49[3];
     s32 field_4c;
     u8 unknown_50[83];
-    char *field_a3;
-    char *entry_records;
+    char *rounds;
+    EntrantList *entry_records;
     s8 field_ab;
     s8 field_ac;
     char *round_ties;
     Cup2 *delete_this(u32); // fn_00518670
     void destruct_cup(); // fn_00518690
     void record_final_places(); // fn_00519a90
-    s32 find_tie_match(s32 round, s32 tie); // fn_00519d90
+    MatchFixture *find_tie_match(s32 round, s32 tie); // fn_00519d90
     void record_beaten_semifinalists(); // fn_00519fc0
-    u32 decide_match_winner(s32 match); // fn_0051c020
+    u32 decide_match_winner(Fixture *match); // fn_0051c020
     u32 load_from_disk(s8 use_competition_id); // fn_0051fc00
     void save_to_disk(s8 use_competition_id); // fn_005210f0
     u32 get_tie_side_teams(s32 round, s32 tie, s8 is_home, s32 out_teams); // fn_00521790
@@ -2970,7 +3378,7 @@ struct Cup3 {
     s8 field_3c;
     u8 unknown_3d[20];
     s8 field_51;
-    s8 get_match_leg_numbers(s32 match, s8 side, s32 out_goals_needed); // fn_005221f0
+    s8 get_match_leg_numbers(MatchSummary *match, s8 side, s32 out_goals_needed); // fn_005221f0
 };
 struct CupStage {
     u8 unknown_0[4];
@@ -2978,20 +3386,20 @@ struct CupStage {
     u8 unknown_8[28];
     s32 field_24;
     u8 unknown_28[20];
-    s16 field_3c;
+    s16 round_count;
     s16 team_count;
     s16 year;
     u8 unknown_42[3];
     s32 field_45;
     u8 unknown_49[90];
-    char *field_a3;
+    Row104_424 *rounds;
     char *entrant_records;
     s8 field_ab;
     s8 field_ac;
-    s32 field_ad;
+    Block45 *field_ad;
     s8 field_b1;
     s32 has_entrant(s32 club); // fn_00522910
-    u32 book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b); // fn_00522c70
+    MatchFixture *book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b); // fn_00522c70
     u32 load_stage(char *file); // fn_00523380
     void save_stage(char *file); // fn_00523eb0
     u32 make_split_fixtures(); // fn_005241e0
@@ -3004,7 +3412,7 @@ struct CupStage2 {
     s32 report_stage_club(s32 club); // fn_00522c50
 };
 struct Database {
-    u32 field_0;
+    s32 *field_0;
     u32 field_4;
     u32 field_8;
     u32 field_c;
@@ -3023,17 +3431,17 @@ struct Database {
     u32 field_61;
     u32 field_65;
     u32 field_69;
-    u8 *copy_person_record(u8 *); // fn_005335f0
+    u8 *copy_person_record(Person *source); // fn_005335f0
     void free_language_tables(); // fn_00544f30
 };
 struct Database2 {
     u32 field_0;
-    s32 field_4;
+    s32 continent_name_count;
     s32 field_8;
-    s32 field_c;
-    s32 field_10;
+    s32 nation_name_count;
+    s32 city_name_count;
     s32 field_14;
-    s32 field_18;
+    s32 stadium_name_count;
     s32 field_1c;
     char *field_20;
     char *field_24;
@@ -3046,7 +3454,7 @@ struct Database2 {
     u32 load_language_names(); // fn_00544fc0
 };
 struct DbFiles {
-    s16 field_0;
+    s16 day_of_year;
     u16 field_2;
     s32 field_4;
     s32 get_days_since(Club *other_day, Person *unused); // fn_0054cdb0
@@ -3064,14 +3472,14 @@ struct DenCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 field_a7;
+    s32 entrant_list;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     DenCup *delete_this(u32); // fn_00550b80
     void destroy_bra_cup(); // fn_00550ba0
-    u32 get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_extra_count, s32 out_flag); // fn_00550c70
+    Row65_38 *get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_extra_count, s32 out_flag); // fn_00550c70
     u32 pick_den_cup_clubs(); // fn_00551240
     void start_new_season_2(); // fn_00551500
 };
@@ -3143,14 +3551,14 @@ struct DenSecond {
 };
 struct DenmarkAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_denmark_awards(char *save_file); // fn_00554e50
+    MonthAward *create_denmark_awards(char *save_file); // fn_00554e50
 };
 struct Discipline {
-    char *field_0;
+    char *rule_books;
     char *ban_records;
     s16 ban_capacity;
     s16 ban_count;
@@ -3158,49 +3566,49 @@ struct Discipline {
     s16 field_10;
     s16 ban_key_count;
     char *person_records;
-    s32 field_18;
-    s16 field_1c;
+    FileLlist *served_ban_file;
+    s16 parked_bans;
     ListNode *field_1e;
     s32 load_discipline(char *save_name); // fn_00555860
     void save_discipline(char *save_name); // fn_00555dd0
-    void update_competition_body(s32 competition); // fn_00556210
+    void update_competition_body(Competition *competition); // fn_00556210
     void update_ruling_bodies(Date *); // fn_00556240
     void drop_irrelevant_bans(Person *person, Club *old_club, Club *new_club); // fn_00556270
     void park_irrelevant_bans(Person *person); // fn_005563f0
     void restore_parked_bans(Person *person); // fn_00556570
     void remove_parked_bans(Person *); // fn_005567d0
     u32 clear_person_bans(s32 person_index); // fn_00556830
-    void add_ban(char *person_index, s32 new_ban); // fn_00556940
-    u8 *copy_ban(u8 *); // fn_00556c70
+    void add_ban(char *person_index, BanRecord *new_ban); // fn_00556940
+    u8 *copy_ban(BanRecord *src); // fn_00556c70
     void remove_ban(char *person_index, s16 ban_index); // fn_00556d00
     void serve_ban_match(s32 person_index, s8 body_index, s32 counts_match); // fn_00556e90
     void reduce_ban(char *, s8, u8, u8, u16, u8, u16, u32); // fn_00557000
-    void serve_nation_bans(s32 club); // fn_00557120
-    s8 send_ban_news(Person *person, s32 ban, Preferences *fixture); // fn_00557280
-    void format_global_ban_news(s32 news, s32 is_title, CompText *out_text); // fn_005576e0
-    void format_ban_news(s32 news, s32 is_title, CompText *out_text); // fn_0055b8b0
-    void record_match_discipline(Preferences *fixture, char *match_record); // fn_0055ca00
+    void serve_nation_bans(Club *club); // fn_00557120
+    s8 send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixture); // fn_00557280
+    void format_global_ban_news(NewsObject *news, s32 is_title, CompText *out_text); // fn_005576e0
+    void format_ban_news(NewsObject *news, s32 is_title, CompText *out_text); // fn_0055b8b0
+    void record_match_discipline(MatchFixture *fixture, char *match_record); // fn_0055ca00
     u32 get_slot_ban_date(char *person_index, s8 slot, s8 body_index); // fn_0055cae0
     void set_ban_slot(char *person_index, s8 slot, s8 body_index, s32 value); // fn_0055cb20
     ListNode *find_parked_ban(char *, u32); // fn_0055cb60
     char *get_ban_history(u32); // fn_0055cbc0
     s8 describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s32 is_global, s32 style); // fn_0055ce40
-    void describe_ban_reason(u32, char *, u32); // fn_0055d0a0
-    u32 check_player_suspended(Person *person, s32 competition, s32 third, s32 fourth); // fn_0055d270
+    void describe_ban_reason(BanRecord *record, char *, u32); // fn_0055d0a0
+    u32 check_player_suspended(Person *person, Competition *competition, s32 third, MatchFixture *fourth); // fn_0055d270
     u32 get_player_discipline_status(Person *, Club *); // fn_0055d360
     s32 describe_slot_ban(u32 *, u32, char *, u32); // fn_0055d3c0
     void create_ruling_bodies(s32 save_file); // fn_0055d420
     void clear_ban_history(Person *person); // fn_0055e1d0
-    u32 ban_for_misconduct(s32, Preferences *, RuleBook *); // fn_0055e300
+    u32 ban_for_misconduct(s32, MatchFixture *fixture, RuleBook *); // fn_0055e300
 };
 struct TransferRules {
-    char *field_0;
+    char *vtable;
     s32 field_4;
-    u8 field_8;
+    u8 rule_count;
     s8 field_9;
-    Nation *field_a;
+    Nation *nation;
     s32 field_e;
-    s8 field_12;
+    s8 area_kind;
     s8 field_13;
     s8 field_14;
     s32 field_15;
@@ -3210,7 +3618,7 @@ struct TransferRules {
     TransferRules *create_transfer_rules(u32, s32, s32, u32, u32); // fn_008e84a0
 };
 struct Display {
-    s32 field_0;
+    s32 buffer_start;
     s32 buffer_position;
     u32 buffer_size;
     s8 field_c;
@@ -3239,19 +3647,19 @@ struct Display {
     s16 field_12f501;
     s16 field_12f503;
     s32 is_local_only;
-    s32 field_12f509;
-    s32 field_12f50d;
-    s32 field_12f511;
-    s32 field_12f515;
-    s32 field_12f519;
-    s32 field_12f51d;
+    s32 drag_mouse_x;
+    s32 drag_mouse_y;
+    Block42 *hover_left;
+    s32 hover_top;
+    s32 hover_right;
+    s32 hover_bottom;
     char *drag_background;
     char *background_picture;
     s32 field_12f529;
-    s16 field_12f52d;
-    s16 field_12f52f;
-    s16 field_12f531;
-    s16 field_12f533;
+    s16 popup_area_index;
+    s16 dragged_area_index;
+    s16 dragged_widget_index;
+    s16 edited_widget_index;
     s32 field_12f535;
     s16 new_widget_count;
     s16 new_area_count;
@@ -3261,7 +3669,7 @@ struct Display {
     s32 field_12f549;
     s32 field_12f54d;
     s32 field_12f551;
-    s32 field_12f555;
+    s32 is_screen_done;
     s32 screen_colour;
     s8 picture_name;
     Display *construct_display(s32 mode); // fn_0055ef50
@@ -3306,7 +3714,7 @@ struct Display {
     void release_images(); // fn_005eef00
 };
 struct Dispute {
-    LinkedList *field_0;
+    LinkedList *disputes;
     char *dispute_flags;
     u32 field_8;
     void write_long(s32 value); // fn_005694a0
@@ -3321,7 +3729,7 @@ struct Dispute {
     void remove_dispute(Person *person); // fn_0056a090
     void add_dispute(Person *person, Club *club, s32 cause, s32 kind); // fn_0056a100
     void post_dispute_news(Person *person, Club *club, s32 outcome, s32 cause, s32 extra); // fn_0056a3b0
-    char *write_dispute_news(s32 news, s32 full, CompText *text); // fn_0056a560
+    char *write_dispute_news(NewsObject *news, s32 full, CompText *text); // fn_0056a560
 };
 struct EngAutoCup {
     u32 field_0;
@@ -3342,24 +3750,24 @@ struct EngAutoCup {
     s8 field_51;
     u8 unknown_52[81];
     s32 field_a3;
-    s32 team_slots;
+    EntrantList *team_slots;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
-    s32 entrants;
+    CupEntrant *entrants;
     s32 entrant_count;
     EngAutoCup *delete_this(u32); // fn_0056aca0
     void destroy_asia_club_champ(); // fn_0056acc0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0056ade0
+    EngAutoCupRound *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0056ade0
     u32 init_team_slots(); // fn_0056b3c0
     void start_new_season_2(); // fn_0056b4b0
     u32 set_up_rules_2(); // fn_0056b700
     u32 select_cup_entrants(); // fn_0056b730
-    u32 create_first_round(); // fn_0056bab0
+    Cup *create_first_round(); // fn_0056bab0
     void advance_stage(); // fn_0056bc50
     u32 create_final(); // fn_0056bce0
-    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, s32 match_info, s32 param_b); // fn_0056bee0
+    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b); // fn_0056bee0
     void rank_entrants(); // fn_0056c010
 };
 struct EngCcCup {
@@ -3374,8 +3782,8 @@ struct EngCcCup {
     u8 unknown_49[3];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    char *field_a7;
+    s32 rounds;
+    char *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -3384,7 +3792,7 @@ struct EngCcCup {
     char *set_club_status(Club *club, s8 stage, s8 named_subs, s8 used_subs, s8 extra_subs); // fn_0056c240
     EngCcCup *delete_this(u32); // fn_0056c480
     void destroy_bra_cup(); // fn_0056c4a0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0056c570
+    Row65_45 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0056c570
     void start_new_season_2(); // fn_0056d130
     s32 load_extra_data(char *file); // fn_0056d2e0
 };
@@ -3398,15 +3806,15 @@ struct EngCharity {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *entrants;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     EngCharity *delete_this(u32); // fn_0056d550
     void destroy_bra_cup(); // fn_0056d570
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0056d640
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0056d640
     u32 init_charity_teams(); // fn_0056d780
     void start_new_season_2(); // fn_0056d9b0
 };
@@ -3415,7 +3823,7 @@ struct EngConf {
     s16 year;
     EngConf *delete_this(u8); // fn_0056dd80
     void destroy_african_nations(); // fn_0056dda0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0056de60
+    Row65_122 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0056de60
     u32 set_up_rules_2(); // fn_0056ede0
 };
 struct EngFaCup {
@@ -3458,14 +3866,14 @@ struct EngFaTrophy {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 field_a7;
+    s32 entrant_slots;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     EngFaTrophy *delete_this(u32); // fn_00570dd0
     void destroy_bra_cup(); // fn_00570df0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_00570ec0
+    Row65_65 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_00570ec0
     u32 select_cup_entrants(); // fn_005712b0
     void start_new_season_2(); // fn_005714a0
 };
@@ -3489,7 +3897,7 @@ struct EngFirst {
     u32 set_up_rules_2(); // fn_00571650
     EngFirst *delete_this(u32); // fn_005718a0
     void destroy_african_nations(); // fn_005718c0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_00571980
+    Row65_183 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_00571980
     u32 set_up_rules_3(); // fn_00572d90
     void advance_stage(); // fn_00572ff0
     u32 create_playoffs(); // fn_00573080
@@ -3502,7 +3910,7 @@ struct EngPrm {
     char *set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs); // fn_00573260
     EngPrm *delete_this(u32); // fn_005735b0
     void destroy_den_league(); // fn_005735d0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_00573660
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_00573660
     u32 set_up_rules_2(); // fn_00574b70
 };
 struct EngSecond {
@@ -3521,7 +3929,7 @@ struct EngSecond {
     s8 field_bf;
     EngSecond *delete_this(u32); // fn_005756c0
     void destroy_african_nations(); // fn_005756e0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_005757a0
+    Row65_185 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_005757a0
     u32 set_up_rules_2(); // fn_00576780
     void advance_stage(); // fn_005769e0
     u32 create_playoffs(); // fn_00576a70
@@ -3543,15 +3951,15 @@ struct EngThird {
     s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_out, s32 param_a, s32 param_b); // fn_00576c50
     EngThird *delete_this(u32); // fn_00577000
     void destroy_african_nations(); // fn_00577020
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_005770e0
+    Row65_184 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_005770e0
     u32 set_up_rules_2(); // fn_005780c0
     void advance_stage(); // fn_00578330
     u32 create_playoffs(); // fn_005783c0
 };
 struct EnglandAwards {
     u8 unknown_0[4];
-    s32 awards;
-    s16 field_8;
+    NationAwardSet *awards;
+    s16 award_count;
     u8 unknown_a[4];
     s32 field_e;
     u8 unknown_12[1];
@@ -3565,7 +3973,7 @@ struct EnglandAwards2 {
 };
 struct EnglandRules {
     u8 unknown_0[4];
-    s32 awards;
+    Row24_331 *awards;
     u8 unknown_8[2];
     Nation *month_ratings;
     s32 field_e;
@@ -3579,11 +3987,11 @@ struct EurSuperCup {
     Nation *field_a;
     u8 unknown_e[50];
     s16 field_40;
-    s32 count_club_loan(s32 transfer); // fn_00579fd0
+    s32 count_club_loan(ClubTransferEntry *transfer); // fn_00579fd0
     void reset_loan_counts(s32 date); // fn_0057a020
     EurSuperCup *delete_this(u32); // fn_0057a2d0
     void destroy_bra_cup(); // fn_0057a2f0
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0057a3c0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0057a3c0
 };
 struct EuroChamp {
     u8 unknown_0[4];
@@ -3599,9 +4007,9 @@ struct EuroChamp {
     s16 year;
     EuroChamp *delete_this(u32); // fn_0057aab0
     void destroy_african_nations(); // fn_0057aad0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0057ab90
-    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, s32 match_info, s32 param_b); // fn_0057b1d0
-    void write_outcome_news(s32 club, s32 round, s8 stage, s32 leg, s32 opponent, s32 score, s32 venue, s32 match_info, s32 is_alternate, CompText *text); // fn_0057b330
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0057ab90
+    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b); // fn_0057b1d0
+    void write_outcome_news(Club *club, s32 round, s8 stage, s32 leg, Fixture *opponent, s32 score, s32 venue, s32 match_info, s32 is_alternate, CompText *text); // fn_0057b330
     u32 set_up_rules_2(); // fn_0057b630
     void finish_season(); // fn_0057b730
     void add_qualified_club(Club *club); // fn_0057c120
@@ -3634,11 +4042,11 @@ struct EuroChampQual {
     s16 get_elimination_code(Club *club); // fn_0057cd30
     s8 get_change_for_history(Club *club); // fn_0057cd80
     char *delete_this(u8 flags); // fn_0057d080
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0057d190
-    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_out, s32 match_info, s32 param_b); // fn_0057d5b0
-    s8 write_outcome_news(s32 club, s32 round, s32 stage, s16 leg, s32 match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text); // fn_0057d700
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0057d190
+    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_out, Block145 *match_info, s32 param_b); // fn_0057d5b0
+    s8 write_outcome_news(s32 club, s32 round, s32 stage, s16 leg, Fixture *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text); // fn_0057d700
     u32 set_up_rules_2(); // fn_0057e8f0
-    void describe_stage(char *text, s32 text_size, s16 round, s32 unused, s8 event, s32 context); // fn_0057e9d0
+    void describe_stage(char *text, s32 text_size, s16 round, s32 unused, s8 event, HintingContext *context); // fn_0057e9d0
     s32 mark_as_started(); // fn_0057eb10
     void advance_stage(); // fn_0057ec60
     void finish_group_stage(); // fn_0057ef50
@@ -3652,35 +4060,35 @@ struct EuroChampQual {
 };
 struct EuropeanAwards {
     u8 unknown_0[4];
-    s32 competition;
+    s32 *competition;
     s16 statistics;
     u8 unknown_a[9];
     s32 field_13;
     void set_default_dates(u32 unused, s32 dates); // fn_005832c0
     void ignore_value(s32 value); // fn_00583470
-    u32 create_awards(char *file); // fn_00583480
+    MonthAward *create_awards(char *file); // fn_00583480
 };
 struct EuropeanCup {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *history;
-    s32 field_c;
+    s32 groups;
     u8 unknown_10[4];
     s32 qualified;
     u8 unknown_18[24];
-    s32 field_30;
+    s32 last_group_index;
     u8 unknown_34[2];
     s16 qualified_count;
     s16 field_38;
     s16 field_3a;
-    s16 field_3c;
-    s16 field_3e;
+    s16 entrant_count;
+    s16 slot_count;
     s16 year;
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
     s32 rounds;
-    s32 field_a7;
+    s32 team_slots;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -3688,15 +4096,15 @@ struct EuropeanCup {
     s32 return_zero_for_pair(s32 param_a, s32 param_b); // fn_005839d0
     EuropeanCup *delete_this(u32); // fn_005839e0
     void destroy_european_cup(); // fn_00583a00
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_00583c50
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_00583c50
     u32 init_team_slots(); // fn_00584990
     void finish_season(); // fn_00584ad0
-    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, s32 match_info, s32 param_b); // fn_00584ae0
+    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b); // fn_00584ae0
     void start_new_season_2(); // fn_00584d60
     u32 collect_seeded_entrants(); // fn_00584fa0
     void rank_entrants(); // fn_00586900
     s8 set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs); // fn_00586c00
-    void describe_stage(char *text, s32 text_size, s16 round, s16 leg, s8 event, s32 context); // fn_00586fa0
+    void describe_stage(char *text, s32 text_size, s16 round, s16 leg, s8 event, HintingContext *context); // fn_00586fa0
 };
 struct FifaConfed {
     u32 field_0;
@@ -3723,29 +4131,29 @@ struct FifaConfed {
     s16 field_f2;
     FifaConfed *delete_this(u32); // fn_0058b480
     void destroy_african_nations(); // fn_0058b4a0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0058b560
-    void write_outcome_news(s32 club_index, s32 round, s8 stage, s32 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0058ba10
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0058b560
+    void write_outcome_news(Club *club_index, s32 round, s8 stage, s32 place, Fixture *match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0058ba10
     u32 set_up_rules_2(); // fn_0058bdb0
-    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, s32 match_info, s32 param_b); // fn_0058be70
+    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b); // fn_0058be70
     void advance_stage(); // fn_0058c070
     u32 create_semi_finals(); // fn_0058c2d0
     void rank_entrants(); // fn_0058ca40
     void set_club_status(Club *club, s8 stage_index, u8 first_value, u8 second_value, u8 third_value); // fn_0058cba0
 };
 struct FifaRankings {
-    char *field_0;
+    NationRankingHistory *nation_rankings;
     s8 update_month;
     void destroy_fifa_rankings(); // fn_0058cf20
-    void add_match_ranking_points(Preferences *match); // fn_0058cf70
+    void add_match_ranking_points(MatchFixture *match); // fn_0058cf70
     void update_rankings_for_date(Date *date); // fn_0058d460
     u32 get_ranked_nations(s32 count_out); // fn_0058d610
     u16 count_results_in_period(s32 *, s8, u32, s8, u32); // fn_0058d710
     u32 load_fifa_rankings(char *save_name); // fn_0058d7a0
     void save_fifa_rankings(char *save_name); // fn_0058dae0
     void init_fifa_rankings(); // fn_0058dd50
-    void add_ranking_result(s32 nation, s16 points, s32 match); // fn_0058dea0
+    void add_ranking_result(Nation *nation, s16 points, MatchFixture *match); // fn_0058dea0
     void recalculate_ranking_ratings(); // fn_0058dfc0
-    u8 get_ranking_tier(s32 nation); // fn_0058e190
+    u8 get_ranking_tier(Nation *nation); // fn_0058e190
 };
 struct FileLlist {
     char *field_0;
@@ -3770,7 +4178,7 @@ struct FinCup {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
+    s32 rounds;
     s32 entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
@@ -3786,7 +4194,7 @@ struct FinFirst {
     u8 unknown_0[4];
     s32 competition;
     CompStats *statistics;
-    s32 stages;
+    s32 *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 current_stage;
@@ -3797,7 +4205,7 @@ struct FinFirst {
     s32 table;
     FinFirst *delete_this(u32); // fn_005930e0
     void destroy_african_nations(); // fn_00593100
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_005931c0
+    RoundSchedule *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_005931c0
     u32 set_up_rules_2(); // fn_00593b80
     char *set_club_status(Club *club, s8 stage, u8 named_subs, s8 used_subs, u8 extra_subs); // fn_00593e10
     void advance_stage(); // fn_00593f90
@@ -3818,7 +4226,7 @@ struct FinPrm {
 };
 struct Finance {
     s32 field_0;
-    Club *competition;
+    HintingContext2 *competition;
     s32 club_id;
     Club *stages;
     s32 field_10;
@@ -3840,7 +4248,7 @@ struct Finance {
     Club *field_50;
     Club *field_54;
     Club *field_58;
-    s32 field_5c;
+    GlyphHinter *field_5c;
     Club *field_60;
     Club *field_64;
     Club *field_68;
@@ -3903,7 +4311,7 @@ struct Finance {
     s32 field_148;
     s32 field_14c;
     s32 field_150;
-    s32 field_154;
+    s32 invested_amount;
     s32 field_158;
     s32 field_15c;
     s32 field_160;
@@ -3921,15 +4329,15 @@ struct Finance {
     u32 collect_match_day_income(s32 add_to_balance); // fn_00599a20
     Finance *construct_finances(char *save_name); // fn_0059a370
     void destroy_finances(); // fn_0059a5a0
-    void pay_match_income(s32 fixture, char *match_info); // fn_0059a5d0
-    u32 get_match_takings(Preferences *fixture, s32 ticket_price); // fn_0059af40
+    void pay_match_income(MatchFixture *fixture, char *match_info); // fn_0059a5d0
+    u32 get_match_takings(MatchFixture *fixture, s32 ticket_price); // fn_0059af40
     u32 load_finances(char *save_name); // fn_0059b2a0
     void save_finances(char *save_name); // fn_0059b3b0
     u32 get_budget_review_days(Club *club, s32 is_due); // fn_0059b4c0
     void upgrade_training_facilities(Club *club); // fn_0059b630
     u32 add_season_ticket_income(Club *club); // fn_0059b7e0
     void update_finances_for_date(Date *date); // fn_0059b9c0
-    void close_finance_season(s32 competition_group); // fn_0059cdd0
+    void close_finance_season(Block151 *competition_group); // fn_0059cdd0
     void recalculate_wage_budgets(); // fn_0059cf50
     void review_club_spending(Club *club); // fn_0059cfa0
     u32 inject_chairman_cash(Club *club, Finance *account); // fn_0059dd40
@@ -3938,26 +4346,26 @@ struct Finance {
     u32 clear_club_debt(Club *club, Finance *account); // fn_0059e940
     void update_club_money_state(Club *club, s32 is_periodic_review); // fn_0059ed70
     void post_club_money_news(Club *club, s32 amount, s32 balance, s32 news_kind); // fn_0059f300
-    void write_club_money_news(s32 news, s32 full, CompText *text); // fn_0059f3e0
+    void write_club_money_news(NewsObject *news, s32 full, CompText *text); // fn_0059f3e0
     void post_stand_closure_news(Club *club, s16 seats, s8 is_seated); // fn_0059f900
-    u32 write_stand_closure_news(s32 news, s32 full, CompText *text); // fn_0059f9c0
+    u32 write_stand_closure_news(NewsObject *news, s32 full, CompText *text); // fn_0059f9c0
     void post_cancelled_work_news(Club *, s16, s16); // fn_0059fae0
-    void write_cancelled_work_news(s32 news, s32 full, CompText *text); // fn_0059fb90
+    void write_cancelled_work_news(NewsObject *news, s32 full, CompText *text); // fn_0059fb90
     Club *post_financial_crisis_news(Club *); // fn_0059fc60
-    u32 write_financial_crisis_news(s32 news, s32 full, CompText *text); // fn_0059fcf0
+    u32 write_financial_crisis_news(NewsObject *news, s32 full, CompText *text); // fn_0059fcf0
     void post_dividend_news(u32 *, u32); // fn_0059fe10
-    void write_dividend_news(s32 news, s32 full, CompText *text); // fn_0059feb0
+    void write_dividend_news(NewsObject *news, s32 full, CompText *text); // fn_0059feb0
     void post_finance_news(u32 *, u32, s8); // fn_0059ffb0
-    u32 fill_stadium_news_text(s32 message, s32 is_plan, CompText *text); // fn_005a0050
-    void fill_relocation_news_text(u32 message, u32 is_done, CompText *text); // fn_005a0230
+    u32 fill_stadium_news_text(NewsObject *message, s32 is_plan, CompText *text); // fn_005a0050
+    void fill_relocation_news_text(NewsObject *message, u32 is_done, CompText *text); // fn_005a0230
     void post_club_news(s32); // fn_005a02f0
     void post_finance_club_news(u32, u32, s8); // fn_005a0410
-    u32 fill_competition_news_text(s32 message, s32 is_plan, CompText *text); // fn_005a04c0
-    u32 get_club_finances(Club *club); // fn_005a0590
+    u32 fill_competition_news_text(NewsObject *message, s32 is_plan, CompText *text); // fn_005a04c0
+    Row80 *get_club_finances(Club *club); // fn_005a0590
 };
 struct Finance2 {
-    s64 field_0;
-    s32 field_8;
+    s64 balance;
+    s32 club_id;
     u8 unknown_c[100];
     s64 field_70;
     s64 field_78;
@@ -4002,8 +4410,8 @@ struct Finance2 {
     u8 expand_stadium(s32 seats_wanted, s32 capacity_wanted, s32 date, s8 check_funds); // fn_00599e00
 };
 struct Finance3 {
-    s64 field_0;
-    s32 field_8;
+    s64 balance;
+    s32 club_id;
     s32 field_c;
     u8 unknown_10[12];
     s32 field_1c;
@@ -4016,7 +4424,7 @@ struct Finance3 {
 struct Fine {
     LinkedList *field_0;
     LinkedList *fines;
-    char *field_8;
+    char *club_fine_levels;
     char *clear_fine_tables(); // fn_005a5120
     s8 load_fines(char *path); // fn_005a5180
     u8 save_fines(char *path); // fn_005a53d0
@@ -4024,34 +4432,34 @@ struct Fine {
     Club *clear_fine_flag(Club *); // fn_005a5960
 };
 struct FinlandAwards {
-    LinkedList *field_0;
+    LinkedList *award_entries;
     LinkedList *awards;
     s32 field_8;
     void expire_awards(); // fn_005a5820
     void process_contract_change(Person *person, s32 day, s32 kind); // fn_005a5980
     u8 is_sanction_due(Person *person, s8 severity, s8 kind); // fn_005a69b0
     void post_penalty_news(Person *person, s8 reason, s8 severity, s8 notify_flag, s8 flag_b); // fn_005a74b0
-    void fill_penalty_news_text(s32 message, s32 is_done, CompText *text); // fn_005a76e0
+    void fill_penalty_news_text(NewsObject *message, s32 is_done, CompText *text); // fn_005a76e0
     void post_award_news(u32, Person *, s8); // fn_005a7f20
-    void fill_coach_news_text(s32 message, s32 is_done, CompText *text); // fn_005a8090
+    void fill_coach_news_text(NewsObject *message, s32 is_done, CompText *text); // fn_005a8090
 };
 struct FinlandAwards2 {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    s32 create_finland_awards(char *file_name); // fn_005a90b0
+    TeamAward *create_finland_awards(char *file_name); // fn_005a90b0
 };
 struct FinlandRules {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 *month_awards;
     u8 unknown_8[2];
     s32 field_a;
-    void apply_if_enabled(s32 record, s32 date); // fn_005a96b0
+    void apply_if_enabled(MatchFixture *record, s32 date); // fn_005a96b0
     void update_staff_awards(); // fn_005a9890
     void get_contract_deadline(Club *, s32, s32, s32, s32, s32, s32); // fn_005a9a80
-    void add_match_ratings(s32 fixture, s32 match); // fn_007683a0
+    void add_match_ratings(MatchFixture *fixture, s32 match); // fn_007683a0
 };
 struct FixMan {
     u8 unknown_0[4392];
@@ -4060,16 +4468,16 @@ struct FixMan {
     s16 year;
     s8 field_1132;
     u8 unknown_1133[80];
-    s8 field_1183;
-    u32 is_recall_allowed(s32, s32, char *, s32, u32); // fn_005a9ba0
+    s8 should_search_drives;
+    u32 is_recall_allowed(Club *club, Person *person, char *, s32, u32); // fn_005a9ba0
     FixMan *init_fix_man(s32 mode, char *path, s8 search_drives); // fn_005a9cf0
     void clear_fixture_days(); // fn_005aa0d0
     u32 set_fixture_year(s32 year); // fn_005aa2d0
     s32 schedule_fixture(Preferences *fixture, s32 reset_count); // fn_005aa680
-    ClubRecords2 *record_fixture_change(Preferences *fixture, Preferences *previous_fixture, s32 date); // fn_005aac70
+    ClubRecords2 *record_fixture_change(MatchFixture *fixture, Block227 *previous_fixture, s32 date); // fn_005aac70
     void run_fixture_day(); // fn_005aaf00
-    void add_fixture_to_day(s32 fixture); // fn_005ab230
-    void check_fixture_injury(s32 fixture); // fn_005ab3c0
+    void add_fixture_to_day(MatchFixture *fixture); // fn_005ab230
+    void check_fixture_injury(MatchFixture *fixture); // fn_005ab3c0
     void reschedule_fixture(Preferences *fixture); // fn_005ab510
     void reschedule_competition_fixtures(u32 competition, Date *start_date); // fn_005abb10
     u32 remove_fixture(Preferences *fixture); // fn_005abc30
@@ -4077,22 +4485,22 @@ struct FixMan {
     LinkedList *get_fixture_list(s32 year, u16 day, u8 slot, s8 competition); // fn_005abf10
     u32 save_fixture_file(s32 include_child); // fn_005ac060
     void load_fixture_file(); // fn_005ac3b0
-    u32 find_fixture(s32 fixture); // fn_005ac7a0
-    u32 find_fixture_in_window(s32 year, s32 day, s32 slot, s32 search_forward, s32 competition, s32 round, s32 club_a, s32 club_b, s32 venue, s32 extra_a, s32 extra_b); // fn_005ac920
+    MatchFixture *find_fixture(MatchFixture *fixture); // fn_005ac7a0
+    MatchFixture *find_fixture_in_window(s32 year, s32 day, s32 slot, s32 search_forward, s32 competition, s32 round, s32 club_a, s32 club_b, s32 venue, s32 extra_a, s32 extra_b); // fn_005ac920
     u32 collect_club_fixtures(s32 start_day, s32 start_year, u16 end_day, u16 end_year, s32 club, LinkedList *result_list, s32 competition, s8 kind, s8 venue); // fn_005acbe0
     u16 collect_fixtures_in_window(s32 year, s32 day, s32 slot, s32 search_forward, s32 competition, s32 min_round, s32 max_round, s32 club_a, s32 club_b, u32 group_a, u32 group_b, u32 group_c, s16 limit, LinkedList *result_list, s8 filter_mode, s8 kind, s8 side, s8 include_all); // fn_005acee0
-    char *check_fixture_conflicts(s32 fixture, s32 result_code, s32 strict); // fn_005ad780
-    void check_fixture_day_conflicts(s32 fixture, s32 codes, char *conflicts, s32 day_list, s8 count, Date *date, s8 offset); // fn_005adba0
-    u32 resolve_fixture_clash(Preferences *fixture, LinkedList *list); // fn_005ae380
+    char *check_fixture_conflicts(MatchFixture *fixture, s32 result_code, s32 strict); // fn_005ad780
+    void check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, char *conflicts, s32 day_list, s8 count, Date *date, s8 offset); // fn_005adba0
+    u32 resolve_fixture_clash(MatchFixture *fixture, LinkedList *list); // fn_005ae380
     LinkedList *get_fixtures_on_date(Date *date, s8 slot, s8 competition); // fn_005ae6a0
     u8 has_fixture_on_date(s32 date, s32 club); // fn_005ae6d0
     u32 is_stadium_booked(Stadium *stadium, s32 day, s32 year, s32 slot_start); // fn_005ae870
-    void reschedule_clashing_fixtures(s32 fixture); // fn_005ae9d0
+    void reschedule_clashing_fixtures(Block227 *fixture); // fn_005ae9d0
     u16 get_club_fixture_year(Club *club); // fn_005aee60
     s8 fixture_slot_kind(s32, s16); // fn_005af2f0
 };
 struct FogOfWar {
-    char *field_0;
+    char *fog_table;
     Person *person_record;
     FogOfWar *init_fog_of_war(char *file_name); // fn_005af630
     void clear_fog_of_war(); // fn_005af6a0
@@ -4102,7 +4510,7 @@ struct FogOfWar {
     void clear_fog_for_person(Person *); // fn_005afd00
     void add_fog_for_person(Person *); // fn_005afd70
     Person *get_fog_entry(Person *person); // fn_005afde0
-    void refresh_fog_for_clubs(Person *person, s32 start_index); // fn_005afe00
+    void refresh_fog_for_clubs(Person *person, Row1573_416 *start_index); // fn_005afe00
     FogOfWar *create_fog_table(Person *person); // fn_005aff00
     u32 read_fog_table(char *file); // fn_005b0010
     s32 write_fog_table(char *file); // fn_005b0170
@@ -4120,7 +4528,7 @@ struct Formation {
     u32 field_8;
     u32 field_c;
     u8 unknown_10[35];
-    s8 field_33;
+    s8 formation_name;
     u8 unknown_34[49];
     s8 field_65;
     u8 unknown_66[199];
@@ -4132,18 +4540,18 @@ struct Formation {
     s32 field_5b8;
     s16 field_5bc;
     s8 field_5be;
-    s32 field_5bf[1199];
-    s32 field_187b;
+    s32 slot_person_ids[1199];
+    s32 position_mask;
     s32 is_side_loaded;
-    s32 field_1883;
+    s32 has_name;
     s32 field_1887;
-    u32 draw_text_line(s32 bounds, s32 x, s32 y, s32 flags, s32 font_size, u32 colour, s32 text, s32 clip_fn); // fn_005b0d80
+    u32 draw_text_line(s32 bounds, Block42 *x, s32 y, s32 flags, s32 font_size, u32 colour, s32 text, s32 clip_fn); // fn_005b0d80
     s16 measure_text_width(s32 font_size, s32 style, s32 text); // fn_005b18a0
     void update_text_style(s32 style, s32 scale); // fn_005b1a00
     Discipline *get_glyph_record(s16 flags, s8 font, s32 char_code); // fn_005b1ba0
     u32 swap_header_words(); // fn_005b25a0
     Formation *reset_formation(); // fn_005b27c0
-    Formation *load_formation_for_side(s32 match, s8 side); // fn_005b2930
+    Formation *load_formation_for_side(Fixture *match, s8 side); // fn_005b2930
     s16 get_slot_player(s8 slot, s32 use_pending); // fn_005b2ae0
     s32 set_slot_player(s8 slot, s16 player, s32 immediate); // fn_005b2ba0
     u32 has_player_in_formation(u32 position, s32 club); // fn_005b2e80
@@ -4165,7 +4573,7 @@ struct Formation {
     u8 get_man_status(s32 index); // fn_005b57c0
     u32 set_man_status(s32 index, s32 value); // fn_005b57d0
     Person *get_slot_person(s32 selector); // fn_005b58e0
-    u32 set_slot_person(s32 index, s32 person); // fn_005b5910
+    u32 set_slot_person(s32 index, Person *person); // fn_005b5910
     u32 reset_slot_people(); // fn_005b5960
     void update_formation_shape(); // fn_005b59a0
     u32 get_position_mask(s16 position); // fn_005b5a60
@@ -4204,7 +4612,7 @@ struct FraCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 field_a7;
+    s32 entrant_list;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
@@ -4212,7 +4620,7 @@ struct FraCup {
     u32 set_up_rules_2(); // fn_005ba0a0
     FraCup *delete_this(u32); // fn_005ba300
     void free_fra_cup_tables(); // fn_005ba320
-    u32 get_round_schedule(s8 mode, s32 round_count, s32 start_round, s32 has_fixtures); // fn_005ba3f0
+    RoundSchedule2 *get_round_schedule(s8 mode, s32 round_count, s32 start_round, s32 has_fixtures); // fn_005ba3f0
     u32 select_fra_cup_clubs(); // fn_005baa50
     void start_new_season_2(); // fn_005bae50
 };
@@ -4306,15 +4714,15 @@ struct FraSuper {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *rounds;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     FraSuper *delete_this(u32); // fn_005bf4e0
     void destroy_bra_cup(); // fn_005bf500
-    u32 get_round_schedule(s8 mode, s32 round_count, s32 start_round, s32 has_fixtures); // fn_005bf5d0
+    Block186 *get_round_schedule(s8 mode, s32 round_count, s32 start_round, s32 has_fixtures); // fn_005bf5d0
     u32 init_charity_teams(); // fn_005bf770
     void start_new_season_2(); // fn_005bf9a0
 };
@@ -4353,11 +4761,11 @@ struct FraThird {
 };
 struct FranceAwards {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    s32 create_france_awards(char *file_name); // fn_005c0a20
+    MonthAward *create_france_awards(char *file_name); // fn_005c0a20
 };
 struct FranceRules {
     u8 unknown_0[4];
@@ -4368,7 +4776,7 @@ struct FranceRules {
     u32 create_france_transfer_windows(); // fn_005c15e0
     void reset_nation_transfer_counts(s32 record); // fn_005c1710
     void count_nation_transfer(s32 record); // fn_005c17d0
-    void set_france_foreign_limits(s32 club, s32 out); // fn_005c1a30
+    void set_france_foreign_limits(Club *club, s32 out); // fn_005c1a30
     void post_france_transfer_news(s32 record, s8 club, s32 date); // fn_005c1a70
 };
 struct Friendly {
@@ -4380,30 +4788,30 @@ struct Friendly {
     u8 unknown_8[3];
     u8 field_b;
     u32 field_c;
-    u32 field_10;
+    MatchFixture *field_10;
     u8 unknown_14[48];
     s8 field_44;
     u8 unknown_45[106];
-    s16 field_af;
+    s16 first_friendly_competition_id;
     u8 unknown_b1[13335];
     LinkedList *friendly_records;
     LinkedList *day_list;
     LinkedList *match_list;
     LinkedList *friendly_list;
     char *release_dates;
-    s32 field_34dc;
+    s32 next_release_index;
     s32 release_date_count;
     s32 field_34e4;
     u16 field_34e8;
     s16 field_34ea;
-    char *friendly_schedule;
+    Row20_417 *friendly_schedule;
     s32 schedule_count;
     s16 field_34f4;
     s32 entry_lists;
-    s32 field_34fa;
-    s32 field_34fe;
-    s32 rival_pairs;
-    s8 field_3506;
+    RoundScheduleEntry *nations_by_reputation;
+    s32 ranked_nation_count;
+    s32 *rival_pairs;
+    s8 rival_pair_count;
     Friendly *delete_friendly(u8); // fn_005c22a0
     Friendly *reset_friendly_date(); // fn_005c22c0
     u32 free_friendly_tables(); // fn_005c22d0
@@ -4414,50 +4822,50 @@ struct Friendly {
     void schedule_friendly_slots(char *entries, s32 count); // fn_005c2d40
     void plan_friendly_matches(char *, char *, s32); // fn_005c3040
     u32 schedule_friendly_event(s32, s8, s8); // fn_005c3be0
-    u32 schedule_friendly_pairs(s32 entry, s32 entries, s8 count); // fn_005c4040
-    u32 schedule_friendly_match(s32 match, s32 club_a, s32 club_b); // fn_005c4380
-    s32 has_friendly_on_date(s32 club, s32 date); // fn_005c45a0
+    u32 schedule_friendly_pairs(FriendlyClub *entry, s32 entries, s8 count); // fn_005c4040
+    u32 schedule_friendly_match(FriendlyClub *match, FriendlyClub *club_a, FriendlyClub *club_b); // fn_005c4380
+    s32 has_friendly_on_date(FriendlyClub *club, s32 date); // fn_005c45a0
     Nation *pick_friendly_partner_nation(Club *club); // fn_005c4680
     void plan_friendly_round(char *, char *, s32); // fn_005c4770
-    u32 add_friendly_entry(u32, u32, u32, Date *); // fn_005c4b60
-    u32 find_friendly_opponent(s32 club, char *entries, s32 count, s8 range_days, s32 exclude); // fn_005c4cb0
-    u32 find_friendly_opponent_in_nation(s32 club, char *entries, s32 count, s8 max_reputation_gap, Nation *nation); // fn_005c5040
+    u32 add_friendly_entry(FriendlyClub *first, FriendlyClub *second, FriendlyClub *third, Date *); // fn_005c4b60
+    FriendlyClub *find_friendly_opponent(FriendlyClub *club, char *entries, s32 count, s8 range_days, s32 exclude); // fn_005c4cb0
+    FriendlyClub *find_friendly_opponent_in_nation(FriendlyClub *club, char *entries, s32 count, s8 max_reputation_gap, Nation *nation); // fn_005c5040
     u8 get_friendly_tier(Club *club); // fn_005c52d0
     void add_friendly_news_club(Club *club); // fn_005c5310
     void queue_friendly_news(u32 entry); // fn_005c5570
-    void schedule_friendly_clubs(s32 entry, s32 allowed, Club *club); // fn_005c5820
+    void schedule_friendly_clubs(FriendlyTournament *entry, s32 allowed, Club *club); // fn_005c5820
     void process_friendly_day(Date *date, s32 allow_human); // fn_005c5f40
-    Club *pick_friendly_nation_club(s32 entry, s8 slot); // fn_005c6350
+    Club *pick_friendly_nation_club(FriendlyTournament *entry, s8 slot); // fn_005c6350
     void clear_friendly_club(Club *club); // fn_005c64e0
-    void handle_friendly_entry_change(char *entry, Club *club); // fn_005c6570
-    u32 is_friendly_club_valid(s32 competition); // fn_005c6710
+    void handle_friendly_entry_change(MatchFixture *entry, Club *club); // fn_005c6570
+    u32 is_friendly_club_valid(Competition *competition); // fn_005c6710
     s32 find_friendly_entry(s32 day, s32 year, Club *club, Club *other); // fn_005c6740
-    s32 find_current_page_slot(); // fn_005c6830
-    u32 find_news_item_for_page(); // fn_005c68b0
-    u32 find_fixture_for_page(); // fn_005c6920
+    Row25 *find_current_page_slot(); // fn_005c6830
+    Row25 *find_news_item_for_page(); // fn_005c68b0
+    Row25 *find_fixture_for_page(); // fn_005c6920
     void assign_club_to_friendly_slot(Club *club, s32 add); // fn_005c6990
     s32 no_friendly_restriction(s32, s32); // fn_005c6b60
     u32 can_play_friendly_on_date(Date *date, Club *club, s32 kind); // fn_005c6b70
     Club *create_friendly_slot(Club *club, s8 kind, ClubRecords2 *date_record, s8 rule_a, s8 rule_b, s16 match_a, s16 match_b, s16 count, s32 stats, char *name); // fn_005c6e00
-    u32 add_friendly_match(Club *home, s32 date, Club *away, s32 is_home); // fn_005c6f00
-    ClubRecords2 *create_friendly_pair(s32 club_a, s32 club_b, s8 count, s32 dates); // fn_005c71f0
+    ClubRecords2 *add_friendly_match(Club *home, s32 date, Club *away, s32 is_home); // fn_005c6f00
+    ClubRecords2 *create_friendly_pair(Club *club_a, s32 club_b, s8 count, Date *dates); // fn_005c71f0
     u8 get_friendly_round_gap(s8 kind); // fn_005c74d0
     u8 check_friendly_clash(Club *club, Date *date, s32 result_slot, s32 slot_b, s32 slot_c, Date *dates, s32 count, s8 kind, s32 extra); // fn_005c75a0
-    void cancel_friendly_match(s32 record, s32 notify); // fn_005c8260
+    void cancel_friendly_match(FriendlyTournament *record, s32 notify); // fn_005c8260
     u32 free_friendly_day_list(s32 list); // fn_005c85d0
     u32 remove_friendly_record(Date *date, s32 clear_matches); // fn_005c87b0
     u32 find_friendly_record(s32 date, Club *club); // fn_005c88f0
-    s32 find_friendly_slot_for_club(s8 index, s32 date); // fn_005c89a0
+    FriendlyTournament *find_friendly_slot_for_club(s8 index, s32 date); // fn_005c89a0
     s32 load_friendly_state(s32 flag); // fn_005c8a00
     u32 free_friendly_lists(); // fn_005c9630
     void save_friendly_state(s32 arg); // fn_005c9650
     u32 fill_friendly_competitions(); // fn_005ca030
     u32 check_friendly_match_date(Club *competition, Club *club, Club *date_a, s16 year, s16 day, s32 date, char *text, s16 flags); // fn_005ca090
-    u32 check_friendly_competition_date(Club *club, s32 record, char *text, s16 limit); // fn_005ca290
+    u32 check_friendly_competition_date(Club *club, FriendlyTournament *record, char *text, s16 limit); // fn_005ca290
     void init_friendly_nation_list(); // fn_005ca3e0
     void init_friendly_schedule_table(); // fn_005ca4f0
     u32 set_friendly_slot(u32, u32, u32, u32, u32, u32); // fn_005cb9b0
-    void cancel_friendly_slot(s32 record); // fn_005cb9e0
+    void cancel_friendly_slot(MatchFixture *record); // fn_005cb9e0
     void update_friendly_schedule_day(); // fn_005cbb00
     s32 friendly_day_offset(s32 days); // fn_005cbdd0
     void build_friendly_day_pairs(s32 record, s16 count); // fn_005cbdf0
@@ -4499,7 +4907,7 @@ struct GameConfig {
     Person *font_charset;
     void check_players_going_awol(); // fn_005d6aa0
     GameConfig *load_game_config(); // fn_005d72c0
-    u8 *copy_from(u8 *); // fn_005d7ad0
+    u8 *copy_from(GameConfig *source); // fn_005d7ad0
     void shut_down_subsystems(); // fn_005d7b70
     u32 set_default_options(); // fn_005d7bc0
     u32 set_option(s32 flag); // fn_005d7c60
@@ -4531,7 +4939,7 @@ struct GerCup {
     void set_font_charset(Person *charset); // fn_005d8b50
     GerCup *delete_this(u32); // fn_005d8df0
     void destroy_bra_cup(); // fn_005d8e10
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005d8ee0
+    Row65_54 *get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005d8ee0
     u32 select_cup_entrants(); // fn_005d9370
     void start_new_season_2(); // fn_005d9780
 };
@@ -4555,14 +4963,14 @@ struct GerLgeCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    char *field_a7;
+    char *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     GerLgeCup *delete_this(u32); // fn_005dc2b0
     void destroy_bra_cup(); // fn_005dc2d0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005dc3a0
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005dc3a0
     u32 select_league_cup_entrants(); // fn_005dc700
     void start_new_season_2(); // fn_005dc9e0
 };
@@ -4601,7 +5009,7 @@ struct GerSecond {
 };
 struct GermanyAwards {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -4609,15 +5017,15 @@ struct GermanyAwards {
 };
 struct GermanyRules {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 *field_4;
     s8 field_8;
     s8 field_9;
-    Nation *field_a;
+    Nation *nation;
     s32 refresh_monthly_awards(); // fn_005dff40
     s32 set_transfer_windows(); // fn_005dffe0
-    s32 describe_loan_restriction(s32 club, s32 person, char *text, s32 unused_value, s32 is_allowed); // fn_005e0210
-    void set_squad_limits(s32 competition, s32 limits); // fn_005e02d0
-    void post_window_news(s32 window, s8 kind, s32 year); // fn_005e0310
+    s32 describe_loan_restriction(Club *club, Person *person, char *text, s32 unused_value, s32 is_allowed); // fn_005e0210
+    void set_squad_limits(Competition *competition, SquadLimits *limits); // fn_005e02d0
+    void post_window_news(Block223 *window, s8 kind, s32 year); // fn_005e0310
 };
 struct Goldcup {
     u8 unknown_0[4];
@@ -4655,13 +5063,13 @@ struct Goldcup {
     s8 field_c8;
     u8 unknown_c9[37];
     s32 field_ee;
-    s32 field_f2;
+    s32 entrant_count;
     Goldcup *delete_this(u32); // fn_005e0820
     void destroy_african_nations(); // fn_005e0840
-    s32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_005e0900
-    void write_outcome_news(s32 club, s32 outcome, s8 stage, s32 round, s32 group, s32 extra, s32 unused_value, s32 match, s32 fixture, CompText *text); // fn_005e0f50
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_005e0900
+    void write_outcome_news(Club *club, s32 outcome, s8 stage, s32 round, Fixture *group, s32 extra, s32 unused_value, s32 match, s32 fixture, CompText *text); // fn_005e0f50
     u32 set_up_rules_2(); // fn_005e12d0
-    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 round, s32 fixture, s32 extra); // fn_005e13b0
+    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 round, Fixture *fixture, Row1573_418 *extra); // fn_005e13b0
     void advance_stage(); // fn_005e1620
     void create_knockout_round(); // fn_005e18a0
     void rank_entrants(); // fn_005e2340
@@ -4683,13 +5091,13 @@ struct GreCup {
     char *entrant_clubs;
     s32 entrant_count;
     char *delete_this(u8 flags); // fn_005e8af0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005e8bf0
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_005e9140
+    Row65_75 *get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005e8bf0
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_005e9140
     u32 set_up_rules_2(); // fn_005e9350
     void finish_season(); // fn_005e93e0
     void advance_stage(); // fn_005e95c0
     void create_knockout_round(); // fn_005e9850
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_005e9ca0
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_005e9ca0
     s32 load_extra_data(char *file); // fn_005e9df0
     void save_entrant_clubs(char *file); // fn_005e9fb0
     void rank_entrants(); // fn_005ea060
@@ -4731,7 +5139,7 @@ struct GrePrm {
     u16 field_d9;
     s16 field_db;
     void set_club_status(Club *club, s8 stage, u8 first, u8 second, u8 third); // fn_005ea2d0
-    void set_fixture_rule_flags(s32 fixture); // fn_005ea3d0
+    void set_fixture_rule_flags(MatchFixture *fixture); // fn_005ea3d0
     GrePrm *delete_this(u32); // fn_005ea620
     void destroy_den_league(); // fn_005ea640
     s32 get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005ea6d0
@@ -4788,31 +5196,31 @@ struct GreSuper {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *rounds;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     GreSuper *delete_this(u32); // fn_005ec200
     void destroy_bra_cup(); // fn_005ec220
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005ec2f0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005ec2f0
     u32 select_super_cup_entrants(); // fn_005ec430
     void start_new_season_2(); // fn_005ec6b0
 };
 struct GreeceAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *save_file); // fn_005ec8e0
+    MonthAward *create_awards(char *save_file); // fn_005ec8e0
 };
 struct GreeceRules {
     u8 unknown_0[4];
     u32 field_4;
     void set_transfer_windows(); // fn_005ecf20
-    void set_squad_limits(s32 competition, s32 limits); // fn_005ed020
+    void set_squad_limits(Competition *competition, SquadLimits *limits); // fn_005ed020
     s32 return_true_2(s32 first, s32 second, s32 third, s32 fourth); // fn_005ed060
 };
 struct GuiUtils {
@@ -4856,7 +5264,7 @@ struct GuiUtils {
     u32 setup_widget(s32, s32, s16, s32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, char *, u32, u32, u32, u32); // fn_005ee150
 };
 struct Guio {
-    s32 field_0;
+    s32 area_table;
     u8 unknown_4[4];
     s32 field_8;
     s32 flags;
@@ -4867,7 +5275,7 @@ struct Guio {
     s32 field_20;
     s32 field_24;
     u8 unknown_28[16];
-    s8 field_38;
+    s8 style_flags;
     u8 unknown_39[3];
     s32 field_3c;
     s32 field_40;
@@ -4877,7 +5285,7 @@ struct Guio {
     s32 field_50;
     char *field_54;
     u8 unknown_58[4];
-    char *field_5c;
+    char *text;
     u8 unknown_60[16];
     s16 field_70;
     s16 field_72;
@@ -4887,10 +5295,10 @@ struct Guio {
     s16 linked_widget;
     s16 field_7c;
     u8 unknown_7e[2];
-    s8 field_80;
+    s8 image_path;
     u8 unknown_81[259];
     s32 field_184;
-    s32 field_188;
+    s32 is_highlighted;
     void get_widget_properties(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); // fn_005ee4a0
     s32 draw_widget(s32 reload); // fn_005ee590
     void show_highlight(); // fn_005eec20
@@ -4923,7 +5331,7 @@ struct HallOfFame {
 struct HolCup {
     u8 unknown_0[4];
     Competition *competition;
-    CompStats *field_8;
+    CompStats *statistics;
     s32 stages;
     u8 unknown_10[28];
     s32 field_2c;
@@ -4937,13 +5345,13 @@ struct HolCup {
     s32 entrant_count;
     HolCup *destroy_and_free(u32); // fn_005f35e0
     void destroy_greek_cup(); // fn_005f3600
-    s32 build_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005f36e0
-    void format_club_fate_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_005f3c50
+    Row65_55 *build_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_005f36e0
+    void format_club_fate_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_005f3c50
     u32 set_competition_rules(); // fn_005f3e70
     void forward_to_link_target(); // fn_005f3f00
     void advance_stage(); // fn_005f4190
     void create_first_knockout_round(); // fn_005f4480
-    s32 reward_club_for_fate(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_005f4d40
+    s32 reward_club_for_fate(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_005f4d40
     s32 load_entrant_clubs(char *file); // fn_005f4e90
     void save_entrant_clubs(char *file); // fn_005f5070
     void record_group_final_positions(); // fn_005f5120
@@ -5003,8 +5411,8 @@ struct HolSuper {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *field_a3;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -5012,35 +5420,35 @@ struct HolSuper {
     void set_club_status(Club *club, s32 stage, s8 first, u8 second, u8 third); // fn_005f87e0
     HolSuper *delete_this(u8); // fn_005f89e0
     void destroy_bra_cup(); // fn_005f8a00
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_005f8ad0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_005f8ad0
     u32 init_charity_teams(); // fn_005f8c10
     void start_new_season_2(); // fn_005f8e40
 };
 struct HollandAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *save_file); // fn_005f9070
+    MonthAward *create_awards(char *save_file); // fn_005f9070
 };
 struct HostCountry {
-    char *field_0;
+    HostedTournament *hosts;
     s16 host_count;
     HostCountry *construct_host_countries(); // fn_005f97c0
     void set_default_hosts(); // fn_005f9970
-    u8 get_host_nations(s32 competition, s16 year, s32 first_out, s32 second_out, s32 allow_undecided); // fn_005fa730
-    u8 get_any_host_nations(s32 competition, s32 first_out, s32 second_out); // fn_005fa7d0
+    u8 get_host_nations(MatchFixture *competition, s16 year, s32 first_out, s32 second_out, s32 allow_undecided); // fn_005fa730
+    u8 get_any_host_nations(MatchFixture *competition, s32 first_out, s32 second_out); // fn_005fa7d0
     void update_host_bids(Date *date); // fn_005fa850
     void pick_random_hosts(); // fn_005fab70
-    u32 fix_duplicate_host(); // fn_005face0
-    u32 choose_stadium_nation_hosts(); // fn_005fad20
+    HostedTournament *fix_duplicate_host(); // fn_005face0
+    HostedTournament *choose_stadium_nation_hosts(); // fn_005fad20
     void announce_hosts(LinkedList *entries); // fn_005faec0
     u32 load_host_countries(); // fn_005fb160
     void save_host_countries(); // fn_005fb320
 };
 struct HumanManager {
-    s32 field_0;
+    ManagerSlot *manager_records;
     s32 manager_count;
     s32 absence_count;
     s32 holiday_count;
@@ -5048,13 +5456,13 @@ struct HumanManager {
     void destroy_manager_records(); // fn_005fb700
     void free_manager_records(); // fn_005fb730
     s32 reset_manager_record(Person *person); // fn_005fb810
-    u32 get_current_tactics(Person *person); // fn_005fbd00
+    Formation *get_current_tactics(Person *person); // fn_005fbd00
     void choose_active_profile(s32 flag, Club *club, Person *person); // fn_005fbe20
-    u32 get_current_team_selection(s32 person); // fn_005fc010
-    u32 get_current_team_selection_2(s32 person); // fn_005fc130
-    u32 get_current_team_selection_3(s32 person); // fn_005fc250
-    u32 get_current_team_selection_4(s32 person); // fn_005fc370
-    u32 get_current_team_selection_5(s32 person); // fn_005fc490
+    u32 get_current_team_selection(Person *person); // fn_005fc010
+    u32 get_current_team_selection_2(Person *person); // fn_005fc130
+    u32 get_current_team_selection_3(Person *person); // fn_005fc250
+    u32 get_current_team_selection_4(Person *person); // fn_005fc370
+    u32 get_current_team_selection_5(Person *person); // fn_005fc490
     char *get_manager_folder(char *person, s8 kind); // fn_005fc5b0
     u32 get_recent_file(s32 index, char *out, s32 size, s32 strip_folder, char *person, s32 kind); // fn_005fc760
     s16 get_manager_short_setting(Person *person); // fn_005fcff0
@@ -5063,44 +5471,44 @@ struct HumanManager {
     Club *set_holiday_value(s32 value, Person *person); // fn_005fd2f0
     u32 is_first_option_set(Person *person); // fn_005fd480
     void set_first_option(s8 value, Person *person); // fn_005fd590
-    u32 is_second_option_set(Person *person, s32 blocked_out); // fn_005fd6b0
-    void set_second_option(s8 value, s32 person); // fn_005fd810
-    StaffContracts *get_manager_contract(s32 person); // fn_005fd930
-    s32 get_negotiation_pointers(s32 person); // fn_005fda30
-    s32 get_negotiation_pointers_2(s32 person); // fn_005fdb30
-    s32 get_manager_stored_value(s32 person); // fn_005fdc30
+    u32 is_second_option_set(Person *person, Person *blocked_out); // fn_005fd6b0
+    void set_second_option(s8 value, Person *person); // fn_005fd810
+    StaffContracts *get_manager_contract(Person *person); // fn_005fd930
+    s32 get_negotiation_pointers(Person *person); // fn_005fda30
+    s32 get_negotiation_pointers_2(Person *person); // fn_005fdb30
+    s32 get_manager_stored_value(Person *person); // fn_005fdc30
     u32 set_manager_stored_value(s32 value, Person *person); // fn_005fdd30
     char *get_manager_text_buffer(Person *person); // fn_005fde40
     char *get_manager_text_buffer_2(Person *person); // fn_005fdf40
     s32 get_absence_value(Person *person); // fn_005fe040
     u32 set_absence_value(s32 value, Person *person); // fn_005fe140
-    s32 is_same_as_pending_fixture(s32 fixture, Person *person); // fn_005fe290
-    u32 is_pending_for_any_manager(s32 fixture); // fn_005fe420
-    u32 set_pending_fixture(s32 fixture, Person *person); // fn_005fe500
-    u32 is_fixture_valid_to_pend(s32 fixture, Person *person); // fn_005fe700
+    s32 is_same_as_pending_fixture(MatchFixture *fixture, Person *person); // fn_005fe290
+    u32 is_pending_for_any_manager(MatchFixture *fixture); // fn_005fe420
+    u32 set_pending_fixture(MatchFixture *fixture, Person *person); // fn_005fe500
+    u32 is_fixture_valid_to_pend(MatchFixture *fixture, Person *person); // fn_005fe700
     u32 clear_stale_pending_fixtures(); // fn_005fe8d0
     ClubScreens2 *get_screen_settings(Club *person); // fn_005fe950
     s8 get_match_option(s8 index, Person *person); // fn_005fea50
-    void set_match_option(s8 index, s32 value, s32 person); // fn_005feb60
+    void set_match_option(s8 index, s32 value, Person *person); // fn_005feb60
     Club *get_saved_lineup(Person *person); // fn_005fed50
     s32 load_managers_from_save(char *save_file); // fn_005fee50
     u32 save_managers_to_file(char *save_file); // fn_005ff9e0
     void remove_note_from_all_managers(Person *player); // fn_005fff30
-    void add_player_note(Person *player, char *text, s32 manager); // fn_00600090
-    void remove_player_note(Person *player, s32 manager); // fn_006003d0
-    u32 get_player_note(Person *player, s32 manager); // fn_006005e0
-    u32 has_player_note(Person *player, s32 manager); // fn_00600740
-    void change_player_note(Person *player, char *text, s32 manager); // fn_00600870
+    void add_player_note(Person *player, char *text, ManagerPerson *manager); // fn_00600090
+    void remove_player_note(Person *player, ManagerPerson *manager); // fn_006003d0
+    u32 get_player_note(Person *player, ManagerPerson *manager); // fn_006005e0
+    u32 has_player_note(Person *player, ManagerPerson *manager); // fn_00600740
+    void change_player_note(Person *player, char *text, ManagerPerson *manager); // fn_00600870
     void prune_squad_order(); // fn_00600ee0
     Person *get_squad_order_entry(s8 slot, Person *manager); // fn_00601070
-    s32 set_squad_order_entry(s8 slot, Person *player, s32 manager); // fn_00601200
-    u32 remove_from_squad_order(Person *player, s32 manager); // fn_006013c0
-    void clear_squad_order_slot(s8 slot, s32 manager); // fn_00601560
-    s32 swap_squad_order_entries(s8 first_slot, s8 second_slot, s32 manager); // fn_006016e0
-    u8 find_squad_order_slot(Person *player, s32 manager); // fn_00601880
+    s32 set_squad_order_entry(s8 slot, Person *player, ManagerPerson *manager); // fn_00601200
+    u32 remove_from_squad_order(Person *player, ManagerPerson *manager); // fn_006013c0
+    void clear_squad_order_slot(s8 slot, ManagerPerson *manager); // fn_00601560
+    s32 swap_squad_order_entries(s8 first_slot, s8 second_slot, ManagerPerson *manager); // fn_006016e0
+    u8 find_squad_order_slot(Person *player, ManagerPerson *manager); // fn_00601880
 };
 struct Injury {
-    char *field_0;
+    PlayerFitness *player_conditions;
     char *injury_records;
     s32 injury_record_count;
     s32 history_list;
@@ -5121,7 +5529,7 @@ struct Injury {
     void add_match_knock(Person *player, s32 type, s32 severity); // fn_0062be00
     u32 find_match_knock(Person *); // fn_0062bf60
     void reset_player_fitness(s32 index); // fn_0062bfa0
-    void apply_match_fatigue(s32 match, char *team_data); // fn_0062c080
+    void apply_match_fatigue(MatchFixture *match, char *team_data); // fn_0062c080
     void recover_from_jadedness(s32 index); // fn_0062c2f0
     u32 get_jadedness(s32); // fn_0062c3d0
     u8 get_injury_state(Person *player); // fn_0062c400
@@ -5132,18 +5540,18 @@ struct Injury {
     u32 is_protected_from_injury(Person *player); // fn_0062ce30
     void create_injury_records(); // fn_0062cf70
     u8 pick_injury_type(s8 category, s8 severity, Person *player); // fn_0062d140
-    s32 injure_player(s8 type, s32 is_starting, Person *player, Preferences *match, s32 notify, s32 competition_id, s8 recurring_level, s32 recurring_only); // fn_0062d250
+    s32 injure_player(s8 type, s32 is_starting, Person *player, MatchFixture *match, s32 notify, s32 competition_id, s8 recurring_level, s32 recurring_only); // fn_0062d250
     s8 send_injury_news(Person *player, s32 injury, s32 extra); // fn_0062dca0
     void process_injury_returns(); // fn_0062e010
     s8 inflict_recurring_injury(s32 record, s32 type); // fn_0062e500
     void clear_player_injury(Person *player, s32 send_news); // fn_0062e700
-    void add_injury_outbreak(Date *date, s8 type, s32 club_index, s32 competition); // fn_0062e820
+    void add_injury_outbreak(Date *date, s8 type, Club *club_index, Competition *competition); // fn_0062e820
     u32 apply_injury_outbreaks(); // fn_0062e9e0
     u8 get_injury_category(u32); // fn_0062ec00
     char *get_injury_history(Person *player); // fn_0062ec20
     s8 get_recurring_level(Person *player); // fn_0062ece0
     s8 get_recurring_type(Person *player); // fn_0062ed30
-    u32 get_current_injury(Person *player); // fn_0062ed70
+    PlayerInjury *get_current_injury(Person *player); // fn_0062ed70
     void describe_current_injury(Person *player, char *out, s32 size, s32 form); // fn_0062ee30
     char *describe_injury_type(s8 type, char *out, s32 size, s8 form); // fn_0062ef30
     u32 get_injury_gender(s8 type); // fn_006306e0
@@ -5151,8 +5559,8 @@ struct Injury {
     s8 describe_injury_category(s8 category, char *out, s32 size); // fn_00630c50
     void send_recovery_news(Person *player, s8 is_return, s8 type, s32 force, s16 days); // fn_00630ee0
     s8 is_on_injury_holiday(Person *player); // fn_00631550
-    char *compose_recovery_news(s32 news, s32 is_headline, CompText *text); // fn_00631580
-    void compose_match_injury_line(s32 injury, CompText *text); // fn_00631dc0
+    char *compose_recovery_news(NewsObject *news, s32 is_headline, CompText *text); // fn_00631580
+    void compose_match_injury_line(MatchInjuryEntry *injury, CompText *text); // fn_00631dc0
     u32 free_injury_history(Person *player); // fn_00631f90
 };
 struct InterAmerCup {
@@ -5165,31 +5573,31 @@ struct InterAmerCup {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *field_a3;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     InterAmerCup *delete_this(u32); // fn_00632250
     void destroy_cup(); // fn_00632270
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00632340
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00632340
     u32 choose_entrant_clubs(); // fn_00632480
     void start_new_season_2(); // fn_00632910
 };
 struct InternationalAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *save_file); // fn_00632b30
+    MonthAward *create_awards(char *save_file); // fn_00632b30
 };
 struct IntertotoCup {
     u8 unknown_0[4];
     Competition *competition;
     u8 unknown_8[52];
-    s16 field_3c;
+    s16 round_count;
     s16 team_count;
     s16 year;
     u8 unknown_42[97];
@@ -5197,8 +5605,8 @@ struct IntertotoCup {
     s32 field_a7;
     IntertotoCup *delete_this(u32); // fn_006331a0
     void destroy_cup(); // fn_006331c0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_00633300
-    s32 award_club_outcome(Club *club, s8 outcome, s32 stage, s32 round, s32 fixture, s32 extra); // fn_00633c10
+    Row65_74 *get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_00633300
+    s32 award_club_outcome(Club *club, s8 outcome, s32 stage, s32 round, MatchFixture *fixture, s32 extra); // fn_00633c10
     s32 load_extra_data(char *file); // fn_00633eb0
     void save_extra_data(char *file); // fn_00633f50
     s16 list_entrants(s32 out_list, s8 only_remaining); // fn_00633f70
@@ -5224,7 +5632,7 @@ struct IreChalCup {
     s8 field_b1;
     IreChalCup *delete_this(u32); // fn_00634270
     void destroy_cup(); // fn_00634290
-    u32 get_round_schedule(u8, u32, u32, u32); // fn_00634360
+    RoundSchedule2 *get_round_schedule(u8, u32, u32, u32); // fn_00634360
     s32 draw_cup_entrants(); // fn_006347d0
     void start_new_season_2(); // fn_00634a60
     u32 set_fixtures_and_prize(); // fn_00634c10
@@ -5245,7 +5653,7 @@ struct IreFirst {
     s32 table;
     IreFirst *delete_this(u32); // fn_00634e60
     void destroy_african_nations(); // fn_00634e80
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00634f40
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00634f40
     u32 set_up_rules_2(); // fn_00635aa0
     void advance_stage(); // fn_00635cf0
     void start_promotion_playoff(); // fn_00635dc0
@@ -5270,7 +5678,7 @@ struct IreLeinsterCup {
     char *set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b, u8 code_c); // fn_00636390
     IreLeinsterCup *delete_this(u32); // fn_00636670
     void destroy_cup(); // fn_00636690
-    u32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00636760
+    Row65_89 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00636760
     u32 draw_cup_entrants(); // fn_00636a80
     void start_new_season_2(); // fn_00636c20
 };
@@ -5291,13 +5699,13 @@ struct IreLgeCup {
     s32 entrant_count;
     IreLgeCup *delete_this(u32); // fn_00637020
     void destroy_group_cup(); // fn_00637040
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00637120
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_006374a0
+    Row65_134 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00637120
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_006374a0
     u32 set_up_rules_2(); // fn_006376c0
     void finish_season(); // fn_00637750
     void advance_stage(); // fn_00637930
     void create_knockout_stage(); // fn_00637c00
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_00638110
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_00638110
     s32 load_extra_data(char *file); // fn_00638260
     void rank_entrants(); // fn_00638420
 };
@@ -5312,7 +5720,7 @@ struct IreMunsterCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 field_a7;
+    s32 entrant_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
@@ -5320,7 +5728,7 @@ struct IreMunsterCup {
     void set_club_status(Club *club, s8 stage_index, u8 first_value, u8 second_value, u8 third_value); // fn_00638690
     IreMunsterCup *delete_this(u32); // fn_00638970
     void destroy_cup(); // fn_00638990
-    u32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00638a60
+    Row65_69 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00638a60
     u32 draw_cup_entrants(); // fn_00638e30
     void start_new_season_2(); // fn_006390d0
 };
@@ -5334,15 +5742,15 @@ struct IrePresCup {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    char *entrants;
+    CupEntrant *field_a3;
+    CupEntrant *entrants;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     IrePresCup *delete_this(u32); // fn_00639440
     void destroy_cup(); // fn_00639460
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00639530
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00639530
     u32 pick_cup_entrants(); // fn_00639670
     void start_new_season_2(); // fn_00639820
 };
@@ -5374,7 +5782,7 @@ struct IreSuperCup {
 };
 struct IrelandAwards {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -5382,9 +5790,9 @@ struct IrelandAwards {
 };
 struct IrelandRules {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 monthly_awards;
     u8 unknown_8[2];
-    Nation *field_a;
+    Nation *nation;
     u32 pick_monthly_winners(); // fn_0063c160
     void clear_window_limits(u32 unused, s32 limits); // fn_0063c330
     u32 can_loan_player(Club *club, Person *person, char *reason_text, s32 reason_code); // fn_0063c3d0
@@ -5399,16 +5807,16 @@ struct ItaC1Super {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entrant_records;
+    EntrantList *field_a3;
+    EntrantList *entrant_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
-    s32 count_club_loan(s32 transfer); // fn_0063c4e0
+    s32 count_club_loan(ClubTransferEntry *transfer); // fn_0063c4e0
     ItaC1Super *delete_this(u8); // fn_0063c7a0
     void destroy_cup(); // fn_0063c7c0
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0063c890
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0063c890
     u32 create_two_entries(); // fn_0063c9d0
     void start_new_season_2(); // fn_0063caa0
 };
@@ -5432,13 +5840,13 @@ struct ItaCCup {
     s32 entrant_count;
     ItaCCup *delete_this(u32); // fn_0063ce90
     void destroy_group_cup(); // fn_0063ceb0
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0063cf90
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_0063d4c0
+    Row65_71 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0063cf90
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_0063d4c0
     u32 set_up_rules_2(); // fn_0063d6e0
     void finish_season(); // fn_0063d770
     void advance_stage(); // fn_0063d950
     void create_knockout_stage(); // fn_0063dc10
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_0063e270
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_0063e270
     s32 load_extra_data(char *file); // fn_0063e3c0
     void rank_entrants(); // fn_0063e580
 };
@@ -5460,12 +5868,12 @@ struct ItaCup {
     void set_club_status(Club *club, s8 stage_index, u8 first_value, u8 second_value, u8 third_value); // fn_0063e7f0
     ItaCup *delete_this(u32); // fn_0063eb50
     void destroy_group_cup(); // fn_0063eb70
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0063ec50
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_0063f130
+    Row65_66 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0063ec50
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_0063f130
     u32 set_up_rules_2(); // fn_0063f350
     void advance_stage(); // fn_0063f5b0
     void create_knockout_stage(); // fn_0063f870
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_0063ff00
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_0063ff00
     s32 load_extra_data(char *file); // fn_00640050
     void rank_entrants(); // fn_00640210
 };
@@ -5478,7 +5886,7 @@ struct ItaSerA {
     s32 field_1c;
     s32 field_20;
     u8 unknown_24[8];
-    s32 field_2c;
+    Cup *field_2c;
     s32 current_stage;
     u8 unknown_34[8];
     s16 field_3c;
@@ -5513,12 +5921,12 @@ struct ItaSerA {
     s16 field_db;
     u8 unknown_dd[9];
     s32 field_e6;
-    s32 field_ea;
-    s8 field_ee;
+    s32 real_fixtures;
+    s8 tiebreak_tie_count;
     void set_club_status(Club *club, s8 stage_index, u8 first_value, u8 second_value, u8 third_value); // fn_00640480
     ItaSerA *delete_this(u32); // fn_00640900
     void destroy_den_league(); // fn_00640920
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_006409b0
+    RoundScheduleEntry *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_006409b0
     u32 set_up_rules_2(); // fn_00641640
     void advance_stage(); // fn_006419e0
     void start_tiebreak_playoffs(); // fn_00641a70
@@ -5533,8 +5941,8 @@ struct ItaSerB {
     s32 field_1c;
     s32 field_20;
     u8 unknown_24[8];
-    s32 field_2c;
-    s32 current_stage;
+    Cup *field_2c;
+    Cup *current_stage;
     u8 unknown_34[8];
     s16 field_3c;
     s16 team_count;
@@ -5568,11 +5976,11 @@ struct ItaSerB {
     s16 field_db;
     u8 unknown_dd[9];
     s32 field_e6;
-    s32 field_ea;
-    s8 field_ee;
+    s32 real_fixtures;
+    s8 tiebreak_tie_count;
     ItaSerB *delete_this(u32); // fn_00645a40
     void destroy_den_league(); // fn_00645a60
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00645af0
+    RoundScheduleEntry *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00645af0
     u32 set_up_rules_2(); // fn_006468a0
     void advance_stage(); // fn_00646b20
     void start_tiebreak_playoffs(); // fn_00646bb0
@@ -5605,7 +6013,7 @@ struct ItaSerC1a {
     u8 unknown_b5[5];
     s32 rounds;
     s8 field_be;
-    s8 field_bf;
+    s8 playoff_club_count;
     s8 field_c0;
     s8 field_c1;
     s8 points_for_win;
@@ -5618,10 +6026,10 @@ struct ItaSerC1a {
     u16 field_d9;
     s16 field_db;
     u8 unknown_dd[13];
-    s32 field_ea;
+    s32 real_fixtures;
     ItaSerC1a *delete_this(u32); // fn_0064aca0
     void destroy_2(); // fn_0064acc0
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0064ad80
+    LeagueRound *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0064ad80
     u32 set_up_rules_2(); // fn_0064b770
     void advance_stage(); // fn_0064b9e0
     void start_playoffs(); // fn_0064ba70
@@ -5651,11 +6059,11 @@ struct ItaSerC1b {
     s16 round_count;
     s16 field_ab;
     u8 unknown_ad[4];
-    s32 table;
+    StandingEntry *table;
     u8 unknown_b5[5];
     s32 rounds;
     s8 field_be;
-    s8 field_bf;
+    s8 playoff_team_count;
     s8 field_c0;
     s8 field_c1;
     s8 points_for_win;
@@ -5668,10 +6076,10 @@ struct ItaSerC1b {
     u16 field_d9;
     s16 field_db;
     u8 unknown_dd[13];
-    s32 field_ea;
+    s32 real_fixtures;
     ItaSerC1b *delete_this(u32); // fn_0064ee50
     void destroy_2(); // fn_0064ee70
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0064ef30
+    Row65_137 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0064ef30
     u32 set_up_rules_2(); // fn_0064f920
     void advance_stage(); // fn_0064fba0
     void start_playoffs(); // fn_0064fc30
@@ -5702,11 +6110,11 @@ struct ItaSerC2a {
     s16 round_count;
     s16 field_ab;
     u8 unknown_ad[4];
-    s32 table;
+    Row59_352 *table;
     u8 unknown_b5[5];
     s32 rounds;
     s8 field_be;
-    s8 field_bf;
+    s8 playoff_club_count;
     s8 field_c0;
     s8 field_c1;
     s8 points_for_win;
@@ -5719,10 +6127,10 @@ struct ItaSerC2a {
     s16 field_d9;
     s16 field_db;
     u8 unknown_dd[13];
-    s32 field_ea;
+    s32 real_fixtures;
     ItaSerC2a *delete_this(u32); // fn_006530c0
     void destroy_2(); // fn_006530e0
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_006531a0
+    ItaSerCRound *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_006531a0
     u32 set_up_rules_2(); // fn_00653b90
     void advance_stage(); // fn_00653e00
     u32 start_playoffs(); // fn_00653e90
@@ -5757,7 +6165,7 @@ struct ItaSerC2b {
     u8 unknown_b5[5];
     s32 rounds;
     s8 field_be;
-    s8 field_bf;
+    s8 playoff_team_count;
     s8 field_c0;
     s8 field_c1;
     s8 points_for_win;
@@ -5770,10 +6178,10 @@ struct ItaSerC2b {
     u16 field_d9;
     s16 field_db;
     u8 unknown_dd[13];
-    s32 field_ea;
+    s32 real_fixtures;
     ItaSerC2b *delete_this(u32); // fn_00657580
     void destroy_2(); // fn_006575a0
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00657660
+    Row65_124 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00657660
     u32 set_up_rules_2(); // fn_00658050
     void advance_stage(); // fn_006582c0
     void start_playoffs(); // fn_00658350
@@ -5807,7 +6215,7 @@ struct ItaSerC2c {
     u8 unknown_b5[5];
     s32 rounds;
     s8 field_be;
-    s8 field_bf;
+    s8 playoff_team_count;
     s8 field_c0;
     s8 field_c1;
     s8 points_for_win;
@@ -5820,10 +6228,10 @@ struct ItaSerC2c {
     s16 field_d9;
     s16 field_db;
     u8 unknown_dd[13];
-    s32 field_ea;
+    s32 real_fixtures;
     ItaSerC2c *delete_this(u32); // fn_0065b710
     void destroy_2(); // fn_0065b730
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0065b7f0
+    ScheduledRound *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0065b7f0
     u32 set_up_rules_2(); // fn_0065c1e0
     void advance_stage(); // fn_0065c450
     void start_playoffs(); // fn_0065c4e0
@@ -5840,22 +6248,22 @@ struct ItaSuper {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *field_a3;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     ItaSuper *delete_this(u32); // fn_0065f830
     void destroy_cup(); // fn_0065f850
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0065f920
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0065f920
     u32 init_charity_teams(); // fn_0065fa60
     void start_new_season_2(); // fn_0065fc90
 };
 struct ItalyAwards {
     u8 unknown_0[4];
-    s32 awards;
-    s16 field_8;
+    Row65_167 *awards;
+    s16 award_count;
     u8 unknown_a[4];
     s32 field_e;
     u8 unknown_12[1];
@@ -5864,7 +6272,7 @@ struct ItalyAwards {
 };
 struct ItalyRules {
     u8 unknown_0[4];
-    s32 transfer_windows;
+    Block223 *transfer_windows;
     s8 window_count;
     u8 unknown_9[1];
     Nation *nation;
@@ -5872,33 +6280,33 @@ struct ItalyRules {
     s8 field_13;
     u8 field_14;
     s32 check_transfer_allowed(Club *club, Person *person, Club *other_club, Date *date, s32 reason); // fn_0040a860
-    s32 check_loan_allowed(s32 offer, Club *club, Date *date, s32 reason); // fn_0040a900
+    s32 check_loan_allowed(ContractOffer *offer, Club *club, Date *date, s32 reason); // fn_0040a900
     s32 check_loan_deadline(s32 first, s32 second, char *message, s32 reason); // fn_00412dd0
     s32 check_transfer_allowed_belgium_rules(Club *club, Person *person, Club *other_club, Date *date, s32 reason); // fn_00424d30
-    s32 check_deal_allowed(s32 offer, Club *club, Date *date, s32 reason); // fn_00424eb0
-    s32 can_loan_player(Club *club, s32 person, char *reason_text, s32 reason_code); // fn_00579d60
+    s32 check_deal_allowed(ContractOffer *offer, Club *club, Date *date, s32 reason); // fn_00424eb0
+    s32 can_loan_player(Club *club, Person *person, char *reason_text, s32 reason_code); // fn_00579d60
     s32 is_loan_window_open(Club *club, s32 value, char *text, s32 deadline); // fn_005a9af0
     s32 check_italy_transfer(Club *club, Person *person, Club *from_club, Date *date, s32 reason); // fn_005c1830
-    s32 check_italy_loan(s32 record, Club *club, Date *date, s32 reason); // fn_005c1930
-    s32 is_loan_return_allowed(s32 club, s32 person, char *text, Date *date, s32 reason); // fn_005c1ed0
+    s32 check_italy_loan(ContractOffer *record, Club *club, Date *date, s32 reason); // fn_005c1930
+    s32 is_loan_return_allowed(Club *club, Person *person, char *text, Date *date, s32 reason); // fn_005c1ed0
     s32 check_transfer_allowed_germany_rules(Club *club, Person *person, Club *other_club, Date *date, s32 reason_out); // fn_005e00e0
-    s32 is_loan_return_allowed_ita_c1_super(s32 club, s32 person, char *text, Date *date, s32 reason); // fn_0063c530
+    s32 is_loan_return_allowed_ita_c1_super(Club *club, Person *person, char *text, Date *date, s32 reason); // fn_0063c530
     u32 set_up_transfer_windows(); // fn_006613f0
     s32 can_sign_player(Club *buyer, Person *person, Club *seller, Date *date, s32 reason_out); // fn_00661520
-    u32 can_complete_transfer(s32 deal, Club *club, u32 date_arg, u32 reason_arg); // fn_00661630
+    u32 can_complete_transfer(ContractOffer *deal, Club *club, Date *date_arg, u32 reason_arg); // fn_00661630
     s32 can_loan_player_2(Club *club, s32 person, char *reason_text, s32 reason_code); // fn_00661770
-    u32 can_recall_loan(s32 club_id, s32 person, char *reason_text, s32 date, s32 check_flag); // fn_006618f0
+    u32 can_recall_loan(s32 club_id, Person *person, char *reason_text, s32 date, s32 check_flag); // fn_006618f0
     s32 can_sign_player_japan_rules(Club *buyer, Person *person, Club *seller, Date *date, s32 reason_out); // fn_00666d40
-    s32 can_complete_transfer_japan_rules(s32 deal, Club *club, Date *date, s32 reason_out); // fn_00666e20
+    s32 can_complete_transfer_japan_rules(ContractOffer *deal, Club *club, Date *date, s32 reason_out); // fn_00666e20
     s32 check_loan_deadline_norway_rules(s32 first, s32 second, char *message, s32 reason); // fn_00794760
     s32 check_foreigner_limit(Club *club, Person *person, Club *other_club, Date *date, s32 reason); // fn_007d3ef0
-    s32 check_offer_foreigner_limit(s32 offer, Club *club, Date *date, s32 reason); // fn_007d4040
-    s32 check_loan_allowed_spain_rules(s32 club, s32 person, char *message, s32 reason); // fn_00859630
+    s32 check_offer_foreigner_limit(ContractOffer *offer, Club *club, Date *date, s32 reason); // fn_007d4040
+    s32 check_loan_allowed_spain_rules(Club *club, Person *person, char *message, s32 reason); // fn_00859630
     s32 check_signing_allowed(Club *club, Person *person, Club *from_club, Date *date, s32 reason); // fn_00859780
-    s32 check_transfer_completion(s32 transfer, Club *club, Date *date, s32 reason); // fn_00859850
+    s32 check_transfer_completion(ContractOffer *transfer, Club *club, Date *date, s32 reason); // fn_00859850
     u32 can_register_signing(Club *club, Person *person, Club *other_club, Date *date, s32 reason); // fn_008e8560
-    u32 can_complete_offer(s32 offer, Club *club, Date *date, s32 reason); // fn_008e8800
-    u32 is_date_in_window(Date *date, s32 window); // fn_008e8c40
+    u32 can_complete_offer(ContractOffer *offer, Club *club, Date *date, s32 reason); // fn_008e8800
+    u32 is_date_in_window(Date *date, Block223 *window); // fn_008e8c40
     u32 is_window_open(Date *date, s32 out_window); // fn_008e8e50
     u32 days_until_window_closes(); // fn_008e8ed0
     s32 check_loan_deadline_uefa_cup(s32 unused_value, Person *person, char *message, s32 reason); // fn_00902240
@@ -5913,16 +6321,16 @@ struct JapEmpCup {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 field_a7;
+    s32 rounds_2;
+    s32 entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
-    void set_window_limits(s32 club, s32 limits); // fn_006619e0
+    void set_window_limits(s32 club, SquadLimits *limits); // fn_006619e0
     JapEmpCup *delete_this(u32); // fn_00661f00
     void destroy_cup(); // fn_00661f20
-    u32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00661ff0
+    Row65_43 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00661ff0
     u32 draw_cup_entrants(); // fn_006624f0
     void start_new_season_2(); // fn_00662950
 };
@@ -5936,7 +6344,7 @@ struct JapJ1 {
     u8 unknown_0[4];
     Competition *competition;
     u8 unknown_8[4];
-    s32 stages;
+    SplitSeasonStages *stages;
     u8 unknown_10[24];
     s32 field_28;
     s32 field_2c;
@@ -5947,11 +6355,11 @@ struct JapJ1 {
     u8 unknown_42[97];
     s32 field_a3;
     u8 unknown_a7[10];
-    s32 table;
+    JLeagueTableEntry *table;
     u32 set_up_rules_2(); // fn_00662b00
     JapJ1 *delete_this(u32); // fn_00662d50
     void destroy_arg_prm(); // fn_00662d70
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00662e30
+    RoundScheduleEntry *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00662e30
     u32 set_up_rules_3(); // fn_00663620
     void advance_stage(); // fn_006639c0
     void create_championship_final(); // fn_00663a50
@@ -5986,14 +6394,14 @@ struct JapJCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 field_a7;
+    s32 entrant_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     JapJCup *delete_this(u8); // fn_00665550
     void destroy_cup(); // fn_00665570
-    u32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00665640
+    Row65_73 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00665640
     u32 pick_cup_entrants(); // fn_00665a00
     void start_new_season_2(); // fn_00665bc0
 };
@@ -6007,25 +6415,25 @@ struct JapSuper {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *entrants;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     JapSuper *delete_this(u32); // fn_00665f30
     void destroy_two_team_cup(); // fn_00665f50
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00666020
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_00666020
     u32 pick_super_cup_teams(); // fn_00666160
     void start_new_season_2(); // fn_006664e0
 };
 struct JapanAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *file); // fn_00666720
+    TeamAward *create_awards(char *file); // fn_00666720
 };
 struct JapanRules {
     u8 unknown_0[4];
@@ -6034,12 +6442,12 @@ struct JapanRules {
     u32 set_up_transfer_windows(); // fn_00666c40
 };
 struct KeyNation {
-    s8 field_0;
+    s8 group_letter;
     s32 field_1;
     s32 field_5;
     s8 nation_count;
     s32 field_a;
-    void set_window_limits(s32 club, s32 limits); // fn_00667090
+    void set_window_limits(s32 club, SquadLimits *limits); // fn_00667090
     KeyNation *init_nation_group(s32 main_only, s32 slots, s32 use_short_name); // fn_0066a280
     u8 get_group_column_count(); // fn_0066a350
     char *format_nation_group_label(char *, s32, u32); // fn_0066a360
@@ -6063,7 +6471,7 @@ struct KorFaCup {
     s8 field_b1;
     KorFaCup *delete_this(u32); // fn_0066a630
     void destroy_cup(); // fn_0066a650
-    u32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0066a720
+    Row65_70 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0066a720
     u32 pick_cup_entrants(); // fn_0066aaf0
     void start_new_season_2(); // fn_0066acc0
 };
@@ -6124,12 +6532,12 @@ struct KorLeagueCup {
     char *entrants;
     s32 entrant_count;
     char *delete_this(u8 flags); // fn_0066c140
-    s32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0066c240
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_0066c650
+    Row65_194 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_0066c240
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_0066c650
     u32 set_up_rules_2(); // fn_0066c870
     void advance_stage(); // fn_0066cad0
     u32 create_semi_finals(); // fn_0066cd50
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_0066d090
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_0066d090
     s32 load_extra_data(char *file); // fn_0066d1e0
     void rank_entrants(); // fn_0066d3a0
 };
@@ -6144,8 +6552,8 @@ struct KorSuperCup {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *entrants;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -6153,7 +6561,7 @@ struct KorSuperCup {
     void set_club_status(Club *club, s8 mode, u8 code_a, u8 code_b, u8 code_c); // fn_0066d650
     KorSuperCup *delete_this(u32); // fn_0066d9e0
     void destroy_cup(); // fn_0066da00
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_0066dad0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_0066dad0
     u32 select_super_cup_entrants(); // fn_0066dc10
     void start_new_season_2(); // fn_0066de90
 };
@@ -6163,15 +6571,15 @@ struct KorSuperCup2 {
     u8 unknown_ad[21];
     s8 points_for_win;
     s8 points_for_draw;
-    s8 choose_winner(s32 club_id, s32 match); // fn_0066d770
+    s8 choose_winner(s32 club_id, Fixture *match); // fn_0066d770
 };
 struct KoreaAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *file); // fn_0066e170
+    MonthAward *create_awards(char *file); // fn_0066e170
 };
 struct KoreaRules {
     u8 unknown_0[4];
@@ -6179,7 +6587,7 @@ struct KoreaRules {
     u8 unknown_8[2];
     Nation *field_a;
     void pick_monthly_winners(); // fn_0066e610
-    void set_window_limits(s32 club, s32 limits); // fn_0066e750
+    void set_window_limits(s32 club, SquadLimits *limits); // fn_0066e750
 };
 struct Langlib {
     char *field_0;
@@ -6189,15 +6597,15 @@ struct Langlib {
     Langlib *init_language_entry(); // fn_0066f4c0
 };
 struct League {
-    s32 field_0;
+    Block42 *vtable;
     Competition *competition;
     CompStats *stats;
     char *child_stages;
     LinkedList *match_list;
-    char *qualified;
+    Row18 *qualified;
     s32 average_table;
-    s32 field_1c;
-    s32 field_20;
+    s32 higher_division_id;
+    s32 lower_division_id;
     s32 field_24;
     char *prize_pool;
     char *stage;
@@ -6221,16 +6629,16 @@ struct League {
     s8 field_51;
     s8 field_52;
     u8 unknown_53[80];
-    s32 field_a3;
+    s32 custom_row_compare;
     s16 matches_per_team;
     s16 round_count;
     s16 field_ab;
     NewsObject2 *split_phase;
-    char *table_entries;
+    LeagueTableEntry4 *table_entries;
     s8 field_b5;
     s16 draw_day;
     s16 draw_year_offset;
-    char *fixture_list;
+    LeagueFixtureDate *fixture_list;
     s8 field_be;
     s8 field_bf;
     s8 field_c0;
@@ -6242,7 +6650,7 @@ struct League {
     s8 field_c6;
     s8 field_c7;
     s8 field_c8;
-    s16 field_c9;
+    s16 last_result_date;
     s16 field_cb;
     s32 field_cd;
     s32 field_d1;
@@ -6251,14 +6659,14 @@ struct League {
     s16 field_db;
     s32 is_finished;
     s8 field_e1;
-    s16 field_e2;
-    s16 field_e4;
+    s16 required_capacity;
+    s16 required_seats;
     s32 field_e6;
     s32 fixed_fixtures;
-    char *entry_list;
+    EntrantTrio *entry_list;
     char *entrant_count;
     s8 host_count;
-    char *group_slots;
+    Row24 *group_slots;
     s32 has_marked_runners_up;
     s8 last_group_index;
     s8 runners_up_stage;
@@ -6276,7 +6684,7 @@ struct League {
     u32 pick_league_clubs(); // fn_00405540
     void start_new_season_arg_prm(); // fn_00405720
     void create_stages(); // fn_00405950
-    s32 copy_without_stats(s32 source, s32 target); // fn_00405c50
+    s32 copy_without_stats(MatchFixture *source, Block145 *target); // fn_00405c50
     void rank_promotion_candidates(); // fn_004068d0
     u32 pick_league_clubs_arg_second(); // fn_00407cd0
     void start_new_season_arg_second(); // fn_00407f00
@@ -6298,14 +6706,14 @@ struct League {
     void finish_lower_leagues(s32 unused); // fn_0041ee80
     u32 pick_league_clubs_bel_second(); // fn_0041fd70
     void start_new_season_bel_second(); // fn_0041ff50
-    s32 copy_to_period_table(s32 source, s32 target); // fn_00420110
+    s32 copy_to_period_table(MatchFixture *source, Block145 *target); // fn_00420110
     u32 create_period_table(s8 period); // fn_004204d0
     void check_period_winners(); // fn_00420680
     void post_period_winner_news(u32 *, s8); // fn_00420ca0
     u32 pick_league_clubs_bel_third(); // fn_004224e0
     void start_new_season_bel_third(); // fn_004227b0
     u32 create_second_series(); // fn_00422970
-    s32 copy_to_period_table_bel_third(s32 source, s32 target); // fn_00422c50
+    s32 copy_to_period_table_bel_third(MatchFixture *source, Block145 *target); // fn_00422c50
     s8 find_period_table(u8 period, u16 series, s32 create_missing); // fn_00422cf0
     void check_period_winners_bel_third(); // fn_00422f70
     void post_period_winner_news_belgium_awards(u32 *, s8); // fn_004242e0
@@ -6335,7 +6743,7 @@ struct League {
     void start_new_season_bra_reg_goias(); // fn_004336f0
     u32 fill_entrant_clubs_bra_reg_minas_gerais(); // fn_00434810
     void start_new_season_bra_reg_minas_gerais(); // fn_00434910
-    u32 record_match_result(s32 fixture, s32 option); // fn_00435130
+    u32 record_match_result(MatchFixture *fixture, Block145 *option); // fn_00435130
     u32 create_stage_league(s8 stage); // fn_004351b0
     u32 fill_entrant_clubs_bra_reg_north(); // fn_00435d80
     void start_new_season_bra_reg_north(); // fn_00435e80
@@ -6343,13 +6751,13 @@ struct League {
     void start_new_season_bra_reg_northeast(); // fn_00436e90
     u32 fill_entrant_clubs_bra_reg_parana(); // fn_00437ec0
     void start_new_season_bra_reg_parana(); // fn_00438060
-    u32 record_match_result_bra_reg_parana(u32, u32); // fn_004386e0
+    u32 record_match_result_bra_reg_parana(MatchFixture *record, Block145 *option); // fn_004386e0
     u32 create_stage_league_bra_reg_parana(s8 stage); // fn_00438760
     u32 fill_entrant_clubs_bra_reg_pern(); // fn_00439330
     void start_new_season_bra_reg_pern(); // fn_004394d0
     u32 fill_entrant_clubs_bra_reg_rio(); // fn_0043a500
     void start_new_season_bra_reg_rio(); // fn_0043a6a0
-    u32 record_match_result_bra_reg_rio(u32, u32); // fn_0043af20
+    u32 record_match_result_bra_reg_rio(MatchFixture *record, Block145 *option); // fn_0043af20
     u32 create_stage_league_bra_reg_rio(s8 stage); // fn_0043afa0
     u32 fill_entrant_clubs_bra_reg_santa(); // fn_0043bb70
     void start_new_season_bra_reg_santa(); // fn_0043bd10
@@ -6401,12 +6809,12 @@ struct League {
     void start_new_season_eng_second(); // fn_00576820
     u32 select_league_clubs_eng_third(); // fn_00577f70
     void start_new_season_eng_third(); // fn_00578170
-    u32 init_group_from_table(s32 entries); // fn_0057b530
+    u32 init_group_from_table(Block226 *entries); // fn_0057b530
     void start_new_season_euro_champ(); // fn_0057b750
-    u32 create_finals_group(s32 group_index, s32 entries); // fn_0057b910
+    u32 create_finals_group(s32 group_index, Block226 *entries); // fn_0057b910
     u32 init_qualified_clubs(); // fn_0057bd80
     u32 create_finals_groups(); // fn_0057c1d0
-    u32 draw_finals_groups(); // fn_0057c320
+    Block226 *draw_finals_groups(); // fn_0057c320
     void update_for_date_euro_champ(Date *date, NewsObject2 *allow_setup); // fn_0057c620
     void seed_finals_draw(); // fn_0057c710
     s16 get_group_size(s8 group); // fn_0057d9d0
@@ -6418,7 +6826,7 @@ struct League {
     void create_runners_up_table(); // fn_0057f920
     void rank_runners_up(); // fn_0057fa10
     u8 update_for_date_euro_champ_qual(s32 date, NewsObject2 *allow_setup); // fn_0057fd60
-    void record_match_result_euro_champ_qual(s32 match, s32 flags); // fn_0057ffd0
+    void record_match_result_euro_champ_qual(MatchFixture *match, s32 flags); // fn_0057ffd0
     u32 make_split_fixtures(); // fn_00580010
     void mark_playoff_winners_qualified(); // fn_00580040
     void add_historic_result(s8 group, s16 day, s8 month, u16 year, s32 home_nation, s8 home_goals, s32 away_nation, s8 away_goals); // fn_00582ef0
@@ -6480,7 +6888,7 @@ struct League {
     u32 choose_dutch_cup_entrants(); // fn_005f4820
     u32 fill_entrant_clubs_hol_first(); // fn_005f6240
     void start_new_season_hol_first(); // fn_005f63f0
-    s32 record_match_result_hol_first(s32 fixture, s32 context); // fn_005f65b0
+    s32 record_match_result_hol_first(MatchFixture *fixture, Block145 *context); // fn_005f65b0
     void create_period_group(s8 period); // fn_005f6ad0
     s8 make_split_fixtures_hol_first(); // fn_005f6d20
     void send_period_winner_news(u32 *, s8); // fn_005f7330
@@ -6490,7 +6898,7 @@ struct League {
     void start_new_season_ire_first(); // fn_00635b30
     u32 add_listed_teams_ire_lge_cup(); // fn_006375c0
     void start_new_season_ire_lge_cup(); // fn_00637760
-    u32 create_group(s32 group); // fn_006379c0
+    u32 create_group(CompStats *group); // fn_006379c0
     u32 collect_cup_entrants(); // fn_00637dd0
     u32 collect_division_clubs_ire_prm(); // fn_0063a740
     void start_new_season_ire_prm(); // fn_0063a9b0
@@ -6513,7 +6921,7 @@ struct League {
     void link_divisions_ita_ser_a(s32 unused); // fn_00642410
     void rebalance_two_divisions(); // fn_00642630
     u32 split_into_three_divisions(); // fn_00642790
-    s8 update_for_date_ita_ser_a(Date *date, s32 news); // fn_00642880
+    s8 update_for_date_ita_ser_a(Date *date, NewsObject2 *news); // fn_00642880
     u32 pick_division_clubs_ita_ser_b(); // fn_00646780
     void start_new_season_ita_ser_b(); // fn_00646960
     s32 award_club_outcome_ita_ser_b(Club *club, s32 outcome, s8 position, s32 arg_d, Preferences *rivals, s32 arg_f); // fn_00646e70
@@ -6531,7 +6939,7 @@ struct League {
     void start_new_season_ita_ser_c2c(); // fn_0065c290
     u32 collect_division_clubs_jap_j1(); // fn_006634e0
     void start_new_season_jap_j1(); // fn_006636d0
-    u32 record_match_result_jap_j1(u32, u32); // fn_00663940
+    u32 record_match_result_jap_j1(MatchFixture *record, Block145 *option); // fn_00663940
     u32 create_stage_league_jap_j1(s8 stage); // fn_00663c20
     u32 collect_division_clubs_jap_j2(); // fn_00665030
     void start_new_season_jap_j2(); // fn_006651f0
@@ -6545,7 +6953,7 @@ struct League {
     void destroy_league_base(); // fn_00682300
     s32 get_round_schedule(s32 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_00682650
     u32 clear_table(NewsObject2 *teams); // fn_006827d0
-    void rank_head_to_head(char *table); // fn_00682b30
+    void rank_head_to_head(LeagueTableEntry4 *table); // fn_00682b30
     char *get_prize_pool(s32 step); // fn_00682f70
     void pay_each_club(s32 amount, Competition *only_competition); // fn_00683010
     void move_club_to_division(Club *club, Competition *competition, s32 check_manager); // fn_006830b0
@@ -6556,21 +6964,21 @@ struct League {
     u32 build_round_robin_grid(char *grid, s32 team_count); // fn_006844b0
     s8 update_for_date_2(Date *date, NewsObject2 *news); // fn_006847c0
     s8 update_table_status(); // fn_00684cd0
-    u32 has_won_title(Person *club, Preferences *match); // fn_006854a0
+    u32 has_won_title(Club *club, MatchFixture *match); // fn_006854a0
     void reschedule_round(s32 date); // fn_00685640
-    u32 apply_result(s32 match, s32 news); // fn_00685d30
-    void add_result_to_table(s32 match, s32 table, s16 team_count, s32 mark_decided, s32 home_points_out, s32 away_points_out); // fn_00685f60
+    u32 apply_result(MatchFixture *match, Block145 *news); // fn_00685d30
+    void add_result_to_table(MatchFixture *match, LeagueTableEntry4 *table, s16 team_count, s32 mark_decided, s32 home_points_out, s32 away_points_out); // fn_00685f60
     s32 send_outcome_news(Club *club, s32 outcome, s32 group, s32 arg_d, s32 arg_e); // fn_00686670
     u32 award_club_outcome_2(Club *, s32, s32, s32, Preferences *, s32); // fn_00686940
-    void add_head_to_head(s32 table, s32 row, s32 opponent_slot, s8 goals_for, s8 goals_against); // fn_006869a0
+    void add_head_to_head(LeagueTableEntry4 *table, s32 row, s32 opponent_slot, s8 goals_for, s8 goals_against); // fn_006869a0
     void shuffle_fixture_order(s32 team_slots); // fn_00686a70
     u32 set_table_entry(u8 slot, Club *club, u8 flag, char *table); // fn_00687430
     NewsObject2 *copy_table(); // fn_00687710
     void free_table(NewsObject2 *table); // fn_00687970
-    u32 load_stored_league(s32 is_temporary); // fn_00687b10
+    NewsObject2 *load_stored_league(s32 is_temporary); // fn_00687b10
     void save_stored_league(s8 force); // fn_006891c0
     void run_promotion_chain(s32 release_players); // fn_00689c20
-    void swap_promoted_clubs(s32 upper, League *lower, s32 release_players, s32 pair_swaps, s8 expected_down, s8 expected_up); // fn_00689c80
+    void swap_promoted_clubs(League *upper, League *lower, s32 release_players, s32 pair_swaps, s8 expected_down, s8 expected_up); // fn_00689c80
     void rank_entrants(); // fn_0068a850
     void adjust_club_values(s8 value, s8 skip_code, s8 match_code, s32 lower_only); // fn_0068a980
     void refresh_club_managers(); // fn_0068aa80
@@ -6666,7 +7074,7 @@ struct League {
     void promote_swedish_regional_clubs(); // fn_00890980
     void apply_promotion_relegation_swe_prm(); // fn_00890b40
     void reorganise_swedish_regions(); // fn_00890c70
-    u32 rate_club_region_fit(s32 club, s32 division_id); // fn_00891370
+    u32 rate_club_region_fit(Club *club, s32 division_id); // fn_00891370
     u32 build_swe_second_entries(); // fn_008921b0
     void start_new_season_swe_second(); // fn_00892410
     void build_swe_second_group(s32 group); // fn_00892670
@@ -6685,7 +7093,7 @@ struct League {
     void start_new_season_usa_mls(); // fn_00908e00
     void create_eastern_conference(); // fn_00908fc0
     void create_western_conference(); // fn_009091e0
-    s32 record_match_result_usa_mls(s32, s32); // fn_009099d0
+    s32 record_match_result_usa_mls(s32, Block145 *extra); // fn_009099d0
     s32 setup_league_table(); // fn_00912ad0
     void draw_groups_wc_asia_league(); // fn_00912bd0
     s16 get_group_size_wc_asia_league(s8 group); // fn_00912db0
@@ -6733,18 +7141,18 @@ struct League {
     s8 update_for_date_world_club_champ(s32 date, NewsObject2 *allow_setup); // fn_0092a6b0
     u32 collect_entrants_world_club_champ(); // fn_0092a8b0
     Club *pick_continent_club(s32 continent, s32 nation, char *chosen, s16 chosen_count, s32 comp_id); // fn_0092ae60
-    u32 setup_group_table(s32 draw); // fn_0092d0f0
+    u32 setup_group_table(DrawEntry *draw); // fn_0092d0f0
     void start_new_season_world_cup(); // fn_0092d330
-    u32 create_finals_group_world_cup(s32 group_index, s32 entries); // fn_0092d540
+    u32 create_finals_group_world_cup(s32 group_index, DrawEntry *entries); // fn_0092d540
     u32 collect_entrants_world_cup(); // fn_0092da40
     void build_finals_groups(); // fn_0092e7f0
-    u32 draw_group_places(); // fn_0092e940
+    DrawEntry *draw_group_places(); // fn_0092e940
     u32 update_for_date_world_cup(s16 *, NewsObject2 *); // fn_0092f1a0
     void seed_qualifiers(); // fn_0092f230
 };
 struct League2 {
     u8 unknown_0[4];
-    s32 competition;
+    Competition *competition;
     u8 unknown_8[54];
     s16 team_count;
     u8 unknown_40[4];
@@ -6755,7 +7163,7 @@ struct League2 {
     s16 matches_per_team;
     s16 round_count;
     u8 unknown_ab[6];
-    s32 table;
+    LeagueTableEntry *table;
     u8 unknown_b5[9];
     s8 field_be;
     s8 field_bf;
@@ -6769,11 +7177,11 @@ struct League2 {
     s32 is_flag_two_set(); // fn_00684790
     s32 has_relegation_places(); // fn_006847b0
     void get_club_list(s32 list_out, s32 count_out); // fn_00687a20
-    u8 get_match_importance(s32 match, u8 is_away, s32 extra); // fn_0068a3e0
-    u8 get_points_needed(s32 table_row, s32 importance_out); // fn_0068a4d0
+    u8 get_match_importance(Fixture *match, u8 is_away, s32 extra); // fn_0068a3e0
+    u8 get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out); // fn_0068a4d0
     void store_final_positions(); // fn_0068aa30
-    s32 has_club(s32 club); // fn_0068abd0
-    s32 predict_club_finish(s32 club); // fn_0068ac40
+    s32 has_club(Club *club); // fn_0068abd0
+    s32 predict_club_finish(Club *club); // fn_0068ac40
 };
 struct LeagueStage {
     u8 unknown_0[4];
@@ -6789,7 +7197,7 @@ struct LeagueStage {
     s16 matches_per_team;
     s16 round_count;
     u8 unknown_ab[6];
-    char *table;
+    Row59_404 *table;
     u8 unknown_b5[5];
     char *rounds;
     LeagueStage *delete_this(u32); // fn_0068b4d0
@@ -6798,10 +7206,10 @@ struct LeagueStage {
     void save_stored_league(char *file); // fn_0068ca40
 };
 struct LinkedList {
-    s16 field_0;
-    ListNode *field_2;
-    ListNode *field_6;
-    ListNode *field_a;
+    s16 item_count;
+    ListNode *head_node;
+    ListNode *tail_node;
+    ListNode *current_node;
     LinkedList *init_list(); // fn_0068d020
     void clear_list(); // fn_0068d080
     ClubRecords2 *append_item(s32 data, s16 size); // fn_0068d0d0
@@ -6809,23 +7217,23 @@ struct LinkedList {
     Date *previous_item(); // fn_0068d1d0
     u32 remove_matching_item(char *data); // fn_0068d1f0
     u32 remove_node(ListNode *); // fn_0068d280
-    u32 get_current_item(); // fn_0068d2e0
+    Date *get_current_item(); // fn_0068d2e0
     void copy_list_from(LinkedList *source); // fn_0068d2f0
     u32 run_game(s32 instance, u32 previous_instance, char *command_line, u32 show_mode); // fn_0068d370
     s32 handle_window_message(s32 window, u32 message, u32 word_param, u32 long_param); // fn_0068d630
 };
 struct ListNode {
-    u32 field_0;
-    s16 field_4;
-    ListNode *field_6;
-    ListNode *field_a;
+    Date *item;
+    s16 item_size;
+    ListNode *next_node;
+    ListNode *previous_node;
     u8 unknown_e[66];
     u8 field_50;
     ListNode *init_list_node(s32 data, s16 size); // fn_0068cfc0
     void delete_item(); // fn_0068d010
 };
 struct ManagerManager {
-    char *club_records;
+    ClubBoardStanding *club_records;
     LinkedList *pending_sackings;
     LinkedList *vacancies;
     LinkedList *field_c;
@@ -6846,8 +7254,8 @@ struct ManagerManager {
     u8 format_board_player_views(char *out, Club *club, s32 players_out); // fn_00693850
     char *format_board_reaction(Club *, s16, char *, u32); // fn_00694440
     s32 reset_board_confidence(Club *club); // fn_00694c80
-    void rate_match_for_boards(u8 *, char *); // fn_006951e0
-    Competition *rate_club_match(Club *club, Preferences *match, char *report, s32 is_away); // fn_00695240
+    void rate_match_for_boards(MatchSummary *record, char *); // fn_006951e0
+    Competition *rate_club_match(Club *club, MatchSummary *match, ScoutReport *report, s32 is_away); // fn_00695240
     void rate_transfer_reaction(TransferOffer *offer, s32 buyer_flags, s32 seller_flags); // fn_00696570
     u32 judge_player_departure(Person *person, Club *club); // fn_00696940
     u32 judge_player_loss(Person *person, Club *club, s32 fee, s8 check_injury); // fn_00696b10
@@ -6861,9 +7269,9 @@ struct ManagerManager {
     void remove_manager(Club *club, s32 reason, s32 detail, s32 keep_confidence); // fn_0069b790
     s8 open_manager_vacancy(Club *club, Person *previous_manager); // fn_0069ba50
     s32 find_best_candidate_score(Club *club, Person *excluded); // fn_0069c540
-    u32 format_board_reply_news(s32 news, s32 full_text, CompText *text); // fn_0069c6b0
+    u32 format_board_reply_news(NewsObject *news, s32 full_text, CompText *text); // fn_0069c6b0
     void send_job_approach_news(u32 *, u32 *, u32 *); // fn_0069c7e0
-    char *format_board_rumour_news(s32 news, s32 full_text, CompText *text); // fn_0069c910
+    char *format_board_rumour_news(NewsObject *news, s32 full_text, CompText *text); // fn_0069c910
     void apply_for_vacancy(Club *club, Person *person); // fn_0069ca00
     void fix_missing_jobs(); // fn_0069d060
     s32 rate_manager_candidate(Person *person, Club *club, Person *chairman, s32 job); // fn_0069d1b0
@@ -6872,61 +7280,61 @@ struct ManagerManager {
     u32 set_club_confidence(u32 *, s16); // fn_0069f7c0
     u8 would_accept_job(Person *person, Club *club, double min_interest); // fn_0069f810
     void announce_manager_interest(Person *person, Club *club); // fn_0069fd50
-    void format_job_link_news(s32 news, s32 full_text, CompText *text); // fn_0069fef0
+    void format_job_link_news(NewsObject *news, s32 full_text, CompText *text); // fn_0069fef0
     void announce_job_change(Person *person, Club *club); // fn_006a0540
-    char *format_job_offer_news(s32 news, s32 full_text, CompText *text); // fn_006a0690
+    char *format_job_offer_news(NewsObject *news, s32 full_text, CompText *text); // fn_006a0690
     void send_player_exit_news(Person *person, Club *club, s16 flags); // fn_006a0990
-    void format_player_exit_news(s32 news, s32 full_text, CompText *text); // fn_006a0ad0
+    void format_player_exit_news(NewsObject *news, s32 full_text, CompText *text); // fn_006a0ad0
     void announce_board_statement(Club *club, s8 is_second_kind); // fn_006a0e70
-    char *format_board_statement_news(s32 news, s32 full_text, CompText *text); // fn_006a1190
+    char *format_board_statement_news(NewsObject *news, s32 full_text, CompText *text); // fn_006a1190
     void announce_manager_exit(Person *person, s8 reason, s8 detail, Club *club, s8 kind); // fn_006a1b00
     void format_manager_exit_news(NewsObject2 *news, s32 full_text, CompText *text); // fn_006a1d60
     void announce_manager_appointment(Person *person, Club *old_club, Club *new_club, s8 kind); // fn_006a2e00
     char *describe_manager_appointment(NewsObject2 *news, s32 want_body, CompText *text); // fn_006a3060
     s32 reset_club_board_state(Club *club, s32 unused_flag); // fn_006a3770
     void post_board_expectations_news(u32 *, s16, u32); // fn_006a44a0
-    char *describe_association_expectations(s32 news, s32 want_body, CompText *text); // fn_006a4550
+    char *describe_association_expectations(NewsObject *news, s32 want_body, CompText *text); // fn_006a4550
     void post_dated_board_news(Club *club, s16 value); // fn_006a4a20
-    char *describe_board_expectations(s32 news, s32 want_body, CompText *text); // fn_006a4ae0
+    char *describe_board_expectations(NewsObject *news, s32 want_body, CompText *text); // fn_006a4ae0
     void post_manager_tenure_news(Club *club); // fn_006a4c40
-    char *describe_board_confidence(s32 news, s32 want_body, CompText *text); // fn_006a4d40
+    char *describe_board_confidence(NewsObject *news, s32 want_body, CompText *text); // fn_006a4d40
     u32 post_job_offer_news(Club *club, Person *person); // fn_006a4f80
-    s32 describe_job_offer(s32 news, s32 want_body, CompText *text); // fn_006a5120
+    s32 describe_job_offer(NewsObject *news, s32 want_body, CompText *text); // fn_006a5120
     void judge_competition_finish(Competition *competition, Club *club); // fn_006a5610
     void post_competition_verdict_news(Competition *competition, Club *club, s8 verdict); // fn_006a5a60
-    void describe_competition_verdict(s32 news, s32 want_body, CompText *text); // fn_006a5b40
+    void describe_competition_verdict(NewsObject *news, s32 want_body, CompText *text); // fn_006a5b40
     void post_manager_names_news(Club *club); // fn_006a5d10
-    void describe_supporter_protest(s32 news, s32 want_body, CompText *text); // fn_006a5e30
+    void describe_supporter_protest(NewsObject *news, s32 want_body, CompText *text); // fn_006a5e30
     void post_derby_reaction_news(Club *club, Club *other_club, Preferences *derby_data, s16 date_value, s32 goals_for, s32 goals_against, s32 extra_a, s32 extra_b); // fn_006a5fa0
-    u32 describe_match_reaction(s32 news, s32 want_body, CompText *text); // fn_006a6310
+    u32 describe_match_reaction(NewsObject *news, s32 want_body, CompText *text); // fn_006a6310
     u32 write_match_reaction_text(Club *, Club *, Competition *, s32, char *, u32, u32, s32, s32, u32, s8, s8, s8, s8, s8); // fn_006a69c0
     void answer_board_request(Club *club, s8 request); // fn_006a8810
     void post_board_answer_news(Club *, s8, s8); // fn_006a9350
-    char *describe_board_answer(s32 news, s32 want_body, CompText *text); // fn_006a9470
+    char *describe_board_answer(NewsObject *news, s32 want_body, CompText *text); // fn_006a9470
     void answer_association_request(Club *club, s32 request); // fn_006a9e60
     void post_referee_complaint_news(Preferences *match_data, s32 reason, s8 outcome); // fn_006aa7d0
-    char *describe_match_rescheduled(s32 news, s32 want_body, CompText *text); // fn_006aa910
+    char *describe_match_rescheduled(NewsObject *news, s32 want_body, CompText *text); // fn_006aa910
     void post_association_answer_news(u32 *, s8, s8, s8); // fn_006aaa90
-    void describe_association_answer(s32 news, s32 want_body, CompText *text); // fn_006aab70
-    void describe_referee_complaint_reaction(s32 news, s32 want_body, CompText *text); // fn_006aadb0
+    void describe_association_answer(NewsObject *news, s32 want_body, CompText *text); // fn_006aab70
+    void describe_referee_complaint_reaction(NewsObject *news, s32 want_body, CompText *text); // fn_006aadb0
     void find_blamed_and_praised_players(Preferences *derby_data, Club *club, s32 out_ids, Club *other_club, s32 is_win, s32 out_streak, s32 out_position, s32 out_form_a, s32 out_form_b, s32 out_same_division); // fn_006aaee0
     void write_blame_or_praise_text(s32 person_ids, s8 is_praise, char *buffer, s32 tone); // fn_006ab2d0
     u8 get_player_match_rating_sign(Person *person, Club *club); // fn_006ab670
     s8 queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 kind_b, s8 kind_c, s8 kind_d, s8 kind_e, s8 severity, s16 date_value, s8 mode, s32 official_index); // fn_006ab800
     void apply_due_hearings(); // fn_006abef0
     void post_ban_news(u32 *, s8, s8, s16, s8); // fn_006ac060
-    void describe_ban_appeal(s32 news, s32 want_body, CompText *text); // fn_006ac190
+    void describe_ban_appeal(NewsObject *news, s32 want_body, CompText *text); // fn_006ac190
     u8 remove_pending_job_offer(Club *club); // fn_006ac470
     u8 bring_forward_board_match(Club *club); // fn_006ac560
-    void post_fixture_concern_news(Club *, Club *, u32); // fn_006ac700
-    void describe_board_trophy_message(s32 news, s32 want_body, CompText *text); // fn_006ac880
+    void post_fixture_concern_news(Club *, Club *, Competition *competition); // fn_006ac700
+    void describe_board_trophy_message(NewsObject *news, s32 want_body, CompText *text); // fn_006ac880
     void judge_job_application(s32 application, Club *club, Person *person); // fn_006aca50
     void apply_for_manager_job(Person *person, Club *club, s8 kind); // fn_006ad610
     void post_job_application_news(Person *person, Club *club, s8 kind, s8 stage, s8 outcome, s8 well_known); // fn_006ad930
-    void describe_board_reply_to_demand(s32 news, s32 want_body, CompText *text); // fn_006adb70
+    void describe_board_reply_to_demand(NewsObject *news, s32 want_body, CompText *text); // fn_006adb70
 };
 struct MatchDay {
-    s8 field_0;
+    s8 mode;
     s32 field_1;
     s32 field_5;
     s32 field_9;
@@ -6941,23 +7349,23 @@ struct MatchDay {
     s8 field_2a;
     s32 field_2b;
     s32 background_index;
-    s8 field_33;
-    s32 field_34;
+    s8 background_state;
+    Fixture *live_match;
     MatchDay *build_match_day(Date *date, s8 mode); // fn_006b3c10
     void free_match_day(); // fn_006b4190
     u32 show_match_day_scores(); // fn_006b42a0
     void play_match_day(); // fn_006b4360
     u32 mark_human_matches(); // fn_006b5040
-    u32 watch_or_skip_match(s32 match); // fn_006b5260
-    u32 step_live_match(s32 match); // fn_006b55c0
+    u32 watch_or_skip_match(Fixture *match); // fn_006b5260
+    u32 step_live_match(Fixture *match); // fn_006b55c0
     u32 has_match_for_club(Club *club, s32 human_only); // fn_006b59a0
     u32 prepare_next_background_match(); // fn_006b5a70
     u32 advance_background_match(s32 run_to_end); // fn_006b5ce0
-    u32 apply_match_result(s32 match); // fn_006b5f00
+    u32 apply_match_result(Fixture *match); // fn_006b5f00
 };
 struct MatchEng {
-    s8 field_0;
-    s8 field_1;
+    s8 match_mode;
+    s8 pitch_condition;
     s8 field_2;
     s8 field_3;
     s8 field_4;
@@ -7024,7 +7432,7 @@ struct MatchEng {
     s16 field_21a;
     u8 unknown_21c[17182];
     u32 field_453a[135];
-    s8 field_4756;
+    s8 weather_conditions;
     u8 unknown_4757[3];
     s8 pending_foul_type;
     s8 foul_spot_column;
@@ -7038,13 +7446,13 @@ struct MatchEng {
     s32 field_476a;
     s32 field_476e;
     u8 unknown_4772[8];
-    s32 field_477a;
+    s32 man_of_match;
     MatchPl *field_477e;
     MatchPl *field_4782;
     MatchPl *field_4786;
     MatchPl *field_478a;
     LinkedList *field_478e;
-    Preferences *fixture;
+    MatchFixture *fixture;
     u8 unknown_4796[8945];
     s8 field_6a87;
     u8 unknown_6a88[8896];
@@ -7053,8 +7461,8 @@ struct MatchEng {
     s16 field_8d4a;
     s16 field_8d4c;
     s8 field_8d4e;
-    s8 field_8d4f;
-    s8 field_8d50;
+    s8 home_kit_choice;
+    s8 away_kit_choice;
     u8 unknown_8d51[330];
     s8 field_8e9b;
     u8 unknown_8e9c[1];
@@ -7071,18 +7479,18 @@ struct MatchEng {
     s8 ball_column;
     s8 ball_row;
     s8 field_8ea9;
-    s8 field_8eaa;
+    s8 loose_ball_power;
     s8 last_action;
     s8 field_8eac;
     s8 field_8ead;
     s8 restart_team;
-    s8 field_8eaf;
-    s8 field_8eb0;
+    s8 upper_offside_line;
+    s8 lower_offside_line;
     s8 field_8eb1;
     s8 restart_type;
     s8 match_period;
     s8 field_8eb4;
-    s8 field_8eb5;
+    s8 has_pending_injury;
     s8 kick_off_team;
     s8 added_time;
     s8 turn_order_count;
@@ -7099,7 +7507,7 @@ struct MatchEng {
     s16 field_8ed2;
     s16 period_end_clock;
     s16 field_8ed6;
-    s16 field_8ed8;
+    s16 ball_direction;
     u8 unknown_8eda[40];
     s32 field_8f02[3];
     s32 field_8f0e;
@@ -7120,7 +7528,7 @@ struct MatchEng {
     s32 field_8f72;
     s32 field_8f76;
     MatchEng2 *commentary;
-    s32 field_8f7e[51];
+    s32 player_turn_order[51];
     u8 unknown_904a[1];
     s8 field_904b;
     u8 unknown_904c[1];
@@ -7133,14 +7541,14 @@ struct MatchEng {
     s32 field_91d2;
     s32 field_91d6;
     s32 field_91da;
-    Person *field_91de;
+    Person *priority_player;
     u8 unknown_91e2[1412];
     s32 field_9766;
     u8 unknown_976a[6367];
     s32 field_b049;
     u8 unknown_b04d[17697];
-    s32 field_f56e;
-    s32 field_f572;
+    Row216 *first_team_set_pieces;
+    Row216 *second_team_set_pieces;
     MatchPl *last_passer;
     MatchPl *delivery_target;
     s32 field_f57e;
@@ -7151,15 +7559,15 @@ struct MatchEng {
     s32 field_f592;
     MatchPl *field_f596;
     MatchPl *field_f59a;
-    MatchPl *field_f59e;
-    MatchPl *field_f5a2;
-    s32 previous_passer;
+    MatchPl *first_team_keeper;
+    MatchPl *second_team_keeper;
+    MatchPl *previous_passer;
     MatchPl *pass_receiver;
-    MatchPl *field_f5ae;
+    MatchPl *blocking_player;
     u8 unknown_f5b2[4];
-    s32 field_f5b6;
+    s32 referee;
     s16 field_f5ba;
-    u8 field_f5bc;
+    u8 first_shootout_score;
     s8 home_goals;
     s8 field_f5be;
     u8 unknown_f5bf[12];
@@ -7170,7 +7578,7 @@ struct MatchEng {
     s16 field_f5e2;
     s16 field_f5e4;
     u8 unknown_f5e6[12];
-    u8 field_f5f2;
+    u8 second_shootout_score;
     s8 away_goals;
     s8 field_f5f4;
     u8 unknown_f5f5[12];
@@ -7184,9 +7592,9 @@ struct MatchEng {
     float field_f628;
     float field_f62c;
     float field_f630;
-    s32 field_f634;
-    s8 field_f638;
-    s16 field_f639;
+    s32 attendance;
+    s8 alert_minute;
+    s16 injury_count;
     u32 set_up_match(Preferences *fixture, s32 mode, MatchEng2 *flag_a, s32 flag_b); // fn_006b7f20
     u8 play_match_step(s8 steps); // fn_006b98c0
     u8 check_offside_outcome(); // fn_006bab90
@@ -7243,7 +7651,7 @@ struct MatchEng {
     u32 set_up_kick_off(); // fn_006c51e0
     void restart_play(); // fn_006c54a0
     MatchPl *choose_cross_or_pass_option(s8 x, s8 y, s32 out_action, s32 out_target_x, s32 out_target_y, s32 out_extra, s32 out_score, s8 flag); // fn_006c6a30
-    MatchPl *find_interceptor(MatchPl *, s32, s32, s32, s32, s32, s32, s32, s32); // fn_006c87e0
+    MatchPl *find_interceptor(MatchPl *, s32, s32, s32, s32, s32, Block96 *out_move, s32, s32); // fn_006c87e0
     MatchPl *attempt_pass_to_square(s32 x, s8 y); // fn_006c9cd0
     u8 is_shot_action(s32 action); // fn_006cb650
     s16 get_direction_to_square(s8 from_x, s8 from_y, s8 to_x, s8 to_y); // fn_006cb6c0
@@ -7267,7 +7675,7 @@ struct MatchEng {
     void take_player_off_square(MatchPl *player, s8 replace_mode); // fn_006cdd50
     void clear_set_piece_keeper(u32); // fn_006ce0f0
     MatchPl *get_goalkeeper(s32 team); // fn_006ce110
-    u32 get_match_score(s8 team, s32 own_goals, s32 other_goals, s32 is_behind_on_aggregate, s32 is_second_leg, s32 away_goals_apply, s8 add_away_bonus); // fn_006ce310
+    u32 get_match_score(s8 team, s32 own_goals, s32 other_goals, Block119 *is_behind_on_aggregate, s32 is_second_leg, Block77 *away_goals_apply, s8 add_away_bonus); // fn_006ce310
     u32 update_period_statistics(s16 minute); // fn_006ce460
     u32 calculate_territory_percentages(u8); // fn_006ce9c0
     MatchPl *pick_set_piece_taker(s32 team, s32 restart_kind, Person *excluded); // fn_006ceb90
@@ -7285,7 +7693,7 @@ struct MatchEng {
     u32 process_pending_injuries(); // fn_006d0b60
     u32 pick_man_of_match(); // fn_006d0f80
     void push_strong_players_forward(s8 team); // fn_006d10a0
-    void process_fouls(u32 player); // fn_006d1210
+    void process_fouls(MatchPl *player); // fn_006d1210
     void build_pitch_snapshot(s32 snapshot); // fn_006d1770
     u32 is_extra_time_allowed(); // fn_006d4250
     u8 is_friendly_match(); // fn_006d4280
@@ -7304,7 +7712,7 @@ struct MatchEng {
 };
 struct MatchEng2 {
     s8 field_0;
-    s8 field_1;
+    s8 event_team_side;
     s8 field_2;
     s8 field_3;
     s8 field_4;
@@ -7319,7 +7727,7 @@ struct MatchEng2 {
     s32 field_2d68;
     u8 unknown_2d6c[64];
     s32 field_2dac;
-    s8 field_2db0;
+    s8 speed_setting;
     u8 unknown_2db1[6569];
     u8 field_475a;
     u8 field_475b;
@@ -7333,15 +7741,15 @@ struct MatchEng2 {
     void record_pending_foul(s32, MatchPl *, MatchPl *, s32, s32, s32, s32, s32, s32); // fn_006bb9a0
     MatchEng2 *init_match_events(s8 play_sound); // fn_006d5bf0
     u32 replace_last_event(s32 event_id, MatchEng *engine, s32 player, s32 team, s32 other_player, s32 other_team, s32 extra); // fn_006d5d00
-    s16 pick_event_variant(s32 event_record, u32 conditions, s8 match_type); // fn_006d5d80
-    s16 combine_with_previous_event(s32 event_record, MatchEng *engine); // fn_006d60b0
+    s16 pick_event_variant(Block13 *event_record, u32 conditions, s8 match_type); // fn_006d5d80
+    s16 combine_with_previous_event(Block13 *event_record, MatchEng *engine); // fn_006d60b0
     s32 add_match_event(s16 event_id, MatchEng *engine, s8 player, s8 team, s8 other_player, s8 other_team, s32 extra); // fn_006d6f70
     s32 add_team_match_event(s32 event_id, MatchEng *engine, s32 player, s32 team, s32 extra); // fn_007002f0
 };
 struct MatchEvents {
     u8 unknown_0[5];
     s8 field_5;
-    s16 field_6;
+    s16 highlight_count;
     s16 field_8;
     s16 field_a;
     s16 line_count;
@@ -7350,10 +7758,10 @@ struct MatchEvents {
     s32 field_2d6c[16];
     s32 field_2dac;
     u8 field_2db0;
-    s32 get_next_commentary_line(s32 out_text); // fn_006d78b0
-    u32 show_commentary_line(s32, TacticsScreens2 *, s32, s16, s32, s8, s16, s32); // fn_006d7b00
+    CommentaryLine *get_next_commentary_line(s32 out_text); // fn_006d78b0
+    u32 show_commentary_line(Block113 *record, TacticsScreens2 *, s32, s16, s32, s8, s16, s32); // fn_006d7b00
     u8 is_commentary_finished(s32 widgets); // fn_006d8c70
-    char *format_commentary_text(s32, TacticsScreens2 *, s32, s16); // fn_006d8d10
+    char *format_commentary_text(CommentaryEvent *record, TacticsScreens2 *, s32, s16); // fn_006d8d10
     u8 save_highlight_events(s32 highlight, s8 is_human); // fn_006d98b0
     u8 load_highlight_events(s32 highlight); // fn_006d9c40
 };
@@ -7362,24 +7770,24 @@ struct MatchMan {
     s16 field_2;
     s16 field_4;
     Person *field_6;
-    s32 field_a;
-    s32 field_e;
-    MatchEng *field_12;
+    Person *field_a;
+    Person *field_e;
+    MatchEng *match_engine;
     s8 field_16;
     s8 field_17;
-    s8 field_18;
+    s8 team_side;
     s8 field_19;
     s8 field_1a;
-    Person *field_1b;
-    NonPlayer *field_1f;
-    MatchPl *field_23;
+    Person *manager;
+    NonPlayer *manager_attributes;
+    MatchPl *match_players;
     s32 field_27;
-    Formation *field_2b;
+    Formation *formation;
     Club *club;
-    Club *field_33;
+    Club *opponent_club;
     Preferences *field_37;
     Person *field_3b;
-    s8 set_up_match_manager(MatchEng *, Person *, s32, MatchPl *, s8, s32, s32, Preferences *, s32); // fn_006db500
+    s8 set_up_match_manager(MatchEng *, Person *, s32, MatchPl *, s8, Club *club, Club *opponent, Preferences *, s32); // fn_006db500
     Club *get_preset_tactic(); // fn_006dbb10
     s8 count_available_players(); // fn_006dbb80
     s8 select_match_squad(Club *opponent, s32 mode); // fn_006dbc50
@@ -7394,8 +7802,8 @@ struct MatchMan {
     MatchPl *find_squad_player(Person *person); // fn_006e1cd0
 };
 struct MatchOfficial {
-    MatchEng *field_0;
-    s32 official;
+    MatchEng *match_engine;
+    OfficialProfile *official;
     s16 rating_points;
     u8 unknown_a[13];
     s8 field_17;
@@ -7461,7 +7869,7 @@ struct MatchOfficial {
     s16 field_1ba;
     s16 field_1bc;
     MatchOfficial *construct_match_official(); // fn_006e9460
-    MatchEng *set_up_match_official(MatchEng *engine, s32 referee); // fn_006e9470
+    MatchEng *set_up_match_official(MatchEng *engine, OfficialProfile *referee); // fn_006e9470
     u8 judge_offside(MatchPl *player, s16 action, s32 out_decision, s32 out_delay); // fn_006e9540
     void judge_tackle_foul(MatchPl *tackler, s32 decision, s8 reason, s8 severity, s8 is_penalised, s32 out_delay); // fn_006e9630
     u8 judge_foul_attempt(MatchPl *fouled, MatchPl *fouler, s8 action, s8 extra, s32 out_decision, s32 out_severity, s32 out_was_unnoticed); // fn_006e9820
@@ -7569,14 +7977,14 @@ struct MatchPl {
     s8 rating;
     u8 unknown_18[1];
     s8 position_slot;
-    s8 field_1a;
+    s8 saved_position_slot;
     s8 field_1b;
     s8 is_injured;
-    s8 field_1d;
+    s8 has_pending_injury;
     s8 field_1e;
     s8 minute_came_on;
     s8 minute_went_off;
-    s8 field_21;
+    s8 removal_minute;
     s8 injury_minute;
     s8 field_23;
     s8 yellow_cards;
@@ -7594,8 +8002,8 @@ struct MatchPl {
     s16 match_mood;
     s16 field_33;
     s16 rating_points;
-    s16 field_37;
-    s16 field_39;
+    s16 position_fit_adjustment;
+    s16 shot_power;
     s16 match_ability;
     s16 field_3d;
     s16 field_3f;
@@ -7604,25 +8012,25 @@ struct MatchPl {
     s32 field_45[2];
     float condition;
     float restored_condition;
-    MatchPl *field_55;
-    float field_59;
+    MatchPl *injured_by_player;
+    float condition_recovery;
     u8 unknown_5d[12];
     Person *person;
     Player *player;
-    float field_71;
+    float match_acceleration;
     float match_aggression;
-    float field_79;
+    float match_agility;
     float match_anticipation;
-    float field_81;
-    float field_85;
-    float field_89;
+    float match_balance;
+    float match_bravery;
+    float match_corners;
     float match_crossing;
     float match_decisions;
     float match_dribbling;
     float match_finishing;
     float match_flair;
-    float field_a1;
-    float field_a5;
+    float match_free_kicks;
+    float match_handling;
     float match_heading;
     float match_jumping;
     float field_b1;
@@ -7631,24 +8039,24 @@ struct MatchPl {
     float field_bd;
     float match_pace;
     float match_passing;
-    float field_c9;
+    float match_penalties;
     float match_positioning;
-    float field_d1;
+    float match_reflexes;
     float match_stamina;
-    float field_d9;
-    float field_dd;
+    float match_strength;
+    float match_tackling;
     float match_teamwork;
-    float field_e5;
-    float field_e9;
+    float match_technique;
+    float match_throw_ins;
     float field_ed;
     float match_vision;
     float match_work_rate;
-    Club *field_f9;
+    Club *club;
     s8 has_been_praised;
     u8 unknown_fe[1];
     s8 field_ff;
     s8 field_100;
-    s8 field_101;
+    s8 marker_count;
     s8 pitch_column;
     s8 pitch_row;
     s8 field_104;
@@ -7659,7 +8067,7 @@ struct MatchPl {
     s8 field_109;
     s8 field_10a;
     s8 field_10b;
-    s8 field_10c;
+    s8 turn_range;
     s8 field_10d;
     s8 field_10e;
     s8 field_10f;
@@ -7694,8 +8102,8 @@ struct MatchPl {
     s16 field_13e;
     s16 field_140;
     s16 field_142;
-    s16 field_144;
-    s16 field_146;
+    s16 jumping_skill;
+    s16 finishing_skill;
     s16 field_148;
     s16 field_14a;
     s16 field_14c;
@@ -7738,12 +8146,12 @@ struct MatchPl {
     s16 field_196;
     s16 current_action;
     s16 facing_direction;
-    s16 field_19c;
-    s32 match_engine;
+    s16 confidence;
+    MatchEng *match_engine;
     float composure;
-    MatchPl *field_1a6;
+    MatchPl *last_fouled_player;
     MatchPl *field_1aa;
-    MatchPl *field_1ae[2128];
+    MatchPl *markers[2128];
     u8 unknown_22ee[3];
     s8 field_22f1;
     u8 unknown_22f2[27573];
@@ -7798,7 +8206,7 @@ struct MatchPl {
     void set_last_touch_team(u8); // fn_007003b0
     u8 get_restart_type(); // fn_00700400
     MatchEng2 *get_event_log(); // fn_00700410
-    u32 roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot_kind, s32 out_miss_reason, s32 out_touched); // fn_00700420
+    u32 roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot_kind, s32 out_miss_reason, SaveTouchResult *out_touched); // fn_00700420
     s16 roll_shot_power(s32 shot_kind, s32 out_commentary_id); // fn_00700bd0
     s32 resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_chance, MatchPl *assist_player, MatchPl *extra_player); // fn_00702050
     void add_unowned_match_event(u32, MatchEng *, u32, u32); // fn_0070a860
@@ -7822,8 +8230,8 @@ struct MatchPl {
     u8 is_square_in_shot_path(s32 column, s32 row); // fn_00713d90
     u8 check_turn_to_square(s16 action, s32 column, s32 row, s8 aim_column, s8 aim_row, float pressure, s32 out_penalty); // fn_00713e90
     void decide_off_ball_run(s32 unused_flag); // fn_00713fc0
-    u8 has_marker(u32); // fn_00714c60
-    void remove_marker(u32); // fn_00714ca0
+    u8 has_marker(MatchPl *value); // fn_00714c60
+    void remove_marker(MatchPl *target); // fn_00714ca0
     u8 is_ball_in_opponent_half(); // fn_00714d00
     s8 get_team_index(); // fn_00714d30
     void decide_defensive_move(); // fn_00714d40
@@ -7846,11 +8254,11 @@ struct MatchPl {
     s8 has_both_flag_sets(); // fn_00717c70
 };
 struct MatchScreens {
-    s32 field_0;
+    s32 competition_id;
     s32 club_id;
     s32 field_8;
-    s32 field_c;
-    s32 field_10;
+    s32 home_club_id;
+    s32 away_club_id;
     u8 unknown_14[6];
     s8 field_1a;
     u8 unknown_1b[1];
@@ -7878,7 +8286,7 @@ struct MatchScreens {
     s8 field_31;
     s8 minute_came_on;
     s8 field_33;
-    s8 field_34;
+    s8 minutes_played;
     u8 match_rating;
     s16 field_36;
     s16 field_38;
@@ -7898,7 +8306,7 @@ struct MatchScreens {
     u8 unknown_49[182];
     s8 field_ff;
     u8 unknown_100[158];
-    MatchEng *field_19e;
+    MatchEng *match_engine;
     float field_1a2;
     MatchPl *field_1a6;
     u8 unknown_1aa[18];
@@ -7912,7 +8320,7 @@ struct MatchScreens {
     MatchScreens *copy_match_header(MatchScreens *source); // fn_0071df00
 };
 struct MatchStats {
-    char *field_0;
+    char *index_entries;
     s32 field_4;
     s32 next_slots[4];
     s32 state;
@@ -7920,17 +8328,17 @@ struct MatchStats {
     MatchStats *init_match_stats_store(char *save_name, s32 capacity); // fn_00729000
     char *free_index(); // fn_007293c0
     u32 store_match_stats(MatchEng *match, char *record); // fn_007293f0
-    u32 matches_index_entry(s32 index, s32 first_club, s32 second_club, s32 day, s32 year); // fn_00729500
-    u32 read_match_record_2(Club *, s32); // fn_00729600
-    u32 write_match_record_2(Preferences *fixture, char *record, s32 events); // fn_00729820
-    u8 get_record_keep_group(Preferences *fixture, char *record); // fn_00729bd0
-    u32 find_stored_fixture(Club *index, s32 fixture); // fn_00729e30
-    u32 build_match_record(MatchEng *match, char *record, s32 events); // fn_00729ff0
+    u32 matches_index_entry(s32 index, Club *first_club, Club *second_club, s32 day, s32 year); // fn_00729500
+    u32 read_match_record_2(Club *, TacticsScreens2 *buffer); // fn_00729600
+    u32 write_match_record_2(MatchFixture *fixture, char *record, s32 events); // fn_00729820
+    u8 get_record_keep_group(Block229 *fixture, char *record); // fn_00729bd0
+    u32 find_stored_fixture(Club *index, MatchFixture *fixture); // fn_00729e30
+    u32 build_match_record(MatchEng *match, MatchReport *record, s32 events); // fn_00729ff0
     u32 load_match_stats_index(char *save_name); // fn_0072aa80
     u32 save_match_stats_index(char *save_name); // fn_0072adf0
 };
 struct Media {
-    char *field_0;
+    MediaEntry *entries;
     s32 entry_capacity;
     s32 entry_count;
     char *interests;
@@ -7943,67 +8351,67 @@ struct Media {
     Person *pick_random_pundit(Club *club, Person *person); // fn_0072b810
     u32 pick_rival_manager(Club *club); // fn_0072b940
     void add_player_comment_news(Person *person, Club *club, s16 topic); // fn_0072bbf0
-    char *format_player_comment_news(s32 news, s32 full, CompText *text); // fn_0072bd50
-    void report_player_grievance(Person *person, Club *club, s32 topic, s32 detail, Person *other); // fn_0072c1f0
-    void format_grievance_news(s32 news, s32 full, CompText *text); // fn_0072d270
+    char *format_player_comment_news(NewsObject *news, s32 full, CompText *text); // fn_0072bd50
+    void report_player_grievance(Person *person, Club *club, s32 topic, MatchFixture *detail, Person *other); // fn_0072c1f0
+    void format_grievance_news(NewsObject *news, s32 full, CompText *text); // fn_0072d270
     void add_player_response_news(Person *person, Club *club, s32 topic, s8 response); // fn_00732c80
-    char *format_player_response_news(s32 news, s32 full, CompText *text); // fn_00733000
-    void add_manager_comment_news(s32 comment, Preferences *fixture); // fn_00733a60
-    void format_manager_comment_news(s32 news, s32 full, CompText *text); // fn_00733fc0
+    char *format_player_response_news(NewsObject *news, s32 full, CompText *text); // fn_00733000
+    void add_manager_comment_news(MatchIncident *comment, MatchFixture *fixture); // fn_00733a60
+    void format_manager_comment_news(NewsObject *news, s32 full, CompText *text); // fn_00733fc0
     char *get_response_choice_text(s16 topic, s8 choice, char *text, s16 size); // fn_00735160
     u32 has_pending_media_entry(Person *person); // fn_00735780
     u16 find_person_media_topic(Person *person); // fn_007357c0
     u8 has_media_entry(Person *person); // fn_00735840
     u32 choose_manager_response(Person *manager, Person *person, s32 topic); // fn_00735870
-    double rate_player_for_comment(Person *person, Club *club, Club *contract, s16 topic, s8 response, float penalty); // fn_00736720
-    s32 apply_comment_reaction(Club *club, s32 topic, s32 effects, float rating, float response, s16 fan_change, Person *person); // fn_00736c00
+    double rate_player_for_comment(Person *person, Club *club, StaffContracts *contract, s16 topic, s8 response, float penalty); // fn_00736720
+    StaffContracts *apply_comment_reaction(Club *club, s32 topic, s32 effects, float rating, float response, s16 fan_change, Person *person); // fn_00736c00
     u32 change_fan_confidence(Club *club, Person *person, s16 topic, s16 change, s8 response); // fn_00738340
     u32 change_board_confidence(Club *club, Person *person, s16 topic, s16 change, s8 response, s32 reset); // fn_007386f0
-    void format_confidence_news(s32 news, s32 full, CompText *text); // fn_00738d50
+    void format_confidence_news(NewsObject *news, s32 full, CompText *text); // fn_00738d50
     void apply_club_response_effects(Club *club, s32 topic, s32 response, Person *person); // fn_0073e870
     void apply_player_response_effects(Person *person, Club *club, s32 topic, s32 response); // fn_00741020
     void add_transfer_rumour_reaction(Person *person, Club *club, s8 topic, s16 detail); // fn_00743370
-    char *format_agent_statement_news(s32 news, s32 full, CompText *text); // fn_007435a0
+    char *format_agent_statement_news(NewsObject *news, s32 full, CompText *text); // fn_007435a0
     void add_player_quoted_news(Person *person, Club *club, s32 topic, s8 response); // fn_00743a50
-    char *format_player_quoted_news(s32 news, s32 full, CompText *text); // fn_00743d30
-    void add_player_praise_news(Person *person, s32 club, s8 reason, Person *other); // fn_00744240
-    void format_player_praise_news(s32 news, s32 full, CompText *text); // fn_00744f80
+    char *format_player_quoted_news(NewsObject *news, s32 full, CompText *text); // fn_00743d30
+    void add_player_praise_news(Person *person, Club *club, s8 reason, Person *other); // fn_00744240
+    void format_player_praise_news(NewsObject *news, s32 full, CompText *text); // fn_00744f80
     void report_club_finances(Club *); // fn_0074ae60
-    char *format_club_finance_news(s32 news, s32 full, CompText *text); // fn_0074af60
-    void ask_manager_for_comment(Club *club, s8 topic, Person *person, Preferences *fixture, s8 flag, s32 detail); // fn_0074b060
-    void format_press_question_news(s32 news, s32 full, CompText *text); // fn_0074bbd0
+    char *format_club_finance_news(NewsObject *news, s32 full, CompText *text); // fn_0074af60
+    void ask_manager_for_comment(Club *club, s8 topic, Person *person, MatchSummary *fixture, s8 flag, s32 detail); // fn_0074b060
+    void format_press_question_news(NewsObject *news, s32 full, CompText *text); // fn_0074bbd0
     void add_transfer_bid_interest(Person *person, Club *club, Club *fee, double wage_factor); // fn_00754740
     void remove_transfer_interests(Person *person); // fn_007549b0
     void update_transfer_interests(); // fn_00754a30
     void apply_squad_reaction(s16 topic, Person *person, Club *club, s32 rival_clubs, s8 rival_count); // fn_00755340
-    void format_transfer_rumour_news(s32 news, s32 full, CompText *text); // fn_00755860
-    void add_match_incident_news(Person *person, Club *club, Preferences *fixture); // fn_007570b0
-    void format_match_incident_news(s32 news, s32 full, CompText *text); // fn_007572a0
+    void format_transfer_rumour_news(NewsObject *news, s32 full, CompText *text); // fn_00755860
+    void add_match_incident_news(Person *person, Club *club, MatchFixture *fixture); // fn_007570b0
+    void format_match_incident_news(NewsObject *news, s32 full, CompText *text); // fn_007572a0
     void add_media_entry(Person *person, Club *club, s32 kind, s32 topic, s32 response); // fn_00757a50
     void purge_old_media_entries(); // fn_00757c70
     u32 find_media_entry(Person *person, Club *club, s32 kind, s32 topic, s32 since); // fn_00757da0
     void unsettle_teammates(Person *person, Club *club, Club *other_club, u32 response); // fn_00758010
     void apply_departure_reaction(Person *person, Club *club, Club *new_club, s8 response); // fn_00758200
     void add_manager_criticism_news(Club *club, Person *person, s8 topic, s8 response, s16 detail, s8 is_flagged); // fn_00758de0
-    void format_manager_outburst_news(s32 news, s32 full, CompText *text); // fn_00758fe0
-    u32 add_player_clash_news(Person *offender, Person *victim, Preferences *fixture); // fn_00759610
-    char *format_player_clash_news(s32 news, s32 full, CompText *text); // fn_00759a10
+    void format_manager_outburst_news(NewsObject *news, s32 full, CompText *text); // fn_00758fe0
+    u32 add_player_clash_news(Person *offender, Person *victim, MatchFixture *fixture); // fn_00759610
+    char *format_player_clash_news(NewsObject *news, s32 full, CompText *text); // fn_00759a10
     void apply_clash_response(Person *person, Club *club, Club *other_club, s8 response); // fn_0075a340
     void add_player_plea_news(Person *person, s32 follow_up); // fn_0075a640
-    void format_player_plea_news(s32 news, s32 full, CompText *text); // fn_0075a940
+    void format_player_plea_news(NewsObject *news, s32 full, CompText *text); // fn_0075a940
     void apply_plea_response(Person *person, Club *club, s8 response); // fn_0075b440
     void add_signing_reaction_news(Person *person, Club *club, s8 source, s8 detail, Person *spokesman); // fn_0075b6e0
-    void format_signing_reaction_news(s32 news, s32 full, CompText *text); // fn_0075b9c0
+    void format_signing_reaction_news(NewsObject *news, s32 full, CompText *text); // fn_0075b9c0
     void add_trophy_win_news(Club *club, Competition *competition, s8 kind); // fn_0075c390
-    char *format_trophy_win_news(s32 news, s32 full, CompText *text); // fn_0075c5a0
+    char *format_trophy_win_news(NewsObject *news, s32 full, CompText *text); // fn_0075c5a0
     void add_departure_comment_news(Club *club, Club *other_club, Person *leaver, Person *key_player); // fn_0075cfc0
-    void format_departure_comment_news(s32 news, s32 full, CompText *text); // fn_0075d210
+    void format_departure_comment_news(NewsObject *news, s32 full, CompText *text); // fn_0075d210
 };
 struct Menubar {
     s8 field_0;
-    s32 field_1;
+    MatchDay *title;
     s8 field_5;
-    Person *field_6;
+    Person *expiry_time;
     s16 field_a;
     s8 field_c;
     u8 unknown_d[199];
@@ -8013,8 +8421,8 @@ struct Menubar {
     s8 field_d9;
     Person *field_da;
     Person *field_de;
-    MatchDay *field_e2;
-    Club *field_e6;
+    MatchDay *match_day;
+    Club *club;
     s32 field_ea;
     s32 field_ee;
     s32 field_f2;
@@ -8028,13 +8436,13 @@ struct MiniCup {
     s16 team_count;
     s8 year;
     u8 unknown_41[102];
-    s32 field_a7;
+    s32 entrant_list;
     u8 unknown_ab[11];
     s32 field_b6;
     s16 field_ba;
     MiniCup *delete_this(u32); // fn_00765e10
     void free_mini_cup(); // fn_00765ea0
-    u32 get_round_schedule(s8 round, s32 stage_count, s32 first_stage, s32 has_replays); // fn_00765f70
+    ScheduledRound2 *get_round_schedule(s8 round, s32 stage_count, s32 first_stage, s32 has_replays); // fn_00765f70
     u32 set_up_entrants(s32 club_ids); // fn_00766290
     s32 load_extra_data(char *file); // fn_00766380
 };
@@ -8061,7 +8469,7 @@ struct MiniLeague {
     void save_extra_data(char *file); // fn_007664c0
     MiniLeague *delete_this(u32); // fn_007667e0
     void free_mini_league(); // fn_007668f0
-    u32 get_round_schedule(s8 round, s32 stage_count, s32 first_stage, s32 has_replays); // fn_00766970
+    Row65_218 *get_round_schedule(s8 round, s32 stage_count, s32 first_stage, s32 has_replays); // fn_00766970
     s32 load_extra_data(char *file); // fn_00766cf0
     void save_extra_data_2(char *file); // fn_00766d90
     u32 set_up_rules_2(); // fn_00766db0
@@ -8070,7 +8478,7 @@ struct MonthAward {
     u8 unknown_0[4];
     s8 field_4;
     Club *competition;
-    Competition *field_9;
+    Competition *division;
     s32 field_d;
     s32 field_11;
     s16 field_15;
@@ -8079,7 +8487,7 @@ struct MonthAward {
     u8 unknown_1d[9];
     s16 field_26;
     u8 unknown_28[121];
-    s8 field_a1;
+    s8 winner_count;
     MonthAward *delete_month_award(u32); // fn_00766f20
     void destroy_month_award(); // fn_00766f40
     u32 load_winners(char *file); // fn_00766f50
@@ -8091,18 +8499,18 @@ struct MonthAward {
     char *format_award_news(NewsObject *news, CompText *text, s32 full); // fn_00767580
 };
 struct MonthRatings {
-    char *field_0;
-    s32 field_4;
+    char *entries;
+    s32 entry_count;
     s32 field_8;
-    s8 field_c;
-    s16 field_d;
+    s8 month;
+    s16 year;
     u32 *init_month_ratings(char *); // fn_00767af0
     u32 load_from_disk(char *file); // fn_00767b20
     void save_to_disk(char *file); // fn_00767d60
-    void add_match_ratings(u32 fixture, s32 match); // fn_00767ee0
+    void add_match_ratings(MatchFixture *fixture, s32 match); // fn_00767ee0
     void reset_for_month(u8, u16); // fn_00767f60
     void add_player_rating(s32 match_player); // fn_00767fa0
-    u32 find_best_rated(s32 division_id, s32 age_limit); // fn_00768130
+    PlayerRatingTally *find_best_rated(s32 division_id, s32 age_limit); // fn_00768130
 };
 struct Nation {
     s32 id;
@@ -8142,8 +8550,8 @@ struct Nation {
 struct NationAwards {
     char *field_0;
     char *awards;
-    s16 field_8;
-    MonthRatings *field_a;
+    s16 award_count;
+    MonthRatings *month_ratings;
     Nation *nation;
     u8 unknown_12[1];
     s32 field_13;
@@ -8168,16 +8576,16 @@ struct NationAwards {
     NationAwards *init_nation_awards(); // fn_00768290
     char *free_nation_awards(); // fn_007682b0
     void update_month_ratings(Date *); // fn_00768310
-    void award_top_three_scorers(Date *date, Club *award, s32 ratings, s32 first_filter, s32 second_filter, s32 third_filter, s32 fourth_filter, s32 fifth_filter, s32 stat_kind, s32 sixth_filter); // fn_007683c0
-    s32 award_top_three_rated(Date *date, Club *award, YearRatings3 *ratings, s32 first_filter, s32 second_filter, s32 third_filter, LinkedList *seen_list); // fn_00768720
-    void award_top_three_managers(Date *date, Club *award, s32 competition_id); // fn_00768940
+    void award_top_three_scorers(Date *date, Club *award, YearRatings2 *ratings, s32 first_filter, s32 second_filter, s32 third_filter, s32 fourth_filter, s32 fifth_filter, s32 stat_kind, s32 sixth_filter); // fn_007683c0
+    s32 award_top_three_rated(Date *date, YearAward *award, YearRatings3 *ratings, s32 first_filter, s32 second_filter, s32 third_filter, LinkedList *seen_list); // fn_00768720
+    void award_top_three_managers(Date *date, MonthAward *award, s32 competition_id); // fn_00768940
     s32 award_from_shortlist(Date *date, YearAward *award); // fn_00768b20
     void award_best_competition_players(s32 competition_id, Date *date, Club *award, s32 age_limit, s32 position_mask, s32 stat_kind, s32 nation_id, s32 club_nation_id, s32 excluded_nation_id, s32 home_nation_id); // fn_00768cf0
     void award_competition_players(s32 competition_id, s32 date, YearAward *award, s8 age_limit, s16 position_mask, s8 stat_kind); // fn_007690c0
     void award_season_best(Date *date, Club *award, s32 club_nation_id, s32 nation_id, s32 excluded_nation_id, s32 home_nation_id, s8 age_limit, u16 position_mask, s32 stat_kind); // fn_00769380
     void award_league_team(s32 competition_id, Club *team_award); // fn_007698f0
-    s16 award_competition_team(u32 competition_id, Club *award); // fn_00769af0
-    u32 load_from_file(char *file); // fn_0076a280
+    s16 award_competition_team(u32 competition_id, MonthAward *award); // fn_00769af0
+    MonthRatings *load_from_file(char *file); // fn_0076a280
     void save_to_file(char *file); // fn_0076a380
     void give_nir_awards_on_date(Date *date); // fn_00793460
     void give_norway_awards_on_date(Date *date); // fn_007942c0
@@ -8197,29 +8605,29 @@ struct NationAwards {
     void present_awards_on_date(s32 date); // fn_0092fdf0
 };
 struct NationalTeams {
-    LinkedList *field_0;
-    s32 nation_records;
+    LinkedList *team_entries;
+    NationCompetitionSlot *nation_records;
     char *nation_competitions;
     char *senior_candidates;
     char *youth_candidates;
-    s32 field_14;
-    s32 field_18;
-    FifaRankings *field_1c;
+    s32 senior_candidate_count;
+    s32 youth_candidate_count;
+    FifaRankings *fifa_rankings;
     char *release_records;
     char *pending_fixtures;
     s16 year;
     u8 unknown_2a[12];
-    char *field_36;
+    char *nation_squad_flags;
     void set_up_nation_squads(); // fn_0076a840
     void rank_national_candidates(); // fn_0076abf0
     void update_national_teams(Date *today); // fn_0076b100
-    u32 record_international_match(Preferences *fixture, char *match); // fn_0076b600
-    void call_up_for_fixture(s32 fixture); // fn_0076bab0
+    u32 record_international_match(MatchFixture *fixture, char *match); // fn_0076b600
+    void call_up_for_fixture(ScheduledMatch *fixture); // fn_0076bab0
     u32 remove_duplicate_picks(Nation *nation); // fn_0076c060
     void mark_squad_picked(u32 *, s32); // fn_0076c0f0
-    Person *select_national_squad(Nation *nation, s8 team_type, Date *date, s32 fixture, s32 is_forced); // fn_0076c120
-    void get_squad_limits(s32 fixture, s8 team_type, s32 squad_limit, s32 second_limit); // fn_0076d430
-    LinkedList *find_nearby_opponents(Club *club, u32 fixture); // fn_0076d560
+    Person *select_national_squad(Nation *nation, s8 team_type, Date *date, ScheduledMatch *fixture, s32 is_forced); // fn_0076c120
+    void get_squad_limits(ScheduledMatch *fixture, s8 team_type, s32 squad_limit, s32 second_limit); // fn_0076d430
+    LinkedList *find_nearby_opponents(Club *club, ScheduledMatch *fixture); // fn_0076d560
     s8 get_squad_type(Club *club, s32 is_second_team); // fn_0076d780
     u8 is_squad_confirmed(u32, u32); // fn_0076d7b0
     void clear_squad_confirmed(u32 *, u32); // fn_0076d7e0
@@ -8228,20 +8636,20 @@ struct NationalTeams {
     u32 is_squad_picked(Nation *, u32); // fn_0076e010
     u32 get_squad_record(u32, u32); // fn_0076e040
     s8 get_person_squad_type(Person *person); // fn_0076e070
-    void add_club_call_up_news(Club *team, s32 is_youth, s32 fixture, s32 competition_id, s32 is_announcement, LinkedList *opponents, s8 opponent_total); // fn_0076e0b0
-    char *format_club_call_up_news(s32 news, s32 full, CompText *text); // fn_0076e3b0
-    Person *add_squad_request_news(Club *team, s32 is_youth, s32 fixture); // fn_0076f1a0
-    char *format_squad_request_news(s32 news, s32 full, CompText *text); // fn_0076f370
-    u32 add_dropped_player_news(Person *person, Nation *nation, s8 squad_type); // fn_0076f7d0
-    void format_dropped_player_news(s32 news, s32 full, CompText *text); // fn_0076fa40
-    u32 add_call_up_news(Person *person, Nation *nation, s8 squad_type); // fn_0076fd10
-    void format_call_up_news(s32 news, s32 full, CompText *text); // fn_0076ff40
+    void add_club_call_up_news(Club *team, s32 is_youth, ScheduledMatch *fixture, s32 competition_id, s32 is_announcement, LinkedList *opponents, s8 opponent_total); // fn_0076e0b0
+    char *format_club_call_up_news(NewsObject *news, s32 full, CompText *text); // fn_0076e3b0
+    Person *add_squad_request_news(Club *team, s32 is_youth, ScheduledMatch *fixture); // fn_0076f1a0
+    char *format_squad_request_news(NewsObject *news, s32 full, CompText *text); // fn_0076f370
+    PersonContract *add_dropped_player_news(Person *person, Nation *nation, s8 squad_type); // fn_0076f7d0
+    void format_dropped_player_news(NewsObject *news, s32 full, CompText *text); // fn_0076fa40
+    PersonContract *add_call_up_news(Person *person, Nation *nation, s8 squad_type); // fn_0076fd10
+    void format_call_up_news(NewsObject *news, s32 full, CompText *text); // fn_0076ff40
     Club *add_withdrawal_news(Person *person, Nation *nation, s8 squad_type, s8 extra_value); // fn_007701f0
-    char *format_withdrawal_news(s32 news, s32 full, CompText *text); // fn_007703f0
-    void report_player_performances(Club *, Preferences *, char *, Person *, s32, s8); // fn_007706c0
-    void format_performance_news(s32 news, s32 full, CompText *text); // fn_00770d20
+    char *format_withdrawal_news(NewsObject *news, s32 full, CompText *text); // fn_007703f0
+    void report_player_performances(Club *, MatchFixture *fixture, char *, Person *, s32, s8); // fn_007706c0
+    void format_performance_news(NewsObject *news, s32 full, CompText *text); // fn_00770d20
     void expire_team_entries(Club *team); // fn_00774f30
-    void expire_competition_entry(s32 competition, s32 team); // fn_00774f90
+    void expire_competition_entry(Competition *competition, Competition *team); // fn_00774f90
     u32 activate_next_competition(Nation *nation); // fn_00775000
     u32 clear_continent_competitions(Continent *continent, s32 is_special); // fn_00775070
     Competition *get_nation_competition(Nation *); // fn_007751e0
@@ -8258,21 +8666,21 @@ struct NationalTeams {
     Club *add_to_squad(Nation *nation, s8 squad_type, Person *person); // fn_00776250
     s32 load_from_file(char *file); // fn_007763b0
     s32 save_to_file(char *file); // fn_00776a20
-    u32 can_release_for_fixture(s32 fixture); // fn_00776fc0
-    void record_club_release(Club *team, s32 is_youth, s32 fixture); // fn_007771c0
+    u32 can_release_for_fixture(MatchFixture *fixture); // fn_00776fc0
+    void record_club_release(Club *team, s32 is_youth, ScheduledMatch *fixture); // fn_007771c0
     void remove_old_releases(); // fn_007774b0
     void mark_clubs_with_fixtures(Date *date); // fn_007775c0
     u32 postpone_depleted_matches(Date *date); // fn_007777e0
     void queue_qualification(Club *team, Competition *competition); // fn_007779b0
     void announce_qualifications(); // fn_007779e0
-    char *format_qualification_news_2(s32 news, s32 full, CompText *text); // fn_00777ca0
+    char *format_qualification_news_2(NewsObject *news, s32 full, CompText *text); // fn_00777ca0
 };
 struct NewTransferRuleScreens {
-    char *field_0;
+    char *sockets;
     u32 field_4;
     u32 field_8;
     u8 unknown_c[1198];
-    s16 field_4ba;
+    s16 server_socket;
     u8 unknown_4bc[800162];
     s32 field_c3a5e;
     u8 unknown_c3a62[4];
@@ -8287,7 +8695,7 @@ struct NewTransferRuleScreens {
     u32 send_all(s16 idx, s32 data, s32 length); // fn_008ae8d0
 };
 struct NewsObject {
-    char *field_0;
+    char *news_items;
     s32 field_4;
     char *human_news;
     s32 field_c;
@@ -8296,7 +8704,7 @@ struct NewsObject {
     s8 field_cc;
     s32 set_value(s32 index, s32 value); // fn_00785790
     s32 get_value(s32 index); // fn_00785830
-    u32 set_text_value(s8 slot, s32 string, s32 next_slot); // fn_007858c0
+    u32 set_text_value(s8 slot, PersonName *string, s32 next_slot); // fn_007858c0
     NewsObject *load_or_create_news(char *file); // fn_00785b20
     char *free_news(); // fn_00785d00
     s32 deliver_news(char *news, Person *person, s32 unused); // fn_00785d40
@@ -8310,7 +8718,7 @@ struct NewsObject {
     Club *send_to_competition(char *news, Competition *competition); // fn_00786860
     NewsObject2 *collect_person_news(Person *person, s32 found_count, s8 category); // fn_00786960
     u32 find_news(Person *person, s32 news_id, NewsObject2 *found_item); // fn_00786b70
-    u32 set_news_value(Person *person, s32 news_id, s32 slot, s32 value, s32 item); // fn_00786d30
+    u32 set_news_value(Person *person, s32 news_id, s32 slot, s32 value, NewsObject2 *item); // fn_00786d30
     u32 count_unread_news(Person *, u8); // fn_00786fe0
     u32 mark_news_read(Person *person, s32 news_id, s32 include_others); // fn_00787140
     u32 has_waiting_news(Person *person, s32 needs_action); // fn_00787350
@@ -8320,8 +8728,8 @@ struct NewsObject {
     u32 save_to_file(char *file); // fn_00787c30
 };
 struct NewsObject2 {
-    s32 field_0;
-    s8 field_4;
+    s32 news_type;
+    s8 is_urgent;
     Club *field_5;
     Club *field_9;
     s32 field_d;
@@ -8350,16 +8758,16 @@ struct NewsObject2 {
     u8 unknown_56[11];
     s32 field_61;
     u8 unknown_65[104];
-    s16 field_cd;
+    s16 news_date;
     s16 field_cf;
     u8 unknown_d1[4];
-    s8 field_d5;
+    s8 time_of_day;
     s32 news_id;
     s32 is_read;
     s8 field_de;
     void format_news_text(Person *reader, CompText *text, s32 is_full, s32 is_quoted); // fn_0077bc80
     s8 get_news_action(Person *reader, char *label, s32 label_size, s32 action); // fn_00782b70
-    void answer_news_automatically(Person *reader, s32 team); // fn_00784100
+    void answer_news_automatically(Person *reader, Club *team); // fn_00784100
     s8 is_blocking_news(Person *reader); // fn_00784eb0
     s8 get_category(); // fn_00785670
     s32 get_text_value(s8 slot, char *output, s32 output_size); // fn_00785a20
@@ -8375,8 +8783,8 @@ struct NirCharity {
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
-    s32 entry_records;
+    EntrantList *entrants;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -8384,7 +8792,7 @@ struct NirCharity {
     Date get_match_date(); // fn_00789280
     NirCharity *delete_this(u8); // fn_00789fb0
     void destroy_cup(); // fn_00789fd0
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0078a0a0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0078a0a0
     u32 choose_charity_teams(); // fn_0078a1e0
     void start_new_season_2(); // fn_0078a410
 };
@@ -8399,14 +8807,14 @@ struct NirCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 field_a7;
+    s32 entrant_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     NirCup *delete_this(u32); // fn_0078a780
     void free_cup_data(); // fn_0078a7a0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078a870
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078a870
     s32 choose_nir_cup_entrants(); // fn_0078ac90
     void start_new_season_2(); // fn_0078ae30
 };
@@ -8429,7 +8837,7 @@ struct NirFirst {
     u32 set_up_rules_2(); // fn_0078afe0
     NirFirst *delete_this(u8); // fn_0078b230
     void destroy_african_nations(); // fn_0078b250
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078b310
+    Row65_218 *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078b310
     u32 set_up_rules_3(); // fn_0078bd70
     void advance_stage(); // fn_0078bfd0
     void start_promotion_playoff(); // fn_0078c0a0
@@ -8453,12 +8861,12 @@ struct NirLgeCup {
     char *set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b, u8 code_c); // fn_0078c670
     NirLgeCup *delete_this(u32); // fn_0078c9d0
     void destroy_group_cup(); // fn_0078c9f0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078cad0
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_0078ceb0
+    Row65_129 *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078cad0
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_0078ceb0
     u32 set_up_rules_2(); // fn_0078d0d0
     void advance_stage(); // fn_0078d330
     s32 create_knockout_stage(); // fn_0078d600
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_0078d9c0
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_0078d9c0
     s32 load_extra_data(char *file); // fn_0078db10
     void rank_entrants(); // fn_0078dcd0
 };
@@ -8470,7 +8878,7 @@ struct NirPrm {
     void set_club_status(Club *club, s8 stage, u8 first_zone, u8 second_zone, u8 third_zone); // fn_0078df40
     NirPrm *delete_this(u32); // fn_0078e280
     void destroy_simple_league(); // fn_0078e2a0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078e330
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078e330
     u32 set_up_rules_2(); // fn_0078ed80
 };
 struct NonPlayer {
@@ -8531,7 +8939,7 @@ struct NorCup {
     void set_club_status(Club *club, s32 mode, s8 code_a, s8 code_b, s8 code_c); // fn_0078efe0
     NorCup *delete_this(u32); // fn_0078f1f0
     void free_cup_data(); // fn_0078f210
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078f2e0
+    Row65_39 *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0078f2e0
     u32 choose_nor_cup_entrants(); // fn_0078f890
     void start_new_season_2(); // fn_0078fb90
 };
@@ -8550,7 +8958,7 @@ struct NorFirst {
     s32 table;
     NorFirst *delete_this(u32); // fn_0078ff60
     void destroy_african_nations(); // fn_0078ff80
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_00790040
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_00790040
     u32 set_up_rules_2(); // fn_00790b00
     void advance_stage(); // fn_00790d50
     void start_promotion_playoff(); // fn_00790e20
@@ -8574,7 +8982,7 @@ struct NorthernIrelandAwards {
 };
 struct NorthernIrelandAwards2 {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -8587,7 +8995,7 @@ struct NorthernIrelandRules {
 };
 struct NorwayAwards {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -8597,16 +9005,16 @@ struct NorwayAwards {
 };
 struct NorwayRules {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 *month_awards;
     u8 unknown_8[1];
     s8 field_9;
-    Nation *field_a;
+    Nation *nation;
     void give_norway_monthly_awards(); // fn_00794430
-    void fill_default_limits(s32 unused_value, s32 limits); // fn_00794740
-    void send_deadline_news(s32 window, s8 deadline_stage, s32 year); // fn_007947d0
+    void fill_default_limits(s32 unused_value, SquadLimits *limits); // fn_00794740
+    void send_deadline_news(Block223 *window, s8 deadline_stage, s32 year); // fn_007947d0
 };
 struct Notes {
-    LinkedList *field_0;
+    LinkedList *notes;
     LinkedList *field_4;
     Notes *set_up_notes(char *save_file); // fn_00794ad0
     void destroy_lists(); // fn_00794ba0
@@ -8626,8 +9034,8 @@ struct Notes {
     char *format_reminder_period(char *out_text, s32 out_size, s8 period); // fn_00795a90
     char *format_reminder_reason(char *out_text, s32 out_size, s8 reason, s8 style); // fn_00795b90
     void send_reminder_news(s32, s32 *); // fn_00795e20
-    void write_reminder_news(s32 news_item, s32 part, CompText *text); // fn_00795f50
-    u8 is_reminder_reason_allowed(s32 manager, Person *person, s8 reason); // fn_00796100
+    void write_reminder_news(NewsObject *news_item, s32 part, CompText *text); // fn_00795f50
+    u8 is_reminder_reason_allowed(ManagerPerson *manager, Person *person, s8 reason); // fn_00796100
 };
 struct OceaniaClubChamp {
     u8 unknown_0[4];
@@ -8668,9 +9076,9 @@ struct OceaniaClubChamp {
     char *entrants;
     s16 field_f2;
     char *delete_this(u8); // fn_00797150
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_00797230
+    Row65_126 *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_00797230
     u32 set_up_rules_2(); // fn_007979b0
-    s32 award_club_outcome(Club *, s8, s8, s32, Preferences *, s32); // fn_00797a90
+    s32 award_club_outcome(Club *, s8, s8, s32, Preferences *, Row1573_418 *extra); // fn_00797a90
     void advance_stage(); // fn_00797df0
     u32 create_oceania_knockout(); // fn_00798050
     void rank_entrants(); // fn_00798640
@@ -8705,42 +9113,42 @@ struct OceaniaNations {
     s8 field_c7;
     u8 unknown_c8[38];
     s32 field_ee;
-    s16 field_f2;
+    s16 club_count;
     void set_club_status(Club *club, s8 stage, u8 first_zone, u8 second_zone, u8 third_zone); // fn_007987a0
     OceaniaNations *delete_this(u32); // fn_00798a80
     void destroy_african_nations(); // fn_00798aa0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_00798b60
-    void write_outcome_news(s32 club_index, s32 round, s8 stage, s32 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_00799300
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_00798b60
+    void write_outcome_news(Club *club_index, s32 round, s8 stage, s32 place, Fixture *match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_00799300
     u32 set_up_rules_2(); // fn_00799690
-    s32 award_club_outcome(Club *club, s8 round, s8 stage, s32 unused, s32 match, s32 extra); // fn_00799760
+    s32 award_club_outcome(Club *club, s8 round, s8 stage, s32 unused, Fixture *match, Row1573_418 *extra); // fn_00799760
     void rank_entrants(); // fn_0079a320
     char *set_club_status_2(Club *club, s8 stage, u8 first_zone, u8 second_zone, u8 third_zone); // fn_0079a490
 };
 struct OfficialsManager {
-    char *field_0;
+    OfficialStats *officials;
     s32 field_4;
     char *field_8;
-    char *nation_officials;
+    Row258 *nation_officials;
     OfficialsManager *set_up_officials(char *save_file); // fn_0079b580
     void free_data(); // fn_0079b800
     u8 load_officials(char *save_file); // fn_0079b850
     u8 save_officials(char *save_file); // fn_0079bb80
     void clear_entries(); // fn_0079bf40
     void prepare_officials(); // fn_0079bf60
-    u8 *copy_official_record(u8 *); // fn_0079c530
+    u8 *copy_official_record(OfficialListEntry *src); // fn_0079c530
     void add_random_officials(s32 count, Nation *nation); // fn_0079c5c0
-    u8 pick_match_official(Preferences *fixture, s32 out_index); // fn_0079c7b0
-    void record_official_match(s32 match_report); // fn_0079ce10
+    u8 pick_match_official(MatchFixture *fixture, s32 out_index); // fn_0079c7b0
+    void record_official_match(OfficialMatchReport *match_report); // fn_0079ce10
     u8 refresh_competition_officials(Competition *competition); // fn_0079cee0
-    void clear_official_stats(u32); // fn_0079d190
-    u16 copy_competition_officials(s32 competition, s32 out_records); // fn_0079d1f0
-    s16 count_competition_officials(s32 competition); // fn_0079d300
-    u8 get_last_official_mark(u32); // fn_0079d3b0
+    void clear_official_stats(OfficialProfile *official); // fn_0079d190
+    u16 copy_competition_officials(Competition *competition, s32 out_records); // fn_0079d1f0
+    s16 count_competition_officials(Competition *competition); // fn_0079d300
+    u8 get_last_official_mark(OfficialProfile *argument); // fn_0079d3b0
     float get_official_rating(u32); // fn_0079d3e0
 };
 struct OldFinlandAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -8748,7 +9156,7 @@ struct OldFinlandAwards {
 };
 struct OldFranceAwards {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     Nation *field_a;
     u8 unknown_e[5];
@@ -8758,15 +9166,15 @@ struct OldFranceAwards {
 };
 struct OldInternationalAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_international_awards(char *save_file); // fn_0079e5f0
+    MonthAward *create_international_awards(char *save_file); // fn_0079e5f0
 };
 struct OldIrelandAwards {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -8776,7 +9184,7 @@ struct Olympics {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    s32 *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 current_stage;
@@ -8807,20 +9215,20 @@ struct Olympics {
     s8 field_c7;
     u8 unknown_c8[38];
     s32 field_ee;
-    s32 field_f2;
+    s32 entrant_count;
     void give_olympic_monthly_awards(); // fn_0079f490
     char *delete_this(u8 flags); // fn_0079f6f0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0079f7d0
-    void write_outcome_news(s32 club_index, s32 round, s8 stage, s32 place, s32 match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0079fea0
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league); // fn_0079f7d0
+    void write_outcome_news(Club *club_index, s32 round, s8 stage, s32 place, Fixture *match, s32 extra, s32 other, s32 data, s32 is_board, CompText *text); // fn_0079fea0
     u32 set_up_rules_2(); // fn_007a0230
-    s32 award_club_outcome(Club *, s8, s8, s32, s32, s32); // fn_007a0300
+    s32 award_club_outcome(Club *, s8, s8, s32, Fixture *preferences_2, Row1573_418 *extra); // fn_007a0300
     void advance_stage(); // fn_007a0540
     void create_olympic_knockout(); // fn_007a07c0
     void rank_entrants(); // fn_007a13e0
     void set_club_status(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place); // fn_007a15d0
 };
 struct Os {
-    void write_physio_report_news(s32 news_item, s32 part, CompText *text); // fn_007a1cd0
+    void write_physio_report_news(NewsObject *news_item, s32 part, CompText *text); // fn_007a1cd0
 };
 struct Person {
     s32 id;
@@ -8939,11 +9347,11 @@ struct Player {
     s8 morale;
 };
 struct PlayerRegen {
-    s32 field_0;
-    char *retirements;
+    s32 nation_club_lists;
+    PendingRetirement *retirements;
     s32 retirement_count;
     s32 retirement_capacity;
-    char *rebirth_queue;
+    Row12_437 *rebirth_queue;
     s32 queue_count;
     s32 queue_capacity;
     char *staff_pool;
@@ -8964,26 +9372,26 @@ struct PlayerRegen {
     Person *find_best_new_staff(Club *); // fn_007a6e60
     s8 place_player_at_club(Person *person, Club *club); // fn_007a6f10
     u32 rate_as_future_staff(Person *person); // fn_007a7150
-    u8 decide_retirement(Person *person, s32 out_record); // fn_007a7310
-    u8 decide_initial_retirement(Person *person, s32 out_record); // fn_007a79c0
+    u8 decide_retirement(Person *person, PendingRetirement *out_record); // fn_007a7310
+    u8 decide_initial_retirement(Person *person, PendingRetirement *out_record); // fn_007a79c0
     s8 get_retirement_flags(Person *person); // fn_007a7eb0
-    u32 find_retirement(Person *person, s32 international_only); // fn_007a7ed0
+    PendingRetirement *find_retirement(Person *person, s32 international_only); // fn_007a7ed0
     void schedule_international_retirement(Person *person, s16 max_days); // fn_007a7f20
-    u8 decide_unused_retirement(Person *person, s32 out_record); // fn_007a8050
+    u8 decide_unused_retirement(Person *person, PendingRetirement *out_record); // fn_007a8050
     void add_pooled_staff(s32 staff_index, s32 nation, s32 extra); // fn_007a81a0
     void remove_pooled_staff(char *staff_index); // fn_007a82b0
     void add_pooled_player(s32 person_index, s32 nation, s32 extra); // fn_007a8350
     void remove_pooled_player(s32 player_index); // fn_007a8470
-    void add_retirement(s32 record); // fn_007a8510
-    void remove_retirement(s32 record); // fn_007a8690
+    void add_retirement(PendingRetirement *record); // fn_007a8510
+    void remove_retirement(PendingRetirement *record); // fn_007a8690
     void queue_person_for_rebirth(s32 entry); // fn_007a87d0
     PlayerRegen *copy_queue_entry(u8 *); // fn_007a8b70
     void send_youth_signing_news(Person *person, Club *club); // fn_007a8ba0
-    void write_youth_signing_news(s32 news_item, s32 part, CompText *text); // fn_007a8eb0
+    void write_youth_signing_news(NewsObject *news_item, s32 part, CompText *text); // fn_007a8eb0
     void send_retirement_news(Person *person, s8 reason, s8 is_expected); // fn_007a92e0
-    void write_retirement_news(s32 news_item, s32 part, CompText *text); // fn_007a9650
+    void write_retirement_news(NewsObject *news_item, s32 part, CompText *text); // fn_007a9650
     void send_retirement_announcement(Person *person, s8 reason); // fn_007aa340
-    char *write_retirement_announcement(s32 news_item, s32 part, CompText *text); // fn_007aa4c0
+    char *write_retirement_announcement(NewsObject *news_item, s32 part, CompText *text); // fn_007aa4c0
     void remove_from_squads(Person *person); // fn_007aace0
     void remove_from_jobs(Person *person); // fn_007aaeb0
     void turn_player_into_staff(Person *person); // fn_007ab340
@@ -9005,8 +9413,8 @@ struct PlayerRegen2 {
     PlayerRegen2 *copy_record(PlayerRegen2 *); // fn_007a8780
 };
 struct PlayerSearch {
-    s32 field_0;
-    s8 field_4;
+    s32 owner_id;
+    s8 priority;
     u8 unknown_5[5];
     s8 search_type;
     u8 unknown_b[1];
@@ -9024,9 +9432,9 @@ struct PlayerSearch {
     u8 unknown_13a[50];
     s32 field_16c;
     char *club_report;
-    Club *field_174;
-    Club *field_178;
-    char *field_17c;
+    Club *scout_first_name;
+    Club *scout_surname;
+    char *scout_common_name;
     s32 scout_index;
     u8 unknown_184[8];
     s32 nation_index;
@@ -9041,7 +9449,7 @@ struct PlayerSearch {
     s32 field_1b1;
     s8 field_1b5;
     u8 unknown_1b6[56];
-    char *results;
+    SearchResultEntry *results;
     s32 result_capacity;
     s32 result_count;
     s32 filters;
@@ -9049,7 +9457,7 @@ struct PlayerSearch {
     Club *field_2a4;
     s32 field_2a8;
     s32 field_2ac;
-    s32 set_owner(s32 person); // fn_007ae570
+    s32 set_owner(Person *person); // fn_007ae570
     u32 set_priority(s8 priority); // fn_007ae640
     u32 set_search_type(u8); // fn_007ae6e0
     u32 set_owner_name(Person *); // fn_007ae780
@@ -9063,7 +9471,7 @@ struct PlayerSearch {
     PlayerSearch *copy_result(PlayerSearch *); // fn_007af580
     u32 is_in_results(Person *person); // fn_007af600
     u32 add_person_result(Person *person); // fn_007af720
-    u32 insert_or_update_result(s32 entry); // fn_007af870
+    u32 insert_or_update_result(SearchResultEntry *entry); // fn_007af870
     u32 rebuild_shortlist_results(); // fn_007afa70
     u32 build_search_results(); // fn_007b0050
     u32 add_club_squad_results(); // fn_007b0e40
@@ -9076,16 +9484,16 @@ struct PlayerSearch {
     s32 load_search_file(char *file_name, s32 is_silent); // fn_007b2bf0
     void set_report_club(s32 club_index); // fn_007b3d50
     u32 update_scouting(); // fn_007b3e20
-    s32 watch_match_players(s32, char *, LinkedList *); // fn_007b5be0
-    void report_on_player(Person *person, s32 out_report, s32 bonus, s8 reason, s32 fixture, char *match_sheet, s8 side); // fn_007b62a0
+    s32 watch_match_players(MatchFixture *played, char *, LinkedList *); // fn_007b5be0
+    void report_on_player(Person *person, MatchRecordSummary *out_report, s32 bonus, s8 reason, MatchFixture *fixture, char *match_sheet, s8 side); // fn_007b62a0
     u32 covers_nation(Nation *nation); // fn_007b7490
     void copy_search(PlayerSearch *source); // fn_007b7690
-    void record_match_appearances(s32 fixture, char *match_sheet); // fn_007bd310
+    void record_match_appearances(MatchFixture *fixture, char *match_sheet); // fn_007bd310
     PlayerSearch2 *get_player_form(Person *person, s32 create); // fn_007bd700
 };
 struct PlayerSearch2 {
-    s32 field_0;
-    s16 field_4;
+    s32 person_id;
+    s16 appearance_count;
     u8 unknown_6[4];
     s8 field_a;
     u8 unknown_b[302];
@@ -9106,14 +9514,14 @@ struct PlayerSearch2 {
     s32 field_2a8;
     s32 field_2ac;
     u32 save_search_file(char *file_name, s32 is_silent); // fn_007b3660
-    u32 get_match_entry(u32); // fn_007bd830
+    PlayedMatch *get_match_entry(u32); // fn_007bd830
     s16 sum_form_goals(); // fn_007bd870
     s16 sum_form_goals_player_search(); // fn_007bd8c0
     s16 sum_form_goals_2(); // fn_007bd910
     double get_average_rating(); // fn_007bd960
 };
 struct PlayerStats {
-    s32 field_0;
+    FileLlist *season_history_file;
     char *area_stats;
     s32 field_8;
     s32 field_c;
@@ -9133,13 +9541,13 @@ struct PlayerStats {
     s32 language_count;
     PlayerStats *init_player_stats(char *save_path); // fn_007bfd50
     char *free_player_stats(); // fn_007c0d00
-    u32 archive_club_stats(s32 club_block); // fn_007c1350
+    u32 archive_club_stats(Block151 *club_block); // fn_007c1350
     u32 get_stats_area_name(s32 area, char *out_text, s32 size); // fn_007c14b0
     u32 format_recent_ratings(Player *player, char *out_text, s32 size); // fn_007c1660
     s8 get_recent_form_rating(Player *player); // fn_007c1950
     float get_last_rating(Player *player); // fn_007c1a60
     u32 get_stat_column_name(s32 column, char *out_text, s32 size); // fn_007c1b20
-    u32 format_career_stat(s32 stats, s8 column, char *out_text, s32 size, s32 show_substitutes, s32 show_total, s32 show_zero); // fn_007c3060
+    u32 format_career_stat(CareerStatTotals *stats, s8 column, char *out_text, s32 size, s32 show_substitutes, s32 show_total, s32 show_zero); // fn_007c3060
     s16 count_club_appearances(Person *person, Club *club); // fn_007c3a40
     s16 count_club_appearances_2(Person *person, Club *club); // fn_007c3bb0
     s16 count_career_appearances(Person *person); // fn_007c3d20
@@ -9159,7 +9567,7 @@ struct PlayerStats2 {
     FileLlist2 *field_0;
     s32 area_stats;
     s32 field_8;
-    s32 field_c;
+    s32 area_stats_count;
     double rating_total;
     double rating_count;
     double field_20;
@@ -9167,23 +9575,23 @@ struct PlayerStats2 {
     s32 season_records;
     u8 unknown_34[4];
     s32 field_38;
-    u32 record_match_stats(s32 fixture, char *match_sheet); // fn_007c0d70
+    u32 record_match_stats(MatchFixture *fixture, char *match_sheet); // fn_007c0d70
     float get_weighted_stat(Player *player, s8 area, s8 column, float default_value); // fn_007c1e30
-    float get_stat_value(s32 stats, s8 column, float padding_value); // fn_007c2150
+    float get_stat_value(StatTotals *stats, s8 column, float padding_value); // fn_007c2150
     u32 format_player_stat(Player *player, s32 area, s32 column, char *out_text, s32 size, s32 show_substitutes, s32 show_total, s32 show_zero); // fn_007c25b0
-    u32 format_stat_value(s32 stats, s8 column, char *out_text, s32 size, s32 show_substitutes, s32 show_total, s32 show_zero); // fn_007c2750
+    u32 format_stat_value(PlayerStatTotals *stats, s8 column, char *out_text, s32 size, s32 show_substitutes, s32 show_total, s32 show_zero); // fn_007c2750
     u32 get_area_stats(Player *player, s8 area); // fn_007c3920
     s32 build_stats_history(Person *person, s32 out_count); // fn_007c3e40
-    s32 create_area_stats(Player *player, s8 area); // fn_007c5d80
+    SeasonAreaStats *create_area_stats(Player *player, s8 area); // fn_007c5d80
 };
 struct Plot {
-    s32 field_0;
+    PlotSeries *series;
     s32 min_x;
     s32 min_y;
     s32 max_x;
     s32 max_y;
     s32 series_count;
-    s32 field_18;
+    s32 series_capacity;
     void *init_plot(u32, u32, u32, u32, s32); // fn_007c6fc0
     void free_plot(); // fn_007c70a0
     u32 add_plot_series(s32 point_count, s16 colour, char *name); // fn_007c7100
@@ -9209,7 +9617,7 @@ struct PolCup {
     s8 field_b1;
     PolCup *delete_this(u8); // fn_007c7f50
     void free_cup_data(); // fn_007c7f70
-    u32 get_round_schedule(s8 stage, s32 out_round_id, s32 out_other_id, s32 out_flag); // fn_007c8040
+    Row65_44 *get_round_schedule(s8 stage, s32 out_round_id, s32 out_other_id, s32 out_flag); // fn_007c8040
     u32 pick_cup_entrants(); // fn_007c8550
     void start_new_season_2(); // fn_007c88a0
 };
@@ -9244,7 +9652,7 @@ struct PolLgeCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 entrants;
+    CupEntrant *entrants;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
@@ -9252,7 +9660,7 @@ struct PolLgeCup {
     char *set_club_status(Club *club, s8 round, s8 yellow_limit, u8 second_limit, u8 third_limit); // fn_007ca3f0
     PolLgeCup *delete_this(u8); // fn_007ca6b0
     void free_cup_data(); // fn_007ca6d0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 two_legs); // fn_007ca7a0
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 two_legs); // fn_007ca7a0
     u32 pick_entrants(); // fn_007cad30
     void start_new_season_2(); // fn_007cafe0
 };
@@ -9302,7 +9710,7 @@ struct PolSecond {
     u32 set_up_rules_2(); // fn_007cb190
     PolSecond *delete_this(u32); // fn_007cb3f0
     void destroy_simple_league(); // fn_007cb410
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 has_table); // fn_007cb4a0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 has_table); // fn_007cb4a0
     s32 set_up_rules_3(); // fn_007cbf40
     void advance_stage(); // fn_007cc1c0
     s32 create_playoff(); // fn_007cc290
@@ -9320,7 +9728,7 @@ struct PolSuper {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 entry_records;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -9328,13 +9736,13 @@ struct PolSuper {
     char *set_club_status(Club *club, s8 round, u8 yellow_limit, s8 second_limit, u8 third_limit); // fn_007cc800
     PolSuper *delete_this(u8); // fn_007ccae0
     void free_cup_data(); // fn_007ccb00
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_007ccbd0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out); // fn_007ccbd0
     u32 select_super_cup_entrants(); // fn_007ccd10
     void start_new_season_2(); // fn_007ccf90
 };
 struct PolandAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -9364,7 +9772,7 @@ struct PorCup {
     void set_cup_tiebreakers(s32 unused, s32 rules); // fn_007cd960
     PorCup *delete_this(u8); // fn_007cdb50
     void free_cup_data(); // fn_007cdb70
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 two_legs); // fn_007cdc40
+    Row65_37 *get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 two_legs); // fn_007cdc40
     u32 pick_entrants(); // fn_007ce220
     void start_new_season_2(); // fn_007ce540
 };
@@ -9412,25 +9820,25 @@ struct PorSuper {
     u8 unknown_c[48];
     s16 field_3c;
     s16 field_3e;
-    s16 field_40;
+    s16 year;
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 entry_records;
+    SuperCupEntrants *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     PorSuper *delete_portuguese_super_cup(u32); // fn_007d3000
     void free_cup_data(); // fn_007d3020
-    u32 make_cup_rounds(s8 stage, s32 round_count, s32 extra_count, s32 two_legs); // fn_007d30f0
+    RoundScheduleTable *make_cup_rounds(s8 stage, s32 round_count, s32 extra_count, s32 two_legs); // fn_007d30f0
     u32 init_charity_teams(); // fn_007d3260
     void reset_fra_super_season(); // fn_007d3490
 };
 struct PortugalAwards {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -9450,10 +9858,10 @@ struct Preferences {
     Person *disliked_staff[3];
 };
 struct Printouts {
-    LinkedList *field_0;
-    LinkedList *field_4;
-    s16 field_8;
-    void set_match_rules(s32 match, s32 rules); // fn_007d43c0
+    LinkedList *national_pundits;
+    LinkedList *local_pundits;
+    s16 next_pundit_id;
+    void set_match_rules(Fixture *match, s32 rules); // fn_007d43c0
     Printouts *load_pundit_lists(s8 language); // fn_007da190
     void free_pundit_lists(); // fn_007da690
     u8 read_pundit_line(char *file, char *line); // fn_007da6e0
@@ -9467,18 +9875,18 @@ struct RbArgentina {
     LinkedList *field_7;
     char *field_b;
     s32 field_f;
-    s32 field_13;
-    u32 field_17;
-    u32 field_1b;
+    s32 record_count;
+    u32 nation_id;
+    u32 continent_id;
     u8 field_1f;
     u8 field_20;
     u8 field_21;
     u8 field_22;
     RbArgentina *construct_argentina_rules(u32); // fn_007db100
-    void record_argentina_cards(u8 *card, Preferences *match); // fn_007db150
+    void record_argentina_cards(PlayerCardTally *card, Preferences *match); // fn_007db150
     void get_argentina_rules_name(char *text, s32 size, s32 form); // fn_007db2a0
     RbArgentina *construct_asia_rules(u32); // fn_007db360
-    void record_asia_cards(u8 *card, Preferences *match); // fn_007db3b0
+    void record_asia_cards(PlayerCardTally *card, Preferences *match); // fn_007db3b0
     RbArgentina *construct_argentina_rules_rb_asia(u32); // fn_007db5b0
     RbArgentina *construct_belgian_cup_rules(u32); // fn_007db8f0
     RbArgentina *construct_belgian_cup_rules_rb_belgium_cup(u32); // fn_007dbca0
@@ -9523,7 +9931,7 @@ struct RbArgentina {
     s32 load_rule_book(s32 file); // fn_007e78a0
 };
 struct RbArgentina2 {
-    LinkedList *field_0;
+    LinkedList *pundit_list;
     LinkedList *pundits;
     s32 pick_pundit(Club *club, s32 type, s32 nation); // fn_007dab90
     u32 get_pundit_name(s32 type, s32 pundit_id, char *text, s32 out_gender); // fn_007dad20
@@ -9559,7 +9967,7 @@ struct RbEngland {
     s32 is_england_near_ban(s32 record, s32 out_count, s32 out_extra, s32 unused); // fn_007dd3a0
 };
 struct RbEurope {
-    void record_europe_cards(u8 *card, Preferences *match); // fn_007dd450
+    void record_europe_cards(PlayerCardTally *card, Preferences *match); // fn_007dd450
     void get_europe_rules_name(char *text, s32 size, s32 form); // fn_007dd5a0
 };
 struct RbFinlandCup {
@@ -9585,7 +9993,7 @@ struct RbGreece {
 struct RbHolland {
     void get_holland_rules_name(char *text, s32 size, s32 form); // fn_007df090
     s32 is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s32 unused); // fn_007df150
-    void record_international_cards(u8 *card, Preferences *match); // fn_007df1c0
+    void record_international_cards(PlayerCardTally *card, Preferences *match); // fn_007df1c0
 };
 struct RbInternational {
     void get_international_rules_name(char *text, s32 size, s32 form); // fn_007df320
@@ -9629,7 +10037,7 @@ struct RbNorwayCup {
 struct RbNorwayLeague {
     void get_norway_league_name(char *text, s32 size, s32 form); // fn_007e12f0
     s32 is_norway_league_near_ban(s32 record, s32 out_count, s32 out_extra, s32 unused); // fn_007e1390
-    void record_europe_cards(u8 *card, Preferences *match); // fn_007e1420
+    void record_europe_cards(PlayerCardTally *card, Preferences *match); // fn_007e1420
 };
 struct RbOceania {
     void get_oceania_rules_name(char *text, s32 size, s32 form); // fn_007e1570
@@ -9640,12 +10048,12 @@ struct RbPoland {
 };
 struct RbPortugal {
     void get_portugal_rules_name(char *text, s32 size, s32 form); // fn_007e1cf0
-    s32 is_portugal_near_ban(s32 record, s32 out_count, s32 out_extra, s32 competition); // fn_007e1db0
+    s32 is_portugal_near_ban(s32 record, s32 out_count, s32 out_extra, Competition *competition); // fn_007e1db0
 };
 struct RbRussia {
     void get_russia_rules_name(char *text, s32 size, s32 form); // fn_007e20b0
     s32 is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s32 unused); // fn_007e2170
-    void record_scottish_cup_cards(u8 *card, Preferences *match); // fn_007e21f0
+    void record_scottish_cup_cards(PlayerCardTally *card, Preferences *match); // fn_007e21f0
 };
 struct RbScotlandCup {
     void get_scottish_cup_name(char *text, s32 size, s32 form); // fn_007e23a0
@@ -9658,7 +10066,7 @@ struct RbScotlandLeague {
     void shift_point_history(); // fn_007e2980
 };
 struct RbSouthAmerica {
-    void record_asia_cards(u8 *card, Preferences *match); // fn_007e2a30
+    void record_asia_cards(PlayerCardTally *card, Preferences *match); // fn_007e2a30
     void get_south_america_rules_name(char *text, s32 size, s32 form); // fn_007e2b90
 };
 struct RbSpainCup {
@@ -9697,10 +10105,10 @@ struct RecordUtils {
     void destroy_extra_competition(); // fn_007e6150
     char *create_competition_children(); // fn_007e61c0
     void schedule_reserve_fixtures(Date *date); // fn_007e6380
-    void add_companion_fixture(s32 fixture); // fn_007e6720
+    void add_companion_fixture(MatchFixture *fixture); // fn_007e6720
     void remove_unplayable_fixtures(); // fn_007e6a70
-    u32 can_both_sides_play(s32 fixture, s32 check_date); // fn_007e6ba0
-    char *write_record_news_text(s32 news, s32 two_clubs, CompText *text); // fn_007e7280
+    u32 can_both_sides_play(MatchFixture *fixture, s32 check_date); // fn_007e6ba0
+    char *write_record_news_text(NewsObject *news, s32 two_clubs, CompText *text); // fn_007e7280
 };
 struct RuleBook {
     char *field_0;
@@ -9708,37 +10116,37 @@ struct RuleBook {
     s8 field_5;
     s8 field_6;
     LinkedList *pending_bans;
-    char *records;
+    SuspensionSlot *records;
     ListNode *record_capacity;
     ListNode *record_count;
     s32 field_17;
     s32 field_1b;
-    s8 record_brazil_national_cards(s32 card, Preferences *match); // fn_007dc0d0
-    s8 record_brazil_regional_cards(s32 card, Preferences *match); // fn_007dc410
-    s8 record_england_cards(s32 card, s32 match); // fn_007dd010
-    s8 record_france_cards(s32 card, Preferences *match); // fn_007ddd10
+    s8 record_brazil_national_cards(PlayerCardTally *card, MatchFixture *match); // fn_007dc0d0
+    s8 record_brazil_regional_cards(PlayerCardTally *card, MatchFixture *match); // fn_007dc410
+    s8 record_england_cards(PlayerCardTally *card, MatchFixture *match); // fn_007dd010
+    s8 record_france_cards(PlayerCardTally *card, MatchFixture *match); // fn_007ddd10
     void expire_international_records(); // fn_007df3c0
-    s8 record_ireland_cards(s32 card, Preferences *match); // fn_007df4d0
-    void record_italy_cup_cards(s32 card, Preferences *match); // fn_007df9b0
-    u32 record_japan_league_cards(s32 card, Preferences *match); // fn_007e04e0
-    u32 record_scottish_league_cards(s32 card, Preferences *match); // fn_007e24c0
-    u32 apply_scottish_points_ban(s32 person_id, Preferences *match); // fn_007e2720
-    u32 record_usa_cards(s32 card, Preferences *match); // fn_007e4140
-    u32 record_match_result(s32 record, u32 unused); // fn_007e6f70
+    s8 record_ireland_cards(PlayerCardTally *card, MatchFixture *match); // fn_007df4d0
+    void record_italy_cup_cards(PlayerCardTally *card, MatchFixture *match); // fn_007df9b0
+    u32 record_japan_league_cards(PlayerCardTally *card, MatchFixture *match); // fn_007e04e0
+    u32 record_scottish_league_cards(PlayerCardTally *card, MatchFixture *match); // fn_007e24c0
+    u32 apply_scottish_points_ban(s32 person_id, MatchFixture *match); // fn_007e2720
+    u32 record_usa_cards(PlayerCardTally *card, MatchFixture *match); // fn_007e4140
+    u32 record_match_result(MatchFixture *record, u32 unused); // fn_007e6f70
     s32 is_near_ban(s32 record, s32 out_count, s32 out_extra, s32 unused); // fn_007e7850
     void destroy_rule_book(); // fn_007e7860
     void save_rule_book(u32 *); // fn_007e7b80
     void apply_due_bans(s32 date); // fn_007e7d50
     void expire_old_records(); // fn_007e7ed0
-    void record_fixture_discipline(Preferences *fixture, char *stats, s32 home_counts, s32 away_counts, s32 apply); // fn_007e7ff0
-    u32 get_player_record(char *person_id, s32 create); // fn_007e82e0
+    void record_fixture_discipline(MatchFixture *fixture, char *stats, s32 home_counts, s32 away_counts, s32 apply); // fn_007e7ff0
+    CardTally *get_player_record(char *person_id, s32 create); // fn_007e82e0
     void move_player_ban(char *person_id, s16 ban_index); // fn_007e8510
     u32 clear_player_ban(char *); // fn_007e8590
-    u32 is_player_banned(Person *person, s32 global_only, s16 matches_ahead, s32 fixture); // fn_007e85b0
+    u32 is_player_banned(Person *person, s32 global_only, s16 matches_ahead, MatchFixture *fixture); // fn_007e85b0
     u32 describe_player_ban(Person *person, char *text, s32 size); // fn_007e88d0
     u32 check_near_ban(char *, u32, u32, u32); // fn_007e8d60
     void get_rules_name(s32 text, s32 size, s32 form); // fn_007e8da0
-    u32 build_ban_from_card(s32 ban, s32 card, s32 count_matches); // fn_007e8e10
+    u32 build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 count_matches); // fn_007e8e10
     void compact_player_records(); // fn_007e9050
 };
 struct RusCup {
@@ -9753,20 +10161,20 @@ struct RusCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 field_a7;
+    SuperCupEntrants *entrant_list;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     RusCup *delete_this(u32); // fn_007e9400
     void destroy_russian_cup(); // fn_007e9420
-    u32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007e9530
+    Row65_57 *get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007e9530
     u32 pick_russian_cup_clubs(); // fn_007e99a0
     void start_new_season_2(); // fn_007e9d10
 };
 struct RusCup2 {
     u8 unknown_0[7];
-    LinkedList *field_7;
+    LinkedList *items;
     s32 field_b;
     u8 unknown_f[4];
     s32 field_13;
@@ -9827,26 +10235,26 @@ struct RusPrm {
     u8 unknown_c6[32];
     s32 field_e6;
     u8 unknown_ea[4];
-    s8 field_ee;
+    s8 playoff_tie_count;
     RusPrm *delete_this(u32); // fn_007eaca0
     void destroy_den_league(); // fn_007eacc0
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007ead50
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007ead50
     u32 set_russian_premier_rules(); // fn_007eb740
     void advance_stage(); // fn_007eba00
     u32 create_russian_playoff(); // fn_007eba90
 };
 struct RussiaAwards {
     u8 unknown_0[4];
-    s32 competition;
+    s32 *competition;
     s16 statistics;
     u8 unknown_a[9];
     s32 field_13;
     void save_russia_awards(char *file); // fn_007ec1f0
-    u32 create_russia_awards(char *file); // fn_007ec2a0
+    MonthAward *create_russia_awards(char *file); // fn_007ec2a0
 };
 struct RussiaRules {
     u8 unknown_0[4];
-    s32 transfer_windows;
+    s32 *transfer_windows;
     s8 field_8;
     u8 unknown_9[1];
     MonthRatings *monthly_ratings;
@@ -9858,7 +10266,7 @@ struct ScoChalCup {
     CompStats *field_8;
     u8 unknown_c[48];
     s16 field_3c;
-    s16 field_3e;
+    s16 team_count;
     s16 year;
     u8 unknown_42[10];
     s32 field_4c;
@@ -9870,10 +10278,10 @@ struct ScoChalCup {
     s32 round_ties;
     s8 field_b1;
     void get_contract_deadline(Club *, s32, s32, s32, s32, s32, s32); // fn_007ec8e0
-    void get_challenge_cup_limits(s32 club, s32 limits); // fn_007ec950
+    void get_challenge_cup_limits(Club *club, SquadLimits *limits); // fn_007ec950
     ScoChalCup *delete_this(u32); // fn_007ecb50
     void free_cup_data(); // fn_007ecb70
-    u32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007ecc40
+    Row65_67 *get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007ecc40
     u32 pick_challenge_cup_clubs(); // fn_007ed010
     void start_new_season_2(); // fn_007ed130
 };
@@ -9937,7 +10345,7 @@ struct ScoFirst {
     s8 field_c7;
     ScoFirst *delete_this(u32); // fn_007ee200
     void destroy_african_nations(); // fn_007ee220
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007ee2e0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007ee2e0
     u32 set_up_rules_2(); // fn_007eee50
     void advance_stage(); // fn_007ef270
     void create_scottish_playoff(); // fn_007ef340
@@ -9956,15 +10364,15 @@ struct ScoLgeCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    char *field_a7;
+    char *entrant_slots;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
-    s8 field_b2;
+    s8 extra_tie_count;
     ScoLgeCup *delete_this(u8); // fn_007efbc0
     void free_cup_data(); // fn_007efbe0
-    u32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007efcb0
+    Row65_47 *get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007efcb0
     void start_new_season_2(); // fn_007f0930
     s32 load_extra_data(char *file); // fn_007f0ae0
 };
@@ -10003,7 +10411,7 @@ struct ScoPrm {
     s16 field_db;
     ScoPrm *delete_this(u32); // fn_007f0dd0
     void destroy_den_league(); // fn_007f0df0
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007f0e80
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007f0e80
     u32 set_up_rules_2(); // fn_007f2970
 };
 struct ScoSecond {
@@ -10022,7 +10430,7 @@ struct ScoSecond {
     s32 award_club_outcome(Club *, s8, s8, s32, s32, s32); // fn_007f3010
     void set_club_status(Club *club, s32 stage, s8 first_zone, s8 second_zone, s8 third_zone); // fn_007f31c0
     char *delete_this(u8 flags); // fn_007f3460
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007f3540
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007f3540
     u32 set_up_rules_2(); // fn_007f3f80
 };
 struct ScoThird {
@@ -10051,12 +10459,12 @@ struct ScoThird {
     s8 field_c7;
     ScoThird *delete_this(u32); // fn_007f4400
     void destroy_african_nations(); // fn_007f4420
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007f44e0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag); // fn_007f44e0
     s32 set_up_rules_2(); // fn_007f4f20
 };
 struct ScotlandAwards {
     u8 unknown_0[4];
-    s32 awards;
+    NationAwardSet *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -10064,29 +10472,29 @@ struct ScotlandAwards {
 };
 struct ScotlandRules {
     u8 unknown_0[4];
-    s32 awards;
+    Row24_397 *awards;
     u8 unknown_8[2];
     MonthRatings *month_ratings;
     void pick_scottish_month_awards(); // fn_007f6010
-    void get_scotland_player_limits(Preferences *, s32); // fn_007f64c0
+    void get_scotland_player_limits(Preferences *, SquadLimits *limits); // fn_007f64c0
     void get_contract_end_dates(Club *club, s32 unused, s32 month, s32 year, s32 end_month, s32 end_year, s32 person); // fn_007f6530
 };
 struct ScoutManager {
-    s32 field_0;
+    Block132 *field_0;
     u8 unknown_4[4];
     s32 field_8;
     s32 search_sessions[20];
     char *interests;
     s32 field_60;
     s32 interest_count;
-    s32 check_scottish_loan(s32 club, s32 person, char *text, s32 out_reason); // fn_007f6650
+    s32 check_scottish_loan(Club *club, s32 person, char *text, s32 out_reason); // fn_007f6650
     ScoutManager *construct_scout_manager(char *file); // fn_007f6760
     u32 free_scout_manager(); // fn_007f6aa0
     s32 set_search_session(char *session, char *manager); // fn_007f6af0
     s32 get_search_session(Person *manager); // fn_007f6be0
     PlayerSearch *get_scout_search(s8 slot, Person *manager); // fn_007f6cd0
     u8 get_manager_flag(u32 *); // fn_007f6e30
-    s32 set_manager_flag(s8 flag, s32 manager); // fn_007f6f20
+    s32 set_manager_flag(s8 flag, ManagerPerson *manager); // fn_007f6f20
     u32 filter_live_competitions(LinkedList *list); // fn_007f7010
     u32 refresh_job_searches(Person *manager); // fn_007f7270
     u32 is_person_searched(Person *person, Person *manager); // fn_007f7490
@@ -10096,23 +10504,23 @@ struct ScoutManager {
     u32 remove_from_search(Person *person, Person *manager); // fn_007f7a20
     s32 load_scout_manager(char *path); // fn_007f7bb0
     u32 save_scout_manager(char *path); // fn_007f8020
-    void set_search_person(s32 person); // fn_007f82f0
+    void set_search_person(Person *person); // fn_007f82f0
     u32 is_search_session_open(); // fn_007f8420
     u32 is_club_searched(Club *club); // fn_007f8500
     PlayerSearch2 *find_search_report(Person *person); // fn_007f8610
     u32 update_player_interest(); // fn_007f8750
-    u32 report_fixture_to_scouts(s32 fixture, char *data); // fn_007f8c00
+    u32 report_fixture_to_scouts(MatchFixture *fixture, char *data); // fn_007f8c00
     u32 has_interest_in(Person *person, Club *club, s32 check_date); // fn_007f8d70
     void remove_interest(Person *person, Club *club); // fn_007f8ee0
     u8 get_scouting_status(Person *person, Club *club); // fn_007f8ff0
     u32 can_club_afford_scouting(Nation *nation, Club *club); // fn_007f9190
-    void add_interest(s32 person, s32 club); // fn_007f9290
+    void add_interest(Person *person, Club *club); // fn_007f9290
     void mark_interest_dismissed(Person *person, Club *club); // fn_007f9520
-    u32 find_interested_clubs(s32 club, LinkedList *list); // fn_007f9690
+    u32 find_interested_clubs(Club *club, LinkedList *list); // fn_007f9690
     u32 has_wanted_interest(Preferences *); // fn_007f9720
     void send_scout_reports(LinkedList *list); // fn_007f9890
-    Club *send_scout_report_news(s32 report, s8 group_count); // fn_007f9a60
-    void write_scout_report_text(s32 news, s32 wants_body, CompText *text); // fn_007f9d10
+    Club *send_scout_report_news(ScoutReport *report, s8 group_count); // fn_007f9a60
+    void write_scout_report_text(NewsObject *news, s32 wants_body, CompText *text); // fn_007f9d10
     void reset_manager_searches(Person *); // fn_007fc310
 };
 struct Scrman {
@@ -10120,13 +10528,13 @@ struct Scrman {
     u8 unknown_1[2029];
     s32 field_7ee;
     u8 unknown_7f2[10];
-    Display *field_7fc;
+    Display *display;
     u8 unknown_800[12244];
-    s32 field_37d4;
-    char *field_37d8;
-    s32 field_37dc;
-    char *field_37e0;
-    char *field_37e4;
+    s32 initial_page_draw;
+    char *initial_page_click;
+    s32 initial_page_modal;
+    char *initial_page_leave;
+    char *initial_page_enter;
     char *field_37e8;
     s16 field_37ec;
     char *field_37ee;
@@ -10138,8 +10546,8 @@ struct Scrman {
     u32 field_3806;
     s16 page_depths[16];
     s16 current_seat;
-    s16 field_382c;
-    s16 field_382e;
+    s16 joining_seat;
+    s16 packet_sender;
     s32 field_3830;
     Person *field_3834;
     char *field_3838;
@@ -10153,20 +10561,20 @@ struct Scrman {
     s32 field_2623fe;
     u8 unknown_262402[260];
     Person *field_262506;
-    u32 field_26250a[161];
+    u32 progress_slots[161];
     s16 field_26278e;
     u8 unknown_262790[8];
     s32 field_262798;
     s16 field_26279c;
     u16 field_26279e;
-    char *field_2627a0;
-    char *field_2627a4;
+    char *pending_address;
+    char *pending_player_name;
     void close_all_pages(); // fn_007fc5e0
     void close_network_seats(); // fn_007fc690
     s32 forward_to_network(u32); // fn_007fc7c0
     u8 run_screen_loop(); // fn_007fc7e0
     void run_network_client(); // fn_007fdc00
-    s32 open_page_on_seats(Person *, s32, char *, s32, char *, s32); // fn_007fe4a0
+    s32 open_page_on_seats(Person *, s32, char *, s32, char *, Club *enter); // fn_007fe4a0
     s32 open_page(s32 draw, char *click, s32 modal, char *leave, char *enter); // fn_007fe600
     void set_initial_page(u32, char *, u32, char *, u32, char *, u32); // fn_007feb20
     u32 count_idle_pages(); // fn_007feb70
@@ -10230,7 +10638,7 @@ struct Scrman {
     u32 draw_button(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 colour, s32 font, s32 align, s32 text_colour, char *text, s32 action, s32 data); // fn_00804030
 };
 struct SearchEditSession {
-    s8 field_0;
+    s8 current_search;
     u8 unknown_1[6880];
     s32 field_1ae1[10];
     s32 field_1b09;
@@ -10240,7 +10648,7 @@ struct SearchEditSession {
     u8 unknown_361e[22];
     s32 field_3634;
     u8 unknown_3638[498];
-    s16 field_382a;
+    s16 display_index;
     u32 add_button(s32 table, s32 column, s32 row, s32 style, s32 colour, s32 font, s32 align, s32 text_colour, char *text, s32 action, s32 data); // fn_008040a0
     u32 add_label(s32 table, s32 column, s32 row, s32 style, s32 colour, s32 font, s32 align, s32 text_colour, char *text); // fn_00804100
     u32 add_label_from_pointer(s32 table, s32 column, s32 row_pointer, s32 style, s32 colour, s32 font, s32 align, s32 text_colour, char *text, u32 unused, char *unused_text); // fn_00804160
@@ -10258,9 +10666,9 @@ struct SearchEditSession {
     s32 reset_current_search(); // fn_008049a0
 };
 struct SearchEng {
-    s8 field_0;
+    s8 current_search;
     u8 unknown_1[51];
-    s32 results;
+    RoundScheduleEntry *results;
     s32 result_count;
     u8 unknown_3c[6821];
     s32 field_1ae1[10];
@@ -10271,11 +10679,11 @@ struct SearchEng {
     u8 unknown_361e[14];
     s32 field_362c;
     s32 field_3630;
-    s32 field_3634;
+    s32 is_result_list_built;
     u32 get_search_results(s32 out_list, s32 out_total, s32 mode); // fn_00804a40
     s32 remove_searched_person(Person *person); // fn_00804ab0
     s32 set_search_entry(s32 value); // fn_00804b60
-    s32 set_search_filters(s32 filters); // fn_00804c10
+    s32 set_search_filters(SearchFilters *filters); // fn_00804c10
     s32 load_search_file(char *file); // fn_00804cd0
     u32 save_search_file(char *, Person *); // fn_00804e10
     void destroy_search_engine(); // fn_00804fd0
@@ -10283,17 +10691,17 @@ struct SearchEng {
     void find_matching_people(char *text, s32 wants_players); // fn_00805310
 };
 struct SearchFilters {
-    s64 field_0;
+    s64 active_filter_flags;
     s32 field_8;
     s32 field_c;
     s32 field_10;
     s32 field_14;
-    Person *field_18;
-    s8 field_1c;
+    Person *nation_id;
+    s8 region_id;
     s8 language_mode;
-    Person *field_1e;
-    s8 field_22;
-    s8 field_23;
+    Person *work_nation_id;
+    s8 work_region_id;
+    s8 status_filter;
     s8 level_filter;
     u8 unknown_25[62];
     s8 field_63;
@@ -10313,22 +10721,22 @@ struct SearchFilters {
     s32 set_work_region_filter(s8 region); // fn_00807270
     s32 set_status_filter(s8 status); // fn_00807310
     s32 set_level_filter(s8 level); // fn_008073b0
-    u32 does_person_pass_filters(s32 result); // fn_00807450
+    u32 does_person_pass_filters(SearchResultEntry *result); // fn_00807450
     s8 get_attribute_minimum(s8 attribute, s32 is_staff); // fn_00808190
     s32 set_attribute_minimum(s8 attribute, s8 value, s32 is_staff); // fn_00808280
 };
 struct SearchScreens {
     u8 unknown_0[99];
     s8 field_63;
-    s8 field_64;
+    s8 player_required_matches;
     u8 unknown_65[24];
     s8 field_7d;
-    s8 field_7e;
+    s8 staff_required_matches;
     s32 raise_required_matches(s32 is_staff); // fn_008084c0
     s32 lower_required_matches(s32 is_staff); // fn_00808500
 };
 struct SearchScreens2 {
-    u8 field_0;
+    u8 search_kind;
     u8 get_search_kind(u32); // fn_0080eaa0
     u32 get_search_club(u32); // fn_0080ead0
 };
@@ -10343,7 +10751,7 @@ struct Setup {
     Setup *construct_setup(); // fn_0081b800
 };
 struct ShortlistManager {
-    char *field_0;
+    char *interest_entries;
     char *club_entries;
     s32 field_8;
     s32 field_c;
@@ -10354,7 +10762,7 @@ struct ShortlistManager {
     s32 field_58[16];
     s32 list_counts[16];
     s32 field_d8;
-    char *club_budgets;
+    Row9_157 *club_budgets;
     u32 *init(char *); // fn_00839a80
     void free_tables(); // fn_00839d90
     void build_transfer_lists(s32 unused); // fn_00839e60
@@ -10367,16 +10775,16 @@ struct ShortlistManager {
     void allot_transfer_budget(Club *club); // fn_0083b6e0
     u8 position_mask_to_index(s16 mask); // fn_0083bd00
     s16 get_club_spending_reputation(Club *club); // fn_0083bf40
-    void set_default_shortlist_slots(s32 record); // fn_0083c090
-    void fill_club_shortlist(s32 record, Club *club, s8 by_human, s32 rebuild); // fn_0083cb40
-    void bid_for_slot_target(s32 slot, Club *club, Person *manager); // fn_0083f3a0
-    u32 calculate_transfer_offer(Club *club, Person *person, Person *slot, s32 asking_price, s32 budget, s32 cap_to_budget); // fn_00840d80
+    void set_default_shortlist_slots(ClubShortlist *record); // fn_0083c090
+    void fill_club_shortlist(ClubShortlist *record, Club *club, s8 by_human, s32 rebuild); // fn_0083cb40
+    void bid_for_slot_target(ShortlistSlot *slot, Club *club, Person *manager); // fn_0083f3a0
+    u32 calculate_transfer_offer(Club *club, Person *person, ShortlistSlot *slot, s32 asking_price, s32 budget, s32 cap_to_budget); // fn_00840d80
     s8 is_on_shortlist(Person *person, Club *club); // fn_00842080
     void collect_club_entries(Club *club, LinkedList *out); // fn_008420e0
     void collect_person_interest(Person *person, LinkedList *out, s32 include_full, s32 human_mode, s32 skip_entries); // fn_00842180
     void unsettle_unwanted_player(Person *, s32); // fn_00842320
     void add_shortlist_entry(Person *person, Club *club); // fn_008423f0
-    u32 offer_loan_for_player(Person *person, u32 club); // fn_00842740
+    u32 offer_loan_for_player(Person *person, Club *club); // fn_00842740
     void withdraw_person_interest(Person *person, s8 clear_targets); // fn_00842b00
     void alert_clubs_to_player(Person *person, s32 forced); // fn_00842c00
     u32 try_club_interest(Person *person, Club *club, s16 positions); // fn_00842e10
@@ -10384,7 +10792,7 @@ struct ShortlistManager {
     u32 update_shortlist_entry(Person *person, Club *club, s32 action, s32 list_kind); // fn_00843e10
     u32 fits_position_list(Person *person, s8 list); // fn_00844300
     s8 count_pending_targets(Club *club, s8 kind); // fn_00844540
-    void purge_shortlist_targets(Club *club, s32 record); // fn_00844660
+    void purge_shortlist_targets(Club *club, ClubShortlist *record); // fn_00844660
     double rate_staff_job_interest(Person *person, Club *club, s32 check_money, s32 job, Person *reasons); // fn_00844780
     double rate_player_interest(Person *person, Club *club, s32 is_signing, s32 check_status, s32 squad_status, Person *reasons); // fn_00846920
     Person *find_shortlist_slot(Club *club, Person *person, s32 staff_slot, s32 check_reserve); // fn_00849ce0
@@ -10400,10 +10808,10 @@ struct ShortlistManager {
     char *format_squad_status(s8 status, char *buffer, s32 size); // fn_0084b330
     u32 is_status_allowed_at_age(Person *person, s8 status); // fn_0084b4d0
     void flag_interested_club_slots(Person *person, Club *excluded_club, LinkedList *offers); // fn_0084b580
-    u32 can_afford_to_approach(s32 slot, Person *contract, Club *club, s32 price); // fn_0084b6f0
+    u32 can_afford_to_approach(ShortlistSlot *slot, StaffContracts *contract, Club *club, s32 price); // fn_0084b6f0
 };
 struct SimulatedStats {
-    s32 field_0;
+    s32 group_count;
     char *groups;
     u8 unknown_8[36];
     s32 field_2c;
@@ -10430,7 +10838,7 @@ struct SpaCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    char *field_a7;
+    char *entrant_slots;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -10457,7 +10865,7 @@ struct SpaFirst {
     s32 field_ee;
     SpaFirst *delete_this(u32); // fn_0084e390
     void destruct(); // fn_0084e3b0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 first_round, s32 stage_count); // fn_0084e450
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count); // fn_0084e450
     u32 set_up_rules_2(); // fn_0084fdf0
     void set_club_status(Club *club, s32 unused, s8 first_zone, s8 second_zone, s8 third_zone); // fn_00850880
     u32 load_extra_data(u32); // fn_008508c0
@@ -10468,7 +10876,7 @@ struct SpaLower {
     s16 year;
     SpaLower *delete_this(u32); // fn_00851190
     void free_league_tables(); // fn_008511b0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 first_round, s32 stage_count); // fn_00851260
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count); // fn_00851260
     u32 set_up_rules_2(); // fn_00853790
 };
 struct SpaSecond {
@@ -10504,14 +10912,14 @@ struct SpaSecond {
     s16 field_d9;
     SpaSecond *delete_this(u8); // fn_00853bb0
     void destroy_african_nations(); // fn_00853bd0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 first_round, s32 stage_count); // fn_00853c90
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count); // fn_00853c90
     u32 set_up_rules_2(); // fn_00855cc0
 };
 struct SpaSecondB {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    PlayoffStages *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 current_stage;
@@ -10519,14 +10927,14 @@ struct SpaSecondB {
     s16 team_count;
     s16 year;
     u8 unknown_42[111];
-    s32 table;
+    TableEntry *table;
     u8 unknown_b5[13];
     s8 points_for_win;
     s8 points_for_draw;
     s8 field_c4;
     SpaSecondB *delete_this(u8); // fn_00856180
     void destroy_african_nations(); // fn_008561a0
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 first_round, s32 stage_count); // fn_00856260
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count); // fn_00856260
     u32 set_up_rules_2(); // fn_00856ef0
     void advance_stage(); // fn_00857150
     void build_playoff_groups(); // fn_00857570
@@ -10548,37 +10956,37 @@ struct SpaSuper {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 entry_records;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     SpaSuper *delete_this(u32); // fn_00858870
     void free_cup_data(); // fn_00858890
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 first_round, s32 stage_count); // fn_00858960
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count); // fn_00858960
     u32 choose_charity_teams(); // fn_00858aa0
     void start_new_season_2(); // fn_00858cd0
 };
 struct SpainAwards {
     u32 field_0;
-    s32 competition;
+    s32 *competition;
     s16 statistics;
     u8 unknown_a[9];
     s32 field_13;
     u8 unknown_17[140];
     u32 field_a3;
     u32 build_entry_schedule(); // fn_00858e70
-    u32 create_awards(char *file); // fn_00858f30
+    MonthAward *create_awards(char *file); // fn_00858f30
 };
 struct SpainRules {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 registration_windows;
     s8 field_8;
     void set_registration_windows(); // fn_00859470
-    void get_substitute_limits(s32 competition, s32 limits); // fn_00859570
+    void get_substitute_limits(s32 competition, SquadLimits *limits); // fn_00859570
 };
 struct SquadManager {
-    s16 field_0;
+    s16 last_selection_year;
     SquadManager *init(char *file_name); // fn_00859aa0
     u32 load(char *path); // fn_00859bc0
     s32 save(char *path); // fn_00859cc0
@@ -10589,11 +10997,11 @@ struct SquadManager {
     void set_squad_number(Person *person, Club *club, s8 number); // fn_0085a850
     u32 select_continental_squads(s32 phase); // fn_0085a9b0
     u32 pick_registration_squad(Club *club, s8 phase, s32 second_list); // fn_0085aae0
-    u32 has_numbered_squad(Club *club, s32 other_division); // fn_0085add0
+    u32 has_numbered_squad(Club *club, StaffContracts *other_division); // fn_0085add0
     Club *post_squad_numbers_news(Club *); // fn_0085aec0
-    char *write_squad_numbers_news(s32 item, s32 full_text, CompText *text); // fn_0085af40
+    char *write_squad_numbers_news(NewsObject *item, s32 full_text, CompText *text); // fn_0085af40
     void post_registration_news(Club *club, s32 competition_id, s8 phase); // fn_0085b020
-    void write_registration_news(s32 item, s32 full_text, CompText *text); // fn_0085b190
+    void write_registration_news(NewsObject *item, s32 full_text, CompText *text); // fn_0085b190
 };
 struct Stadium {
     s32 id;
@@ -10608,7 +11016,7 @@ struct Stadium {
     s8 undersoil_heating;
 };
 struct StadiumObject {
-    char *field_0;
+    char *bookings;
     s32 pending_count;
     s32 field_8;
     char *stadium_entries;
@@ -10620,17 +11028,17 @@ struct StadiumObject {
     void update_daily(Date *today); // fn_0085b820
     u32 load(); // fn_0085ba40
     void save(); // fn_0085bea0
-    void assign_match_stadium(s32, s32, s32); // fn_0085c260
-    Stadium *find_stadium(s32 choice, s32 continent, Nation *nation, Date *date, Club *home_club, s32 away_club, Preferences *fixture); // fn_0085c800
-    u32 estimate_attendance(Preferences *fixture, s32 breakdown); // fn_0085cba0
-    double get_away_travel_factor(s32 fixture, s32 home_city, s32 away_city, double importance); // fn_0085d8a0
-    u32 score_stadium(Stadium *stadium, s8 choice, Club *home_club, s32 away_club, Preferences *fixture); // fn_0085da00
-    u32 is_stadium_free(u32, Date *); // fn_0085ddb0
-    void book_stadium(s32 stadium, Date *date); // fn_0085de20
+    void assign_match_stadium(s32, MatchFixture *fixture, s32); // fn_0085c260
+    Stadium *find_stadium(s32 choice, Continent *continent, Nation *nation, Date *date, Club *home_club, Club *away_club, MatchFixture *fixture); // fn_0085c800
+    u32 estimate_attendance(ScheduledMatch *fixture, s32 breakdown); // fn_0085cba0
+    double get_away_travel_factor(ScheduledMatch *fixture, CityLocation *home_city, CityLocation *away_city, double importance); // fn_0085d8a0
+    u32 score_stadium(Stadium *stadium, s8 choice, Club *home_club, Club *away_club, MatchFixture *fixture); // fn_0085da00
+    u32 is_stadium_free(Stadium *stadium, Date *); // fn_0085ddb0
+    void book_stadium(Stadium *stadium, Date *date); // fn_0085de20
     u32 build_stadium_list(); // fn_0085dfc0
 };
 struct StaffContracts {
-    Person *field_0;
+    Person *person_id;
     Club *club_index;
     s32 field_8;
     s32 wage;
@@ -10638,7 +11046,7 @@ struct StaffContracts {
     Competition *field_14;
     s32 field_18;
     s8 field_1c;
-    s8 field_1d;
+    s8 minimum_fee_release_clause;
     s8 field_1e;
     s8 field_1f;
     s8 field_20;
@@ -10660,7 +11068,7 @@ struct StaffContracts {
     s8 mood;
     s32 field_45;
     s8 field_49;
-    Person *field_4a;
+    Person *offer_id;
     s8 flags;
     s8 squad_status;
     void set_trial_contract(Person *person, Club *club, s32 days); // fn_0085e480
@@ -10682,7 +11090,7 @@ struct StaffContracts {
     double calculate_wage(Person *person, Club *club, s32 ignore_budget, s32 flags, s8 job, s8 extra); // fn_00862720
     double calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget, s32 flags, s32 job, s32 extra); // fn_00864550
     u8 rate_contract_happiness(Person *person); // fn_00866620
-    u32 calculate_contract_value(Person *person, s32 terms); // fn_00866830
+    u32 calculate_contract_value(Person *person, StaffContracts *terms); // fn_00866830
     void reset_morale(Person *, Club *); // fn_00866ee0
     u32 wants_to_leave(); // fn_00866f60
     void check_transfer_request(s32 date); // fn_00867240
@@ -10713,11 +11121,11 @@ struct StaffHistory {
     s8 goals;
 };
 struct StaffRecords {
-    FileLlist *field_0;
-    s32 field_4;
+    FileLlist *person_history_file;
+    FileLlist2 *club_history_file;
     char *staff_records;
     char *person_history;
-    char *field_10;
+    char *club_history_offsets;
     s8 field_14;
     u8 unknown_15[1];
     s16 field_16;
@@ -10728,9 +11136,9 @@ struct StaffRecords {
     void record_manager_change(Person *person, Club *club, s32 joined); // fn_00869aa0
     void record_final_places(Cup *competition); // fn_0086a070
     void record_relegation(Club *club, Competition *competition); // fn_0086a1c0
-    void record_cup_win(Club *club, Preferences *match, s32 stats); // fn_0086a800
-    void record_cup_runner_up(Club *club, Preferences *match, s32 stats); // fn_0086b0b0
-    void record_cup_third_place(Club *club, Preferences *match, s32 stats); // fn_0086b710
+    void record_cup_win(Club *club, Preferences *match, Row1573_418 *stats); // fn_0086a800
+    void record_cup_runner_up(Club *club, Preferences *match, Row1573_418 *stats); // fn_0086b0b0
+    void record_cup_third_place(Club *club, Preferences *match, Row1573_418 *stats); // fn_0086b710
     void record_individual_award(Club *club, Competition *competition, s16 award, s16 value, s8 weight); // fn_0086bdd0
     void record_monthly_award(Club *club, Competition *competition, s16 award, s16 value, s32 unused); // fn_0086c000
     void record_yearly_award(Club *club, Competition *competition, s32 award, s32 unused); // fn_0086c1d0
@@ -10738,14 +11146,14 @@ struct StaffRecords {
     void record_manager_signing(Person *manager, Club *from_club, s32 to_club, u16 fee, s8 fee_type); // fn_0086c730
     void record_loan_transfer(Person *person, Club *from_club, Club *to_club, u8 fee_type, u16 fee); // fn_0086c8c0
     void record_retirement(Person *person, Person *club); // fn_0086cc50
-    void record_transfer_history(s32 transfer); // fn_0086cd70
-    char *settle_club_payments(s32 club_entry); // fn_0086d6e0
+    void record_transfer_history(ClubTransferEntry *transfer); // fn_0086cd70
+    char *settle_club_payments(Block151 *club_entry); // fn_0086d6e0
     void record_contract_expiry(Person *person); // fn_0086d800
     void record_loan_return(Person *person, Club *from_club, Club *to_club); // fn_0086da20
     void record_departure(Person *, Club *, u32, u32); // fn_0086dc30
-    void roll_monthly_records(s32 date); // fn_0086dda0
-    u32 get_person_history(Person *person, s32 filter); // fn_0086de70
-    u32 get_club_history(Club *club, s32 filter); // fn_0086df90
+    void roll_monthly_records(DbFiles *date); // fn_0086dda0
+    LinkedList *get_person_history(Person *person, s32 filter); // fn_0086de70
+    LinkedList *get_club_history(Club *club, s32 filter); // fn_0086df90
     u32 describe_person_history(Date *entry, CompText *text); // fn_0086e0b0
     void describe_club_history(Date *entry, CompText *text); // fn_0086f300
     u32 get_staff_record(Person *person, s32 create); // fn_0086f5b0
@@ -10785,7 +11193,7 @@ struct SweCup {
     u8 unknown_50[1];
     s8 field_51;
     u8 unknown_52[81];
-    s32 field_a3;
+    s32 rounds;
     s32 entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
@@ -10797,14 +11205,14 @@ struct SweCup {
     void destroy_cup_league(); // fn_0088c990
     SweCup *delete_this_2(u32 flags); // fn_0088ce00
     void destroy_swe_cup(); // fn_0088ce20
-    u32 get_round_schedule(s8 round, s32 stage_count, s32 name_id, s32 draw_flag); // fn_0088cf40
+    RoundSchedule2 *get_round_schedule(s8 round, s32 stage_count, s32 name_id, s32 draw_flag); // fn_0088cf40
     u32 build_swe_cup_entries(); // fn_0088d5a0
     void start_new_season_2(); // fn_0088d690
     u32 collect_swe_cup_clubs(); // fn_0088da20
     void build_swe_cup_group(s8 group); // fn_0088dda0
     void advance_stage(); // fn_0088dfd0
     void build_swe_cup_knockout(); // fn_0088e060
-    s32 award_club_outcome(Club *, s8, s8, s32, s32, s32); // fn_0088e2f0
+    s32 award_club_outcome(Club *, s8, s8, s32, Fixture *match, Row1573_418 *extra); // fn_0088e2f0
     void rank_entrants(); // fn_0088e420
 };
 struct SweCup2 {
@@ -10830,7 +11238,7 @@ struct SweFirst {
     char *set_club_status(Club *club, s8 stage, s8 named_subs, s8 used_subs, s8 extra_subs); // fn_0088e580
     SweFirst *delete_this(u32 flags); // fn_0088e800
     void destroy_2(); // fn_0088e820
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league); // fn_0088e8e0
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league); // fn_0088e8e0
     u32 set_up_rules_2(); // fn_0088f090
     void advance_stage(); // fn_0088f310
     void build_swe_first_playoff(); // fn_0088f3e0
@@ -10851,7 +11259,7 @@ struct SweSecond {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    s32 *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 current_stage;
@@ -10863,7 +11271,7 @@ struct SweSecond {
     void set_club_status(Club *club, s32 unused, s8 first_zone, s8 second_zone, s8 third_zone); // fn_008916b0
     SweSecond *delete_this(u32 flags); // fn_00891980
     void destroy_african_nations(); // fn_008919a0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league); // fn_00891a60
+    Row65_130 *get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league); // fn_00891a60
     u32 set_up_rules_2(); // fn_00892380
     void advance_stage(); // fn_008925d0
     void build_second_winner_playoff(); // fn_00892a10
@@ -10875,13 +11283,13 @@ struct SweSecond {
 };
 struct SwedenAwards {
     u8 unknown_0[4];
-    s32 competition;
+    s32 *competition;
     s16 statistics;
     u8 unknown_a[9];
     s32 field_13;
     s32 load_extra_data(char *file); // fn_008936e0
     void save_extra_data(char *file); // fn_00893700
-    u32 create_swedish_awards(char *file); // fn_008937b0
+    TeamAward *create_swedish_awards(char *file); // fn_008937b0
 };
 struct Tactics {
     char *field_0;
@@ -10897,24 +11305,24 @@ struct Tactics {
     s32 field_28;
     s32 field_2c;
     u8 unknown_30[1472];
-    s8 field_5f0;
-    s32 field_5f1;
-    s32 field_5f5;
-    s32 field_5f9;
+    s8 selection_backup_count;
+    Formation *preset_formations;
+    s32 preset_formation_count;
+    Formation *user_formations;
     s32 user_formation_count;
-    char *club_tactics;
+    ClubTacticsChoice *club_tactics;
     s32 field_605;
     Tactics *construct_tactics(char *file); // fn_00893dc0
     void free_all_tactics(); // fn_008961e0
-    u32 record_formation_results(Preferences *match); // fn_00896290
-    u32 get_formation(s16 idx, s32 user_only); // fn_00896570
-    u32 get_club_formation(Club *club, s32 reserve); // fn_00896660
+    u32 record_formation_results(MatchFixture *match); // fn_00896290
+    Formation *get_formation(s16 idx, s32 user_only); // fn_00896570
+    Formation *get_club_formation(Club *club, s32 reserve); // fn_00896660
     u32 set_club_formation_index(Club *club, s16 idx, s32 reserve); // fn_008967d0
     Person *get_selected_player(Club *club, s32 shirt, s32 reserve); // fn_008968f0
     u32 set_selected_player(Club *club, s8 shirt, Person *person, s32 reserve); // fn_00896a90
     s32 remove_player_from_tactics(Club *club, Person *person, s32 reserve, s32 clear_roles); // fn_00896c60
-    u32 clear_selected_player(s32 club, s8 shirt, s32 reserve); // fn_00896e90
-    u32 clear_or_restore_selection(s32 club, s32 reserve, s32 use_backup, Person *restore); // fn_00896fe0
+    u32 clear_selected_player(Club *club, s8 shirt, s32 reserve); // fn_00896e90
+    u32 clear_or_restore_selection(Club *club, s32 reserve, s32 use_backup, Person *restore); // fn_00896fe0
     s32 has_selection_backup(Club *, u32); // fn_00897250
     s8 find_shirt_of_player(Club *club, Person *person, s32 reserve); // fn_008972c0
     u32 swap_selected_players(Club *club, s8 first, s8 second, s32 reserve); // fn_008973e0
@@ -10923,7 +11331,7 @@ struct Tactics {
     u32 set_captain_from_shirt(Club *club, s8 shirt, s32 reserve); // fn_00897760
     u32 set_captain(Club *club, Person *person, s32 reserve); // fn_00897880
     Person *get_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 reserve); // fn_00897990
-    u32 set_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 person, s32 reserve); // fn_00897bb0
+    u32 set_set_piece_taker(Club *club, s8 set_piece, s8 choice, Person *person, s32 reserve); // fn_00897bb0
     Person *get_penalty_order_taker(Club *club, s8 choice, s32 reserve); // fn_00897dc0
     u32 set_penalty_order_taker(Club *club, s8 choice, Person *person, s32 reserve); // fn_00897ee0
     u8 get_position_shirt(Club *club, s8 position, s32 reserve); // fn_00898040
@@ -10935,11 +11343,11 @@ struct Tactics {
     u32 save_tactics(char *path); // fn_008995d0
 };
 struct TacticsScreens {
-    Club *field_0;
+    Club *club;
     MatchEng *match_engine;
     s32 field_8;
-    s32 field_c;
-    Club *field_10;
+    s32 is_read_only;
+    Club *opposing_club;
     s32 field_14;
     u8 unknown_18[4];
     s32 field_1c;
@@ -10955,7 +11363,7 @@ struct TacticsScreens {
     s32 field_de1;
     Club *opponent_club;
     s8 team_side;
-    s8 field_dea;
+    s8 match_team_index;
     s8 kit_index;
     char *field_dec;
     s32 shirt_people[20];
@@ -10970,17 +11378,17 @@ struct TacticsScreens {
     s32 field_26cb;
     u8 unknown_26cf[88];
     s8 tactics_view;
-    s8 field_2728;
+    s8 saved_tactics_view;
     s32 field_2729;
     s32 field_272d;
     s32 field_2731;
     u8 unknown_2735[8938];
-    s8 field_4a1f;
+    s8 substitution_count;
     s32 captain_id;
-    Person *field_4a24;
-    Person *field_4a28;
+    Person *first_penalty_taker;
+    Person *second_penalty_taker;
     u8 unknown_4a2c[40];
-    s32 field_4a54;
+    s32 position_shirts;
     s32 field_4a58;
     s16 field_4a5c;
     s8 field_4a5e;
@@ -10989,7 +11397,7 @@ struct TacticsScreens {
     s8 field_c4dd;
     s32 is_changed;
     void destroy_contents(); // fn_008a2ca0
-    TacticsScreens *construct_tactics_screen(Club *club, MatchEng *match, s32 reserve, s32 read_only, s32 opponent, s32 flag_6); // fn_008a7440
+    TacticsScreens *construct_tactics_screen(Club *club, MatchEng *match, s32 reserve, s32 read_only, Club *opponent, s32 flag_6); // fn_008a7440
     TacticsScreens *copy_construct(TacticsScreens *other); // fn_008a7e00
     u32 commit_tactics(); // fn_008a80d0
     u32 format_tactics_title(char *out, s32 out_size, s32 fore_colour, s32 back_colour); // fn_008a8330
@@ -11010,7 +11418,7 @@ struct TacticsScreens {
     u32 move_position(s32 position, s32 target); // fn_008a9e90
     u32 is_position_highlighted(s32 position); // fn_008a9fa0
     u32 set_position_instruction_flag(s32 position, s32 flag); // fn_008aa070
-    u32 set_position_target_player(s32 position, s32 person); // fn_008aa150
+    u32 set_position_target_player(s32 position, Person *person); // fn_008aa150
     u32 format_shirt_number(s8 shirt, char *out, s32 out_size, s32 numbers_only, s32 opponent); // fn_008aa200
     u32 format_shirt_player_name(s8 shirt, char *out, s32 out_size, s32 names_only, s32 style, s32 opponent); // fn_008aa550
     u32 format_shirt_label(s8 shirt, char *out, s32 out_size, s32 style, s32 opponent); // fn_008aa830
@@ -11034,7 +11442,7 @@ struct TacticsScreens {
     u32 apply_substitution(s8 on_shirt, s8 off_shirt); // fn_008ac3d0
 };
 struct TacticsScreens2 {
-    s32 field_0;
+    GlyphHinter *field_0;
     s32 club_id;
     s16 field_8;
     s16 field_a;
@@ -11042,7 +11450,7 @@ struct TacticsScreens2 {
     s32 attendance;
     s32 field_38;
     s32 field_3c;
-    s32 field_40;
+    s32 referee_index;
     u8 unknown_44[8];
     s8 field_4c;
     s16 field_4d;
@@ -11050,7 +11458,7 @@ struct TacticsScreens2 {
     s16 field_51;
     s32 field_53;
     u8 unknown_57[200];
-    s8 field_11f;
+    s8 home_goals;
     u8 field_120;
     u8 unknown_121[49];
     s8 field_152;
@@ -11063,7 +11471,7 @@ struct TacticsScreens2 {
     TacticsScreens2 *copy_from(TacticsScreens2 *other); // fn_008a5010
 };
 struct Tcpip {
-    char *field_0;
+    char *sockets;
     s16 max_connections;
     s16 field_6;
     u8 unknown_8[640];
@@ -11071,9 +11479,9 @@ struct Tcpip {
     s32 listen_sockets[119];
     u8 unknown_4b4[2];
     s32 is_listening;
-    s16 field_4ba[48];
+    s16 peer_sockets[48];
     s32 message_sizes[200016];
-    s32 field_c3a5a;
+    s32 is_list_server_started;
     s32 field_c3a5e;
     s32 field_c3a62;
     s32 field_c3a66;
@@ -11111,7 +11519,7 @@ struct TeamAward {
     u8 unknown_246[6];
     u16 field_24c;
     u8 unknown_24e[4];
-    s8 field_252;
+    s8 member_count;
     s8 substitute_count;
     Club *field_254;
     Club *field_258;
@@ -11140,7 +11548,7 @@ struct TrainingEditSession {
     s8 current_schedule;
     s32 field_7da[10];
     s32 field_802;
-    Club *field_806;
+    Club *club;
     u8 unknown_80a[14];
     s8 field_818;
     char *write_team_award_news(NewsObject *news, CompText *text, s32 is_body); // fn_008b0370
@@ -11149,7 +11557,7 @@ struct TrainingEditSession {
     s32 commit_training(); // fn_008b0b40
     u32 set_priority(s8 priority); // fn_008b0bf0
     void set_current_schedule(Club *schedule); // fn_008b0c90
-    void set_coach_assignments(s32 assignments); // fn_008b0ce0
+    void set_coach_assignments(CoachAssignment *assignments); // fn_008b0ce0
     u8 count_players_on_schedule(s8 schedule); // fn_008b0d10
     void list_current_schedule_players(s32 out_list, s32 compare); // fn_008b0d60
     void set_player_schedule(Person *person, s8 schedule); // fn_008b0dc0
@@ -11163,7 +11571,7 @@ struct TrainingManager {
     s8 field_7;
     s8 field_8;
     u8 unknown_9[12];
-    s8 field_15;
+    s8 schedule_type;
     s16 position_flags;
     u8 unknown_18[17];
     u32 field_29;
@@ -11180,14 +11588,14 @@ struct TrainingManager {
     s32 learning_record_count;
     s32 learning_capacity;
     u8 unknown_652d[864];
-    s16 field_688d;
+    s16 training_week_count;
     u32 get_person_training_record(u32); // fn_005d5ac0
     u32 save_current_schedule(char *); // fn_008b0e70
     u32 free_training_data(); // fn_008b1070
     u32 load_training(char *path); // fn_008b10d0
     u32 save_training(char *path); // fn_008b1450
     void count_training_week(Date *date); // fn_008b1730
-    s32 update_player_training(Person *person, s32 force); // fn_008b1750
+    PersonContract *update_player_training(Person *person, s32 force); // fn_008b1750
     void refresh_schedule_names(); // fn_008b2230
     void set_person_schedule(Person *person, s8 schedule); // fn_008b2250
     u32 set_manager_coaches(Person *manager, s32 assignments); // fn_008b23b0
@@ -11195,20 +11603,20 @@ struct TrainingManager {
     u32 update_coach_assignments(Club *club, Person *manager); // fn_008b2880
     void apply_training_changes(Person *person, s32 changes); // fn_008b2be0
     void list_squad_schedules(Club *club, s32 out_entries); // fn_008b3410
-    u32 copy_coach_assignments(Person *manager, s32 out_assignments); // fn_008b35a0
+    CoachAssignment *copy_coach_assignments(Person *manager, s32 out_assignments); // fn_008b35a0
     u32 undo_or_redo_training(Person *person, s32 redo); // fn_008b3640
     s8 get_training_rating_change(Person *person, s32 position); // fn_008b37c0
     TrainingManager *get_manager_schedule(Person *manager, s8 idx); // fn_008b3930
     TrainingManager *get_player_schedule(Person *person); // fn_008b39f0
     Player *reset_player_training(); // fn_008b3c50
     void create_default_schedules(); // fn_008b3d40
-    s16 get_coaching_quality(s32 club, s8 duty); // fn_008b41d0
+    s16 get_coaching_quality(Club *club, s8 duty); // fn_008b41d0
     void update_position_learning(Person *person); // fn_008b42d0
-    void set_learning_progress_rate(s32 record, s32 improving); // fn_008b4450
+    void set_learning_progress_rate(Block153 *record, s32 improving); // fn_008b4450
     u32 get_position_aptitude(Person *person, s16 position); // fn_008b4770
     s32 add_learning_record(s32 record); // fn_008b49b0
     u32 find_learning_records(Person *person, s32 out_first); // fn_008b4b20
-    s32 get_manager_coach_block(Person *manager); // fn_008b4cd0
+    CoachAssignment *get_manager_coach_block(Person *manager); // fn_008b4cd0
     u32 is_learning_fast(Person *person); // fn_008b4db0
     TrainingManager *construct_training_schedule(); // fn_008b4e10
     void set_default_schedule(s8 id, s8 kind); // fn_008b4e50
@@ -11231,38 +11639,38 @@ struct TrainingScreens {
     TrainingScreens *delete_training_screen(u32 flags); // fn_008ba920
 };
 struct TransferManager {
-    char *field_0;
+    char *offer_records;
     s32 offer_total;
     s32 offer_count;
     s32 offers;
-    s32 field_10;
+    s32 offer_slot_count;
     s32 record_count;
     s32 field_18;
     s8 field_1c;
     u8 unknown_1d[2095];
-    s8 field_84c;
-    s16 field_84d;
+    s8 schedule_day_slot;
+    s16 schedule_base_date;
     s16 field_84f;
     Person *field_851;
-    s8 field_855;
+    s8 schedule_time_of_day;
     ShortlistManager *player_search;
-    s32 field_85a;
+    Person *field_85a;
     Person *first_free_offer;
     char *past_transfers;
-    s32 field_866;
+    s32 past_transfer_capacity;
     s32 past_transfer_count;
-    char *person_flags;
-    s16 field_872;
+    PersonTransferState *person_flags;
+    s16 fee_payment_list;
     ListNode *field_874;
     u8 unknown_878[8];
     char *next_sale_clauses;
-    s32 field_884;
+    s32 next_sale_clause_capacity;
     s32 next_sale_clause_count;
     char *appearance_clauses;
-    s32 field_890;
+    s32 appearance_clause_capacity;
     s32 appearance_clause_count;
     char *bonus_clauses;
-    s32 field_89c;
+    s32 bonus_clause_capacity;
     s32 bonus_clause_count;
     s32 rule_dates;
     s32 rule_date_count;
@@ -11272,38 +11680,38 @@ struct TransferManager {
     s32 field_8b8;
     s32 field_8bc;
     s32 field_8c0;
-    s32 field_8c4;
+    TransferRules *field_8c4;
     s32 field_8c8;
     s32 field_8cc;
-    s32 field_8d0;
-    s32 field_8d4;
+    FranceRules *field_8d0;
+    GermanyRules *field_8d4;
     s32 field_8d8;
     s32 field_8dc;
     s32 field_8e0;
-    s32 field_8e4;
-    s32 field_8e8;
+    ItalyRules *field_8e4;
+    JapanRules *field_8e8;
     s32 field_8ec;
     s32 field_8f0;
     s32 field_8f4;
-    s32 field_8f8;
-    s32 field_8fc;
+    PortugalRules *field_8f8;
+    RussiaRules *field_8fc;
     s32 field_900;
     s32 field_904;
-    s32 field_908;
+    TransferRules *field_908;
     s32 field_90c;
     s32 field_910;
     s32 field_914;
     s32 field_918;
-    char *field_91c;
+    char *club_transfer_table;
     char *future_transfers;
-    s32 field_924;
+    s32 future_transfer_capacity;
     s32 future_transfer_count;
     s16 listed_players;
-    ListNode *field_92e;
+    ListNode *first_listed_player;
     u8 unknown_932[8];
-    char *work_permits;
+    WorkPermit *work_permits;
     s32 work_permit_count;
-    s32 field_942;
+    s32 work_permit_capacity;
     LinkedList *rival_list;
     ShortlistManager *get_shortlist_manager(); // fn_005d5ab0
     u32 load_transfers(char *path); // fn_008bc020
@@ -11313,7 +11721,7 @@ struct TransferManager {
     u32 make_offer_for_player(Person *person, Club *club, Date *date, s8 years, s32 wage_info, s8 squad_status); // fn_008bed60
     Person *record_loan_back_offer(TransferOffer *offer, Date *date, s8 years, s32 wage_info, s8 squad_status); // fn_008bee50
     void complete_transfer_directly(Person *person, Club *club, Date *date, s32 fee, s32 wage, s8 years); // fn_008bf060
-    void renew_expiring_contract(s32 person, Club *club, Date *date, s32 end_date); // fn_008bf400
+    void renew_expiring_contract(Person *person, Club *club, Date *date, s32 end_date); // fn_008bf400
     void reject_offer(Person *offer_ref, s32 mark_read, s32 reason); // fn_008bf680
     void refuse_offer(Person *offer_ref, s32 mark_read, s32 reason); // fn_008bfa30
     void cancel_offer(Person *offer_ref, Person *shortlist_entry, s32 reason); // fn_008bfcb0
@@ -11326,18 +11734,18 @@ struct TransferManager {
     u8 count_listed_players(Club *club); // fn_008c1780
     u32 is_player_listed(Person *); // fn_008c1870
     void release_listed_players(); // fn_008c18c0
-    u32 release_player(Person *, Club *, s32, s32, s32); // fn_008c1af0
+    StaffContracts *release_player(Person *, Club *, s32, s32, s32); // fn_008c1af0
     u32 offer_contract_to_player(Club *club, Person *person, TransferOffer *offer_ref); // fn_008c1e40
     u32 read_offer(s32 idx); // fn_008c1f80
     void mark_exchange_player_agreed(s32 idx, Person *person); // fn_008c2060
     void agree_player_terms(Person *person, s32 idx, StaffContracts *contract, s8 squad_status, LinkedList *list); // fn_008c2180
-    void refuse_player_terms(Person *person, s32 idx, s32 by_timeout); // fn_008c28c0
+    void refuse_player_terms(Person *person, s32 idx, ContractOffer2 *by_timeout); // fn_008c28c0
     void advance_offer(TransferOffer *offer); // fn_008c2f50
     void record_club_agreement(TransferOffer *offer, Club *club); // fn_008c3310
     void review_agreed_offer(TransferOffer *offer, s32 ignore_reason); // fn_008c34e0
     void counter_offer(TransferOffer *offer, Club *club, s32 reason); // fn_008c36b0
-    u32 complete_loan_offer(s32 offer); // fn_008c38b0
-    u32 record_match_appearances(s32 match, char *teams); // fn_008c39f0
+    u32 complete_loan_offer(ContractOfferDetails *offer); // fn_008c38b0
+    u32 record_match_appearances(MatchFixture *match, char *teams); // fn_008c39f0
     u32 count_appearances_for_bonus(Person *person, s8 kind); // fn_008c3e50
     void archive_old_transfers(); // fn_008c3eb0
     void remove_player_from_offers(Person *person, TransferOffer *offer, s32 unused_a, s32 unused_b); // fn_008c41c0
@@ -11348,20 +11756,20 @@ struct TransferManager {
     u32 flag_person_bit_six(Person *person); // fn_008c5410
     u32 clear_person_bit_six(Person *person); // fn_008c5430
     u32 is_person_on_loan(Person *person, s32 out_club); // fn_008c5450
-    u32 is_refusal_reason_valid(s16 reason, s32 offer); // fn_008c5560
+    u32 is_refusal_reason_valid(s16 reason, ContractOffer *offer); // fn_008c5560
     void format_refusal_reason(s16 reason, char *out, s32 out_size); // fn_008c5690
     s8 get_status_for_reason(Person *person, s16 reason); // fn_008c5800
     void update_transfers_for_date(Date *date, s8 period); // fn_008c5880
     u32 find_offers_for_player(Person *person, LinkedList *out_list, LinkedList *include_dead); // fn_008c5cf0
-    Person *find_club_exchange_offers(Person *person, LinkedList *out_list); // fn_008c5e40
-    s32 find_offers_swapping_player(Person *person, Person *out_list); // fn_008c5fc0
+    PersonContract *find_club_exchange_offers(Person *person, LinkedList *out_list); // fn_008c5e40
+    s32 find_offers_swapping_player(Person *person, PersonContract *out_list); // fn_008c5fc0
     u32 list_incoming_club_offers(Club *club, LinkedList *out_list); // fn_008c6100
     Person *get_offer_slot(Person *); // fn_008c61e0
-    u32 get_shortlist_slot(s32 idx); // fn_008c6200
+    ShortlistSlot2 *get_shortlist_slot(s32 idx); // fn_008c6200
     ClubRecords2 *schedule_offer(TransferOffer *offer, s8 days, u8 periods); // fn_008c6220
     void act_on_due_offer(Person *offer_slot); // fn_008c63a0
     void drop_offer_players(TransferOffer *offer); // fn_008c6ae0
-    void run_transfer_window_dates(u32 date); // fn_008c6bc0
+    void run_transfer_window_dates(Block228 *date); // fn_008c6bc0
     void build_work_permits(); // fn_008c6e60
     void add_work_permit(Person *person, Nation *nation, s16 year, u32 unused, s32 resort); // fn_008c7070
     u32 find_work_permit(Person *person); // fn_008c7260
@@ -11370,19 +11778,19 @@ struct TransferManager {
     s32 does_offer_need_permit(TransferOffer *offer); // fn_008c7470
     u32 is_work_permit_needed(Person *person, Club *club, s32 ignore_existing); // fn_008c7560
     u32 check_offer_work_permits(TransferOffer *offer, s32 quiet); // fn_008c7690
-    u32 is_work_permit_refused(Person *person, Nation *nation, Club *contract, Club *permit, s32 is_random); // fn_008c7950
+    u32 is_work_permit_refused(Person *person, Nation *nation, ContractOfferDetails *contract, Club *permit, s32 is_random); // fn_008c7950
     void update_work_permit(Person *person, Club *club); // fn_008c7e20
     void player_decides_on_offers(Person *offer_ref, s32 is_preview); // fn_008c8090
     u32 create_default_offer(Club *club, Person *person, u32 out_offer, u32 out_days, Club *other_club); // fn_008c8740
-    u32 build_exchange_offer(Club *club, Person *person, s32 offer, s32 out_offer, s32 out_days, Club *fee); // fn_008c8860
+    u32 build_exchange_offer(Club *club, Person *person, TransferOffer *offer, s32 out_offer, s32 out_days, Club *fee); // fn_008c8860
     u32 build_youth_offer(Club *club, Person *person, s32 out_offer, s32 out_days, Club *other_club); // fn_008c8fd0
     void pay_offer_clauses(TransferOffer *offer); // fn_008c91e0
     void complete_transfer(TransferOffer *offer); // fn_008c9390
-    void move_player_to_club(Person *person, Club *club, s32 offer); // fn_008c9720
+    void move_player_to_club(Person *person, Club *club, ContractOffer *offer); // fn_008c9720
     void pay_transfer_fee(TransferOffer *offer); // fn_008ca8a0
-    void add_next_sale_clause(s32 clause); // fn_008caaf0
-    void add_next_sale_clause_2(s32 clause); // fn_008cac40
-    void add_next_sale_clause_3(s32 clause); // fn_008cad90
+    void add_next_sale_clause(NextSaleClause *clause); // fn_008caaf0
+    void add_next_sale_clause_2(NextSaleClause *clause); // fn_008cac40
+    void add_next_sale_clause_3(NextSaleClause *clause); // fn_008cad90
     void pay_monthly_instalments(); // fn_008caee0
     void pay_next_sale_clause(Person *person, TransferOffer *offer); // fn_008cb0f0
     u32 pay_bonus_clause(Person *person, s32 count, s32 kind, TransferOffer *offer); // fn_008cb340
@@ -11396,26 +11804,26 @@ struct TransferManager {
     void complete_future_transfers(); // fn_008cbbe0
     u32 remove_future_transfer(TransferOffer *offer); // fn_008cbf70
     u32 get_past_transfers(s32 first_month, s32 first_year, s32 last_month, s32 last_year, s32 records, s32 capacity); // fn_008cc030
-    void get_contract_length_option(s32 offer, s32 out_years, s32 out_months); // fn_008cc5b0
-    u32 find_best_player_offer(Person *person, Club *club); // fn_008cc930
+    void get_contract_length_option(TransferOffer *offer, s32 out_years, s32 out_months); // fn_008cc5b0
+    TransferOffer2 *find_best_player_offer(Person *person, Club *club); // fn_008cc930
     u32 get_agreed_future_move(Person *person, Person *out_record); // fn_008cca10
     u32 list_club_future_transfers(Club *club, s32 out_records); // fn_008ccb80
     u32 has_open_offer(Person *person); // fn_008cd150
     u32 has_room_for_staff(Club *club, TransferOffer *offer, s32 unused, s32 out_reason); // fn_008cd450
     s32 is_move_form_blocked(TransferOffer *offer, Club *club, Club *old_club, Person *person, Club *new_club, s32 out_reason); // fn_008cdb80
-    u32 has_offer_from_club(Person *person, s32 club); // fn_008cdc90
+    u32 has_offer_from_club(Person *person, Club *club); // fn_008cdc90
     TransferOffer *find_offer_from_club(Person *person, Club *club, u32 include_dead); // fn_008cdd80
     u32 is_person_wanted(Person *person, s32 is_viewer_only); // fn_008cde70
     void change_contract_happiness(Person *person, Club *club, s32 new_value, s32 out_flag, s8 reason, s8 options, s32 clear_flag); // fn_008ce0e0
     void record_nation_game(Person *person, s16 team_games); // fn_008ce920
     u32 can_person_be_approached(Person *person, Club *club, s32 out_reason, s32 ignore_exchange); // fn_008ce990
     u32 is_transfer_window_open(Club *club, Date *date, Person *person, s32 unused_a, s32 unused_b, s32 unused_c); // fn_008ced40
-    u16 get_offer_completion_date(TransferOffer *offer, s32 out_date); // fn_008cee70
+    u16 get_offer_completion_date(TransferOffer *offer, ClubRecords2 *out_date); // fn_008cee70
     u16 find_next_window_date(TransferOffer *offer, ClubRecords2 *out_date); // fn_008cf0e0
     void find_next_window_date_2(Club *club, ClubRecords2 *window_date); // fn_008cf470
     s8 check_signing_rules(Person *person, Preferences *offer); // fn_008cf5e0
-    u32 get_squad_rules(Preferences *match, u32 out_rules, u32 first_only); // fn_008cf6b0
-    void get_player_limit_rule(Preferences *match, s32 rule); // fn_008cf7e0
+    u32 get_squad_rules(MatchFixture *match, PersonName *out_rules, u32 first_only); // fn_008cf6b0
+    void get_player_limit_rule(MatchFixture *match, PlayerLimitRule *rule); // fn_008cf7e0
     u8 check_offer_progress(TransferOffer *offer, Club *club, s32 reason, s32 forced); // fn_008cfc90
     u32 can_loan_player(Club *club, Person *person, char *message); // fn_008d0040
     u32 check_nation_signing_rules(Club *club, Person *person, char *message, Date *date, s32 flag); // fn_008d0530
@@ -11425,72 +11833,72 @@ struct TransferManager {
     s16 get_transfer_window_dates(ClubRecords2 *start_date, ClubRecords2 *end_date); // fn_008d0bb0
     u32 find_person_club_entry(Person *person); // fn_008d0dd0
     s32 find_person_entry(Person *person); // fn_008d0ea0
-    s32 find_person_entry_2(Person *person); // fn_008d0f00
+    BonusClause *find_person_entry_2(Person *person); // fn_008d0f00
     u32 delete_offer(TransferOffer *offer); // fn_008d0f60
     s8 collect_interested_clubs(TransferOffer *offer, s32 mask, s32 out_clubs, s8 max_clubs); // fn_008d1130
     s8 collect_clubs_for_person(Person *person, s32 mask, s32 out_clubs, s32 max_clubs); // fn_008d1da0
     void setup_transfer_rules(); // fn_008d26b0
-    void get_offer_rule_area(Preferences *offer, s32 area_kind, s32 out_nation, s32 out_continent); // fn_008d2fa0
+    void get_offer_rule_area(MatchFixture *offer, s32 area_kind, s32 out_nation, s32 out_continent); // fn_008d2fa0
     void post_offer_news(TransferOffer *offer); // fn_008d3090
     void compose_offer_news(NewsObject2 *news, s32 full_text, CompText *text); // fn_008d3520
     void post_offer_update_news(TransferOffer *offer, s16 response); // fn_008d5170
-    void compose_offer_response_news(s32 news, s32 full_text, CompText *text); // fn_008d5420
+    void compose_offer_response_news(NewsObject *news, s32 full_text, CompText *text); // fn_008d5420
     void post_counter_offer_news(TransferOffer2 *counter, TransferOffer *offer); // fn_008d6bf0
     void compose_counter_offer_news(NewsObject2 *news, s32 full_text, CompText *text); // fn_008d6e80
     Club *post_offer_accepted_news(TransferOffer *offer); // fn_008d76d0
-    char *compose_offer_accepted_news(s32 news, s32 full_text, CompText *text); // fn_008d7870
+    char *compose_offer_accepted_news(NewsObject *news, s32 full_text, CompText *text); // fn_008d7870
     void post_contract_talks_news(TransferOffer *offer); // fn_008d7cd0
     void compose_contract_talks_news(NewsObject2 *news, s32 full_text, CompText *text); // fn_008d7fb0
     void post_offer_rejected_news(TransferOffer *offer, s32 reason); // fn_008d8310
-    void compose_offer_rejected_news(s32 news, s32 full_text, CompText *text); // fn_008d84e0
+    void compose_offer_rejected_news(NewsObject *news, s32 full_text, CompText *text); // fn_008d84e0
     void post_player_removed_news(TransferOffer *offer, Person *removed_person, Club *new_fee); // fn_008d8910
-    char *compose_player_removed_news(s32 news, s32 full_text, CompText *text); // fn_008d8af0
-    void post_transfer_offer_news(Person *person, Club *buying_club, Club *selling_club, s8 offer_stage, TransferOffer *offer, s32 contract, LinkedList *rival_clubs, Club *extra_club); // fn_008d8e90
-    void compose_transfer_offer_news(s32 news, s32 full_text, CompText *text); // fn_008d9480
+    char *compose_player_removed_news(NewsObject *news, s32 full_text, CompText *text); // fn_008d8af0
+    void post_transfer_offer_news(Person *person, Club *buying_club, Club *selling_club, s8 offer_stage, TransferOffer *offer, PersonContract *contract, LinkedList *rival_clubs, Club *extra_club); // fn_008d8e90
+    void compose_transfer_offer_news(NewsObject *news, s32 full_text, CompText *text); // fn_008d9480
     Club *post_transfer_news(TransferOffer *offer); // fn_008da5e0
     char *compose_transfer_news(NewsObject2 *news, s32 full_text, CompText *text); // fn_008da8f0
-    Club *post_sell_on_fee_news(s32 clause, s32 amount, TransferOffer *offer, s32 has_offer); // fn_008db3a0
-    void compose_sell_on_fee_news(s32 news, s32 full_text, CompText *text); // fn_008db580
-    void post_clause_payment_news(u32, u32, u32, TransferOffer *); // fn_008db8a0
-    void compose_clause_payment_news(s32 news, s32 full_text, CompText *text); // fn_008dba80
+    PersonContract *post_sell_on_fee_news(MatchDay *clause, s32 amount, TransferOffer *offer, s32 has_offer); // fn_008db3a0
+    void compose_sell_on_fee_news(NewsObject *news, s32 full_text, CompText *text); // fn_008db580
+    void post_clause_payment_news(BonusClause *input, u32, u32, TransferOffer *); // fn_008db8a0
+    void compose_clause_payment_news(NewsObject *news, s32 full_text, CompText *text); // fn_008dba80
     Club *post_signing_news(TransferOffer *offer); // fn_008dbef0
-    void compose_signing_news(s32 news, s32 full_text, CompText *text); // fn_008dc370
-    char *compose_proposed_move_news(s32 news, s32 full_text, CompText *text); // fn_008dd830
+    void compose_signing_news(NewsObject *news, s32 full_text, CompText *text); // fn_008dc370
+    char *compose_proposed_move_news(NewsObject *news, s32 full_text, CompText *text); // fn_008dd830
     void post_club_approach_news(TransferOffer *offer, s16 response); // fn_008dda90
-    void compose_club_approach_news(s32 news, s32 full_text, CompText *text); // fn_008ddc70
-    u32 post_swap_change_news(TransferOffer *, Person *, Club *, u32); // fn_008de150
+    void compose_club_approach_news(NewsObject *news, s32 full_text, CompText *text); // fn_008ddc70
+    PersonContract *post_swap_change_news(TransferOffer *, Person *, Club *, u32); // fn_008de150
     char *compose_swap_change_news(s32 news, s32 full_text, CompText *text); // fn_008de320
     void post_transfer_collapsed_news(TransferOffer *offer, Club *club, s32 reason); // fn_008de790
-    char *compose_transfer_collapsed_news(s32 news, s32 full_text, CompText *text); // fn_008de980
+    char *compose_transfer_collapsed_news(NewsObject *news, s32 full_text, CompText *text); // fn_008de980
     void cancel_offers_for_player(Person *person); // fn_008df9b0
-    void compose_release_news(s32 news, s32 full_text, CompText *text); // fn_008dffe0
-    s32 compose_rule_news(s32 news, s32 full_text, CompText *text); // fn_008e05a0
+    void compose_release_news(NewsObject *news, s32 full_text, CompText *text); // fn_008dffe0
+    s32 compose_rule_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e05a0
     void post_agreed_date_news(TransferOffer *offer, s32 move_date); // fn_008e05d0
-    void compose_agreed_date_news(s32 news, s32 full_text, CompText *text); // fn_008e08e0
+    void compose_agreed_date_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e08e0
     void post_work_permit_news(TransferOffer *offer, Nation *nation); // fn_008e1150
     void compose_work_permit_news(NewsObject2 *news, s32 full_text, CompText *text); // fn_008e1370
     void post_loan_offer_news(TransferOffer *offer, StaffContracts *loan_terms); // fn_008e1780
     char *compose_loan_offer_news(NewsObject2 *news, s32 full_text, CompText *text); // fn_008e19c0
     void post_loan_date_news(TransferOffer *offer, StaffContracts *loan_terms); // fn_008e1f10
-    void compose_loan_date_news(s32 news, s32 full_text, CompText *text); // fn_008e20a0
+    void compose_loan_date_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e20a0
     void post_loan_proposal_news(TransferOffer *offer, s16 reason); // fn_008e23d0
-    void compose_loan_proposal_news(s32 news, s32 full_text, CompText *text); // fn_008e2570
+    void compose_loan_proposal_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e2570
     void post_transfer_blocked_news(TransferOffer *offer); // fn_008e2a00
-    u32 compose_transfer_blocked_news(s32 news, s32 full_text, CompText *text); // fn_008e2cd0
+    u32 compose_transfer_blocked_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e2cd0
     void post_permit_granted_news(Person *person, Club *club, TransferOffer *offer); // fn_008e3130
-    void compose_permit_granted_news(s32 news, s32 full_text, CompText *text); // fn_008e32c0
+    void compose_permit_granted_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e32c0
     void post_player_permit_refused_news(TransferOffer *offer, Person *refused_person, Club *new_fee); // fn_008e35a0
-    char *compose_player_permit_refused_news(s32 news, s32 full_text, CompText *text); // fn_008e3780
-    void compose_permit_decision_news(s32 news, s32 full_text, CompText *text); // fn_008e3b80
-    void post_release_clause_news(Person *person, Competition *competition, s8 reason, s32 clause); // fn_008e3db0
-    void compose_release_clause_news(s32 news, s32 full_text, CompText *text); // fn_008e3f90
-    void post_contract_offer_news(Person *person, s32 offer); // fn_008e4290
-    void compose_contract_offer_news(s32 news, s32 full_text, CompText *text); // fn_008e4460
+    char *compose_player_permit_refused_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e3780
+    void compose_permit_decision_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e3b80
+    void post_release_clause_news(Person *person, Competition *competition, s8 reason, BonusClause *clause); // fn_008e3db0
+    void compose_release_clause_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e3f90
+    void post_contract_offer_news(Person *person, ContractOfferDetails *offer); // fn_008e4290
+    void compose_contract_offer_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e4460
     void post_loan_request_news(Preferences *, TransferOffer *); // fn_008e4610
     void compose_loan_request_news(NewsObject2 *news, s32 full_text, CompText *text); // fn_008e47a0
     u8 build_refusal_reasons(s32, s32, u32, u32, s32, double, char *); // fn_008e4ae0
     u32 pay_training_compensation(TransferOffer *offer); // fn_008e4f20
-    char *compose_training_compensation_news(s32 news, s32 full_text, CompText *text); // fn_008e51d0
+    char *compose_training_compensation_news(NewsObject *news, s32 full_text, CompText *text); // fn_008e51d0
 };
 struct TransferManager2 {
     u32 field_0;
@@ -11521,15 +11929,15 @@ struct TransferOffer {
     s8 completion_timing;
     s32 field_31;
     s32 appearance_fee;
-    s8 field_39;
+    s8 clause_appearance_count;
     s32 field_3a;
-    s8 field_3e;
+    s8 clause_goal_count;
     s8 field_3f;
     s8 instalments;
     TransferOffer *clear_offer(); // fn_008e5680
     void load(char *file, char *offer_table); // fn_008e5790
     void save(char *file); // fn_008e5b30
-    u32 set_up_offer(Person *person, Club *club, s32 terms, s32 unused_value, s8 is_loan, s32 out_message); // fn_008e5d60
+    u32 set_up_offer(Person *person, Club *club, ShortlistSlot *terms, s32 unused_value, s8 is_loan, s32 out_message); // fn_008e5d60
     void set_up_loan_offer(Person *person, Club *club); // fn_008e7810
     void set_up_fee_offer(Person *person, Club *club, Club *fee); // fn_008e78f0
     s32 get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s32 use_valuation, s32 use_balance, s32 count_sell_on); // fn_008e7b50
@@ -11540,19 +11948,19 @@ struct TransferOffer {
     void destroy_transfer_rules(); // fn_008e8540
 };
 struct TransferOffer2 {
-    s32 field_0;
+    LinkedList *linked_offers;
     LinkedList *exchange_list;
     s32 club_id;
-    s32 field_c;
+    s32 person_id;
     u8 unknown_10[1];
     s8 field_11;
     u8 unknown_12[9];
     s32 fee;
     u8 unknown_1f[1];
-    s32 field_20;
-    s32 field_24;
+    Person *field_20;
+    Person *field_24;
     u8 unknown_28[4];
-    s8 field_2c;
+    s8 status;
     s8 field_2d;
     u8 field_2e;
     s8 field_2f;
@@ -11563,7 +11971,7 @@ struct TransferOffer2 {
     s32 second_extra_fee;
     s8 field_3e;
     s8 percentage;
-    s8 field_40;
+    s8 instalments;
     s32 get_total_value(s32 base_only, s32 skip_exchange, s32 use_valuation, s32 add_percentage); // fn_008e7a70
     u32 get_add_on_fees(); // fn_008e7ef0
 };
@@ -11585,7 +11993,7 @@ struct TurCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 entry_records;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
@@ -11616,7 +12024,7 @@ struct TurSecondB {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    s32 *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 current_stage;
@@ -11631,7 +12039,7 @@ struct TurSecondB {
     s8 field_c4;
     TurSecondB *delete_this(u32); // fn_008ff700
     void destroy_african_nations(); // fn_008ff720
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 type, s32 flag); // fn_008ff7e0
+    Row65_127 *get_round_schedule(s8 stage, s32 round_count, s32 type, s32 flag); // fn_008ff7e0
     u32 set_up_rules_2(); // fn_00900460
     void advance_stage(); // fn_009006c0
     void create_promotion_league(); // fn_00900ab0
@@ -11644,7 +12052,7 @@ struct TurSecondB {
 };
 struct TurkeyAwards {
     u8 unknown_0[4];
-    s32 competition;
+    s32 *competition;
     s16 statistics;
     u8 unknown_a[2];
     s32 stages;
@@ -11652,27 +12060,27 @@ struct TurkeyAwards {
     s32 field_13;
     s32 store_final_positions(); // fn_00901ba0
     void finish_season(); // fn_00901c60
-    u32 load_turkey_awards(char *file); // fn_00901d00
+    TeamAward *load_turkey_awards(char *file); // fn_00901d00
 };
 struct UefaCup {
     u32 field_0;
     s32 competition;
     CompStats *statistics;
     u8 unknown_c[8];
-    s32 field_14;
+    CupEntrant *draw_list;
     u8 unknown_18[16];
     u32 field_28;
     u8 unknown_2c[10];
-    s16 field_36;
+    s16 draw_list_count;
     s16 field_38;
     u8 unknown_3a[2];
-    s16 field_3c;
+    s16 round_count;
     s16 team_count;
     s16 year;
     u8 unknown_42[10];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
+    s32 round_table;
     char *entrants;
     s8 field_ab;
     u8 unknown_ac[1];
@@ -11684,10 +12092,10 @@ struct UefaCup {
     s16 field_439;
     char *field_43b;
     s8 field_43f;
-    void set_registration_limits(s32 club, s32 limits); // fn_009021d0
+    void set_registration_limits(s32 club, SquadLimits *limits); // fn_009021d0
     UefaCup *delete_this(u8); // fn_009024d0
     void free_uefa_cup(); // fn_009024f0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 out_flag); // fn_009025c0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 out_flag); // fn_009025c0
     u32 gather_uefa_cup_entrants(); // fn_00902b90
     void start_new_season_2(); // fn_00902ee0
     u32 set_up_rules_2(); // fn_009030b0
@@ -11721,15 +12129,15 @@ struct UefaSeeding {
     void apply_euro_config(char *list, s16 count); // fn_009059e0
     void get_nation_places(Nation *, s32, s32); // fn_00905c60
     Club *send_europe_qualifiers_news(); // fn_00905f00
-    void compose_europe_qualifiers_news(s32 news, u32 full_text, CompText *text); // fn_00906130
+    void compose_europe_qualifiers_news(NewsObject *news, u32 full_text, CompText *text); // fn_00906130
 };
 struct UsaAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 load_usa_awards(char *file); // fn_00906ac0
+    TeamAward *load_usa_awards(char *file); // fn_00906ac0
 };
 struct UsaMls {
     u8 unknown_0[4];
@@ -11770,9 +12178,9 @@ struct UsaMls {
     void reset_usa_monthly_award(); // fn_00906f60
     UsaMls *delete_this(u32); // fn_009071f0
     void destroy_african_nations(); // fn_00907210
-    s32 get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 out_flag); // fn_009072d0
+    UsaMlsRound *get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 out_flag); // fn_009072d0
     s32 award_club_outcome(Club *club, s8 outcome, s8 stage, u32 unused_a, u32 money, u32 unused_b); // fn_00908200
-    s8 write_outcome_news(s32 club_id, char *outcome, s8 stage, s16 extra_value, s32 value_five, s32 value_six, s32 value_seven, s32 value_eight, s32 full_text, CompText *text); // fn_00908360
+    s8 write_outcome_news(s32 club_id, char *outcome, s8 stage, s16 extra_value, Fixture *value_five, s32 value_six, s32 value_seven, s32 value_eight, s32 full_text, CompText *text); // fn_00908360
     s32 set_up_rules_2(); // fn_00908660
     void advance_stage(); // fn_00909400
     void create_playoff_round(); // fn_009094c0
@@ -11801,14 +12209,14 @@ struct UsaMlsAllStars {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 entry_records;
+    CupEntrant *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     UsaMlsAllStars *delete_this(u8); // fn_0090a310
     void free_uefa_cup(); // fn_0090a330
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0090a400
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0090a400
     u32 pick_all_star_venue(); // fn_0090a540
     void start_new_season_2(); // fn_0090a760
 };
@@ -11823,19 +12231,19 @@ struct UsaOpenCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    char *field_a7;
+    char *entrants;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
     UsaOpenCup *delete_this(u32); // fn_0090b080
     void free_uefa_cup(); // fn_0090b0a0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 out_flag); // fn_0090b170
+    Row65_68 *get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 out_flag); // fn_0090b170
     u32 gather_usa_cup_entrants(); // fn_0090b530
     void start_new_season_2(); // fn_0090b790
 };
 struct Utils {
-    void set_squad_limits(s32 competition, s32 limits); // fn_0090ba60
+    void set_squad_limits(Competition *competition, SquadLimits *limits); // fn_0090ba60
 };
 struct VirtualStaff {
     u8 unknown_0[24];
@@ -11845,10 +12253,10 @@ struct VirtualStaff {
     void clear_virtual_squads(); // fn_0090d2e0
     void fill_fixture_squads(Preferences *fixture, s32 slot, s32 is_retry); // fn_0090d2f0
     void register_club_virtual_squad(Club *club); // fn_0090d4f0
-    u32 remove_fixture_squads(Preferences *fixture); // fn_0090d6b0
+    u32 remove_fixture_squads(MatchFixture *fixture); // fn_0090d6b0
     void remove_virtual_players(u32 *, s32); // fn_0090d860
-    u32 count_available_players(Club *club, u32 unused_value, s32 competition, s32 out_position_counts, s32 out_available, s32 out_squad_size, s32 out_first_team); // fn_0090d8f0
-    void create_missing_players(Club *club, s32 first_person_id, s32 first_player_id, s32 fixture, s32 competition); // fn_0090dae0
+    u32 count_available_players(Club *club, u32 unused_value, MatchFixture *competition, s32 out_position_counts, s32 out_available, s32 out_squad_size, s32 out_first_team); // fn_0090d8f0
+    void create_missing_players(Club *club, s32 first_person_id, s32 first_player_id, MatchFixture *fixture, s32 competition); // fn_0090dae0
     s8 get_position_group(Person *person); // fn_0090e020
     void create_virtual_player(Club *club, s8 position_group, s32 person_id, s32 player_id, s32 is_youth, s32 is_weaker, s8 squad_number); // fn_0090e0a0
     void get_virtual_id_range(s32 slot, s32 is_match, s32 is_home, s32 out_person_id, s32 out_player_id); // fn_0090e760
@@ -11856,11 +12264,11 @@ struct VirtualStaff {
 };
 struct WalesAwards {
     u8 unknown_0[4];
-    s32 awards;
+    s32 *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 load_wales_awards(char *file); // fn_0090ec10
+    MonthAward *load_wales_awards(char *file); // fn_0090ec10
 };
 struct WalesRules {
     u8 unknown_0[4];
@@ -11884,7 +12292,7 @@ struct WcAfricanCup {
     u8 unknown_49[3];
     s32 field_4c;
     u8 unknown_50[83];
-    s32 field_a3;
+    s32 round_rules;
     s32 entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
@@ -11896,12 +12304,12 @@ struct WcAfricanCup {
     void get_release_date(Club *club, s32 unused_value, s32 out_month, s32 out_year, s32 out_end_month, s32 out_end_year, s32 unused_extra); // fn_0090f1a0
     WcAfricanCup *delete_this(u8); // fn_0090f4d0
     void free_world_african_cup(); // fn_0090f4f0
-    u32 get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s32 out_flag); // fn_0090f600
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s32 out_flag); // fn_0090f600
     void announce_competition_call(); // fn_0090fbe0
     s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 money, s32 unused_value); // fn_0090fbf0
-    s8 write_outcome_news(s32 club_id, s32 outcome, s8 stage, s16 round_code, s32 value_five, s32 value_six, s32 value_seven, s32 value_eight, s32 full_text, CompText *text); // fn_0090fe00
+    s8 write_outcome_news(s32 club_id, s32 outcome, s8 stage, s16 round_code, Fixture *value_five, s32 value_six, s32 value_seven, s32 value_eight, s32 full_text, CompText *text); // fn_0090fe00
     u32 set_up_qualifying_entrants(); // fn_00910120
-    void describe_stage(char *out_text, s32 text_size, s16 round_code, s16 round_number, s8 stage_code, s32 nation); // fn_00910260
+    void describe_stage(char *out_text, s32 text_size, s16 round_code, s16 round_number, s8 stage_code, Nation *nation); // fn_00910260
     void start_new_season_2(); // fn_00910410
     u32 gather_african_entrants(); // fn_009106a0
     void advance_stage(); // fn_00910920
@@ -11916,7 +12324,7 @@ struct WcAsiaLeague {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    StageList *stages;
     u8 unknown_10[28];
     s32 stage_count;
     s32 current_stage;
@@ -11941,7 +12349,7 @@ struct WcAsiaLeague {
     void create_knockout_stage_asia_nations(); // fn_0040fa90
     void advance_stage_euro_champ(); // fn_0057b880
     void create_quarter_finals(); // fn_0057bb40
-    u32 get_team_entry(s32 index); // fn_006826d0
+    TeamEntry *get_team_entry(s32 index); // fn_006826d0
     void advance_stage_oceania_nations(); // fn_007999d0
     void create_second_knockout(); // fn_00799c50
     s32 get_elimination_code(Club *club); // fn_00911b80
@@ -11950,7 +12358,7 @@ struct WcAsiaLeague {
     void destroy_wc_asia_league(); // fn_00911e10
     s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_00911f00
     s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 tie, s32 extra); // fn_00912500
-    s8 write_outcome_news(s32 club_index, s32 outcome, s8 stage, s16 round_name, s32 match, s32 tie, s8 is_first, s32 leg, s32 is_history, CompText *news); // fn_00912780
+    s8 write_outcome_news(Club *club_index, s32 outcome, s8 stage, s16 round_name, Fixture *match, s32 tie, s8 is_first, s32 leg, s32 is_history, CompText *news); // fn_00912780
     u32 set_up_rules_2(); // fn_00912eb0
     void describe_stage(char *out_text, s32 size, s16 name_id, s32 stage_id, s8 outcome, s32 record); // fn_00912f80
     void advance_stage_2(); // fn_00913490
@@ -11971,7 +12379,7 @@ struct WcConcacafCup {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    StageList *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 current_stage;
@@ -11986,7 +12394,7 @@ struct WcConcacafCup {
     u8 unknown_50[1];
     s8 field_51;
     u8 unknown_52[81];
-    s32 field_a3;
+    CupRound *round_table;
     s32 entrant_records;
     s8 field_ab;
     u8 unknown_ac[1];
@@ -12001,7 +12409,7 @@ struct WcConcacafCup {
     void destroy_wc_concacaf_cup(); // fn_00914cc0
     u32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_00914de0
     s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 tie, s32 extra); // fn_00915710
-    s8 write_outcome_news(s32 club_index, char *outcome, s8 stage, s16 name_id, s32 match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_009159b0
+    s8 write_outcome_news(s32 club_index, char *outcome, s8 stage, s16 name_id, Fixture *match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_009159b0
     s32 setup_entrant_records(); // fn_00915d40
     s32 reset_draw_flag(); // fn_00915fe0
     void start_new_season_2(); // fn_00915ff0
@@ -12042,9 +12450,9 @@ struct WcEuropeLeague {
     char *set_club_status(Club *club, s8 stage, u8 top_place, u8 second_place, u8 last_place); // fn_00918040
     WcEuropeLeague *delete_this(u32 flags); // fn_009184a0
     void destroy_wc_europe_league(); // fn_009184c0
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_009185c0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_009185c0
     s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 tie, s32 extra); // fn_00918980
-    s8 write_outcome_news(s32 club_index, s32 outcome, s32 stage, s16 name_id, s32 match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_00918b00
+    s8 write_outcome_news(s32 club_index, s32 outcome, s32 stage, s16 name_id, Fixture *match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_00918b00
     u32 set_up_rules_2(); // fn_009191e0
     void describe_stage(char *out_text, s32 size, s16 name_id, s16 round_value, s8 outcome, s32 record); // fn_009192c0
     void advance_stage(); // fn_00919620
@@ -12060,7 +12468,7 @@ struct WcOceaniaLeague {
     u8 unknown_0[4];
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    StageList *stages;
     u8 unknown_10[44];
     s16 field_3c;
     u8 unknown_3e[2];
@@ -12095,7 +12503,7 @@ struct WcOceaniaLeague {
     void destroy_wc_oceania_league(); // fn_0091e200
     s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_0091e2e0
     s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 tie, s32 extra); // fn_0091e840
-    s8 write_outcome_news(s32 club_index, s32 outcome, s8 stage, s16 name_id, s32 match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_0091e990
+    s8 write_outcome_news(s32 club_index, s32 outcome, s8 stage, s16 name_id, Fixture *match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_0091e990
     u32 set_up_rules_2(); // fn_0091ecf0
     void describe_stage(char *out_text, s32 size, s16 name_id, s32 round_value, s8 outcome, s32 record); // fn_0091edc0
     s32 load_extra_data(char *file); // fn_0091fd20
@@ -12153,23 +12561,23 @@ struct WcSouthAmericanLeague {
 };
 struct Weather {
     s32 climates;
-    s32 city_weather;
+    CityWeather *city_weather;
     s32 climate_count;
     Weather *construct_weather(); // fn_009226c0
     void free_weather_data(); // fn_009227d0
     void load_weather_config(); // fn_00922810
     u8 read_climate(char *file, s32 climate); // fn_00922c40
-    s8 read_season(char *file, s32 season); // fn_00922d20
-    u32 update_city_weather(); // fn_00922ee0
-    void get_match_weather(s32 out_weather, Preferences *match); // fn_00923010
-    s8 get_temperature(s8 band, Preferences *match); // fn_009232c0
+    s8 read_season(char *file, Block183 *season); // fn_00922d20
+    CityWeather *update_city_weather(); // fn_00922ee0
+    void get_match_weather(MatchWeather *out_weather, MatchFixture *match); // fn_00923010
+    s8 get_temperature(s8 band, MatchFixture *match); // fn_009232c0
     void format_weather(char *out_text, s32 weather); // fn_009233a0
-    u32 get_postponement_reason(Preferences *match); // fn_00923630
-    u8 get_pitch_condition(s32 weather, Preferences *match); // fn_00923970
+    u32 get_postponement_reason(MatchFixture *match); // fn_00923630
+    u8 get_pitch_condition(MatchWeather *weather, MatchFixture *match); // fn_00923970
     void format_pitch_condition(char *out_text, s8 condition); // fn_00923b60
-    void send_postponement_news(Preferences *match, s8 reason); // fn_00923cc0
-    void format_postponement_news(s32 message, s32 is_body, CompText *news); // fn_00923dd0
-    void format_match_off_news(s32 message, s32 is_body, CompText *news); // fn_00924160
+    void send_postponement_news(MatchFixture *match, s8 reason); // fn_00923cc0
+    void format_postponement_news(NewsObject *message, s32 is_body, CompText *news); // fn_00923dd0
+    void format_match_off_news(NewsObject *message, s32 is_body, CompText *news); // fn_00924160
 };
 struct WelCup {
     u8 unknown_0[8];
@@ -12182,15 +12590,15 @@ struct WelCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 field_a7;
+    s32 entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 rounds;
     s8 field_b1;
-    void send_postponement_news(Preferences *match, s8 reason); // fn_00924050
+    void send_postponement_news(Fixture *match, s8 reason); // fn_00924050
     WelCup *delete_this(u8); // fn_009245f0
     void free_uefa_cup(); // fn_00924610
-    u32 get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_009246e0
+    Row65_72 *get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out); // fn_009246e0
     u32 setup_entrants(); // fn_00924ab0
     void start_new_season_2(); // fn_00924c50
 };
@@ -12232,14 +12640,14 @@ struct WelFirst {
     u32 set_up_rules_2(); // fn_00924e00
     WelFirst *delete_this(u32); // fn_00925040
     void destroy_simple_league(); // fn_00925060
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_009250f0
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_009250f0
     u32 set_up_rules_3(); // fn_00925c50
 };
 struct WelLgeCup {
     u8 unknown_0[4];
     Competition *competition;
-    CompStats *field_8;
-    s32 field_c;
+    CompStats *statistics;
+    s32 stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 field_30;
@@ -12255,13 +12663,13 @@ struct WelLgeCup {
     s32 entrant_count;
     WelLgeCup *delete_wel_lge_cup(u32); // fn_009260e0
     void destroy_wel_lge_cup(); // fn_00926100
-    s32 get_round_setup(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_009261e0
-    void format_club_fate_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_009265e0
+    Row65_135 *get_round_setup(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_009261e0
+    void format_club_fate_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_009265e0
     u32 set_cup_rules(); // fn_00926800
     void forward_to_target(); // fn_00926890
     void advance_stage(); // fn_00926a70
     void build_knockout_stage(); // fn_00926d00
-    s32 reward_club_for_fate(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_009271e0
+    s32 reward_club_for_fate(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_009271e0
     s32 load_entrant_clubs(char *file); // fn_00927330
     void record_group_final_positions(); // fn_009274f0
 };
@@ -12282,12 +12690,12 @@ struct WelPrmCup {
     s32 entrant_count;
     char *update_club_placing(Club *club, s8 stage, u8 top_place, u8 second_place, u8 last_place); // fn_00927760
     char *delete_this(u8 flags); // fn_00927a30
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_00927b30
-    void write_outcome_news(s32 club, char *fate, s8 stage_index, s32 stage_id, s32 match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_00927f40
+    Row65_133 *get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_00927b30
+    void write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stage_id, Fixture *match, s32 round, s32 unused_a, s32 leg, s32 is_past, CompText *text_out); // fn_00927f40
     u32 set_up_rules_2(); // fn_00928160
     void advance_stage(); // fn_009283c0
     void build_knockout_stage(); // fn_00928650
-    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, s32 match, s32 extra); // fn_00928af0
+    s32 award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 unused, Fixture *match, Row1573_418 *extra); // fn_00928af0
     s32 load_extra_data(char *file); // fn_00928c40
     void rank_entrants(); // fn_00928e00
 };
@@ -12295,7 +12703,7 @@ struct WorldClubChamp {
     u32 field_0;
     Competition *competition;
     CompStats *statistics;
-    s32 stages;
+    WorldClubStages *stages;
     u8 unknown_10[28];
     s32 field_2c;
     s32 current_stage;
@@ -12320,10 +12728,10 @@ struct WorldClubChamp {
     char *set_club_status(Club *club, s8 stage, u8 top_place, u8 second_place, u8 last_place); // fn_009290b0
     WorldClubChamp *delete_this(u32); // fn_009292b0
     void destroy_african_nations(); // fn_009292d0
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_00929390
-    s8 write_outcome_news(s32 club_index, s32 outcome, s8 stage, s32 name_id, s32 match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_009298a0
+    Row65_140 *get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_00929390
+    s8 write_outcome_news(Club *club_index, s32 outcome, s8 stage, s32 name_id, Fixture *match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_009298a0
     u32 set_up_rules_2(); // fn_00929bb0
-    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, Preferences *tie, s32 extra); // fn_00929c70
+    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, Preferences *tie, Row1573_418 *extra); // fn_00929c70
     void advance_stage(); // fn_00929dd0
     void build_finals_stage(); // fn_0092a140
     void rank_entrants(); // fn_0092aba0
@@ -12340,14 +12748,14 @@ struct WorldClubCup {
     s32 field_4c;
     u8 unknown_50[83];
     s32 field_a3;
-    s32 entry_records;
+    EntrantList *entry_records;
     s8 field_ab;
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
     WorldClubCup *delete_this(u32); // fn_0092b680
     void free_uefa_cup(); // fn_0092b6a0
-    u32 get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0092b770
+    RoundScheduleTable *get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups); // fn_0092b770
     u32 setup_entrants(); // fn_0092b8b0
     void start_new_season_2(); // fn_0092bda0
 };
@@ -12390,9 +12798,9 @@ struct WorldCup {
     s16 seeding_year_offset;
     WorldCup *delete_this(u32); // fn_0092c1b0
     void destroy_african_nations(); // fn_0092c1d0
-    s32 get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_0092c290
-    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 tie, s32 extra); // fn_0092ccf0
-    void write_outcome_news(s32 club_index, s32 outcome, s8 stage, s32 name_id, s32 match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_0092cea0
+    ScheduledRound2 *get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout); // fn_0092c290
+    s32 award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, Fixture *tie, Row1573_418 *extra); // fn_0092ccf0
+    void write_outcome_news(Club *club_index, s32 outcome, s8 stage, s32 name_id, Fixture *match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news); // fn_0092cea0
     u32 set_up_rules_2(); // fn_0092d200
     void finish_season(); // fn_0092d310
     void add_qualified_club(Club *club); // fn_0092e740
@@ -12409,16 +12817,16 @@ struct WorldCupAwards {
 };
 struct WorldCupAwards2 {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
-    u32 create_awards(char *load_file); // fn_0092fc80
+    TeamAward *create_awards(char *load_file); // fn_0092fc80
 };
 struct YearAward {
     u8 unknown_0[5];
     Club *competition;
-    Competition *field_9;
+    Competition *required_division;
     s32 field_d;
     s32 field_11;
     s16 field_15;
@@ -12433,34 +12841,8361 @@ struct YearAward {
     void destroy_year_award(); // fn_0092ff80
     u32 load_from_disk(s32 database, char *file); // fn_0092fff0
     void save_to_disk(char *file); // fn_009301f0
-    void give_award(s32 result, s32 send_news); // fn_009302f0
+    void give_award(AwardWinners *result, s32 send_news); // fn_009302f0
     void register_last_winners(); // fn_009304d0
-    void send_award_news(s32 result); // fn_009304f0
+    void send_award_news(AwardWinners *result); // fn_009304f0
     void format_award_news(NewsObject *message, CompText *text, s32 is_body); // fn_00930880
 };
 struct YearRatings {
-    char *field_0;
-    u32 field_4;
+    char *ratings;
+    u32 rating_count;
     s32 field_8;
     u16 field_c;
     u32 *construct_year_ratings(u16, char *); // fn_00931360
     u32 load_ratings(char *file); // fn_00931390
     void save_ratings(char *file); // fn_009314e0
     void rate_match_players(StaffContracts *match, char *match_data, s32 filter); // fn_009315d0
-    void add_player_rating(s32, s32, Club *); // fn_00931690
+    void add_player_rating(s32, StaffContracts *competition, Club *); // fn_00931690
     char *reset_for_year(s16 *); // fn_00931aa0
 };
 struct YearRatings2 {
-    s32 field_0;
-    s32 field_4;
+    s32 candidates;
+    s32 candidate_count;
     u8 unknown_8[4];
     u16 field_c;
     u16 pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nation, s32 excluded_nation, s32 home_nation, s32 club_division, s8 sort_mode, s8 max_age); // fn_00931ae0
 };
 struct YearRatings3 {
+    s32 rated_players;
+    s32 rated_player_count;
+    u16 pick_top_players_by_position(s32 out, s16 wanted, s32 continent, s16 position_mask, s8 sort_mode, LinkedList *excluded); // fn_00931d50
+};
+struct Row768 {
+    s32 display;
+    u8 unknown_4[764];
+};
+struct MatchFixture {
+    s32 fixture_type;
+    Club *stadium_id;
+    Club *field_8;
+    Club *field_c;
+    Club *field_10;
+    Competition *competition;
+    Stadium *stadium;
+    Club *home_club;
+    Club *away_club;
+    s16 field_24;
+    s16 field_26;
+    s16 match_year;
+    s16 match_day;
+    s16 season_year;
+    s16 official_id;
+    s16 field_30;
+    s16 field_32;
+    s16 round_number;
+    u8 unknown_36[2];
+    s16 match_rule_flags;
+    s8 field_3a;
+    s8 field_3b;
+    s8 field_3c;
+    s8 field_3d;
+    s8 field_3e;
+    s8 slot_kind;
+    s8 field_40;
+    s8 field_41;
+    s8 field_42;
+    s8 home_goals;
+    s8 away_goals;
+    s8 field_45;
+    s8 field_46;
+    s8 field_47;
+    s8 field_48;
+    s8 home_penalties;
+    s8 away_penalties;
+    s8 home_first_leg_goals;
+    s8 away_first_leg_goals;
+    s16 field_4d;
+};
+struct Fixture {
+    MatchFixture *field_0;
+    MatchFixture *field_4;
+    s32 field_8;
+    Club *field_c;
+    Club *field_10;
+    Competition *competition;
+    s32 stadium;
+    Club *home_club;
+    Club *away_club;
+    Club *field_24;
+    s16 field_28;
+    s16 field_2a;
+    u8 unknown_2c[4];
+    s16 field_30;
+    s16 field_32;
+    s16 round_index;
+    u8 unknown_36[2];
+    s16 match_flags;
+    s8 field_3a;
+    u8 unknown_3b[2];
+    s8 field_3d;
+    s8 field_3e;
+    u8 unknown_3f[3];
+    s8 stage_index;
+    s8 home_goals;
+    s8 away_goals;
+    s8 field_45;
+    u8 unknown_46[1];
+    s8 home_extra_time_goals;
+    s8 away_extra_time_goals;
+    s8 home_penalties;
+    s8 away_penalties;
+    s8 home_aggregate_goals;
+    s8 away_aggregate_goals;
+    s8 substitute_limits;
+    u8 unknown_4e[5];
+    Person *field_53;
+    MatchEng *match_engine;
+    LiveMatchProgress *field_5b;
+    MatchReport *match_record;
+    s32 field_63;
+    s8 field_67;
+};
+struct ClubBoardStanding {
+    s8 field_0;
+    s8 wealth_rating;
+    s8 field_2;
+    s8 field_3;
+    s8 board_request_count;
+    s8 field_5;
+    s16 confidence_rating;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+    s8 field_e;
+    s8 field_f;
+    s16 field_10;
+    s16 fan_mood;
+    s16 field_14;
+    s16 field_16;
+    Club *last_statement_date;
+    Person *field_1c;
+    u8 unknown_20[8];
+    s32 granted_transfer_funds;
+    s32 field_2c;
+    double field_30;
+    double transfer_balance;
+    s8 field_40;
+    Club *field_41;
+    Person *field_45;
+};
+struct ScheduledRound2 {
+    s16 field_0;
+    s8 field_2;
+    s16 round_day;
+    s8 round_year_offset;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 match_rule_flags;
+    u8 unknown_11[2];
+    s32 field_13;
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    u8 unknown_2a[50];
+    s32 field_5c;
+    s32 field_60;
+    s32 field_64;
+};
+struct AutoHinter {
+    s32 start_signature;
+    s16 contour_count;
+    s32 contour_first_points;
+    s32 contour_last_points;
+    s32 on_curve_flags;
+    s32 font_unit_x;
+    s32 font_unit_y;
+    s16 field_1a;
+    s32 next_points;
+    s32 previous_points;
+    s32 candidate_points;
+    s32 point_flags;
+    s32 point_middle_x;
+    s32 point_middle_y;
+    s32 in_partners;
+    s32 out_partners;
+    s32 field_3c;
+    s32 in_delta_x;
+    s32 in_delta_y;
+    s32 out_delta_x;
+    s32 out_delta_y;
+    s32 stem_link_count;
+    s32 stem_link_capacity;
+    StemLink *stem_links;
+    s32 field_5c;
+    s32 field_60;
+    s32 field_64;
+    u8 unknown_68[12];
+    s32 field_74;
+    u8 unknown_78[12];
+    s32 field_84;
+    u8 unknown_88[12];
+    s32 field_94;
+    u8 unknown_98[228];
+    s32 field_17c;
+    u8 unknown_180[44];
+    s32 field_1ac;
+    u8 unknown_1b0[44];
+    s16 field_1dc;
+    s16 field_1de;
+    s16 field_1e0;
+    u8 unknown_1e2[6];
+    s16 x_height;
+    u8 unknown_1ea[6];
+    s16 field_1f0;
+    u8 unknown_1f2[6];
+    s16 field_1f8;
+    u8 unknown_1fa[162];
+    s16 units_per_em;
+    s32 x_pixels_per_em;
+    s32 y_pixels_per_em;
+    s32 hint_mode;
+    s32 field_2aa;
+    s32 rounded_zone_top;
+    s32 top_rounding_shift;
+    s32 field_2b6;
+    s32 rounded_zone_upper;
+    s32 field_2be;
+    s32 field_2c2;
+    s32 rounded_zone_lower;
+    s32 field_2ca;
+    s32 field_2ce;
+    s32 rounded_zone_bottom;
+    s32 bottom_rounding_shift;
+    s16 zone_top;
+    s16 zone_upper;
+    s16 zone_lower;
+    s16 zone_bottom;
+    u8 unknown_2e2[4];
+    s32 field_2e6;
+    s32 field_2ea;
+    s32 field_2ee;
+    s32 field_2f2;
+    s32 field_2f6;
+    s32 field_2fa;
+    s32 field_2fe;
+    s32 field_302;
+    s32 field_306;
+    s32 field_30a;
+    s32 field_30e;
+    s32 field_312;
+    s32 field_316;
+    s32 field_31a;
+    u8 unknown_31e[4];
+    s32 field_322;
+    s32 field_326;
+    s32 field_32a;
+    u8 unknown_32e[8];
+    s32 field_336;
+    s32 field_33a;
+    s32 field_33e;
+    s32 field_342;
+    s32 has_unordered_zones;
+    u8 unknown_34a[4];
+    s16 blue_zones;
+    u8 unknown_350[2];
+    s16 field_352;
+    s16 field_354;
+    u8 unknown_356[4];
+    s16 field_35a;
+    u8 unknown_35c[4];
+    s16 field_360;
+    u8 unknown_362[102];
+    YearRatings *scaled_x;
+    YearRatings *scaled_y;
+    u8 unknown_3d0[40];
+    s16 field_3f8;
+    s16 field_3fa;
+    s16 field_3fc;
+    u8 unknown_3fe[32];
+    s32 field_41e;
+    s32 field_422;
+    s32 field_426;
+    s32 field_42a;
+    s32 snap_error;
+    s32 field_432;
+    u8 unknown_436[8];
+    s16 field_43e;
+    s16 field_440;
+    s8 field_442;
+    s8 field_443;
+    GlyphHinter *memory_pool;
+    s32 is_light;
+    s32 end_signature;
+};
+struct PlayerCardTally {
+    s32 person_id;
+    u8 unknown_4[40];
+    u8 field_2c;
+    u8 field_2d;
+    s8 field_2e;
+    s8 field_2f;
+    u8 unknown_30[24];
+    u8 field_48;
+};
+struct BytecodeInterpreter {
+    s32 instruction_pointer;
+    s8 current_opcode;
+    u8 unknown_5[3];
+    s32 zone_pointer_zero;
+    GlyphZone *zone_pointer_one;
+    GlyphZone *zone_pointer_two;
+    s16 projection_vector_x;
+    s16 projection_vector_y;
+    s16 freedom_vector_x;
+    s16 freedom_vector_y;
+    s16 dual_projection_x;
+    s16 dual_projection_y;
+    HintStackSlot *stack_pointer;
+    s32 twilight_zone;
+    GraphicsState *field_28;
+    u8 unknown_2c[4];
+    TeamAward *reference_point_zero;
+    TeamAward *reference_point_one;
+    TeamAward *reference_point_two;
+    u8 unknown_3c[2];
+    s16 loop_count;
+    s16 freedom_dot_projection;
+    s32 move_point_function;
+    s32 project_function;
+    s32 dual_project_function;
+    s32 field_4e;
+    s32 read_control_value_function;
+};
+struct ClubRecordBook {
+    u8 field_0;
+    s32 field_1;
+    u16 field_5;
+    u8 field_7;
+    s32 field_8;
+    u16 field_c;
+    s32 field_e;
+    u8 unknown_12[8];
+    s32 field_1a;
+    s16 field_1e;
+    s16 field_20;
+    u8 unknown_22[5];
+    s32 field_27;
+    u8 unknown_2b[6];
+    s32 highest_gate_receipts;
+    u8 unknown_35[8];
+    s32 field_3d;
+    s16 field_41;
+    s16 field_43;
+    u8 unknown_45[5];
+    s32 field_4a;
+    u8 unknown_4e[6];
+    s32 field_54;
+    u8 unknown_58[8];
+    s32 field_60;
+    s16 field_64;
+    s16 field_66;
+    u8 unknown_68[5];
+    s32 field_6d;
+    u8 unknown_71[6];
+    s32 field_77;
+    u16 field_7b;
+    u8 unknown_7d[2];
+    s16 field_7f;
+    u8 unknown_81[4];
+    s32 field_85;
+    s16 field_89;
+    s16 field_8b;
+    s8 field_8d;
+    Club *field_8e;
+    Club *field_92;
+    s8 field_96;
+    s8 field_97;
+    s32 field_98;
+    u8 unknown_9c[2];
+    s16 field_9e;
+    u8 unknown_a0[4];
+    s32 field_a4;
+    s16 field_a8;
+    s16 field_aa;
+    s8 field_ac;
+    Club *field_ad;
+    Club *field_b1;
+    s8 field_b5;
+    s8 field_b6;
+    s32 field_b7;
+    u8 unknown_bb[2];
+    s16 field_bd;
+    u8 unknown_bf[4];
+    s32 biggest_defeat_competition_id;
+    s16 field_c7;
+    s16 field_c9;
+    s8 field_cb;
+    Club *field_cc;
+    Club *biggest_defeat_opponent_id;
+    s8 field_d4;
+    s8 field_d5;
+    s32 field_d6;
+    u8 unknown_da[2];
+    s16 field_dc;
+    u8 unknown_de[4];
+    s32 field_e2;
+    s16 field_e6;
+    s16 field_e8;
+    s8 field_ea;
+    Club *field_eb;
+    Club *field_ef;
+    s8 field_f3;
+    s8 field_f4;
+    s32 field_f5;
+    u8 unknown_f9[2];
+    s16 field_fb;
+    u8 unknown_fd[4];
+    s32 field_101;
+    s16 field_105;
+    s16 field_107;
+    s8 field_109;
+    Club *field_10a;
+    Club *field_10e;
+    s8 field_112;
+    s8 field_113;
+    s32 field_114;
+    s32 field_118;
+    u8 unknown_11c[16];
+    s32 field_12c;
+    u8 unknown_130[16];
+    s32 field_140;
+    u8 unknown_144[16];
+    s32 field_154;
+    u8 unknown_158[16];
+    s8 field_168;
+    Club *field_169;
+    Club *field_16d;
+    s32 field_171;
+    s32 field_175;
+    u8 unknown_179[8];
+    u16 field_181;
+    s8 field_183;
+    Club *field_184;
+    Club *field_188;
+    s32 field_18c;
+    s32 field_190;
+    u8 unknown_194[8];
+    u16 field_19c;
+    s8 field_19e;
+    Club *field_19f;
+    Club *field_1a3;
+    s32 field_1a7;
+    s32 field_1ab;
+    u8 unknown_1af[16];
+    s32 field_1bf;
+    s16 field_1c3;
+    s16 field_1c5;
+    s8 field_1c7;
+    u8 unknown_1c8[4];
+    s32 field_1cc;
+    u8 unknown_1d0[6];
+    s8 field_1d6;
+    Club *field_1d7;
+    Club *field_1db;
+    s32 field_1df;
+    s32 field_1e3;
+    u8 unknown_1e7[8];
+    u16 field_1ef;
+    float field_1f1;
+    Club *field_1f5;
+    Club *field_1f9;
+    s32 field_1fd;
+    s32 field_201;
+    u8 unknown_205[8];
+    s8 field_20d;
+    u16 field_20e;
+    s8 field_210;
+    Club *field_211;
+    Club *field_215;
+    s32 field_219;
+    s32 field_21d;
+    u8 unknown_221[8];
+    u16 field_229;
+    s8 field_22b;
+    s8 field_22c;
+    Club *field_22d;
+    Club *field_231;
+    s32 field_235;
+    s32 field_239;
+    u8 unknown_23d[8];
+    u16 field_245;
+    s16 field_247;
+    Club *field_249;
+    Club *field_24d;
+    s32 field_251;
+    s32 field_255;
+    u8 unknown_259[8];
+    s16 field_261;
+    Club *field_263;
+    Club *field_267;
+    s32 field_26b;
+    s32 field_26f;
+    u8 unknown_273[16];
+    Club *youngest_player_first_name;
+    Club *youngest_player_surname;
+    s32 youngest_player_common_name;
+    s32 youngest_player_id;
+    u8 unknown_293[16];
+    s32 youngest_player_competition_id;
+    s16 field_2a7;
+    s16 field_2a9;
+    s8 field_2ab;
+    u8 unknown_2ac[4];
+    s32 field_2b0;
+    u8 unknown_2b4[14];
+    Club *oldest_player_first_name;
+    Club *oldest_player_surname;
+    s32 oldest_player_common_name;
+    s32 oldest_player_id;
+    u8 unknown_2d2[16];
+    s32 oldest_player_competition_id;
+    s16 field_2e6;
+    s16 field_2e8;
+    s8 field_2ea;
+    u8 unknown_2eb[4];
+    s32 field_2ef;
+    u8 unknown_2f3[6];
+    s16 most_caps_count;
+    Club *most_capped_first_name;
+    Club *most_capped_surname;
+    s32 most_capped_common_name;
+    s32 most_capped_player_id;
+    u8 unknown_30b[8];
+    s32 record_signing_fee;
+    Club *signed_player_first_name;
+    Club *signed_player_surname;
+    s32 signed_player_common_name;
+    s32 signed_player_id;
+    u8 unknown_327[8];
+    s32 signed_from_club_id;
+    u8 unknown_333[8];
+    s8 is_signing_exchange;
+    s32 record_sale_fee;
+    Club *sold_player_first_name;
+    Club *sold_player_surname;
+    s32 sold_player_common_name;
+    s32 sold_player_id;
+    u8 unknown_350[8];
+    s32 sold_to_club_id;
+    u8 unknown_35c[8];
+    s8 is_sale_exchange;
+    s32 field_365;
+    u16 field_369;
+    s32 field_36b;
+    u16 field_36f;
+    Club *field_371;
+    Club *field_375;
+    s32 field_379;
+    s32 field_37d;
+};
+struct RoundScheduleTable {
+    s16 field_0;
+    s16 field_2;
+    u8 unknown_4[1];
+    s8 field_5;
+    u8 unknown_6[1];
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 match_rule_flags;
+    s16 field_11;
+    u8 unknown_13[4];
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    u8 unknown_23[57];
+    s32 field_5c;
+    s32 field_60;
+    s32 field_64;
+    u8 unknown_68[806];
+    s16 field_38e;
+    u8 unknown_390[63];
+    s16 field_3cf;
+    u8 unknown_3d1[63];
+    s16 field_410;
+    u8 unknown_412[63];
+    s16 field_451;
+    u8 unknown_453[63];
+    s16 field_492;
+    u8 unknown_494[63];
+    s16 field_4d3;
+    u8 unknown_4d5[63];
+    s16 field_514;
+};
+struct ClubShortlist {
+    Row37_440 *slots;
+    s8 field_4;
+    u8 unknown_5[2];
+    s8 job_type;
+    s8 field_8;
+};
+struct Glyph {
+    GlyphHinter *memory_context;
+    s16 total_contour_count;
+    s32 total_point_count;
+    s32 field_a;
+    s32 field_e;
+    u8 unknown_12[32];
+    s16 field_32;
+    s16 contour_count;
+    s16 point_count;
+    s32 contour_starts;
+    s32 contour_ends;
+    Block276 *x_units;
+    Block276 *y_units;
+    s32 on_curve_flags;
+    s32 x_points;
+    s32 y_points;
+    Block277 *components;
+    s32 field_58;
+    s32 component_capacity;
+    Club *instructions;
+    s32 instruction_length;
+    s16 x_min;
+    s16 y_min;
+    s16 x_max;
+    s16 y_max;
+    s8 field_70;
+    s16 glyph_index;
+};
+struct Row768_12 {
+    s32 field_0;
+    u8 unknown_4[764];
+};
+struct HostedTournament {
+    MatchFixture *competition_id;
+    s16 year;
+    s32 first_bid_nation;
+    s32 first_bid_co_nation;
+    s32 second_bid_nation;
+    s32 second_bid_co_nation;
+    s32 third_bid_nation;
+    s32 third_bid_co_nation;
+    s8 winning_bid_index;
+    s16 announcement_day;
+    s8 team_count;
+};
+struct PersonContract {
+    StaffContracts *person_id;
+    PersonContract *club_id;
+    s32 field_8;
+    s32 wage;
+    u8 unknown_10[4];
+    s8 field_14;
+    u8 unknown_15[7];
+    s8 field_1c;
+    s8 field_1d;
+    u8 unknown_1e[3];
+    Club *field_21;
+    Club *field_25;
+    Person *field_29;
+    s16 expiry_day;
+    s16 expiry_year;
+    u8 unknown_31[4];
+    s8 contract_type;
+    u8 unknown_36[3];
+    s32 field_39;
+    s8 happiness;
+    s8 field_3e;
+    s8 field_3f;
+    u8 unknown_40[4];
+    s8 mood;
+    s8 contract_flags;
+    u8 unknown_46[3];
+    s8 field_49;
+    u8 unknown_4a[4];
+    s8 field_4e;
+    s8 squad_status_bits;
+    u8 unknown_50[9];
+    s32 field_59;
+    u8 unknown_5d[4];
+    s8 field_61;
+    u8 unknown_62[1];
+    s32 field_63;
+    u8 unknown_67[2];
+    PersonContract *field_69;
+    u8 unknown_6d[98];
+    PersonContract *field_cf;
+};
+struct RecordBook {
+    s8 field_0;
+    s32 field_1;
+    s16 field_5;
+    s32 field_7;
+    u16 field_b;
+    s16 field_d;
+    s32 field_f;
+    u16 field_13;
+    s16 field_15;
+    s32 field_17;
+    u16 field_1b;
+    s8 field_1d;
+    s8 field_1e;
+    s32 field_1f;
+    u16 field_23;
+    s32 field_25;
+    u8 unknown_29[8];
+    s32 field_31;
+    s16 field_35;
+    s16 field_37;
+    u8 unknown_39[1];
+    s32 field_3a;
+    s32 field_3e;
+    u8 unknown_42[6];
+    s32 field_48;
+    u8 unknown_4c[8];
+    s32 field_54;
+    s16 field_58;
+    s16 field_5a;
+    u8 unknown_5c[1];
+    s32 field_5d;
+    s32 field_61;
+    u8 unknown_65[6];
+    s32 field_6b;
+    s32 field_6f;
+    u16 field_73;
+    u8 unknown_75[2];
+    s16 field_77;
+    u8 unknown_79[4];
+    s32 field_7d;
+    s16 field_81;
+    s16 field_83;
+    u8 unknown_85[1];
+    Club *field_86;
+    Club *field_8a;
+    s8 field_8e;
+    s8 field_8f;
+    s32 field_90;
+    u8 unknown_94[2];
+    s16 field_96;
+    u8 unknown_98[4];
+    s32 field_9c;
+    s16 field_a0;
+    s16 field_a2;
+    u8 unknown_a4[1];
+    Club *field_a5;
+    Club *field_a9;
+    s8 field_ad;
+    s8 field_ae;
+    s32 field_af;
+    s32 field_b3;
+    u8 unknown_b7[16];
+    s32 field_c7;
+    s32 field_cb;
+    u8 unknown_cf[16];
+    s32 field_df;
+    s32 field_e3;
+    u8 unknown_e7[16];
+    s32 field_f7;
+    s32 field_fb;
+    u8 unknown_ff[16];
+    s32 field_10f;
+    s8 field_113;
+    Club *field_114;
+    Club *field_118;
+    s32 field_11c;
+    s32 field_120;
+    u8 unknown_124[8];
+    s32 field_12c;
+    u16 field_130;
+    s8 field_132;
+    Club *field_133;
+    Club *field_137;
+    s32 field_13b;
+    s32 field_13f;
+    u8 unknown_143[16];
+    s32 field_153;
+    s16 field_157;
+    s16 field_159;
+    s8 field_15b;
+    s32 field_15c;
+    s32 field_160;
+    u8 unknown_164[6];
+    s8 field_16a;
+    Club *field_16b;
+    Club *field_16f;
+    s32 field_173;
+    s32 field_177;
+    u8 unknown_17b[8];
+    s32 field_183;
+    u16 field_187;
+    float field_189;
+    Club *field_18d;
+    Club *field_191;
+    s32 field_195;
+    s32 field_199;
+    u8 unknown_19d[8];
+    s8 field_1a5;
+    s32 field_1a6;
+    u16 field_1aa;
+    s8 field_1ac;
+    Club *field_1ad;
+    Club *field_1b1;
+    s32 field_1b5;
+    s32 field_1b9;
+    u8 unknown_1bd[8];
+    s32 field_1c5;
+    u16 field_1c9;
+    s8 field_1cb;
+    s8 field_1cc;
+    Club *field_1cd;
+    Club *field_1d1;
+    s32 field_1d5;
+    s32 field_1d9;
+    u8 unknown_1dd[8];
+    s32 field_1e5;
+    u16 field_1e9;
+    s16 field_1eb;
+    u16 field_1ed;
+    u8 unknown_1ef[4];
+    Club *field_1f3;
+    Club *field_1f7;
+    s32 field_1fb;
+    s32 field_1ff;
+    u8 unknown_203[16];
+    s32 field_213;
+    s16 field_217;
+    s16 field_219;
+    s8 field_21b;
+    s32 field_21c;
+    s32 field_220;
+    u8 unknown_224[6];
+    s16 field_22a;
+    u16 field_22c;
+    u8 unknown_22e[4];
+    Club *field_232;
+    Club *field_236;
+    s32 field_23a;
+    s32 field_23e;
+    u8 unknown_242[16];
+    s32 field_252;
+    s16 field_256;
+    s16 field_258;
+    s8 field_25a;
+    s32 field_25b;
+    s32 field_25f;
+};
+struct EntrantTrio {
+    Club *first_entrant;
+    Club *second_entrant;
+    Club *third_entrant;
+};
+struct PersonContractIndex {
+    Row79_444 *first_contract;
+    s32 second_contract;
+    s8 offer_count;
+    s8 field_9;
+    u8 field_a;
+    s8 retirement_flags;
+    s8 field_c;
+    s8 field_d;
+    u8 unknown_e[20];
+    s32 field_22;
+    s8 field_26;
+    u32 first_linked_person_id;
+    u8 unknown_2b[12];
+    s32 first_link_reason;
+    u32 second_linked_person_id;
+    u8 unknown_3f[12];
+    s32 second_link_reason;
+};
+struct TeamEntry {
+    Club *club;
+    s8 position;
+    s8 field_5;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s8 field_d;
+};
+struct Row37 {
+    s8 field_0;
+    s16 field_1;
+    u8 unknown_3[33];
+    s8 field_24;
+};
+struct Block12 {
     s32 field_0;
     s32 field_4;
-    u16 pick_top_players_by_position(s32 out, s16 wanted, s32 continent, s16 position_mask, s8 sort_mode, LinkedList *excluded); // fn_00931d50
+    s32 field_8;
+};
+struct LeagueTableEntry4 {
+    Club *club;
+    s8 table_position;
+    HeadToHeadEntry *head_to_head;
+    s32 match_results;
+    u8 unknown_d[4];
+    s8 matches_played;
+    u8 unknown_12[7];
+    s16 points;
+    u8 unknown_1b[7];
+    s8 field_22;
+    u8 unknown_23[13];
+    s8 field_30;
+    u8 unknown_31[6];
+    s8 outcome;
+    s8 field_38;
+    s8 field_39;
+    s8 field_3a;
+};
+struct Block13 {
+    s16 field_0;
+    u8 unknown_2[3];
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s32 field_9;
+};
+struct ScheduledMatch {
+    s32 fixture_type;
+    Competition *field_4;
+    CompStats *field_8;
+    u8 unknown_c[8];
+    Competition *competition;
+    Block150 *field_18;
+    Club *home_club;
+    Club *away_club;
+    u8 unknown_24[4];
+    s16 match_year;
+    s16 match_day;
+    u8 unknown_2c[4];
+    s16 field_30;
+    s16 field_32;
+    s8 field_34;
+    u8 unknown_35[3];
+    s16 field_38;
+    s8 field_3a;
+    s8 field_3b;
+    s8 field_3c;
+    u8 unknown_3d[1];
+    s16 field_3e;
+    s8 field_40;
+    u8 unknown_41[1];
+    s8 field_42;
+    s8 field_43;
+    s8 field_44;
+    u8 unknown_45[2];
+    s8 field_47;
+    s8 field_48;
+    u8 unknown_49[2];
+    s8 field_4b;
+    s8 field_4c;
+    u16 field_4d;
+    u8 unknown_4f[111];
+    s8 field_be;
+    s8 field_bf;
+    u8 unknown_c0[1];
+    s8 field_c1;
+};
+struct GlyphRasterizer {
+    s32 output_min_x;
+    s32 output_max_x;
+    s32 output_min_y;
+    s32 output_max_y;
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    GlyphHinter *bitmap;
+    s32 field_20;
+    s32 min_x;
+    s32 max_x;
+    s32 min_y;
+    s32 max_y;
+    s32 outline_min_y;
+    s32 outline_max_y;
+    s32 outline_min_x;
+    s32 outline_max_x;
+    s32 has_large_outline;
+    u8 unknown_48[128];
+    s32 row_table_base;
+    Club *row_block;
+    s32 first_row;
+    s32 last_row;
+    u8 unknown_d8[128];
+    s32 column_table_base;
+    Club *column_block;
+    s32 first_column;
+    s32 last_column;
+    GlyphHinter *edge_cursor;
+    u32 edge_pool_end;
+    u8 unknown_170[8320];
+    GlyphHinter *edge_pools;
+    s32 edge_pool_capacity;
+    s32 edge_pool_index;
+    s32 curve_split_limit;
+    s8 grey_levels;
+    s8 is_fill_enabled;
+    s8 is_smear_enabled;
+    s8 needs_column_scan;
+    s32 has_any_pixel;
+    s32 has_written_pixel;
+    s32 contour_starts;
+    s32 contour_ends;
+    s16 contour_count;
+    s32 x_points;
+    s32 y_points;
+    s32 on_curve_flags;
+    GlyphHinter *memory_context;
+};
+struct ClubForm {
+    s32 field_0;
+    u8 field_4;
+    s8 field_5;
+    s32 field_6;
+    u8 unknown_a[15];
+    s32 field_19;
+    u8 unknown_1d[8];
+    Club *field_25;
+    Person *field_29;
+    s32 field_2d;
+    u8 unknown_31[8];
+    Club *field_39;
+    Person *field_3d;
+    s32 field_41;
+    s32 field_45;
+    s32 field_49;
+    Club *field_4d;
+    Person *field_51;
+    s32 field_55;
+    s32 field_59;
+    s32 field_5d;
+    Club *field_61;
+    Person *field_65;
+    u8 field_69;
+    u8 field_6a;
+    u8 unknown_6b[7];
+    u8 field_72;
+    u8 field_73;
+    s8 league_position;
+    s8 field_75;
+};
+struct GlyphScaler {
+    u8 unknown_0[4];
+    GlyphHinter *field_4;
+    s32 matrix_xx;
+    s32 matrix_xy;
+    s32 matrix_yx;
+    s32 matrix_yy;
+    s32 field_18;
+    s32 is_identity_matrix;
+    u8 unknown_20[116];
+    s32 field_94;
+    s32 field_98;
+    s32 scaled_matrix_xx;
+    s32 scaled_matrix_yx;
+    s64 field_a4;
+    u8 unknown_ac[4];
+    s32 field_b0;
+    s32 field_b4;
+    s32 scaled_matrix_xy;
+    s32 scaled_matrix_yy;
+    s32 origin_x;
+    s32 origin_y;
+    s32 glyph;
+    s16 glyph_code;
+    s32 bitmap_width;
+    s32 bitmap_rows;
+    s32 bitmap_pitch;
+    GlyphHinter *bitmap_buffer;
+    Club *field_de;
+    u8 unknown_e2[4];
+    s32 x_pixels_per_em;
+    s32 y_pixels_per_em;
+    u8 unknown_ee[8];
+    s32 field_f6;
+    s32 field_fa;
+    u8 unknown_fe[36];
+    s32 field_122;
+    s32 cached_x_pixels_per_em;
+    s32 cached_y_pixels_per_em;
+    s8 is_small_size;
+    s32 stretch_mode;
+    u8 unknown_133[4];
+    u16 units_per_em;
+    FontFace *font;
+    s32 auto_hinter;
+};
+struct RoundSchedule2 {
+    u8 unknown_0[7];
+    u16 field_7;
+    u16 field_9;
+    u16 field_b;
+    u16 field_d;
+    u16 field_f;
+    u8 unknown_11[2];
+    u32 field_13;
+    u8 field_17;
+    u16 team_count;
+    u16 tie_count;
+    u16 field_1c;
+    u16 field_1e;
+    u8 field_20;
+    u8 field_21;
+    u8 field_22;
+    u8 unknown_23[5];
+    u32 field_28;
+    u32 field_2c;
+    u32 field_30;
+};
+struct AverageTableEntry {
+    s32 club_id;
+    u8 unknown_4[4];
+    s16 year;
+    s16 first_season_points;
+    s8 first_season_games;
+    s16 second_season_points;
+    s8 second_season_games;
+    u8 unknown_10[3];
+};
+struct ContractOffer {
+    s32 person_id;
+    s32 club_id;
+    Club *field_8;
+    Club *field_c;
+    s8 field_10;
+    s8 job;
+    u8 unknown_12[8];
+    s8 field_1a;
+    s32 fee;
+    s8 field_1f;
+    Person *field_20;
+    Person *field_24;
+    s32 field_28;
+    s8 status;
+    s8 field_2d;
+    u8 field_2e;
+    s8 exchange_count;
+    u8 unknown_30[5];
+    s8 field_35;
+    u8 unknown_36[4];
+    s32 field_3a;
+    s8 field_3e;
+    s8 field_3f;
+    s8 field_40;
+    u8 unknown_41[14];
+    s8 field_4f;
+    s8 field_50;
+    u8 unknown_51[8];
+    Person *transfer_id;
+    Person *field_5d;
+    s8 offered_job;
+    s8 is_answered;
+    s32 pooled_staff_index;
+    s32 field_67;
+    s32 field_6b;
+};
+struct MatchParticipant {
+    u8 unknown_0[25];
+    s8 formation_slot;
+    u8 unknown_1a[10];
+    s8 field_24;
+    u8 unknown_25[2];
+    s8 team_index;
+    u8 unknown_28[37];
+    float field_4d;
+    u8 unknown_51[24];
+    Person *person;
+    Player *player;
+};
+struct StageList {
+    s32 field_0;
+    s32 field_4;
+    Cup *field_8;
+    s32 field_c;
+    WcAsiaLeague *field_10;
+    WcAsiaLeague *field_14;
+    WcAsiaLeague *field_18;
+    Cup *field_1c;
+    Cup *field_20;
+    s32 field_24;
+    s32 field_28;
+    Cup *field_2c;
+    Cup *field_30;
+    u8 unknown_34[10];
+    s16 team_count;
+    u8 unknown_40[113];
+    s32 table;
+};
+struct PlayerCompetitionTally {
+    s32 field_0;
+    s32 person_id;
+    s32 club_id;
+    u8 appearances;
+    s8 substitute_appearances;
+    u8 field_e;
+    u8 field_f;
+    s8 field_10;
+    u8 field_11;
+    u8 field_12;
+    u8 field_13;
+    u8 field_14;
+    u8 field_15;
+    u8 field_16;
+    u8 field_17;
+    u8 field_18;
+    u8 field_19;
+    s16 total_match_rating;
+    s8 field_1c;
+    s16 field_1d;
+    s16 field_1f;
+    s16 field_21;
+    s16 field_23;
+    s16 field_25;
+    s16 field_27;
+    s32 minutes_played;
+};
+struct Row80 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    s32 field_1c;
+    s32 field_20;
+    u8 unknown_24[1];
+    s8 field_25;
+    u8 unknown_26[2];
+    s32 field_28;
+    u8 unknown_2c[4];
+    s32 field_30;
+    s32 field_34;
+    s32 field_38;
+    s32 field_3c;
+    s32 field_40;
+    s32 field_44;
+    s32 field_48;
+    s32 field_4c;
+};
+struct EntrantList {
+    Club *club;
+    s8 field_4;
+    s8 field_5;
+    Club *second_club;
+    s8 field_a;
+    s8 field_b;
+    s32 field_c;
+    u8 unknown_10[2];
+    s32 field_12;
+    u8 unknown_16[2];
+    s32 field_18;
+    u8 unknown_1c[2];
+    s32 field_1e;
+    u8 unknown_22[2];
+    s32 field_24;
+    u8 unknown_28[2];
+    s32 field_2a;
+};
+struct Row65 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_37 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_38 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_39 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s32 field_9;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    u8 unknown_3d[1];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct NewsItem {
+    s32 field_0;
+    u8 unknown_4[1];
+    Club *field_5;
+    Club *field_9;
+    s8 field_d;
+    u8 unknown_e[3];
+    s16 field_11;
+    u8 unknown_13[2];
+    Club *field_15;
+    Club *field_19;
+    Person *field_1d;
+    Person *field_21;
+    Person *field_25;
+    s8 field_29;
+    u8 unknown_2a[3];
+    s8 field_2d;
+    u8 unknown_2e[3];
+    Person *field_31;
+    Person *field_35;
+    s8 field_39;
+    u8 unknown_3a[7];
+    s32 field_41;
+    s16 field_45;
+    u8 unknown_47[6];
+    s8 field_4d;
+    u8 unknown_4e[7];
+    s8 field_55;
+    u8 unknown_56[11];
+    s32 field_61;
+    u8 unknown_65[104];
+    s16 field_cd;
+    s16 field_cf;
+    u8 unknown_d1[5];
+    s32 field_d6;
+};
+struct GlyphHinter {
+    GlyphHinter *field_0;
+    s32 field_4;
+    s32 field_8;
+    GlyphHinter *field_c;
+    u8 field_10;
+    GlyphHinter *field_11;
+    u8 unknown_15[7];
+    GlyphHinter *field_1c;
+    s32 field_20;
+    s32 field_24;
+    GlyphHinter *field_28;
+    GlyphHinter *field_2c;
+    s32 field_30;
+    GlyphHinter *field_34;
+    s32 field_38;
+    s32 field_3c;
+    GlyphHinter *field_40;
+    s32 field_44;
+    s32 field_48;
+    s32 field_4c;
+    s32 field_50;
+    s32 field_54;
+    GlyphHinter *field_58;
+    u8 unknown_5c[12];
+    u32 field_68;
+    u8 unknown_6c[20];
+    s32 field_80;
+    u8 unknown_84[4];
+    s32 field_88;
+    u8 unknown_8c[12];
+    s32 field_98;
+    s32 field_9c;
+    u8 unknown_a0[508];
+    s16 field_29c;
+    u8 unknown_29e[8];
+    s32 field_2a6;
+    u8 unknown_2aa[160];
+    s32 field_34a;
+    u8 unknown_34e[108];
+    s16 field_3ba;
+    s16 field_3bc;
+    s16 field_3be;
+    s16 field_3c0;
+    s16 field_3c2;
+    s16 field_3c4;
+    s16 field_3c6;
+    GlyphHinter *field_3c8;
+    s32 field_3cc;
+    s32 field_3d0;
+    u8 unknown_3d4[110];
+    s8 field_442;
+    s8 field_443;
+    s32 memory_manager;
+    u8 unknown_448[4];
+    s32 guard_magic;
+};
+struct ShortlistSlot {
+    s8 field_0;
+    s16 position_mask;
+    s32 field_3;
+    s32 budget;
+    s32 field_b;
+    s32 field_f;
+    s32 field_13;
+    s32 field_17;
+    s32 field_1b;
+    s32 field_1f;
+    u8 unknown_23[1];
+    s8 field_24;
+};
+struct Row65_43 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_44 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_45 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct TransferWindowDate {
+    u8 field_0;
+    u8 field_1;
+    s8 field_2;
+    u8 day;
+    u8 month;
+    u8 field_5;
+};
+struct Row65_47 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct SearchSlot {
+    s8 current_slot_index;
+    s32 player_search;
+    u8 unknown_5[6];
+    s8 field_b;
+    u8 unknown_c[29];
+    s32 field_29;
+    u8 unknown_2d[71];
+    s32 field_74;
+    u8 unknown_78[194];
+    s8 field_13a;
+    u8 unknown_13b[361];
+    s8 field_2a4;
+    s32 field_2a5;
+    u8 unknown_2a9[7];
+};
+struct BelThirdRound {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    u8 unknown_16[1];
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct GlyphInterpreter {
+    s32 instruction_pointer;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    s32 field_10;
+    s16 field_14;
+    s16 field_16;
+    u8 unknown_18[8];
+    s32 stack_pointer;
+    s32 field_24;
+    GraphicsState *graphics_state;
+    u8 unknown_2c[4];
+    s32 reference_point_zero;
+    s32 field_34;
+    s32 field_38;
+    u8 unknown_3c[6];
+    s32 field_42;
+    s32 project_function;
+    s32 dual_project_function;
+    u8 unknown_4e[4];
+    s32 field_52;
+    s32 field_56;
+    u8 unknown_5a[138];
+    u16 field_e4;
+    s16 field_e6;
+    s32 field_e8;
+};
+struct PersonTransferState {
+    s8 transfer_flags;
+    s8 offer_count;
+    s8 exchange_offer_count;
+    s16 nation_game_history;
+    s16 nation_games_seen_count;
+    s8 caps_at_joining;
+};
+struct NationAwardSet {
+    MonthAward *field_0;
+    MonthAward *field_4;
+    MonthAward *field_8;
+    s32 field_c;
+    s32 field_10;
+};
+struct GraphicsState {
+    s32 field_0;
+    s32 field_4;
+    s32 control_values;
+    s16 field_c;
+    s16 field_e;
+    u8 unknown_10[4];
+    s32 field_14;
+    s32 field_18;
+    s32 round_period_mask;
+    s32 field_20;
+    s16 round_period;
+    s16 round_phase;
+    s16 round_threshold;
+    u8 unknown_2a[8];
+    s8 field_32;
+    u8 unknown_33[45];
+    s32 field_60;
+    u8 unknown_64[4];
+    s32 field_68;
+    u8 unknown_6c[20];
+    s16 field_80;
+    u8 unknown_82[4];
+    s16 field_86;
+    s16 field_88;
+    u8 unknown_8a[2];
+    s32 field_8c;
+    s32 function_table;
+    s32 instruction_table;
+    s32 field_98;
+    s32 field_9c;
+    u8 unknown_a0[4];
+    s32 field_a4;
+    u8 unknown_a8[12];
+    s16 field_b4;
+    s8 field_b6;
+    s8 field_b7;
+    TeamAward *x_stretch;
+    TeamAward *y_stretch;
+    s32 angle_table;
+    s32 field_c4;
+    s8 field_c8;
+    s8 current_font_program;
+    s16 instruction_def_count;
+};
+struct Row65_54 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_55 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct EngAutoCupRound {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_57 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct ClubRecordSet {
+    s32 field_0;
+    s16 field_4;
+    s8 field_6;
+    u8 unknown_7[7];
+    s32 field_e;
+    u8 unknown_12[31];
+    s32 field_31;
+    u8 unknown_35[31];
+    s32 field_54;
+    u8 unknown_58[31];
+    s32 field_77;
+    s16 field_7b;
+    u8 unknown_7d[8];
+    s32 field_85;
+    u8 unknown_89[27];
+    s32 field_a4;
+    u8 unknown_a8[27];
+    s32 field_c3;
+    u8 unknown_c7[27];
+    s32 field_e2;
+    u8 unknown_e6[27];
+    s32 field_101;
+    u8 unknown_105[19];
+    s32 field_118;
+    u8 unknown_11c[16];
+    s32 field_12c;
+    u8 unknown_130[16];
+    s32 field_140;
+    u8 unknown_144[16];
+    s32 field_154;
+    u8 unknown_158[16];
+    s8 field_168;
+    u8 unknown_169[24];
+    s16 field_181;
+    s8 field_183;
+    u8 unknown_184[24];
+    s16 field_19c;
+    s8 field_19e;
+    u8 unknown_19f[55];
+    s8 field_1d6;
+    u8 unknown_1d7[24];
+    s16 field_1ef;
+    float best_rating;
+    Club *field_1f5;
+    Club *field_1f9;
+    s32 field_1fd;
+    s32 field_201;
+    u8 unknown_205[8];
+    s8 field_20d;
+    s16 field_20e;
+    s8 field_210;
+    u8 unknown_211[24];
+    s16 field_229;
+    s8 field_22b;
+    s8 field_22c;
+    u8 unknown_22d[24];
+    s16 field_245;
+    s16 field_247;
+    u8 unknown_249[24];
+    s16 field_261;
+    u8 unknown_263[24];
+    s32 field_27b;
+    s32 field_27f;
+    u8 unknown_283[32];
+    s32 field_2a3;
+    u8 unknown_2a7[19];
+    s32 field_2ba;
+    s32 field_2be;
+    u8 unknown_2c2[32];
+    s32 field_2e2;
+    u8 unknown_2e6[127];
+    s32 transfer_fee_total;
+    s16 field_369;
+    s32 record_transfer_fee_total;
+    s16 field_36f;
+    u8 unknown_371[12];
+    s32 field_37d;
+};
+struct KnockoutStage {
+    u8 unknown_0[12];
+    s32 field_c;
+    u8 unknown_10[32];
+    s32 field_30;
+    u8 unknown_34[6];
+    s16 name_id;
+    s16 field_3c;
+    s16 team_count;
+    s16 field_40;
+    u8 unknown_42[1];
+    s8 stage_kind;
+    u8 unknown_44[1];
+    s32 field_45;
+    u8 unknown_49[32];
+    s16 field_69;
+    u8 unknown_6b[56];
+    ScheduledRound2 *rounds;
+    s32 entrants;
+    s8 field_ab;
+    s8 field_ac;
+    s32 round_ties;
+    Row59_446 *field_b1;
+    u8 unknown_b5[9];
+    s8 field_be;
+    s8 field_bf;
+};
+struct SaveTouchResult {
+    s8 is_touched;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+};
+struct Row18 {
+    Club *field_0;
+    s8 field_4;
+    u8 unknown_5[1];
+    Club *field_6;
+    s8 field_a;
+    u8 unknown_b[1];
+    Club *field_c;
+    u8 unknown_10[2];
+};
+struct RoundScheduleEntry {
+    Person *field_0;
+    s8 field_4;
+    s8 field_5;
+    u8 unknown_6[1];
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    u8 unknown_23[57];
+    s32 field_5c;
+    s32 field_60;
+    s32 field_64;
+};
+struct CupTie {
+    s16 home_entrant_index;
+    s16 away_entrant_index;
+    u8 unknown_4[2];
+    s16 field_6;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s8 field_14;
+    s8 field_15;
+    s8 field_16;
+    s8 field_17;
+    s8 field_18;
+    s8 field_19;
+    s8 field_1a;
+    s8 field_1b;
+    s8 field_1c;
+    s8 field_1d;
+    s8 field_1e;
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s8 field_2a;
+    s8 field_2b;
+    s8 field_2c;
+    s8 field_2d;
+    s8 field_2e;
+    s8 field_2f;
+    s8 field_30;
+    s8 field_31;
+    s8 field_32;
+    s8 field_33;
+    s8 tie_status;
+};
+struct FriendlyTournament {
+    Club *host_club;
+    s16 start_date;
+    u16 start_year;
+    u8 unknown_8[4];
+    s8 friendly_type;
+    s8 field_d;
+    s8 field_e;
+    s16 field_f;
+    s16 field_11;
+    s16 team_count;
+    s32 clubs;
+    u8 unknown_19[12];
+    s8 field_25;
+    u8 unknown_26[62];
+    s8 competition_offset;
+    Cup *cup;
+};
+struct Row65_65 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_66 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_67 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_68 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_69 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_70 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_71 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_72 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_73 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_74 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct Row65_75 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct RoundSchedule3 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    u8 unknown_16[1];
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct PlayerSearchOptions {
+    s32 option_flags;
+    s32 field_4;
+    s8 sort_role;
+    s8 sort_attribute;
+    s32 field_a;
+    s16 current_page;
+};
+struct MatchSummary {
+    u32 competition_id;
+    u8 unknown_4[16];
+    Competition *field_14;
+    s32 field_18;
+    Club *field_1c;
+    Club *field_20;
+    u8 unknown_24[12];
+    s32 field_30;
+    s8 field_34;
+    u8 unknown_35[3];
+    s16 field_38;
+    s8 field_3a;
+    u8 unknown_3b[5];
+    u8 field_40;
+    u8 unknown_41[2];
+    s8 field_43;
+    s8 field_44;
+    u8 unknown_45[2];
+    s8 field_47;
+    s8 field_48;
+    s8 field_49;
+    s8 field_4a;
+    s8 home_aggregate_goals;
+    s8 away_aggregate_goals;
+};
+struct LiveMatchStats {
+    s32 field_0;
+    s32 field_4;
+    s16 field_8;
+    s16 field_a;
+    u8 unknown_c[40];
+    s32 field_34;
+    s32 field_38;
+    s32 field_3c;
+    u8 unknown_40[12];
+    s8 field_4c;
+    s16 field_4d;
+    s16 field_4f;
+    s16 field_51;
+    s32 field_53;
+    u8 unknown_57[208];
+    u8 field_127;
+    u8 field_128;
+    s8 field_129;
+    s8 field_12a;
+    s8 field_12b;
+    s8 field_12c;
+    s8 field_12d;
+    s8 field_12e;
+    s8 field_12f;
+    s16 field_130;
+    s16 field_132;
+    s16 field_134;
+    s16 field_136;
+    s16 field_138;
+    s16 field_13a;
+    u8 unknown_13c[1552];
+    u8 field_74c;
+    u8 field_74d;
+    s8 field_74e;
+    s8 field_74f;
+    s8 field_750;
+    s8 field_751;
+    s8 field_752;
+    s8 field_753;
+    s8 field_754;
+    s16 field_755;
+    s16 field_757;
+    s16 field_759;
+    s16 field_75b;
+    s16 field_75d;
+    u8 unknown_75f[1559];
+    s32 field_d76;
+};
+struct Block39 {
+    u8 field_0;
+    u8 unknown_1[2];
+    s16 field_3;
+    u8 unknown_5[1];
+    s16 field_6;
+    u8 unknown_8[1];
+    s16 field_9;
+    u8 unknown_b[1];
+    s16 field_c;
+    u8 unknown_e[1];
+    s16 field_f;
+    u8 unknown_11[1];
+    s16 field_12;
+    u8 unknown_14[1];
+    s16 field_15;
+    u8 unknown_17[1];
+    s16 field_18;
+    u8 unknown_1a[1];
+    s16 field_1b;
+    u8 unknown_1d[1];
+    s16 field_1e;
+    u8 unknown_20[1];
+    s16 field_21;
+    u8 unknown_23[1];
+    s16 field_24;
+    u8 unknown_26[1];
+    s16 field_27;
+    u8 unknown_29[1];
+    s16 field_2a;
+    u8 unknown_2c[1];
+    s16 field_2d;
+    u8 field_2f;
+    s16 field_30;
+    u8 unknown_32[1];
+    s16 field_33;
+    u8 field_35;
+    s16 field_36;
+    u8 unknown_38[1];
+    s16 field_39;
+    u8 field_3b;
+    s16 field_3c;
+    u8 unknown_3e[1];
+    s16 field_3f;
+    u8 field_41;
+    s16 field_42;
+    u8 unknown_44[1];
+    s16 field_45;
+    u8 field_47;
+    s16 field_48;
+    u8 unknown_4a[1];
+    s16 field_4b;
+    u8 field_4d;
+    s16 field_4e;
+    u8 unknown_50[1];
+    s16 field_51;
+    u8 unknown_53[1];
+    s16 field_54;
+    u8 unknown_56[1];
+    s16 field_57;
+    u8 field_59;
+    s16 field_5a;
+    u8 unknown_5c[1];
+    s16 field_5d;
+    u8 field_5f;
+    s16 field_60;
+    u8 unknown_62[1];
+    s16 field_63;
+    u8 field_65;
+    s16 field_66;
+    u8 unknown_68[1];
+    s16 field_69;
+    u8 field_6b;
+    s16 field_6c;
+    u8 unknown_6e[1];
+    s16 field_6f;
+    u8 unknown_71[1];
+    s16 field_72;
+    u8 unknown_74[1];
+    s16 field_75;
+    u8 unknown_77[1];
+    s16 field_78;
+    u8 unknown_7a[1];
+    s16 field_7b;
+    u8 unknown_7d[1];
+    s16 field_7e;
+    u8 unknown_80[1];
+    s16 field_81;
+    u8 unknown_83[1];
+    s16 field_84;
+    u8 unknown_86[1];
+    s16 field_87;
+    u8 field_89;
+    s16 field_8a;
+    u8 unknown_8c[1];
+    s16 field_8d;
+    u8 unknown_8f[1];
+    s16 field_90;
+    u8 unknown_92[1];
+    s16 field_93;
+    u8 unknown_95[1];
+    s16 field_96;
+    u8 unknown_98[1];
+    s16 field_99;
+    u8 field_9b;
+    s16 field_9c;
+    u8 unknown_9e[1];
+    s16 field_9f;
+    u8 unknown_a1[1];
+    s16 field_a2;
+};
+struct ManagerPerson {
+    s32 person_id;
+    s32 field_4;
+    s32 field_8;
+    u8 unknown_c[14];
+    s32 field_1a;
+    s32 field_1e;
+    u8 field_22;
+    u8 unknown_23[1];
+    s32 field_24;
+    s8 field_28;
+    u8 unknown_29[16];
+    Club *club;
+    u8 unknown_3d[1];
+    Club *appointment_date;
+    Person *field_42;
+    u8 unknown_46[25];
+    s8 field_5f;
+    u8 unknown_60[1];
+    Player *field_61;
+    u8 unknown_65[4];
+    NonPlayer *attributes;
+    u8 unknown_6d[175];
+    s8 field_11c;
+};
+struct FontFace {
+    s32 table_directory;
+    GlyphInterpreter *hinting_context;
+    s32 field_8;
+    s32 head_table;
+    s32 field_10;
+    s32 glyph_locations;
+    s32 horizontal_header;
+    s32 vertical_header;
+    s32 horizontal_metrics;
+    s32 vertical_metrics;
+    CharacterMap *character_map;
+    s32 kerning_table;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s32 field_38;
+    s32 field_3c;
+    s32 field_40;
+    s32 field_44;
+    u8 unknown_48[12];
+    FontStream *source_stream;
+    s32 field_58;
+    GlyphHinter *memory_pool;
+    s32 field_60;
+    s32 field_64;
+};
+struct Block42 {
+    u32 field_0;
+    u8 unknown_4[16];
+    u32 field_14;
+    u8 unknown_18[36];
+    u32 field_3c;
+};
+struct PlayerStreaks {
+    u8 unknown_0[4];
+    u8 field_4;
+    s8 field_5;
+    s32 field_6;
+    s8 field_a;
+    u8 unknown_b[4];
+    s8 field_f;
+    u8 unknown_10[4];
+    s8 field_14;
+    u8 unknown_15[4];
+    s32 field_19;
+    s16 field_1d;
+    s16 field_1f;
+    u8 unknown_21[12];
+    s32 field_2d;
+    s16 field_31;
+    s16 field_33;
+    u8 unknown_35[12];
+    s32 field_41;
+    s16 field_45;
+    s16 field_47;
+    u8 unknown_49[12];
+    s32 field_55;
+    s16 field_59;
+    s16 field_5b;
+    u8 unknown_5d[12];
+    u8 field_69;
+    u8 field_6a;
+    s8 field_6b;
+    s8 field_6c;
+    s8 field_6d;
+    s8 field_6e;
+    s8 field_6f;
+    s8 field_70;
+    s8 field_71;
+};
+struct BanRecord {
+    s8 match_count;
+    s8 matches_served;
+    s16 ban_length;
+    s16 ban_date;
+    u16 ban_year;
+    u8 unknown_8[4];
+    s8 scope;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    u8 reason_type;
+    u16 reason_count;
+    s8 flags;
+    u8 unknown_14[8];
+    s32 person_id;
+    u8 unknown_20[79];
+    s8 field_6f;
+};
+struct Block45 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+};
+struct ClubAccounts2 {
+    s64 balance;
+    u8 unknown_8[112];
+    s32 field_78;
+    s32 field_7c;
+    s32 field_80;
+    s32 field_84;
+    s32 field_88;
+    s32 field_8c;
+    s32 field_90;
+    s32 field_94;
+    s32 field_98;
+    s32 field_9c;
+    s32 field_a0;
+    s32 field_a4;
+    s32 field_a8;
+    s32 field_ac;
+    s32 field_b0;
+    s32 field_b4;
+    s32 field_b8;
+    s32 field_bc;
+    u8 unknown_c0[96];
+    s32 field_120;
+    s32 field_124;
+    u8 unknown_128[4];
+    s32 field_12c;
+    u8 unknown_130[16];
+    s32 field_140;
+    s32 field_144;
+    u8 unknown_148[8];
+    s32 field_150;
+    s32 field_154;
+    u8 unknown_158[13];
+    s8 field_165;
+    u8 unknown_166[1];
+};
+struct PendingRetirement {
+    s32 person_id;
+    s32 club_id;
+    s16 field_8;
+    s16 field_a;
+    u8 unknown_c[4];
+    s16 field_10;
+    s16 field_12;
+    u8 unknown_14[4];
+    s8 field_18;
+    s8 field_19;
+};
+struct Row65_89 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[3];
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct RoundSchedule {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_91 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    s8 field_13;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[3];
+    s16 field_3b;
+    s16 field_3d;
+    s16 field_3f;
+};
+struct WinnerHistoryEntry {
+    WinnerHistoryEntry *field_0;
+    Competition *competition;
+    s16 year;
+    Club *winner;
+    Club *runner_up;
+    Club *third_place;
+    Club *host;
+};
+struct DomesticLeague {
+    s32 vtable;
+    u8 unknown_4[8];
+    s32 field_c;
+    u8 unknown_10[8];
+    s32 field_18;
+    u32 field_1c;
+    u32 field_20;
+    u8 unknown_24[24];
+    u16 field_3c;
+    u8 unknown_3e[4];
+    u8 field_42;
+    u8 unknown_43[6];
+    u8 field_49;
+    u8 field_4a;
+    u8 unknown_4b[7];
+    u8 field_52;
+    u8 unknown_53[103];
+    u32 rounds;
+    u8 field_be;
+    u8 field_bf;
+    u8 field_c0;
+    u8 field_c1;
+    u8 points_for_win;
+    u8 points_for_draw;
+    u8 field_c4;
+    u8 sort_rules;
+    u8 field_c6;
+    u8 field_c7;
+    u8 unknown_c8[38];
+    u8 field_ee;
+    u8 field_ef;
+    u8 field_f0;
+    u8 field_f1;
+};
+struct Row36 {
+    float field_0;
+    u8 unknown_4[32];
+};
+struct CareerStatTotals {
+    s32 appearance_count;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    s32 field_1c;
+    s32 field_20;
+    s32 field_24;
+    s32 field_28;
+    s32 field_2c;
+    s32 field_30;
+    s32 field_34;
+    s32 field_38;
+    s16 field_3c;
+    s16 passes_completed_count;
+    s16 field_40;
+    s16 field_42;
+    s16 field_44;
+    s16 shots_on_target_count;
+    s32 minutes_played;
+};
+struct Block50 {
+    TransferOffer *field_0;
+    s32 field_4;
+    Club *field_8;
+    Club *field_c;
+    Club *field_10;
+    Competition *field_14;
+    Stadium *field_18;
+    u8 unknown_1c[12];
+    s16 field_28;
+    s16 field_2a;
+    u8 unknown_2c[2];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    u8 unknown_34[4];
+    s8 field_38;
+    u8 unknown_39[10];
+    s8 field_43;
+    s8 field_44;
+    s8 field_45;
+    s8 field_46;
+    s8 field_47;
+    s8 field_48;
+    s8 field_49;
+    s8 field_4a;
+    u8 unknown_4b[1];
+    s8 field_4c;
+    s8 field_4d;
+    u8 unknown_4e[13];
+    s32 field_5b;
+    u8 unknown_5f[2];
+    s32 field_61;
+};
+struct FriendlyClub {
+    s32 club_id;
+    s8 friendly_count;
+    s8 field_5;
+    u8 unknown_6[4];
+    LinkedList *opponents;
+    s16 earliest_day;
+    s16 latest_day;
+    LinkedList *field_12;
+};
+struct SquadStatistics {
+    s8 player_count;
+    s8 field_1;
+    s32 field_2;
+    s32 field_6;
+    s32 total_wage;
+    s32 field_e;
+    s32 average_wage;
+    s32 field_16;
+    Person *field_1a;
+    Person *field_1e;
+    Person *highest_paid_player;
+    Person *lowest_paid_player;
+    s32 highest_wage;
+    s32 lowest_wage;
+    s16 total_international_caps;
+    Person *most_capped_player;
+    Person *least_capped_player;
+    Person *most_valuable_player;
+    s8 field_40;
+    s8 field_41;
+    s8 field_42;
+    s8 field_43;
+    s8 field_44;
+};
+struct Block53 {
+    u8 unknown_0[16];
+    s8 field_10;
+    s8 field_11;
+    s16 field_12;
+    s32 field_14;
+    s32 field_18;
+    s16 field_1c;
+    s16 field_1e;
+    u8 unknown_20[12];
+    s32 field_2c;
+    s16 field_30;
+    s16 field_32;
+    u8 unknown_34[12];
+    s32 field_40;
+    s16 field_44;
+    s16 field_46;
+    u8 unknown_48[12];
+    s32 field_54;
+    s16 field_58;
+    s16 field_5a;
+    u8 unknown_5c[12];
+    s16 field_68;
+};
+struct Row24 {
+    Club *field_0;
+    Club *field_4;
+    Club *field_8;
+    Club *field_c;
+    Club *field_10;
+    s32 field_14;
+};
+struct PlayerStatTotals {
+    u8 appearances;
+    u8 field_1;
+    u8 field_2;
+    u8 field_3;
+    u8 field_4;
+    u8 field_5;
+    u8 field_6;
+    u8 field_7;
+    u8 field_8;
+    u8 field_9;
+    u8 field_a;
+    u8 field_b;
+    u8 field_c;
+    u8 field_d;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+};
+struct FontMetrics {
+    s16 field_0;
+    s16 reference_height;
+    s16 overshoot;
+    s16 field_6;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+};
+struct CharacterMap {
+    GlyphHinter *field_0;
+    s16 field_4;
+    s16 field_6;
+    GlyphHinter *field_8;
+    GlyphHinter *field_c;
+    s32 data_length;
+    s16 subtable_index;
+    s16 map_format;
+    s16 field_18;
+};
+struct ClubEuropeanStatus {
+    s32 european_competition_id;
+    s8 field_4;
+    s8 field_5;
+};
+struct NationSeasonEntry {
+    Nation *nation;
+    u8 unknown_4[16];
+    s8 field_14;
+    u8 unknown_15[17];
+    s32 field_26;
+    u8 unknown_2a[30];
+};
+struct PersonSearchCriteria {
+    s32 filter_flags;
+    s32 extra_filter_flags;
+    u8 unknown_8[16];
+    s32 field_18;
+    s8 region;
+    s8 field_1d;
+    s32 field_1e;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    u8 unknown_25[62];
+    s8 field_63;
+    s8 field_64;
+    u8 unknown_65[24];
+    s8 field_7d;
+    s8 field_7e;
+    s8 search_text;
+};
+struct Block60 {
+    s32 field_0;
+    u8 unknown_4[8];
+    s32 field_c;
+    u8 unknown_10[25];
+    s8 field_29;
+    s8 field_2a;
+    u8 unknown_2b[14];
+    Club *field_39;
+    u8 unknown_3d[21];
+    s8 field_52;
+};
+struct AwardWinners {
+    u16 year;
+    Club *winner_first_name_id;
+    Club *winner_second_name_id;
+    s32 winner_common_name_id;
+    s32 winner_id;
+    s32 field_12;
+    s32 winner_club_id;
+    Club *runner_up_first_name_id;
+    Club *runner_up_second_name_id;
+    s32 runner_up_common_name_id;
+    s32 runner_up_id;
+    s32 field_2a;
+    s32 runner_up_club_id;
+    Club *third_first_name_id;
+    Club *third_second_name_id;
+    s32 third_common_name_id;
+    s32 third_id;
+    s32 field_42;
+    s32 third_club_id;
+};
+struct PlayedMatch {
+    s16 match_day;
+    s16 match_year;
+    Club *opponent_club_id;
+    u8 field_8;
+    u8 field_9;
+    s32 field_a;
+    s8 field_e;
+    u8 field_f;
+    s8 field_10;
+    s8 field_11;
+    s8 field_12;
+    s8 field_13;
+    s8 field_14;
+    u8 field_15;
+    u8 field_16;
+    u8 field_17;
+    u8 field_18;
+    u8 field_19;
+    u8 field_1a;
+    u8 field_1b;
+    u8 field_1c;
+    u8 field_1d;
+    u8 field_1e;
+    u8 field_1f;
+    u8 field_20;
+    u8 field_21;
+    u8 field_22;
+    u8 field_23;
+    u8 field_24;
+    u8 field_25;
+    u8 field_26;
+    u8 field_27;
+};
+struct Row65_113 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct TrainingViewState {
+    s32 view_flags;
+    s8 sort_attribute_id;
+    s32 is_sort_reversed;
+    s32 field_9;
+    s8 field_d;
+};
+struct UsaMlsRound {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    u8 unknown_13[4];
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    u8 unknown_3a[4];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct MatchReportPlayer {
+    s8 squad_number;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    s8 field_10;
+    s8 field_11;
+    s8 field_12;
+    s8 field_13;
+    s8 field_14;
+    s8 field_15;
+    s8 field_16;
+    s8 field_17;
+    s8 field_18;
+    s8 field_19;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s16 field_20;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s8 field_2a;
+    s8 field_2b;
+};
+struct Block66 {
+    Person *field_0;
+    s32 field_4;
+};
+struct CupRound {
+    s16 day;
+    s8 year_offset;
+    s16 field_3;
+    s8 field_5;
+    u8 unknown_6[1];
+    s16 round_name_id;
+    u8 unknown_9[2];
+    s16 field_b;
+    u8 unknown_d[2];
+    s16 field_f;
+    s16 field_11;
+    u8 unknown_13[5];
+    s8 field_18;
+    u8 unknown_19[1];
+    s16 tie_count;
+    u8 unknown_1c[4];
+    s8 field_20;
+    s8 field_21;
+    u8 field_22;
+    u8 unknown_23[57];
+    s32 field_5c;
+    u8 unknown_60[8];
+};
+struct FontStream {
+    s32 base_address;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    u8 field_10;
+    GlyphHinter *field_11;
+    s32 field_15;
+    s32 field_19;
+};
+struct Row65_121 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_122 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct ZipArchive {
+    s32 file_handle;
+    s32 field_4;
+    s32 position;
+    s32 current_entry;
+    s32 run_used;
+    s32 run_length;
+    s8 field_18;
+    s32 field_19;
+    u8 unknown_1d[8];
+    s32 data_offset;
+    s32 entry_size;
+    u8 unknown_2d[136];
+    s32 field_b5;
+    u8 unknown_b9[4];
+    s32 field_bd;
+    u8 unknown_c1[75];
+};
+struct Row65_124 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct LeagueRound {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 match_rule_flags;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_126 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_127 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct ScheduledRound {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_129 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_130 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct SearchCriteria {
+    s32 filter_bits_low;
+    s32 filter_bits_high;
+    s32 field_8;
+    s32 field_c;
+    s32 field_10;
+    s32 field_14;
+    s32 nation_id;
+    s8 nation_region;
+    u8 unknown_1d[1];
+    s32 club_nation_id;
+    s8 club_nation_region;
+};
+struct Row65_132 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_133 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_134 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_135 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct ItaSerCRound {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 team_count;
+    s16 tie_count;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_137 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_138 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_139 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_140 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[3];
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s8 field_2d;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct HintingContext2 {
+    GlyphHinter *memory_pool;
+    s32 field_4;
+    s32 field_8;
+    s32 control_values;
+    s32 control_value_count;
+    s32 field_14;
+    u8 unknown_18[100];
+    s32 field_7c;
+    u8 unknown_80[80];
+    s32 field_d0;
+    s32 field_d4;
+    u8 unknown_d8[12];
+    s16 field_e4;
+    s16 field_e6;
+    u8 unknown_e8[4];
+    s32 field_ec;
+    s16 field_f0;
+    s16 field_f2;
+    u8 unknown_f4[4];
+    s32 field_f8;
+    s32 field_fc;
+    s32 field_100;
+    s32 field_104;
+    s32 field_108;
+    s32 field_10c;
+    s16 field_110;
+    s16 field_112;
+    s32 field_114;
+    s32 field_118;
+    s32 field_11c;
+    s32 field_120;
+    s32 field_124;
+    s32 x_output;
+    s32 y_output;
+    Block276 *x_font_units;
+    Block276 *y_font_units;
+    s32 field_138;
+    s16 field_13c;
+    s16 field_13e;
+    s32 field_140;
+    s32 field_144;
+    s32 field_148;
+};
+struct PlayerFitness {
+    u8 unknown_0[8];
+    s16 fitness;
+    s16 condition;
+    s16 jadedness;
+    s32 injury_index;
+    s8 recurring_type;
+    s8 recurring_level;
+    Club *field_14;
+    Club *field_18;
+    u8 unknown_1c[1];
+    s8 field_1d;
+    u8 field_1e;
+};
+struct ContractOffer2 {
+    Person *person_id;
+    Club *club_id;
+    s32 field_8;
+    s32 wage;
+    u8 unknown_10[17];
+    Club *field_21;
+    s16 start_date;
+    u16 field_27;
+    u8 unknown_29[4];
+    s16 expiry_date;
+    u16 field_2f;
+    u8 unknown_31[4];
+    s8 contract_type;
+    s32 field_36;
+    s8 field_3a;
+    s16 field_3b;
+    s8 happiness;
+    s8 field_3e;
+    s8 field_3f;
+    s32 concerns;
+    s8 mood;
+    s32 field_45;
+    s8 field_49;
+    Person *field_4a;
+    s8 offer_flags;
+    u8 unknown_4f[1];
+    s8 field_50;
+    u8 unknown_51[8];
+    s32 transfer_id;
+    s32 field_5d;
+    s8 job;
+    s8 field_62;
+};
+struct GlyphOutline {
+    s16 contour_count;
+    s16 point_count;
+    s32 contour_first_points;
+    s32 contour_last_points;
+    s32 x_coords;
+    s32 y_coords;
+    s32 field_14;
+    s32 hinted_x_coords;
+    s32 hinted_y_coords;
+    s32 field_20;
+    s32 field_24;
+};
+struct Block73 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    u8 unknown_10[8];
+    s8 field_18;
+    s8 field_19;
+    s8 field_1a;
+    s8 field_1b;
+    s8 field_1c;
+    s8 field_1d;
+    s8 field_1e;
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s8 field_2a;
+    s8 field_2b;
+    s8 field_2c;
+    s8 field_2d;
+    s8 field_2e;
+    s8 field_2f;
+    s8 field_30;
+    s8 field_31;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s8 field_3b;
+    s8 field_3c;
+    s8 field_3d;
+    s8 field_3e;
+    s8 field_3f;
+    s8 field_40;
+    s8 field_41;
+    s8 field_42;
+    s8 field_43;
+    s8 field_44;
+};
+struct Block74 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    u8 unknown_10[8];
+    s8 field_18;
+    s8 field_19;
+    s8 field_1a;
+    s8 field_1b;
+    s8 field_1c;
+    s8 field_1d;
+    s8 field_1e;
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s8 field_2a;
+    s8 field_2b;
+    s8 field_2c;
+    s8 field_2d;
+    s8 field_2e;
+    s8 field_2f;
+    s8 field_30;
+    s8 field_31;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s8 field_3b;
+    s8 field_3c;
+    s8 field_3d;
+    s8 field_3e;
+    s8 field_3f;
+    s8 field_40;
+    s8 field_41;
+    s8 field_42;
+    s8 field_43;
+    s8 field_44;
+};
+struct StatTotals {
+    u8 appearance_count;
+    u8 unknown_1[1];
+    u8 field_2;
+    u8 field_3;
+    u8 field_4;
+    u8 unknown_5[1];
+    u8 field_6;
+    u8 field_7;
+    u8 field_8;
+    u8 win_count;
+    u8 loss_count;
+    u8 field_b;
+    u8 field_c;
+    u8 field_d;
+    s16 rating_total;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s32 field_1c;
+};
+struct OfficialRecord {
+    u8 unknown_0[4];
+    s32 field_4;
+    s32 field_8;
+    s16 field_c;
+    s16 field_e;
+    u8 unknown_10[6];
+    s32 nation;
+    u8 unknown_1a[4];
+    s16 field_1e;
+    s16 field_20;
+    s16 field_22;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s8 field_2a;
+};
+struct Block76 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    u8 unknown_10[8];
+    s8 field_18;
+    s8 field_19;
+    s8 field_1a;
+    s8 field_1b;
+    s8 field_1c;
+    s8 field_1d;
+    s8 field_1e;
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s8 field_2a;
+    s8 field_2b;
+    s8 field_2c;
+    s8 field_2d;
+    s8 field_2e;
+    s8 field_2f;
+    s8 field_30;
+    s8 field_31;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    s8 field_3a;
+    s8 field_3b;
+    s8 field_3c;
+    s8 field_3d;
+    s8 field_3e;
+    s8 field_3f;
+    s8 field_40;
+    s8 field_41;
+    s8 field_42;
+    s8 field_43;
+    s8 field_44;
+};
+struct Block77 {
+    s8 field_0;
+    s32 field_1;
+    s32 field_5;
+    s16 field_9;
+    u8 unknown_b[2];
+    MatchPl *field_d;
+    MatchPl *field_11;
+    s32 field_15;
+    s32 field_19;
+};
+struct Block78 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    u8 unknown_10[8];
+    s32 field_18;
+    s8 field_1c;
+    s32 field_1d;
+    s32 field_21;
+    s32 field_25;
+    s32 field_29;
+    s32 field_2d;
+    s32 field_31;
+    u8 unknown_35[8];
+    s32 field_3d;
+    s8 field_41;
+    s32 field_42;
+    s32 field_46;
+    s32 field_4a;
+    u8 unknown_4e[56];
+    s32 field_86;
+    s16 field_8a;
+    s16 field_8c;
+    s16 field_8e;
+    s16 field_90;
+    s16 field_92;
+    s16 field_94;
+    s32 field_96;
+    s32 field_9a;
+    s16 field_9e;
+    s16 field_a0;
+    s16 field_a2;
+    s32 field_a4;
+    s32 field_a8;
+    s32 field_ac;
+    s32 field_b0;
+    s8 field_b4;
+    s8 field_b5;
+    s32 field_b6;
+    s32 field_ba;
+    s32 field_be;
+    s32 field_c2;
+    s32 field_c6;
+    s32 field_ca;
+    s32 field_ce;
+};
+struct MatchOverview {
+    GlyphHinter *home_club_id;
+    s32 away_club_id;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+    u8 unknown_e[8];
+    s16 field_16;
+    u8 unknown_18[8];
+    s16 field_20;
+    u8 unknown_22[8];
+    s16 field_2a;
+    u8 unknown_2c[8];
+    s32 field_34;
+    s32 field_38;
+    s32 field_3c;
+    u8 unknown_40[12];
+    s8 field_4c;
+    s16 field_4d;
+    s16 field_4f;
+    s16 field_51;
+    s32 field_53;
+    u8 unknown_57[231];
+    u8 field_13e;
+    u8 field_13f;
+    u8 field_140;
+    u8 field_141;
+    u8 field_142;
+    u8 unknown_143[15];
+    s8 home_colour_choice;
+    u8 unknown_153[1552];
+    u8 field_763;
+    u8 field_764;
+    u8 field_765;
+    u8 field_766;
+    u8 field_767;
+    u8 unknown_768[15];
+    s8 away_colour_choice;
+    u8 unknown_778[1534];
+    s32 field_d76;
+};
+struct AreaLine {
+    u8 unknown_0[16];
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    s32 field_1c;
+    u8 unknown_20[4];
+    s32 first_line;
+    u8 unknown_28[82];
+    s16 field_7a;
+    s16 field_7c;
+    u8 unknown_7e[270];
+};
+struct Block81 {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[8];
+    s8 field_10;
+    s8 field_11;
+    s8 field_12;
+    s8 field_13;
+    s8 field_14;
+    s8 field_15;
+    s8 field_16;
+    s8 field_17;
+    s8 field_18;
+    s8 field_19;
+    s8 field_1a;
+    s8 field_1b;
+    s8 field_1c;
+    s8 field_1d;
+    s8 field_1e;
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+    s16 field_30;
+    s8 field_32;
+    s8 field_33;
+    s8 field_34;
+};
+struct Row9_157 {
+    s32 field_0;
+    u8 unknown_4[1];
+    s16 field_5;
+    u8 unknown_7[1];
+    s8 field_8;
+};
+struct Block82 {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[8];
+    s8 field_10;
+    s8 field_11;
+    s8 field_12;
+    s8 field_13;
+    s8 field_14;
+    s8 field_15;
+    s8 field_16;
+    s8 field_17;
+    s8 field_18;
+    s8 field_19;
+    s8 field_1a;
+    s8 field_1b;
+    s8 field_1c;
+    s8 field_1d;
+    s8 field_1e;
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+    s16 field_30;
+    s8 field_32;
+    s8 field_33;
+    s8 field_34;
+};
+struct Block83 {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[8];
+    s8 field_10;
+    s8 field_11;
+    s8 field_12;
+    s8 field_13;
+    s8 field_14;
+    s8 field_15;
+    s8 field_16;
+    s8 field_17;
+    s8 field_18;
+    s8 field_19;
+    s8 field_1a;
+    s8 field_1b;
+    s8 field_1c;
+    s8 field_1d;
+    s8 field_1e;
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+    s16 field_30;
+    s8 field_32;
+    s8 field_33;
+    s8 field_34;
+};
+struct CupEntrant {
+    Club *field_0;
+    s8 field_4;
+    s8 field_5;
+    s32 field_6;
+    s8 field_a;
+    s8 field_b;
+    u8 unknown_c[100];
+    s32 field_70;
+};
+struct GlyphZone {
+    s32 x_points;
+    s32 y_points;
+    s32 field_8;
+    s32 field_c;
+    s32 field_10;
+    s32 field_14;
+    u8 unknown_18[4];
+    s16 contour_count;
+    u8 unknown_1e[2];
+    s32 contour_starts;
+    s32 contour_ends;
+    s32 touch_flags;
+};
+struct PictureList {
+    s32 pictures;
+    u8 unknown_4[4];
+    s16 field_8;
+};
+struct Block86 {
+    u8 field_0;
+    s32 field_1;
+    u16 field_5;
+    u8 field_7;
+    s32 field_8;
+    u16 field_c;
+    s32 field_e;
+    u8 unknown_12[31];
+    s32 field_31;
+    u8 unknown_35[31];
+    s32 field_54;
+    u8 unknown_58[31];
+    s32 field_77;
+    u16 field_7b;
+    u8 unknown_7d[235];
+    s8 field_168;
+    u8 unknown_169[24];
+    u16 field_181;
+    s8 field_183;
+    u8 unknown_184[24];
+    u16 field_19c;
+    s8 field_19e;
+    u8 unknown_19f[55];
+    s8 field_1d6;
+    u8 unknown_1d7[24];
+    u16 field_1ef;
+    float field_1f1;
+    u8 unknown_1f5[24];
+    s8 field_20d;
+    u16 field_20e;
+    s8 field_210;
+    u8 unknown_211[24];
+    u16 field_229;
+    s8 field_22b;
+    s8 field_22c;
+    u8 unknown_22d[24];
+    u16 field_245;
+    s16 field_247;
+    u8 unknown_249[24];
+    s16 field_261;
+    u8 unknown_263[24];
+    s16 field_27b;
+    u16 field_27d;
+    u8 unknown_27f[59];
+    s16 field_2ba;
+    u16 field_2bc;
+    u8 unknown_2be[59];
+    s16 field_2f9;
+    u8 unknown_2fb[24];
+    s32 field_313;
+    u8 unknown_317[24];
+    s32 field_32f;
+    u8 unknown_333[8];
+    s8 field_33b;
+    s32 field_33c;
+    u8 unknown_340[24];
+    s32 field_358;
+    u8 unknown_35c[8];
+    s8 field_364;
+    s32 field_365;
+    u8 unknown_369[2];
+    s32 field_36b;
+};
+struct AppearanceEntry {
+    u8 unknown_0[6];
+    s16 field_6;
+    s16 field_8;
+    Club *opponent_club_id;
+    s8 field_e;
+    s8 field_f;
+    Club *field_10;
+    s8 field_14;
+    s8 minutes_played;
+    s8 field_16;
+    s8 field_17;
+    s8 field_18;
+    s8 field_19;
+    s8 field_1a;
+    s8 field_1b;
+    s8 field_1c;
+    s8 field_1d;
+    s8 field_1e;
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+    s8 field_2a;
+    s8 field_2b;
+    s8 field_2c;
+    s8 field_2d;
+    s8 appearance_type;
+};
+struct DrawEntry {
+    EntrantTrio *club_id;
+    s8 group_number;
+    s32 field_5;
+    u8 unknown_9[1];
+    s32 field_a;
+    s8 field_e;
+    s32 field_f;
+    u8 unknown_13[1];
+};
+struct BufferedFile {
+    s32 file_handle;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    u8 unknown_10[4];
+    s32 run_length;
+    s8 field_18;
+    s32 field_19;
+    u8 unknown_1d[12];
+    s32 field_29;
+    u8 unknown_2d[140];
+    s32 field_b9;
+    u8 unknown_bd[79];
+};
+struct Row65_167 {
+    TeamAward *field_0;
+    TeamAward *field_4;
+    MonthAward *field_8;
+    MonthAward *field_c;
+    MonthAward *field_10;
+    MonthAward *field_14;
+    MonthAward *field_18;
+    MonthAward *field_1c;
+    MonthAward *field_20;
+    MonthAward *field_24;
+    TeamAward *field_28;
+    TeamAward *field_2c;
+    MonthAward *field_30;
+    MonthAward *field_34;
+    MonthAward *field_38;
+    TeamAward *field_3c;
+    u8 unknown_40[1];
+};
+struct MatchWeather {
+    s8 field_0;
+    s8 field_1;
+    s8 temperature;
+    s8 field_3;
+};
+struct Row101 {
+    Row101 *field_0;
+    u8 unknown_4[51];
+    s8 field_37;
+    u8 unknown_38[27];
+    s32 field_53;
+    s32 field_57;
+    s32 field_5b;
+    s32 field_5f;
+    u8 unknown_63[2];
+};
+struct Block89 {
+    u8 unknown_0[2004];
+    s16 field_7d4;
+    s32 field_7d6;
+    s32 field_7da;
+    s32 field_7de;
+    s32 field_7e2;
+    s16 field_7e6;
+    s16 field_7e8;
+    s32 field_7ea;
+    u8 unknown_7ee[8];
+    s16 field_7f6;
+    s32 field_7f8;
+    s32 field_7fc;
+    u8 unknown_800[12244];
+    s32 field_37d4;
+    s32 field_37d8;
+    s32 field_37dc;
+    s32 field_37e0;
+    s32 field_37e4;
+    s32 field_37e8;
+    s16 field_37ec;
+    s32 field_37ee;
+    s32 field_37f2;
+    s32 field_37f6;
+    s32 field_37fa;
+    u8 unknown_37fe[44];
+    s16 field_382a;
+    s16 field_382c;
+    u8 unknown_382e[2];
+    s32 field_3830;
+    s32 field_3834;
+    u8 unknown_3838[4];
+    s32 field_383c;
+    s32 field_3840;
+    u8 unknown_3844[2485442];
+    s32 field_262506;
+    u8 unknown_26250a[640];
+    s32 field_26278a;
+    s16 field_26278e;
+    s32 field_262790;
+    s32 field_262794;
+    s32 field_262798;
+    s16 field_26279c;
+    s16 field_26279e;
+    s32 field_2627a0;
+    s32 field_2627a4;
+};
+struct GlyphStemLink {
+    s16 field_0;
+    u8 unknown_2[2];
+    s16 field_4;
+    u8 unknown_6[2];
+    s16 field_8;
+    s16 field_a;
+    s8 flags;
+};
+struct OfficialStats {
+    s32 field_0;
+    s32 field_4;
+    s16 field_8;
+    s16 mark_total;
+    s16 match_count;
+    s8 field_e;
+    s8 field_f;
+    s8 last_mark;
+};
+struct NationRankingHistory {
+    u8 unknown_0[4];
+    s32 results;
+    s16 result_capacity;
+    s16 result_count;
+    u8 unknown_c[4];
+    s16 ranking_position;
+    u8 unknown_12[26];
+};
+struct PlayerInjury {
+    s8 injury_type;
+    u8 unknown_1[39];
+    s16 field_28;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+};
+struct MatchPerformance {
+    u8 unknown_0[12];
+    s8 field_c;
+    u8 field_d;
+    u8 field_e;
+    u8 unknown_f[1];
+    s8 field_10;
+    u8 unknown_11[10];
+    s8 rating;
+    u8 unknown_1c[3];
+    s8 field_1f;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s8 field_23;
+    u8 unknown_24[13];
+    s16 field_31;
+    u8 unknown_33[20];
+    s16 field_47;
+    s16 field_49;
+    s16 field_4b;
+    float field_4d;
+    u8 unknown_51[24];
+    Person *person;
+    s32 field_6d;
+    u8 unknown_71[305];
+    float field_1a2;
+};
+struct ManagerStatsEntry {
+    u8 unknown_0[24];
+    s32 field_18;
+    u8 unknown_1c[33];
+    s32 field_3d;
+    u8 unknown_41[29];
+    s32 field_5e;
+    Club *field_62;
+    Person *field_66;
+    u8 unknown_6a[8];
+    s32 field_72;
+    Club *field_76;
+    Person *field_7a;
+    u8 unknown_7e[8];
+    s32 person_id;
+    s16 field_8a;
+    s16 field_8c;
+    s16 field_8e;
+    s16 field_90;
+    u8 unknown_92[12];
+    s16 field_9e;
+    s16 field_a0;
+    s16 field_a2;
+    s32 field_a4;
+    s32 field_a8;
+    s32 field_ac;
+    s32 field_b0;
+    u8 field_b4;
+    u8 field_b5;
+    s32 field_b6;
+    s32 field_ba;
+    s32 field_be;
+    s32 field_c2;
+    s32 field_c6;
+};
+struct Block94 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    s8 field_10;
+    s16 field_11;
+    s16 field_13;
+    s16 field_15;
+    s16 field_17;
+    s16 field_19;
+    s16 field_1b;
+    s16 field_1d;
+    u8 unknown_1f[20];
+    s8 field_33;
+    s8 field_34;
+    u8 unknown_35[44];
+    s32 field_61;
+    s32 field_65;
+    s16 field_69;
+    s16 field_6b;
+    s16 field_6d;
+};
+struct HintingContext {
+    Finance *instruction_pointer;
+    s16 field_4;
+    u8 unknown_6[6];
+    Club *field_c;
+    u8 unknown_10[4];
+    Club *projection_vector;
+    Club *freedom_vector;
+    Club *field_1c;
+    Club *stack_top;
+    u8 unknown_24[19];
+    s8 field_37;
+    u8 unknown_38[8];
+    s16 field_40;
+    s32 field_42;
+    u8 unknown_46[94];
+    Club *field_a4;
+    Club *field_a8;
+    Club *field_ac;
+    u8 unknown_b0[68];
+    Club *field_f4;
+};
+struct Block96 {
+    s8 field_0;
+    u8 unknown_1[3];
+    s32 field_4;
+    s32 field_8;
+};
+struct Row65_181 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    u8 unknown_13[4];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    u8 unknown_3a[4];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_182 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    s16 field_11;
+    u8 unknown_13[4];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+    u8 unknown_3a[4];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_183 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_184 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_185 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct ManagerSlot {
+    u8 unknown_0[39425];
+    s32 field_9a01;
+    s8 field_9a05;
+    s8 field_9a06;
+    u8 unknown_9a07[94];
+    s32 field_9a65;
+    s8 current_tactics_index;
+    u8 unknown_9a6a[100];
+    s32 field_9ace;
+    s16 field_9ad2;
+    s32 pending_fixture;
+    u8 unknown_9ad8[8];
+    Club *field_9ae0;
+    Club *field_9ae4;
+    u8 unknown_9ae8[20];
+    s16 field_9afc;
+    s16 field_9afe;
+    u8 unknown_9b00[8];
+    s16 field_9b08;
+    u8 unknown_9b0a[9];
+    s8 field_9b13;
+    u8 unknown_9b14[15];
+    s8 field_9b23;
+    u8 unknown_9b24[3019];
+};
+struct MatchRecordSummary {
+    u8 unknown_0[8];
+    s32 field_8;
+    s16 field_c;
+    s16 field_e;
+    s8 venue;
+    s32 club_id;
+    Club *opponent_club;
+    s8 goals_for;
+    s8 goals_against;
+    Club *field_1b;
+    u8 unknown_1f[48];
+    s8 field_4f;
+    s32 field_50;
+    Nation *field_54;
+    s8 field_58;
+    s8 field_59;
+    s16 field_5a;
+    s8 field_5c;
+    s8 field_5d;
+    s32 field_5e;
+    s32 field_62;
+    s8 field_66;
+};
+struct SquadRegistrationRules {
+    u8 unknown_0[20];
+    s32 field_14;
+    u8 unknown_18[4];
+    Club *field_1c;
+    Person *field_20;
+    u8 unknown_24[12];
+    s16 field_30;
+    s16 field_32;
+    u8 unknown_34[6];
+    s8 field_3a;
+    u8 unknown_3b[5];
+    s8 field_40;
+    s8 field_41;
+    u8 unknown_42[11];
+    s8 bench_size_bits;
+};
+struct NationCompetitionSlot {
+    s16 field_0;
+    s16 field_2;
+    s32 competition_id;
+    s32 field_8;
+    u8 field_c;
+    u8 unknown_d[5];
+    s8 field_12;
+    u8 unknown_13[3];
+    s8 field_16;
+    u8 unknown_17[3];
+    s8 field_1a;
+    u8 unknown_1b[2];
+    s32 field_1d;
+    u8 unknown_21[6];
+    s8 field_27;
+    u8 unknown_28[3];
+    s8 field_2b;
+    u8 unknown_2c[3];
+    s8 field_2f;
+    u8 unknown_30[18];
+    s8 field_42;
+    s8 field_43;
+    u8 unknown_44[18];
+    s8 field_56;
+    s8 field_57;
+    u8 unknown_58[19];
+    s8 field_6b;
+    u8 unknown_6c[2];
+};
+struct Row65_191 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_192 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_193 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_194 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_195 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_196 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_197 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_198 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Row65_199 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct MatchIncident {
+    s32 person_id;
+    s32 club_id;
+    s32 field_8;
+    s8 field_c;
+    u8 unknown_d[1];
+    s8 field_e;
+    s32 field_f;
+    s16 incident_type;
+    s32 field_15;
+};
+struct Row65_201 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct CompetitionBase {
+    u8 unknown_0[4];
+    s32 competition_id;
+    CompStats *statistics;
+    s32 stages;
+    u8 unknown_10[12];
+    s32 field_1c;
+    MatchFixture *field_20;
+    u8 unknown_24[8];
+    s32 stage_count;
+    s32 current_stage;
+    u8 unknown_34[6];
+    s16 field_3a;
+    u8 unknown_3c[4];
+    s16 year;
+    s8 field_42;
+    u8 unknown_43[1];
+    s8 field_44;
+    s32 field_45;
+    s8 field_49;
+    s8 field_4a;
+    u8 unknown_4b[5];
+    s8 field_50;
+    s8 field_51;
+    u8 unknown_52[81];
+    s32 field_a3;
+    u8 unknown_a7[4];
+    s8 field_ab;
+    u8 unknown_ac[5];
+    s8 field_b1;
+    u8 unknown_b2[8];
+    s8 field_ba;
+};
+struct Row65_203 {
+    s16 field_0;
+    s16 field_2;
+    s16 field_4;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[7];
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    u8 unknown_38[6];
+    s8 field_3e;
+    s16 field_3f;
+};
+struct Block102 {
+    u8 unknown_0[1];
+    s8 field_1;
+    u8 unknown_2[80];
+    s8 field_52;
+    u8 unknown_53[4];
+    Competition *field_57;
+};
+struct RegionCompetitions {
+    u8 unknown_0[12];
+    s32 competition_count;
+    NationAwardSet *competitions;
+    u8 unknown_14[1];
+    s16 field_15;
+    u8 unknown_17[4];
+    s16 field_1b;
+    s8 field_1d;
+    u8 unknown_1e[8];
+    s32 field_26;
+    u8 unknown_2a[8];
+    s16 field_32;
+    s8 field_34;
+    s16 field_35;
+    s16 field_37;
+    u8 unknown_39[8];
+    s16 field_41;
+    s8 field_43;
+    s16 field_44;
+    s16 field_46;
+};
+struct ClubTransferEntry {
+    u8 unknown_0[4];
+    LinkedList *field_4;
+    s32 club_id;
+    s32 field_c;
+    u8 unknown_10[1];
+    s8 field_11;
+};
+struct PeriodStats {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    u8 unknown_3[8];
+    s8 field_b;
+    s8 field_c;
+    u8 unknown_d[21];
+    s16 field_22;
+    s16 field_24;
+    s16 field_26;
+    s16 field_28;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+    s16 field_30;
+};
+struct PeriodStatistics2 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    u8 unknown_3[8];
+    s8 field_b;
+    s8 field_c;
+    u8 unknown_d[21];
+    s16 field_22;
+    s16 field_24;
+    s16 field_26;
+    s16 field_28;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+    s16 field_30;
+};
+struct MatchReport {
+    Club *home_club_id;
+    Club *away_club_id;
+    s16 field_8;
+    s16 field_a;
+    u8 unknown_c[40];
+    s32 attendance;
+    s32 gate_takings;
+    s32 field_3c;
+    s32 field_40;
+    u8 unknown_44[8];
+    s8 field_4c;
+    s16 current_minute;
+    s16 field_4f;
+    s16 field_51;
+    s32 field_53;
+    s8 field_57;
+    u8 unknown_58[199];
+    u8 field_11f;
+    u8 unknown_120[1572];
+    u8 field_744;
+};
+struct PeriodStatistics {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    u8 unknown_3[8];
+    s8 field_b;
+    s8 field_c;
+    u8 unknown_d[21];
+    s16 field_22;
+    s16 field_24;
+    s16 field_26;
+    s16 field_28;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+    s16 field_30;
+};
+struct ScoutReport {
+    s16 field_0;
+    u16 field_2;
+    u8 unknown_4[4];
+    s32 field_8;
+    s16 field_c;
+    s16 field_e;
+    s8 field_10;
+    s32 field_11;
+    s32 field_15;
+    s8 field_19;
+    s8 field_1a;
+    s32 field_1b;
+    u8 unknown_1f[12];
+    s32 field_2b;
+    u8 unknown_2f[29];
+    s8 field_4c;
+    s8 field_4d;
+    u8 unknown_4e[2];
+    s32 club_id;
+    s32 field_54;
+    s8 field_58;
+    s8 field_59;
+    s16 field_5a;
+    u8 unknown_5c[2];
+    s32 field_5e;
+    s32 field_62;
+    s8 field_66;
+};
+struct Block112 {
+    s32 field_0;
+    u8 unknown_4[2];
+    s32 field_6;
+    u8 unknown_a[2];
+    s32 field_c;
+    u8 unknown_10[2];
+    s32 field_12;
+    u8 unknown_16[2];
+    s32 field_18;
+    u8 unknown_1c[2];
+    s32 field_1e;
+    u8 unknown_22[2];
+    s32 field_24;
+    u8 unknown_28[2];
+    s32 field_2a;
+    u8 unknown_2e[2];
+    s32 field_30;
+};
+struct Block113 {
+    s16 field_0;
+    s16 field_2;
+    u8 unknown_4[1];
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s32 field_9;
+    s8 field_d;
+};
+struct NationCompetitions {
+    s32 nation;
+    u8 unknown_4[8];
+    s32 competition_count;
+    s32 *competitions;
+    u8 unknown_14[1];
+    s16 field_15;
+    u8 unknown_17[4];
+    s16 field_1b;
+    s8 field_1d;
+    u8 unknown_1e[8];
+    s32 super_cup;
+    u8 unknown_2a[8];
+    s16 field_32;
+    s8 field_34;
+    s16 field_35;
+    s16 field_37;
+    u8 unknown_39[8];
+    s16 field_41;
+    s8 field_43;
+    s16 field_44;
+    s16 field_46;
+};
+struct CachedGlyph {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    s32 field_10;
+    s32 bitmap;
+    s32 field_18;
+    s16 style_flags;
+    s8 font_id;
+    s16 char_code;
+};
+struct Row65_218 {
+    s16 field_0;
+    s16 field_2;
+    s8 field_4;
+    u8 unknown_5[2];
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[6];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    s32 field_23;
+    u8 unknown_27[22];
+    s32 field_3d;
+};
+struct SquadLimits {
+    s8 field_0;
+    u8 unknown_1[1];
+    s8 field_2;
+    u8 unknown_3[2];
+    s8 field_5;
+    s8 field_6;
+    u8 unknown_7[1];
+    s8 field_8;
+    u8 unknown_9[13];
+    s8 field_16;
+    s8 field_17;
+    u8 unknown_18[14];
+    s32 competition_id;
+};
+struct StaffCareerRecord {
+    u8 unknown_0[74];
+    s32 club_id;
+    u8 unknown_4e[16];
+    s32 field_5e;
+    Club *field_62;
+    Person *field_66;
+    u8 unknown_6a[8];
+    s32 field_72;
+    s16 field_76;
+    s16 field_78;
+    Person *field_7a;
+    u8 unknown_7e[8];
+    s32 person_id;
+    u8 unknown_8a[48];
+    s32 field_ba;
+    s32 field_be;
+    s32 nation_id;
+    s32 field_c6;
+};
+struct NationCoefficients {
+    u8 unknown_0[224];
+    s32 field_e0;
+    s32 field_e4;
+    s32 field_e8;
+    s32 field_ec;
+    s32 field_f0;
+    s32 field_f4;
+    s32 field_f8;
+    s32 field_fc;
+    s32 field_100;
+    s32 field_104;
+    s32 field_108;
+    s32 field_10c;
+};
+struct Block119 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+};
+struct Block120 {
+    s32 field_0;
+    u8 field_4;
+    u8 field_5;
+    u8 field_6;
+    u8 field_7;
+    u8 field_8;
+    u8 field_9;
+    u8 field_a;
+    u8 field_b;
+    u8 field_c;
+    u8 field_d;
+    u8 field_e;
+    u8 field_f;
+    u8 field_10;
+    u8 field_11;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s32 field_20;
+    s32 field_24;
+};
+struct SeasonAreaStats {
+    s8 appearance_count;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s16 rating_total;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s32 field_1c;
+};
+struct HintingState {
+    u32 instruction_pointer;
+    u32 field_4;
+    u8 unknown_8[24];
+    s32 round_period;
+    u8 unknown_24[2];
+    s16 round_phase;
+    u32 field_28;
+    u32 field_2c;
+    u8 unknown_30[12];
+    u16 trace_status;
+};
+struct ClubTacticsChoice {
+    s16 formation_index;
+    s32 field_2;
+    u8 unknown_6[76];
+    s32 captain_id;
+    s32 field_56;
+    s32 field_5a;
+    s32 field_5e;
+    u8 unknown_62[36];
+    s8 field_86;
+    u8 unknown_87[10];
+};
+struct GlyphCache {
+    u8 unknown_0[20];
+    Block171 *face;
+    u8 unknown_18[3];
+    s32 glyphs;
+    s32 glyph_count;
+};
+struct TournamentSetup {
+    u8 unknown_0[200];
+    s8 field_c8;
+    s8 field_c9;
+    s8 field_ca;
+    s16 field_cb;
+    s16 field_cd;
+    s16 field_cf;
+};
+struct SuspensionSlot {
+    s32 banned_player;
+    s8 field_4;
+    s8 field_5;
+    s16 ban_index;
+    s16 field_8;
+    u8 unknown_a[3];
+    s8 field_d;
+};
+struct Block126 {
+    u8 unknown_0[8];
+    s32 field_8;
+    u8 unknown_c[1];
+    s8 field_d;
+    u8 field_e;
+    s16 field_f;
+    u8 unknown_11[12];
+    s32 field_1d;
+    u8 unknown_21[1];
+    s8 field_22;
+    u8 field_23;
+    s16 field_24;
+};
+struct NationUefaPlaces {
+    s32 nation_id;
+    u8 unknown_4[8];
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+};
+struct Block129 {
+    s32 field_0;
+    u8 field_4;
+    u8 field_5;
+    s32 field_6;
+    u8 unknown_a[15];
+    s32 field_19;
+    u8 unknown_1d[16];
+    s32 field_2d;
+    u8 unknown_31[16];
+    s32 field_41;
+    u8 unknown_45[16];
+    s32 field_55;
+    u8 unknown_59[16];
+    u8 field_69;
+    u8 field_6a;
+    u8 field_6b;
+    u8 unknown_6c[1];
+    u8 field_6d;
+    u8 field_6e;
+    u8 field_6f;
+    u8 field_70;
+    u8 field_71;
+    u8 field_72;
+    u8 field_73;
+};
+struct OppositionForm {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    u8 unknown_3[1];
+    s8 field_4;
+    s8 field_5;
+    u8 unknown_6[1];
+    s8 field_7;
+    u8 unknown_8[1];
+    s8 field_9;
+    u8 unknown_a[1];
+    s8 field_b;
+    s8 field_c;
+};
+struct Block131 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    s8 field_10;
+    s8 field_11;
+    u8 unknown_12[20];
+    s16 field_26;
+    s16 field_28;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+    s16 field_30;
+    u8 unknown_32[2];
+    s16 field_34;
+};
+struct Block132 {
+    s32 field_0;
+    s8 field_4;
+    s32 field_5;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    u8 unknown_c[100];
+    s8 field_70;
+    u8 unknown_71[200];
+    s8 field_139;
+    u8 unknown_13a[50];
+    s32 field_16c;
+    s32 field_170;
+    u8 unknown_174[12];
+    s32 field_180;
+    u8 unknown_184[8];
+    s32 field_18c;
+    s32 field_190;
+    s8 field_194;
+    s32 field_195;
+    s32 field_199;
+    s32 field_19d;
+    s32 field_1a1;
+    u8 unknown_1a5[16];
+    s8 field_1b5;
+    u8 unknown_1b6[56];
+    s32 field_1ee;
+    s32 field_1f2;
+    s32 field_1f6;
+    u8 unknown_1fa[170];
+    s32 field_2a4;
+    s32 field_2a8;
+    s32 field_2ac;
+};
+struct Block134 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    u8 unknown_10[21];
+    s16 field_25;
+    s16 field_27;
+    s16 field_29;
+    s16 field_2b;
+    s16 field_2d;
+    s16 field_2f;
+    s16 field_31;
+    s16 field_33;
+};
+struct MatchRecordNews {
+    u8 unknown_0[8];
+    s32 competition_id;
+    s16 stage;
+    s16 round;
+    s8 field_10;
+    s32 club_id;
+    s32 opponent_club_id;
+    s8 field_19;
+    s8 field_1a;
+    s32 field_1b;
+    s32 field_1f;
+    s32 field_23;
+    s16 field_27;
+};
+struct LeagueFixtureDate {
+    s16 day;
+    s16 year_offset;
+    s8 field_4;
+    u8 unknown_5[4];
+    s8 field_9;
+    u8 unknown_a[1];
+    s8 field_b;
+    u8 unknown_c[53];
+};
+struct CupCompetition {
+    u8 unknown_0[4];
+    s32 competition;
+    CompStats *statistics;
+    s32 stages;
+    u8 unknown_10[12];
+    s32 field_1c;
+    s32 field_20;
+    u8 unknown_24[4];
+    s32 prize_fund;
+    s32 stage_count;
+    s32 current_stage;
+    u8 unknown_34[12];
+    s16 season_year;
+    s8 field_42;
+    s8 field_43;
+    s8 group_index;
+    u8 unknown_45[4];
+    s8 field_49;
+    s8 field_4a;
+    u8 unknown_4b[5];
+    s8 field_50;
+    s8 field_51;
+    u8 unknown_52[81];
+    CompStats *rounds;
+    u8 unknown_a7[4];
+    s8 current_round;
+    u8 unknown_ac[5];
+    s8 field_b1;
+    s32 entrant_clubs;
+};
+struct ClubAccounts {
+    s64 balance;
+    u8 unknown_8[4];
+    s32 field_c;
+    u8 unknown_10[8];
+    s32 field_18;
+    u8 unknown_1c[116];
+    s32 field_90;
+    u8 unknown_94[156];
+    s32 field_130;
+    u8 unknown_134[48];
+    s8 field_164;
+    u8 unknown_165[2];
+};
+struct Block138 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+};
+struct PendingFoul {
+    u8 unknown_0[177];
+    MatchPl *field_b1;
+    MatchPl *field_b5;
+    s8 severity;
+    s8 field_ba;
+};
+struct Block140 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+};
+struct Row1573 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    u8 unknown_1e[1543];
+};
+struct Block141 {
+    u8 unknown_0[39425];
+    s32 field_9a01;
+    s8 field_9a05;
+    u8 unknown_9a06[83];
+    s32 field_9a59;
+    s32 field_9a5d;
+    s32 field_9a61;
+    s32 field_9a65;
+    s8 field_9a69;
+    s8 field_9a6a;
+    u8 unknown_9a6b[49];
+    s8 field_9a9c;
+    u8 unknown_9a9d[49];
+    s32 field_9ace;
+    s16 field_9ad2;
+    u8 unknown_9ad4[471];
+    s8 field_9cab;
+    u8 unknown_9cac[1299];
+    s8 field_a1bf;
+    u8 unknown_a1c0[1299];
+    s8 field_a6d3;
+    u8 unknown_a6d4[15];
+    s32 field_a6e3;
+    s32 field_a6e7;
+    s32 field_a6eb;
+};
+struct RecordHolder {
+    s16 field_0;
+    s16 field_2;
+    u8 unknown_4[4];
+    Club *first_name;
+    Club *second_name;
+    s32 common_name;
+    s32 person_id;
+    u8 unknown_18[16];
+    s32 competition_id;
+    s16 field_2c;
+    s16 field_2e;
+    s8 field_30;
+    s32 field_31;
+    s32 field_35;
+};
+struct Block143 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+};
+struct Block144 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+};
+struct Block145 {
+    s16 field_0;
+    u8 unknown_2[46];
+    s16 field_30;
+    s16 field_32;
+    s32 field_34;
+    s32 field_38;
+    s32 field_3c;
+    u8 unknown_40[12];
+    s8 field_4c;
+    s16 field_4d;
+    u8 unknown_4f[225];
+    s16 field_130;
+};
+struct Block146 {
+    u8 unknown_0[12];
+    s32 field_c;
+    u8 unknown_10[46];
+    s16 team_count;
+    u8 unknown_40[113];
+    s32 table;
+};
+struct ScreenPage {
+    u8 unknown_0[4];
+    s32 field_4;
+    u8 unknown_8[4];
+    s32 field_c;
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    u8 unknown_1c[472];
+    s32 field_1f4;
+    ScreenPage *field_1f8;
+    s8 caption;
+    u8 unknown_1fd[1517];
+    s32 field_7ea;
+    s32 field_7ee;
+    s32 field_7f2;
+    u8 unknown_7f6[10];
+    s32 field_800;
+};
+struct CommentaryTable {
+    s32 event_texts;
+    s16 field_4;
+    s32 field_6;
+    u8 unknown_a[8];
+};
+struct Block148 {
+    s32 field_0;
+    u8 unknown_4[24];
+    u32 field_1c;
+    u32 field_20;
+    u8 unknown_24[24];
+    u16 field_3c;
+    u8 unknown_3e[4];
+    u8 field_42;
+    u8 unknown_43[15];
+    u8 field_52;
+    u8 unknown_53[103];
+    u32 field_ba;
+    u8 field_be;
+    u8 field_bf;
+    u8 field_c0;
+    u8 field_c1;
+    u8 field_c2;
+    u8 field_c3;
+    u8 field_c4;
+    u8 field_c5;
+    u8 field_c6;
+    u8 field_c7;
+    u8 field_c8;
+    u8 unknown_c9[16];
+    u16 field_d9;
+    u8 unknown_db[27];
+    u8 field_f6;
+    u8 field_f7;
+    u8 field_f8;
+};
+struct ShortlistSlot2 {
+    s32 offer;
+    u8 unknown_4[11];
+    s32 person_id;
+    u8 unknown_13[4];
+    Person *field_17;
+    u8 unknown_1b[9];
+    s8 field_24;
+};
+struct Block150 {
+    s32 field_0;
+    u8 unknown_4[52];
+    CityLocation *field_38;
+    s32 field_3c;
+    u8 unknown_40[25];
+    Continent *field_59;
+    Nation *nation;
+    u8 unknown_61[8];
+    s16 reputation;
+};
+struct Block151 {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[4];
+    s32 field_c;
+    s32 field_10;
+    u8 unknown_14[1];
+    u16 field_15;
+    s32 field_17;
+    u8 unknown_1b[2];
+    s8 field_1d;
+    u8 unknown_1e[20];
+    s16 field_32;
+    s8 field_34;
+    s16 field_35;
+    s16 field_37;
+    u8 unknown_39[8];
+    s16 field_41;
+    s8 field_43;
+    s16 field_44;
+    s16 field_46;
+};
+struct ManagerHistory {
+    u8 unknown_0[74];
+    s32 field_4a;
+    Club *field_4e;
+    Person *field_52;
+    u8 unknown_56[8];
+    s32 field_5e;
+    u8 unknown_62[16];
+    s32 field_72;
+    s16 field_76;
+    s16 field_78;
+    u8 unknown_7a[58];
+    s8 field_b4;
+};
+struct Block153 {
+    s32 field_0;
+    s16 field_4;
+    u8 unknown_6[1];
+    s8 field_7;
+};
+struct ManagerPageState {
+    s16 field_0;
+    u8 unknown_2[766];
+};
+struct Row14_264 {
+    u8 unknown_0[3];
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    u8 unknown_d[1];
+};
+struct Block154 {
+    s32 field_0;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    s8 field_10;
+    s8 field_11;
+    s16 field_12;
+    u8 unknown_14[16];
+    s32 field_24;
+};
+struct ContinentSetup {
+    u8 unknown_0[4];
+    s32 continent;
+    u8 unknown_8[4];
+    s32 competition_count;
+    s32 *club_competitions;
+    u8 unknown_14[1];
+    s16 field_15;
+    u8 unknown_17[4];
+    s16 field_1b;
+    s8 field_1d;
+    u8 unknown_1e[8];
+    s32 field_26;
+    u8 unknown_2a[8];
+    s16 field_32;
+    s8 field_34;
+    s16 field_35;
+    s16 field_37;
+    u8 unknown_39[8];
+    s16 field_41;
+    s8 field_43;
+    s16 field_44;
+    s16 field_46;
+};
+struct Block156 {
+    s8 schedule;
+    s16 field_1;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+};
+struct LeagueTableEntry3 {
+    u8 unknown_0[4];
+    s8 field_4;
+    u8 unknown_5[12];
+    s8 field_11;
+    u8 unknown_12[3];
+    s8 field_15;
+    u8 unknown_16[1];
+    s8 field_17;
+    u8 unknown_18[1];
+    s16 points;
+    u8 unknown_1b[28];
+    s8 outcome_status;
+};
+struct Block158 {
+    s32 offer;
+    u8 unknown_4[23];
+    s32 field_1b;
+    u8 unknown_1f[5];
+    Person *person;
+};
+struct Block159 {
+    s8 field_0;
+    u8 unknown_1[25];
+    s16 field_1a;
+};
+struct Block162 {
+    s8 rating;
+    u8 unknown_1[25];
+    s16 field_1a;
+};
+struct Block163 {
+    GlyphHinter *field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    s32 field_10;
+    s16 field_14;
+    s16 field_16;
+    s32 field_18;
+    s32 field_1c;
+    s32 field_20;
+    s32 field_24;
+    s16 field_28;
+    s16 field_2a;
+    s16 field_2c;
+    s16 field_2e;
+    s16 field_30;
+    s16 field_32;
+    s16 field_34;
+    s16 field_36;
+    s16 field_38;
+};
+struct Block164 {
+    s32 field_0;
+    u8 unknown_4[2];
+    s32 field_6;
+    s16 field_a;
+};
+struct PeriodRating {
+    s8 rating;
+    u8 unknown_1[25];
+    s16 field_1a;
+};
+struct PlayoffStages {
+    SpaSecondB *field_0;
+    SpaSecondB *field_4;
+    SpaSecondB *field_8;
+    s32 field_c;
+    u8 unknown_10[12];
+    Cup *first_final_cup;
+    Cup *second_final_cup;
+};
+struct StemLink {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s16 first_point;
+    s16 second_point;
+};
+struct CommentaryEvent {
+    s16 message_code;
+    s16 phrase_index;
+    u8 field_4;
+    s8 team_side;
+    s8 squad_index;
+    s8 field_7;
+    s8 field_8;
+    s32 field_9;
+};
+struct Row106 {
+    s32 field_0;
+    s32 field_4;
+    Club *field_8;
+    Club *field_c;
+    s8 field_10;
+    s8 field_11;
+    s16 field_12;
+    s32 field_14;
+    s32 field_18;
+    u8 unknown_1c[16];
+    s32 field_2c;
+    u8 unknown_30[16];
+    s32 field_40;
+    u8 unknown_44[16];
+    s32 field_54;
+    u8 unknown_58[16];
+    s16 field_68;
+};
+struct Block171 {
+    u8 unknown_0[4];
+    GlyphHinter *field_4;
+    u8 unknown_8[140];
+    s32 field_94;
+    u8 unknown_98[12];
+    s32 field_a4;
+    s32 field_a8;
+    u8 unknown_ac[34];
+    s32 field_ce;
+    s32 field_d2;
+    s32 field_d6;
+    s32 field_da;
+};
+struct Row73_284 {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[27];
+    s32 field_23;
+    u8 unknown_27[4];
+    s32 field_2b;
+    s32 field_2f;
+    s32 field_33;
+    u8 unknown_37[18];
+};
+struct Row73_285 {
+    s8 field_0;
+    s8 field_1;
+    u8 unknown_2[2];
+    s8 field_4;
+    s8 field_5;
+    s16 field_6;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    u8 unknown_18[16];
+    s32 field_28;
+    s32 field_2c;
+    s32 field_30;
+    s32 field_34;
+    s32 field_38;
+    s32 field_3c;
+    u8 unknown_40[9];
+};
+struct SearchResultEntry {
+    Club *field_0;
+    Club *field_4;
+    s32 field_8;
+    s32 person_id;
+    u8 unknown_10[16];
+    s8 field_20;
+    s32 field_21;
+    s32 field_25;
+    s8 field_29;
+    s8 field_2a;
+    s8 field_2b;
+    s8 field_2c;
+};
+struct CupCompetitionBase {
+    u8 unknown_0[4];
+    u32 competition;
+    CompStats *statistics;
+    UefaSeeding *field_c;
+    u8 unknown_10[12];
+    u32 field_1c;
+    u32 field_20;
+    u8 unknown_24[8];
+    u32 field_2c;
+    u32 current_stage;
+    u8 unknown_34[6];
+    u16 field_3a;
+    u8 unknown_3c[4];
+    u16 year;
+    u8 field_42;
+    u8 unknown_43[1];
+    s8 field_44;
+    u8 unknown_45[4];
+    u8 field_49;
+    u8 field_4a;
+    u8 unknown_4b[5];
+    u8 field_50;
+    u8 field_51;
+    u8 field_52;
+    u8 unknown_53[80];
+    CompStats *field_a3;
+    u8 unknown_a7[4];
+    u8 field_ab;
+    u8 unknown_ac[5];
+    u8 field_b1;
+};
+struct Block175 {
+    u8 unknown_0[2];
+    s8 field_2;
+    s8 field_3;
+    s16 field_4;
+    s16 field_6;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    u8 unknown_16[16];
+    s32 field_26;
+    s32 field_2a;
+    s32 field_2e;
+    s32 field_32;
+    s32 field_36;
+    s32 field_3a;
+};
+struct Block177 {
+    u32 field_0;
+    u8 unknown_4[4];
+    u32 field_8;
+    u16 field_c;
+    u16 field_e;
+    u8 field_10;
+    u32 field_11;
+    Club *field_15;
+    u8 field_19;
+    u8 field_1a;
+    Club *field_1b;
+};
+struct AwardPageState {
+    u8 unknown_0[4];
+    s8 field_4;
+    Club *club;
+    Competition *competition;
+    s32 nation_award_index;
+    s32 field_11;
+    u8 unknown_15[10];
+    s32 field_1f;
+    u8 unknown_23[249];
+    s8 field_11c;
+};
+struct OfficialProfile {
+    u32 id;
+    u8 unknown_4[26];
+    s16 field_1e;
+    u8 unknown_20[4];
+    s8 field_24;
+    s8 field_25;
+    u8 unknown_26[1];
+    s8 field_27;
+    s8 field_28;
+    s8 field_29;
+};
+struct Row258 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    s16 field_10;
+    u8 unknown_12[240];
+};
+struct Row43_297 {
+    u8 unknown_0[4];
+    s32 field_4;
+    s32 field_8;
+    u8 unknown_c[10];
+    s32 field_16;
+    s32 field_1a;
+    u8 unknown_1e[7];
+    s8 field_25;
+    u8 unknown_26[5];
+};
+struct Block181 {
+    Person *person;
+    Club *field_4;
+    s32 field_8;
+    s32 field_c;
+    u8 unknown_10[17];
+    Club *field_21;
+    u8 unknown_25[17];
+    s32 field_36;
+    s8 field_3a;
+    s16 field_3b;
+    s8 field_3d;
+    s8 field_3e;
+    s8 field_3f;
+    s32 field_40;
+    s8 field_44;
+    s32 field_45;
+    s8 field_49;
+    Person *field_4a;
+    s8 field_4e;
+};
+struct Block182 {
+    u8 unknown_0[4];
+    u32 field_4;
+    u32 field_8;
+    u8 unknown_c[28];
+    u32 field_28;
+    u32 field_2c;
+    u32 field_30;
+    u8 unknown_34[10];
+    u16 field_3e;
+    u16 field_40;
+    u8 field_42;
+    u8 unknown_43[1];
+    s8 field_44;
+    u32 field_45;
+    u8 field_49;
+    u8 field_4a;
+    u8 unknown_4b[5];
+    u8 field_50;
+    u8 unknown_51[82];
+    u32 field_a3;
+    u32 field_a7;
+    u8 field_ab;
+    u8 unknown_ac[5];
+    u8 field_b1;
+    u8 field_b2;
+};
+struct Block183 {
+    s16 field_0;
+    s8 field_2;
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    s8 field_10;
+    s8 field_11;
+    s8 field_12;
+};
+struct Block184 {
+    LinkedList *field_0;
+    LinkedList *field_4;
+    Club *field_8;
+    Club *field_c;
+    s8 field_10;
+    s8 field_11;
+    u8 unknown_12[8];
+    s8 field_1a;
+    s32 field_1b;
+    s8 field_1f;
+    Person *field_20;
+    Person *field_24;
+    s32 field_28;
+    s8 field_2c;
+    s8 field_2d;
+    s8 field_2e;
+    s8 field_2f;
+    u8 unknown_30[15];
+    s8 field_3f;
+    s8 field_40;
+};
+struct Block185 {
+    u8 unknown_0[4];
+    u32 field_4;
+    u32 field_8;
+    u8 unknown_c[28];
+    u32 field_28;
+    u32 field_2c;
+    u32 field_30;
+    u8 unknown_34[10];
+    u16 field_3e;
+    u16 field_40;
+    u8 field_42;
+    u8 unknown_43[1];
+    s8 field_44;
+    u32 field_45;
+    u8 unknown_49[7];
+    u8 field_50;
+    u8 unknown_51[82];
+    u32 field_a3;
+    u32 field_a7;
+    u8 field_ab;
+    u8 unknown_ac[5];
+    u8 field_b1;
+    u8 field_b2;
+    u8 field_b3;
+    u8 field_b4;
+};
+struct Block186 {
+    u8 unknown_0[7];
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s16 field_d;
+    s16 field_f;
+    u8 unknown_11[4];
+    s8 field_15;
+    u8 unknown_16[1];
+    s8 field_17;
+    s16 field_18;
+    s16 field_1a;
+    s16 field_1c;
+    s16 field_1e;
+    s8 field_20;
+    s8 field_21;
+    s8 field_22;
+    u8 unknown_23[57];
+    s32 field_5c;
+    s32 field_60;
+    s32 field_64;
+    u8 unknown_68[43];
+    s32 field_93;
+};
+struct Block187 {
+    u8 unknown_0[12];
+    s32 field_c;
+    s32 field_10;
+    s32 field_14;
+    u8 unknown_18[12];
+    s8 field_24;
+    u8 unknown_25[8];
+    s8 field_2d;
+    u8 unknown_2e[22];
+    s8 field_44;
+    s32 flags;
+    u8 unknown_49[6];
+    s8 field_4f;
+};
+struct SuperCupEntrants {
+    Club *league_winner;
+    s8 field_4;
+    s8 field_5;
+    Club *cup_winner;
+    s8 field_a;
+    s8 field_b;
+    u8 unknown_c[180];
+    s32 field_c0;
+    s8 field_c4;
+    s8 field_c5;
+};
+struct FileSearch {
+    s32 find_handle;
+    s32 field_4;
+    s32 field_8;
+    u8 unknown_c[259];
+    s8 field_10f;
+    s32 attribute_filter;
+};
+struct Row118 {
+    s32 field_0;
+    u8 field_4;
+    u8 field_5;
+    s32 field_6;
+    u8 unknown_a[15];
+    s32 field_19;
+    u8 unknown_1d[16];
+    s32 field_2d;
+    u8 unknown_31[16];
+    s32 field_41;
+    u8 unknown_45[16];
+    s32 field_55;
+    u8 unknown_59[16];
+    u8 field_69;
+    u8 field_6a;
+    u8 field_6b;
+    u8 field_6c;
+    u8 field_6d;
+    u8 field_6e;
+    u8 field_6f;
+    u8 field_70;
+    u8 field_71;
+    u8 unknown_72[4];
+};
+struct Block192 {
+    u8 unknown_0[6];
+    s8 field_6;
+    s8 field_7;
+    s8 field_8;
+    s8 field_9;
+    s8 field_a;
+    s8 field_b;
+    s8 field_c;
+    s8 field_d;
+    s8 field_e;
+    s8 field_f;
+    s8 field_10;
+    s8 field_11;
+    s8 field_12;
+    s8 field_13;
+    s16 field_14;
+    u8 unknown_16[16];
+    s32 field_26;
+};
+struct WorldClubStages {
+    s32 first_group_stage;
+    s32 second_group_stage;
+    Cup *final_cup;
+};
+struct Block196 {
+    u8 unknown_0[764262];
+    s32 field_ba966;
+    s8 field_ba96a;
+    u8 unknown_ba96b[3];
+    Block42 *field_ba96e;
+    s32 field_ba972;
+    s32 field_ba976;
+    s32 field_ba97a;
+    u8 unknown_ba97e[4];
+    s32 field_ba982;
+    u8 unknown_ba986[40];
+    s32 field_ba9ae;
+    u8 unknown_ba9b2[40];
+    s16 field_ba9da;
+    u8 unknown_ba9dc[266];
+    s32 field_baae6;
+};
+struct Block197 {
+    u8 unknown_0[24];
+    s8 field_18;
+    u8 unknown_19[1];
+    Nation *field_1a;
+    u8 unknown_1e[4];
+    u8 field_22;
+    u8 unknown_23[1];
+    Nation *field_24;
+    u8 unknown_28[17];
+    Club *club;
+    u8 unknown_3d[36];
+    s32 field_61;
+    u8 unknown_65[4];
+    s32 field_69;
+};
+struct AwardTeamPlayer {
+    u8 unknown_0[78];
+    s32 person_id;
+    s32 first_name_id;
+    s32 second_name_id;
+    s32 field_5a;
+    s32 club_id;
+    s8 shirt_number;
+    float rating;
+};
+struct LineMetrics {
+    GlyphHinter *field_0;
+    s16 field_4;
+    s16 field_6;
+    s16 field_8;
+    s16 field_a;
+    s32 caret_rise;
+    s32 caret_run;
+    s16 field_14;
+    s16 field_16;
+};
+struct Block201 {
+    TransferOffer *field_0;
+    u8 unknown_4[51];
+    s8 field_37;
+    u8 unknown_38[26];
+    s8 field_52;
+};
+struct OfficialListEntry {
+    u32 field_0;
+    u32 field_4;
+    u32 field_8;
+    u8 unknown_c[8];
+    u16 field_14;
+    u32 nation;
+    u32 field_1a;
+    u16 field_1e;
+    u16 field_20;
+    u16 field_22;
+    u8 field_24;
+    u8 field_25;
+    u8 field_26;
+    u8 field_27;
+    u8 field_28;
+    u8 field_29;
+    u8 field_2a;
+};
+struct Block203 {
+    u8 unknown_0[25];
+    s32 field_19;
+    u8 unknown_1d[8];
+    Club *field_25;
+    Person *field_29;
+    s32 field_2d;
+    u8 unknown_31[8];
+    Club *field_39;
+    Person *field_3d;
+    s32 field_41;
+    u8 unknown_45[8];
+    Club *field_4d;
+    Person *field_51;
+    s32 field_55;
+    u8 unknown_59[8];
+    Club *field_61;
+    Person *field_65;
+};
+struct Block204 {
+    u8 unknown_0[4];
+    LinkedList *field_4;
+    u8 unknown_8[19];
+    s32 field_1b;
+    u8 unknown_1f[17];
+    s8 field_30;
+    u8 unknown_31[4];
+    s32 field_35;
+    s8 field_39;
+    s32 field_3a;
+    s8 field_3e;
+    s8 field_3f;
+    s8 field_40;
+};
+struct Block207 {
+    LinkedList *field_0;
+    u8 unknown_4[8];
+    s32 field_c;
+    u8 unknown_10[28];
+    s8 field_2c;
+    u8 unknown_2d[1];
+    u8 field_2e;
+};
+struct Row72_328 {
+    u16 field_0;
+    u8 unknown_2[70];
+};
+struct BonusClause {
+    u8 unknown_0[4];
+    s32 field_4;
+    s8 field_8;
+    s32 receiving_club_id;
+    u8 unknown_d[15];
+    s8 squad_listing_state;
+    u8 unknown_1d[2];
+    s8 loan_listing_state;
+    u8 unknown_20[1];
+    s32 field_21;
+};
+struct SelectionRule {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    s8 field_3;
+    s8 required_count;
+    s8 field_5;
+};
+struct Row24_331 {
+    u8 unknown_0[12];
+    MonthAward *field_c;
+    MonthAward *field_10;
+    MonthAward *field_14;
+};
+struct Block211 {
+    u8 unknown_0[4];
+    u32 field_4;
+    UefaSeeding *field_8;
+    u8 unknown_c[28];
+    u32 field_28;
+    u32 field_2c;
+    u32 field_30;
+    u8 unknown_34[12];
+    u16 field_40;
+    u8 field_42;
+    u8 unknown_43[1];
+    s8 field_44;
+    u8 unknown_45[4];
+    u8 field_49;
+    u8 field_4a;
+    u8 unknown_4b[5];
+    u8 field_50;
+    u8 unknown_51[1];
+    u8 field_52;
+    u8 unknown_53[80];
+    u32 field_a3;
+    u8 unknown_a7[4];
+    u8 field_ab;
+    u8 unknown_ac[5];
+    u8 field_b1;
+};
+struct MediaEntry {
+    u8 unknown_0[8];
+    s32 person_id;
+    s32 field_c;
+    s8 field_10;
+    s16 club_id;
+    s32 topic_id;
+};
+struct FormationResults {
+    u8 unknown_0[2];
+    s16 games_played;
+    s16 field_4;
+    s16 field_6;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+    s16 points;
+    double field_10;
+    double field_18;
+    double field_20;
+};
+struct Block213 {
+    u8 unknown_0[4];
+    s32 competition;
+    s32 field_8;
+    s32 field_c;
+    u8 unknown_10[28];
+    s32 field_2c;
+    s32 field_30;
+    u8 unknown_34[8];
+    s16 field_3c;
+    s16 team_count;
+    u8 unknown_40[4];
+    s8 field_44;
+    u8 unknown_45[108];
+    s32 field_b1;
+    u8 unknown_b5[9];
+    s32 field_be;
+    s8 field_c2;
+    s8 field_c3;
+    u8 unknown_c4[25];
+    s32 field_dd;
+};
+struct Block214 {
+    u8 unknown_0[4];
+    u32 field_4;
+    UefaSeeding *field_8;
+    u8 unknown_c[32];
+    u32 field_2c;
+    u32 field_30;
+    u8 unknown_34[12];
+    u16 field_40;
+    u8 field_42;
+    u8 unknown_43[1];
+    s8 field_44;
+    u8 unknown_45[4];
+    u8 field_49;
+    u8 field_4a;
+    u8 unknown_4b[5];
+    u8 field_50;
+    u8 unknown_51[1];
+    u8 field_52;
+    u8 unknown_53[80];
+    u32 field_a3;
+    u8 unknown_a7[4];
+    u8 field_ab;
+    u8 unknown_ac[5];
+    u8 field_b1;
+    u32 field_b2;
+};
+struct CupFinalists {
+    Club *winner_club;
+    u8 unknown_4[55];
+    Club *runner_up_club;
+    u8 unknown_3f[55];
+    Club *field_76;
+};
+struct OfficialMatchReport {
+    s32 official_index;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+};
+struct Block217 {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[17];
+    s32 field_19;
+    u8 unknown_1d[17];
+    s32 field_2e;
+    s8 field_32;
+    s16 field_33;
+    s8 field_35;
+    s8 field_36;
+    s8 field_37;
+    s8 field_38;
+    u8 unknown_39[4];
+    s8 field_3d;
+    s32 field_3e;
+    s8 field_42;
+};
+struct Pundit {
+    s16 field_0;
+    u8 unknown_2[200];
+    s8 pundit_type;
+    s32 city_id;
+    s32 nation_id;
+    s8 field_d3;
+};
+struct RecordHolder2 {
+    s32 person_id;
+    Club *first_name_index;
+    Club *second_name_index;
+    s32 common_name_index;
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    s8 field_1c;
+};
+struct Block220 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+    s32 field_10;
+    s32 field_14;
+    Club *field_18;
+    s32 field_1c;
+    s16 field_20;
+    s16 field_22;
+    s8 field_24;
+    s8 field_25;
+    s8 field_26;
+};
+struct Block221 {
+    s32 field_0;
+    s16 field_4;
+    s16 field_6;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+    u8 unknown_e[2];
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    s32 field_1c;
+    s32 field_20;
+};
+struct FriendlyTournament2 {
+    Club *host_club;
+    u8 unknown_4[15];
+    s16 entrant_slot_count;
+    s32 field_15;
+    u8 unknown_19[12];
+    s8 field_25;
+    u8 unknown_26[3];
+    s32 field_29;
+    s32 field_2d;
+    u8 unknown_31[15];
+    s16 field_40;
+    u8 unknown_42[97];
+    s32 field_a3;
+};
+struct Block223 {
+    s8 field_0;
+    s8 field_1;
+    u8 unknown_2[2];
+    s8 field_4;
+    s8 field_5;
+    u8 unknown_6[4];
+    s8 field_a;
+};
+struct Row909 {
+    u16 field_0;
+    u8 unknown_2[907];
+};
+struct ClubPayment {
+    s32 paid_amount;
+    s32 owed_amount;
+    s32 club_id;
+    s32 field_c;
+};
+struct RatedPerformer {
+    s32 person_id;
+    s32 club_id;
+    u8 unknown_8[5];
+    s8 field_d;
+    s8 field_e;
+    s32 field_f;
+    s16 field_13;
+};
+struct Block226 {
+    s32 field_0;
+    s8 field_4;
+    s32 field_5;
+    s8 field_9;
+    s32 field_a;
+    s8 field_e;
+    s32 field_f;
+    s8 field_13;
+};
+struct Block227 {
+    u8 unknown_0[12];
+    s32 field_c;
+    s32 field_10;
+    Competition *field_14;
+    u8 unknown_18[4];
+    s32 field_1c;
+    s32 field_20;
+    u8 unknown_24[4];
+    s16 field_28;
+    s16 field_2a;
+    u8 unknown_2c[4];
+    s16 field_30;
+    s16 field_32;
+};
+struct Block228 {
+    s16 field_0;
+    s16 field_2;
+    s32 field_4;
+};
+struct Row59_352 {
+    Club *club;
+    u8 unknown_4[51];
+    s8 outcome;
+    u8 unknown_38[3];
+};
+struct PlotSeries {
+    s32 points;
+    s32 field_4;
+    s32 point_count;
+    s16 colour;
+    s32 name;
+};
+struct Block229 {
+    u8 unknown_0[20];
+    s32 field_14;
+    u8 unknown_18[4];
+    Club *field_1c;
+    s32 field_20;
+    u8 unknown_24[12];
+    s16 field_30;
+    s16 field_32;
+    u8 unknown_34[6];
+    s8 field_3a;
+    u8 unknown_3b[5];
+    s8 field_40;
+};
+struct SplitSeasonStages {
+    s32 first_half_stage;
+    s32 second_half_stage;
+    Cup *championship_final;
+};
+struct TransferScreenEntry {
+    s32 person_id;
+    Club *first_name;
+    Club *surname;
+    s32 common_name;
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    s8 field_1c;
+};
+struct Block232 {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+};
+struct Block234 {
+    Club *field_0;
+    Club *field_4;
+    s8 field_8;
+};
+struct MatchKnock {
+    s32 field_0;
+    s8 knock_type;
+    s8 severity;
+};
+struct ContractOfferDetails {
+    s32 field_0;
+    s32 club_id;
+    s32 field_8;
+    s32 field_c;
+    u8 unknown_10[17];
+    s32 field_21;
+    u8 unknown_25[8];
+    s8 field_2d;
+    u8 unknown_2e[51];
+    s8 field_61;
+};
+struct KerningSubtable {
+    GlyphHinter *memory_context;
+    s16 format;
+    s32 field_6;
+    s16 field_a;
+    s32 kerning_pairs;
+};
+struct Block238 {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[66];
+    u32 field_4a;
+    u8 unknown_4e[16];
+    u32 field_5e;
+    u8 unknown_62[16];
+    u32 field_72;
+    u8 unknown_76[16];
+    u32 field_86;
+    u8 unknown_8a[56];
+    u32 field_c2;
+    u32 field_c6;
+};
+struct FontTableDirectory {
+    GlyphHinter *memory_pool;
+    u8 unknown_4[4];
+    s16 table_count;
+    u8 unknown_a[6];
+    GlyphHinter *table_entries;
+};
+struct SearchSnapshot {
+    s8 current_search;
+    u8 unknown_1[6880];
+    s32 field_1ae1;
+    u8 unknown_1ae5[36];
+    s32 field_1b09;
+};
+struct Block241 {
+    u8 unknown_0[20];
+    s32 field_14;
+    u8 unknown_18[4];
+    Person *field_1c;
+    Person *field_20;
+    u8 unknown_24[12];
+    s16 field_30;
+    s16 field_32;
+    u8 unknown_34[6];
+    s8 field_3a;
+    u8 unknown_3b[5];
+    s8 field_40;
+};
+struct CardTally {
+    u8 unknown_0[8];
+    s16 disciplinary_points;
+    u8 field_a;
+    s8 field_b;
+};
+struct Row28 {
+    s32 field_0;
+    s16 field_4;
+    s16 field_6;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+    s16 field_e;
+    s16 field_10;
+    s16 field_12;
+    s16 field_14;
+    s16 field_16;
+    s16 field_18;
+    s16 field_1a;
+};
+struct StandingEntry {
+    s32 club;
+    u8 unknown_4[55];
+};
+struct Row56 {
+    s32 field_0;
+    u8 unknown_4[26];
+    s8 field_1e;
+    s32 field_1f;
+    u8 unknown_23[21];
+};
+struct LeagueTableEntry {
+    Club *club;
+    u8 unknown_4[17];
+    s8 field_15;
+    u8 unknown_16[3];
+    s16 points;
+    u8 unknown_1b[28];
+    s8 field_37;
+    u8 unknown_38[3];
+};
+struct Block243 {
+    u8 unknown_0[4];
+    LinkedList *field_4;
+    u8 unknown_8[19];
+    s32 field_1b;
+    u8 unknown_1f[17];
+    s8 field_30;
+    u8 unknown_31[4];
+    s32 field_35;
+    s8 field_39;
+    s32 field_3a;
+    s8 field_3e;
+    s8 field_3f;
+    s8 field_40;
+};
+struct SquadContract {
+    s32 person_id;
+    s32 field_4;
+    u8 unknown_8[45];
+    s8 squad_flags;
+    u8 unknown_36[26];
+};
+struct Block244 {
+    s32 field_0;
+    s8 field_4;
+    s32 field_5;
+    s32 field_9;
+    s32 field_d;
+    s32 field_11;
+    s32 field_15;
+    s32 field_19;
+    s32 field_1d;
+    s32 field_21;
+    s32 field_25;
+    u8 unknown_29[31];
+    s32 field_48;
+    u8 unknown_4c[31];
+    s32 field_6b;
+};
+struct CommentaryLine {
+    s16 commentary_code;
+    s16 text_index;
+    u8 unknown_4[9];
+    s8 segment_index;
+};
+struct PlayerLimitRule {
+    s8 rule_type;
+    s8 field_1;
+    u8 unknown_2[3];
+    s8 field_5;
+};
+struct FontDirectory {
+    GlyphHinter *field_0;
+    s32 field_4;
+    s16 table_count;
+    s16 field_a;
+    s16 field_c;
+    s16 field_e;
+    s32 tables;
+};
+struct Block250 {
+    Club *field_0;
+    u8 unknown_4[51];
+    s8 field_37;
+    u8 unknown_38[1];
+    s8 field_39;
+    s8 field_3a;
+};
+struct PlayerCondition {
+    u8 unknown_0[14];
+    s32 injury_index;
+    s8 injury_type;
+    s8 recurrence_level;
+    u8 unknown_14[8];
+    s8 field_1c;
+    s8 field_1d;
+    u8 unknown_1e[1];
+};
+struct TranslationEntry {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+};
+struct AwardListing {
+    u8 unknown_0[4];
+    s32 items;
+    s16 item_count;
+    u8 unknown_a[4];
+    Nation *nation;
+    s8 field_12;
+};
+struct Row619 {
+    u16 season_year;
+    u8 unknown_2[617];
+};
+struct Block255 {
+    u8 field_0;
+    u8 field_1;
+    s8 field_2;
+    u8 field_3;
+    u8 field_4;
+    u8 field_5;
+};
+struct CityWeather {
+    s8 field_0;
+    s8 rain;
+    s8 field_2;
+    s8 field_3;
+};
+struct Block257 {
+    u8 unknown_0[8];
+    u32 field_8;
+    u32 field_c;
+    u8 unknown_10[32];
+    s32 field_30;
+    u8 unknown_34[8];
+    s16 field_3c;
+    u8 unknown_3e[101];
+    u32 field_a3;
+    u32 field_a7;
+    u8 unknown_ab[2];
+    u32 field_ad;
+    u8 unknown_b1[1];
+    u32 field_b2;
+};
+struct Block258 {
+    u8 field_0;
+    s8 field_1;
+    u16 field_2;
+};
+struct AsiaClubCupLayout {
+    u8 unknown_0[8];
+    u32 field_8;
+    u32 stages;
+    u8 unknown_10[32];
+    s32 field_30;
+    u8 unknown_34[8];
+    s16 field_3c;
+    u8 unknown_3e[101];
+    u32 field_a3;
+    u32 field_a7;
+    u8 unknown_ab[2];
+    u32 round_ties;
+    u8 unknown_b1[1];
+    u32 field_b2;
+};
+struct TransferInstalment {
+    s32 monthly_amount;
+    s32 payer_club_id;
+    s32 receiver_club_id;
+    s8 months_left;
+};
+struct StatsHistoryEntry {
+    s16 season;
+    s32 club_id;
+    u8 unknown_6[32];
+    s32 field_26;
+    s8 field_2a;
+};
+struct PlayerBan {
+    s8 ban_match_count;
+    s8 field_1;
+    s16 ban_day_count;
+    u8 unknown_4[2];
+    s16 field_6;
+    Person *field_8;
+    u8 unknown_c[7];
+    s8 field_13;
+};
+struct CrtStream {
+    s32 buffer_position;
+    s32 bytes_left;
+    s32 buffer_start;
+    s16 flags;
+    u8 unknown_e[2];
+    s32 field_10;
+    u8 unknown_14[4];
+    s32 buffer_size;
+};
+struct Row24_397 {
+    s32 field_0;
+    u8 unknown_4[12];
+    MonthAward *field_10;
+    MonthAward *field_14;
+};
+struct InstructionContext {
+    s32 instruction_pointer;
+    s32 opcode;
+    u8 unknown_8[24];
+    s32 field_20;
+    u8 unknown_24[4];
+    GraphicsState *field_28;
+};
+struct LeagueDivision {
+    u8 unknown_0[12];
+    s32 field_c;
+    u8 unknown_10[46];
+    s16 team_count;
+    u8 unknown_40[113];
+    s32 team_entries;
+};
+struct MatchInjuryEntry {
+    u8 unknown_0[1];
+    s16 field_1;
+    s16 field_3;
+    u8 unknown_5[4];
+    s32 competition_id;
+    u8 unknown_d[5];
+    Club *field_12;
+    Club *field_16;
+    s8 field_1a;
+    s8 field_1b;
+    s32 field_1c;
+};
+struct Block267 {
+    s32 field_0;
+    s8 field_4;
+    u8 unknown_5[12];
+    s8 field_11;
+    s8 field_12;
+    s16 field_13;
+    s8 field_15;
+    s16 field_16;
+    s8 field_18;
+};
+struct LiveMatchProgress {
+    u8 unknown_0[5];
+    s32 field_5;
+    u8 unknown_9[252];
+    s8 field_105;
+    s8 field_106;
+    s8 field_107;
+    s8 field_108;
+    s32 delay_duration;
+    s32 last_update_time;
+    s32 field_111;
+    s32 field_115;
+    s32 field_119;
+};
+struct SweCupLayout {
+    u8 unknown_0[8];
+    u32 field_8;
+    u32 stages;
+    u8 unknown_10[32];
+    s32 field_30;
+    u8 unknown_34[8];
+    s16 field_3c;
+    u8 unknown_3e[101];
+    u32 field_a3;
+    u32 field_a7;
+    u8 unknown_ab[2];
+    u32 round_ties;
+    u8 unknown_b1[1];
+    u32 field_b2;
+};
+struct Row59_404 {
+    u8 unknown_0[5];
+    s32 field_5;
+    s32 field_9;
+    u8 unknown_d[46];
+};
+struct Block270 {
+    s16 field_0;
+    s32 field_2;
+    s8 field_6;
+    s8 field_7;
+    u8 unknown_8[30];
+    s32 field_26;
+    u8 unknown_2a[175];
+    s32 field_d9;
+    s8 field_dd;
+    s8 field_de;
+    u8 unknown_df[37];
+    s32 field_104;
+};
+struct Block273 {
+    u8 unknown_0[8];
+    u32 field_8;
+    u32 field_c;
+    u8 unknown_10[32];
+    s32 field_30;
+    u8 unknown_34[8];
+    s16 field_3c;
+    u8 unknown_3e[101];
+    u32 field_a3;
+    u32 field_a7;
+    u8 unknown_ab[2];
+    u32 field_ad;
+    u8 unknown_b1[1];
+    u32 field_b2;
+};
+struct Row59_409 {
+    Club *club;
+    u8 unknown_4[51];
+    s8 outcome;
+    u8 unknown_38[3];
+};
+struct NextSaleClause {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s8 field_c;
+};
+struct Row216 {
+    u8 field_0;
+    u8 unknown_1[47];
+    u8 field_30;
+    u8 unknown_31[10];
+    u8 field_3b;
+    u8 unknown_3c[98];
+    u8 field_9e;
+    s8 field_9f;
+    u8 unknown_a0[4];
+    s8 field_a4;
+    u8 unknown_a5[1];
+    u8 field_a6;
+    u8 unknown_a7[49];
+};
+struct Row768_412 {
+    s16 field_0;
+    u8 unknown_2[766];
+};
+struct Row14_413 {
+    u8 unknown_0[3];
+    s8 field_3;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s16 field_7;
+    s16 field_9;
+    s16 field_b;
+    s8 field_d;
+};
+struct PricedListEntry {
+    s32 field_0;
+    s32 field_4;
+    s32 price;
+};
+struct TableEntry {
+    Club *club;
+    u8 unknown_4[51];
+    s8 standing_status;
+    u8 unknown_38[3];
+};
+struct Row1573_416 {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[68];
+    s8 field_4c;
+    u8 unknown_4d[210];
+    u8 field_11f;
+    u8 field_120;
+    u8 unknown_121[1284];
+};
+struct Row20_417 {
+    s8 field_0;
+    s8 field_1;
+    s8 field_2;
+    u8 unknown_3[8];
+    s8 field_b;
+    s32 field_c;
+    s32 field_10;
+};
+struct Row1573_418 {
+    u8 unknown_0[392];
+    s16 field_188;
+    s16 field_18a;
+    s16 field_18c;
+    u8 unknown_18e[1175];
+};
+struct Row37_419 {
+    u8 unknown_0[15];
+    s32 field_f;
+    u8 unknown_13[16];
+    s8 field_23;
+    s8 field_24;
+};
+struct LeagueTableEntry2 {
+    Club *club;
+    u8 unknown_4[51];
+    s8 outcome;
+    u8 unknown_38[3];
+};
+struct RunLengthWriter {
+    s32 file_handle;
+    s32 field_4;
+    u8 unknown_8[4];
+    s32 field_c;
+    u8 unknown_10[4];
+    s32 field_14;
+    u8 literal_byte;
+    s32 field_19;
+    u8 unknown_1d[12];
+    s32 field_29;
+    u8 unknown_2d[223];
+};
+struct Row59_422 {
+    Club *club;
+    u8 unknown_4[55];
+};
+struct InjuryCategory {
+    s8 category;
+    u8 unknown_1[12];
+};
+struct Row104_424 {
+    u8 unknown_0[7];
+    s16 field_7;
+    u8 unknown_9[15];
+    s8 field_18;
+    u8 unknown_19[1];
+    s16 field_1a;
+    u8 unknown_1c[76];
+};
+struct CoachAssignment {
+    s32 coach_id;
+    s8 field_4;
+    u8 unknown_5[4];
+};
+struct Row216_426 {
+    u8 unknown_0[48];
+    s8 field_30;
+    u8 unknown_31[4];
+    s8 field_35;
+    u8 unknown_36[5];
+    s8 field_3b;
+    u8 unknown_3c[99];
+    u8 field_9f;
+    u8 unknown_a0[4];
+    u8 field_a4;
+    u8 unknown_a5[51];
+};
+struct Row22 {
+    s32 field_0;
+    s8 field_4;
+    s8 field_5;
+    s32 field_6;
+    s32 field_a;
+    s16 field_e;
+    s16 field_10;
+    s32 field_12;
+};
+struct NationNameRange {
+    s32 field_0;
+    s32 field_4;
+    u8 unknown_8[16];
+    s32 first_name_count;
+    s32 second_name_count;
+    u8 unknown_20[4];
+};
+struct ScheduledDate {
+    u8 unknown_0[12];
+    s16 day_of_year;
+    s16 year;
+    u8 unknown_10[4];
+};
+struct Row25 {
+    Club *field_0;
+    u8 unknown_4[4];
+    s8 field_8;
+    u8 unknown_9[3];
+    u8 field_c;
+    u8 unknown_d[6];
+    s16 field_13;
+    s32 field_15;
+};
+struct Row768_432 {
+    s32 field_0;
+    u8 unknown_4[764];
+};
+struct PlayerRatingTally {
+    s32 person_id;
+    s32 division_id;
+    s16 rating_total;
+    s8 appearance_count;
+    s8 age;
+};
+struct WorkPermit {
+    s32 person_id;
+    s16 appearance_count;
+    s16 field_6;
+    s16 issue_year;
+    s32 nation_id;
+};
+struct Row14_435 {
+    u8 unknown_0[4];
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s16 field_8;
+    s16 field_a;
+    s16 field_c;
+};
+struct Row104_436 {
+    u8 unknown_0[7];
+    s16 field_7;
+    u8 unknown_9[17];
+    s8 field_1a;
+    u8 unknown_1b[64];
+    s8 field_5b;
+    u8 unknown_5c[12];
+};
+struct Row12_437 {
+    s32 field_0;
+    s16 field_4;
+    s16 field_6;
+    u8 unknown_8[4];
+};
+struct Row1600 {
+    s16 field_0;
+    u8 unknown_2[1598];
+};
+struct JLeagueTableEntry {
+    Club *club;
+    u8 unknown_4[51];
+    s8 outcome;
+    u8 unknown_38[3];
+};
+struct Row37_440 {
+    s8 field_0;
+    s16 field_1;
+    u8 unknown_3[32];
+    s8 field_23;
+    s8 field_24;
+};
+struct HintStackSlot {
+    TeamAward *field_0;
+    s32 field_4;
+};
+struct Block276 {
+    s16 field_0;
+    s16 field_2;
+};
+struct Block277 {
+    s16 field_0;
+    u16 field_2;
+};
+struct Row79_444 {
+    u8 unknown_0[11];
+    s8 field_b;
+    u8 unknown_c[67];
+};
+struct CityLocation {
+    u8 unknown_0[31];
+    Nation *field_1f;
+    double map_x;
+    double map_y;
+};
+struct Row59_446 {
+    Club *field_0;
+    u8 unknown_4[51];
+    s8 field_37;
+    u8 unknown_38[3];
+};
+struct HeadToHeadEntry {
+    Club *opponent_club;
+    s8 field_4;
+    s8 field_5;
+    s8 field_6;
+    s8 field_7;
+    s16 field_8;
+    s16 field_a;
+    s16 points;
+};
+struct StageRound {
+    u8 unknown_0[7];
+    s16 round_name_id;
+    u8 unknown_9[17];
+    s16 field_1a;
+    u8 unknown_1c[76];
 };
 #pragma pack(pop)
 #endif

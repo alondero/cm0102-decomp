@@ -1,0 +1,349 @@
+// sco_third.cpp: functions in the order of the game. How to read and compile it: match/files.py
+#include "game.h"
+
+// fn_007f41f0 exact
+struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
+struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+#pragma pack(push, 1)
+struct fn_007f41f0_007f4420 : fn_00682200_00682300 { fn_007f41f0_007f4420(s16, s32); virtual ~fn_007f41f0_007f4420(); virtual void fn_00685d30(); virtual void fn_007f4fb0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_007f44e0(); virtual void fn_00686670(); virtual void fn_00686940(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_007f4f20(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+#pragma pack(pop)
+
+fn_007f41f0_007f4420::fn_007f41f0_007f4420(s16 year, s32 competition)
+    : fn_00682200_00682300()
+{
+    League *self = (League *)this;
+    CompStats *stats;
+    self->year = year;
+    self->competition = (Competition *)competition;
+    self->field_50 = 24;
+    if (self->load_stored_league(1) == 0) {
+        self->group_index = -1;
+        self->current_stage = (Club *)-1;
+        self->stage = 0;
+        self->child_stages = 0;
+        if (((ScoThird *)self)->set_up_rules_2() == 0) {
+            REPORT_ERROR(sco_third_source, 68);
+        } else {
+            if (self->fill_entrant_clubs_sco_third() == 0) {
+                REPORT_ERROR(sco_third_source, 75);
+            } else {
+                if (self->make_fixture_list() == 0) {
+                    REPORT_ERROR(sco_third_source, 82);
+                } else {
+                    if (self->clear_table(0) == 0) {
+                        REPORT_ERROR(sco_third_source, 89);
+                    } else {
+                        stats = (CompStats *)new fn_0049ee70((s32)self);
+                        self->stats = stats;
+                        if (stats == 0) {
+                            REPORT_ERROR(sco_third_source, 96);
+                        } else {
+                            self->rank_entrants();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// fn_007f4400 exact
+ScoThird *ScoThird::delete_this(u32 flags)
+{
+    ScoThird *self = this;
+    self->destroy_african_nations();
+    if ((u8)flags & 1u) {
+        delete_object((u32)self);
+    }
+    return self;
+}
+
+// fn_007f4420 exact
+struct A1 {
+    u32 prev;
+    u32 handler;
+    s32 state;
+};
+struct V0_0 {  virtual void call(u32); };
+struct fn_00682300 { virtual ~fn_00682300(); };
+#pragma pack(push, 1)
+struct fn_007f4420 : fn_00682300 { virtual ~fn_007f4420(); virtual void fn_00685d30(); virtual void fn_007f4fb0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_007f44e0(); virtual void fn_00686670(); virtual void fn_00686940(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_007f4f20(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+#pragma pack(pop)
+struct T {
+    void fn_0049f450();
+};
+
+fn_007f4420::~fn_007f4420()
+{
+    League *self = (League *)this;
+    char *released;
+    char *array;
+    CompStats *extra;
+    void(__fastcall *slot)(u32, u32);
+    self->free_table((NewsObject2 *)0u);
+    released = (char *)self->fixture_list;
+    if (released != 0) {
+        free_memory((s32)released);
+        self->fixture_list = 0;
+    }
+    for (s32 index = 0; index <= (s32)self->current_stage; index++) {
+        League *element = (League *)((u32 *)self->child_stages)[(u32)index];
+        if (element != 0) {
+            Block42 *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            ((V0_0 *)element)->call(1u);
+        }
+    }
+    array = self->child_stages;
+    if (array != 0) {
+        free_memory((s32)array);
+        self->child_stages = 0;
+    }
+    extra = self->stats;
+    if (extra != 0) {
+        ((T *)extra)->fn_0049f450();
+        delete_object((s32)extra);
+    }
+}
+
+// fn_007f44e0 exact
+RoundScheduleTable *ScoThird::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
+{
+    char text[8];
+    char unused[256];
+    char unused_2[256];
+    if (stage == -1) {
+        if (out_flag != 0) {
+            *(s32 *)out_flag = 1;
+        }
+        *(s16 *)out_rounds = 36;
+        *(s16 *)out_points = 0;
+        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2340);
+        if (rounds == 0) {
+            REPORT_ERROR(sco_third_source, 167);
+        } else {
+            set_round_date((s32)rounds, 0, 7, 7, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 1, 14, 7, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 2, 21, 7, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 3, 28, 7, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 4, 4, 8, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 5, 11, 8, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 6, 18, 8, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 6, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 7, 25, 8, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 7, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 8, 2, 9, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 8, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 9, 16, 9, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 9, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 10, 23, 9, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 10, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 11, 30, 9, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 11, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 12, 6, 10, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 12, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 13, 13, 10, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 13, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 14, 20, 10, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 14, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 15, 27, 10, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 15, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 16, 4, 11, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 16, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 17, 18, 11, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 17, 0, -1, -1, -1, 0);
+            u32 split_weekday = (s16)(rounds->field_451 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 15;
+            switch ((s32)split_weekday) {
+            case 0:
+                set_round_date((s32)rounds, 18, 26, 11, 0, -1, 2, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+                break;
+            case 1:
+                set_round_date((s32)rounds, 18, 26, 11, 0, -1, 2, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+                break;
+            case 2:
+                set_round_date((s32)rounds, 18, 26, 11, 0, -1, 2, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+                break;
+            case 3:
+                set_round_date((s32)rounds, 18, 26, 11, 0, -1, 1, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+                break;
+            case 4:
+                set_round_date((s32)rounds, 18, 26, 11, 0, -1, 1, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+                break;
+            case 5:
+                set_round_date((s32)rounds, 18, 27, 11, 0, -1, 1, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+                break;
+            case 6:
+                set_round_date((s32)rounds, 18, 28, 11, 0, -1, 2, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+                break;
+            case 7:
+                set_round_date((s32)rounds, 18, 26, 11, 0, -1, 2, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+                break;
+            default:
+                REPORT_ERROR(sco_third_source, 267);
+                set_round_date((s32)rounds, 18, 26, 11, 0, 5, 1, this->year, 0);
+                set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+            }
+            set_round_date((s32)rounds, 19, 3, 0, 1, 0, 2, this->year, 0);
+            set_round_draw((s32)rounds, 19, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 20, 15, 0, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 20, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 21, 22, 0, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 21, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 22, 5, 1, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 22, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 23, 12, 1, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 23, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 24, 19, 1, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 24, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 25, 26, 1, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 25, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 26, 4, 2, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 26, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 27, 11, 2, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 27, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 28, 18, 2, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 28, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 29, 25, 2, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 29, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 30, 1, 3, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 30, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 31, 8, 3, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 31, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 32, 15, 3, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 32, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 33, 22, 3, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 33, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 34, 29, 3, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 34, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 35, 6, 4, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, 35, 0, -1, -1, -1, 0);
+            return rounds;
+        }
+    }
+    return 0;
+}
+
+// fn_007f4e20 exact
+u32 League::fill_entrant_clubs_sco_third()
+{
+    char unused[256];
+    char unused_2[256];
+    Club *club;
+    Competition *division;
+    char *entries;
+    s8 count = 0;
+    this->team_count = 10;
+    entries = (char *)allocate(590);
+    this->table_entries = (LeagueTableEntry4 *)entries;
+    if (entries == 0) {
+        REPORT_ERROR(sco_third_source, 345);
+        return 0;
+    }
+    s16 index = 0;
+    club = clubs;
+    if (club_count > 0) {
+        do {
+            division = club->division;
+            if (division != 0 && division->id == SCOTTISH_THIRD_DIVISION) {
+                set_table_entry(count++, club, 0, 0);
+                if (count == this->team_count) {
+                    break;
+                }
+            }
+            index++;
+            club++;
+        } while (index < club_count);
+    }
+    return count == this->team_count;
+}
+
+// fn_007f4f20 exact
+SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
+
+s32 ScoThird::set_up_rules_2()
+{
+    this->field_c4 = 2;
+    this->field_c6 = 2;
+    this->field_be = 2;
+    if (this->year > 1999) this->field_3c = 4; else
+    this->field_3c = 4;
+    this->points_for_win = 3;
+    this->points_for_draw = 1;
+    this->field_42 = 1;
+    this->sort_rules = 1;
+    this->field_c7 = 3;
+    this->field_bf = 0;
+    this->field_c0 = 0;
+    this->field_c1 = 0;
+    this->field_1c = SCOTTISH_SECOND_DIVISION;
+    this->field_4a = 3;
+    this->field_20 = -1;
+    this->field_49 = 5;
+    this->rounds = ((V3c_0 *)this)->call(-1, (s32)this + 169, (s32)this + 58, 0);
+    return 1;
+}
+
+// fn_007f4fb0 exact
+struct V0_0 {  virtual void call(s32); };
+SLOT(35, V8c_1, s32, ());
+SLOT(23, V5c_2, void, ());
+
+void League::start_new_season_sco_third()
+{
+    char unused[256];
+    char unused_2[256];
+    CompStats *stats;
+    char *fixture_list;
+    this->field_4c = 0;
+    free_table(0);
+    fixture_list = (char *)this->fixture_list;
+    if (fixture_list != 0) {
+        free_memory((s32)fixture_list);
+        this->fixture_list = 0;
+    }
+    stats = this->stats;
+    if (stats != 0) {
+        stats->close_stats_season(1);
+    }
+    for (s32 index = 0; index <= (s32)this->current_stage; index++) {
+        League *child = (League *)((s32 *)this->child_stages)[index];
+        if (child != 0) {
+            ((V0_0 *)child)->call(1);
+        }
+    }
+    this->year++;
+    this->current_stage = (Club *)-1;
+    if (((V8c_1 *)this)->call() == 0) {
+        REPORT_ERROR(sco_third_source, 453);
+        return;
+    }
+    if (fill_entrant_clubs_sco_third() == 0) {
+        REPORT_ERROR(sco_third_source, 460);
+        return;
+    }
+    if (make_fixture_list() == 0) {
+        REPORT_ERROR(sco_third_source, 466);
+        return;
+    }
+    if (clear_table(0) == 0) {
+        REPORT_ERROR(sco_third_source, 473);
+        return;
+    }
+    ((V5c_2 *)this)->call();
+    refresh_club_managers();
+    officials_2->refresh_competition_officials(this->competition);
+}

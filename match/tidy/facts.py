@@ -11,7 +11,9 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "CM0102/Analysis/readable/lib"))
+sys.path[:0] = [str(ROOT / "CM0102/Analysis/readable/lib"), str(ROOT / "match")]
+import files  # noqa: E402
+
 WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "float": 4, "double": 8, "s64": 8, "u64": 8, "char": 1, "int": 4}
 FN = re.compile(r"fn_([0-9a-f]{8})$")
 TEXTS = {"strcpy": 2, "strcat": 2, "strlen": 1, "strcmp": 2}        # functions of the compiler, and how many texts each takes
@@ -370,7 +372,7 @@ def start() -> None:
 
 
 def sources() -> dict[int, str]:
-    return {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for folder in ("src", "plays") for p in sorted((ROOT / "match" / folder).glob("fn_*.cpp"))}
+    return files.Store(ROOT / "match").load()
 
 
 def gather(workers: int = 14) -> dict[int, dict]:

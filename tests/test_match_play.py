@@ -590,7 +590,7 @@ def test_a_variable_that_is_set_too_late_is_named(body, why):
 
 def test_every_variable_of_a_stored_function_is_set():
     """26 Dec: 00535a80 took an index from a variable that nothing set, and the game with all leagues crashed there."""
-    stored = {p.name: play.never_set(p.read_text(encoding="utf-8")) for p in play.PLAYS.glob("fn_*.cpp")}
+    stored = {va: play.never_set(text) for va, text in match.load(play.PLAYS).items()}
     assert {name: names for name, names in stored.items() if names} == {}
 
 
@@ -896,6 +896,7 @@ def test_the_check_plays_the_stored_text_itself(folders, monkeypatch, tmp_path):
     monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
     (tmp_path / "game").write_bytes(b"")
     monkeypatch.setattr(play, "pins", dict)
+    monkeypatch.setattr(play, "unpinned", lambda va, scenario: [])
     monkeypatch.setattr(play, "build", lambda sources, original: (b"", {
         "replaced_functions": len(sources), "excluded": {}, "replaced": [{"va": hex(va), "key": match.key(s)} for va, s in sources.items()]}))
     good = {"verdict": "match", "suspect": "", "error": "", "where": "", "reached": {VAS[1]}}
@@ -909,6 +910,25 @@ def test_the_check_plays_the_stored_text_itself(folders, monkeypatch, tmp_path):
     assert play.check(tmp_path / "check", ("holiday",)) and (tmp_path / "check/holiday/together.txt").exists()
     bad["save-game"] = {"verdict": "save-differs"}
     assert not play.check(tmp_path / "check") and (saved / "together.txt").read_text() == "save-differs"
+
+
+def test_a_check_that_differs_names_what_ran_without_its_pin(monkeypatch, tmp_path, capsys):
+    """The original of world-2001-12 read a leftover of the stack that the C++ sets to 0, and only a day of bisection showed it (30 Dec)."""
+    monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
+    (tmp_path / "game").write_bytes(b"")
+    monkeypatch.setattr(play.match, "load", lambda folder: {VAS[1]: "one", VAS[2]: "two"})
+    monkeypatch.setattr(play, "placeable", lambda stored: stored)
+    monkeypatch.setattr(play, "set_too_late", lambda sources: {})
+    monkeypatch.setattr(play, "write", lambda folder, sources, original: {"replaced_functions": 2, "excluded": {}})
+    monkeypatch.setattr(play, "learn", lambda *said: None)
+    monkeypatch.setattr(play, "side_by_side", lambda out, games: 1)
+    monkeypatch.setattr(play, "unpinned", lambda va, scenario: [0x00401004] if va == VAS[1] else [])
+    said = {"verdict": "different", "suspect": "", "error": "", "where": "draw 5", "reached": set(VAS)}
+    monkeypatch.setattr(play, "play", lambda folder, name, seconds: said)
+    assert not play.check(tmp_path / "check", ("days",))
+    assert f"days lacks pins of fn_{VAS[1]:08x} at 0x00401004" in capsys.readouterr().out
+    said["verdict"] = "match"
+    assert play.check(tmp_path / "check", ("days",)) and "lacks pins" not in capsys.readouterr().out
 
 
 def test_a_copy_of_the_game_with_read_only_files_can_be_removed(tmp_path):
@@ -1334,3 +1354,16 @@ def test_a_frame_with_named_parts_is_a_buffer_too(name, late, tag):
     """29 Dec: `u8 whole_frame[8]` became `struct { s32 kind; s32 id; } frame;`, the same bytes; another structure is no buffer."""
     text = f"s32 fn_00401000(s32 a1)\n{{\n    struct {tag}{{\n        s32 kind;\n        s32 id;\n    }} {name};\n    *(s8 *)&{name}.kind = 51;\n    return {name}.id + {name}.kind + a1;\n}}\n"
     assert play.set_too_late({0x401000: '#include "match.h"\n' + text}) == ({0x401000: late} if late else {})
+
+
+def test_the_words_of_a_pin_are_part_of_the_key_of_its_recordings(tmp_path, monkeypatch):
+    """One sentence added to a `why` made the recordings of 60 scenarios useless (30 Dec): a scenario added later gets its own row."""
+    row = {"va": "0x005ce311", "esp_disp": "0x7c", "value": "0", "scenarios": ["one"], "why": "old"}
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "more_pins", lambda: rows)
+    rows = [row]
+    before = play.pins_file("one")
+    rows = [row, row | {"scenarios": ["two"], "why": "old, and seen again"}]
+    assert play.pins_file("one") == before != play.pins_file("two")
+    rows = [row | {"why": "other words"}]
+    assert play.pins_file("one") != before
