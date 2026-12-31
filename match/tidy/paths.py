@@ -73,14 +73,19 @@ def split(e: str, marks: tuple[str, ...]) -> list[str] | None:
     return [*parts, e[at:]] if parts else None
 
 
-RECORD = re.compile(r"^(?:struct|class) (\w+)[^;{}\n]*\{(.*?)\}[^{}\n]*;$", re.M | re.S)
-OBJECT = re.compile(r"(?:struct )?(\w+) (\w+)(?:\[[^;=]*\])*(?:;|\(.*\);| = .*;)$")
+RECORD = re.compile(r"^(?:struct|class) (\w+)([^;{}\n]*)\{(.*?)\}[^{}\n]*;$", re.M | re.S)
+DECLARE = re.compile(r"(?:const )?(?:struct )?(?:::)?(\w+) ([^*&;][^;]*);$")       # a variable of a class: not a pointer or a reference
+
+
+def declared(rest: str) -> list[str]:
+    """The declarators of one declaration, as written: `h[3]`, `h(1)`, `h, k`."""
+    return [part.strip() for part in (split(rest, (",",)) or [rest])[::2] if part.strip()]
 
 
 def mortal(text: str, known: frozenset = frozenset()) -> frozenset:
     """The types whose end does something: a destructor that is not empty, or a member with one."""
     found = known | {name for name, rest in re.findall(r"~(\w+)\(\)([^;\n]*)", text) if not re.match(r"\s*\{\s*\}", rest)}
-    records = [(m[1], set(re.findall(r"(?:^|[;{])\s*(?:struct )?(\w+) (?=\w)", m[2]))) for m in RECORD.finditer(text)]
+    records = [(m[1], set(re.findall(r"\w+", m[2])) | set(re.findall(r"(?:^|[;{])\s*(?:struct )?(\w+) (?=\w)", m[3]))) for m in RECORD.finditer(text)]
     while more := {name for name, members in records if members & found} - found:
         found |= more
     return found
@@ -95,8 +100,9 @@ class Chart:
     """Nodes: (kind, text, targets). Targets are numbers of nodes; `jump` nodes only lead on. `ends`: the types whose objects do something
     where their block is left, on whatever way; that is a step like a call."""
 
-    def __init__(self, body: list[str], ends: frozenset = frozenset()):
+    def __init__(self, body: list[str], ends: frozenset = frozenset(), types: dict[str, str] | None = None):
         self.ends = ends
+        self.types = types or {}                        # the variables that no pointer and no other name reaches
         self.alive: list[tuple[int, str]] = []          # the objects of the blocks that are open: (line, name)
         self.deep: list[int] = []                       # for each node, how many there were
         self.left: dict[int, list] = {}                 # goto -> those alive there
@@ -138,11 +144,10 @@ class Chart:
             line = self.lines[self.at]
             self.at += 1
             out = self.node("jump", "", [after])
-            if (m := OBJECT.match(line)) and m[1] in self.ends and not line.startswith(WORDS):
-                self.alive.append((self.at, m[2]))
-                if line.endswith(f"{m[2]};") or line.endswith("];"):          # its constructor has no arguments
-                    line = f"{m[1]} {m[2]}();"
-            if m := re.match(r"(case ([^:]+)|default):$", line):
+            if (m := DECLARE.match(line)) and m[1] in self.ends and not line.startswith(WORDS):
+                self.alive += [(self.at, name) for name in declared(m[2])]
+                add(self.step(line[:-1], out), out)
+            elif m := re.match(r"(case ([^:]+)|default):$", line):
                 if cases is None:
                     raise Unread(line)
                 cases.append((m[2], out))
@@ -178,10 +183,10 @@ class Chart:
             elif m := re.match(r"return\b ?(.*);$", line):
                 if not self.alive:
                     add(self.value("return", m[1], None), out)
-                elif re.match(r"-?\w*$", m[1]):                          # nothing is left to do for the value
-                    add(self.ended(self.alive, self.value("return", m[1], None)), out)
+                elif not self.plain(m[1]):
+                    raise Unread(line)                                           # a destructor may change what is read here
                 else:
-                    add(self.value("returned =", m[1], self.ended(self.alive, self.node("return", "return returned", []))), out)
+                    add(self.ended(self.alive, self.value("return", m[1], None)), out)
             elif line.endswith(";"):
                 add(self.step(line[:-1], out), out)
             else:
@@ -189,6 +194,13 @@ class Chart:
         self.nodes[link][2] = [self.ended(self.alive[outside:], self.nodes[link][2][0])]
         del self.alive[outside:]
         return first
+
+    def plain(self, value: str) -> bool:
+        """Whether a destructor cannot change what `value` reads: numbers and variables of their own, not reached by a name or through a
+        pointer. A pointer itself is such a variable; what it points to is not."""
+        if re.search(r"[(\[*&.>'\"]", value):
+            return False
+        return all(name in self.types and "&" not in self.types[name] for name in WORD.findall(value))
 
     def close(self, wanted: str) -> None:
         if self.at >= len(self.lines) or self.lines[self.at] != wanted:
@@ -537,7 +549,7 @@ class Side:
 
     def __init__(self, text: str):
         lines, self.types = body(text)
-        self.chart = Chart(lines, mortal(text, mortal_today()))
+        self.chart = Chart(lines, mortal(text, mortal_today()), self.types)
         for node in self.chart.nodes:
             if node[0] == "switch":
                 node[1] = "|".join(spelled(part) for part in node[1].split("|")) if "|" not in node[1].split("|", 1)[0] else node[1]

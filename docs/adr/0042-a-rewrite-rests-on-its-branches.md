@@ -72,10 +72,15 @@ One independent review with a second look, and some 870 wrong rewrites made by a
   more scenarios, those first that ran the place. The emulator caught 12; one of them the game had missed. Two were caught by neither, and both
   places had run: `<` made `<=` at a reputation of exactly 3,500, and a sum that only a rare limit looks at. The sample is small, and the 13
   of 24 of 29 December were of another kind, so the two rates are no measure of progress.
-- **Two more holes in the proof.** `paths.py` called the correction of `fn_006dbc50` the same as the text before it: it did not know that an
-  object is destroyed where its block ends. That is a step now, on every way out of the block. And it took a loop of one single step for the
-  end of a way, so a text that never leaves such a loop passed. All 229 proofs that pull request 233 rests on were made again, and all hold.
-  Of the wrong rewrites made by a program, the same four are `proven` as before.
+- **Holes in the proof, found on 31 December.** `paths.py` called the correction of `fn_006dbc50` the same as the text before it: it did not
+  know that an object is destroyed where its block ends, so that step is now a step on every way out of the block. It also took a loop of one
+  step for the end of a way, so a text that never leaves such a loop passed. An independent reader then found six more ways to call a change
+  the same: an array's size was lost (`Held h[3]` and `h[4]` alike); a declaration of two names, or of `const` or `::` objects, was not
+  tracked; an object of a class derived from one with a destructor was missed; and a value returned by a global was read where the
+  destructor had already run. The fixes make the checker refuse these, rather than judge them: a return of anything a destructor could reach
+  is refused, and a plain local is read where it stands. Each has a failing test first. The proofs behind pull request 233 were made again: two
+  of 229 are now refused, both because the checker does not know a local declared with a value (`TacticsScreens *self = this;`).
+  The four wrong rewrites of the mass test that were `proven` remain the only ones.
 - **The search for inputs** kept a full copy of the changed values for each input that waited, and one function took 13.9 GB. It now keeps the
   change alone, with the same inputs in the same order (548 searches, 28,360 inputs compared).
 
