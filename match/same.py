@@ -11,6 +11,7 @@ Where made-up inputs do not reach enough, inputs are made for a comparison: what
 memory or the answer of a call, gives it the number that takes the other way (`Wishes`). Both programs get the same input then too."""
 from __future__ import annotations
 
+import ast
 import copy
 import functools
 import hashlib
@@ -18,6 +19,7 @@ import random
 import struct
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -644,13 +646,22 @@ class Wishes:
 
     RECENT, TRIES, TIMES = 400, 200, 60     # so many of the last inputs may have given the number; so many inputs are made for one branch; a loop counts so often
 
-    def __init__(self, va: int, starts: set[int], everywhere: bool = False):
+    def __init__(self, va: int, starts: set[int], everywhere: bool = False, made: int = 0):
+        self.room = 2 * self.TRIES * (1 + made)                 # `wished` takes half as many for a branch, and may know as many from before
+        self.kept: dict[int, set] = {}
         self.sources: list[tuple[tuple, int, int]] = []         # (input, its number, bytes), the latest last
         self.found: list[tuple[int, dict]] = []                 # (address of the branch, what is to be instead)
         self.low: dict = {}                                     # what makes every null pointer that it read through a real one
         self.places = {at: row for at, row in branches(va).items() if everywhere or not set(row[2]) <= starts}
         self.settled = {at for at, row in self.places.items() if set(row[2]) <= starts}
         self.times: dict[int, int] = {}
+
+    def wish(self, address: int, change: dict) -> None:
+        """Each once, and no more than can be tried: a loop compares a million times."""
+        kept, name = self.kept.setdefault(address, set()), frozenset(change.items())
+        if len(kept) < self.room and name not in kept:
+            kept.add(name)
+            self.found.append((address, change))
 
     def given(self, key: tuple, number: int, size: int) -> None:
         self.sources.append((key, number & (1 << 8 * size) - 1, size))
@@ -699,14 +710,17 @@ class Wishes:
                 together: dict = {}                     # a text that is compared with another one: both have to change
                 for change in each[:len(exact)]:
                     together = change | together
-                self.found += [(address, change) for change in [*each, *([together] if len(exact) > 1 else [])] if change]
+                for change in [*each, *([together] if len(exact) > 1 else [])]:
+                    if change:
+                        self.wish(address, change)
 
     def points_low(self, address: int) -> None:
         """It reads through a null pointer or one next to it, and the run counts for nothing: what gave the pointer gives a real one."""
         exact, near = self.origins(address, 32, most=99)
         early = [source for source in self.sources if source[0][0] != "memory" and source[1] == address and source not in exact]
         changes = [self.instead(origin, 0x2A000000 + 0x10000 * (len(self.low) + n)) for n, origin in enumerate(exact + near + early) if origin[2] == 4]
-        self.found += [(0, change) for change in (changes if len(changes) <= 10 else changes[:6] + changes[-4:])]
+        for change in changes if len(changes) <= 10 else changes[:6] + changes[-4:]:
+            self.wish(0, change)
         for change in changes:
             self.low = change | self.low
 
@@ -773,9 +787,10 @@ def branches_in(code: list) -> dict[int, tuple]:
     return out
 
 
-def wished(va: int, world: World, starts: set[int], tried: dict[int, set]) -> list[World]:
-    """The inputs like `world` that may take a way from a branch which leads to a start of code that nothing has reached."""
-    wishes = Wishes(va, starts, world.closer)
+def wished(va: int, world: World, starts: set[int], tried: dict[int, set]) -> list[Callable[[], World]]:
+    """What makes the inputs like `world` that may take a way from a branch which leads to a start of code that nothing has reached. Thousands
+    may wait, and each has all that `world` has changed: it is made when its turn comes."""
+    wishes = Wishes(va, starts, world.closer, len(world.wished))
     if not wishes.places:
         return []
     run(original(va), world, None, indirect(va), va, wishes=wishes)
@@ -787,13 +802,13 @@ def wished(va: int, world: World, starts: set[int], tried: dict[int, set]) -> li
         if not again.low:
             break
         wishes.low |= again.low
-    out = []
+    out, like = [], (world.seed, frozenset(world.wished.items()))
     for at, change in [(0, wishes.low), *wishes.found] if wishes.low else wishes.found:
-        done, name = tried.setdefault((at, at in wishes.settled), set()), (world.seed, frozenset(world.wished.items()), frozenset(change.items()))
+        done, name = tried.setdefault((at, at in wishes.settled), set()), (like, frozenset(change.items()))
         if name in done or len(done) >= Wishes.TRIES * (1 + len(world.wished)):
             continue
         done.add(name)
-        out.append(with_wishes(world, change))
+        out.append(functools.partial(with_wishes, world, change))
     return out
 
 
@@ -1233,7 +1248,7 @@ def compared(va: int, source: str, inputs: int = 60, flags=match.FLAGS) -> tuple
         reached, ended, some, new, fair, seed, made, turn = set(), 0, 0, 0, 0, 0, 0, 0
         tried: dict[int, set] = {}
         good: list[World] = []                                          # inputs that reached something new: others are made from them
-        waiting: list[World] = []
+        waiting: list[Callable[[], World]] = []
         poor: list[World] = []                                          # inputs that count for nothing, but came further than others
         low: set = set()
         best: dict[int, int] = {}                                       # branch -> how close its number came to the constant
@@ -1249,7 +1264,7 @@ def compared(va: int, source: str, inputs: int = 60, flags=match.FLAGS) -> tuple
             turn += 1
             if fair >= inputs and waiting and not enough and (turn % 4 or asked):               # each fourth input is still any
                 gauge = Gauge(va, {at for at, _ in reached}, best)
-                world = waiting.pop(-1 if made % 3 else 0)
+                world = waiting.pop(-1 if made % 3 else 0)()
                 first = run(original(va), world, None, indirect(va), va, wishes=gauge)
                 world.closer = gauge.closer
                 made += 1
@@ -1300,10 +1315,20 @@ def told(world: World) -> str:
 
 
 @functools.cache
+def judging(text: str) -> str:
+    """The code of a module without what cannot change an answer: comments, descriptions and `main`."""
+    tree = ast.parse(text)
+    tree.body = [part for part in tree.body if not (isinstance(part, ast.FunctionDef) and part.name == "main")]
+    for part in ast.walk(tree):
+        if isinstance(part, (ast.Module, ast.FunctionDef, ast.ClassDef)) and ast.get_docstring(part, clean=False) is not None:
+            part.body = part.body[1:]
+    return ast.dump(tree)
+
+
 def rules() -> str:
     """Everything an answer rests on besides the two programs, as a short name."""
-    known = {va: (s.pops, s.args, s.ecx, s.edx, s.ret) for va, s in lift.signatures().items()}
-    parts = [Path(__file__).read_text(encoding="utf-8"), *(repr(sorted(x.items())) for x in (known, lift.needed(), all_looks()))]
+    known = {va: (s.pops, s.args, s.ecx, s.edx, s.ret if s.ret in ("float", "double") else WIDTH.get(s.ret, 4)) for va, s in lift.signatures().items()}
+    parts = [judging(Path(__file__).read_text(encoding="utf-8")), *(repr(sorted(x.items())) for x in (known, lift.needed(), all_looks()))]
     parts += [repr(sorted(x)) for x in (lift.eh.CONSTRUCTORS, lift.eh.RETURN_DATE)]
     return hashlib.sha256("".join(parts).encode()).hexdigest()[:6]
 

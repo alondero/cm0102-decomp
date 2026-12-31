@@ -94,3 +94,100 @@ def test_a_harmless_change_does_not_hide_a_lost_jump_behind_it():
 def test_a_finer_look_at_the_rows_sees_results_and_the_numbers_of_conditions(old, new, fine):
     old, new = (f"s32 f(s32 a)\n{{\n{text}}}\n" for text in (old, new))
     assert paths.rows(old, new, fine=fine) and not paths.rows(old, new, fine=fine - 1) and not paths.rows(old, old, fine=2)
+
+
+def test_a_variable_that_is_compared_first_is_seen_with_its_value():
+    """30 December: `at == p->id` was taken for a step that sets `at`, so two values of it looked alike. Four of 875 wrong rewrites were called proven."""
+    old = "void fn_00401000(s32 g, T *p)\n{\n    s32 at;\n    if (g == 2) {\n        at = 5;\n    } else {\n        at = 6;\n    }\n    if (at == p->id) {\n        fn_00401800(1);\n    }\n}\n"
+    assert paths.differs(old, old) == "" != paths.differs(old, old.replace("g == 2", "g != 2"))
+    called = old.replace("at = 5;", "at = g_one;").replace("at = 6;", "at = g_two;").replace("    if (at", "    fn_00401900(1);\n    if (at")
+    assert paths.differs(called, called) == "" != paths.differs(called, called.replace("g == 2", "g != 2"))
+
+
+@pytest.mark.parametrize("old, change", [
+    ("    s32 more = g(a);\n    while (more != 0) {\n        if (a == 42) {\n            g(1);\n            return;\n        }\n    }\n    g(2);\n", ("a == 42", "a != 42")),
+    ("    while (1) {\n        if (a != 0) {\n            break;\n        }\n        g(1);\n    }\n", ("        if (a != 0) {\n            break;\n        }\n        g(1);\n", "        a = a | a;\n"))])
+def test_going_round_for_ever_is_not_the_same_as_going_on(old, change):
+    """30 December: a text that only turned in a circle was taken for one that does what the other does."""
+    old = f"void f(s32 a)\n{{\n{old}}}\n"
+    assert old.replace(*change) != old and paths.differs(old, old) == "" != paths.differs(old, old.replace(*change))
+
+
+def test_the_name_of_an_earlier_value_opens_no_quote():
+    assert paths.closing("(was1' + f(was2'))", 0) == 17 and paths.closing("(c == ')')", 0) == 9
+    assert paths.split("was2' == was1'", (" == ",)) == ["was2'", " == ", "was1'"]
+
+
+# The second review of 30 December: each of these was called the same.
+@pytest.mark.parametrize("types, old, new", [
+    ("s32 b", "if (b == 1) {\n    b <<= 1;\n    if (b == 1) {\n        f(1);\n    }\n}", "if (b == 1) {\n    b <<= 1;\n    f(1);\n}"),
+    ("s32 b", "if (b == 1) {\n    b %= 1;\n    if (b == 1) {\n        f(1);\n    }\n}", "if (b == 1) {\n    b %= 1;\n    f(1);\n}"),
+    ("s32 a, s32 b", "if (b == 1) {\n    a = b = 0;\n    if (b == 1) {\n        f(1);\n    }\n}", "if (b == 1) {\n    a = b = 0;\n    f(1);\n}"),
+    ("s32 b", "if (b == 1) {\n    g(b++);\n    if (b == 1) {\n        f(1);\n    }\n}", "if (b == 1) {\n    g(b++);\n    f(1);\n}"),
+    ("s32 a", "if (a-- == 0) {\n}\nf(a);", "f(a);"),
+    ("s32 a", "if ((a += 2) > 3) {\n}\nf(a);", "f(a);"),
+    ("s32 n", "if (n == 5) {\n    g((u32)&n);\n    if (n != 5) {\n        f(1);\n    }\n}", "if (n == 5) {\n    g((u32)&n);\n}"),
+    ("s32 n, u32 p", "p = (u32)&n;\nn = 5;\ng(p);", "p = (u32)&n;\ng(p);"),
+    ("double x", "if (x < 5) {\n    if (x > 4) {\n        f(1);\n    }\n}", ""),
+    ("u32 x", "if (x >= 5) {\n    if (x == -1) {\n        f(1);\n    }\n}", ""),
+    ("s32 a", "if (a < 0) {\n    if (a == 0xffffffff) {\n        f(1);\n    }\n}", ""),
+    ("T *p", "if (p->x < 5) {\n    if (p->x > 4) {\n        f(1);\n    }\n}", ""),
+    ("u32 u, s32 n", "n = u;\nif (n < 5) {\n    f(1);\n}", "if (u < 5) {\n    f(1);\n}"),
+    ("s32 a, s32 b, double x", "x = a / b;\nf(x * 2);", "f(a / b * 2);"),
+    ("s32 a", "if (a < (u32)5) {\n    f(1);\n}", "if (a < 5) {\n    f(1);\n}"),
+    ("s32 a", "if (g(1) == h(2)) {\n    f(1);\n}", "if (h(2) == g(1)) {\n    f(1);\n}"),
+    ("s32 a", "if (g(1) < h(2)) {\n    f(1);\n}", "if (h(2) > g(1)) {\n    f(1);\n}"),
+    ("s32 a", 'f("a//b");\nf("a//c");', 'f("a//c");\nf("a//b");'),
+    ("s32 a", 'f("a b");\nf("a  b");', 'f("a  b");\nf("a b");'),
+])
+def test_what_the_review_got_past_the_proof(types, old, new):
+    old, new = (f"void fn_00401000({types})\n{{\n" + "".join(f"    {line}\n" for line in lines.split("\n") if line) + "}\n" for lines in (old, new))
+    try:
+        assert paths.differs(old, new) and paths.differs(new, new) == ""
+    except paths.Unread:                    # no proof either
+        pass
+
+
+OBJECT = "struct Held { s32 n; Held(); Held(s32); ~Held(); };\nstruct Pair { s32 n; Held one; };\nstruct Idle { s32 n; ~Idle() {} };\n"
+
+
+def scoped(old: str, new: str) -> str:
+    return paths.differs(*(OBJECT + "s32 fn_00401000(s32 a)\n{\n" + "".join(f"    {line}\n" for line in lines.split("\n")) + "}\n" for lines in (old, new)))
+
+
+# 31 December: the list of 006dbc50 was freed before its last calls and not after them, and the proof called both the same.
+@pytest.mark.parametrize("old, new", [
+    ("{\n    Held held;\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    Held held;\n    f(a);\n    g(a);\n}\nreturn 1;"),
+    ("{\n    Held held(3);\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    Held held(3);\n    f(a);\n    g(a);\n}\nreturn 1;"),
+    ("{\n    Pair held;\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    Pair held;\n    f(a);\n    g(a);\n}\nreturn 1;"),
+    ("f(a);\n{\n    Held held;\n    g(a);\n}\nreturn 1;", "{\n    Held held;\n    f(a);\n    g(a);\n}\nreturn 1;"),
+    ("while (a != 0) {\n    Held held;\n    f(a);\n    a--;\n}\nreturn 1;", "Held held;\nwhile (a != 0) {\n    f(a);\n    a--;\n}\nreturn 1;"),
+    ("{\n    Held held;\n    if (a == 3) {\n        goto out;\n    }\n    f(a);\n}\nout:;\ng(a);\nreturn 1;",
+     "{\n    Held held;\n    if (a == 3) {\n        goto out;\n    }\n    f(a);\nout:;\n    g(a);\n}\nreturn 1;"),
+    ("{\n    Held held;\n    a = f(a);\n}\nreturn g(a);", "{\n    Held held;\n    a = f(a);\n    return g(a);\n}"),
+])
+def test_an_object_lives_until_its_block_ends(old, new):
+    assert scoped(old, new) and scoped(new, new) == "" and scoped(old, old) == ""
+
+
+@pytest.mark.parametrize("old, new", [
+    ("{\n    Idle idle;\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    Idle idle;\n    f(a);\n    g(a);\n}\nreturn 1;"),
+    ("{\n    Held held;\n    if (a == 3) {\n        goto out;\n    }\n    f(a);\n}\nout:;\nreturn 1;",
+     "{\n    Held held;\n    if (a != 3) {\n        f(a);\n    }\n}\nreturn 1;"),
+    ("while (a != 0) {\n    Held held;\n    if (f(a) == 0) {\n        break;\n    }\n    a--;\n}\nreturn 1;",
+     "while (a != 0) {\n    Held held;\n    if (f(a) != 0) {\n        a--;\n    } else {\n        break;\n    }\n}\nreturn 1;"),
+    ("Held held;\nif (a == 3) {\n    goto out;\n}\nf(a);\nout:;\nreturn a;", "Held held;\nif (a == 3) {\n    return a;\n}\nf(a);\nreturn a;"),
+])
+def test_a_way_out_of_a_block_may_be_written_otherwise(old, new):
+    assert scoped(old, new) == ""
+
+
+@pytest.mark.parametrize("old, new", [
+    ("while (1) {\n    b = a | a;\n    if (b != 0) {\n        a = *c;\n        c++;\n    } else {\n        break;\n    }\n}\nreturn b;", "while (1) {\n    b = a | a;\n}\nreturn b;"),
+    ("b = 3;\nf(b);\nreturn b;", "while (1) {\n    b = 3;\n}\nreturn b;"),
+    ("while (1) {\n    b = 3;\n}\nreturn b;", "b = 3;\nf(b);\nreturn b;"),
+])
+def test_a_loop_of_one_step_goes_round_for_ever_too(old, new):
+    """31 December: 00951c50 without the way out of its loop was called the same. The step led back to itself, so nobody seemed to have moved."""
+    old, new = ("s32 fn_00401000(s32 a, s32 b, s32 *c)\n{\n" + "".join(f"    {line}\n" for line in text.split("\n")) + "}\n" for text in (old, new))
+    assert paths.differs(old, new) and paths.differs(new, new) == "" and paths.differs(old, old) == ""

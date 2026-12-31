@@ -10,6 +10,7 @@ Pick by what changed, and report the command with its result.
 | Changed | Run | Time |
 | --- | --- | --- |
 | C++ in `match/game`, or a tool in `match/` that writes it | `py -3.13 match/play.py check` | 2 minutes |
+| C++ that already played, rewritten | `py -3.13 match/rewritten.py` as well: nothing may be `open` | a few minutes |
 | Python in `match/`, `cmre/`, `scripts/` | the tests of the files you changed, `py -3.13 -m pytest -q tests/test_X.py` | under 2 minutes |
 | The checks themselves (`play.py`, `frame.py`, `cmre/rig*.py`) | both, then `py -3.13 match/broken.py` | 5 minutes |
 | Before a push | `py -3.13 scripts/cmre_session.py check` once | 10 minutes |
@@ -25,8 +26,10 @@ Pick by what changed, and report the command with its result.
 ## What a pass means
 
 The functions that ran changed no random number and no part of the save that is compared. That is less than "correct": of 24 functions
-broken on purpose, `match/broken.py 24` saw 9 caught by `save-game` on 28 December 2026. The sample changes with the stored results, so
-compare rates of large samples only. Say "plays", name the scenario, and count `idle` functions as unchecked.
+broken on purpose, without regard to who might notice, the game caught 21 on 31 December 2026: 8 in `save-game` alone, 13 in up to four more
+scenarios that ran the place (`match/broken.py 24 --more 4 --seed 31`). One short scenario is weak evidence for a rewrite: ask
+`match/rewritten.py`, which names the scenarios to play. The sample changes with the stored results, so compare rates of large samples only.
+Say "plays", name the scenario, and count `idle` functions as unchecked.
 
 ## Without the game
 

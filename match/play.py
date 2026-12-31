@@ -12,6 +12,7 @@
     play.py store OUT                       take the result over into match/plays, with what each source was seen to do
     play.py watch SCENARIO                  play the original once more and note all functions it calls, those too that the rig's list lacks
     play.py carry [COMMIT]                  after a rewrite: sources that give the same machine code as in that commit keep their answers
+    play.py ask [OUT] [--at-once N]         ask the emulator about every stored source that it has not judged by the rules of today
     play.py show                            how much of the game is exact, plays, does the same in the emulator, or is idle
 
 An exact source compiles to the bytes the game has anyway, so its original bytes stay. Every other source goes into a new
@@ -800,14 +801,39 @@ EXPLAINED_WHY = re.compile(EXPLAINED.pattern + r".*", re.M)
 RUNS = 10               # and so many of them have to say something and to come to the end
 
 
-def emulated(versions: dict[int, list[str]], verdicts: Verdicts) -> None:
+def begin(seconds: int) -> None:
+    match.in_background()
+    same.SECONDS = seconds
+
+
+def emulated(versions: dict[int, list[str]], verdicts: Verdicts, seconds: int = same.SECONDS, at_once: int = match.WORKERS) -> None:
     """Ask the emulator about the versions of each function in turn, until one does the same as the game's."""
-    todo = {va: texts for va, texts in versions.items() if not {"same", "partly"} & set(said := [verdicts.of(va, s, emulator()) for s in texts]) and not all(said)}
-    with ProcessPoolExecutor(match.WORKERS, initializer=match.in_background) as pool:
+    rules = emulator()
+    todo = {va: texts for va, texts in versions.items() if not {"same", "partly"} & set(said := [verdicts.of(va, s, rules) for s in texts]) and not all(said)}
+    with ProcessPoolExecutor(at_once, initializer=begin, initargs=(seconds,)) as pool:
         for done in as_completed([pool.submit(compared, va, texts) for va, texts in todo.items()]):
             va, answers = done.result()
             for source, answer in answers:
-                verdicts.add({va: source}, answer, emulator())
+                verdicts.add({va: source}, answer, rules)
+
+
+def ask(out: Path, seconds: int, at_once: int) -> None:
+    """Ask the emulator about all stored sources that it has not judged by the rules of today. `out` keeps the answers until the end, so that
+    a new start goes on. An answer that `seconds` cut short is `partly`, and is not asked again."""
+    out.mkdir(parents=True, exist_ok=True)
+    verdicts, now, rows = Verdicts(out / "verdicts.tsv"), {va: [s] for va, s in match.load(PLAYS).items()}, seen()
+    verdicts.said = {key: rows.get(key, {}) | verdicts.said.get(key, {}) for key in rows.keys() | verdicts.said.keys()}
+    emulated(now, verdicts, seconds, at_once)
+    rules = emulator()
+    rows, words = seen(), Counter()                             # others may have stored something meanwhile
+    for va, [source] in sorted(now.items()):
+        if said := verdicts.of(va, source, rules):
+            words[said] += 1
+            rows.setdefault(Verdicts.key(va, source), {})[rules] = said
+            if said == "different":
+                print(f"fn_{va:08x} different: read why (match/same.py fn_{va:08x})")
+    write_seen(rows)
+    print(", ".join(f"{n} {word}" for word, n in words.most_common()))
 
 
 def compared(va: int, texts: list[str]) -> tuple[int, list[tuple[str, str]]]:
@@ -1176,7 +1202,7 @@ def write(folder: Path, sources: dict[int, str], original: bytes) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "watch", "check", "store", "show", "carry"))
+    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "watch", "check", "store", "show", "carry", "ask"))
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("scenario", nargs="?")
     parser.add_argument("--drafts", type=Path, action="append", help="a folder of sources; the first folder is tried first")
@@ -1192,6 +1218,8 @@ def main() -> None:
         with tempfile.TemporaryDirectory() as folder:
             carry(copy_of(str(a.out or "HEAD"), Path(folder)))
         return show()
+    if a.what == "ask":
+        return ask(a.out or env.ROOT / "CM0102/Runtime/play-ask", min(a.seconds, 900) if a.seconds != LIMIT else 60, a.at_once)
     if a.what == "check":
         sys.exit(not check(a.out or env.ROOT / "CM0102/Runtime/play-check", (a.scenario,) if a.scenario else CHECKED, a.seconds))
     a.scenario = a.scenario or "play-days"

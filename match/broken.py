@@ -1,23 +1,27 @@
 """How much does playing the game catch? Break functions on purpose and play each one.
 
     broken.py [N] [--scenario save-game]    N functions (6), a few minutes
-    broken.py [N] --more 4                  what that scenario misses is played in up to 4 others that reached the function, the short ones first
+    broken.py [N] --more 4                  what that scenario misses is played in up to 4 others, first those that ran the place
+    broken.py [N] --seed 8                  another sample
 
-Each is a stored function that ran in the scenario and does the same as the game in the emulator. One operator of it is changed so that the
-emulator sees a difference. A function counts as caught when the game played with it does not match. This measures the check and accuses
-no function: a difference may lie where this scenario never comes. Run it after a change to play.py, frame.py or the rig, and compare."""
+Each is a stored function that ran in the scenario, three in four of them left to clean up. One operator of it is changed so that its machine
+code differs, whether or not the emulator sees that. The game and the emulator are asked apart, and the last lines say what each caught. This
+measures the checks and accuses no function: a fault may lie where no game comes, or change nothing at all. Run it after a change to play.py,
+frame.py or the rig, and compare samples of the same seed. Until 30 December 2026 only faults that the emulator saw were planted: rates of
+before that day are of an easier kind."""
 from __future__ import annotations
 
 import argparse
 import json
 import random
 import re
-import shutil
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
+import branches
 import match
 import play
+import rewritten
 import same
 
 CHANGES = ((r"(?<=\w) < (?=[\w(*])", " <= "), (r" == ", " != "), (r"(?<=[\w)]) \+ (?=\w)", " - "), (r" != ", " == "))
@@ -34,11 +38,24 @@ def variants(source: str, seed: int) -> list[str]:
 
 
 def broken(va: int, source: str) -> str | None:
-    """The first variant in which the emulator sees a difference, if it sees none in the source as it is."""
-    same.SECONDS = 60                       # it runs in a process of its own; what keeps short of the bar until then is no sample
-    if play.compared(va, [source])[1][0][1] != "same":
-        return None
-    return next((v for v in variants(source, va)[:TRIES] if play.compared(va, [v])[1][0][1] == "different"), None)
+    """The first variant that gives other machine code, whoever may see it."""
+    sound = play.machine_code({va: source}).get(va)
+    return next((v for v in variants(source, va)[:TRIES] if (code := play.machine_code({va: v}).get(va)) is not None and code != sound), None)
+
+
+def emulator_sees(va: int, source: str, text: str) -> bool:
+    same.SECONDS = 60                       # in a process of its own
+    return play.compared(va, [text])[1][0][1] == "different" and play.compared(va, [source])[1][0][1] not in ("different", "explained")
+
+
+def sample(usable: dict[int, str], many: int, seed: int) -> list[int]:
+    """Three in four are functions left to clean up: rewrites go there, and there the evidence is weakest."""
+    rough = [va for va in sorted(usable) if re.search(r"\bgoto\b|whole_frame", usable[va])]
+    rng, rest = random.Random(seed), sorted(set(usable) - set(rough))
+    first = rng.sample(rough, min(len(rough), many * 3 // 4))
+    picked = first + rng.sample(rest, min(len(rest), many - len(first)))
+    rng.shuffle(picked)
+    return picked
 
 
 def candidates(scenario: str) -> dict[int, str]:
@@ -68,7 +85,22 @@ def judged(folder: Path, scenario: str, seconds: int = 0) -> dict:
     try:
         return play.play(folder, scenario, seconds)
     finally:
-        shutil.rmtree(folder / f"run-{scenario}", ignore_errors=True)
+        branches.clear(folder / f"run-{scenario}")
+
+
+def differs(folder: Path, scenario: str, seconds: int = 0) -> bool:
+    """Does the game notice? A difference in pictures alone must come twice, as a busy machine makes one too."""
+    found = judged(folder, scenario, seconds)["verdict"]
+    return found != "match" and (found != "screen-differs" or judged(folder, scenario, seconds)["verdict"] != "match")
+
+
+def ways(va: int, source: str, text: str) -> tuple[bool | None, list[str]]:
+    """(did any game run the place of the fault, or None if nobody asked; the scenarios that did, the shortest first)"""
+    if (key := play.Verdicts.key(va, source)) not in (table := branches.table()):
+        return None, []
+    place, now = rewritten.touched(source, text), play.answers()
+    names = [name.split("@")[0] for name, ran in table[key][1].items() if name in now and ran & place]
+    return bool(names), sorted(names, key=lambda name: (seconds_of(name) or 1 << 30, name))
 
 
 def main() -> None:
@@ -77,48 +109,44 @@ def main() -> None:
     parser.add_argument("--scenario", default="save-game")
     parser.add_argument("--more", type=int, default=0, help="other scenarios for each function that is missed")
     parser.add_argument("--seconds", type=int, default=7200, help="the limit of one run in another scenario")
-    parser.add_argument("--out", type=Path, default=play.env.ROOT / "CM0102/Runtime/play-broken")
+    parser.add_argument("--seed", type=int, default=7, help="another number, another sample")
+    parser.add_argument("--at-once", type=int, default=LONG_AT_ONCE)
+    parser.add_argument("--out", type=Path, help="a folder for this sample; CM0102/Runtime/play-broken/SEED-N")
     a = parser.parse_args()
-    usable = candidates(a.scenario)
-    picked = random.Random(7).sample(sorted(usable), min(len(usable), 4 * a.many))
+    out = a.out or play.env.ROOT / f"CM0102/Runtime/play-broken/{a.seed}-{a.many}"
+    usable, known = candidates(a.scenario), play.seen()
+    picked = sample(usable, 2 * a.many, a.seed)
     with ProcessPoolExecutor(match.WORKERS, initializer=match.in_background) as pool:
-        made = {va: text for va, text in zip(picked, pool.map(broken, picked, [usable[va] for va in picked])) if text}
-    made = dict(list(made.items())[:a.many])
-    if not made:
-        raise SystemExit(f"nothing to break: {len(usable)} stored functions ran in {a.scenario}, and of {len(picked)} none does the same in the emulator")
-    a.out.mkdir(parents=True, exist_ok=True)
+        made = [(va, text) for va, text in zip(picked, pool.map(broken, picked, [usable[va] for va in picked])) if text][:a.many]
+        if not made:
+            raise SystemExit(f"nothing to break: {len(usable)} stored functions ran in {a.scenario}")
+        emulator = list(pool.map(emulator_sees, *zip(*((va, usable[va], text) for va, text in made))))
+    out.mkdir(parents=True, exist_ok=True)
 
-    def played(numbered) -> tuple[int, dict]:
-        n, (va, text) = numbered
-        play.write(a.out / str(n), {va: text}, play.env.TARGET.read_bytes())
-        return va, judged(a.out / str(n), a.scenario)
-
-    def again(numbered) -> tuple[int, str | None, list[str]]:
-        """(function, the scenario that caught it, those that it was played in)"""
-        n, (va, text) = numbered
-        tried = []
-        for scenario in elsewhere(known.get(play.Verdicts.key(va, usable[va]), {}), a.scenario, a.more):
+    def one(n: int) -> dict:
+        va, text = made[n]
+        play.write(out / str(n), {va: text}, play.env.TARGET.read_bytes())
+        ran, there = ways(va, usable[va], text)
+        others = [name for name in there if name != a.scenario]
+        others += [name for name in elsewhere(known.get(play.Verdicts.key(va, usable[va]), {}), a.scenario, a.more) if name not in others]
+        tried, caught = [], ""
+        for scenario in [a.scenario, *others[:a.more]]:
             tried.append(scenario)
-            if judged(a.out / str(n), scenario, a.seconds)["verdict"] != "match":
-                return va, scenario, tried
-        return va, None, tried
-    caught, missed = 0, []
-    with ThreadPoolExecutor(play.side_by_side(a.out, a.many)) as pool:
-        for va, found in pool.map(played, enumerate(made.items())):
-            caught += found["verdict"] != "match"
-            if found["verdict"] == "match":
-                missed.append(va)
-            print(f"fn_{va:08x} {found['verdict']} {found['where'] or ('' if found['verdict'] == 'match' else found['error'][:80])}"
-                  f"{'' if va in found['reached'] else ' (it did not run)'}", flush=True)
-    print(f"{caught} of {len(made)} broken functions caught by {a.scenario}")
-    if not (a.more and missed):
-        return
-    known, late = play.seen(), 0
-    with ThreadPoolExecutor(play.side_by_side(a.out, min(len(missed), LONG_AT_ONCE))) as pool:
-        for va, scenario, tried in pool.map(again, [(n, row) for n, row in enumerate(made.items()) if row[0] in missed]):
-            late += scenario is not None
-            print(f"fn_{va:08x} {f'caught by {scenario}' if scenario else 'missed'} ({len(tried)} more: {', '.join(tried)})", flush=True)
-    print(f"{caught + late} of {len(made)} broken functions caught with up to {a.more} more scenarios each")
+            if differs(out / str(n), scenario, 0 if scenario == a.scenario else a.seconds):
+                caught = scenario
+                break
+        line = next(i for i, (x, y) in enumerate(zip(usable[va].split("\n"), text.split("\n"))) if x != y)
+        row = {"function": f"fn_{va:08x}", "line": line + 1, "fault": text.split("\n")[line].strip(), "game": caught, "emulator": emulator[n], "ran": ran, "tried": tried}
+        (out / f"{n}.json").write_text(json.dumps(row, indent=1), encoding="utf-8", newline="\n")
+        where = "" if caught or emulator[n] or ran is None else " (a game ran the place)" if ran else " (no game ran the place)"
+        print(f"{row['function']} line {row['line']}: game {caught or 'missed'}, emulator {'different' if emulator[n] else 'missed'}{where}: {row['fault'][:90]}", flush=True)
+        return row
+    with ThreadPoolExecutor(play.side_by_side(out, min(len(made), a.at_once))) as pool:
+        rows = list(pool.map(one, range(len(made))))
+    game, seen_there = sum(bool(r["game"]) for r in rows), sum(r["emulator"] for r in rows)
+    either = [r for r in rows if r["game"] or r["emulator"]]
+    print(f"of {len(rows)} faults the game caught {game} (in up to {1 + a.more} scenarios), the emulator {seen_there}, either of them {len(either)}")
+    print(f"of the others no game ran the place of {sum(r['ran'] is False for r in rows if r not in either)}; read the rest: a fault may change nothing")
 
 
 if __name__ == "__main__":

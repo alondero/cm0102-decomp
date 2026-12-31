@@ -1,5 +1,6 @@
 """Two programs on the same made-up inputs: what they call, write and give back tells them apart. The sources are our own."""
 import sys
+import tracemalloc
 from pathlib import Path
 
 import pytest
@@ -588,8 +589,8 @@ def test_a_constant_of_the_game_is_no_input():
 
 def test_a_null_pointer_from_long_ago_becomes_a_real_one():
     """28 Dec: the first of 80 calls of fn_007ef340 gave it the memory it wrote to at the end, and later calls gave the same 1."""
-    wishes = same.Wishes.__new__(same.Wishes)
-    wishes.sources, wishes.found, wishes.low = [(("answer", n), 1, 4) for n in range(80)] + [(("memory", 4 * n), 7, 4) for n in range(900)], [], {}
+    wishes = same.Wishes(0x401000, set())
+    wishes.sources = [(("answer", n), 1, 4) for n in range(80)] + [(("memory", 4 * n), 7, 4) for n in range(900)]
     wishes.points_low(1)
     changed = [change for _, change in wishes.found]
     assert any(set(change) == {("answer", 0)} for change in changed) and len(changed) <= 12
@@ -650,3 +651,37 @@ def test_an_input_that_needs_a_repair_does_not_wait_for_all_others(monkeypatch):
     monkeypatch.setattr(same, "judged", lambda va, world, *more: (lambda r: unfair.append(world) or r if r[1].unfair else r)(judged(va, world, *more)))
     outcome(monkeypatch, code, code)
     assert unfair and any(world is one for world in turns[:len(unfair) + 20] for one in unfair)
+
+
+def test_a_long_loop_does_not_fill_the_memory_with_wishes():
+    """31 December: 00936060 compares in a loop, and one process of `play.py ask` had grown to 13.9 GB. No more is kept than can be tried."""
+    wishes = same.Wishes(0x401000, set())
+    for n in range(100_000):
+        wishes.wish(0x401010, {("answer", n % 3): n % 3})
+        wishes.wish(0x401020, {("answer", 1): n})
+    assert wishes.found[:3] == [(0x401010, {("answer", 0): 0}), (0x401020, {("answer", 1): 0}), (0x401010, {("answer", 1): 1})]
+    assert len(wishes.found) == 3 + 2 * same.Wishes.TRIES                    # each once, and as many as one input may have used up before and can use now
+    assert len(same.Wishes(0x401000, set(), False, 2).kept) == 0
+
+
+def test_an_input_that_waits_is_no_copy_of_the_one_it_comes_from(monkeypatch):
+    """The other half of the gigabytes: thousands waited, each with all the hundreds of values that its parent had changed."""
+    parent = same.World(1)
+    parent.wished = {("memory", at): 1 for at in range(500)}
+
+    def run(*_, wishes, **__):
+        for n in range(3000):
+            wishes.wish(0x401010, {("answer", 1): n})
+    monkeypatch.setattr(same, "run", run)
+    monkeypatch.setattr(same, "original", lambda va: None)
+    monkeypatch.setattr(same, "indirect", lambda va: {})
+    monkeypatch.setattr(same, "branches", lambda va: {0x401010: (None, 0, [1, 2])})
+    tracemalloc.start()
+    tried: dict = {}
+    made = same.wished(0x401000, parent, set(), tried)
+    size = tracemalloc.get_traced_memory()[0]
+    tracemalloc.stop()
+    assert len(made) == 3000 and size < 5_000_000
+    child = made[7]()
+    assert child.wished == {**parent.wished, ("answer", 1): 7} and child.told == {("answer", 1): 7} and child.seed == 1
+    assert same.wished(0x401000, parent, set(), tried) == []                    # none of them twice

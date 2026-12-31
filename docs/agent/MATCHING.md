@@ -19,8 +19,17 @@ tools the address back ([ADR 0040](../adr/0040-names-and-readable-sources.md)). 
     py -3.13 match/tidy/paths.py OLD NEW                              does a rewrite with other code take the same paths? If not: the first step that differs, and rows of calls only one can make
     py -3.13 match/tidy/fields.py OUT --take                          take over what one of these wrote to OUT; then play.py carry
 
+    py -3.13 match/rewritten.py [COMMIT]                              what each rewrite since that commit rests on; run it before the commit
+    py -3.13 match/rewritten.py read fn_... BRANCH[,..] WHY           you have read these branches beside the listing
+    py -3.13 match/branches.py show [fn_... | --weak N]               which branches ran in which scenarios; the functions with the fewest
+    py -3.13 match/branches.py build OUT, then run OUT SCENARIO...    record the branches of a scenario, or of rewritten sources
+
 After a rename in a header or any other rewrite: `match.py check` for the exact ones, then `play.py carry`, then `play.py show`. Its numbers must be
 the ones from before; a source that turned `idle` has other code now and must be played.
+
+`plays` says that a game entered the function, so a rewrite needs more ([ADR 0042](../adr/0042-a-rewrite-rests-on-its-branches.md)). `rewritten.py`
+calls it `proven` (the same steps on every path), `played` (every branch that it touches ran in a game that matched), `read`, or `open`. Commit
+nothing that is `open`: play the scenario that it names, or read the branch beside the listing. Rename in one commit and rewrite in another.
 
 `tidy.py` and `naming.py` read the text with tree-sitter. Set it up once, in the ignored folder:
 `py -3.13 -m pip install --target CM0102/Analysis/readable/lib tree-sitter==0.27.0 tree-sitter-cpp==0.23.4`.
@@ -37,8 +46,8 @@ the ones from before; a source that turned `idle` has other code now and must be
     py -3.13 match/unset.py RUN.json                                  where the original hands on stack bytes it never set (two minutes)
     py -3.13 match/play.py reference save-game                        once per machine: the original's save, to compare with (ten minutes)
     py -3.13 match/play.py check                                      all that is stored plays three days and saves (two minutes)
-    py -3.13 match/broken.py                                          functions broken on purpose: how many does playing catch?
-    py -3.13 match/broken.py 24 --more 4                              the same, and those missed go through four more scenarios each (29 December: 7 of 24, then 13)
+    py -3.13 match/play.py ask                                        ask the emulator about all that is stored and has no answer by the rules of today
+    py -3.13 match/broken.py 24 --more 4                              functions broken on purpose: how many do the game, four more scenarios each and the emulator catch?
     py -3.13 match/play.py store OUT                                  take the result over into match/game
     py -3.13 match/play.py show                                       how much of the game is at which level, and what ran only by force
     py -3.13 match/play.py check OUT SCENARIO --seconds N             all that is stored plays that scenario; `store OUT/SCENARIO` then takes over what ran

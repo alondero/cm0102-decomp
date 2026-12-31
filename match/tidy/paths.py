@@ -17,6 +17,7 @@ from __future__ import annotations
 import functools
 import re
 import sys
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -42,7 +43,7 @@ def closing(text: str, at: int) -> int:
     depth, i = 0, at
     while i < len(text):
         c = text[i]
-        if c in "\"'":
+        if c == '"' or c == "'" and not text[i - 1:i].isalnum():       # `was1'` is an earlier value
             i += 1
             while text[i] != c:
                 i += 2 if text[i] == "\\" else 1
@@ -60,7 +61,7 @@ def split(e: str, marks: tuple[str, ...]) -> list[str] | None:
     """The parts of `e` between the marks that stand in no bracket, with the marks between them; None if there is none."""
     parts, at, i = [], 0, 0
     while i < len(e):
-        if e[i] in "([{\"'":
+        if e[i] in "([{\"" or e[i] == "'" and not (i and e[i - 1].isalnum()):            # `was1'` is an earlier value, and no text begins there
             i = closing(e, i) + 1 if e[i] in "([{" else e.index(e[i], i + 1) + 1
             continue
         found = next((m for m in marks if e.startswith(m, i)), None)
@@ -72,22 +73,54 @@ def split(e: str, marks: tuple[str, ...]) -> list[str] | None:
     return [*parts, e[at:]] if parts else None
 
 
-class Chart:
-    """Nodes: (kind, text, targets). Targets are numbers of nodes; `jump` nodes only lead on."""
+RECORD = re.compile(r"^(?:struct|class) (\w+)[^;{}\n]*\{(.*?)\}[^{}\n]*;$", re.M | re.S)
+OBJECT = re.compile(r"(?:struct )?(\w+) (\w+)(?:\[[^;=]*\])*(?:;|\(.*\);| = .*;)$")
 
-    def __init__(self, body: list[str]):
+
+def mortal(text: str, known: frozenset = frozenset()) -> frozenset:
+    """The types whose end does something: a destructor that is not empty, or a member with one."""
+    found = known | {name for name, rest in re.findall(r"~(\w+)\(\)([^;\n]*)", text) if not re.match(r"\s*\{\s*\}", rest)}
+    records = [(m[1], set(re.findall(r"(?:^|[;{])\s*(?:struct )?(\w+) (?=\w)", m[2]))) for m in RECORD.finditer(text)]
+    while more := {name for name, members in records if members & found} - found:
+        found |= more
+    return found
+
+
+@functools.cache
+def mortal_today() -> frozenset:
+    return mortal("\n".join(path.read_text(encoding="utf-8") for path in sorted(Path(__file__).resolve().parents[1].glob("*.h"))))
+
+
+class Chart:
+    """Nodes: (kind, text, targets). Targets are numbers of nodes; `jump` nodes only lead on. `ends`: the types whose objects do something
+    where their block is left, on whatever way; that is a step like a call."""
+
+    def __init__(self, body: list[str], ends: frozenset = frozenset()):
+        self.ends = ends
+        self.alive: list[tuple[int, str]] = []          # the objects of the blocks that are open: (line, name)
+        self.deep: list[int] = []                       # for each node, how many there were
+        self.left: dict[int, list] = {}                 # goto -> those alive there
+        self.under: dict[str, list] = {}                # label -> the same
         self.nodes: list[list] = []
         self.labels: dict[str, int] = {}
         self.lines, self.at = body, 0
         self.end = self.node("return", "return", [])
         self.start = self.block(self.end, None, None)
-        for node in self.nodes:
+        for at, node in enumerate(list(self.nodes)):
             if node[0] == "goto":
                 if node[1] not in self.labels:
                     raise Unread(f"no label {node[1]}")
-                node[0], node[2] = "jump", [self.labels[node[1]]]
+                here, there = self.left[at], self.under[node[1]]
+                stay = next((k for k, (a, b) in enumerate(zip(here, there)) if a != b), min(len(here), len(there)))
+                node[0], node[2] = "jump", [self.ended(here[stay:], self.labels[node[1]])]
+
+    def ended(self, objects: list, after: int) -> int:
+        for _, name in objects:                         # the last one made goes first
+            after = self.node("step", f"ended({name})", [after])
+        return after
 
     def node(self, kind: str, text: str, to: list) -> int:
+        self.deep.append(len(self.alive))
         self.nodes.append([kind, text, to])
         return len(self.nodes) - 1
 
@@ -95,6 +128,7 @@ class Chart:
     def block(self, after: int, leave: int | None, again: int | None, cases: list | None = None) -> int:
         """Reads up to the closing bracket, which stays; the node of the first statement."""
         first = link = self.node("jump", "", [after])
+        outside = len(self.alive)
 
         def add(begin: int, way_out: int) -> None:
             nonlocal link
@@ -104,13 +138,17 @@ class Chart:
             line = self.lines[self.at]
             self.at += 1
             out = self.node("jump", "", [after])
+            if (m := OBJECT.match(line)) and m[1] in self.ends and not line.startswith(WORDS):
+                self.alive.append((self.at, m[2]))
+                if line.endswith(f"{m[2]};") or line.endswith("];"):          # its constructor has no arguments
+                    line = f"{m[1]} {m[2]}();"
             if m := re.match(r"(case ([^:]+)|default):$", line):
                 if cases is None:
                     raise Unread(line)
                 cases.append((m[2], out))
                 add(out, out)
             elif m := re.match(r"(\w+):;?$", line):
-                self.labels[m[1]] = out
+                self.labels[m[1]], self.under[m[1]] = out, list(self.alive)
                 add(out, out)
             elif line == ";" or DECLARED.match(line) and not line.startswith(WORDS):
                 add(out, out)
@@ -133,15 +171,23 @@ class Chart:
                 to = leave if line == "break;" else again
                 if to is None:
                     raise Unread(line)
-                add(self.node("jump", "", [to]), out)
+                add(self.node("jump", "", [self.ended(self.alive[self.deep[to]:], to)]), out)
             elif m := re.match(r"goto (\w+);$", line):
-                add(self.node("goto", m[1], []), out)
+                add(goto := self.node("goto", m[1], []), out)
+                self.left[goto] = list(self.alive)
             elif m := re.match(r"return\b ?(.*);$", line):
-                add(self.value("return", m[1], None), out)
+                if not self.alive:
+                    add(self.value("return", m[1], None), out)
+                elif re.match(r"-?\w*$", m[1]):                          # nothing is left to do for the value
+                    add(self.ended(self.alive, self.value("return", m[1], None)), out)
+                else:
+                    add(self.value("returned =", m[1], self.ended(self.alive, self.node("return", "return returned", []))), out)
             elif line.endswith(";"):
                 add(self.step(line[:-1], out), out)
             else:
                 raise Unread(line)
+        self.nodes[link][2] = [self.ended(self.alive[outside:], self.nodes[link][2][0])]
+        del self.alive[outside:]
         return first
 
     def close(self, wanted: str) -> None:
@@ -250,12 +296,15 @@ class Chart:
             if not parts or len(parts) != 3:
                 parts = [text, " != ", "0"]
             a, mark, b = parts[0], parts[1].strip(), parts[2]
+            both = calls(a) and calls(b)                # then their order counts
+            if both and mark in (">", "<="):
+                raise Unread(text)
             if mark in (">", "<="):                     # one spelling: a > b is b < a
                 a, mark, b = b, {">": "<", "<=": ">="}[mark], a
             to = [yes, no]
             if mark in ("!=", ">="):
                 mark, to = FLIP[mark], [no, yes]
-            if mark == "==":
+            if mark == "==" and not both:
                 a, b = sorted((strip_outer(a), strip_outer(b)))
             return self.node("if", f"{strip_outer(a)} {mark} {strip_outer(b)}", to)
         return self.hoisted(e, make)
@@ -328,12 +377,14 @@ def body(text: str) -> tuple[list[str], dict[str, str]]:
         if (m := re.match(r"((?:const |struct )?[A-Za-z_]\w* [*]*)(\w+);$", line)) and not line.startswith(WORDS):
             types[m[2]] = m[1].strip()
     whole = "\n".join(found)
-    return found, {name: kind for name, kind in types.items() if not re.search(rf"(?<![\w)\]&]) ?&{name}\b(?![\[.]|->)", whole)}
+    return found, {name: kind for name, kind in types.items() if not re.search(rf"(?:(?<![\w)\]&])|\((?:const )?\w+[ *]*\)) ?&{name}\b(?![\[.]|->)", whole)}
 
 
 WORD = re.compile(r"(?<![\w.])(?<!->)(?<!::)[A-Za-z_]\w*'*(?![\w'])")
+WRITES = re.compile(r"(?<![\w.>])(\w+)\)* ?(?:[-+*/%&|^]|<<|>>)?=(?!=)|(?:\+\+|--)\(*(\w+)|(?<![\w.>])(\w+)\)*(?:\+\+|--)")
 NUMBER = re.compile(r"-?(?:0x[0-9a-f]+|\d+)$")
 RANGE = {"s8": (-128, 127), "u8": (0, 255), "s16": (-32768, 32767), "u16": (0, 65535), "s32": (-2 ** 31, 2 ** 31 - 1)}
+SMALL = 0, 127                                                          # what is the same number in every type
 LONGEST, MOST = 160, 60000
 
 
@@ -399,7 +450,7 @@ class Reader:
             self.at = kind.end()
             inner, rank = self.unary()
             cast = kind[0].replace(" ", "")
-            if cast in ("(s32)", "(u32)") and NUMBER.match(inner) and int(inner, 0) >= 0:
+            if cast == "(s32)" and NUMBER.match(inner) and int(inner, 0) >= 0:
                 return inner, rank
             return cast + (inner if rank >= 11 else f"({inner})"), 11
         mark = m[1]
@@ -486,7 +537,7 @@ class Side:
 
     def __init__(self, text: str):
         lines, self.types = body(text)
-        self.chart = Chart(lines)
+        self.chart = Chart(lines, mortal(text, mortal_today()))
         for node in self.chart.nodes:
             if node[0] == "switch":
                 node[1] = "|".join(spelled(part) for part in node[1].split("|")) if "|" not in node[1].split("|", 1)[0] else node[1]
@@ -515,9 +566,13 @@ class Side:
         if NUMBER.match(value):
             n = int(value, 0)
             return str(n) if kind not in RANGE or RANGE[kind][0] <= n <= RANGE[kind][1] else f"({kind}){value}"
-        if kind in ("s32", "double") or kind.endswith("*") or self.types.get(value) == kind or value.startswith(f"({kind})"):
+        if kind.endswith("*") or self.types.get(value) == kind or value.startswith(f"({kind})") or kind == "s32" and self.signed(value):
             return value
         return f"({kind}){bracket(value)}"
+
+    def signed(self, value: str) -> bool:
+        """Is it an s32 by the types of its variables? Of a field nobody knows it here."""
+        return all(self.types.get(word) in ("s8", "u8", "s16", "u16", "s32") for word in WORD.findall(re.sub(r"\((?:s8|u8|s16|u16|s32)\)", "", value)))
 
 
 def bracket(e: str) -> str:
@@ -525,7 +580,13 @@ def bracket(e: str) -> str:
 
 
 def calls(text: str) -> bool:
-    return bool(re.search(r"(?!(?:sizeof|strlen|fabs)\b)\b[A-Za-z_]\w*\(|\bnew\b|\bdelete\b", text))
+    """Does it do something besides giving a value? A variable that is set counts as well."""
+    return bool(WRITES.search(re.sub(r"^\w+ (?:[-+*/|&^%]|<<|>>)?= |^\w+(?:\+\+|--)$", "", text))) or bool(re.search(r"(?!(?:sizeof|strlen|fabs)\b)\b[A-Za-z_]\w*\(|\bnew\b|\bdelete\b", text))
+
+
+def written(text: str) -> set[str]:
+    """The variables that a step or a condition sets, anywhere in it"""
+    return {name for found in WRITES.findall(text) for name in found if name}
 
 
 def reads(text: str, types: dict[str, str]) -> bool:
@@ -538,13 +599,14 @@ def put(text: str, env: dict[str, str]) -> str:
     """`text` with the values that the variables hold"""
     if not env:
         return text
-    m = re.match(r"(\w+)((?:\+\+|--| (?:[-+*/|&^%]|<<|>>)?=).*)$", text)
+    m = re.match(r"(\w+)((?:\+\+|--| (?:[-+*/|&^%]|<<|>>)?=(?!=)).*)$", text)
     own, rest = (m[1], m[2]) if m else ("", text)            # the variable that is set is no value
     return spelled(own + WORD.sub(lambda m: bracket(env[m[0]]) if m[0] in env else m[0], rest))
 
 
-def known(text: str, facts: frozenset) -> bool | None:
-    """The answer to a condition, if the numbers or the conditions passed before give it."""
+def known(text: str, facts: frozenset, types: dict[str, str] = {}) -> bool | None:  # noqa: B006
+    """The answer to a condition, if the numbers or the conditions passed before give it. Numbers are only put in order for whole numbers whose
+    type is known, and where the type can hold them; of anything else two small numbers are told apart."""
     a, mark, b = (split(text, (" == ", " < ")) or ["", "", ""])[:3]
     mark = mark.strip()
     if NUMBER.match(a) and NUMBER.match(b):
@@ -560,12 +622,17 @@ def known(text: str, facts: frozenset) -> bool | None:
         return False
     number, other = (a, b) if NUMBER.match(a) else (b, a)
     if NUMBER.match(number):
-        n = int(number, 0)
+        n, kind = int(number, 0), types.get(other) or (m[1] if (m := re.match(r"\((\w+)\)(?:\w+'*|\(.*\))$", other)) else "")
+        fits = RANGE.get(kind, (0, RANGE["s32"][1]) if kind == "u32" else SMALL)
+        if not fits[0] <= n <= fits[1]:
+            return None
         for fact, answer in facts:
             c, sign, d = (split(fact, (" == ", " < ")) or ["", "", ""])[:3]
             sign = sign.strip()
             if NUMBER.match(c if d == other else d) and other in (c, d) and c != d:
                 m = int(c if d == other else d, 0)
+                if not fits[0] <= m <= fits[1] or sign == "<" and fits is SMALL:
+                    continue
                 low, high = -2 ** 40, 2 ** 40
                 if sign == "==" and answer:
                     low = high = m
@@ -599,18 +666,25 @@ def sorted_test(text: str) -> str:
     a, b = spelled(a), spelled(b)
     if mark == " == " and NUMBER.match(b) and (m := re.match(r"(.+) ([-+]) (\d+)$", a)) and closes(m[1]):         # n + 1 == 1
         a, b = m[1], str(int(b, 0) - int(m[2] + m[3]))
-    return f"{a}{mark}{b}" if mark != " == " else " == ".join(sorted((a, b)))
+    return f"{a}{mark}{b}" if mark != " == " or calls(a) and calls(b) else " == ".join(sorted((a, b)))
 
 
-def differs(old: str, new: str, renamed: dict[str, str] = {}) -> str:  # noqa: B006
+def differs(old: str, new: str, renamed: dict[str, str] = {}, most: int = 0) -> str:  # noqa: B006
     """The first two steps that are not alike; "" if every path does the same."""
     if renamed:
         old, new = (WORD.sub(lambda m: renamed.get(m[0], m[0]), text) for text in (old, new))
+    old, new = (re.sub(r'"(?:[^"\\]|\\.)*"', lambda m: f'"{zlib.crc32(m[0].encode()):08x}"', text) for text in (old, new))       # no `//` in them, and no spaces
     sides = Side(old), Side(new)
     types = sides[0].types | sides[1].types
     nodes = [side.chart.nodes for side in sides]
     todo, seen = [((sides[0].chart.start, sides[1].chart.start), ({}, {}), frozenset())], set()
+    origins: list = []                      # for each of `todo` the state that it comes from, and which text went there alone
+    alone: tuple[dict, dict] = {}, {}       # state -> the next ones, where only the first or only the second text took a step
+    key = mover = None
     while todo:
+        origins += [(key, mover)] * (len(todo) - len(origins))
+        origin, last = origins.pop()
+        mover = None
         at, envs, facts = todo.pop()
         at = tuple(side.chart.follow(n) for side, n in zip(sides, at))
         lives = [side.live[n] for side, n in zip(sides, at)]
@@ -620,11 +694,13 @@ def differs(old: str, new: str, renamed: dict[str, str] = {}) -> str:  # noqa: B
         for name in [k for k, v in envs[0].items() if envs[1].get(k) == v and not NUMBER.match(v)]:
             if not any(name in WORD.findall(v) for env in envs for v in env.values()) and not any(name in WORD.findall(f[0]) for f in facts):
                 envs = tuple({k: v for k, v in env.items() if k != name} for env in envs)
-        key = at, *(tuple(sorted(env.items())) for env in envs), facts
+        key = at, *(tuple(sorted(env.items())) for env in envs), facts, last
+        if last is not None:
+            alone[last].setdefault(origin, []).append(key)
         if key in seen:
             continue
         seen.add(key)
-        if len(seen) > MOST:
+        if len(seen) > (most or MOST):
             return "too many paths"
         here = [nodes[n][at[n]] for n in (0, 1)]
         texts = [tuple(put(part, envs[n]) if i == 0 or here[n][0] != "switch" else part for i, part in enumerate(here[n][1].split("|") if here[n][0] == "switch" else [here[n][1]]))
@@ -634,15 +710,15 @@ def differs(old: str, new: str, renamed: dict[str, str] = {}) -> str:  # noqa: B
                 texts[n] = (sorted_test(texts[n][0]),)
         # a condition whose answer is known
         moved = False
-        for n in (0, 1):
-            if here[n][0] == "if" and (answer := known(texts[n][0], facts)) is not None:
-                go = list(at)
+        for n in (1, 0) if last == 0 else (0, 1):                   # in turn: two that go round for ever do so side by side
+            if here[n][0] == "if" and (answer := known(texts[n][0], facts, types)) is not None:
+                go, mover = list(at), n
                 go[n] = here[n][2][0 if answer else 1]
                 todo.append((tuple(go), envs, facts))
                 moved = True
                 break
             if here[n][0] == "switch" and NUMBER.match(texts[n][0]):
-                go = list(at)
+                go, mover = list(at), n
                 names = {int(name, 0): to for name, to in zip(texts[n][1:], here[n][2][1:]) if NUMBER.match(name)}
                 go[n] = names.get(int(texts[n][0], 0), here[n][2][0])
                 todo.append((tuple(go), envs, facts))
@@ -660,7 +736,7 @@ def differs(old: str, new: str, renamed: dict[str, str] = {}) -> str:  # noqa: B
             for answer in (True, False):
                 todo.append(((here[0][2][0 if answer else 1], here[1][2][0 if answer else 1]), envs, facts | {(texts[0][0], answer)} if sure else forget(facts, envs, None, types)[0]))
                 if not sure:
-                    todo[-1] = (todo[-1][0], *forget(facts, envs, None, types)[::-1])
+                    todo[-1] = (todo[-1][0], *without(written(texts[0][0]), *forget(facts, envs, None, types), types)[::-1])
             continue
         if alike and here[0][0] == "switch":
             for (one, two), found in zip(zip(here[0][2], here[1][2]), cases(texts[0])):
@@ -673,7 +749,7 @@ def differs(old: str, new: str, renamed: dict[str, str] = {}) -> str:  # noqa: B
                 value = sides[n].kept(quiet[0], value)
                 if len(value) <= LONGEST:
                     env = {k: v for k, v in envs[n].items() if k != quiet[0]} | ({quiet[0]: value} if value != quiet[0] else {})
-                    go = list(at)
+                    go, mover = list(at), n
                     go[n] = here[n][2][0]
                     todo.append((tuple(go), (env, envs[1]) if n == 0 else (envs[0], env), facts))
                     moved = True
@@ -684,15 +760,14 @@ def differs(old: str, new: str, renamed: dict[str, str] = {}) -> str:  # noqa: B
             m = re.match(r"(\w+)(?:\+\+|--| [-+*/|&^]?= )", here[0][1])
             own = m[1] if m and m[1] in types else None
             facts, envs = forget(facts, envs, own, types, wide=own is None or calls(here[0][1]))
-            if own:
-                envs = tuple({k: v for k, v in env.items() if k != own} for env in envs)
+            facts, envs = without(written(here[0][1]) | ({own} if own else set()), facts, envs, types)
             todo.append(((here[0][2][0], here[1][2][0]), envs, facts))
             continue
         # a condition that only one of them asks
         for n in (0, 1):
             if here[n][0] == "if" and not calls(texts[n][0]) and (n == 0 or not re.search(r"->|\[|\*\(|\*\w", texts[n][0])):
                 for answer in (True, False):
-                    go = list(at)
+                    go, mover = list(at), n
                     go[n] = here[n][2][0 if answer else 1]
                     todo.append((tuple(go), envs, facts | {(texts[n][0], answer)}))
                 moved = True
@@ -700,14 +775,37 @@ def differs(old: str, new: str, renamed: dict[str, str] = {}) -> str:  # noqa: B
         for n in (0, 1):
             if not moved and here[n][0] == "switch" and not calls(texts[n][0]) and (n == 0 or not re.search(r"->|\[|\*\(|\*\w", texts[n][0])):
                 for to, found in zip(here[n][2], cases(texts[n])):
-                    if not any(known(f, facts) is (not answer) for f, answer in found):
-                        go = list(at)
+                    if not any(known(f, facts, types) is (not answer) for f, answer in found):
+                        go, mover = list(at), n
                         go[n] = to
                         todo.append((tuple(go), envs, facts | found))
                 moved = True
         if not moved:
             return f"{here[0][0]} {'|'.join(texts[0])}  |  {here[1][0]} {'|'.join(texts[1])}"
+    for n in (0, 1):
+        if back := circle(alone[n]):
+            here = [nodes[k][back[0][k]][1] for k in (0, 1)]
+            return f"the {('old', 'new')[n]} text goes round for ever: {here[0]}  |  {here[1]}"
     return ""
+
+
+def circle(steps: dict):
+    """A state from which these steps lead back to it, or None"""
+    done: set = set()
+    for start in steps:
+        way, on_way = [(start, iter(steps[start]))] if start not in done else [], {start}
+        while way:
+            state, others = way[-1]
+            if (after := next(others, None)) is None:
+                done.add(state)
+                on_way.discard(state)
+                way.pop()
+            elif after in on_way:
+                return after
+            elif after not in done and after in steps:
+                way.append((after, iter(steps[after])))
+                on_way.add(after)
+    return None
 
 
 def cases(texts: tuple[str, ...]) -> list[frozenset]:
@@ -730,6 +828,13 @@ def forget(facts: frozenset, envs: tuple, own: str | None, types: dict[str, str]
         names[value] = f"was{n}'"
         taken.add(names[value])
     return facts, tuple({k: names.get(v, v) for k, v in env.items()} for env in envs)
+
+
+def without(names: set[str], facts: frozenset, envs: tuple, types: dict[str, str]) -> tuple[frozenset, tuple]:
+    """After both have set these variables: nothing is known about them"""
+    for name in sorted(names):
+        facts, envs = forget(facts, envs, name, types, wide=False)
+    return facts, tuple({k: v for k, v in env.items() if k not in names} for env in envs)
 
 
 CALLED = re.compile(r"((?:[A-Za-z_]\w*::)*~?[A-Za-z_]\w*)\(")
