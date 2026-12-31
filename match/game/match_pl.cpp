@@ -17974,6 +17974,7 @@ struct T {
     s32 roll_shot_save(s32, s32, s32, s32, s32, s32);  // fn_00700420
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
+#include "never_set.h"
 #pragma optimize("p", on)
 #pragma pack(1)
 
@@ -18097,6 +18098,7 @@ void MatchPl::kick_toward_top_goal(float accuracy)
         value_51 = result_5;
         *(s32 *)&frame.part_13[1] = result_5;
     } else {
+        NEVER_SET(*(s32 *)&frame.part_3, 0x6d610000);           // a goalkeeper who shoots himself: nobody says if the ball was touched, and it is asked below
         value_51 = *(s32 *)&frame.part_13[1];
     }
     value_2 = 0;

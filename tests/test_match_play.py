@@ -365,7 +365,8 @@ def test_what_ran_only_because_the_trial_of_the_library_called_it_is_named_apart
 def test_a_value_is_forced_only_where_the_original_code_runs():
     """In a function that our C++ replaces, the value would come in the original and not in the build."""
     rows = [pin for pin in play.more_pins() if pin.get("forced")]
-    assert rows and all(set(play.pins_of(json.dumps([pin]))) <= {va for va, level in play.levels().items() if level == "exact"} for pin in rows)
+    exact = {va for va, level in play.levels().items() if level == "exact"}
+    assert rows and all(set(play.pins_of(json.dumps([pin]))) <= exact for pin in rows)
     assert all(pin.get("forced") for pin in play.more_pins() if pin.get("into"))
 
 
@@ -1390,3 +1391,59 @@ def test_the_words_of_a_pin_are_part_of_the_key_of_its_recordings(tmp_path, monk
     assert play.pins_file("one") == before != play.pins_file("two")
     rows = [row | {"why": "other words"}]
     assert play.pins_file("one") != before
+
+
+def test_only_what_judges_is_part_of_the_emulators_rules():
+    """30 December: two lines moved in `main` of same.py, and all 1,008 answers about the texts of that day were void."""
+    text = '"""What it does."""\nBAR = 80\n\n\ndef judge(a):\n    """How."""\n    return a > BAR  # the bar\n\n\ndef main():\n    print(judge(1))\n'
+    assert play.same.judging(text) == play.same.judging(text.replace("What it does", "Else").replace("How.", "So.").replace("the bar", "it").replace("judge(1)", "judge(2)"))
+    assert play.same.judging(text) != play.same.judging(text.replace("80", "81"))
+    assert play.same.judging(text) != play.same.judging(text.replace("a > BAR", "a >= BAR"))
+
+
+def test_a_type_that_only_reads_better_keeps_the_answers_of_the_emulator(monkeypatch):
+    """The emulator asks how wide a result is and whether it is a floating-point number. `Club *` for `u32` voided every answer."""
+    from types import SimpleNamespace
+
+    def name(ret: str) -> str:
+        sound = SimpleNamespace(pops=1, args=["s32"], ecx=False, edx=False, ret=ret)
+        monkeypatch.setattr(play.same.lift, "signatures", lambda: {0x401000: sound})
+        return play.same.rules()
+    monkeypatch.setattr(play.same.lift, "needed", dict)
+    monkeypatch.setattr(play.same, "all_looks", dict)
+    assert name("u32") == name("s32") == name("Club *") and name("s8") == name("u8")
+    assert len({name(t) for t in ("u32", "s16", "s8", "float", "double")}) == 5
+
+
+def test_the_emulator_is_asked_about_what_is_stored_and_a_second_start_goes_on(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(play, "emulator", lambda: "emulator@1")
+    texts, rows, asked = {1: "one", 2: "two", 3: "three"}, {"1:one": {"days@1": "plays"}, "2:two": {"days@1": "plays", play.emulator(): "same"}}, []
+    monkeypatch.setattr(play.match, "load", lambda *a: texts)
+    monkeypatch.setattr(play.Verdicts, "key", staticmethod(lambda va, source: f"{va}:{source}"))
+    monkeypatch.setattr(play, "seen", lambda *a: {key: dict(said) for key, said in rows.items()})
+    monkeypatch.setattr(play, "write_seen", lambda new: (rows.clear(), rows.update(new)))
+
+    def emulated(versions, verdicts, seconds, at_once):
+        for va, [source] in versions.items():
+            if not verdicts.of(va, source, play.emulator()):
+                asked.append(va)
+                verdicts.add({va: source}, "different" if va == 3 else "partly", play.emulator())
+    monkeypatch.setattr(play, "emulated", emulated)
+    play.ask(tmp_path, 60, 3)
+    assert asked == [1, 3] and rows["1:one"] == {"days@1": "plays", play.emulator(): "partly"} and rows["2:two"][play.emulator()] == "same"
+    assert "fn_00000003 different" in capsys.readouterr().out
+    rows["1:one"] = {"days@1": "plays"}
+    play.ask(tmp_path, 60, 3)
+    assert asked == [1, 3] and rows["1:one"][play.emulator()] == "partly"          # the folder still knew it
+
+
+def test_the_rules_of_the_emulator_are_named_once_for_all_functions(monkeypatch, tmp_path):
+    """31 December: a start of `ask` spent more than a minute on that before the first question."""
+    named, texts = [], {va: "text" for va in range(1, 60)}
+    monkeypatch.setattr(play, "emulator", lambda: named.append(1) or "emulator@1")
+    monkeypatch.setattr(play.match, "load", lambda *a: texts)
+    monkeypatch.setattr(play.Verdicts, "key", staticmethod(lambda va, source: f"{va}:{source}"))
+    monkeypatch.setattr(play, "seen", lambda *a: {f"{va}:text": {"emulator@1": "same"} for va in texts})
+    monkeypatch.setattr(play, "write_seen", lambda new: None)
+    play.ask(tmp_path, 60, 1)
+    assert len(named) <= 2

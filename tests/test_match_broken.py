@@ -18,17 +18,42 @@ def test_each_variant_changes_one_operator_of_the_body():
     assert found == broken.variants(SOURCE, 1)
 
 
-def test_only_a_variant_that_the_emulator_tells_apart_counts(monkeypatch):
-    monkeypatch.setattr(broken.play, "compared", lambda va, texts: (va, [(texts[0], "different" if "a1 != 7" in texts[0] else "same")]))
-    assert broken.broken(0x401000, SOURCE) == SOURCE.replace("a1 == 7", "a1 != 7")
-    monkeypatch.setattr(broken.play, "compared", lambda va, texts: (va, [(texts[0], "same")]))
+def test_a_fault_is_planted_whether_or_not_the_emulator_sees_it(monkeypatch):
+    """30 December: only faults that the emulator saw were planted, so the functions that it cannot read were never in the sample."""
+    def compared(*a):
+        raise AssertionError("the emulator has no say in what is planted")
+    monkeypatch.setattr(broken.play, "compared", compared)
+    monkeypatch.setattr(broken.play, "machine_code", lambda sources: {va: text.replace("a1 <= 5", "a1 < 5") for va, text in sources.items()})
+    text = broken.broken(0x401000, SOURCE)
+    assert text in broken.variants(SOURCE, 0x401000) and "a1 <= 5" not in text      # that one gives the same code: it is no fault
+    monkeypatch.setattr(broken.play, "machine_code", lambda sources: {va: "the same" for va in sources})
     assert broken.broken(0x401000, SOURCE) is None
 
 
-def test_a_function_that_differs_already_is_not_broken_on_purpose(monkeypatch):
-    """28 Dec: new rules had cleared the stored answers of the emulator, and nothing was left to break. Now each source is asked about."""
-    monkeypatch.setattr(broken.play, "compared", lambda va, texts: (va, [(texts[0], "different")]))
-    assert broken.broken(0x401000, SOURCE) is None
+@pytest.mark.parametrize("sound, faulty, sees", [("same", "different", True), ("partly", "different", True), ("not checked", "different", True),
+                                                 ("different", "different", False), ("explained", "different", False), ("same", "same", False)])
+def test_the_emulator_catches_only_what_it_does_not_say_of_the_sound_source(monkeypatch, sound, faulty, sees):
+    monkeypatch.setattr(broken.play, "compared", lambda va, texts: (va, [(texts[0], sound if texts[0] == SOURCE else faulty)]))
+    assert broken.emulator_sees(0x401000, SOURCE, "faulty") is sees
+
+
+def test_most_of_the_sample_are_functions_left_to_clean_up():
+    rough = {va: SOURCE.replace("return a1 + 1;", "goto out;") for va in range(100, 140)}
+    picked = broken.sample({va: SOURCE for va in range(100)} | rough, 20, 7)
+    assert len(picked) == len(set(picked)) == 20 and sum(va in rough for va in picked) == 15
+    assert picked == broken.sample({va: SOURCE for va in range(100)} | rough, 20, 7) != broken.sample({va: SOURCE for va in range(100)} | rough, 20, 8)
+
+
+@pytest.mark.parametrize("verdicts, runs, caught", [(["match"], 1, False), (["hybrid-differs"], 1, True), (["screen-differs", "match"], 2, False),
+                                                    (["screen-differs", "screen-differs"], 2, True)])
+def test_a_picture_alone_must_differ_twice(monkeypatch, tmp_path, verdicts, runs, caught):
+    """30 December: a sound build differed in one picture because the machine was busy."""
+    asked = []
+    monkeypatch.setattr(broken, "judged", lambda *a: asked.append(a) or {"verdict": verdicts[len(asked) - 1]})
+    assert broken.differs(tmp_path, "world-national") is caught and len(asked) == runs
+
+
+def test_only_functions_that_played_are_broken(monkeypatch):
     key = broken.play.Verdicts.key
     monkeypatch.setattr(broken.play, "seen", lambda: {key(va, text): {broken.play.dated("save-game"): "plays"}
                                                       for va, text in broken.play.match.load(broken.play.PLAYS, [0x85e960]).items()})
@@ -46,6 +71,8 @@ def test_a_missed_function_goes_to_the_shortest_scenarios_that_reached_it(monkey
 def test_the_copy_of_the_game_goes_once_the_run_is_judged(monkeypatch, tmp_path):
     def play(folder, scenario, seconds):
         (folder / f"run-{scenario}" / "game-hybrid").mkdir(parents=True)
+        (folder / f"run-{scenario}" / "game-hybrid/arial_14.fnt").write_bytes(b"")
+        (folder / f"run-{scenario}" / "game-hybrid/arial_14.fnt").chmod(0o444)
         return {"verdict": "match"}
     monkeypatch.setattr(broken.play, "play", play)
     (tmp_path / "cm0102.exe").write_bytes(b"built")

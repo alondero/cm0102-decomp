@@ -1609,16 +1609,16 @@ s8 T::select_match_squad(s32 opponent, s32 mode)
                 ((T *)*(s32 *)(self + 43))->set_tactic_flag(0x20000);
             }
         }
+    go_on_15:;
+        ((T *)*(s32 *)(self + 43))->set_tactic_flag(2048);
+    go_on_16:;
+        ((T *)*(s32 *)(self + 43))->set_tactic_flag(0x2000);
+    done:;
+        return result;
+    otherwise:;
+        ((T *)*(s32 *)(self + 43))->set_tactic_flag(0x10000);
+        goto go_on_15;
     }
-go_on_15:;
-    ((T *)*(s32 *)(self + 43))->set_tactic_flag(2048);
-go_on_16:;
-    ((T *)*(s32 *)(self + 43))->set_tactic_flag(0x2000);
-done:;
-    return result;
-otherwise:;
-    ((T *)*(s32 *)(self + 43))->set_tactic_flag(0x10000);
-    goto go_on_15;
 }
 
 // fn_006ddab0 plays
