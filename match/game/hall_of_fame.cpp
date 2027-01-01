@@ -253,7 +253,7 @@ s32 HallOfFame::add_nation_entry(Person *person, s32 nation, s32 score)
 
 // fn_005ef5e0 plays
 struct T {
-    u32 add_category_entry(s8, s32, u32);  // fn_005ef5e0
+    u32 add_category_entry(s8, Person *, u32);  // fn_005ef5e0
 };
 struct Held70 { s8 name[50]; s8 other[50]; s32 time; u32 stamp; s32 key; Date date; Held70() {} ~Held70() {} };
 struct Half { s8 text[50]; };
@@ -264,7 +264,7 @@ namespace here {
 }
 void before() {}
 
-u32 T::add_category_entry(s8 category, s32 person, u32 score)
+u32 T::add_category_entry(s8 category, Person *person, u32 score)
 {
     struct Frame {
         u8 unused[4];
@@ -283,16 +283,16 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
         s32 table = (s32)this + category * 0x2ee0;
         s32 last_entry = table + 0x2e68;
         if (score > 0 && score > *(u32 *)(last_entry + 104)) {
-            format_person_name((Person *)person, frame.out, 200, 1);
+            format_person_name(person, frame.out, 200, 1);
             fn_009466d0((char *)&category_record, frame.out, 50);
-            club = ((Person *)person)->club;
+            club = person->club;
             *(s8 *)((u8 *)&category_record + 49) = 0;
             if (club != 0) {
                 format_team_name(club, 0, frame.out_name, 200, 1, 1);
             } else {
                 *(s8 *)(u8 (*)[200])(s32)frame.out_name = 0;
             }
-            Club *club_2 = (Club *)((Person *)person)->national_job_nation;
+            Club *club_2 = (Club *)person->national_job_nation;
             if (club_2 != 0) {
                 format_team_name(club_2, 0, frame.text_cc, 200, 1, 1);
                 value = *(s8 *)(u8 (*)[200])(s32)frame.text_cc;

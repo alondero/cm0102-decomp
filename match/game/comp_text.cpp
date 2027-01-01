@@ -52,7 +52,7 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
             if (stage_index == value) {
                 stage = (s32)self->comp;
             } else {
-                stage = *(s32 *)((s32)((League *)(*(s32 *)((s32)self + 1282)))->child_stages + stage_index * 4);
+                stage = *(s32 *)((s32)self->comp->child_stages + stage_index * 4);
             }
             if (((V80_0 *)stage)->call(club) != 0) {
                 s32 value_2 = (u32)new New0;

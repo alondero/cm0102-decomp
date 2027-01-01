@@ -644,26 +644,26 @@ struct T {
 
 fn_0041d240::~fn_0041d240()
 {
-    u8 *self = (u8 *)this;
+    Cup *self = (Cup *)this;
     char *child;
-    u32 block_pointer = (u32)((Cup *)self)->entrants;
+    u32 block_pointer = (u32)self->entrants;
     if (block_pointer != 0) {
         free_memory(block_pointer);
     }
-    block_pointer = (u32)((Cup *)self)->round_table;
+    block_pointer = (u32)self->round_table;
     if (block_pointer != 0) {
         free_memory(block_pointer);
     }
-    if (((Cup *)self)->round_ties != 0) {
-        for (s32 index = 0; index < ((Cup *)self)->round_count; index++) {
-            block_pointer = ((u32 *)((Cup *)self)->round_ties)[index];
+    if (self->round_ties != 0) {
+        for (s32 index = 0; index < self->round_count; index++) {
+            block_pointer = ((u32 *)self->round_ties)[index];
             if (block_pointer != 0) {
                 free_memory(block_pointer);
             }
         }
-        free_memory((u32)((Cup *)self)->round_ties);
+        free_memory((u32)self->round_ties);
     }
-    child = (char *)((Cup *)self)->statistics;
+    child = (char *)self->statistics;
     if (child != 0) {
         ((T *)child)->fn_0049f450();
         delete_object((s32)child);

@@ -444,10 +444,10 @@ struct T {
 
 void T::get_popup_position(s32 out_x, s32 out_y)
 {
-    s32 self = (s32)this;
+    Area *self = (Area *)this;
     u8 unused[256];
     u8 unused_2[256];
-    if (((Area *)self)->field_20e == -1) {
+    if (self->field_20e == -1) {
         {
             u8 file_name[256];
             u8 file_type[256];
@@ -458,42 +458,42 @@ void T::get_popup_position(s32 out_x, s32 out_y)
         }
         return;
     }
-    if (((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_7a != -1 && *(s16 *)(((Area *)self)->field_204 + ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_7a * 3057 + 526) != -1 && (*(s32 *)(((Area *)self)->field_204 + ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_7a * 3057 + 24) & 256) == 0) {
-        if (((Area *)self)->bottom + ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_14 - ((Area *)self)->top < 600) {
-            *(s32 *)out_y = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_14;
+    if (((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_7a != -1 && *(s16 *)(self->field_204 + ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_7a * 3057 + 526) != -1 && (*(s32 *)(self->field_204 + ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_7a * 3057 + 24) & 256) == 0) {
+        if (self->bottom + ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_14 - self->top < 600) {
+            *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_14;
         } else {
-            *(s32 *)out_y = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_1c + ((Area *)self)->top - ((Area *)self)->bottom > 0 ? ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_1c + ((Area *)self)->top - ((Area *)self)->bottom : 0;
+            *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->top - self->bottom > 0 ? ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->top - self->bottom : 0;
         }
-        if (((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(*(s16 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 122) * 3057 + *(s32 *)(self + 516) + 526) * 396))->field_18 < *(s32 *)(((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_7a * 3057 + ((Area *)self)->field_204)) {
-            *(s32 *)out_x = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_18 + 3;
+        if (((AreaLine *)((s32)self->rows + *(s16 *)(((AreaLine *)(*(s32 *)((s32)self + 520) + *(s16 *)((s32)self + 526) * 396))->field_7a * 3057 + self->field_204 + 526) * 396))->field_18 < *(s32 *)(((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_7a * 3057 + self->field_204)) {
+            *(s32 *)out_x = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_18 + 3;
             return;
         }
-        *(s32 *)out_x = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_10 + (s32)((Area *)self)->left - (s32)((Area *)self)->right - 3;
+        *(s32 *)out_x = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_10 + (s32)self->left - (s32)self->right - 3;
         return;
     }
-    if ((((Area *)self)->flags & 256) != 0) {
-        if (((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_1c + ((Area *)self)->bottom - ((Area *)self)->top + 3 < 600) {
-            *(s32 *)out_y = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_1c + 3;
+    if ((self->flags & 256) != 0) {
+        if (((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->bottom - self->top + 3 < 600) {
+            *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + 3;
         } else {
-            *(s32 *)out_y = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_14 + ((Area *)self)->top - ((Area *)self)->bottom - 3;
+            *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_14 + self->top - self->bottom - 3;
         }
-        if (((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_10 <= 400) {
-            *(s32 *)out_x = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_10;
+        if (((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_10 <= 400) {
+            *(s32 *)out_x = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_10;
             return;
         }
-        *(s32 *)out_x = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_18 + (s32)((Area *)self)->left - (s32)((Area *)self)->right;
+        *(s32 *)out_x = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_18 + (s32)self->left - (s32)self->right;
         return;
     }
-    if ((((Area *)self)->bottom + ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_14 - ((Area *)self)->top < 600 || (((Area *)self)->flags & (u32)fn_00800000) != 0) && (((Area *)self)->flags & 0x400000) == 0) {
-        *(s32 *)out_y = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_14;
+    if ((self->bottom + ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_14 - self->top < 600 || (self->flags & (u32)fn_00800000) != 0) && (self->flags & 0x400000) == 0) {
+        *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_14;
     } else {
-        *(s32 *)out_y = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_1c + ((Area *)self)->top - ((Area *)self)->bottom > 0 ? ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_1c + ((Area *)self)->top - ((Area *)self)->bottom : 0;
+        *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->top - self->bottom > 0 ? ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->top - self->bottom : 0;
     }
-    if ((((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_10 <= 400 || (((Area *)self)->flags & 0x200000) != 0) && (((Area *)self)->flags & 0x100000) == 0) {
-        *(s32 *)out_x = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_18 + 3;
+    if ((((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_10 <= 400 || (self->flags & 0x200000) != 0) && (self->flags & 0x100000) == 0) {
+        *(s32 *)out_x = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_18 + 3;
         return;
     }
-    *(s32 *)out_x = ((AreaLine *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396))->field_10 + (s32)((Area *)self)->left - (s32)((Area *)self)->right - 3;
+    *(s32 *)out_x = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_10 + (s32)self->left - (s32)self->right - 3;
 }
 
 // fn_00403a70 exact

@@ -8698,7 +8698,7 @@ struct T {
     void clear_fine_flag(s32);  // fn_005a5960
     void drop_extra_duty(s32, s32);  // fn_00690730
     void remove_from_staff(s32, s32);  // fn_00690890
-    void remove_manager(s32, s8, s8, s32);  // fn_0069b790
+    void remove_manager(Club *, s8, s8, s32);  // fn_0069b790
     void announce_manager_exit(s32, s8, s8, s32, s8);  // fn_006a1b00
     void answer_all_news(s32, s32);  // fn_007874b0
     void clear_complaint(s32);  // fn_008674e0
@@ -8707,24 +8707,24 @@ struct T {
     void record_manager_change(s32, s32, s32);  // fn_00869aa0
 };
 
-void T::remove_manager(s32 club, s8 reason, s8 detail, s32 keep_confidence)
+void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
 {
     s32 self = (s32)this;
     s8 value;
-    s32 person = (s32)((Club *)club)->manager;
+    s32 person = (s32)club->manager;
     if (person != 0) {
-        if ((s32)((Person *)person)->club == club) {
+        if ((s32)((Person *)person)->club == (s32)club) {
             value = ((Person *)person)->club_job;
         } else {
-            if ((s32)((Person *)person)->national_job_nation != club) {
+            if ((s32)((Person *)person)->national_job_nation != (s32)club) {
                 return;
             }
             value = ((Person *)person)->national_job;
         }
-        if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-            ((T *)*(s32 *)news_manager)->answer_all_news(person, club);
+        if (is_managed_by_human((s32)club, 1, 1, 0, 0) != 0) {
+            ((T *)*(s32 *)news_manager)->answer_all_news(person, (s32)club);
         }
-        if (is_human_club(club) != 0) {
+        if (is_human_club((s32)club) != 0) {
             {
                 u8 text[8];
                 ((T *)(person + 41))->copy_date((u32)text, (u32)game_date);
@@ -8736,40 +8736,40 @@ void T::remove_manager(s32 club, s8 reason, s8 detail, s32 keep_confidence)
             }
         }
         if (value >= 12 && (value <= 13 || value == 15)) {
-            ((T *)self)->drop_extra_duty(person, club);
-            ((T *)self)->remove_from_staff(person, club);
-            if (is_human_club(club) == 0) {
+            ((T *)self)->drop_extra_duty(person, (s32)club);
+            ((T *)self)->remove_from_staff(person, (s32)club);
+            if (is_human_club((s32)club) == 0) {
                 ((T *)*(s32 *)contract_manager_2)->clear_first_contract(person);
             }
             if (reason != 3) {
-                ((T *)self)->announce_manager_exit(person, reason, detail, club, 2);
+                ((T *)self)->announce_manager_exit(person, reason, detail, (s32)club, 2);
             }
             if (keep_confidence == 0) {
-                ((ClubBoardStanding *)(*(s32 *)club * 73 + *(s32 *)self))->confidence_rating = 3500;
+                ((ClubBoardStanding *)(club->id * 73 + (s32)((ManagerManager *)self)->club_records))->confidence_rating = 3500;
             }
         } else {
-            ((T *)self)->remove_from_staff(person, club);
-            if (is_human_club(club) == 0) {
+            ((T *)self)->remove_from_staff(person, (s32)club);
+            if (is_human_club((s32)club) == 0) {
                 ((T *)*(s32 *)contract_manager_2)->clear_first_contract(person);
             }
             if (reason != 3) {
-                ((T *)self)->announce_manager_exit(person, reason, detail, club, 3);
+                ((T *)self)->announce_manager_exit(person, reason, detail, (s32)club, 3);
             }
             if (keep_confidence == 0) {
-                ((ClubBoardStanding *)(*(s32 *)club * 73 + *(s32 *)self))->confidence_rating = 3500;
+                ((ClubBoardStanding *)(club->id * 73 + (s32)((ManagerManager *)self)->club_records))->confidence_rating = 3500;
             }
         }
         if (reason == 2) {
-            ((T *)*(s32 *)staff_records)->record_manager_change(person, club, 0);
+            ((T *)*(s32 *)staff_records)->record_manager_change(person, (s32)club, 0);
         } else {
-            ((T *)*(s32 *)staff_records)->record_manager_change(person, club, 2);
+            ((T *)*(s32 *)staff_records)->record_manager_change(person, (s32)club, 2);
         }
         s32 value_2 = *(s32 *)fine_manager;
         if (value_2 != 0) {
-            ((T *)value_2)->clear_fine_flag(club);
+            ((T *)value_2)->clear_fine_flag((s32)club);
         }
-        if (is_human_club(club) == 0) {
-            s32 value_3 = club + 215;
+        if (is_human_club((s32)club) == 0) {
+            s32 value_3 = (s32)club + 215;
             s32 count = 50;
             do {
                 s32 person_2 = *(s32 *)value_3;
@@ -9631,7 +9631,7 @@ void ManagerManager::fix_missing_jobs()
 // fn_0069d1b0 plays
 struct T {
     s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
-    s32 rate_manager_candidate(s32, s32, s32, s8);  // fn_0069d1b0
+    s32 rate_manager_candidate(Person *, Club *, Person *, s8);  // fn_0069d1b0
 };
 struct Held0tc { Date date; u8 rest[0x4]; Held0tc() {} ~Held0tc() {} };
 struct Held10t29 { u8 gap[0x10]; Date date; u8 rest[0x5d]; Held10t29() {} ~Held10t29() {} };
@@ -9640,7 +9640,7 @@ extern "C" double pow(double, double);
 #pragma optimize("p", on)
 void before() {}
 
-s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
+s32 T::rate_manager_candidate(Person *person, Club *club, Person *chairman, s8 job)
 {
     u8 whole_frame[32];
     double values[1];
@@ -9726,26 +9726,26 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
     double number_20;
     u32 value_27;
     u32 value_28;
-    if (((Person *)person)->non_player != 0) {
-        if (chairman == 0 || ((Person *)chairman)->non_player == 0) {
-            chairman = (s32)((Club *)club)->chairman;
-            if (chairman == 0 || ((Person *)chairman)->non_player == 0) {
+    if (person->non_player != 0) {
+        if (chairman == 0 || chairman->non_player == 0) {
+            chairman = (Person *)((s32)club->chairman);
+            if (chairman == 0 || chairman->non_player == 0) {
                 chairman = 0;
             }
         }
-        year_of_birth_2 = *(s8 *)&((Person *)person)->year_of_birth;
-        club_job_2 = ((Person *)person)->club_job;
+        year_of_birth_2 = *(s8 *)&person->year_of_birth;
+        club_job_2 = person->club_job;
         if (club_job_2 != 0) {
             value_14 = club_job_2;
         } else {
-            national_job_2 = ((Person *)person)->national_job;
+            national_job_2 = person->national_job;
             value_14 = national_job_2;
             if (national_job_2 == 0) {
                 value_14 = 11;
             }
         }
         if (chairman != 0) {
-            reputation_seen_by_2 = get_reputation_seen_by((Person *)person, (Person *)chairman, 1);
+            reputation_seen_by_2 = get_reputation_seen_by(person, chairman, 1);
         } else {
             Held10t29 held10t29;
             {
@@ -9758,29 +9758,29 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     }
                 }
             }
-            *(s32 *)((u8 *)&held10t29 + 26) = (s32)((Club *)club)->nation;
+            *(s32 *)((u8 *)&held10t29 + 26) = (s32)club->nation;
             *(s32 *)((u8 *)&held10t29 + 105) = 0;
             *(s32 *)((u8 *)&held10t29 + 97) = 0;
             *(s32 *)((u8 *)&held10t29 + 30) = 0;
-            *(s32 *)((u8 *)&held10t29 + 57) = club;
+            *(s32 *)((u8 *)&held10t29 + 57) = (s32)club;
             *(s32 *)&held10t29 = 0;
-            reputation_seen_by_2 = get_reputation_seen_by((Person *)person, (Person *)&held10t29, 1);
+            reputation_seen_by_2 = get_reputation_seen_by(person, (Person *)&held10t29, 1);
         }
-        non_player_3 = ((Person *)person)->non_player;
-        if (non_player_3 != 0 && ((s8)value_14 == 12 || (s8)value_14 == 5) && ((Club *)club)->reputation > 0x109a) {
+        non_player_3 = person->non_player;
+        if (non_player_3 != 0 && ((s8)value_14 == 12 || (s8)value_14 == 5) && club->reputation > 0x109a) {
             reputation_seen_by_2 = non_player_3->current_ability * 25 + reputation_seen_by_2;
             if (non_player_3->world_reputation > 3250) {
                 reputation_seen_by_2 = non_player_3->potential_ability * 5 + reputation_seen_by_2;
             }
         }
-        if ((s32)((Person *)person)->club == club) {
-            if (((Person *)person)->id >= person_count - 16) {
+        if ((s32)person->club == (s32)club) {
+            if (person->id >= person_count - 16) {
                 reputation_seen_by_2 += 100;
             } else {
-                reputation_seen_by_2 += ((Person *)person)->loyalty * ((Person *)person)->loyalty;
+                reputation_seen_by_2 += person->loyalty * person->loyalty;
             }
         }
-        if (does_club_favour_person((Person *)person, (Club *)club) != 0) {
+        if (does_club_favour_person(person, club) != 0) {
             reputation_seen_by_5 = (double)reputation_seen_by_2;
             values[0] = reputation_seen_by_5;
             number_8 = reputation_seen_by_5 * 1.1;
@@ -9791,11 +9791,11 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
             } else {
                 reputation_seen_by_2 = (s32)number_8;
             }
-        } else if (does_club_dislike_person((Person *)person, (Club *)club) != 0) {
+        } else if (does_club_dislike_person(person, club) != 0) {
             number_8 = (double)reputation_seen_by_2 * 0.25;
             reputation_seen_by_2 = (s32)number_8;
         }
-        if (is_favourite_person_of((Person *)person, (Person *)chairman) != 0) {
+        if (is_favourite_person_of(person, chairman) != 0) {
             reputation_seen_by_3 = (double)reputation_seen_by_2;
             values_2[0] = reputation_seen_by_3;
             number_7 = reputation_seen_by_3 * 1.1;
@@ -9806,7 +9806,7 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
             } else {
                 reputation_seen_by_2 = (s32)number_7;
             }
-        } else if (is_disliked_person_of((Person *)person, (Person *)chairman) != 0) {
+        } else if (is_disliked_person_of(person, chairman) != 0) {
             number_7 = (double)reputation_seen_by_2 * 0.25;
             reputation_seen_by_2 = (s32)number_7;
         }
@@ -9814,24 +9814,24 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
         switch ((s32)value_28) {
         case 0:
         case 7:
-            if (((Person *)person)->id < person_count - 16) {
+            if (person->id < person_count - 16) {
                 value_27 = (s8)value_14 - 5;
                 switch ((s32)value_27) {
                 case 7:
                     break;
                 case 11:
                     reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.75);
-                    if ((s32)((Person *)person)->club != club && (s32)((Person *)person)->national_job_nation != club) {
-                        if (((Club *)club)->reputation > 0x1676) {
+                    if ((s32)person->club != (s32)club && (s32)person->national_job_nation != (s32)club) {
+                        if (club->reputation > 0x1676) {
                             reputation_seen_by_2 = -0x2710;
                             return reputation_seen_by_2;
                         }
                     }
                     goto go_on_4;
                 case 8:
-                    if ((s32)((Person *)person)->club != club && (s32)((Person *)person)->national_job_nation != club) {
+                    if ((s32)person->club != (s32)club && (s32)person->national_job_nation != (s32)club) {
                         reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.6);
-                        if (((Club *)club)->reputation > 0x1676) {
+                        if (club->reputation > 0x1676) {
                             reputation_seen_by_2 = -0x2710;
                             return reputation_seen_by_2;
                         }
@@ -9840,9 +9840,9 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.75);
                     goto go_on_4;
                 case 1:
-                    if ((s32)((Person *)person)->club != club && (s32)((Person *)person)->national_job_nation != club) {
+                    if ((s32)person->club != (s32)club && (s32)person->national_job_nation != (s32)club) {
                         reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.6);
-                        if (((Club *)club)->reputation > 0x1676) {
+                        if (club->reputation > 0x1676) {
                             reputation_seen_by_2 = -0x2710;
                             return reputation_seen_by_2;
                         }
@@ -9851,9 +9851,9 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.75);
                     goto go_on_4;
                 case 2:
-                    if ((s32)((Person *)person)->club != club && (s32)((Person *)person)->national_job_nation != club) {
+                    if ((s32)person->club != (s32)club && (s32)person->national_job_nation != (s32)club) {
                         reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.3);
-                        if (((Club *)club)->reputation > 0x1482) {
+                        if (club->reputation > 0x1482) {
                             reputation_seen_by_2 = -0x2710;
                             return reputation_seen_by_2;
                         }
@@ -9862,9 +9862,9 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.5);
                     goto go_on_4;
                 case 10:
-                    if ((s32)((Person *)person)->club != club && (s32)((Person *)person)->national_job_nation != club) {
+                    if ((s32)person->club != (s32)club && (s32)person->national_job_nation != (s32)club) {
                         reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.4);
-                        if (((Club *)club)->reputation > 0x1676) {
+                        if (club->reputation > 0x1676) {
                             reputation_seen_by_2 = -0x2710;
                             return reputation_seen_by_2;
                         }
@@ -9872,9 +9872,9 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     }
                     goto otherwise_4;
                 case 3:
-                    if ((s32)((Person *)person)->club != club && (s32)((Person *)person)->national_job_nation != club) {
+                    if ((s32)person->club != (s32)club && (s32)person->national_job_nation != (s32)club) {
                         reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.475);
-                        if (((Club *)club)->reputation > 0x1482) {
+                        if (club->reputation > 0x1482) {
                             reputation_seen_by_2 = -0x2710;
                             return reputation_seen_by_2;
                         }
@@ -9882,9 +9882,9 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     }
                     goto otherwise_4;
                 case 6:
-                    if ((s32)((Person *)person)->club != club && (s32)((Person *)person)->national_job_nation != club) {
+                    if ((s32)person->club != (s32)club && (s32)person->national_job_nation != (s32)club) {
                         reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.75);
-                        if (((Club *)club)->reputation > 0x1482) {
+                        if (club->reputation > 0x1482) {
                             reputation_seen_by_2 = -0x2710;
                             return reputation_seen_by_2;
                         }
@@ -9893,14 +9893,14 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     break;
                 case 4:
                     reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.2);
-                    if (((Club *)club)->reputation > 3250) {
+                    if (club->reputation > 3250) {
                         reputation_seen_by_2 = -0x2710;
                         return reputation_seen_by_2;
                     }
                     goto go_on_4;
                 default:
                     reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.001);
-                    if (((Club *)club)->reputation <= 0x1676) {
+                    if (club->reputation <= 0x1676) {
                         goto go_on_4;
                     }
                     reputation_seen_by_2 = -0x2710;
@@ -9914,12 +9914,12 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                 reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.6);
                 go_on_4:;
                 if (year_of_birth_2 > 59) {
-                    if (is_human_club((Club *)club) != 0 && ((Club *)club)->reputation > 0x1b58) {
+                    if (is_human_club(club) != 0 && club->reputation > 0x1b58) {
                         number_13 = (double)reputation_seen_by_2 * 0.875;
                         reputation_seen_by_2 = (s32)number_13;
                     } else {
                         reputation_seen_by_4 = (double)reputation_seen_by_2;
-                        if (((Club *)club)->reputation > 0x1c52) {
+                        if (club->reputation > 0x1c52) {
                             number_13 = reputation_seen_by_4 * 0.9;
                             reputation_seen_by_2 = (s32)number_13;
                         } else {
@@ -9927,40 +9927,40 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                             reputation_seen_by_2 = (s32)number_13;
                         }
                     }
-                } else if (year_of_birth_2 < 38 && ((Person *)person)->non_player->world_reputation < 0x109a) {
+                } else if (year_of_birth_2 < 38 && person->non_player->world_reputation < 0x109a) {
                     number_13 = ((double)year_of_birth_2 * 0.05 - 0.95) * (double)reputation_seen_by_2;
                     reputation_seen_by_2 = (s32)number_13;
                 }
-                if (year_of_birth_2 < 45 && ((Club *)club)->reputation < 0x1b58) {
+                if (year_of_birth_2 < 45 && club->reputation < 0x1b58) {
                     value_19 = 50;
-                    ability_gap = ((Person *)person)->non_player->potential_ability - ((Person *)person)->non_player->current_ability;
+                    ability_gap = person->non_player->potential_ability - person->non_player->current_ability;
                     if (ability_gap <= 50) {
                         value_19 = ability_gap;
                     }
                     if (chairman != 0) {
-                        value_18 = ((Person *)chairman)->non_player->patience;
+                        value_18 = chairman->non_player->patience;
                     } else {
                         value_18 = 10;
                     }
                     reputation_seen_by_2 += (s32)(pow((double)value_19, 2.0) * (double)value_18 * 0.1);
                 }
                 if (chairman != 0) {
-                    non_player_5 = ((Person *)person)->non_player;
-                    non_player_6 = ((Person *)chairman)->non_player;
+                    non_player_5 = person->non_player;
+                    non_player_6 = chairman->non_player;
                     attacking_gap = non_player_6->attacking - non_player_5->attacking;
                     number_11 = 1.25 - (double)non_player_6->interference * 0.025;
                     number_12 = number_11 * 100.0;
                     values_3[0] = number_11 * 150.0;
                     reputation_seen_by_2 = (s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((1.0 - fabs((double)attacking_gap) / number_12) * (double)(s32)((double)reputation_seen_by_2 * 1.5)) * (1.0 - fabs((double)(non_player_6->coaching_technique - non_player_5->coaching_technique)) / (number_11 * 250.0))) * (1.0 - fabs((double)(non_player_6->directness - non_player_5->directness)) / number_12)) * (1.0 - fabs((double)(non_player_6->discipline - non_player_5->discipline)) / values_3[0])) * (1.0 - fabs((double)(non_player_6->free_roles - non_player_5->free_roles)) / values_3[0])) * (1.0 - fabs((double)(non_player_6->marking - non_player_5->marking)) / (number_11 * 300.0))) * (1.0 - fabs((double)(non_player_6->offside - non_player_5->offside)) / (number_11 * 300.0))) * (1.0 - fabs((double)(non_player_6->pressing - non_player_5->pressing)) / (number_11 * 200.0))) * (1.0 - fabs((double)(non_player_6->youngsters - non_player_5->youngsters)) / values_3[0]));
                 }
-                non_player_4 = ((Person *)person)->non_player;
+                non_player_4 = person->non_player;
                 coaching_goalkeepers = non_player_4->coaching_goalkeepers;
                 coaching = non_player_4->coaching;
                 judgement = non_player_4->judgement;
                 judging_potential = non_player_4->judging_potential;
                 man_handling = non_player_4->man_handling;
                 motivating = non_player_4->motivating;
-                club_reputation_3 = ((Club *)club)->reputation;
+                club_reputation_3 = club->reputation;
                 if (club_reputation_3 > 0x1c52) {
                     number_15 = (double)non_player_4->tactics * 0.008;
                 } else if (club_reputation_3 > 0x1676) {
@@ -9968,8 +9968,8 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                 } else {
                     number_15 = (double)non_player_4->tactics * 0.002;
                 }
-                value_12 = (Nation *)(((Person *)person)->professionalism - 10);
-                number_6 = (double)(s32)((double)(s32)((double)(s32)(((double)(((Person *)person)->loyalty - 10) * 0.005 + 1.0) * (double)(s32)((number_15 + 1.0) * (double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)coaching_goalkeepers * 0.0008333333333333334 + 1.0) * (double)reputation_seen_by_2) * ((double)coaching * 0.0008333333333333334 + 1.0)) * ((double)judgement * 0.002 + 1.0)) * ((double)judging_potential * 0.002 + 1.0)) * ((double)man_handling * 0.002 + 1.0)) * ((double)motivating * 0.002 + 1.0)))) * ((double)(((Person *)person)->determination - 10) * 0.005 + 1.0)) * ((double)(((Person *)person)->pressure - 10) * 0.005 + 1.0));
+                value_12 = (Nation *)(person->professionalism - 10);
+                number_6 = (double)(s32)((double)(s32)((double)(s32)(((double)(person->loyalty - 10) * 0.005 + 1.0) * (double)(s32)((number_15 + 1.0) * (double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)coaching_goalkeepers * 0.0008333333333333334 + 1.0) * (double)reputation_seen_by_2) * ((double)coaching * 0.0008333333333333334 + 1.0)) * ((double)judgement * 0.002 + 1.0)) * ((double)judging_potential * 0.002 + 1.0)) * ((double)man_handling * 0.002 + 1.0)) * ((double)motivating * 0.002 + 1.0)))) * ((double)(person->determination - 10) * 0.005 + 1.0)) * ((double)(person->pressure - 10) * 0.005 + 1.0));
                 number_4 = (double)(s32)value_12 * 0.005;
                 goto go_on_6;
             }
@@ -9982,32 +9982,32 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
         case 8:
         case 9:
             if (chairman != 0) {
-                reputation_seen_by_2 = (s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((1.0 - fabs((double)(((Person *)chairman)->non_player->attacking - ((Person *)person)->non_player->attacking)) * 0.006666666666666667) * (double)(s32)((double)reputation_seen_by_2 * 1.5)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->coaching_technique - ((Person *)person)->non_player->coaching_technique)) * 0.006666666666666667)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->directness - ((Person *)person)->non_player->directness)) * 0.01)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->discipline - ((Person *)person)->non_player->discipline)) * 0.0044444444444444444)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->free_roles - ((Person *)person)->non_player->free_roles)) * 0.006666666666666667)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->marking - ((Person *)person)->non_player->marking)) * 0.01)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->offside - ((Person *)person)->non_player->offside)) * 0.01)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->pressing - ((Person *)person)->non_player->pressing)) * 0.006666666666666667)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->youngsters - ((Person *)person)->non_player->youngsters)) * 0.004));
+                reputation_seen_by_2 = (s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((1.0 - fabs((double)(chairman->non_player->attacking - person->non_player->attacking)) * 0.006666666666666667) * (double)(s32)((double)reputation_seen_by_2 * 1.5)) * (1.0 - fabs((double)(chairman->non_player->coaching_technique - person->non_player->coaching_technique)) * 0.006666666666666667)) * (1.0 - fabs((double)(chairman->non_player->directness - person->non_player->directness)) * 0.01)) * (1.0 - fabs((double)(chairman->non_player->discipline - person->non_player->discipline)) * 0.0044444444444444444)) * (1.0 - fabs((double)(chairman->non_player->free_roles - person->non_player->free_roles)) * 0.006666666666666667)) * (1.0 - fabs((double)(chairman->non_player->marking - person->non_player->marking)) * 0.01)) * (1.0 - fabs((double)(chairman->non_player->offside - person->non_player->offside)) * 0.01)) * (1.0 - fabs((double)(chairman->non_player->pressing - person->non_player->pressing)) * 0.006666666666666667)) * (1.0 - fabs((double)(chairman->non_player->youngsters - person->non_player->youngsters)) * 0.004));
             }
-            value_12 = (Nation *)(((Person *)person)->professionalism - 10);
-            number_6 = (double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)((Person *)person)->non_player->coaching_goalkeepers * 0.002 + 1.0) * (double)reputation_seen_by_2) * ((double)((Person *)person)->non_player->coaching * 0.002 + 1.0)) * ((double)((Person *)person)->non_player->judgement * 0.0013333333333333333 + 1.0)) * ((double)((Person *)person)->non_player->judging_potential * 0.0013333333333333333 + 1.0)) * ((double)((Person *)person)->non_player->man_handling * 0.0006666666666666666 + 1.0)) * ((double)((Person *)person)->non_player->motivating * 0.0013333333333333333 + 1.0)) * ((double)((Person *)person)->non_player->tactics * 0.002 + 1.0)) * ((double)(((Person *)person)->loyalty - 10) * 0.005 + 1.0)) * ((double)(((Person *)person)->determination - 10) * 0.005 + 1.0)) * ((double)(((Person *)person)->pressure - 10) * 0.005 + 1.0));
+            value_12 = (Nation *)(person->professionalism - 10);
+            number_6 = (double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)person->non_player->coaching_goalkeepers * 0.002 + 1.0) * (double)reputation_seen_by_2) * ((double)person->non_player->coaching * 0.002 + 1.0)) * ((double)person->non_player->judgement * 0.0013333333333333333 + 1.0)) * ((double)person->non_player->judging_potential * 0.0013333333333333333 + 1.0)) * ((double)person->non_player->man_handling * 0.0006666666666666666 + 1.0)) * ((double)person->non_player->motivating * 0.0013333333333333333 + 1.0)) * ((double)person->non_player->tactics * 0.002 + 1.0)) * ((double)(person->loyalty - 10) * 0.005 + 1.0)) * ((double)(person->determination - 10) * 0.005 + 1.0)) * ((double)(person->pressure - 10) * 0.005 + 1.0));
             number_4 = (double)(s32)value_12 * 0.005;
             goto go_on_6;
         case 3:
         case 10:
             if (chairman != 0) {
-                reputation_seen_by_2 = (s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((1.0 - fabs((double)(((Person *)chairman)->non_player->attacking - ((Person *)person)->non_player->attacking)) * 0.006666666666666667) * (double)(s32)((double)reputation_seen_by_2 * 1.5)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->coaching_technique - ((Person *)person)->non_player->coaching_technique)) * 0.01)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->directness - ((Person *)person)->non_player->directness)) * 0.01)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->discipline - ((Person *)person)->non_player->discipline)) * 0.0044444444444444444)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->free_roles - ((Person *)person)->non_player->free_roles)) * 0.006666666666666667)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->marking - ((Person *)person)->non_player->marking)) * 0.01)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->offside - ((Person *)person)->non_player->offside)) * 0.01)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->pressing - ((Person *)person)->non_player->pressing)) * 0.006666666666666667)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->youngsters - ((Person *)person)->non_player->youngsters)) * 0.004));
+                reputation_seen_by_2 = (s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((1.0 - fabs((double)(chairman->non_player->attacking - person->non_player->attacking)) * 0.006666666666666667) * (double)(s32)((double)reputation_seen_by_2 * 1.5)) * (1.0 - fabs((double)(chairman->non_player->coaching_technique - person->non_player->coaching_technique)) * 0.01)) * (1.0 - fabs((double)(chairman->non_player->directness - person->non_player->directness)) * 0.01)) * (1.0 - fabs((double)(chairman->non_player->discipline - person->non_player->discipline)) * 0.0044444444444444444)) * (1.0 - fabs((double)(chairman->non_player->free_roles - person->non_player->free_roles)) * 0.006666666666666667)) * (1.0 - fabs((double)(chairman->non_player->marking - person->non_player->marking)) * 0.01)) * (1.0 - fabs((double)(chairman->non_player->offside - person->non_player->offside)) * 0.01)) * (1.0 - fabs((double)(chairman->non_player->pressing - person->non_player->pressing)) * 0.006666666666666667)) * (1.0 - fabs((double)(chairman->non_player->youngsters - person->non_player->youngsters)) * 0.004));
             }
-            value_12 = (Nation *)(((Person *)person)->professionalism - 10);
-            number_6 = (double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)((Person *)person)->non_player->coaching_goalkeepers * 0.005 + 1.0) * (double)reputation_seen_by_2) * ((double)((Person *)person)->non_player->coaching * 0.005 + 1.0)) * ((double)((Person *)person)->non_player->judgement * 0.0013333333333333333 + 1.0)) * ((double)((Person *)person)->non_player->judging_potential * 0.0013333333333333333 + 1.0)) * ((double)((Person *)person)->non_player->man_handling * 0.0013333333333333333 + 1.0)) * ((double)((Person *)person)->non_player->motivating * 0.0008333333333333334 + 1.0)) * ((double)((Person *)person)->non_player->tactics * 0.004 + 1.0)) * ((double)(((Person *)person)->loyalty - 10) * 0.02 + 1.0)) * ((double)(((Person *)person)->determination - 10) * 0.02 + 1.0)) * ((double)(((Person *)person)->pressure - 10) * 0.02 + 1.0));
+            value_12 = (Nation *)(person->professionalism - 10);
+            number_6 = (double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)person->non_player->coaching_goalkeepers * 0.005 + 1.0) * (double)reputation_seen_by_2) * ((double)person->non_player->coaching * 0.005 + 1.0)) * ((double)person->non_player->judgement * 0.0013333333333333333 + 1.0)) * ((double)person->non_player->judging_potential * 0.0013333333333333333 + 1.0)) * ((double)person->non_player->man_handling * 0.0013333333333333333 + 1.0)) * ((double)person->non_player->motivating * 0.0008333333333333334 + 1.0)) * ((double)person->non_player->tactics * 0.004 + 1.0)) * ((double)(person->loyalty - 10) * 0.02 + 1.0)) * ((double)(person->determination - 10) * 0.02 + 1.0)) * ((double)(person->pressure - 10) * 0.02 + 1.0));
             number_5 = (double)(s32)value_12;
             break;
         case 4:
             if (chairman != 0) {
-                reputation_seen_by_2 = (s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((1.0 - fabs((double)(((Person *)chairman)->non_player->attacking - ((Person *)person)->non_player->attacking)) * 0.002) * (double)(s32)((double)reputation_seen_by_2 * 1.5)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->coaching_technique - ((Person *)person)->non_player->coaching_technique)) * 0.002)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->directness - ((Person *)person)->non_player->directness)) * 0.002)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->discipline - ((Person *)person)->non_player->discipline)) * 0.002)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->free_roles - ((Person *)person)->non_player->free_roles)) * 0.002)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->marking - ((Person *)person)->non_player->marking)) * 0.002)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->offside - ((Person *)person)->non_player->offside)) * 0.002)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->pressing - ((Person *)person)->non_player->pressing)) * 0.002)) * (1.0 - fabs((double)(((Person *)chairman)->non_player->youngsters - ((Person *)person)->non_player->youngsters)) * 0.002));
+                reputation_seen_by_2 = (s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)((1.0 - fabs((double)(chairman->non_player->attacking - person->non_player->attacking)) * 0.002) * (double)(s32)((double)reputation_seen_by_2 * 1.5)) * (1.0 - fabs((double)(chairman->non_player->coaching_technique - person->non_player->coaching_technique)) * 0.002)) * (1.0 - fabs((double)(chairman->non_player->directness - person->non_player->directness)) * 0.002)) * (1.0 - fabs((double)(chairman->non_player->discipline - person->non_player->discipline)) * 0.002)) * (1.0 - fabs((double)(chairman->non_player->free_roles - person->non_player->free_roles)) * 0.002)) * (1.0 - fabs((double)(chairman->non_player->marking - person->non_player->marking)) * 0.002)) * (1.0 - fabs((double)(chairman->non_player->offside - person->non_player->offside)) * 0.002)) * (1.0 - fabs((double)(chairman->non_player->pressing - person->non_player->pressing)) * 0.002)) * (1.0 - fabs((double)(chairman->non_player->youngsters - person->non_player->youngsters)) * 0.002));
             }
-            value_12 = (Nation *)(((Person *)person)->professionalism - 10);
-            number_6 = (double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)((Person *)person)->non_player->judgement * 0.005 + 1.0) * (double)reputation_seen_by_2) * ((double)((Person *)person)->non_player->judging_potential * 0.005 + 1.0)) * ((double)(((Person *)person)->loyalty - 10) * 0.002 + 1.0)) * ((double)(((Person *)person)->determination - 10) * 0.002 + 1.0)) * ((double)(((Person *)person)->pressure - 10) * 0.002 + 1.0));
+            value_12 = (Nation *)(person->professionalism - 10);
+            number_6 = (double)(s32)((double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)person->non_player->judgement * 0.005 + 1.0) * (double)reputation_seen_by_2) * ((double)person->non_player->judging_potential * 0.005 + 1.0)) * ((double)(person->loyalty - 10) * 0.002 + 1.0)) * ((double)(person->determination - 10) * 0.002 + 1.0)) * ((double)(person->pressure - 10) * 0.002 + 1.0));
             number_4 = (double)(s32)value_12 * 0.002;
             goto go_on_6;
         case 5:
-            value_12 = (Nation *)(((Person *)person)->professionalism - 10);
-            number_6 = (double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)((Person *)person)->non_player->physiotherapy * 0.01 + 1.0) * (double)reputation_seen_by_2) * ((double)(((Person *)person)->loyalty - 10) * 0.02 + 1.0)) * ((double)(((Person *)person)->determination - 10) * 0.02 + 1.0)) * ((double)(((Person *)person)->pressure - 10) * 0.02 + 1.0));
+            value_12 = (Nation *)(person->professionalism - 10);
+            number_6 = (double)(s32)((double)(s32)((double)(s32)((double)(s32)(((double)person->non_player->physiotherapy * 0.01 + 1.0) * (double)reputation_seen_by_2) * ((double)(person->loyalty - 10) * 0.02 + 1.0)) * ((double)(person->determination - 10) * 0.02 + 1.0)) * ((double)(person->pressure - 10) * 0.02 + 1.0));
             number_5 = (double)(s32)value_12;
             break;
         }
@@ -10015,32 +10015,32 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
         go_on_6:;
         reputation_seen_by_2 = (s32)(number_6 * (number_4 + 1.0));
         go_on_7:;
-        club_2 = ((Person *)person)->club;
+        club_2 = person->club;
         if (club_2 != 0) {
             nation_3 = club_2->nation;
-            if (nation_3 == ((Club *)club)->nation) {
+            if (nation_3 == club->nation) {
                 goto go_on_8;
             }
         }
-        national_job_nation_2 = (s32)((Person *)person)->national_job_nation;
+        national_job_nation_2 = (s32)person->national_job_nation;
         if (national_job_nation_2 != 0) {
             nation_3 = (Nation *)*(s32 *)(national_job_nation_2 + 83);
-            if (nation_3 == ((Club *)club)->nation) {
+            if (nation_3 == club->nation) {
                 goto go_on_8;
             }
         }
-        nation_3 = ((Person *)person)->nation;
+        nation_3 = person->nation;
         if (nation_3 != 0) {
             go_on_8:;
             value_12 = nation_3;
         }
-        if (((Club *)club)->reputation > 0x128e) {
-            nation_8 = ((Club *)club)->nation;
-            if (nation_8 != 0 && ((Person *)person)->nation != 0 && is_foreign_player((Person *)person, nation_8, 1) != 0) {
-                club_5 = ((Person *)person)->club;
-                if (club_5 == 0 || club_5->nation != ((Club *)club)->nation) {
-                    value_23 = (s32)&((Club *)club)->nation->league_standard;
-                    value_24 = ((Person *)person)->nation->league_standard;
+        if (club->reputation > 0x128e) {
+            nation_8 = club->nation;
+            if (nation_8 != 0 && person->nation != 0 && is_foreign_player(person, nation_8, 1) != 0) {
+                club_5 = person->club;
+                if (club_5 == 0 || club_5->nation != club->nation) {
+                    value_23 = (s32)&club->nation->league_standard;
+                    value_24 = person->nation->league_standard;
                     if (club_5 != 0) {
                         nation_7 = club_5->nation;
                         if (nation_7 != 0) {
@@ -10069,37 +10069,37 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
             }
         }
         go_on_10:;
-        if (is_human_club((Club *)club) != 0) {
-            nation_6 = ((Club *)club)->nation;
-            if (((Person *)person)->nation == nation_6) {
+        if (is_human_club(club) != 0) {
+            nation_6 = club->nation;
+            if (person->nation == nation_6) {
                 value_10 = reputation_seen_by_2 + 2000;
                 number_2 = (double)reputation_seen_by_2 * 1.2;
                 number = (double)value_10;
                 if (number_2 <= number) {
                     number_2 = number;
                 }
-            } else if (is_foreign_player((Person *)person, nation_6, 1) == 0) {
-                club_reputation = ((Club *)club)->reputation;
+            } else if (is_foreign_player(person, nation_6, 1) == 0) {
+                club_reputation = club->reputation;
                 number_2 = (0.75 - (double)club_reputation * 2.5e-05) * (double)reputation_seen_by_2;
             } else {
                 number_2 = (double)reputation_seen_by_2 * 0.35;
             }
             reputation_seen_by_2 = (s32)number_2;
-            if (((Club *)club)->reputation > 0x186a) {
+            if (club->reputation > 0x186a) {
                 if ((s8)value_14 != 12 && (s8)value_14 != 5) {
-                    value = ((Person *)person)->non_player->world_reputation;
+                    value = person->non_player->world_reputation;
                     number_20 = (double)value * 2.5e-05 + 0.5;
-                } else if (is_foreign_player((Person *)person, ((Club *)club)->nation, 1) != 0) {
-                    world_reputation_2 = ((Person *)person)->non_player->world_reputation;
+                } else if (is_foreign_player(person, club->nation, 1) != 0) {
+                    world_reputation_2 = person->non_player->world_reputation;
                     number_20 = (double)world_reputation_2 * 5e-05 + 0.5;
                 } else {
-                    world_reputation_3 = ((Person *)person)->non_player->world_reputation;
+                    world_reputation_3 = person->non_player->world_reputation;
                     number_20 = (double)world_reputation_3 * 2.5e-05 + 0.75;
                 }
                 reputation_seen_by_2 = (s32)(number_20 * (double)reputation_seen_by_2);
             }
-            if (((Person *)person)->id >= person_count - 16) {
-                reputation_seen_by = get_reputation_seen_by((Person *)person, (Person *)chairman, 1);
+            if (person->id >= person_count - 16) {
+                reputation_seen_by = get_reputation_seen_by(person, chairman, 1);
                 if (reputation_seen_by < 0x109a) {
                     reputation_seen_by_2 = 0;
                 } else if (reputation_seen_by < 0x1a5e) {
@@ -10111,15 +10111,15 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                 }
             }
         } else {
-            club_reputation_2 = ((Club *)club)->reputation;
-            if (club_reputation_2 > 0x1c52 && ((Club *)club)->division != 0) {
-                nation_5 = ((Club *)club)->nation;
+            club_reputation_2 = club->reputation;
+            if (club_reputation_2 > 0x1c52 && club->division != 0) {
+                nation_5 = club->nation;
                 if (nation_5 != 0 && nation_5->league_standard > 10) {
-                    club_4 = ((Person *)person)->club;
+                    club_4 = person->club;
                     if (club_4 != 0) {
                         reputation_gap = club_4->reputation - club_reputation_2;
                     } else {
-                        non_player_2 = ((Person *)person)->non_player;
+                        non_player_2 = person->non_player;
                         if (non_player_2 == 0) {
                             reputation_seen_by_2 = -0x2710;
                             return reputation_seen_by_2;
@@ -10128,19 +10128,19 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     }
                     reputation_seen_by_2 += (s16)(s32)((double)reputation_gap * 0.15);
                     if (club_reputation_2 > 0x203a) {
-                        non_player = ((Person *)person)->non_player;
+                        non_player = person->non_player;
                         if (non_player != 0 && non_player->world_reputation < 0x109a) {
-                            if (is_foreign_player((Person *)person, ((Club *)club)->nation, 1) != 0) {
+                            if (is_foreign_player(person, club->nation, 1) != 0) {
                                 reputation_seen_by_2 = -0x2710;
                                 return reputation_seen_by_2;
                             }
-                            club_3 = ((Person *)person)->club;
+                            club_3 = person->club;
                             if (club_3 == 0) {
                                 reputation_seen_by_2 = -0x2710;
                                 return reputation_seen_by_2;
                             }
                             division = club_3->division;
-                            if (division == 0 || division->reputation < ((Club *)club)->division->reputation) {
+                            if (division == 0 || division->reputation < club->division->reputation) {
                                 reputation_seen_by_2 = -0x2710;
                                 return reputation_seen_by_2;
                             }
@@ -10148,20 +10148,20 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     }
                     if (job != 9) {
                         if ((s8)value_14 != 12 && (s8)value_14 != 5) {
-                            world_reputation_5 = ((Person *)person)->non_player->world_reputation;
+                            world_reputation_5 = person->non_player->world_reputation;
                             number_18 = (double)world_reputation_5 * 2.5e-05;
                             number_17 = number_18 + 0.5;
                             number_16 = number_17 * (double)reputation_seen_by_2;
                             reputation_seen_by_2 = (s32)number_16;
-                        } else if (is_foreign_player((Person *)person, ((Club *)club)->nation, 1) != 0) {
-                            world_reputation_6 = ((Person *)person)->non_player->world_reputation;
+                        } else if (is_foreign_player(person, club->nation, 1) != 0) {
+                            world_reputation_6 = person->non_player->world_reputation;
                             number_19 = (double)world_reputation_6;
                             number_18 = number_19 * 5e-05;
                             number_17 = number_18 + 0.5;
                             number_16 = number_17 * (double)reputation_seen_by_2;
                             reputation_seen_by_2 = (s32)number_16;
                         } else {
-                            world_reputation_4 = ((Person *)person)->non_player->world_reputation;
+                            world_reputation_4 = person->non_player->world_reputation;
                             number_17 = (double)world_reputation_4 * 2.5e-05 + 0.75;
                             number_16 = number_17 * (double)reputation_seen_by_2;
                             reputation_seen_by_2 = (s32)number_16;
@@ -10170,8 +10170,8 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                     goto go_on_14;
                 }
             }
-            if (is_foreign_player((Person *)person, ((Club *)club)->nation, 1) != 0 && job != 9) {
-                world_reputation_7 = ((Person *)person)->non_player->world_reputation;
+            if (is_foreign_player(person, club->nation, 1) != 0 && job != 9) {
+                world_reputation_7 = person->non_player->world_reputation;
                 number_19 = (double)world_reputation_7;
                 number_18 = number_19 * 5e-05;
                 number_17 = number_18 + 0.5;
@@ -10180,9 +10180,9 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
             }
         }
         go_on_14:;
-        nation_4 = ((Club *)club)->nation;
+        nation_4 = club->nation;
         if (nation_4 != 0) {
-            language_level = ((T *)player_stats)->get_language_level(person, club, nation_4->first_language, 1);
+            language_level = ((T *)player_stats)->get_language_level((s32)person, (s32)club, nation_4->first_language, 1);
             reputation_seen_by_2 = (s32)(((double)language_level * 0.05 + 0.5) * (double)reputation_seen_by_2);
         }
         if (value_12 != 0) {
@@ -10192,7 +10192,7 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
                 reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.05);
                 return reputation_seen_by_2;
             case 3:
-                nation_2 = ((Club *)club)->nation;
+                nation_2 = club->nation;
                 if (nation_2 != 0) {
                     state_of_development = nation_2->state_of_development;
                     if (state_of_development != 1 && state_of_development != 2) {
@@ -10205,7 +10205,7 @@ s32 T::rate_manager_candidate(s32 person, s32 club, s32 chairman, s8 job)
             case 1:
                 return reputation_seen_by_2;
             case 2:
-                nation = ((Club *)club)->nation;
+                nation = club->nation;
                 if (nation != 0 && nation->state_of_development == 1) {
                     reputation_seen_by_2 = (s32)((double)reputation_seen_by_2 * 0.75);
                     return reputation_seen_by_2;
@@ -14955,14 +14955,14 @@ struct T {
     void post_association_answer_news(s32, s32, s32, s32);  // fn_006aaa90
     void add_manager_criticism_news(s32, s32, s32, s32, s32, s32);  // fn_00758de0
     s8 get_last_official_mark(s32);  // fn_0079d3b0
-    void answer_association_request(s32, s8);  // fn_006a9e60
+    void answer_association_request(Club *, s8);  // fn_006a9e60
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma optimize("p", on)
 void before() {}
 
-void T::answer_association_request(s32 club, s8 request)
+void T::answer_association_request(Club *club, s8 request)
 {
     s16 fixture[40];
     Nation *nation;
@@ -14989,12 +14989,12 @@ void T::answer_association_request(s32 club, s8 request)
     s8 count = 0;
     List list;
     Date date;
-    if (club != 0 && ((Club *)club)->division != 0) {
-        person_6 = ((Club *)club)->manager;
+    if (club != 0 && club->division != 0) {
+        person_6 = club->manager;
         if (person_6 != 0 && person_6->non_player != 0) {
-            if (is_human_club((Club *)club) == 0) {
-                ((ManagerManager *)this)->club_records[((Club *)club)->id].field_0 += 1;
-                s16 reputation = ((Club *)club)->reputation;
+            if (is_human_club(club) == 0) {
+                ((ManagerManager *)this)->club_records[club->id].field_0 += 1;
+                s16 reputation = club->reputation;
                 if (reputation > 3250) {
                     count_limit = 3;
                     limit = 3;
@@ -15009,28 +15009,28 @@ void T::answer_association_request(s32 club, s8 request)
                 }
                 s8 request_2 = request;
                 if (request == 1) {
-                    s32 club_index = ((Club *)club)->id;
+                    s32 club_index = club->id;
                     s8 value_12 = ((ManagerManager *)this)->club_records[club_index].field_0;
                     if (value_12 == count_limit && ((ClubEuropeanStatus *)club_season_states)[club_index].field_4 < -1) {
-                        ((T *)media_manager)->add_manager_criticism_news(club, (s32)((Club *)club)->manager, 4, -1, -1, -1);
+                        ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)club->manager, 4, -1, -1, -1);
                         return;
                     }
                     request_2 = request;
                     if (!(value_12 <= count_limit)) {
-                        if (is_managed_by_human((Club *)club, 0, 1, 0, 0) != 0 || ((ManagerManager *)this)->club_records[((Club *)club)->id].field_0 == (s8)limit + 1) {
-                            ((T *)media_manager)->add_manager_criticism_news(club, (s32)((Club *)club)->manager, 5, -1, -1, (s8)(random_below(3) + 1));
-                            balance = (Finance2 *)finance_manager->get_club_finances((Club *)club);
+                        if (is_managed_by_human(club, 0, 1, 0, 0) != 0 || ((ManagerManager *)this)->club_records[club->id].field_0 == (s8)limit + 1) {
+                            ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)club->manager, 5, -1, -1, (s8)(random_below(3) + 1));
+                            balance = (Finance2 *)finance_manager->get_club_finances(club);
                             if (balance != 0) {
                                 balance->add_expense(0x61a8);
                             }
-                            s32 club_id = ((Club *)club)->id;
+                            s32 club_id = club->id;
                             s32 confidence_change = 250;
                             if (((ClubEuropeanStatus *)club_season_states)[club_id].field_4 < 0) {
                                 confidence_change = (u16)(s8)limit * 250 - (u16)((ManagerManager *)this)->club_records[club_id].field_0;
                             }
                             manager_manager_2 = manager_manager;
                             manager_manager_2->club_records[club_id].confidence_rating += confidence_change;
-                            s32 confidence_ref = (s32)&manager_manager_2->club_records[((Club *)club)->id].confidence_rating;
+                            s32 confidence_ref = (s32)&manager_manager_2->club_records[club->id].confidence_rating;
                             s16 confidence = *(s16 *)confidence_ref;
                             if (confidence < 1) {
                                 confidence_2 = 1;
@@ -15040,30 +15040,30 @@ void T::answer_association_request(s32 club, s8 request)
                                 confidence_2 = confidence;
                             }
                             *(s16 *)confidence_ref = confidence_2;
-                            manager_manager->consider_sacking((Club *)club, 0);
+                            manager_manager->consider_sacking(club, 0);
                             return;
                         }
                         count_limit = limit;
                         request_2 = request;
                     }
                 }
-                s8 requests_made = ((ManagerManager *)this)->club_records[((Club *)club)->id].field_0;
+                s8 requests_made = ((ManagerManager *)this)->club_records[club->id].field_0;
                 if (requests_made == count_limit && request_2 != 5) {
-                    this->post_association_answer_news(club, request, 3, 0);
+                    this->post_association_answer_news((s32)club, request, 3, 0);
                     return;
                 }
                 if (requests_made > count_limit && request_2 != 5) {
-                    this->post_association_answer_news(club, request, 5, 0);
-                    ((ManagerManager *)this)->club_records[((Club *)club)->id].confidence_rating -= 100;
+                    this->post_association_answer_news((s32)club, request, 5, 0);
+                    ((ManagerManager *)this)->club_records[club->id].confidence_rating -= 100;
                     return;
                 }
-                if (is_managed_by_human((Club *)club, 0, 1, 0, 0) != 0) {
+                if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
                     switch (request) {
                     case 2:
-                        club_nation_slot = get_club_nation_slot((Club *)club);
+                        club_nation_slot = get_club_nation_slot(club);
                         year_2 = (&((T *)&game_date)->fn_0054c770(8))->year;
                         ;
-                        ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->fn_0054c770(8).day, year_2, ((Club *)club)->id, (u32)&list, -1, -2, 1);
+                        ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->fn_0054c770(8).day, year_2, club->id, (u32)&list, -1, -2, 1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
                             item = (MatchFixture *)((LinkedList *)&list)->next_item();
@@ -15072,15 +15072,15 @@ void T::answer_association_request(s32 club, s8 request)
                                     if ((*(u16 *)((s32)item + 42) != game_date.day || item->match_year != game_year) && item->home_goals == -1) {
                                         if (item != 0) {
                                             ((ClubRecords2 *)&date)->copy_date((Date *)(u32)&Date(item->match_day, item->match_year));
-                                            person_5 = ((Club *)club)->squad;
+                                            person_5 = club->squad;
                                             for (s32 count_2 = 50; count_2 != 0; count_2--) {
                                                 person_4 = *person_5;
-                                                if (person_4 != 0 && competition_manager->get_international_duty_team(person_4, &date, (Club *)club, text_buffer, 0) != 0) {
+                                                if (person_4 != 0 && competition_manager->get_international_duty_team(person_4, &date, club, text_buffer, 0) != 0) {
                                                     available_count++;
                                                 }
                                                 person_5++;
                                             }
-                                            person_3 = ((Club *)club)->squad;
+                                            person_3 = club->squad;
                                             for (s32 left = 50; left != 0; left--) {
                                                 person_2 = *person_3;
                                                 if (person_2 != 0) {
@@ -15091,28 +15091,28 @@ void T::answer_association_request(s32 club, s8 request)
                                                 }
                                                 person_3++;
                                             }
-                                            if (item->competition != ((Club *)club)->division) {
-                                                this->post_association_answer_news(club, request, 6, 0);
+                                            if (item->competition != club->division) {
+                                                this->post_association_answer_news((s32)club, request, 6, 0);
                                                 return;
                                             }
                                             if (club_nation_slot >= 0 && club_nation_slot < 35) {
                                                 s32 nation_offset = club_nation_slot * 72;
                                                 s16 season_end_date = *(s16 *)((u32)&nation_season_end_dates + nation_offset);
                                                 if (!(season_end_date > 60 ? *(s16 *)((u32)nation_season_end_years + nation_offset) != game_year || season_end_date - 60 >= game_date.day : *(s16 *)((u32)nation_season_end_years + nation_offset) != game_year || game_date.day <= 340)) {
-                                                    this->post_association_answer_news(club, request, 6, 0);
+                                                    this->post_association_answer_news((s32)club, request, 6, 0);
                                                     return;
                                                 }
                                             }
-                                            if (available_count <= 2 && (available_count <= 1 && count <= 4 || ((Club *)club)->reputation <= (s16)(random_below(1250) + 0x128e))) {
-                                                this->post_association_answer_news(club, request, 1, 0);
+                                            if (available_count <= 2 && (available_count <= 1 && count <= 4 || club->reputation <= (s16)(random_below(1250) + 0x128e))) {
+                                                this->post_association_answer_news((s32)club, request, 1, 0);
                                                 return;
                                             }
                                             memcpy((s32 *)fixture, (s32 *)item, 79);
                                             fixture_manager->remove_fixture((Preferences *)item);
-                                            this->post_association_answer_news(club, request, 0, 0);
+                                            this->post_association_answer_news((s32)club, request, 0, 0);
                                             fixture_manager->reschedule_fixture((Preferences *)fixture);
                                             fixture_manager->schedule_fixture((Preferences *)fixture, 1);
-                                            this->post_referee_complaint_news((s32)item, ((Club *)club)->id, available_count);
+                                            this->post_referee_complaint_news((s32)item, club->id, available_count);
                                         }
                                         return;
                                     }
@@ -15125,7 +15125,7 @@ void T::answer_association_request(s32 club, s8 request)
                         game_year_2 = game_year;
                         year = (&((T *)&game_date)->fn_0054cab0(8))->year;
                         ;
-                        ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, year, game_date.day, game_year_2, ((Club *)club)->id, (u32)&list, -1, -2, 1);
+                        ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, year, game_date.day, game_year_2, club->id, (u32)&list, -1, -2, 1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
                             s32 list_item = (s32)((LinkedList *)&list)->previous_item();
@@ -15136,7 +15136,7 @@ void T::answer_association_request(s32 club, s8 request)
                                         s32 official_offset = fixture[23] * 43;
                                         if (officials_2->get_official_rating(official_offset + (s32)officials) < 5.5 && ((T *)officials_2)->get_last_official_mark(official_offset + (s32)officials) < 7) {
                                             if (random_below(200) != 0) {
-                                                this->post_association_answer_news(club, request, 1, ((T *)officials_2)->get_last_official_mark(official_offset + (s32)officials));
+                                                this->post_association_answer_news((s32)club, request, 1, ((T *)officials_2)->get_last_official_mark(official_offset + (s32)officials));
                                                 return;
                                             }
                                             officials_3 = officials;
@@ -15152,8 +15152,8 @@ void T::answer_association_request(s32 club, s8 request)
                                             *(s16 *)(official_offset + (s32)officials + 14) = random_below(5) + (game_year - 27);
                                             *(s16 *)(official_offset + (s32)officials + 12) = random_below(340);
                                             officials_2->clear_official_stats((OfficialProfile *)(official_offset + (s32)officials));
-                                            nation = ((Club *)club)->nation;
-                                            person = ((Club *)club)->manager;
+                                            nation = club->nation;
+                                            person = club->manager;
                                             s32 value_2 = *(s32 *)(*(s32 *)(official_offset + (s32)officials + 8) + 51);
                                             if (nation != 0) {
                                                 Message o_frame_a8(43, 0);
@@ -15165,7 +15165,7 @@ void T::answer_association_request(s32 club, s8 request)
                                             }
                                             return;
                                         }
-                                        this->post_association_answer_news(club, request, 1, ((T *)officials_2)->get_last_official_mark(official_offset + (s32)officials));
+                                        this->post_association_answer_news((s32)club, request, 1, ((T *)officials_2)->get_last_official_mark(official_offset + (s32)officials));
                                         return;
                                     }
                                     list_item = (s32)((LinkedList *)&list)->previous_item();
@@ -15726,20 +15726,20 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     Date fn_0054c5b0(s32);  // add_days_to_date
     void append_item(s32, s32);  // fn_0068d0d0
-    s8 queue_disciplinary_hearing(s32, s8, s8, s8, s8, s8, s8, s8, s16, s8, s32);  // fn_006ab800
+    s8 queue_disciplinary_hearing(Person *, s8, s8, s8, s8, s8, s8, s8, s16, s8, s32);  // fn_006ab800
     void add_manager_criticism_news(s32, s32, s32, s32, s32, s32);  // fn_00758de0
     s8 get_last_official_mark(s32);  // fn_0079d3b0
 };
 
 #pragma optimize("p", on)
-s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b, s8 kind_c, s8 kind_d, s8 kind_e, s8 severity, s16 date_value, s8 mode, s32 official_index)
+s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 kind_b, s8 kind_c, s8 kind_d, s8 kind_e, s8 severity, s16 date_value, s8 mode, s32 official_index)
 {
     ManagerManager *self = (ManagerManager *)((s32)this);
     s8 status_2;
     s32 official = 0;
     Request request;
     request.status = 1;
-    if (person != 0 && (s32)((Person *)person)->player != 0) {
+    if (person != 0 && (s32)person->player != 0) {
         if (official_index > -1) {
             official = officials + official_index * 43;
         }
@@ -15753,7 +15753,7 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
             if (decide_now != 0) {
                 request.status = 0;
             }
-            Club *club = (Club *)((s32)((Person *)person)->club);
+            Club *club = (Club *)((s32)person->club);
             if (club == 0) {
                 request.status = 0;
                 request.amount = -1;
@@ -15783,17 +15783,17 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                         s32 value_2 = 0;
                         if ((s8)(((ClubBoardStanding *)(value_10 * 73 + *(s32 *)(s32)self))->field_40 & 248) > 24) {
                             if (*(s8 *)(club_season_states + value_10 * 6 + 4) < -3 && random_below(5) == 0) {
-                                ((T *)media_manager)->add_manager_criticism_news((s32)club, person, 1, severity, date_value, -1);
+                                ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)person, 1, severity, date_value, -1);
                                 value_2 = 1;
                             } else if ((s8)(((ClubBoardStanding *)(*(s32 *)(s32)club * 73 + *(s32 *)(s32)self))->field_40 & 248) > 40 && random_below(5) == 0) {
-                                ((T *)media_manager)->add_manager_criticism_news((s32)club, person, 3, -1, -1, -1);
+                                ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)person, 3, -1, -1, -1);
                                 value_2 = 1;
                             } else {
                                 value_2 = 0;
                                 if (*(s8 *)(club_season_states + club->id * 6 + 4) > -1) {
                                     value_2 = 0;
                                     if (random_below(5) == 0) {
-                                        ((T *)media_manager)->add_manager_criticism_news((s32)club, person, 2, -1, -1, -1);
+                                        ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)person, 2, -1, -1, -1);
                                         value_2 = 1;
                                     }
                                 }
@@ -15804,7 +15804,7 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                             request.amount = -1;
                             request.reason = -1;
                             ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(2)));
-                            request.id = ((Person *)person)->id;
+                            request.id = person->id;
                             request.a7 = kind_e;
                             request.a8 = severity;
                             request.a3 = kind_a;
@@ -15825,7 +15825,7 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                         if ((s8)value_2 == 0) {
                             s32 result_2 = random_below(1000);
                             if (result_2 == 0) {
-                                ((T *)media_manager)->add_manager_criticism_news((s32)club, person, result_2, -1, -1, -1);
+                                ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)person, result_2, -1, -1, -1);
                             }
                         }
                         s32 value_9 = club->id * 73 + (s32)self->club_records + 64;
@@ -15833,9 +15833,9 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                         if ((s8)(value_8 >> 3) < 32) {
                             *(s8 *)value_9 = (value_8 & 248) + 8 ^ value_8 & 7;
                         }
-                        s32 standing = ((NonPlayer *)(*(s32 *)((s32)manager + 105)))->current_reputation + club->reputation;
-                        Player *player = (Player *)((s32)((Person *)person)->player);
-                        s32 temper = player->dirtiness + player->aggression - ((Person *)person)->professionalism;
+                        s32 standing = manager->non_player->current_reputation + club->reputation;
+                        Player *player = (Player *)((s32)person->player);
+                        s32 temper = player->dirtiness + player->aggression - person->professionalism;
                         if (player->world_reputation > 0x1482) {
                             temper = (s32)((double)temper * 1.5);
                         }
@@ -15848,7 +15848,7 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                             request.status = 0;
                         }
                         if (mode != 3 && request.status == 0) {
-                            s16 value_3 = (((Player *)(*(s32 *)(person + 97)))->aggression * ((Player *)(*(s32 *)(person + 97)))->aggression - ((Person *)person)->professionalism * ((Person *)person)->professionalism + ((Player *)(*(s32 *)(person + 97)))->dirtiness * ((Player *)(*(s32 *)(person + 97)))->dirtiness + (((Player *)(*(s32 *)(person + 97)))->aggression * ((Player *)(*(s32 *)(person + 97)))->aggression - ((Person *)person)->professionalism * ((Person *)person)->professionalism + ((Player *)(*(s32 *)(person + 97)))->dirtiness * ((Player *)(*(s32 *)(person + 97)))->dirtiness) * 4) * 2;
+                            s16 value_3 = (person->player->aggression * person->player->aggression - person->professionalism * person->professionalism + person->player->dirtiness * person->player->dirtiness + (person->player->aggression * person->player->aggression - person->professionalism * person->professionalism + person->player->dirtiness * person->player->dirtiness) * 4) * 2;
                             if (decide_now == 0) {
                                 value_3 -= 0x1770;
                             }
@@ -15896,7 +15896,7 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                             request.reason = -1;
                         }
                         ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(2)));
-                        request.id = ((Person *)person)->id;
+                        request.id = person->id;
                         request.a9 = date_value;
                         request.a8 = severity;
                         request.a7 = kind_e;
@@ -15917,7 +15917,7 @@ s8 T::queue_disciplinary_hearing(s32 person, s8 decide_now, s8 kind_a, s8 kind_b
                 ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(2)));
             }
         }
-        request.id = ((Person *)person)->id;
+        request.id = person->id;
         request.a7 = kind_e;
         request.a9 = date_value;
         request.a8 = severity;

@@ -707,20 +707,20 @@ namespace here {
     s32 fn_0053b620(s8);
 }
 
-u8 __stdcall fn_0085a760(s32 person, s32 club)
+u8 __stdcall fn_0085a760(Person *person, Club *club)
 {
     if (person != 0) {
         if (club != 0) {
-            if (((Person *)person)->id >= person_count) {
-                return ((Person *)person)->player->squad_number;
+            if (person->id >= person_count) {
+                return person->player->squad_number;
             }
-            StaffContracts *contract = contract_manager_2->find_contract((Person *)person);
-            if (contract != 0 && here::fn_0053b620(((Person *)person)->club_job) != 0 && ((s32)contract->club_index == ((Club *)club)->id || &clubs[(s32)contract->club_index] == get_linked_club((Club *)club, 0, 1))) {
+            StaffContracts *contract = contract_manager_2->find_contract(person);
+            if (contract != 0 && here::fn_0053b620(person->club_job) != 0 && ((s32)contract->club_index == club->id || &clubs[(s32)contract->club_index] == get_linked_club(club, 0, 1))) {
                 return contract->field_3a;
             }
-            StaffContracts *loan = contract_manager_2->find_second_contract((Person *)person);
+            StaffContracts *loan = contract_manager_2->find_second_contract(person);
             if (loan != 0) {
-                if ((s32)loan->club_index != ((Club *)club)->id && &clubs[(s32)loan->club_index] != get_linked_club((Club *)club, 0, 1)) {
+                if ((s32)loan->club_index != club->id && &clubs[(s32)loan->club_index] != get_linked_club(club, 0, 1)) {
                     return 0;
                 }
                 return loan->field_3a;

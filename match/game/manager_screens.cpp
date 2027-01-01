@@ -669,9 +669,9 @@ void fn_006ae2a0()
             go_on:;
             if (sort_column == 1) {
                 if (nation_index == -1) {
-                    value_12 = ((NonPlayer *)(*(s32 *)((s32)person + 105)))->world_reputation;
+                    value_12 = person->non_player->world_reputation;
                 } else {
-                    value_12 = ((NonPlayer *)(*(s32 *)((s32)person + 105)))->current_reputation;
+                    value_12 = person->non_player->current_reputation;
                 }
                 if (value_12 < 3750) {
                     value_13 = *(s32 *)person_count - 16;

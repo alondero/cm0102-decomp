@@ -3075,7 +3075,7 @@ s32 fn_007615d0(s16 widget)
         }
         value_42 = row_first_or_usual((u32)screens, widget);
         if (value_42 == 1048) {
-            open_latest_scores_screen(*(s32 *)((u32)page_managers + current_page * 768), ((Fixture *)(*(s32 *)(match_day + 52)))->field_63);
+            open_latest_scores_screen(*(s32 *)((u32)page_managers + current_page * 768), ((MatchDay *)match_day)->live_match->field_63);
             return -4;
         }
         value_41 = row_first_or_usual((u32)screens, widget);

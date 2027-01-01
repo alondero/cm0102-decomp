@@ -152,55 +152,55 @@ struct T {
 
 fn_007e9420::~fn_007e9420()
 {
-    u8 *cup = (u8 *)this;
+    Cup *cup = (Cup *)this;
     char *block;
     League *elem;
     u32 i;
     s32 count;
-    block = (char *)((Cup *)cup)->entrants;
+    block = (char *)cup->entrants;
     if (block != 0) {
         free_memory((s32)block);
     }
-    block = (char *)((Cup *)cup)->round_table;
+    block = (char *)cup->round_table;
     if (block != 0) {
         free_memory((s32)block);
     }
-    block = (char *)((Cup *)cup)->round_ties;
+    block = (char *)cup->round_ties;
     if (block != 0) {
         i = 0;
-        if ((s16)(u16)((Cup *)cup)->round_count > 0) {
+        if ((s16)(u16)cup->round_count > 0) {
             do {
-                elem = (League *)((u32 *)((Cup *)cup)->round_ties)[i];
+                elem = (League *)((u32 *)cup->round_ties)[i];
                 if (elem != 0) {
                     free_memory((s32)elem);
                 }
-                count = (s16)(u16)((Cup *)cup)->round_count;
+                count = (s16)(u16)cup->round_count;
                 i++;
             } while ((s32)i < count);
         }
-        free_memory((u32)((Cup *)cup)->round_ties);
+        free_memory((u32)cup->round_ties);
     }
-    block = (char *)((Cup *)cup)->statistics;
+    block = (char *)cup->statistics;
     if (block != 0) {
         ((T *)block)->fn_0049f450();
         delete_object((s32)block);
     }
-    count = ((Cup *)cup)->current_stage;
+    count = cup->current_stage;
     i = 0;
     if (count >= 0) {
         do {
-            elem = (League *)((Cup *)cup)->stages[i];
+            elem = (League *)cup->stages[i];
             if (elem != 0) {
                 ((V0_0 *)elem)->call(1);
             }
-            count = ((Cup *)cup)->current_stage;
+            count = cup->current_stage;
             i++;
         } while ((s32)i <= count);
     }
-    block = (char *)((Cup *)cup)->stages;
+    block = (char *)cup->stages;
     if (block != 0) {
         free_memory((s32)block);
-        ((Cup *)cup)->stages = 0;
+        cup->stages = 0;
     }
 }
 

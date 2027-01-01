@@ -2307,31 +2307,31 @@ inline s32 low_b(Man *m) { return m->st && m->st->b < 5; }
 inline bool low_c(Man *m) { return m->st != 0 && m->st->a < 5; }
 inline bool low_d(Man *m) { return m->st != 0 && m->st->b < 5; }
 
-void post_friction_news(s32 person, s32 other, s8 kind)
+void post_friction_news(Person *person, Person *other, s8 kind)
 {
     s32 variant;
     Club *club;
-    if (person != 0 && ((Person *)person)->player != 0 && other != 0) {
-        club = ((Person *)person)->club;
+    if (person != 0 && person->player != 0 && other != 0) {
+        club = person->club;
         if (club == 0 || ((T *)news_manager)->fn_007875e0((s32)club) != 0) {
             Message message(3015, 0);
-            ((NewsObject *)&message)->set_value(0, ((Person *)person)->id);
-            ((NewsObject *)&message)->set_value(1, ((Person *)person)->first_name->id);
-            ((NewsObject *)&message)->set_value(2, ((Person *)person)->second_name->id);
-            ((NewsObject *)&message)->set_value(3, ((Person *)person)->common_name->id);
-            ((NewsObject *)&message)->set_value(4, ((Person *)other)->id);
-            ((NewsObject *)&message)->set_value(5, ((Person *)other)->first_name->id);
-            ((NewsObject *)&message)->set_value(6, ((Person *)other)->second_name->id);
-            ((NewsObject *)&message)->set_value(7, ((Person *)other)->common_name->id);
+            ((NewsObject *)&message)->set_value(0, person->id);
+            ((NewsObject *)&message)->set_value(1, person->first_name->id);
+            ((NewsObject *)&message)->set_value(2, person->second_name->id);
+            ((NewsObject *)&message)->set_value(3, person->common_name->id);
+            ((NewsObject *)&message)->set_value(4, other->id);
+            ((NewsObject *)&message)->set_value(5, other->first_name->id);
+            ((NewsObject *)&message)->set_value(6, other->second_name->id);
+            ((NewsObject *)&message)->set_value(7, other->common_name->id);
             ((NewsObject *)&message)->set_value(8, kind);
             if (kind == 0) {
-                if (((Person *)person)->professionalism == 1 && random_below(4) != 0) {
+                if (person->professionalism == 1 && random_below(4) != 0) {
                     variant = 0;
                 } else {
-                    if (((Person *)person)->professionalism < 5 && is_favourite_club((Person *)person, ((Person *)person)->club) != 0 && (variant = random_below(4)) == 0) {
-                    } else if (((Person *)person)->professionalism < 5 && random_below(4) != 0) {
+                    if (person->professionalism < 5 && is_favourite_club(person, person->club) != 0 && (variant = random_below(4)) == 0) {
+                    } else if (person->professionalism < 5 && random_below(4) != 0) {
                         variant = 1;
-                    } else if (((Person *)person)->professionalism > 15 && random_below(4) != 0) {
+                    } else if (person->professionalism > 15 && random_below(4) != 0) {
                         variant = 2;
                     } else {
                         variant = 3;
@@ -2339,12 +2339,12 @@ void post_friction_news(s32 person, s32 other, s8 kind)
                 }
             } else {
                 if (kind == 2) {
-                    if (((Person *)person)->professionalism > 15) {
-                        if (((Person *)other)->professionalism < 5) {
+                    if (person->professionalism > 15) {
+                        if (other->professionalism < 5) {
                             variant = 0;
-                        } else if (low_a((Man *)other)) {
+                        } else if (low_a((Man *)(s32)other)) {
                             variant = 1;
-                        } else if (low_b((Man *)other)) {
+                        } else if (low_b((Man *)(s32)other)) {
                             variant = 2;
                         } else {
                             variant = random_below(3) + 3;
@@ -2357,7 +2357,7 @@ void post_friction_news(s32 person, s32 other, s8 kind)
                 }
             }
             ((NewsObject *)&message)->set_value(9, variant);
-            news_manager->send_to_club((char *)&message, ((Person *)person)->club);
+            news_manager->send_to_club((char *)&message, person->club);
         }
     }
 }

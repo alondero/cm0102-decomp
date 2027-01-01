@@ -1193,7 +1193,7 @@ struct T {
     s8 get_injury_state(s32);  // fn_0062c400
     s32 get_current_injury(s32);  // fn_0062ed70
     void append_item(s32, s32);  // fn_0068d0d0
-    s32 select_national_squad(s32, s8, s32, s32, s32);  // fn_0076c120
+    s32 select_national_squad(Nation *, s8, s32, ScheduledMatch *, s32);  // fn_0076c120
     void get_squad_limits(s32, s32, s32, s32);  // fn_0076d430
     void release_overage_youths(s32);  // fn_0076d880
     s32 can_change_squad(s32, s32, s32, s32, s32, s32);  // fn_0076db00
@@ -1208,7 +1208,7 @@ struct T {
 #pragma optimize("p", on)
 inline void *operator new(unsigned int, void *place) { return place; }
 
-s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, s32 is_forced)
+s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, ScheduledMatch *fixture, s32 is_forced)
 {
     u8 whole_frame[2160];
     u8 record_ca[16];
@@ -1316,7 +1316,7 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
     s32 competition_id_2;
     s8 stage_kind;
     s32 value_67;
-    nation_id = ((Nation *)nation)->id;
+    nation_id = nation->id;
     count = 0;
     min_reputation = -1;
     max_reputation = 0x2711;
@@ -1324,8 +1324,8 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
     if (nation_id == AUSTRALIA) {
         if (fixture != 0) {
             value_67 = friendly_manager;
-            if (value_67 == 0 || ((T *)value_67)->is_friendly_club_valid((s32)((ScheduledMatch *)fixture)->competition) == 0) {
-                competition_id_2 = *(s32 *)(s32)((ScheduledMatch *)fixture)->competition;
+            if (value_67 == 0 || ((T *)value_67)->is_friendly_club_valid((s32)fixture->competition) == 0) {
+                competition_id_2 = *(s32 *)(s32)fixture->competition;
                 if (competition_id_2 != OCEANIA_NATIONS_CUP) {
                     if (competition_id_2 == CONFEDERATIONS_CUP) {
                         min_reputation = 2750;
@@ -1333,7 +1333,7 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                         goto go_on;
                     }
                     if (competition_id_2 == *(s32 *)WORLD_CUP_OCEANIA_QUALIFYING_SECTION) {
-                        stage_kind = ((ScheduledMatch *)fixture)->field_42;
+                        stage_kind = fixture->field_42;
                         max_reputation = 0x2328;
                         if (stage_kind == 1) {
                             max_reputation = 0x1f40;
@@ -1362,21 +1362,21 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
     }
     go_on:;
     if (team_type == 1) {
-        team = get_national_team(nation);
+        team = get_national_team((s32)nation);
         squad_mask = 8;
         is_youth = 1;
     } else {
         if (team_type == 0) {
-            team = get_national_team(nation);
+            team = get_national_team((s32)nation);
         } else {
-            team = get_national_team_database(nation);
+            team = get_national_team_database((s32)nation);
         }
         squad_mask = 4;
         is_youth = 0;
     }
     is_special = 0;
     if (fixture != 0) {
-        value_66 = (Competition *)((s32)((ScheduledMatch *)fixture)->competition);
+        value_66 = (Competition *)((s32)fixture->competition);
         is_special = 0;
         if (value_66 != 0) {
             value_65 = value_66->id;
@@ -1394,8 +1394,8 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
     value_54 = 12;
     if (is_forced == 0) {
         if (is_special != 0) {
-            Date date_3 = ((T *)(u32)&(Date(((ScheduledMatch *)fixture)->match_day, ((ScheduledMatch *)fixture)->match_year)))->fn_0054c8e0(10);
-            value_63 = (Competition *)((s32)((ScheduledMatch *)fixture)->competition);
+            Date date_3 = ((T *)(u32)&(Date(fixture->match_day, fixture->match_year)))->fn_0054c8e0(10);
+            value_63 = (Competition *)((s32)fixture->competition);
             if (*(s32 *)self == 0) {
                 value_64 = (u32)new fn_0068d020();
                 *(s32 *)self = value_64;
@@ -1410,27 +1410,27 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
         }
         if (fixture != 0) {
             if (team_type != 1 && team_type != 2) {
-                Date &o_frame_ca = *new (record_ca) Date(((ScheduledMatch *)fixture)->match_day, ((ScheduledMatch *)fixture)->match_year);
+                Date &o_frame_ca = *new (record_ca) Date(fixture->match_day, fixture->match_year);
                 value_60 = (u32)&o_frame_ca;
                 value_56 = record + team_type * 20;
                 ((T *)(value_56 + 58))->copy_date(value_60);
             } else {
-                if (((ScheduledMatch *)fixture)->fixture_type == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
-                    *(s8 *)(*(s32 *)(s32)((Club *)(*(s32 *)(fixture + 28)))->nation + *(s32 *)(self + 54)) = 1;
-                    *(s8 *)(*(s32 *)(s32)((Club *)(*(s32 *)(fixture + 32)))->nation + *(s32 *)(self + 54)) = 1;
+                if (fixture->fixture_type == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
+                    *(s8 *)(*(s32 *)(s32)fixture->home_club->nation + *(s32 *)(self + 54)) = 1;
+                    *(s8 *)(*(s32 *)(s32)fixture->away_club->nation + *(s32 *)(self + 54)) = 1;
                 } else {
-                    nation_3 = (Nation *)((s32)((Club *)(*(s32 *)(fixture + 28)))->nation);
+                    nation_3 = (Nation *)((s32)fixture->home_club->nation);
                     if (*(s8 *)(nation_3->id + *(s32 *)(self + 54)) != 0) {
                         ((T *)self)->release_overage_youths((s32)nation_3);
                     }
-                    nation_2 = (Nation *)((s32)((Club *)(*(s32 *)(fixture + 32)))->nation);
+                    nation_2 = (Nation *)((s32)fixture->away_club->nation);
                     if (*(s8 *)(nation_2->id + *(s32 *)(self + 54)) != 0) {
                         ((T *)self)->release_overage_youths((s32)nation_2);
                     }
-                    *(s8 *)(*(s32 *)(s32)((Club *)(*(s32 *)(fixture + 28)))->nation + *(s32 *)(self + 54)) = 0;
-                    *(s8 *)(*(s32 *)(s32)((Club *)(*(s32 *)(fixture + 32)))->nation + *(s32 *)(self + 54)) = 0;
+                    *(s8 *)(*(s32 *)(s32)fixture->home_club->nation + *(s32 *)(self + 54)) = 0;
+                    *(s8 *)(*(s32 *)(s32)fixture->away_club->nation + *(s32 *)(self + 54)) = 0;
                 }
-                Date o_frame_ea = ((T *)(u32)&(Date(((ScheduledMatch *)fixture)->match_day, ((ScheduledMatch *)fixture)->match_year)))->fn_0054c8e0(1);
+                Date o_frame_ea = ((T *)(u32)&(Date(fixture->match_day, fixture->match_year)))->fn_0054c8e0(1);
                 value_61 = (u32)&o_frame_ea;
                 value_56 = record + team_type * 20;
                 ((T *)(value_56 + 58))->copy_date(value_61);
@@ -1442,8 +1442,8 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
             ((T *)(value_56 + 58))->copy_date(value_59);
         }
         ((T *)(value_56 + 50))->copy_date(date_2);
-        ((T *)self)->get_squad_limits(fixture, team_type, value_56 + 66, value_56 + 67);
-        person_4 = (s32)((Club *)(get_national_team(nation)))->manager;
+        ((T *)self)->get_squad_limits((s32)fixture, team_type, value_56 + 66, value_56 + 67);
+        person_4 = (s32)((Club *)(get_national_team((s32)nation)))->manager;
         if (is_managed_by_human(team, 0, 1, 0, 0) != 0 && (team_type == 0 || ((T *)human_managers)->is_second_option_set(person_4, 0) != 0) || fn_005409b0(team) != 0 && (s32)((Club *)team)->manager == 0 && is_managed_by_human(get_national_team((s32)((Club *)team)->nation), 0, 1, 0, 0) != 0 && ((T *)human_managers)->is_second_option_set(person_4, 0) != 0) {
             value_57 = 50;
             value_58 = team + 215;
@@ -1469,7 +1469,7 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
         }
         if (is_managed_by_human(team, 0, 1, 0, 0) != 0 && (team_type == 0 || ((T *)human_managers)->is_second_option_set(person_4, 0) != 0) || fn_005409b0(team) != 0 && (s32)((Club *)team)->manager == 0 && is_managed_by_human(get_national_team((s32)((Club *)team)->nation), 0, 1, 0, 0) != 0 && ((T *)human_managers)->is_second_option_set(person_4, 0) != 0) {
             *(s8 *)(value_56 + 68) = 0;
-            member = ((T *)self)->add_squad_request_news(team, is_youth, fixture);
+            member = ((T *)self)->add_squad_request_news(team, is_youth, (s32)fixture);
             return member;
         }
     }
@@ -1565,7 +1565,7 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                     *(s8 *)(*(s32 *)value_10 + 94) = ((Bits0_2 *)(*(s32 *)value_10 + 94))->field;
                     *(s32 *)(*(s32 *)value_10 + 36) = 0;
                     value_53 = *(s8 *)(*(s32 *)value_10 + 40) == 12 ? 5 : 0;
-                } else if (team_type == 0 && ((Bits0_1 *)(fixture + 78))->field != 0) {
+                } else if (team_type == 0 && ((Bits0_1 *)((s32)fixture + 78))->field != 0) {
                     ((T *)tactics_manager)->remove_player_from_tactics(team, person_3, is_youth, 1);
                     *(s8 *)(*(s32 *)value_10 + 94) = ((Bits0_2 *)(*(s32 *)value_10 + 94))->field;
                     *(s32 *)(*(s32 *)value_10 + 36) = 0;
@@ -1583,7 +1583,7 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
         value_52 = value_52 - 1;
     }
     if (team_type == 2) {
-        if (fixture != 0 && ((ScheduledMatch *)fixture)->fixture_type == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
+        if (fixture != 0 && fixture->fixture_type == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
             value_16 = 0;
             value_24 = 1;
         } else {
@@ -1624,19 +1624,19 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                             value_49 = player_regen;
                             if ((value_49 == 0 || ((T *)value_49)->get_retirement_flags(person_2) == 0) && *(s32 *)(person_2 + 57) != 0 && is_disliked_club(person_2, get_national_team(*(s32 *)(person_2 + 26))) == 0) {
                                 value_48 = *(s32 *)(person_2 + 36);
-                                if (value_48 == 0 || *(s8 *)(person_2 + 40) == 11 && (value_48 == 0 || *(s32 *)(value_48 + 83) == nation)) {
+                                if (value_48 == 0 || *(s8 *)(person_2 + 40) == 11 && (value_48 == 0 || *(s32 *)(value_48 + 83) == (s32)nation)) {
                                     if (fixture != 0) {
                                         value_41 = FRIENDLY;
-                                        value_42 = ((ScheduledMatch *)fixture)->fixture_type;
+                                        value_42 = fixture->fixture_type;
                                         if (value_42 != value_41 && value_42 != _B_INTERNATIONAL && value_42 != UNDER_21_INTERNATIONAL) {
                                             value_46 = *(s32 *)(person_2 + 57);
                                             if (value_46 != 0) {
                                                 value_47 = *(s32 *)(value_46 + 83);
-                                                if (value_47 != 0 && *(s32 *)(value_47 + 113) != (s32)((Nation *)nation)->continent) {
+                                                if (value_47 != 0 && *(s32 *)(value_47 + 113) != (s32)nation->continent) {
                                                     value_45 = *(s32 *)(value_46 + 87);
                                                     if (value_45 != 0) {
                                                         value_44 = *(s16 *)(value_45 + 105);
-                                                        *&value = ((Competition *)(*(s32 *)(fixture + 20)))->reputation;
+                                                        *&value = fixture->competition->reputation;
                                                         *&value_2 = value_44;
                                                         if ((double)*&value < (double)*&value_2 * 0.7) {
                                                             goto next_round_2;
@@ -1648,12 +1648,12 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                                             value_37 = *(s32 *)(person_2 + 57);
                                             if (value_37 != 0) {
                                                 value_43 = *(s32 *)(value_37 + 83);
-                                                if (value_43 != 0 && *(s32 *)(value_43 + 113) != (s32)((Nation *)nation)->continent) {
+                                                if (value_43 != 0 && *(s32 *)(value_43 + 113) != (s32)nation->continent) {
                                                     if (value_42 == value_41) {
-                                                        value_39 = (Club *)((s32)((ScheduledMatch *)fixture)->home_club);
+                                                        value_39 = (Club *)((s32)fixture->home_club);
                                                         if ((s32)value_39 == team) {
                                                             value_40 = *(s16 *)(value_37 + 128);
-                                                            *&value_3 = ((Club *)(*(s32 *)(fixture + 32)))->reputation;
+                                                            *&value_3 = fixture->away_club->reputation;
                                                             *&value_4 = value_40;
                                                             if (!((double)*&value_3 >= (double)*&value_4 * 0.8)) {
                                                                 goto next_round_2;
@@ -1675,10 +1675,10 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                                                 goto next_round_2;
                                             }
                                         }
-                                        if (((T *)discipline_manager)->check_player_suspended(person_2, (s32)((ScheduledMatch *)fixture)->competition, 1, 0) == 0) {
+                                        if (((T *)discipline_manager)->check_player_suspended(person_2, (s32)fixture->competition, 1, 0) == 0) {
                                             value_33 = team_type;
                                             if (team_type == 0) {
-                                                value_36 = *(s16 *)(fixture + 77) & 768;
+                                                value_36 = *(s16 *)((s32)fixture + 77) & 768;
                                                 if (value_36 != 256 && *(s32 *)(person_2 + 36) == team && (s8)(*(s8 *)(person_2 + 94) & 8) != 0) {
                                                     goto next_round_2;
                                                 }
@@ -1701,7 +1701,7 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                                     } else {
                                         value_33 = team_type;
                                     }
-                                    if (*(s32 *)(person_2 + 36) != get_national_team(nation) || (s8)(*(s8 *)(person_2 + 94) & 4) == 0 || ((T *)self)->can_change_squad(nation, 0, person_2, 0, 0, 0) != 0 && (fixture != 0 && ((ScheduledMatch *)fixture)->fixture_type == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES || value_33 == 0)) {
+                                    if (*(s32 *)(person_2 + 36) != get_national_team((s32)nation) || (s8)(*(s8 *)(person_2 + 94) & 4) == 0 || ((T *)self)->can_change_squad((s32)nation, 0, person_2, 0, 0, 0) != 0 && (fixture != 0 && fixture->fixture_type == FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES || value_33 == 0)) {
                                         if ((s8)(*(s8 *)(person_2 + 94) & 8) != 0) {
                                             value_34 = *(s32 *)date_2;
                                             *(s32 *)((u8 *)&(*(u8 (*)[8])(record_ca + 8)) + 4) = ((Date *)date_2)->leap;
@@ -1711,7 +1711,7 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                                             }
                                         }
                                         national_team_database = *(s32 *)(person_2 + 36);
-                                        if (national_team_database == get_national_team_database(nation) && (s8)(*(s8 *)(person_2 + 94) & 4) != 0) {
+                                        if (national_team_database == get_national_team_database((s32)nation) && (s8)(*(s8 *)(person_2 + 94) & 4) != 0) {
                                             frame__aa_2 = *(s32 *)date_2;
                                             *(s32 *)((u8 *)&frame__aa + 4) = ((Date *)date_2)->leap;
                                             *(s32 *)&frame__aa = frame__aa_2;
@@ -1721,16 +1721,16 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
                                         }
                                         if (value_33 != 2 || *(s8 *)(person_2 + 24) <= 23) {
                                             value_32 = *(s32 *)(person_2 + 26);
-                                            if (value_32 != nation) {
-                                                if (national_team_database == 0 && *(s8 *)(person_2 + 34) == 0 && (s8)(*(s8 *)(*(s32 *)person_2 * 79 + person_contract_index + 12) & 2) == 0 && *(s32 *)(person_2 + 30) == nation) {
-                                                    if (value_32 != nation) {
+                                            if (value_32 != (s32)nation) {
+                                                if (national_team_database == 0 && *(s8 *)(person_2 + 34) == 0 && (s8)(*(s8 *)(*(s32 *)person_2 * 79 + person_contract_index + 12) & 2) == 0 && *(s32 *)(person_2 + 30) == (s32)nation) {
+                                                    if (value_32 != (s32)nation) {
                                                         value_30 = 0;
                                                         if (value_32 != 0) {
                                                             value_31 = *(s32 *)(person_2 + 57);
                                                             if (value_31 != 0) {
                                                                 value_30 = *(s32 *)(value_31 + 83);
                                                             }
-                                                            if (((Nation *)nation)->reputation <= *(s16 *)(value_32 + 142) && (value_30 != 0 && (s32)((Nation *)nation)->continent != *(s32 *)(value_30 + 113) || ((Nation *)nation)->league_standard < 5)) {
+                                                            if (nation->reputation <= *(s16 *)(value_32 + 142) && (value_30 != 0 && (s32)nation->continent != *(s32 *)(value_30 + 113) || nation->league_standard < 5)) {
                                                                 goto next_round_2;
                                                             }
                                                         } else {
@@ -1882,11 +1882,11 @@ s32 T::select_national_squad(s32 nation, s8 team_type, s32 date_2, s32 fixture, 
     }
     fn_00945333(team + 215, 50, 4, (u32)compare_by_club_squad);
     if (fixture != 0) {
-        competition_id = *(s32 *)(s32)((ScheduledMatch *)fixture)->competition;
+        competition_id = *(s32 *)(s32)fixture->competition;
     } else {
         competition_id = -1;
     }
-    ((T *)self)->add_club_call_up_news(team, is_youth, fixture, competition_id, is_special, 0, 0);
+    ((T *)self)->add_club_call_up_news(team, is_youth, (s32)fixture, competition_id, is_special, 0, 0);
     k = 0;
     do {
         member = ((T *)tactics_manager)->get_selected_player(team, k, is_youth);
@@ -5196,7 +5196,7 @@ Club *NationalTeams::add_to_squad(Nation *nation, s8 squad_type, Person *person)
 }
 
 // fn_007762f0 exact
-u8 __stdcall fn_007762f0(s32 nation, s8 squad_type, s32 person)
+u8 __stdcall fn_007762f0(s32 nation, s8 squad_type, Person *person)
 {
     Club *team;
     if (squad_type != 0 && squad_type != 1) {
@@ -5204,21 +5204,21 @@ u8 __stdcall fn_007762f0(s32 nation, s8 squad_type, s32 person)
     } else {
         team = get_national_team((Nation *)nation);
     }
-    tactics_manager->remove_player_from_tactics(team, (Person *)person, 1, 1);
-    tactics_manager->remove_player_from_tactics(team, (Person *)person, 0, 1);
+    tactics_manager->remove_player_from_tactics(team, person, 1, 1);
+    tactics_manager->remove_player_from_tactics(team, person, 0, 1);
     s8 i = 0;
     while (1) {
-        if (person != (s32)team->squad[i]) {
+        if ((s32)person != (s32)team->squad[i]) {
             i++;
             if (i >= 50) {
                 break;
             }
         } else {
             team->squad[i] = 0;
-            s8 squad_flags = ((Person *)person)->playing_squad & 3;
-            ((Person *)person)->national_job_nation = 0;
-            ((Person *)person)->national_job = 0;
-            ((Person *)person)->playing_squad = squad_flags;
+            s8 squad_flags = person->playing_squad & 3;
+            person->national_job_nation = 0;
+            person->national_job = 0;
+            person->playing_squad = squad_flags;
             return squad_flags;
         }
     }
@@ -5747,10 +5747,10 @@ struct Plain { s16 day, year; s32 leap; Plain fn_0054c8e0(s32); };
 struct T {
     Date copy_date(s32);  // fn_00417c10
     Date fn_0054c8e0(s32);
-    void record_club_release(s32, s32, s32);  // fn_007771c0
+    void record_club_release(s32, s32, ScheduledMatch *);  // fn_007771c0
 };
 
-void T::record_club_release(s32 team, s32 is_youth, s32 fixture)
+void T::record_club_release(s32 team, s32 is_youth, ScheduledMatch *fixture)
 {
     NationalTeams *self = (NationalTeams *)((s32)this);
     s32 person_value;
@@ -5780,7 +5780,7 @@ void T::record_club_release(s32 team, s32 is_youth, s32 fixture)
     club_total = *(s32 *)club_count - *(s32 *)nation_count * 2;
     fn_00945333(team + 215, 50, 4, (u32)compare_by_club_squad);
     if (fixture != 0) {
-        ((T *)(u32)(u8 *)&release_date)->copy_date((u32)&(Date(((ScheduledMatch *)fixture)->match_day, ((ScheduledMatch *)fixture)->match_year)));
+        ((T *)(u32)(u8 *)&release_date)->copy_date((u32)&(Date(fixture->match_day, fixture->match_year)));
         if (is_youth_national_team(team) != 0 || is_youth != 0) {
             ((T *)(u32)(u8 *)&release_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&release_date)->fn_0054c8e0(1)));
         }

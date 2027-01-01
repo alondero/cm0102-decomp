@@ -462,7 +462,7 @@ void fn_00524d70(s32 database_size)
                                 if (value_225 < value_226 * 10 / 15) {
                                     *(s32 *)(value_208 + value_225 * 4) = *(s32 *)person;
                                     value_224 = *(s32 *)(value_208 + 40);
-                                    if (value_224 == 0 || *(s16 *)(*(s32 *)(person + 105) + 4) < ((NonPlayer *)(*(s32 *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 44) * 4) * 110 + 105)))->current_ability) {
+                                    if (value_224 == 0 || *(s16 *)(*(s32 *)(person + 105) + 4) < ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 44) * 4) * 110))->non_player->current_ability) {
                                         *(s32 *)(value_208 + 44) = value_224;
                                     }
                                     *(s32 *)(value_208 + 40) = value_224 + 1;
@@ -471,7 +471,7 @@ void fn_00524d70(s32 database_size)
                                     value_222 = *(s32 *)(value_208 + 44);
                                     value_221 = value_208 + value_222 * 4;
                                     value_206 = person;
-                                    if (*(s16 *)(value_223 + 4) > ((NonPlayer *)(*(s32 *)(*(s32 *)persons + *(s32 *)(value_208 + value_222 * 4) * 110 + 105)))->current_ability) {
+                                    if (*(s16 *)(value_223 + 4) > ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + value_222 * 4) * 110))->non_player->current_ability) {
                                         *(s32 *)value_221 = *(s32 *)person;
                                         value_219 = *(s32 *)(value_208 + 40);
                                         count_9 = 0;
@@ -481,7 +481,7 @@ void fn_00524d70(s32 database_size)
                                             value_206 = person;
                                             do {
                                                 if (count_9 != 0) {
-                                                    if (((NonPlayer *)(*(s32 *)(*(s32 *)persons + *(s32 *)value_220 * 110 + 105)))->current_ability >= ((NonPlayer *)(*(s32 *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 44) * 4) * 110 + 105)))->current_ability) {
+                                                    if (((Person *)(*(s32 *)persons + *(s32 *)value_220 * 110))->non_player->current_ability >= ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 44) * 4) * 110))->non_player->current_ability) {
                                                         value_206 = person;
                                                         goto next_round;
                                                     }
@@ -521,7 +521,7 @@ void fn_00524d70(s32 database_size)
                                     if (value_215 < value_216 * 100 / 15) {
                                         *(s32 *)(value_208 + value_215 * 4 + 48) = *(s32 *)value_206;
                                         value_214 = *(s32 *)(value_208 + 448);
-                                        if (value_214 == 0 || *(s16 *)(*(s32 *)(value_206 + 97) + 5) < ((Player *)(*(s32 *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 452) * 4 + 48) * 110 + 97)))->current_ability) {
+                                        if (value_214 == 0 || *(s16 *)(*(s32 *)(value_206 + 97) + 5) < ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 452) * 4 + 48) * 110))->player->current_ability) {
                                             *(s32 *)(value_208 + 452) = value_214;
                                         }
                                         *(s32 *)(value_208 + 448) = value_214 + 1;
@@ -529,7 +529,7 @@ void fn_00524d70(s32 database_size)
                                     } else {
                                         value_212 = *(s32 *)(value_208 + 452);
                                         value_211 = value_208 + value_212 * 4 + 48;
-                                        if (*(s16 *)(value_213 + 5) > ((Player *)(*(s32 *)(*(s32 *)persons + *(s32 *)(value_208 + value_212 * 4 + 48) * 110 + 97)))->current_ability) {
+                                        if (*(s16 *)(value_213 + 5) > ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + value_212 * 4 + 48) * 110))->player->current_ability) {
                                             *(s32 *)value_211 = *(s32 *)value_206;
                                             value_207 = *(s32 *)(value_208 + 448);
                                             count_8 = 0;
@@ -537,7 +537,7 @@ void fn_00524d70(s32 database_size)
                                                 value_210 = value_208 + 48;
                                                 do {
                                                     if (count_8 != 0) {
-                                                        if (((Player *)(*(s32 *)(*(s32 *)persons + *(s32 *)value_210 * 110 + 97)))->current_ability >= ((Player *)(*(s32 *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 452) * 4 + 48) * 110 + 97)))->current_ability) {
+                                                        if (((Person *)(*(s32 *)persons + *(s32 *)value_210 * 110))->player->current_ability >= ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 452) * 4 + 48) * 110))->player->current_ability) {
                                                             value_206 = person;
                                                             goto next_round_2;
                                                         }
@@ -5780,7 +5780,7 @@ u32 fn_00528540(s32 path, s32 mode, s32 is_packed)
                         count = value_5 - *(s32 *)nation_count;
                         if (count < value_5) {
                             do {
-                                ((Club *)(*(s32 *)clubs + count * 581))->reputation = ((Club *)(get_national_team(*(s32 *)(*(s32 *)clubs + count * 581 + 83))))->reputation / 2;
+                                ((Club *)(*(s32 *)clubs + count * 581))->reputation = ((Club *)(get_national_team((s32)((Club *)(*(s32 *)clubs + count * 581))->nation)))->reputation / 2;
                                 value_5 = *(s32 *)club_count;
                                 count++;
                             } while (count < value_5);
@@ -11114,7 +11114,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
-void fn_00535a80(s32 date)
+void fn_00535a80(Date *date)
 {
     u8 whole_frame[3648];
     s32 value;
@@ -11486,22 +11486,22 @@ void fn_00535a80(s32 date)
             *(s32 *)(person_2 + 8) = pick_second_name(*(s32 *)(person_2 + 26));
         }
         if (*(s32 *)(person_2 + 57) == 0) {
-            ((T *)(person_2 + 62))->copy_date((u32)(*(u8 (*)[8])(whole_frame + 376)), date);
+            ((T *)(person_2 + 62))->copy_date((u32)(*(u8 (*)[8])(whole_frame + 376)), (s32)date);
         }
         value_254 = *(u16 *)(person_2 + 64);
         if (value_254 < 1970) {
             if (*(s32 *)(person_2 + 57) != 0) {
                 ((T *)(person_2 + 62))->set_day_month_year(1, 0, 1996, -1);
             } else {
-                *(s16 *)(person_2 + 62) = ((Date *)date)->day;
-                *(s16 *)(person_2 + 64) = ((Date *)date)->year;
+                *(s16 *)(person_2 + 62) = date->day;
+                *(s16 *)(person_2 + 64) = date->year;
             }
         } else if (value_254 == 1996 && *(s16 *)(person_2 + 62) == 1) {
             value_253 = *(s32 *)(person_2 + 57);
             if (value_253 != 0) {
                 nation = *(s32 *)(value_253 + 83);
                 if (nation != 0 && *(s32 *)*(s32 *)(nation + 113) == EUROPE && is_eu_person(person_2, nation) == 0) {
-                    value_252 = ((Date *)date)->year;
+                    value_252 = date->year;
                     ((T *)(person_2 + 62))->copy_date((u32)(*(u8 (*)[8])(whole_frame + 352)), ((T *)(u32)(*(u8 (*)[8])(whole_frame + 288)))->init_year_day(1, (s16)(value_252 - random_below(2) - 1)));
                 }
             }
@@ -11936,11 +11936,11 @@ void fn_00535a80(s32 date)
                     *(s32 *)left_button_down = person_2;
                 }
             } else {
-                if (*(s16 *)(person_2 + 16) - ((Date *)date)->day > 0) {
-                    result_21 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18) - 1;
+                if (*(s16 *)(person_2 + 16) - date->day > 0) {
+                    result_21 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18) - 1;
                     *&(*(s8 *)(whole_frame + 3)) = result_21;
                 } else {
-                    result_21 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18);
+                    result_21 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18);
                     *&(*(s8 *)(whole_frame + 3)) = result_21;
                 }
                 if (result_21 >= 14 && result_21 <= 50) {
@@ -11972,9 +11972,9 @@ void fn_00535a80(s32 date)
                 }
                 *&(*(s8 *)(whole_frame + 3)) = -1;
             } else {
-                value_187 = *(s8 *)(date + 2);
+                value_187 = *(s8 *)((s32)date + 2);
                 value_186 = person_2 + 18;
-                if (*(s16 *)(person_2 + 16) - ((Date *)date)->day > 0) {
+                if (*(s16 *)(person_2 + 16) - date->day > 0) {
                     value_185 = value_187 - *(s8 *)value_186 - 1;
                 } else {
                     value_185 = value_187 - *(s8 *)value_186;
@@ -12142,10 +12142,10 @@ void fn_00535a80(s32 date)
                         }
                         goto go_on_18;
                     }
-                    if (*(s16 *)(person_2 + 16) - ((Date *)date)->day > 0) {
-                        value_175 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18) - 1;
+                    if (*(s16 *)(person_2 + 16) - date->day > 0) {
+                        value_175 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18) - 1;
                     } else {
-                        value_175 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18);
+                        value_175 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18);
                     }
                     if (value_175 <= 32) {
                         goto go_on_18;
@@ -12712,10 +12712,10 @@ void fn_00535a80(s32 date)
                     *(s32 *)left_button_down = 0;
                 }
             } else {
-                if (*(s16 *)(person_2 + 16) - ((Date *)date)->day > 0) {
-                    value_109 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18) - 1;
+                if (*(s16 *)(person_2 + 16) - date->day > 0) {
+                    value_109 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18) - 1;
                 } else {
-                    value_109 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18);
+                    value_109 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18);
                 }
                 if (value_109 >= 29 && value_109 <= 75) {
                     goto go_on_33;
@@ -12741,10 +12741,10 @@ void fn_00535a80(s32 date)
                     *(s32 *)left_button_down = 0;
                 }
                 value_106 = -1;
-            } else if (*(s16 *)(person_2 + 16) - ((Date *)date)->day > 0) {
-                value_106 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18) - 1;
+            } else if (*(s16 *)(person_2 + 16) - date->day > 0) {
+                value_106 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18) - 1;
             } else {
-                value_106 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18);
+                value_106 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18);
             }
             *(s16 *)(person_2 + 24) = value_106;
         }
@@ -13241,10 +13241,10 @@ void fn_00535a80(s32 date)
                 *(s32 *)left_button_down = person_2;
             }
             value_24 = -1;
-        } else if (*(s16 *)(person_2 + 16) - ((Date *)date)->day > 0) {
-            value_24 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18) - 1;
+        } else if (*(s16 *)(person_2 + 16) - date->day > 0) {
+            value_24 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18) - 1;
         } else {
-            value_24 = *(s8 *)(date + 2) - *(s8 *)(person_2 + 18);
+            value_24 = *(s8 *)((s32)date + 2) - *(s8 *)(person_2 + 18);
         }
         *(s16 *)(person_2 + 24) = value_24;
     }
@@ -15696,7 +15696,7 @@ struct T {
 };
 #pragma pack(1)
 
-u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_fields, s32 is_player_only)
+u32 add_person_to_club(Club *club, Person *person, s32 job, s32 date, s32 set_person_fields, s32 is_player_only)
 {
     struct Frame {
         char text[8];
@@ -15726,18 +15726,18 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         REPORT_ERROR(database_source, 0x35a7);
         return 0;
     }
-    if (((Person *)person)->id >= person_count - 16 && (s8)job != 5) {
+    if (person->id >= person_count - 16 && (s8)job != 5) {
         return 0;
     }
     if (date != 0) {
-        if (((Club *)club)->id >= club_count - nation_count * 2) {
+        if (club->id >= club_count - nation_count * 2) {
             {
-                ((T *)&((Person *)person)->joined_nation)->copy_date((u32)frame.text, date);
+                ((T *)&person->joined_nation)->copy_date((u32)frame.text, date);
             }
         } else {
             {
                 char joined_date[8];
-                ((T *)&((Person *)person)->joined_club)->copy_date((u32)joined_date, date);
+                ((T *)&person->joined_club)->copy_date((u32)joined_date, date);
             }
         }
     }
@@ -15748,7 +15748,7 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
             job = 11;
         }
     }
-    if (((Person *)person)->player != 0 && is_managed_by_human((Club *)club, 0, 1, 0, 0) == 0 && ((Person *)person)->player->current_ability > 85) {
+    if (person->player != 0 && is_managed_by_human(club, 0, 1, 0, 0) == 0 && person->player->current_ability > 85) {
         if ((s8)job == 6) {
             job = 13;
         } else if ((s8)job == 8) {
@@ -15760,8 +15760,8 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
     default:
         return 0;
     case 1:
-        if (((Club *)club)->chairman == 0) {
-            ((Club *)club)->chairman = (Person *)person;
+        if (club->chairman == 0) {
+            club->chairman = person;
             goto go_on_2;
         }
         return 0;
@@ -15769,11 +15769,11 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
     case 3:
     case 4:
         count_13 = 0;
-        count_14 = (s32 *)((Club *)club)->directors;
+        count_14 = (s32 *)club->directors;
         while (count_13 < 3) {
             if (*count_14 == 0) {
                 if (count_13 < 3) {
-                    ((Club *)club)->directors[count_13] = (Person *)person;
+                    club->directors[count_13] = person;
                     goto go_on_2;
                 }
                 return 0;
@@ -15783,25 +15783,25 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         }
         return 0;
     case 5:
-        if (((Club *)club)->manager == 0) {
-            ((Club *)club)->manager = (Person *)person;
+        if (club->manager == 0) {
+            club->manager = person;
             goto go_on_2;
         }
         return 0;
     case 6:
     case 7:
-        if (((Club *)club)->assistant_manager == 0) {
-            ((Club *)club)->assistant_manager = (Person *)person;
+        if (club->assistant_manager == 0) {
+            club->assistant_manager = person;
             goto go_on_2;
         }
         return 0;
     case 8:
         count_11 = 0;
-        count_12 = (s32 *)((Club *)club)->coaches;
+        count_12 = (s32 *)club->coaches;
         while (count_11 < 5) {
             if (*count_12 == 0) {
                 if (count_11 < 5) {
-                    ((Club *)club)->coaches[count_11] = (Person *)person;
+                    club->coaches[count_11] = person;
                     goto go_on_2;
                 }
                 return 0;
@@ -15812,11 +15812,11 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         return 0;
     case 9:
         count_9 = 0;
-        count_10 = (s32 *)((Club *)club)->scouts;
+        count_10 = (s32 *)club->scouts;
         while (count_9 < 7) {
             if (*count_10 == 0) {
                 if (count_9 < 7) {
-                    ((Club *)club)->scouts[count_9] = (Person *)person;
+                    club->scouts[count_9] = person;
                     goto go_on_2;
                 }
                 return 0;
@@ -15827,11 +15827,11 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         return 0;
     case 10:
         count_7 = 0;
-        count_8 = (s32 *)((Club *)club)->physios;
+        count_8 = (s32 *)club->physios;
         while (count_7 < 3) {
             if (*count_8 == 0) {
                 if (count_7 < 3) {
-                    ((Club *)club)->physios[count_7] = (Person *)person;
+                    club->physios[count_7] = person;
                     goto go_on_2;
                 }
                 return 0;
@@ -15842,7 +15842,7 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         return 0;
     case 11:
         squad_slot = 0;
-        count_6 = (s32 *)((Club *)club)->squad;
+        count_6 = (s32 *)club->squad;
         while (1) {
             if (*count_6 != 0) {
                 squad_slot++;
@@ -15858,12 +15858,12 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
     case 0:
         goto go_on_2;
     case 12:
-        if (((Club *)club)->manager != 0) {
+        if (club->manager != 0) {
             return 0;
         }
-        ((Club *)club)->manager = (Person *)person;
+        club->manager = person;
         squad_slot = 0;
-        count_5 = (s32 *)((Club *)club)->squad;
+        count_5 = (s32 *)club->squad;
         while (*count_5 != 0) {
             squad_slot++;
             count_5++;
@@ -15873,10 +15873,10 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         }
         break;
     case 13:
-        if (((Club *)club)->assistant_manager == 0) {
-            ((Club *)club)->assistant_manager = (Person *)person;
+        if (club->assistant_manager == 0) {
+            club->assistant_manager = person;
             squad_slot = 0;
-            count_4 = (s32 *)((Club *)club)->squad;
+            count_4 = (s32 *)club->squad;
             while (squad_slot < 50) {
                 if (*count_4 == 0) {
                     if (squad_slot >= 50) {
@@ -15894,13 +15894,13 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         return 0;
     case 15:
         count_2 = 0;
-        count_3 = (s32 *)((Club *)club)->coaches;
+        count_3 = (s32 *)club->coaches;
         while (count_2 < 5) {
             if (*count_3 == 0) {
                 if (count_2 < 5) {
-                    ((Club *)club)->coaches[count_2] = (Person *)person;
+                    club->coaches[count_2] = person;
                     squad_slot = 0;
-                    count = (s32 *)((Club *)club)->squad;
+                    count = (s32 *)club->squad;
                     while (squad_slot < 50) {
                         if (*count == 0) {
                             if (squad_slot >= 50) {
@@ -15926,16 +15926,16 @@ u32 add_person_to_club(s32 club, s32 person, s32 job, s32 date, s32 set_person_f
         return 0;
     }
 go_on:;
-    ((Club *)club)->squad[squad_slot] = (Person *)person;
+    club->squad[squad_slot] = person;
 go_on_2:;
     if (set_person_fields != 0) {
-        if (((Club *)club)->id >= club_count - nation_count * 2) {
-            ((Person *)person)->national_job_nation = (Nation *)club;
-            ((Person *)person)->national_job = job;
+        if (club->id >= club_count - nation_count * 2) {
+            person->national_job_nation = (Nation *)(s32)club;
+            person->national_job = job;
             return 1;
         }
-        ((Person *)person)->club = (Club *)club;
-        ((Person *)person)->club_job = job;
+        person->club = club;
+        person->club_job = job;
     }
     return 1;
 }
@@ -16123,7 +16123,7 @@ u32 remove_person_from_club(Club *club, Person *person, Date *date, s32 clear_pe
 // fn_0053c590 plays
 #pragma pack(1)
 
-s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
+s8 count_club_squad(Club *club, s8 squad_mask, s32 skip_loaned)
 {
     struct Frame {
         u8 unused[4];
@@ -16155,15 +16155,15 @@ s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
         REPORT_ERROR(database_source, 0x382e);
         return 0;
     }
-    linked_club = get_linked_club((Club *)club, (Person *)&frame.out_info, 1);
+    linked_club = get_linked_club(club, (Person *)&frame.out_info, 1);
     if (linked_club != 0) {
         if (squad_mask != 2 || frame.out_info == 0) {
-            person_7 = ((Club *)club)->squad;
+            person_7 = club->squad;
             count_4 = 50;
             while (count_4 != 0) {
                 person_6 = *person_7;
                 if (person_6 != 0 && person_6->id < person_count) {
-                    if (skip_loaned == 0 || contract_manager_2->find_second_contract(person_6) == 0 || (s32)person_6->club == club || (club_5 = club_of(person_6), (s32)club_5 != club)) {
+                    if (skip_loaned == 0 || contract_manager_2->find_second_contract(person_6) == 0 || (s32)person_6->club == (s32)club || (club_5 = club_of(person_6), (s32)club_5 != (s32)club)) {
                         total++;
                     }
                 }
@@ -16179,7 +16179,7 @@ s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
         while (count_3 != 0) {
             person_5 = *squad;
             if (person_5 != 0 && person_5->id < person_count) {
-                if (skip_loaned == 0 || contract_manager_2->find_second_contract(person_5) == 0 || (s32)person_5->club == club || (club_4 = club_of(person_5), (s32)club_4 != club)) {
+                if (skip_loaned == 0 || contract_manager_2->find_second_contract(person_5) == 0 || (s32)person_5->club == (s32)club || (club_4 = club_of(person_5), (s32)club_4 != (s32)club)) {
                     total++;
                 }
             }
@@ -16188,13 +16188,13 @@ s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
         }
         return total;
     }
-    if (has_internal_reserves((Club *)club) != 0) {
-        person_4 = ((Club *)club)->squad;
+    if (has_internal_reserves(club) != 0) {
+        person_4 = club->squad;
         count_2 = 50;
         while (count_2 != 0) {
             person_3 = *person_4;
             if (person_3 != 0 && person_3->id < person_count && (squad_mask == 0 || (s8)(person_3->playing_squad & squad_mask) != 0)) {
-                if (skip_loaned == 0 || contract_manager_2->find_second_contract(person_3) == 0 || (s32)person_3->club == club || (club_3 = club_of(person_3), (s32)club_3 != club)) {
+                if (skip_loaned == 0 || contract_manager_2->find_second_contract(person_3) == 0 || (s32)person_3->club == (s32)club || (club_3 = club_of(person_3), (s32)club_3 != (s32)club)) {
                     linked_total++;
                 }
             }
@@ -16203,12 +16203,12 @@ s8 count_club_squad(s32 club, s8 squad_mask, s32 skip_loaned)
         }
         return linked_total;
     }
-    person_2 = ((Club *)club)->squad;
+    person_2 = club->squad;
     count = 50;
     while (count != 0) {
         person = *person_2;
         if (person != 0 && person->id < person_count) {
-            if (skip_loaned == 0 || contract_manager_2->find_second_contract(person) == 0 || (s32)person->club == club || (club_2 = club_of(person), (s32)club_2 != club)) {
+            if (skip_loaned == 0 || contract_manager_2->find_second_contract(person) == 0 || (s32)person->club == (s32)club || (club_2 = club_of(person), (s32)club_2 != (s32)club)) {
                 total++;
             }
         }
@@ -16778,7 +16778,7 @@ struct T {
 
 };
 
-u32 format_person_name(s32 person, s32 out, s16 size, u8 style)
+u32 format_person_name(Person *person, s32 out, s16 size, u8 style)
 {
     u8 whole_frame[512];
     PersonName *first;
@@ -16790,12 +16790,12 @@ u32 format_person_name(s32 person, s32 out, s16 size, u8 style)
         return 0;
     }
     human_manager = human_managers;
-    first = ((Person *)person)->first_name;
-    second = ((Person *)person)->second_name;
-    if (human_manager != 0 && human_manager->has_player_note((Person *)person, 0) != 0) {
-        nickname = (PersonName *)human_managers->get_player_note((Person *)person, 0);
+    first = person->first_name;
+    second = person->second_name;
+    if (human_manager != 0 && human_manager->has_player_note(person, 0) != 0) {
+        nickname = (PersonName *)human_managers->get_player_note(person, 0);
     } else {
-        nickname = ((Person *)person)->common_name;
+        nickname = person->common_name;
     }
     *(s8 *)out = 0;
     u32 style_index = style - 1;
@@ -19325,7 +19325,7 @@ u8 get_player_attribute(Person *object, s32 argument)
 }
 
 // fn_00543280 plays
-s8 is_attribute_known(s32 viewer, s32 person, s8 attribute)
+s8 is_attribute_known(s32 viewer, Person *person, s8 attribute)
 {
     s32 value;
     Person *fog_entry;
@@ -19335,13 +19335,13 @@ s8 is_attribute_known(s32 viewer, s32 person, s8 attribute)
         if (fog_of_war_2 != 0 && is_fog_enabled != 0) {
             fog_entry = fog_of_war_2->get_fog_entry((Person *)viewer);
             if (fog_entry != 0) {
-                s8 fog_level = fog_entry->get_fog_level((Person *)person);
+                s8 fog_level = fog_entry->get_fog_level(person);
                 if (fog_level != 3) {
                     if (fog_level == 2) {
                         if (attribute == 1 || attribute == 17 || attribute == 21 || attribute == 26 || attribute == 27) {
                             return 1;
                         }
-                        switch (((Person *)person)->id % 4) {
+                        switch (person->id % 4) {
                         default:
                             value = attribute + 3;
                             break;
@@ -19364,7 +19364,7 @@ s8 is_attribute_known(s32 viewer, s32 person, s8 attribute)
                         if (attribute == fog_level || attribute == 17 || attribute == 21 || attribute == 26 || attribute == 27) {
                             return 1;
                         }
-                        switch (((Person *)person)->id % 4) {
+                        switch (person->id % 4) {
                         default:
                             value = attribute + 3;
                             break;
@@ -19438,7 +19438,7 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 
 #pragma optimize("p", on)
-u8 fn_00543540(s32 person, s32 player, s8 attribute)
+u8 fn_00543540(s32 person, Player *player, s8 attribute)
 {
     u8 whole_frame[512];
 
@@ -19472,9 +19472,9 @@ u8 fn_00543540(s32 person, s32 player, s8 attribute)
     u32 value = attribute - 1;
     switch ((s32)value) {
     case 0:
-        return ((Player *)player)->acceleration;
+        return player->acceleration;
     case 8:
-        number_5 = (((double)((Player *)player)->decisions + (double)((Player *)player)->decisions) + (double)((Player *)player)->current_ability) * 0.05 + 10.0;
+        number_5 = (((double)player->decisions + (double)player->decisions) + (double)player->current_ability) * 0.05 + 10.0;
         number = ((number_5 * number_5) * 0.1 + number_5) * 0.3333333333333333 + 0.5;
         if (number <= 1.0) {
             return (s32)1.0;
@@ -19484,121 +19484,121 @@ u8 fn_00543540(s32 person, s32 player, s8 attribute)
         }
         return (s32)number;
     case 1:
-        return ((Player *)player)->aggression;
+        return player->aggression;
     case 2:
-        return ((Player *)player)->agility;
+        return player->agility;
     case 3:
-        number_4 = (double)((Player *)player)->anticipation + (double)((Player *)player)->anticipation;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->anticipation + (double)player->anticipation;
+        number_3 = (double)player->current_ability;
         break;
     case 4:
-        return ((Player *)player)->balance;
+        return player->balance;
     case 5:
-        return ((Player *)player)->bravery;
+        return player->bravery;
     case 6:
-        if (((Player *)player)->goalkeeper == 20) {
-            number_4 = (double)((Player *)player)->current_ability * 0.1;
-            number_3 = (double)((Player *)player)->vision + (double)((Player *)player)->vision;
+        if (player->goalkeeper == 20) {
+            number_4 = (double)player->current_ability * 0.1;
+            number_3 = (double)player->vision + (double)player->vision;
             break;
         }
-        number_4 = (double)((Player *)player)->vision + (double)((Player *)player)->vision;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->vision + (double)player->vision;
+        number_3 = (double)player->current_ability;
         break;
     case 7:
-        if (((Player *)player)->goalkeeper == 20) {
-            number_4 = (double)((Player *)player)->current_ability * 0.1;
-            number_3 = (double)((Player *)player)->crossing + (double)((Player *)player)->crossing;
+        if (player->goalkeeper == 20) {
+            number_4 = (double)player->current_ability * 0.1;
+            number_3 = (double)player->crossing + (double)player->crossing;
             break;
         }
-        number_4 = (double)((Player *)player)->crossing + (double)((Player *)player)->crossing;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->crossing + (double)player->crossing;
+        number_3 = (double)player->current_ability;
         break;
     case 9:
         return ((Person *)person)->determination;
     case 10:
-        if (((Player *)player)->goalkeeper == 20) {
-            number_4 = (double)((Player *)player)->current_ability * 0.1;
-            number_3 = (double)((Player *)player)->dribbling + (double)((Player *)player)->dribbling;
+        if (player->goalkeeper == 20) {
+            number_4 = (double)player->current_ability * 0.1;
+            number_3 = (double)player->dribbling + (double)player->dribbling;
             break;
         }
-        number_4 = (double)((Player *)player)->dribbling + (double)((Player *)player)->dribbling;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->dribbling + (double)player->dribbling;
+        number_3 = (double)player->current_ability;
         break;
     case 12:
-        return ((Player *)player)->flair;
+        return player->flair;
     case 13:
-        if (((Player *)player)->goalkeeper < 15) {
-            number_4 = (double)((Player *)player)->current_ability * 0.1;
-            number_3 = (double)((Player *)player)->handling + (double)((Player *)player)->handling;
+        if (player->goalkeeper < 15) {
+            number_4 = (double)player->current_ability * 0.1;
+            number_3 = (double)player->handling + (double)player->handling;
             break;
         }
-        number_4 = (double)((Player *)player)->handling + (double)((Player *)player)->handling;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->handling + (double)player->handling;
+        number_3 = (double)player->current_ability;
         break;
     case 14:
-        number_4 = (double)((Player *)player)->heading + (double)((Player *)player)->heading;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->heading + (double)player->heading;
+        number_3 = (double)player->current_ability;
         break;
     case 15:
-        return ((Player *)player)->leadership;
+        return player->leadership;
     case 16:
-        return ((Player *)player)->jumping;
+        return player->jumping;
     case 18:
-        if (((Player *)player)->goalkeeper == 20) {
-            number_4 = (double)((Player *)player)->current_ability * 0.1;
-            number_3 = (double)((Player *)player)->marking + (double)((Player *)player)->marking;
+        if (player->goalkeeper == 20) {
+            number_4 = (double)player->current_ability * 0.1;
+            number_3 = (double)player->marking + (double)player->marking;
             break;
         }
-        number_4 = (double)((Player *)player)->marking + (double)((Player *)player)->marking;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->marking + (double)player->marking;
+        number_3 = (double)player->current_ability;
         break;
     case 19:
-        if (((Player *)player)->goalkeeper == 20) {
-            number_4 = (double)((Player *)player)->current_ability * 0.1;
-            number_3 = (double)((Player *)player)->movement + (double)((Player *)player)->movement;
+        if (player->goalkeeper == 20) {
+            number_4 = (double)player->current_ability * 0.1;
+            number_3 = (double)player->movement + (double)player->movement;
             break;
         }
-        number_4 = (double)((Player *)player)->movement + (double)((Player *)player)->movement;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->movement + (double)player->movement;
+        number_3 = (double)player->current_ability;
         break;
     case 20:
-        return ((Player *)player)->pace;
+        return player->pace;
     case 21:
-        number_4 = (double)((Player *)player)->passing + (double)((Player *)player)->passing;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->passing + (double)player->passing;
+        number_3 = (double)player->current_ability;
         break;
     case 22:
-        number_4 = (double)((Player *)player)->positioning + (double)((Player *)player)->positioning;
-        number_3 = (double)((Player *)player)->current_ability;
+        number_4 = (double)player->positioning + (double)player->positioning;
+        number_3 = (double)player->current_ability;
         break;
     case 23:
-        if (((Player *)player)->goalkeeper < 15) {
-            number_4 = (double)((Player *)player)->current_ability * 0.1;
-            number_3 = (double)((Player *)player)->reflexes + (double)((Player *)player)->reflexes;
+        if (player->goalkeeper < 15) {
+            number_4 = (double)player->current_ability * 0.1;
+            number_3 = (double)player->reflexes + (double)player->reflexes;
             break;
         }
-        return scale_attribute_by_ability(player, ((Player *)player)->reflexes);
+        return scale_attribute_by_ability((s32)player, player->reflexes);
     case 24:
-        return ((Player *)player)->free_kicks;
+        return player->free_kicks;
     case 11:
-        if (((Player *)player)->goalkeeper == 20) {
-            return scale_attribute_dampened(player, ((Player *)player)->finishing);
+        if (player->goalkeeper == 20) {
+            return scale_attribute_dampened((s32)player, player->finishing);
         }
-        return scale_attribute_by_ability(player, ((Player *)player)->finishing);
+        return scale_attribute_by_ability((s32)player, player->finishing);
     case 25:
-        return ((Player *)player)->stamina;
+        return player->stamina;
     case 26:
-        return ((Player *)player)->strength;
+        return player->strength;
     case 27:
-        return scale_attribute_by_ability(player, ((Player *)player)->tackling);
+        return scale_attribute_by_ability((s32)player, player->tackling);
     case 28:
-        return ((Player *)player)->teamwork;
+        return player->teamwork;
     case 29:
-        return ((Player *)player)->technique;
+        return player->technique;
     case 17:
-        return scale_attribute_by_ability(player, ((Player *)player)->long_shots);
+        return scale_attribute_by_ability((s32)player, player->long_shots);
     case 30:
-        return ((Player *)player)->work_rate;
+        return player->work_rate;
     default:
         {
             u8 file_name_3[256];
@@ -19779,7 +19779,7 @@ inline double rating(double doubled, double ability)
     return ((base * base) * 0.1 + base) * 0.3333333333333333 + 0.5;
 }
 
-u8 fn_00543fd0(s32 person, s32 staff, s8 attribute)
+u8 fn_00543fd0(Person *person, NonPlayer *staff, s8 attribute)
 {
     u8 whole_frame[512];
 
@@ -19810,37 +19810,37 @@ u8 fn_00543fd0(s32 person, s32 staff, s8 attribute)
     u32 value = attribute - 1;
     switch ((s32)value) {
     case 0:
-        return ((Person *)person)->adaptability;
+        return person->adaptability;
     case 1:
-        number = rating((double)((NonPlayer *)staff)->coaching_goalkeepers + (double)((NonPlayer *)staff)->coaching_goalkeepers, (double)((NonPlayer *)staff)->current_ability);
+        number = rating((double)staff->coaching_goalkeepers + (double)staff->coaching_goalkeepers, (double)staff->current_ability);
         break;
     case 2:
-        number = rating((double)((NonPlayer *)staff)->coaching + (double)((NonPlayer *)staff)->coaching, (double)((NonPlayer *)staff)->current_ability);
+        number = rating((double)staff->coaching + (double)staff->coaching, (double)staff->current_ability);
         break;
     case 3:
-        return ((Person *)person)->determination;
+        return person->determination;
     case 4:
-        number = rating((double)((NonPlayer *)staff)->judgement + (double)((NonPlayer *)staff)->judgement, (double)((NonPlayer *)staff)->current_ability);
+        number = rating((double)staff->judgement + (double)staff->judgement, (double)staff->current_ability);
         break;
     case 5:
-        number = rating((double)((NonPlayer *)staff)->judging_potential + (double)((NonPlayer *)staff)->judging_potential, (double)((NonPlayer *)staff)->current_ability);
+        number = rating((double)staff->judging_potential + (double)staff->judging_potential, (double)staff->current_ability);
         break;
     case 6:
-        return ((NonPlayer *)staff)->discipline;
+        return staff->discipline;
     case 7:
-        number = rating((double)((NonPlayer *)staff)->man_handling + (double)((NonPlayer *)staff)->man_handling, (double)((NonPlayer *)staff)->current_ability);
+        number = rating((double)staff->man_handling + (double)staff->man_handling, (double)staff->current_ability);
         break;
     case 8:
-        number = rating((double)((NonPlayer *)staff)->motivating + (double)((NonPlayer *)staff)->motivating, (double)((NonPlayer *)staff)->current_ability);
+        number = rating((double)staff->motivating + (double)staff->motivating, (double)staff->current_ability);
         break;
     case 9:
-        number = rating((double)((NonPlayer *)staff)->physiotherapy + (double)((NonPlayer *)staff)->physiotherapy, (double)((NonPlayer *)staff)->current_ability);
+        number = rating((double)staff->physiotherapy + (double)staff->physiotherapy, (double)staff->current_ability);
         break;
     case 10:
-        number = rating((double)((NonPlayer *)staff)->tactics + (double)((NonPlayer *)staff)->tactics, (double)((NonPlayer *)staff)->current_ability);
+        number = rating((double)staff->tactics + (double)staff->tactics, (double)staff->current_ability);
         break;
     case 11:
-        return ((NonPlayer *)staff)->youngsters;
+        return staff->youngsters;
     default:
         {
             u8 file_name_3[256];
@@ -20032,7 +20032,7 @@ u32 is_in_nation_group_2(Nation *argument)
 }
 
 // fn_00544710 plays
-u32 adjust_player_morale(s32 person, s8 change, s32 respect_contract)
+u32 adjust_player_morale(Person *person, s8 change, s32 respect_contract)
 {
     s8 old_morale;
     Player *player;
@@ -20050,12 +20050,12 @@ u32 adjust_player_morale(s32 person, s8 change, s32 respect_contract)
     if (change == 0) {
         return 0;
     }
-    player = ((Person *)person)->player;
+    player = person->player;
     old_morale = player->morale;
     change_2 = change;
     if (change > 0 && (target_morale = old_morale + change) > 10 && random_below(21) < target_morale) {
         morale_roll = random_below(change + 1) + old_morale;
-    } else if (change_2 < 0 && (result = old_morale + change) < 10 && random_below((player->leadership + ((Person *)person)->pressure + ((Person *)person)->determination) / 3) > result) {
+    } else if (change_2 < 0 && (result = old_morale + change) < 10 && random_below((player->leadership + person->pressure + person->determination) / 3) > result) {
         morale_roll = random_below(change - 1) + old_morale;
     } else {
         morale_roll = old_morale + change;
@@ -20076,7 +20076,7 @@ u32 adjust_player_morale(s32 person, s8 change, s32 respect_contract)
     if (respect_contract != 0) {
         new_morale = morale_roll_5;
         if (change > 0) {
-            contract = (StaffContracts *)contract_manager_2->find_contract_with_club((Person *)person, ((Person *)person)->club);
+            contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, person->club);
             new_morale = morale_roll_4;
             if (contract != 0) {
                 new_morale = morale_roll_3;
@@ -20089,7 +20089,7 @@ u32 adjust_player_morale(s32 person, s8 change, s32 respect_contract)
             }
         }
     }
-    ((Person *)person)->player->morale = new_morale;
+    person->player->morale = new_morale;
     return new_morale != old_morale;
 }
 
@@ -20723,7 +20723,7 @@ static __forceinline void make__40__0(u32 v1)
     ((T *)v1)->load_language_names();
 }
 
-u32 fn_00545770(s32 club)
+u32 fn_00545770(Club *club)
 {
     s32 value = *(s32 *)current_language;
     if (value != 0 && value != 1) {
@@ -20732,15 +20732,15 @@ u32 fn_00545770(s32 club)
         }
         if (*(s32 *)language_name_tables != 0) {
             if (*(s32 *)club_original_indexes != 0) {
-                return *(s32 *)(*(s32 *)club_original_indexes + ((Club *)club)->id * 4) * 79 + *(s32 *)(*(s32 *)language_name_tables + 32) + 52;
+                return *(s32 *)(*(s32 *)club_original_indexes + club->id * 4) * 79 + *(s32 *)(*(s32 *)language_name_tables + 32) + 52;
             }
-            if (((Club *)club)->id < *(s32 *)*(s32 *)language_name_tables) {
-                return ((Club *)club)->id * 79 + *(s32 *)(*(s32 *)language_name_tables + 32) + 52;
+            if (club->id < *(s32 *)*(s32 *)language_name_tables) {
+                return club->id * 79 + *(s32 *)(*(s32 *)language_name_tables + 32) + 52;
             }
         }
         return 0;
     }
-    return club + 56;
+    return (s32)club + 56;
 }
 
 // fn_00545880 exact alone
@@ -20771,7 +20771,7 @@ static __forceinline void make__40__0(u32 v1)
     ((T *)v1)->load_language_names();
 }
 
-s32 fn_00545880(s32 club)
+s32 fn_00545880(Club *club)
 {
     s32 value = *(s32 *)current_language;
     if (value != 0 && value != 1) {
@@ -20780,15 +20780,15 @@ s32 fn_00545880(s32 club)
         }
         if (*(s32 *)language_name_tables != 0) {
             if (*(s32 *)club_original_indexes != 0) {
-                return *(s32 *)(*(s32 *)club_original_indexes + ((Club *)club)->id * 4) * 79 + *(s32 *)(*(s32 *)language_name_tables + 32);
+                return *(s32 *)(*(s32 *)club_original_indexes + club->id * 4) * 79 + *(s32 *)(*(s32 *)language_name_tables + 32);
             }
-            if (((Club *)club)->id < *(s32 *)*(s32 *)language_name_tables) {
-                return ((Club *)club)->id * 79 + *(s32 *)(*(s32 *)language_name_tables + 32);
+            if (club->id < *(s32 *)*(s32 *)language_name_tables) {
+                return club->id * 79 + *(s32 *)(*(s32 *)language_name_tables + 32);
             }
         }
         return 0;
     }
-    return club + 4;
+    return (s32)club + 4;
 }
 
 // fn_00545990 exact alone

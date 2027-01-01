@@ -2381,10 +2381,10 @@ struct T {
     void delete_all_items();  // fn_0068d040
     s32 next_item();  // fn_0068d1b0
     void remove_matching_item(s32);  // fn_0068d1f0
-    u32 remove_exchange_person(s32);  // fn_008e81a0
+    u32 remove_exchange_person(Person *);  // fn_008e81a0
 };
 
-u32 T::remove_exchange_person(s32 person)
+u32 T::remove_exchange_person(Person *person)
 {
     TransferOffer *self = (TransferOffer *)((s32)this);
     u8 file_type[256];
@@ -2402,7 +2402,7 @@ u32 T::remove_exchange_person(s32 person)
     s32 item = ((T *)(s32)self->exchange_list)->next_item();
     if (item != 0) {
         do {
-            if (*(s32 *)item == ((Person *)person)->id) {
+            if (*(s32 *)item == person->id) {
                 ((T *)(s32)self->exchange_list)->remove_matching_item(item);
             }
             item = ((T *)(s32)self->exchange_list)->next_item();
@@ -2416,15 +2416,15 @@ u32 T::remove_exchange_person(s32 person)
         }
         *(s32 *)((s32)self + 4) = 0;
     }
-    StaffContracts *contract = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract(person));
+    StaffContracts *contract = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract((s32)person));
     *(s32 *)found_contract = (s32)contract;
     if (contract != 0) {
         club = *(s32 *)clubs + (s32)contract->club_index * 581;
     } else {
         club = 0;
     }
-    *(s32 *)((s32)self + 27) += ((T *)*(s32 *)contract_manager_2)->calculate_player_value(person, club, 0, -1, 0);
-    s32 person_id = ((Person *)person)->id;
+    *(s32 *)((s32)self + 27) += ((T *)*(s32 *)contract_manager_2)->calculate_player_value((s32)person, club, 0, -1, 0);
+    s32 person_id = person->id;
     PersonTransferState *flags = (PersonTransferState *)((s32)((TransferManager *)(*(s32 *)all_transfers))->person_flags);
     s32 flag_slot = (s32)flags + person_id * 8 + 2;
     *(s8 *)flag_slot -= 1;

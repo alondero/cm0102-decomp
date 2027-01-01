@@ -33,7 +33,7 @@ s32 compare_staff_record_values(s32 first, s32 second)
 #include "game.h"
 #pragma pack(1)
 
-void open_person_screen(s32 person, s8 view, s8 mode, s32 restore, s8 tab)
+void open_person_screen(Person *person, s8 view, s8 mode, s32 restore, s8 tab)
 {
     struct Frame {
         s32 values[64];
@@ -55,15 +55,15 @@ void open_person_screen(s32 person, s8 view, s8 mode, s32 restore, s8 tab)
         REPORT_ERROR(staff_screens_source, 329);
         return;
     }
-    job = ((Person *)person)->club_job;
+    job = person->club_job;
     total_people = person_count;
-    if (!(job != 2 && ((id = ((Person *)person)->id) < total_people - 16 || id >= total_people)) && (((Person *)person)->player == 0 || ((Person *)person)->id >= total_people)) {
+    if (!(job != 2 && ((id = person->id) < total_people - 16 || id >= total_people)) && (person->player == 0 || person->id >= total_people)) {
         if (job == 1) {
             return;
         }
-        if (!((((Person *)person)->national_job != 5 || ((Person *)person)->club != 0 && job == 11) && job != 2 && (person_index = ((Person *)person)->id) < total_people - 16 && person_index < total_people)
-        && !(job != 2 && (id_index = ((Person *)person)->id) < total_people - 16 && id_index < total_people)
-        && (job == 2 || ((Person *)person)->id >= total_people)) {
+        if (!((person->national_job != 5 || person->club != 0 && job == 11) && job != 2 && (person_index = person->id) < total_people - 16 && person_index < total_people)
+        && !(job != 2 && (id_index = person->id) < total_people - 16 && id_index < total_people)
+        && (job == 2 || person->id >= total_people)) {
             return;
         }
     }
@@ -75,7 +75,7 @@ void open_person_screen(s32 person, s8 view, s8 mode, s32 restore, s8 tab)
             entry++;
         }
     }
-    idx = ((Person *)person)->id;
+    idx = person->id;
     if (idx >= person_count - 16) {
         view_shown = 5;
         if (idx >= person_count) {
@@ -85,11 +85,11 @@ void open_person_screen(s32 person, s8 view, s8 mode, s32 restore, s8 tab)
         view_shown = view;
     }
     if ((&screens)->open_page((u32)draw_person_screen, (char *)(u32)on_person_screen_click, 0, (char *)(u32)free_person_screen_data, 0) != 0) {
-        (&screens)->set_page_value(0, person, 0);
+        (&screens)->set_page_value(0, (s32)person, 0);
         (&screens)->set_page_value(1, view_shown, 0);
         (&screens)->set_page_value(2, mode, 0);
         (&screens)->set_page_value(3, 0, 0);
-        if (((Person *)person)->id < person_count && ((Person *)person)->non_player != 0 && !(((Person *)person)->player != 0 && ((player_job = ((Person *)person)->club_job) == 11 || player_job == 15 || player_job == 13 || player_job == 12) && tab != 1)) {
+        if (person->id < person_count && person->non_player != 0 && !(person->player != 0 && ((player_job = person->club_job) == 11 || player_job == 15 || player_job == 13 || player_job == 12) && tab != 1)) {
             (&screens)->set_page_value(4, 1, 0);
             (&screens)->set_page_value(5, 1, 0);
         } else {

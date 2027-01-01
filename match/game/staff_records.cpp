@@ -422,7 +422,7 @@ struct T {
     void add_trophy_win_news(s32, s32, s8);  // fn_0075c390
     double get_weighted_stat(s32, u8, u8, float);  // fn_007c1e30
     s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
-    void record_league_title(s32, s32);  // fn_00868c50
+    void record_league_title(Club *, Competition *);  // fn_00868c50
     s32 get_staff_record(s32, s32);  // fn_0086f5b0
 };
 
@@ -454,7 +454,7 @@ __forceinline void T::add2_(s32 who, s32 rec)
     }
 }
 
-void T::record_league_title(s32 club, s32 competition)
+void T::record_league_title(Club *club, Competition *competition)
 {
     StaffRecords *self = (StaffRecords *)((s32)this);
     s32 value;
@@ -475,7 +475,7 @@ void T::record_league_title(s32 club, s32 competition)
         }
         return;
     }
-    s32 competition_object = *(s32 *)(*(s32 *)competition_objects + ((Competition *)competition)->id * 4);
+    s32 competition_object = *(s32 *)(*(s32 *)competition_objects + competition->id * 4);
     if (competition_object == 0) {
         {
             u8 file_name_1[256];
@@ -487,15 +487,15 @@ void T::record_league_title(s32 club, s32 competition)
         }
         return;
     }
-    s32 reputation = ((Club *)club)->reputation;
-    s32 target = ((Competition *)competition)->reputation * 500;
+    s32 reputation = club->reputation;
+    s32 target = competition->reputation * 500;
     if (reputation < target) {
         s32 boost = target - reputation;
         if (boost > 750) {
             boost = 750;
         }
-        ((Club *)club)->reputation += boost;
-        s16 value_7 = ((Club *)club)->reputation;
+        club->reputation += boost;
+        s16 value_7 = club->reputation;
         if (value_7 < 1) {
             value_6 = 1;
         } else {
@@ -505,18 +505,18 @@ void T::record_league_title(s32 club, s32 competition)
                 value_6 = value_7;
             }
         }
-        ((Club *)club)->reputation = value_6;
+        club->reputation = value_6;
     }
-    if ((s32)((Club *)club)->division != 0) {
-        Stadium *value_8 = (Stadium *)((s32)((Club *)club)->stadium);
+    if ((s32)club->division != 0) {
+        Stadium *value_8 = (Stadium *)((s32)club->stadium);
         if (value_8 != 0) {
-            s32 value_9 = ((Club *)club)->max_attendance;
-            if (value_9 < 0x249f0 && value_9 < ((Club *)club)->attendance + 500) {
-                ((Club *)club)->max_attendance = value_9 + ((Competition *)competition)->reputation * 20;
+            s32 value_9 = club->max_attendance;
+            if (value_9 < 0x249f0 && value_9 < club->attendance + 500) {
+                club->max_attendance = value_9 + competition->reputation * 20;
             }
             s32 value_10 = value_8->expansion_capacity;
             if (value_10 < 0x1d4c0) {
-                value_8->expansion_capacity = ((Competition *)competition)->reputation * 25 + value_10 + 500;
+                value_8->expansion_capacity = competition->reputation * 25 + value_10 + 500;
             }
         }
     }
@@ -524,10 +524,10 @@ void T::record_league_title(s32 club, s32 competition)
     Held29 held29;
     ((T *)(u32)(u8 *)&held29)->copy_date((u32)game_date);
     *(s8 *)((u8 *)&held29 + 12) = 5;
-    *(s32 *)((u8 *)&held29 + 8) = ((Club *)club)->id;
-    *(s32 *)((u8 *)&held29 + 13) = ((Competition *)competition)->id;
-    Person *manager = (Person *)((s32)((Club *)club)->manager);
-    s32 value_11 = ((Competition *)competition)->id;
+    *(s32 *)((u8 *)&held29 + 8) = club->id;
+    *(s32 *)((u8 *)&held29 + 13) = competition->id;
+    Person *manager = (Person *)((s32)club->manager);
+    s32 value_11 = competition->id;
     if (manager != 0) {
         if ((s32)manager->non_player != 0) {
             switch (*(s8 *)(*(s32 *)(*(s32 *)competition_objects + value_11 * 4) + 66)) {
@@ -537,12 +537,12 @@ void T::record_league_title(s32 club, s32 competition)
                 break;
             case 1:
                 value_2 = 200;
-                value_4 = is_foreign_player((s32)manager, (s32)((Club *)club)->nation, 1) != 0 ? 200 : 400;
+                value_4 = is_foreign_player((s32)manager, (s32)club->nation, 1) != 0 ? 200 : 400;
                 break;
             }
-            ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->current_reputation += (s32)((float)(((Competition *)competition)->reputation * 400) / 6.1);
-            s16 value_12 = ((Competition *)competition)->reputation * 400;
-            NonPlayer *value_13 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->current_reputation += (s32)((float)(competition->reputation * 400) / 6.1);
+            s16 value_12 = competition->reputation * 400;
+            NonPlayer *value_13 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_14 = value_13->current_reputation;
             if (value_12 > value_14) {
                 value_5 = value_12;
@@ -552,9 +552,9 @@ void T::record_league_title(s32 club, s32 competition)
                 value_5 = value_14;
             }
             value_13->current_reputation = value_5;
-            ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->home_reputation += (s32)((float)(((Competition *)competition)->reputation * (s16)value_4) / 6.1);
-            s16 value_15 = ((Competition *)competition)->reputation * value_4;
-            NonPlayer *value_16 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->home_reputation += (s32)((float)(competition->reputation * (s16)value_4) / 6.1);
+            s16 value_15 = competition->reputation * value_4;
+            NonPlayer *value_16 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_17 = value_16->home_reputation;
             if (value_15 > value_17) {
                 value_3 = value_15;
@@ -564,9 +564,9 @@ void T::record_league_title(s32 club, s32 competition)
                 value_3 = value_17;
             }
             value_16->home_reputation = value_3;
-            ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->world_reputation += (s32)((float)(((Competition *)competition)->reputation * (s16)value_2) / 6.1);
-            s16 value_18 = ((Competition *)competition)->reputation * value_2;
-            NonPlayer *value_19 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->world_reputation += (s32)((float)(competition->reputation * (s16)value_2) / 6.1);
+            s16 value_18 = competition->reputation * value_2;
+            NonPlayer *value_19 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_20 = value_19->world_reputation;
             if (value_18 > value_20) {
                 value = value_18;
@@ -578,31 +578,31 @@ void T::record_league_title(s32 club, s32 competition)
             value_19->world_reputation = value;
             staff_slot = 0;
         }
-        add_((s32)((Club *)club)->manager, (u32)(u8 *)&held29);
-        s32 record = ((T *)(s32)self)->get_staff_record((s32)((Club *)club)->manager, 1);
+        add_((s32)club->manager, (u32)(u8 *)&held29);
+        s32 record = ((T *)(s32)self)->get_staff_record((s32)club->manager, 1);
         if (record != staff_slot) {
             *(s16 *)(record + 140) += 1;
-            s32 value_21 = ((Competition *)competition)->reputation * 0x1388;
+            s32 value_21 = competition->reputation * 0x1388;
             *(s32 *)(record + 182) += value_21;
             *(s32 *)(record + 202) += value_21;
             *(s32 *)(record + 186) += value_21;
         }
     }
-    if ((s32)((Club *)club)->chairman != 0) {
-        add_((s32)((Club *)club)->chairman, (u32)(u8 *)&held29);
+    if ((s32)club->chairman != 0) {
+        add_((s32)club->chairman, (u32)(u8 *)&held29);
     }
-    s32 player_slot = club + 215;
+    s32 player_slot = (s32)club + 215;
     for (s32 left = 50; left != 0; left--) {
         s32 value_22 = *(s32 *)player_slot;
         if (value_22 != staff_slot) {
             s32 player = *(s32 *)(value_22 + 97);
-            if (player != staff_slot && *(s32 *)value_22 < *(s32 *)person_count && *(s32 *)(value_22 + 57) == club && value_22 != (s32)((Club *)club)->manager) {
+            if (player != staff_slot && *(s32 *)value_22 < *(s32 *)person_count && *(s32 *)(value_22 + 57) == (s32)club && value_22 != (s32)club->manager) {
                 double weighted_stat = ((T *)*(s32 *)player_stats)->get_weighted_stat(player, 2, 1, 6.5f);
                 if (weighted_stat > (float)lim) {
                     s32 value_23 = *(s32 *)player_slot;
                     add_(value_23, (u32)(u8 *)&held29);
                     adjust_player_morale(*(s32 *)player_slot, 20, 1);
-                    PersonContract *contract = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(*(s32 *)player_slot, club));
+                    PersonContract *contract = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(*(s32 *)player_slot, (s32)club));
                     if ((s32)contract != staff_slot) {
                         s8 value_24 = contract->mood;
                         if ((value_24 + 100) > 100) {
@@ -616,7 +616,7 @@ void T::record_league_title(s32 club, s32 competition)
                         }
                         if (*(s32 *)all_transfers != staff_slot && ((T *)(u32)game_date)->get_days_since((s32)contract->field_25, (s32)contract->field_29) > 300) {
                             player = (s32)((TransferManager *)(*(s32 *)all_transfers))->player_search;
-                            s32 shortlist_slot = ((T *)player)->find_shortlist_slot(club, *(s32 *)player_slot, staff_slot, staff_slot);
+                            s32 shortlist_slot = ((T *)player)->find_shortlist_slot((s32)club, *(s32 *)player_slot, staff_slot, staff_slot);
                             if (shortlist_slot != staff_slot) {
                                 s32 value_25 = *(s32 *)player_slot;
                                 if (*(s32 *)(shortlist_slot + 15) == *(s32 *)value_25) {
@@ -627,7 +627,7 @@ void T::record_league_title(s32 club, s32 competition)
                     }
                 } else {
                     adjust_player_morale(*(s32 *)player_slot, 10, 1);
-                    PersonContract *contract_2 = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(*(s32 *)player_slot, club));
+                    PersonContract *contract_2 = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(*(s32 *)player_slot, (s32)club));
                     if ((s32)contract_2 != staff_slot) {
                         s8 value_26 = contract_2->mood;
                         if ((value_26 + 50) > 100) {
@@ -648,13 +648,13 @@ void T::record_league_title(s32 club, s32 competition)
     Held2 held2;
     ((T *)(u32)(u8 *)&held2)->copy_date((u32)game_date);
     *(s8 *)((u8 *)&held2 + 8) = 5;
-    *(s32 *)((u8 *)&held2 + 9) = ((Competition *)competition)->id;
-    add2_(club, (u32)(u8 *)&held2);
+    *(s32 *)((u8 *)&held2 + 9) = competition->id;
+    add2_((s32)club, (u32)(u8 *)&held2);
     s32 value_27 = *(s32 *)media_manager;
-    if (value_27 != staff_slot && ((Competition *)competition)->reputation > 3) {
-        ((T *)value_27)->add_trophy_win_news(club, competition, 1);
-        if (((Competition *)competition)->reputation > 12) {
-            ((T *)*(s32 *)media_manager)->add_trophy_win_news(club, competition, 3);
+    if (value_27 != staff_slot && competition->reputation > 3) {
+        ((T *)value_27)->add_trophy_win_news((s32)club, (s32)competition, 1);
+        if (competition->reputation > 12) {
+            ((T *)*(s32 *)media_manager)->add_trophy_win_news((s32)club, (s32)competition, 3);
         }
     }
 }
@@ -695,7 +695,7 @@ struct T {
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     s32 append_file_record(s32, s32, s32);  // fn_0058e340
     s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
-    void record_promotion(s32, s32, s8);  // fn_00869480
+    void record_promotion(Club *, Competition *, s8);  // fn_00869480
     s32 get_staff_record(s32, s32);  // fn_0086f5b0
 };
 
@@ -727,7 +727,7 @@ __forceinline void T::add2_(s32 who, s32 rec)
     }
 }
 
-void T::record_promotion(s32 club, s32 competition, s8 share)
+void T::record_promotion(Club *club, Competition *competition, s8 share)
 {
     StaffRecords *self = (StaffRecords *)((s32)this);
     s32 value;
@@ -737,7 +737,7 @@ void T::record_promotion(s32 club, s32 competition, s8 share)
     s32 value_4;
     s32 value_5;
     s32 staff_slot = 0;
-    Competition *reference_competition = (Competition *)competition;
+    Competition *reference_competition = competition;
     if (club == 0 || competition == 0) {
         {
             u8 file_name[256];
@@ -752,26 +752,26 @@ void T::record_promotion(s32 club, s32 competition, s8 share)
     Rec_0 rec_0;
     ((T *)(u32)(u8 *)&rec_0)->copy_date((u32)game_date);
     *(s8 *)((u8 *)&rec_0 + 12) = 8;
-    *(s32 *)((u8 *)&rec_0 + 8) = ((Club *)club)->id;
-    *(s32 *)((u8 *)&rec_0 + 13) = ((Competition *)competition)->id;
-    ((Club *)club)->reputation += 500;
-    if (((Club *)club)->reputation > 0x2710) {
-        ((Club *)club)->reputation = 0x2710;
+    *(s32 *)((u8 *)&rec_0 + 8) = club->id;
+    *(s32 *)((u8 *)&rec_0 + 13) = competition->id;
+    club->reputation += 500;
+    if (club->reputation > 0x2710) {
+        club->reputation = 0x2710;
     }
-    s32 value_6 = ((Club *)club)->max_attendance;
-    if (value_6 < 0x249f0 && value_6 < ((Club *)club)->attendance + 500) {
-        ((Club *)club)->max_attendance = value_6 + ((Competition *)competition)->reputation * 10;
+    s32 value_6 = club->max_attendance;
+    if (value_6 < 0x249f0 && value_6 < club->attendance + 500) {
+        club->max_attendance = value_6 + competition->reputation * 10;
     }
-    Person *manager = (Person *)((s32)((Club *)club)->manager);
+    Person *manager = (Person *)((s32)club->manager);
     if (manager != 0) {
         if ((s32)manager->non_player != 0) {
-            competition_object = *(s32 *)(*(s32 *)competition_objects + ((Competition *)competition)->id * 4);
+            competition_object = *(s32 *)(*(s32 *)competition_objects + competition->id * 4);
             if (competition_object != 0) {
                 s32 value_7 = *(s32 *)(competition_object + 28);
                 if (value_7 > -1) {
                     reference_competition = (Competition *)(value_7 * 107 + *(s32 *)competitions);
                     if (reference_competition == 0) {
-                        reference_competition = (Competition *)competition;
+                        reference_competition = competition;
                     }
                 }
             }
@@ -782,12 +782,12 @@ void T::record_promotion(s32 club, s32 competition, s8 share)
                 break;
             case 1:
                 value_2 = 200;
-                value_4 = is_foreign_player((s32)manager, (s32)((Club *)club)->nation, 1) != 0 ? 200 : 400;
+                value_4 = is_foreign_player((s32)manager, (s32)club->nation, 1) != 0 ? 200 : 400;
                 break;
             }
-            ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->current_reputation += (s32)((float)(reference_competition->reputation * 400) / 6.1);
+            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->current_reputation += (s32)((float)(reference_competition->reputation * 400) / 6.1);
             s16 value_8 = reference_competition->reputation * 400;
-            NonPlayer *value_9 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+            NonPlayer *value_9 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_10 = value_9->current_reputation;
             if (value_8 > value_10) {
                 value_5 = value_8;
@@ -797,9 +797,9 @@ void T::record_promotion(s32 club, s32 competition, s8 share)
                 value_5 = value_10;
             }
             value_9->current_reputation = value_5;
-            ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->home_reputation += (s32)((float)(reference_competition->reputation * (s16)value_4) / 6.1);
+            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->home_reputation += (s32)((float)(reference_competition->reputation * (s16)value_4) / 6.1);
             s16 value_11 = reference_competition->reputation * value_4;
-            NonPlayer *value_12 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+            NonPlayer *value_12 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_13 = value_12->home_reputation;
             if (value_11 > value_13) {
                 value_3 = value_11;
@@ -809,9 +809,9 @@ void T::record_promotion(s32 club, s32 competition, s8 share)
                 value_3 = value_13;
             }
             value_12->home_reputation = value_3;
-            ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->world_reputation += (s32)((float)(reference_competition->reputation * (s16)value_2) / 6.1);
+            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->world_reputation += (s32)((float)(reference_competition->reputation * (s16)value_2) / 6.1);
             s16 value_14 = reference_competition->reputation * value_2;
-            NonPlayer *value_15 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+            NonPlayer *value_15 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_16 = value_15->world_reputation;
             if (value_14 > value_16) {
                 value = value_14;
@@ -823,25 +823,25 @@ void T::record_promotion(s32 club, s32 competition, s8 share)
             value_15->world_reputation = value;
             staff_slot = 0;
         }
-        add_((s32)((Club *)club)->manager, (u32)(u8 *)&rec_0);
-        s32 record = ((T *)(s32)self)->get_staff_record((s32)((Club *)club)->manager, 1);
+        add_((s32)club->manager, (u32)(u8 *)&rec_0);
+        s32 record = ((T *)(s32)self)->get_staff_record((s32)club->manager, 1);
         if (record != staff_slot) {
-            s32 points = ((Competition *)competition)->reputation * share * 2500 / 100;
+            s32 points = competition->reputation * share * 2500 / 100;
             *(s32 *)(record + 182) += points;
             *(s32 *)(record + 186) += points;
             *(s32 *)(record + 202) += points;
         }
     }
-    s32 value_17 = (s32)((Club *)club)->chairman;
+    s32 value_17 = (s32)club->chairman;
     if (value_17 != staff_slot) {
         add_(value_17, (u32)(u8 *)&rec_0);
     }
-    s32 player_slot = club + 215;
+    s32 player_slot = (s32)club + 215;
     for (s32 left = 50; left != 0; left--) {
         s32 person = *(s32 *)player_slot;
-        if (person != staff_slot && *(s32 *)(person + 97) != staff_slot && *(s32 *)person < *(s32 *)person_count && person != (s32)((Club *)club)->manager) {
+        if (person != staff_slot && *(s32 *)(person + 97) != staff_slot && *(s32 *)person < *(s32 *)person_count && person != (s32)club->manager) {
             adjust_player_morale(person, 15, 1);
-            PersonContract *contract = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person, club));
+            PersonContract *contract = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person, (s32)club));
             if ((s32)contract != staff_slot) {
                 s8 value_18 = contract->mood;
                 if ((value_18 + 75) > 100) {
@@ -854,7 +854,7 @@ void T::record_promotion(s32 club, s32 competition, s8 share)
                 s8 value_19 = *(u8 *)((s32)contract + 79) >> 4;
                 if (value_19 > 0 && (value_19 <= 3 || value_19 == 5) && *(s32 *)all_transfers != staff_slot && ((T *)(u32)game_date)->get_days_since((s32)contract->field_25, (s32)contract->field_29) > 300) {
                     competition_object = (s32)((TransferManager *)(*(s32 *)all_transfers))->player_search;
-                    s32 shortlist_slot = ((T *)competition_object)->find_shortlist_slot(club, person, staff_slot, staff_slot);
+                    s32 shortlist_slot = ((T *)competition_object)->find_shortlist_slot((s32)club, person, staff_slot, staff_slot);
                     if (shortlist_slot != staff_slot && *(s32 *)(shortlist_slot + 15) == *(s32 *)person) {
                         ((T *)*(s32 *)contract_manager_2)->offer_new_contract(person, staff_slot, staff_slot, -1, 1.0, 1);
                     }
@@ -866,21 +866,21 @@ void T::record_promotion(s32 club, s32 competition, s8 share)
     Rec_1 rec_1;
     ((T *)(u32)(u8 *)&rec_1)->copy_date((u32)game_date);
     *(s8 *)((u8 *)&rec_1 + 8) = 8;
-    *(s32 *)((u8 *)&rec_1 + 9) = ((Competition *)competition)->id;
-    add2_(club, (u32)(u8 *)&rec_1);
+    *(s32 *)((u8 *)&rec_1 + 9) = competition->id;
+    add2_((s32)club, (u32)(u8 *)&rec_1);
 }
 
 // fn_00869aa0 plays alone
 #include "game.h"
 struct T {
-    void record_manager_change(s32, s32, s8);  // fn_00869aa0
+    void record_manager_change(Person *, Club *, s8);  // fn_00869aa0
 };
 struct Held0t11 { Date date; u8 rest[0x9]; Held0t11() {} ~Held0t11() {} };
 struct Held0t34 { Date date; u8 rest[0x2c]; Held0t34() {} ~Held0t34() {} };
 struct Held0t38 { Date date; u8 rest[0x30]; Held0t38() {} ~Held0t38() {} };
 void before() {}
 
-void T::record_manager_change(s32 person, s32 club, s8 joined)
+void T::record_manager_change(Person *person, Club *club, s8 joined)
 {
     s32 *self = (s32 *)this;
     char frame__100[8];
@@ -926,8 +926,8 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
         REPORT_ERROR(staff_records_source, 945);
         return;
     }
-    if (is_human_club((Club *)club) == 0) {
-        record = (ManagerHistory *)((StaffRecords *)self)->get_staff_record((Person *)person, 1);
+    if (is_human_club(club) == 0) {
+        record = (ManagerHistory *)((StaffRecords *)self)->get_staff_record(person, 1);
         if (record != 0) {
             person_4 = game_start_date_second_word;
             *(s32 *)&frame__100 = *(s32 *)&game_start_date;
@@ -987,45 +987,45 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
             }
             record->field_4a = -1;
             if (joined == 1) {
-                record->field_4a = ((Club *)club)->id;
+                record->field_4a = club->id;
                 ((ClubRecords2 *)&record->field_4e)->copy_date(&game_date);
                 ((ClubRecords2 *)((s32)record + 86))->copy_date((Date *)(u32)&Date(13, 11, 1975, -1));
                 record->field_b4++;
             }
         }
     } else if (joined == 1) {
-        staff_record = (Block78 *)((StaffRecords *)self)->get_staff_record((Person *)person, 1);
+        staff_record = (Block78 *)((StaffRecords *)self)->get_staff_record(person, 1);
         if (staff_record != 0) {
             staff_record->field_b5++;
         }
     }
     Held0t11 change_record;
     ((ClubRecords2 *)&change_record)->copy_date(&game_date);
-    club_id = ((Club *)club)->id;
+    club_id = club->id;
     *(s8 *)((u8 *)&change_record + 12) = -106;
     *(s32 *)((u8 *)&change_record + 8) = club_id;
     *(s32 *)((u8 *)&change_record + 13) = joined;
     if (&change_record == 0) {
         REPORT_ERROR(staff_records_source, 0x1010);
     } else {
-        ((FileLlist *)*self)->append_file_record(self[3] + ((Person *)person)->id * 8, self[3] + ((Person *)person)->id * 8 + 4, (char *)&change_record);
+        ((FileLlist *)*self)->append_file_record(self[3] + person->id * 8, self[3] + person->id * 8 + 4, (char *)&change_record);
     }
-    if (((Club *)club)->chairman != 0) {
+    if (club->chairman != 0) {
         Held0t38 chairman_record;
         ((ClubRecords2 *)&chairman_record)->copy_date(&game_date);
-        person_id_2 = ((Person *)person)->id;
-        club_key = ((Club *)club)->id;
-        person_name_6 = ((Person *)person)->first_name;
+        person_id_2 = person->id;
+        club_key = club->id;
+        person_name_6 = person->first_name;
         *(s8 *)((u8 *)&chairman_record + 12) = -105;
         *(s32 *)((u8 *)&chairman_record + 8) = club_key;
         *(s32 *)((u8 *)&chairman_record + 13) = joined;
         *(s32 *)((u8 *)&chairman_record + 17) = person_id_2;
-        person_name_5 = ((Person *)person)->second_name;
+        person_name_5 = person->second_name;
         *(s32 *)((u8 *)&chairman_record + 21) = person_name_6->id;
-        person_name_4 = ((Person *)person)->common_name;
+        person_name_4 = person->common_name;
         *(s32 *)((u8 *)&chairman_record + 25) = person_name_5->id;
         *(s32 *)((u8 *)&chairman_record + 29) = person_name_4->id;
-        chairman = ((Club *)club)->chairman;
+        chairman = club->chairman;
         if (chairman == 0 || &chairman_record == 0) {
             REPORT_ERROR(staff_records_source, 0x1010);
         } else {
@@ -1034,13 +1034,13 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
     }
     Held0t34 club_change_record;
     ((ClubRecords2 *)&club_change_record)->copy_date(&game_date);
-    person_id = ((Person *)person)->id;
-    person_name_3 = ((Person *)person)->first_name;
+    person_id = person->id;
+    person_name_3 = person->first_name;
     *(s8 *)((u8 *)&club_change_record + 8) = -106;
     *(s32 *)((u8 *)&club_change_record + 9) = person_id;
-    person_name_2 = ((Person *)person)->second_name;
+    person_name_2 = person->second_name;
     *(s32 *)((u8 *)&club_change_record + 13) = person_name_3->id;
-    person_name = ((Person *)person)->common_name;
+    person_name = person->common_name;
     *(s32 *)((u8 *)&club_change_record + 17) = person_name_2->id;
     id = (Club *)person_name->id;
     *(s32 *)((u8 *)&club_change_record + 25) = joined;
@@ -1049,7 +1049,7 @@ void T::record_manager_change(s32 person, s32 club, s8 joined)
         REPORT_ERROR(staff_records_source, 0x102c);
         return;
     }
-    ((FileLlist *)self[1])->append_file_record(self[4] + ((Club *)club)->id * 8, self[4] + ((Club *)club)->id * 8 + 4, (char *)&club_change_record);
+    ((FileLlist *)self[1])->append_file_record(self[4] + club->id * 8, self[4] + club->id * 8 + 4, (char *)&club_change_record);
 }
 
 // fn_0086a070 exact
@@ -1133,7 +1133,7 @@ struct T {
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     void append_file_record(s32, s32, s32);  // fn_0058e340
     s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
-    void record_relegation(s32, s32);  // fn_0086a1c0
+    void record_relegation(Club *, Competition *);  // fn_0086a1c0
 };
 
 __forceinline void T::add_(s32 who, s32 rec)
@@ -1164,7 +1164,7 @@ __forceinline void T::add2_(s32 who, s32 rec)
     }
 }
 
-void T::record_relegation(s32 club, s32 competition)
+void T::record_relegation(Club *club, Competition *competition)
 {
     StaffRecords *self = (StaffRecords *)((s32)this);
     s32 value;
@@ -1199,19 +1199,19 @@ void T::record_relegation(s32 club, s32 competition)
         Held0t38 held0t38;
         ((T *)(u32)(u8 *)&held0t38)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&held0t38 + 12) = 9;
-        *(s32 *)((u8 *)&held0t38 + 8) = ((Club *)club)->id;
-        *(s32 *)((u8 *)&held0t38 + 13) = ((Competition *)competition)->id;
-        ((Club *)club)->reputation -= 500;
-        if (((Club *)club)->reputation < 750) {
-            ((Club *)club)->reputation = 750;
+        *(s32 *)((u8 *)&held0t38 + 8) = club->id;
+        *(s32 *)((u8 *)&held0t38 + 13) = competition->id;
+        club->reputation -= 500;
+        if (club->reputation < 750) {
+            club->reputation = 750;
         }
-        Person *manager = (Person *)((s32)((Club *)club)->manager);
+        Person *manager = (Person *)((s32)club->manager);
         if (manager != 0) {
             if ((s32)manager->non_player != 0) {
-                s32 is_foreign_player = fn_0053d980((s32)manager, (s32)((Club *)club)->nation, 1);
+                s32 is_foreign_player = fn_0053d980((s32)manager, (s32)club->nation, 1);
                 s32 choice_1 = is_foreign_player != 0 ? -8 : -16;
-                ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->current_reputation += ((Competition *)competition)->reputation * 0xfff0;
-                NonPlayer *value_20 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+                ((Person *)(*(s32 *)((s32)club + 207)))->non_player->current_reputation += competition->reputation * 0xfff0;
+                NonPlayer *value_20 = (NonPlayer *)((s32)club->manager->non_player);
                 s16 value_21 = value_20->current_reputation;
                 if (value_21 < 1) {
                     value_18 = 1;
@@ -1221,8 +1221,8 @@ void T::record_relegation(s32 club, s32 competition)
                     value_18 = value_21;
                 }
                 value_20->current_reputation = value_18;
-                ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->home_reputation += ((Competition *)competition)->reputation * choice_1;
-                NonPlayer *value_22 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+                ((Person *)(*(s32 *)((s32)club + 207)))->non_player->home_reputation += competition->reputation * choice_1;
+                NonPlayer *value_22 = (NonPlayer *)((s32)club->manager->non_player);
                 s16 value_23 = value_22->home_reputation;
                 if (value_23 < 1) {
                     value_17 = 1;
@@ -1232,8 +1232,8 @@ void T::record_relegation(s32 club, s32 competition)
                     value_17 = value_23;
                 }
                 value_22->home_reputation = value_17;
-                ((NonPlayer *)(*(s32 *)(*(s32 *)(club + 207) + 105)))->world_reputation += ((Competition *)competition)->reputation * 0xfff8;
-                NonPlayer *value_24 = (NonPlayer *)((s32)((Person *)(*(s32 *)(club + 207)))->non_player);
+                ((Person *)(*(s32 *)((s32)club + 207)))->non_player->world_reputation += competition->reputation * 0xfff8;
+                NonPlayer *value_24 = (NonPlayer *)((s32)club->manager->non_player);
                 s16 value_25 = value_24->world_reputation;
                 if (value_25 < 1) {
                     value_16 = 1;
@@ -1244,19 +1244,19 @@ void T::record_relegation(s32 club, s32 competition)
                 }
                 value_24->world_reputation = value_16;
             }
-            add_((s32)((Club *)club)->manager, (u32)(u8 *)&held0t38);
+            add_((s32)club->manager, (u32)(u8 *)&held0t38);
         }
-        s32 director = (s32)((Club *)club)->chairman;
+        s32 director = (s32)club->chairman;
         if (director != 0) {
             add_(director, (u32)(u8 *)&held0t38);
         }
-        s32 player_slot = club + 215;
+        s32 player_slot = (s32)club + 215;
         s32 left = 50;
         while (1) {
             s32 person = *(s32 *)player_slot;
-            if (person != value_19 && *(s32 *)(person + 97) != value_19 && *(s32 *)person < *(s32 *)person_count && person != (s32)((Club *)club)->manager) {
+            if (person != value_19 && *(s32 *)(person + 97) != value_19 && *(s32 *)person < *(s32 *)person_count && person != (s32)club->manager) {
                 adjust_player_morale(person, -15, 1);
-                PersonContract *contract = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person, club));
+                PersonContract *contract = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person, (s32)club));
                 if (contract != 0) {
                     u32 value_26 = (s8)((Bits4_4 *)((s32)contract + 79))->field - 1;
                     switch ((s32)value_26) {
@@ -1289,7 +1289,7 @@ void T::record_relegation(s32 club, s32 competition)
                             *(s16 *)(value_28 + 13) = (s32)((float)*&value_5 * 0.9);
                         }
                         if (*(s32 *)all_transfers != 0 && ((T *)(u32)game_date)->get_days_since((s32)contract->field_25, (s32)contract->field_29) > 300) {
-                            s32 entry = ((T *)(s32)((TransferManager *)(*(s32 *)all_transfers))->player_search)->find_shortlist_slot(club, person, 0, 0);
+                            s32 entry = ((T *)(s32)((TransferManager *)(*(s32 *)all_transfers))->player_search)->find_shortlist_slot((s32)club, person, 0, 0);
                             if (entry != 0 && *(s32 *)(entry + 15) == *(s32 *)person) {
                                 ((T *)*(s32 *)contract_manager_2)->offer_new_contract(person, 0, 0, -1, 1.0, 1);
                             }
@@ -1324,8 +1324,8 @@ void T::record_relegation(s32 club, s32 competition)
         Held0td o_frame_4c;
         ((T *)(u32)(u8 *)&o_frame_4c)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&o_frame_4c + 8) = 9;
-        *(s32 *)((u8 *)&o_frame_4c + 9) = ((Competition *)competition)->id;
-        add2_(club, (u32)(u8 *)&o_frame_4c);
+        *(s32 *)((u8 *)&o_frame_4c + 9) = competition->id;
+        add2_((s32)club, (u32)(u8 *)&o_frame_4c);
     }
 }
 
@@ -1370,7 +1370,7 @@ struct T {
     s32 fn_0076d940(s32);
     void expire_team_entries(s32);  // fn_00774f30
     s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
-    void record_cup_win(s32, s32, s32);  // fn_0086a800
+    void record_cup_win(Club *, s32, s32);  // fn_0086a800
     s32 get_staff_record(s32, s32);  // fn_0086f5b0
 };
 
@@ -1402,7 +1402,7 @@ __forceinline void T::add2_(s32 who, s32 rec)
     }
 }
 
-void T::record_cup_win(s32 club, s32 match, s32 stats)
+void T::record_cup_win(Club *club, s32 match, s32 stats)
 {
     StaffRecords *self = (StaffRecords *)((s32)this);
     s32 value;
@@ -1422,15 +1422,15 @@ void T::record_cup_win(s32 club, s32 match, s32 stats)
         }
     } else {
         s32 competition = *(s32 *)(match + 20);
-        s32 value_7 = ((Club *)club)->reputation;
+        s32 value_7 = club->reputation;
         s32 value_8 = *(s16 *)(competition + 105) * 500;
         if (value_7 < value_8) {
             s32 value_9 = value_8 - value_7;
             if (value_9 > 750) {
                 value_9 = 750;
             }
-            ((Club *)club)->reputation += value_9;
-            s16 value_10 = ((Club *)club)->reputation;
+            club->reputation += value_9;
+            s16 value_10 = club->reputation;
             if (value_10 < 1) {
                 value_6 = 1;
             } else {
@@ -1440,14 +1440,14 @@ void T::record_cup_win(s32 club, s32 match, s32 stats)
                     value_6 = value_10;
                 }
             }
-            ((Club *)club)->reputation = value_6;
+            club->reputation = value_6;
         }
         Rec_0 o_frame_c;
         ((T *)(u32)(u8 *)&o_frame_c)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&o_frame_c + 12) = 0;
-        *(s32 *)((u8 *)&o_frame_c + 8) = ((Club *)club)->id;
+        *(s32 *)((u8 *)&o_frame_c + 8) = club->id;
         *(s32 *)((u8 *)&o_frame_c + 13) = *(s32 *)*(s32 *)(match + 20);
-        Person *manager = (Person *)((s32)((Club *)club)->manager);
+        Person *manager = (Person *)((s32)club->manager);
         if (manager != 0) {
             if ((s32)manager->non_player != 0) {
                 switch (*(s8 *)(*(s32 *)(*(s32 *)competition_objects + ((Preferences *)match)->id * 4) + 66)) {
@@ -1457,11 +1457,11 @@ void T::record_cup_win(s32 club, s32 match, s32 stats)
                     break;
                 case 1:
                     value_2 = 200;
-                    value_4 = is_foreign_player((s32)manager, (s32)((Club *)club)->nation, 1) != 0 ? 200 : 400;
+                    value_4 = is_foreign_player((s32)manager, (s32)club->nation, 1) != 0 ? 200 : 400;
                     break;
                 }
-                ((Row1573_418 *)((*(s32 *)(match + 32) == club) * 1573 + stats))->field_188 += (s32)((float)(*(s16 *)(competition + 105) * 400) / 6.1);
-                s32 value_11 = stats + (*(s32 *)(match + 32) == club) * 1573 + 392;
+                ((Row1573_418 *)((*(s32 *)(match + 32) == (s32)club) * 1573 + stats))->field_188 += (s32)((float)(*(s16 *)(competition + 105) * 400) / 6.1);
+                s32 value_11 = stats + (*(s32 *)(match + 32) == (s32)club) * 1573 + 392;
                 s16 value_12 = *(s16 *)value_11;
                 s16 value_13 = *(s16 *)(competition + 105) * 400;
                 if (value_13 > value_12) {
@@ -1472,8 +1472,8 @@ void T::record_cup_win(s32 club, s32 match, s32 stats)
                     value_5 = value_12;
                 }
                 *(s16 *)value_11 = value_5;
-                ((Row1573_418 *)((*(s32 *)(match + 32) == club) * 1573 + stats))->field_18a += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_4) / 6.1);
-                s32 value_14 = (*(s32 *)(match + 32) == club) * 1573 + stats + 394;
+                ((Row1573_418 *)((*(s32 *)(match + 32) == (s32)club) * 1573 + stats))->field_18a += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_4) / 6.1);
+                s32 value_14 = (*(s32 *)(match + 32) == (s32)club) * 1573 + stats + 394;
                 s16 value_15 = *(s16 *)(competition + 105) * value_4;
                 s16 value_16 = *(s16 *)value_14;
                 if (value_15 > value_16) {
@@ -1484,8 +1484,8 @@ void T::record_cup_win(s32 club, s32 match, s32 stats)
                     value_3 = value_16;
                 }
                 *(s16 *)value_14 = value_3;
-                ((Row1573_418 *)((*(s32 *)(match + 32) == club) * 1573 + stats))->field_18c += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_2) / 6.1);
-                s32 value_17 = stats + (*(s32 *)(match + 32) == club) * 1573 + 396;
+                ((Row1573_418 *)((*(s32 *)(match + 32) == (s32)club) * 1573 + stats))->field_18c += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_2) / 6.1);
+                s32 value_17 = stats + (*(s32 *)(match + 32) == (s32)club) * 1573 + 396;
                 s16 value_18 = *(s16 *)(competition + 105) * value_2;
                 s16 value_19 = *(s16 *)value_17;
                 if (value_18 > value_19) {
@@ -1497,46 +1497,46 @@ void T::record_cup_win(s32 club, s32 match, s32 stats)
                 }
                 *(s16 *)value_17 = value;
             }
-            add_((s32)((Club *)club)->manager, (u32)(u8 *)&o_frame_c);
-            s32 record = ((T *)(s32)self)->get_staff_record((s32)((Club *)club)->manager, 1);
+            add_((s32)club->manager, (u32)(u8 *)&o_frame_c);
+            s32 record = ((T *)(s32)self)->get_staff_record((s32)club->manager, 1);
             if (record != 0) {
                 *(s16 *)(record + 138) += 1;
                 double number = *(s16 *)(*(s32 *)(match + 20) + 105);
                 s32 points = (s32)(pow(number, 4.0) * 0.5);
                 *(s32 *)(record + 182) += points;
                 *(s32 *)(record + 202) += points;
-                if (is_human_club(club) != 0) {
+                if (is_human_club((s32)club) != 0) {
                     *(s32 *)(record + 190) += points;
                 } else {
                     *(s32 *)(record + 186) += points;
                 }
             }
         }
-        if ((s32)((Club *)club)->chairman != 0) {
-            add_((s32)((Club *)club)->chairman, (u32)(u8 *)&o_frame_c);
+        if ((s32)club->chairman != 0) {
+            add_((s32)club->chairman, (u32)(u8 *)&o_frame_c);
         }
-        s8 side = club != *(s32 *)(match + 28);
+        s8 side = (s32)club != *(s32 *)(match + 28);
         s32 player_entry = stats + side * 1573 + 400;
         for (s32 left = 20; left != 0; left--) {
             s32 person_id = *(s32 *)player_entry;
             if (person_id != -1) {
                 s32 player = *(s32 *)persons + person_id * 110;
-                if ((player == 0 || ((Person *)player)->id < *(s32 *)person_count) && player != (s32)((Club *)club)->manager) {
+                if ((player == 0 || ((Person *)player)->id < *(s32 *)person_count) && player != (s32)club->manager) {
                     add_(player, (u32)(u8 *)&o_frame_c);
                 }
             }
             player_entry += 73;
         }
         s32 i = 0;
-        s32 player_slot = club + 215;
+        s32 player_slot = (s32)club + 215;
         while (i < 50) {
-            if (*(s16 *)(competition + 105) * 400 < ((Club *)club)->reputation) {
+            if (*(s16 *)(competition + 105) * 400 < club->reputation) {
                 break;
             }
             s32 person = *(s32 *)player_slot;
-            if (person != 0 && *(s32 *)(person + 97) != 0 && *(s32 *)person < *(s32 *)person_count && person != (s32)((Club *)club)->manager) {
+            if (person != 0 && *(s32 *)(person + 97) != 0 && *(s32 *)person < *(s32 *)person_count && person != (s32)club->manager) {
                 adjust_player_morale(person, 15, 1);
-                PersonContract *contract = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person, club));
+                PersonContract *contract = (PersonContract *)(((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person, (s32)club));
                 if (contract != 0) {
                     s8 value_20 = contract->mood;
                     if ((value_20 + 100) > 100) {
@@ -1550,7 +1550,7 @@ void T::record_cup_win(s32 club, s32 match, s32 stats)
                     }
                     s8 value_21 = *(u8 *)((s32)contract + 79) >> 4;
                     if (value_21 > 0 && (value_21 <= 3 || value_21 == 5) && *(s32 *)all_transfers != 0 && ((T *)(u32)game_date)->get_days_since((s32)contract->field_25, (s32)contract->field_29) > 300) {
-                        s32 shortlist_slot = ((T *)(s32)((TransferManager *)(*(s32 *)all_transfers))->player_search)->find_shortlist_slot(club, person, 0, 0);
+                        s32 shortlist_slot = ((T *)(s32)((TransferManager *)(*(s32 *)all_transfers))->player_search)->find_shortlist_slot((s32)club, person, 0, 0);
                         if (shortlist_slot != 0 && *(s32 *)(shortlist_slot + 15) == *(s32 *)person) {
                             ((T *)*(s32 *)contract_manager_2)->offer_new_contract(person, 0, 0, -1, 1.0, 1);
                         }
@@ -1567,12 +1567,12 @@ void T::record_cup_win(s32 club, s32 match, s32 stats)
         ((T *)(u32)(u8 *)&rec_1)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&rec_1 + 8) = 0;
         *(s32 *)((u8 *)&rec_1 + 9) = *(s32 *)competition;
-        add2_(club, (u32)(u8 *)&rec_1);
+        add2_((s32)club, (u32)(u8 *)&rec_1);
         s32 value_22 = *(s32 *)media_manager;
         if (value_22 != 0 && *(s16 *)(competition + 105) > 10) {
-            ((T *)value_22)->add_trophy_win_news(club, competition, 1);
-            if (*(s16 *)(competition + 105) > 12 || ((Club *)club)->reputation < 2500) {
-                ((T *)*(s32 *)media_manager)->add_trophy_win_news(club, competition, 3);
+            ((T *)value_22)->add_trophy_win_news((s32)club, competition, 1);
+            if (*(s16 *)(competition + 105) > 12 || club->reputation < 2500) {
+                ((T *)*(s32 *)media_manager)->add_trophy_win_news((s32)club, competition, 3);
             }
         }
     }
@@ -1609,7 +1609,7 @@ struct T {
     void append_file_record(s32, s32, s32);  // fn_0058e340
     s32 fn_0076d940(s32);
     void expire_competition_entry(s32, s32);  // fn_00774f90
-    void record_cup_runner_up(s32, s32, s32);  // fn_0086b0b0
+    void record_cup_runner_up(Club *, s32, s32);  // fn_0086b0b0
 };
 
 __forceinline void T::add_(s32 who, s32 rec)
@@ -1640,7 +1640,7 @@ __forceinline void T::add2_(s32 who, s32 rec)
     }
 }
 
-void T::record_cup_runner_up(s32 club, s32 match, s32 stats)
+void T::record_cup_runner_up(Club *club, s32 match, s32 stats)
 {
     StaffRecords *self = (StaffRecords *)((s32)this);
     s32 value;
@@ -1662,15 +1662,15 @@ void T::record_cup_runner_up(s32 club, s32 match, s32 stats)
         }
     } else {
         s32 competition = *(s32 *)(match + 20);
-        s32 value_9 = ((Club *)club)->reputation;
+        s32 value_9 = club->reputation;
         s32 value_10 = *(s16 *)(competition + 105) * 500;
         if (value_9 < value_10) {
             s32 value_11 = value_10 - value_9;
             if (value_11 > 350) {
                 value_11 = 350;
             }
-            ((Club *)club)->reputation += value_11;
-            s16 value_12 = ((Club *)club)->reputation;
+            club->reputation += value_11;
+            s16 value_12 = club->reputation;
             if (value_12 < 1) {
                 value_7 = 1;
             } else {
@@ -1680,14 +1680,14 @@ void T::record_cup_runner_up(s32 club, s32 match, s32 stats)
                     value_7 = value_12;
                 }
             }
-            ((Club *)club)->reputation = value_7;
+            club->reputation = value_7;
         }
         Rec_0 o_frame_c;
         ((T *)(u32)(u8 *)&o_frame_c)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&o_frame_c + 12) = 1;
-        *(s32 *)((u8 *)&o_frame_c + 8) = ((Club *)club)->id;
+        *(s32 *)((u8 *)&o_frame_c + 8) = club->id;
         *(s32 *)((u8 *)&o_frame_c + 13) = *(s32 *)*(s32 *)(match + 20);
-        Person *manager = (Person *)((s32)((Club *)club)->manager);
+        Person *manager = (Person *)((s32)club->manager);
         if (manager != 0) {
             if ((s32)manager->non_player != 0) {
                 switch (*(s8 *)(*(s32 *)(*(s32 *)competition_objects + ((Preferences *)match)->id * 4) + 66)) {
@@ -1697,11 +1697,11 @@ void T::record_cup_runner_up(s32 club, s32 match, s32 stats)
                     break;
                 case 1:
                     value_3 = 150;
-                    value_5 = is_foreign_player((s32)manager, (s32)((Club *)club)->nation, 1) != 0 ? 150 : 300;
+                    value_5 = is_foreign_player((s32)manager, (s32)club->nation, 1) != 0 ? 150 : 300;
                     break;
                 }
-                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == club) * 1573))->field_188 += (s32)((float)(*(s16 *)(competition + 105) * 300) / 6.1);
-                s32 value_13 = (*(s32 *)(match + 32) == club) * 1573 + stats + 392;
+                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == (s32)club) * 1573))->field_188 += (s32)((float)(*(s16 *)(competition + 105) * 300) / 6.1);
+                s32 value_13 = (*(s32 *)(match + 32) == (s32)club) * 1573 + stats + 392;
                 s16 value_14 = *(s16 *)(competition + 105) * 300;
                 s16 value_15 = *(s16 *)value_13;
                 if (value_14 > value_15) {
@@ -1714,8 +1714,8 @@ void T::record_cup_runner_up(s32 club, s32 match, s32 stats)
                     }
                 }
                 *(s16 *)value_13 = value_6;
-                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == club) * 1573))->field_18a += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_5) / 6.1);
-                s32 value_16 = (*(s32 *)(match + 32) == club) * 1573 + stats + 394;
+                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == (s32)club) * 1573))->field_18a += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_5) / 6.1);
+                s32 value_16 = (*(s32 *)(match + 32) == (s32)club) * 1573 + stats + 394;
                 s16 value_17 = *(s16 *)(competition + 105) * value_5;
                 s16 value_18 = *(s16 *)value_16;
                 if (value_17 > value_18) {
@@ -1728,8 +1728,8 @@ void T::record_cup_runner_up(s32 club, s32 match, s32 stats)
                     }
                 }
                 *(s16 *)value_16 = value_4;
-                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == club) * 1573))->field_18c += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_3) / 6.1);
-                s32 value_19 = stats + (*(s32 *)(match + 32) == club) * 1573 + 396;
+                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == (s32)club) * 1573))->field_18c += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_3) / 6.1);
+                s32 value_19 = stats + (*(s32 *)(match + 32) == (s32)club) * 1573 + 396;
                 value_2 = *(s16 *)(competition + 105) * value_3;
                 s16 value_20 = *(s16 *)value_19;
                 if (value_2 > value_20) {
@@ -1744,19 +1744,19 @@ void T::record_cup_runner_up(s32 club, s32 match, s32 stats)
                 *(s16 *)value_19 = value;
                 value_8 = 0;
             }
-            add_((s32)((Club *)club)->manager, (u32)(u8 *)&o_frame_c);
+            add_((s32)club->manager, (u32)(u8 *)&o_frame_c);
         }
-        if ((s32)((Club *)club)->chairman != 0) {
-            add_((s32)((Club *)club)->chairman, (u32)(u8 *)&o_frame_c);
+        if ((s32)club->chairman != 0) {
+            add_((s32)club->chairman, (u32)(u8 *)&o_frame_c);
         }
         value_2 = 0;
-        s8 side = club != *(s32 *)(match + 28);
+        s8 side = (s32)club != *(s32 *)(match + 28);
         s32 player_entry = stats + side * 1573 + 400;
         for (s32 left = 20; left != 0; left--) {
             s32 person_id = *(s32 *)player_entry;
             if (person_id != -1) {
                 s32 player = *(s32 *)persons + person_id * 110;
-                if ((player == 0 || ((Person *)player)->id < *(s32 *)person_count) && player != (s32)((Club *)club)->manager) {
+                if ((player == 0 || ((Person *)player)->id < *(s32 *)person_count) && player != (s32)club->manager) {
                     add_(player, (u32)(u8 *)&o_frame_c);
                 }
             }
@@ -1766,7 +1766,7 @@ void T::record_cup_runner_up(s32 club, s32 match, s32 stats)
         ((T *)(u32)(u8 *)&rec_1)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&rec_1 + 8) = 1;
         *(s32 *)((u8 *)&rec_1 + 9) = *(s32 *)competition;
-        add2_(club, (u32)(u8 *)&rec_1);
+        add2_((s32)club, (u32)(u8 *)&rec_1);
     }
 }
 
@@ -1801,7 +1801,7 @@ struct T {
     void append_file_record(s32, s32, s32);  // fn_0058e340
     s32 fn_0076d940(s32);
     void expire_competition_entry(s32, s32);  // fn_00774f90
-    void record_cup_third_place(s32, s32, s32);  // fn_0086b710
+    void record_cup_third_place(Club *, s32, s32);  // fn_0086b710
 };
 
 __forceinline void T::add_(s32 who, s32 rec)
@@ -1832,7 +1832,7 @@ __forceinline void T::add2_(s32 who, s32 rec)
     }
 }
 
-void T::record_cup_third_place(s32 club, s32 match, s32 stats)
+void T::record_cup_third_place(Club *club, s32 match, s32 stats)
 {
     StaffRecords *self = (StaffRecords *)((s32)this);
     s32 value;
@@ -1854,15 +1854,15 @@ void T::record_cup_third_place(s32 club, s32 match, s32 stats)
         }
     } else {
         s32 competition = *(s32 *)(match + 20);
-        s32 value_9 = ((Club *)club)->reputation;
+        s32 value_9 = club->reputation;
         s32 value_10 = *(s16 *)(competition + 105) * 500;
         if (value_9 < value_10) {
             s32 value_11 = value_10 - value_9;
             if (value_11 > 200) {
                 value_11 = 200;
             }
-            ((Club *)club)->reputation += value_11;
-            s16 value_12 = ((Club *)club)->reputation;
+            club->reputation += value_11;
+            s16 value_12 = club->reputation;
             if (value_12 < 1) {
                 value_7 = 1;
             } else {
@@ -1872,14 +1872,14 @@ void T::record_cup_third_place(s32 club, s32 match, s32 stats)
                     value_7 = value_12;
                 }
             }
-            ((Club *)club)->reputation = value_7;
+            club->reputation = value_7;
         }
         Rec_0 o_frame_c;
         ((T *)(u32)(u8 *)&o_frame_c)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&o_frame_c + 12) = 2;
-        *(s32 *)((u8 *)&o_frame_c + 8) = ((Club *)club)->id;
+        *(s32 *)((u8 *)&o_frame_c + 8) = club->id;
         *(s32 *)((u8 *)&o_frame_c + 13) = *(s32 *)*(s32 *)(match + 20);
-        Person *manager = (Person *)((s32)((Club *)club)->manager);
+        Person *manager = (Person *)((s32)club->manager);
         if (manager != 0) {
             if ((s32)manager->non_player != 0) {
                 switch (*(s8 *)(*(s32 *)(*(s32 *)competition_objects + ((Preferences *)match)->id * 4) + 66)) {
@@ -1889,11 +1889,11 @@ void T::record_cup_third_place(s32 club, s32 match, s32 stats)
                     break;
                 case 1:
                     value_3 = 100;
-                    value_5 = is_foreign_player((s32)manager, (s32)((Club *)club)->nation, 1) != 0 ? 100 : 200;
+                    value_5 = is_foreign_player((s32)manager, (s32)club->nation, 1) != 0 ? 100 : 200;
                     break;
                 }
-                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == club) * 1573))->field_188 += (s32)((float)(*(s16 *)(competition + 105) * 200) / 6.1);
-                s32 value_13 = (*(s32 *)(match + 32) == club) * 1573 + stats + 392;
+                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == (s32)club) * 1573))->field_188 += (s32)((float)(*(s16 *)(competition + 105) * 200) / 6.1);
+                s32 value_13 = (*(s32 *)(match + 32) == (s32)club) * 1573 + stats + 392;
                 s16 value_14 = *(s16 *)(competition + 105) * 200;
                 s16 value_15 = *(s16 *)value_13;
                 if (value_14 > value_15) {
@@ -1906,8 +1906,8 @@ void T::record_cup_third_place(s32 club, s32 match, s32 stats)
                     }
                 }
                 *(s16 *)value_13 = value_6;
-                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == club) * 1573))->field_18a += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_5) / 6.1);
-                s32 value_16 = (*(s32 *)(match + 32) == club) * 1573 + stats + 394;
+                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == (s32)club) * 1573))->field_18a += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_5) / 6.1);
+                s32 value_16 = (*(s32 *)(match + 32) == (s32)club) * 1573 + stats + 394;
                 s16 value_17 = *(s16 *)(competition + 105) * value_5;
                 s16 value_18 = *(s16 *)value_16;
                 if (value_17 > value_18) {
@@ -1920,8 +1920,8 @@ void T::record_cup_third_place(s32 club, s32 match, s32 stats)
                     }
                 }
                 *(s16 *)value_16 = value_4;
-                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == club) * 1573))->field_18c += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_3) / 6.1);
-                s32 value_19 = stats + (*(s32 *)(match + 32) == club) * 1573 + 396;
+                ((Row1573_418 *)(stats + (*(s32 *)(match + 32) == (s32)club) * 1573))->field_18c += (s32)((float)(*(s16 *)(competition + 105) * (s16)value_3) / 6.1);
+                s32 value_19 = stats + (*(s32 *)(match + 32) == (s32)club) * 1573 + 396;
                 value_2 = *(s16 *)(competition + 105) * value_3;
                 s16 value_20 = *(s16 *)value_19;
                 if (value_2 > value_20) {
@@ -1936,19 +1936,19 @@ void T::record_cup_third_place(s32 club, s32 match, s32 stats)
                 *(s16 *)value_19 = value;
                 value_8 = 0;
             }
-            add_((s32)((Club *)club)->manager, (u32)(u8 *)&o_frame_c);
+            add_((s32)club->manager, (u32)(u8 *)&o_frame_c);
         }
-        if ((s32)((Club *)club)->chairman != 0) {
-            add_((s32)((Club *)club)->chairman, (u32)(u8 *)&o_frame_c);
+        if ((s32)club->chairman != 0) {
+            add_((s32)club->chairman, (u32)(u8 *)&o_frame_c);
         }
         value_2 = 0;
-        s8 side = club != *(s32 *)(match + 28);
+        s8 side = (s32)club != *(s32 *)(match + 28);
         s32 player_entry = stats + side * 1573 + 400;
         for (s32 left = 20; left != 0; left--) {
             s32 person_id = *(s32 *)player_entry;
             if (person_id != -1) {
                 s32 player = *(s32 *)persons + person_id * 110;
-                if ((player == 0 || ((Person *)player)->id < *(s32 *)person_count) && player != (s32)((Club *)club)->manager) {
+                if ((player == 0 || ((Person *)player)->id < *(s32 *)person_count) && player != (s32)club->manager) {
                     add_(player, (u32)(u8 *)&o_frame_c);
                 }
             }
@@ -1962,7 +1962,7 @@ void T::record_cup_third_place(s32 club, s32 match, s32 stats)
         ((T *)(u32)(u8 *)&rec_1)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&rec_1 + 8) = 2;
         *(s32 *)((u8 *)&rec_1 + 9) = *(s32 *)competition;
-        add2_(club, (u32)(u8 *)&rec_1);
+        add2_((s32)club, (u32)(u8 *)&rec_1);
     }
 }
 
@@ -1989,7 +1989,7 @@ extern "C" double pow(double, double);
 struct T {
     Date copy_date(s32);  // fn_00417c10
     void append_file_record(s32, s32, s32);  // fn_0058e340
-    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
+    void record_individual_award(Club *, Competition *, s16, s16, s8);  // fn_0086bdd0
     s32 get_staff_record(s32, s32);  // fn_0086f5b0
 };
 
@@ -2007,7 +2007,7 @@ __forceinline void add(T *self, s32 record, s32 message)
         ((T *)*(s32 *)self)->append_file_record(*(s32 *)((s32)self + 12) + *(s32 *)record * 8, *(s32 *)((s32)self + 12) + *(s32 *)record * 8 + 4, message);
 }
 
-void T::record_individual_award(s32 club, s32 competition, s16 award, s16 value, s8 weight)
+void T::record_individual_award(Club *club, Competition *competition, s16 award, s16 value, s8 weight)
 {
     s32 self = (s32)this;
     s32 value_2;
@@ -2025,24 +2025,24 @@ void T::record_individual_award(s32 club, s32 competition, s16 award, s16 value,
         Held0t38 held0t38;
         ((T *)(u32)(u8 *)&held0t38)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&held0t38 + 12) = 3;
-        *(s32 *)((u8 *)&held0t38 + 8) = ((Club *)club)->id;
+        *(s32 *)((u8 *)&held0t38 + 8) = club->id;
         if (competition != 0) {
-            *(s32 *)((u8 *)&held0t38 + 13) = ((Competition *)competition)->id;
+            *(s32 *)((u8 *)&held0t38 + 13) = competition->id;
         } else {
             *(s32 *)((u8 *)&held0t38 + 13) = -1;
         }
         *(s32 *)((u8 *)&held0t38 + 17) = award;
         *(s32 *)((u8 *)&held0t38 + 21) = strip_stage_code_digit(value);
-        if ((s32)((Club *)club)->manager != 0) {
-            add((T *)self, (s32)((Club *)club)->manager, (u32)(u8 *)&held0t38);
-            s32 record_2 = ((T *)self)->get_staff_record((s32)((Club *)club)->manager, 1);
+        if ((s32)club->manager != 0) {
+            add((T *)self, (s32)club->manager, (u32)(u8 *)&held0t38);
+            s32 record_2 = ((T *)self)->get_staff_record((s32)club->manager, 1);
             if (record_2 != 0) {
-                *&value_2 = ((Competition *)competition)->reputation;
+                *&value_2 = competition->reputation;
                 *&value_3 = weight;
                 s32 points = (s32)(pow((float)*&value_2, 2.0) * (double)*&value_3);
                 *(s32 *)(record_2 + 182) += points;
                 *(s32 *)(record_2 + 202) += points;
-                if (is_human_club(club) != 0) {
+                if (is_human_club((s32)club) != 0) {
                     *(s32 *)(record_2 + 190) += points;
                 } else {
                     *(s32 *)(record_2 + 186) += points;
@@ -2076,7 +2076,7 @@ struct T {
     void append_file_record(s32, s32, s32);  // fn_0058e340
     s32 fn_0076d940(s32);
     void expire_competition_entry(s32, s32);  // fn_00774f90
-    void record_monthly_award(s32, s32, s16, s16, u32);  // fn_0086c000
+    void record_monthly_award(Club *, s32, s16, s16, u32);  // fn_0086c000
 };
 
 __forceinline void add(T *self, s32 record, s32 message)
@@ -2093,23 +2093,23 @@ __forceinline void add(T *self, s32 record, s32 message)
         ((T *)*(s32 *)self)->append_file_record(*(s32 *)((s32)self + 12) + *(s32 *)record * 8, *(s32 *)((s32)self + 12) + *(s32 *)record * 8 + 4, message);
 }
 
-void T::record_monthly_award(s32 club, s32 competition, s16 award, s16 value, u32 value_2)
+void T::record_monthly_award(Club *club, s32 competition, s16 award, s16 value, u32 value_2)
 {
     StaffRecords *self = (StaffRecords *)((s32)this);
     if (club == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)staff_records_source, club, club, (s32)file_name, (s32)file_type);
+            split_path((u32)staff_records_source, (s32)club, (s32)club, (s32)file_name, (s32)file_type);
             print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 1851);
-            show_message((u32)error_title, (u32)message_text, club);
-            *(s32 *)left_button_down = club;
+            show_message((u32)error_title, (u32)message_text, (s32)club);
+            *(s32 *)left_button_down = (s32)club;
         }
     } else {
         Held0t38 held0t38;
         ((T *)(u32)(u8 *)&held0t38)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&held0t38 + 12) = 4;
-        *(s32 *)((u8 *)&held0t38 + 8) = ((Club *)club)->id;
+        *(s32 *)((u8 *)&held0t38 + 8) = club->id;
         if (competition != 0) {
             *(s32 *)((u8 *)&held0t38 + 13) = ((Competition *)competition)->id;
         } else {
@@ -2117,11 +2117,11 @@ void T::record_monthly_award(s32 club, s32 competition, s16 award, s16 value, u3
         }
         *(s32 *)((u8 *)&held0t38 + 17) = award;
         *(s32 *)((u8 *)&held0t38 + 21) = strip_stage_code_digit(value);
-        if ((s32)((Club *)club)->manager != 0) {
-            add((T *)(s32)self, (s32)((Club *)club)->manager, (u32)(u8 *)&held0t38);
+        if ((s32)club->manager != 0) {
+            add((T *)(s32)self, (s32)club->manager, (u32)(u8 *)&held0t38);
         }
         if (((T *)*(s32 *)competition_manager)->fn_0076d940(competition) != 0) {
-            ((T *)*(s32 *)competition_manager)->expire_competition_entry(club, competition);
+            ((T *)*(s32 *)competition_manager)->expire_competition_entry((s32)club, competition);
         }
     }
 }
@@ -2149,7 +2149,7 @@ struct T {
     void append_file_record(s32, s32, s32);  // fn_0058e340
     s32 fn_0076d940(s32);
     void expire_competition_entry(s32, s32);  // fn_00774f90
-    void record_yearly_award(s32, s32, s16, u32);  // fn_0086c1d0
+    void record_yearly_award(Club *, s32, s16, u32);  // fn_0086c1d0
 };
 
 __forceinline void add(T *self, s32 record, s32 message)
@@ -2166,34 +2166,34 @@ __forceinline void add(T *self, s32 record, s32 message)
         ((T *)*(s32 *)self)->append_file_record(*(s32 *)((s32)self + 12) + *(s32 *)record * 8, *(s32 *)((s32)self + 12) + *(s32 *)record * 8 + 4, message);
 }
 
-void T::record_yearly_award(s32 club, s32 competition, s16 award, u32 value)
+void T::record_yearly_award(Club *club, s32 competition, s16 award, u32 value)
 {
     StaffRecords *self = (StaffRecords *)((s32)this);
     if (club == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)staff_records_source, club, club, (s32)file_name, (s32)file_type);
+            split_path((u32)staff_records_source, (s32)club, (s32)club, (s32)file_name, (s32)file_type);
             print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 1896);
-            show_message((u32)error_title, (u32)message_text, club);
-            *(s32 *)left_button_down = club;
+            show_message((u32)error_title, (u32)message_text, (s32)club);
+            *(s32 *)left_button_down = (s32)club;
         }
     } else {
         Held0t38 held0t38;
         ((T *)(u32)(u8 *)&held0t38)->copy_date((u32)game_date);
         *(s8 *)((u8 *)&held0t38 + 12) = 7;
-        *(s32 *)((u8 *)&held0t38 + 8) = ((Club *)club)->id;
+        *(s32 *)((u8 *)&held0t38 + 8) = club->id;
         if (competition != 0) {
             *(s32 *)((u8 *)&held0t38 + 13) = ((Competition *)competition)->id;
         } else {
             *(s32 *)((u8 *)&held0t38 + 13) = -1;
         }
         *(s32 *)((u8 *)&held0t38 + 17) = award;
-        if ((s32)((Club *)club)->manager != 0) {
-            add((T *)(s32)self, (s32)((Club *)club)->manager, (u32)(u8 *)&held0t38);
+        if ((s32)club->manager != 0) {
+            add((T *)(s32)self, (s32)club->manager, (u32)(u8 *)&held0t38);
         }
         if (((T *)*(s32 *)competition_manager)->fn_0076d940(competition) != 0) {
-            ((T *)*(s32 *)competition_manager)->expire_competition_entry(club, competition);
+            ((T *)*(s32 *)competition_manager)->expire_competition_entry((s32)club, competition);
         }
     }
 }
@@ -2475,13 +2475,13 @@ __forceinline void T::add_(s32 who, s32 rec)
 void T::record_transfer_history(s32 transfer)
 {
     s32 exchange;
-    s32 player;
+    Person *player;
     s32 item;
     s32 value;
     s32 item_2;
     s32 value_2;
-    s32 person = *(s32 *)persons + ((ClubTransferEntry *)transfer)->field_c * 110;
-    s32 old_club = club_unless_5(person);
+    Person *person = (Person *)(*(s32 *)persons + ((ClubTransferEntry *)transfer)->field_c * 110);
+    s32 old_club = club_unless_5((s32)person);
     s32 new_club = *(s32 *)g_00ae23b4 + ((ClubTransferEntry *)transfer)->club_id * 581;
     Rec_0 rec_0;
     s32 fee = ((T *)transfer)->get_total_value(1, 0, 0, 1);
@@ -2492,10 +2492,10 @@ void T::record_transfer_history(s32 transfer)
                 s32 record = this->get_staff_record(buying_manager, 1);
                 if (record != 0) {
                     if (fee > *(s32 *)(record + 24)) {
-                        *(s32 *)record = ((Person *)person)->id;
-                        *(s32 *)(record + 4) = ((PersonName *)(*(s32 *)(person + 4)))->id;
-                        *(s32 *)(record + 8) = ((PersonName *)(*(s32 *)(person + 8)))->id;
-                        *(s32 *)(record + 12) = ((PersonName *)(*(s32 *)(person + 12)))->id;
+                        *(s32 *)record = person->id;
+                        *(s32 *)(record + 4) = person->first_name->id;
+                        *(s32 *)(record + 8) = person->second_name->id;
+                        *(s32 *)(record + 12) = person->common_name->id;
                         ((T *)(record + 16))->copy_date((u32)game_date);
                         *(s32 *)(record + 24) = fee;
                         *(s8 *)(record + 28) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
@@ -2511,7 +2511,7 @@ void T::record_transfer_history(s32 transfer)
                     *(s64 *)(record + 164) += fee;
                     if ((s32)((ClubTransferEntry *)transfer)->field_4 != 0) {
                         *(s16 *)(record + 162) += *(s16 *)(s32)((ClubTransferEntry *)transfer)->field_4;
-                        *(s32 *)((s32)((ClubTransferEntry *)transfer)->field_4 + 10) = (s32)((LinkedList *)(*(s32 *)(transfer + 4)))->head_node;
+                        *(s32 *)((s32)((ClubTransferEntry *)transfer)->field_4 + 10) = (s32)((ClubTransferEntry *)transfer)->field_4->head_node;
                         while ((item_2 = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
                             *(s64 *)(record + 172) += ((Person *)(*(s32 *)persons + *(s32 *)item_2 * 110))->value;
                         }
@@ -2525,10 +2525,10 @@ void T::record_transfer_history(s32 transfer)
             } else {
                 *(s32 *)((u8 *)&rec_0 + 8) = -1;
             }
-            *(s32 *)((u8 *)&rec_0 + 13) = ((Person *)person)->id;
-            *(s32 *)((u8 *)&rec_0 + 17) = ((PersonName *)(*(s32 *)(person + 4)))->id;
-            *(s32 *)((u8 *)&rec_0 + 21) = ((PersonName *)(*(s32 *)(person + 8)))->id;
-            *(s32 *)((u8 *)&rec_0 + 25) = ((PersonName *)(*(s32 *)(person + 12)))->id;
+            *(s32 *)((u8 *)&rec_0 + 13) = person->id;
+            *(s32 *)((u8 *)&rec_0 + 17) = person->first_name->id;
+            *(s32 *)((u8 *)&rec_0 + 21) = person->second_name->id;
+            *(s32 *)((u8 *)&rec_0 + 25) = person->common_name->id;
             *(s32 *)((u8 *)&rec_0 + 29) = fee;
             *(s32 *)((u8 *)&rec_0 + 33) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
             if (old_club != 0) {
@@ -2542,12 +2542,12 @@ void T::record_transfer_history(s32 transfer)
             if (exchange != 0) {
                 *(s32 *)(exchange + 10) = *(s32 *)(exchange + 2);
                 while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
-                    player = *(s32 *)persons + *(s32 *)exchange * 110;
+                    player = (Person *)(*(s32 *)persons + *(s32 *)exchange * 110);
                     *(s8 *)((u8 *)&rec_0 + 12) = 0x65;
-                    *(s32 *)((u8 *)&rec_0 + 13) = ((Person *)player)->id;
-                    *(s32 *)((u8 *)&rec_0 + 17) = ((PersonName *)(*(s32 *)(player + 4)))->id;
-                    *(s32 *)((u8 *)&rec_0 + 21) = ((PersonName *)(*(s32 *)(player + 8)))->id;
-                    *(s32 *)((u8 *)&rec_0 + 25) = ((PersonName *)(*(s32 *)(player + 12)))->id;
+                    *(s32 *)((u8 *)&rec_0 + 13) = player->id;
+                    *(s32 *)((u8 *)&rec_0 + 17) = player->first_name->id;
+                    *(s32 *)((u8 *)&rec_0 + 21) = player->second_name->id;
+                    *(s32 *)((u8 *)&rec_0 + 25) = player->common_name->id;
                     *(s32 *)((u8 *)&rec_0 + 29) = 0;
                     *(s32 *)((u8 *)&rec_0 + 33) = 1;
                     *(s32 *)((u8 *)&rec_0 + 37) = *(s32 *)old_club;
@@ -2560,14 +2560,14 @@ void T::record_transfer_history(s32 transfer)
     if (old_club != 0) {
         s32 selling_manager = *(s32 *)(old_club + 207);
         if (selling_manager != 0) {
-            if (is_player_job(((Person *)person)->club_job) != 0) {
+            if (is_player_job(person->club_job) != 0) {
                 s32 selling_record = this->get_staff_record(selling_manager, 1);
                 if (selling_record != 0) {
                     if (fee > *(s32 *)(selling_record + 61)) {
-                        *(s32 *)(selling_record + 37) = ((Person *)person)->id;
-                        *(s32 *)(selling_record + 41) = ((PersonName *)(*(s32 *)(person + 4)))->id;
-                        *(s32 *)(selling_record + 45) = ((PersonName *)(*(s32 *)(person + 8)))->id;
-                        *(s32 *)(selling_record + 49) = ((PersonName *)(*(s32 *)(person + 12)))->id;
+                        *(s32 *)(selling_record + 37) = person->id;
+                        *(s32 *)(selling_record + 41) = person->first_name->id;
+                        *(s32 *)(selling_record + 45) = person->second_name->id;
+                        *(s32 *)(selling_record + 49) = person->common_name->id;
                         ((T *)(selling_record + 53))->copy_date((u32)game_date);
                         *(s32 *)(selling_record + 61) = fee;
                         *(s8 *)(selling_record + 65) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
@@ -2583,7 +2583,7 @@ void T::record_transfer_history(s32 transfer)
                     *(s64 *)(selling_record + 172) += fee;
                     if ((s32)((ClubTransferEntry *)transfer)->field_4 != 0) {
                         *(s16 *)(selling_record + 160) += *(s16 *)(s32)((ClubTransferEntry *)transfer)->field_4;
-                        *(s32 *)((s32)((ClubTransferEntry *)transfer)->field_4 + 10) = (s32)((LinkedList *)(*(s32 *)(transfer + 4)))->head_node;
+                        *(s32 *)((s32)((ClubTransferEntry *)transfer)->field_4 + 10) = (s32)((ClubTransferEntry *)transfer)->field_4->head_node;
                         while ((item = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
                             *(s64 *)(selling_record + 164) += ((Person *)(*(s32 *)persons + *(s32 *)item * 110))->value;
                         }
@@ -2597,10 +2597,10 @@ void T::record_transfer_history(s32 transfer)
             } else {
                 *(s32 *)((u8 *)&rec_0 + 8) = -1;
             }
-            *(s32 *)((u8 *)&rec_0 + 13) = ((Person *)person)->id;
-            *(s32 *)((u8 *)&rec_0 + 17) = ((PersonName *)(*(s32 *)(person + 4)))->id;
-            *(s32 *)((u8 *)&rec_0 + 21) = ((PersonName *)(*(s32 *)(person + 8)))->id;
-            *(s32 *)((u8 *)&rec_0 + 25) = ((PersonName *)(*(s32 *)(person + 12)))->id;
+            *(s32 *)((u8 *)&rec_0 + 13) = person->id;
+            *(s32 *)((u8 *)&rec_0 + 17) = person->first_name->id;
+            *(s32 *)((u8 *)&rec_0 + 21) = person->second_name->id;
+            *(s32 *)((u8 *)&rec_0 + 25) = person->common_name->id;
             *(s32 *)((u8 *)&rec_0 + 29) = fee;
             *(s32 *)((u8 *)&rec_0 + 33) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
             if (new_club != 0) {
@@ -2614,12 +2614,12 @@ void T::record_transfer_history(s32 transfer)
             if (exchange != 0) {
                 *(s32 *)(exchange + 10) = *(s32 *)(exchange + 2);
                 while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
-                    player = *(s32 *)persons + *(s32 *)exchange * 110;
+                    player = (Person *)(*(s32 *)persons + *(s32 *)exchange * 110);
                     *(s8 *)((u8 *)&rec_0 + 12) = 0x64;
-                    *(s32 *)((u8 *)&rec_0 + 13) = ((Person *)player)->id;
-                    *(s32 *)((u8 *)&rec_0 + 17) = ((PersonName *)(*(s32 *)(player + 4)))->id;
-                    *(s32 *)((u8 *)&rec_0 + 21) = ((PersonName *)(*(s32 *)(player + 8)))->id;
-                    *(s32 *)((u8 *)&rec_0 + 25) = ((PersonName *)(*(s32 *)(player + 12)))->id;
+                    *(s32 *)((u8 *)&rec_0 + 13) = player->id;
+                    *(s32 *)((u8 *)&rec_0 + 17) = player->first_name->id;
+                    *(s32 *)((u8 *)&rec_0 + 21) = player->second_name->id;
+                    *(s32 *)((u8 *)&rec_0 + 25) = player->common_name->id;
                     *(s32 *)((u8 *)&rec_0 + 29) = 0;
                     *(s32 *)((u8 *)&rec_0 + 33) = 1;
                     *(s32 *)((u8 *)&rec_0 + 37) = *(s32 *)new_club;
@@ -2631,8 +2631,8 @@ void T::record_transfer_history(s32 transfer)
     }
     ((T *)(u32)(u8 *)&rec_0)->copy_date((u32)game_date);
     *(s8 *)((u8 *)&rec_0 + 12) = 0x66;
-    if ((s32)((Person *)person)->club != 0) {
-        *(s32 *)((u8 *)&rec_0 + 8) = *(s32 *)(s32)((Person *)person)->club;
+    if ((s32)person->club != 0) {
+        *(s32 *)((u8 *)&rec_0 + 8) = *(s32 *)(s32)person->club;
     } else {
         *(s32 *)((u8 *)&rec_0 + 8) = -1;
     }
@@ -2644,18 +2644,18 @@ void T::record_transfer_history(s32 transfer)
     *(s32 *)((u8 *)&rec_0 + 17) = fee;
     *(s32 *)((u8 *)&rec_0 + 21) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
     *(s32 *)((u8 *)&rec_0 + 25) = ((ClubTransferEntry *)transfer)->field_11;
-    add_(person, (u32)(u8 *)&rec_0);
+    add_((s32)person, (u32)(u8 *)&rec_0);
     exchange = (s32)((ClubTransferEntry *)transfer)->field_4;
     if (exchange != 0) {
         *(s32 *)(exchange + 10) = *(s32 *)(exchange + 2);
         while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
-            player = *(s32 *)persons + *(s32 *)exchange * 110;
-            *(s32 *)((u8 *)&rec_0 + 8) = *(s32 *)(s32)((Person *)player)->club;
+            player = (Person *)(*(s32 *)persons + *(s32 *)exchange * 110);
+            *(s32 *)((u8 *)&rec_0 + 8) = *(s32 *)(s32)player->club;
             *(s32 *)((u8 *)&rec_0 + 13) = *(s32 *)old_club;
             *(s32 *)((u8 *)&rec_0 + 17) = 0;
             *(s32 *)((u8 *)&rec_0 + 21) = 1;
             *(s32 *)((u8 *)&rec_0 + 25) = *(s8 *)(exchange + 6);
-            add_(player, (u32)(u8 *)&rec_0);
+            add_((s32)player, (u32)(u8 *)&rec_0);
         }
     }
 }
@@ -3843,11 +3843,11 @@ u8 StaffRecords::pick_top_managers(s32 clubs_2, s16 club_total)
 // fn_0086fb80 exact
 struct T {
     void fn_0058f110(s32, s32);
-    void delete_person_history(s32);  // fn_0086fb80
+    void delete_person_history(Person *);  // fn_0086fb80
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
 
-void T::delete_person_history(s32 person)
+void T::delete_person_history(Person *person)
 {
     char file_type[256];
     char file_name[256];
@@ -3860,7 +3860,7 @@ void T::delete_person_history(s32 person)
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    ((T *)((StaffRecords *)this)->person_history_file)->fn_0058f110((s32)((StaffRecords *)this)->person_history + ((Person *)person)->id * 8, (s32)((StaffRecords *)this)->person_history + ((Person *)person)->id * 8 + 4);
+    ((T *)((StaffRecords *)this)->person_history_file)->fn_0058f110((s32)((StaffRecords *)this)->person_history + person->id * 8, (s32)((StaffRecords *)this)->person_history + person->id * 8 + 4);
 }
 
 // fn_0086fc20 exact

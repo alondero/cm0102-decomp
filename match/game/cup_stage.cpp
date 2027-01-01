@@ -730,7 +730,7 @@ u32 T::fn_005241e0()
         return -1;
     }
     for (round = 0; round < self->round_count; round++) {
-        *(s32 *)((s32)self->field_ad + round * 4) = allocate(((Row104_424 *)(round * 104 + *(s32 *)((s32)self + 163)))->field_1a * 53);
+        *(s32 *)((s32)self->field_ad + round * 4) = allocate(((Row104_424 *)(round * 104 + (s32)self->rounds))->field_1a * 53);
         if (*(s32 *)((s32)self->field_ad + round * 4) == 0) {
             {
                 u8 file_name_1[256];
@@ -756,7 +756,7 @@ u32 T::fn_005241e0()
         self->field_ac = 0;
         for (k = 0; k < self->round_count; k++) {
             tie = 0;
-            if (((Row104_424 *)(k * 104 + *(s32 *)((s32)self + 163)))->field_1a > 0) {
+            if (((Row104_424 *)(k * 104 + (s32)self->rounds))->field_1a > 0) {
                 do {
                     *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4)) = -1;
                     *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 2) = -1;
@@ -801,7 +801,7 @@ u32 T::fn_005241e0()
                     *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 7) = -1;
                     *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 6) = -1;
                     *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 2) = 0;
-                } while (tie < ((Row104_424 *)(k * 104 + *(s32 *)((s32)self + 163)))->field_1a);
+                } while (tie < ((Row104_424 *)(k * 104 + (s32)self->rounds))->field_1a);
             }
         }
         count_3 = self->round_count;
@@ -921,7 +921,7 @@ u32 T::fn_005241e0()
                 } while (count_6 < *(s16 *)(value_20 + (s32)self->rounds + 26));
             }
         }
-        if (((Row104_424 *)(*(s32 *)((s32)self + 163)))->field_1a == 0) {
+        if (self->rounds->field_1a == 0) {
             self->field_b1 = 1;
             return 1;
         }

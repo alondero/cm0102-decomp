@@ -1375,7 +1375,7 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     Date fn_0054c5b0(s32);  // add_days_to_date
     Date fn_0054c8e0(s32);
-    u32 schedule_friendly_pairs(s32, s32, s8);  // fn_005c4040
+    u32 schedule_friendly_pairs(FriendlyClub *, s32, s8);  // fn_005c4040
     void queue_friendly_news(s32);  // fn_005c5570
     s32 can_play_friendly_on_date(s32, s32, s32);  // fn_005c6b70
     s32 add_friendly_match(s32, s32, s32, s32);  // fn_005c6f00
@@ -1385,7 +1385,7 @@ struct T {
 
 inline void *operator new(unsigned int, void *place) { return place; }
 
-u32 T::schedule_friendly_pairs(s32 entry, s32 entries, s8 count)
+u32 T::schedule_friendly_pairs(FriendlyClub *entry, s32 entries, s8 count)
 {
     u8 text[16];
     s32 self = (s32)this;
@@ -1412,8 +1412,8 @@ u32 T::schedule_friendly_pairs(s32 entry, s32 entries, s8 count)
     s8 count_3;
     value_9 = *(s32 *)entries;
     value_8 = *(s16 *)(value_9 + 14);
-    earliest_day = ((FriendlyClub *)entry)->earliest_day;
-    latest_day = ((FriendlyClub *)entry)->latest_day;
+    earliest_day = entry->earliest_day;
+    latest_day = entry->latest_day;
     if (value_8 != -1) {
         if (value_8 > earliest_day) {
             earliest_day = value_8;
@@ -1436,10 +1436,10 @@ u32 T::schedule_friendly_pairs(s32 entry, s32 entries, s8 count)
             earliest_day += random_below(window_end - earliest_day);
             ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(self + 167))->fn_0054c5b0(earliest_day)));
             ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(gap)));
-            value_7 = (s32)((FriendlyClub *)entry)->field_12;
+            value_7 = (s32)entry->field_12;
             if (value_7 != 0) {
                 *(s32 *)(value_7 + 10) = (s32)((LinkedList *)value_7)->head_node;
-                item = ((T *)(s32)((FriendlyClub *)entry)->field_12)->next_item();
+                item = ((T *)(s32)entry->field_12)->next_item();
                 value_3 = 1;
                 if (item != 0) {
                     do {
@@ -1459,7 +1459,7 @@ u32 T::schedule_friendly_pairs(s32 entry, s32 entries, s8 count)
                             value_3 = 0;
                             break;
                         }
-                        item = ((T *)(s32)((FriendlyClub *)entry)->field_12)->next_item();
+                        item = ((T *)(s32)entry->field_12)->next_item();
                     } while (item != 0);
                 }
                 count_3++;
@@ -1473,7 +1473,7 @@ u32 T::schedule_friendly_pairs(s32 entry, s32 entries, s8 count)
             break;
         }
     }
-    home = *(s32 *)clubs + ((FriendlyClub *)entry)->club_id * 581;
+    home = *(s32 *)clubs + entry->club_id * 581;
     if (count > 0) {
         count_2 = count;
         do {
@@ -1482,15 +1482,15 @@ u32 T::schedule_friendly_pairs(s32 entry, s32 entries, s8 count)
                 result = ((T *)self)->add_friendly_match(home, (u32)(u8 *)&date, club, 0);
                 if (result != 0) {
                     ((T *)self)->queue_friendly_news(result);
-                    if ((s32)((FriendlyClub *)entry)->field_12 == 0) {
+                    if ((s32)entry->field_12 == 0) {
                         value_2 = (u32)new fn_0068d020();
-                        *(s32 *)(entry + 18) = value_2;
+                        *(s32 *)((s32)entry + 18) = value_2;
                     }
                     if (*(s32 *)(*(s32 *)entries + 18) == 0) {
                         value = (u32)new fn_0068d020();
                         *(s32 *)(*(s32 *)entries + 18) = value;
                     }
-                    ((T *)(s32)((FriendlyClub *)entry)->field_12)->append_item((u32)(u8 *)&date, 8);
+                    ((T *)(s32)entry->field_12)->append_item((u32)(u8 *)&date, 8);
                     ((T *)*(s32 *)(*(s32 *)entries + 18))->append_item((u32)(u8 *)&date, 8);
                 }
             }
@@ -3082,14 +3082,14 @@ struct T {
     Date fn_0054c5b0(s16);  // add_days_to_date
     Date fn_0054c8e0(s32);
     s16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s8, s8);  // fn_005acbe0
-    u32 can_play_friendly_on_date(s32, s32, s8);  // fn_005c6b70
+    u32 can_play_friendly_on_date(s32, Club *, s8);  // fn_005c6b70
     void delete_all_items();  // fn_0068d040
 };
 
 struct When { s16 day; u16 year; s32 rest; };
 inline s32 before(const When &a, const When &b) { if (a.year < b.year) return 1; if (a.year > b.year) return 0; return a.day < b.day; }
 inline s32 after(const When &a, const When &b) { if (a.year > b.year) return 1; if (a.year < b.year) return 0; return a.day > b.day; }
-u32 T::can_play_friendly_on_date(s32 date, s32 club, s8 kind)
+u32 T::can_play_friendly_on_date(s32 date, Club *club, s8 kind)
 {
     Friendly *self = (Friendly *)((s32)this);
     u8 frame__0[8];
@@ -3132,8 +3132,8 @@ u32 T::can_play_friendly_on_date(s32 date, s32 club, s8 kind)
     go_on_2:;
         ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)date)->fn_0054c8e0(1)));
         ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(((Plain *)date)->fn_0054c5b0(days_before)));
-        if (kind != 0 && is_human_club(club) == 0) {
-            nation = (s32)((Club *)club)->nation;
+        if (kind != 0 && is_human_club((s32)club) == 0) {
+            nation = (s32)club->nation;
             if (nation != 0 && ((Nation *)nation)->league_selected != 0) {
                 league_index = find_nation_slot_key_nation(nation);
                 end_year = *(s32 *)((u8 *)&date_3 + 2);
@@ -3153,7 +3153,7 @@ u32 T::can_play_friendly_on_date(s32 date, s32 club, s8 kind)
         }
         end_year = *(s32 *)((u8 *)&date_3 + 2);
     go_on_3:;
-        if (((T *)*(s32 *)fixture_manager)->collect_club_fixtures(*(s32 *)&date_2, *(s32 *)((u8 *)&date_2 + 2), *(s32 *)&date_3, end_year, ((Club *)club)->id, (u32)(u8 *)&list, -1, -2, -1) != 0) {
+        if (((T *)*(s32 *)fixture_manager)->collect_club_fixtures(*(s32 *)&date_2, *(s32 *)((u8 *)&date_2 + 2), *(s32 *)&date_3, end_year, club->id, (u32)(u8 *)&list, -1, -2, -1) != 0) {
             return 0;
         }
         return 1;
@@ -4212,7 +4212,7 @@ s32 Friendly::load_friendly_state(s32 flag)
         u8 unused_4[936];
     } frame;
     char text[784];
-    s32 self = (s32)this;
+    Friendly *self = (Friendly *)this;
     char frame__344[8];
     char frame__0[12];
     char *file;
@@ -4239,24 +4239,24 @@ s32 Friendly::load_friendly_state(s32 flag)
     char *object_2;
     Club **club_2;
     char *allocate_2;
-    *(s32 *)&frame__0 = self;
+    *(s32 *)&frame__0 = (s32)self;
     Held4 unused_10;
     Held0t19 o_frame_c;
     {
         fn_00645800_005a53c0 o_local_377[10];
         file = open_file(build_file_path(data_folder, load_friendly_state_text_1), binary_read_mode);
         if (file != 0) {
-            read_file(self + 167, 8, 1, file);
-            read_file((s32)&((Friendly *)self)->first_friendly_competition_id, 2, 1, file);
-            read_file((s32)&((Friendly *)self)->next_release_index, 4, 1, file);
-            s32 value_20 = (s32)&((Friendly *)self)->release_date_count;
+            read_file((s32)self + 167, 8, 1, file);
+            read_file((s32)&self->first_friendly_competition_id, 2, 1, file);
+            read_file((s32)&self->next_release_index, 4, 1, file);
+            s32 value_20 = (s32)&self->release_date_count;
             read_file(value_20, 4, 1, file);
-            s32 value_22 = (s32)&((Friendly *)self)->field_34e4;
+            s32 value_22 = (s32)&self->field_34e4;
             read_file(value_22, 4, 1, file);
             s32 value_21 = *(s32 *)value_22;
             if (value_21 > 0) {
                 allocate_2 = (char *)allocate(value_21 * 20);
-                ((Friendly *)self)->release_dates = allocate_2;
+                self->release_dates = allocate_2;
                 if (allocate_2 == 0) {
                     REPORT_ERROR(friendly_source, 0x121a);
                     result = 0;
@@ -4264,7 +4264,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                 }
                 read_file((s32)allocate_2, 20, *(s32 *)value_20, file);
             }
-            s32 value_16 = self + 177;
+            s32 value_16 = (s32)self + 177;
             read_file(value_16, 105, 127, file);
             s32 count_3 = 0;
             frame.values[0] = 127;
@@ -4280,7 +4280,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                     for (s32 left = 4; left != 0; left--) {
                         s32 club_index_6 = (s32)*club_2;
                         if (club_index_6 != -1) {
-                            self = *(s32 *)&frame__0;
+                            self = (Friendly *)(*(s32 *)&frame__0);
                             *club_2 = &clubs[club_index_6];
                         } else {
                             *club_2 = 0;
@@ -4292,12 +4292,12 @@ s32 Friendly::load_friendly_state(s32 flag)
                         if (value_17 == 2) {
                             object_2 = allocate_object(246);
                             frame.values[1] = (s32)object_2;
-                            value_15 = object_2 != 0 ? ((T *)object_2)->fn_00766800(((Friendly *)self)->first_friendly_competition_id * 107 + count_3 * 107 + (s32)competitions) : 0;
+                            value_15 = object_2 != 0 ? ((T *)object_2)->fn_00766800(self->first_friendly_competition_id * 107 + count_3 * 107 + (s32)competitions) : 0;
                             *(s32 *)(value_16 + 101) = value_15;
                         } else if (value_17 == 1) {
                             object = allocate_object(188);
                             frame.values[1] = (s32)object;
-                            value_15 = object != 0 ? ((T *)object)->fn_00765e30(((Friendly *)self)->first_friendly_competition_id * 107 + count_3 * 107 + (s32)competitions) : 0;
+                            value_15 = object != 0 ? ((T *)object)->fn_00765e30(self->first_friendly_competition_id * 107 + count_3 * 107 + (s32)competitions) : 0;
                             *(s32 *)(value_16 + 101) = value_15;
                         }
                     }
@@ -4309,16 +4309,16 @@ s32 Friendly::load_friendly_state(s32 flag)
             if (read_file((u32)&frame.value, 4, 1, file) != 1) {
                 REPORT_ERROR(friendly_source, 0x1257);
             } else {
-                value_13 = (CompScreens *)((Friendly *)self)->friendly_records;
+                value_13 = (CompScreens *)self->friendly_records;
                 linked_list = 0;
                 if (value_13 != 0) {
                     value_13->delete_all_items();
                     delete_object((s32)value_13);
-                    ((Friendly *)self)->friendly_records = 0;
+                    self->friendly_records = 0;
                 }
                 if (frame.value != 0) {
                     linked_list_7 = (LinkedList *)new fn_0068d020();
-                    ((Friendly *)self)->friendly_records = linked_list_7;
+                    self->friendly_records = linked_list_7;
                     for (s32 m = 0; m < frame.value; m++) {
                         read_file((u32)&o_frame_c, 25, 1, file);
                         s32 club_index_5 = *(s32 *)((u8 *)&o_frame_c + 12);
@@ -4340,7 +4340,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                         } else {
                             *(s32 *)((u8 *)&o_frame_c + 20) = 0;
                         }
-                        ((Friendly *)self)->friendly_records->append_item((u32)&o_frame_c, 25);
+                        self->friendly_records->append_item((u32)&o_frame_c, 25);
                     }
                 }
                 if (read_file((u32)&frame.value, 4, 1, file) != 1) {
@@ -4348,26 +4348,26 @@ s32 Friendly::load_friendly_state(s32 flag)
                     result = 0;
                     return result;
                 }
-                value_9 = (CompScreens *)((Friendly *)self)->match_list;
+                value_9 = (CompScreens *)self->match_list;
                 if (value_9 != 0) {
                     value_9->delete_all_items();
                     delete_object((s32)value_9);
-                    ((Friendly *)self)->match_list = 0;
+                    self->match_list = 0;
                 }
                 if (frame.value != 0) {
                     linked_list_6 = (LinkedList *)new fn_0068d020();
-                    ((Friendly *)self)->match_list = linked_list_6;
+                    self->match_list = linked_list_6;
                     for (s32 k = 0; k < frame.value; k++) {
                         read_file((u32)&frame.part_f, 1, 1, file);
-                        switch (self) {
+                        switch ((s32)self) {
                         case -177:
                             value_8 = 0;
                             break;
                         default:
-                            value_8 = *(s32 *)(frame.part_f * 105 + self + 177) != 0 ? frame.part_f * 105 + self + 177 : 0;
+                            value_8 = *(s32 *)(frame.part_f * 105 + (s32)self + 177) != 0 ? frame.part_f * 105 + (s32)self + 177 : 0;
                             break;
                         }
-                        linked_list_5 = ((Friendly *)self)->match_list;
+                        linked_list_5 = self->match_list;
                         *(s32 *)((u8 *)&frame__344 + 4) = value_8;
                         linked_list_5->append_item((u32)((u8 *)&frame__344 + 4), 4);
                     }
@@ -4375,17 +4375,17 @@ s32 Friendly::load_friendly_state(s32 flag)
                 if (read_file((u32)&frame.value, 4, 1, file) != 1) {
                     REPORT_ERROR(friendly_source, 0x12ad);
                 } else {
-                    value_7 = (CompScreens *)((Friendly *)self)->friendly_list;
+                    value_7 = (CompScreens *)self->friendly_list;
                     if (value_7 != 0) {
                         value_7->delete_all_items();
                         delete_object((s32)value_7);
-                        ((Friendly *)self)->friendly_list = 0;
+                        self->friendly_list = 0;
                     }
                     if (frame.value != 0) {
                         {
                             Date &date_2 = *(new (text) Date);
                             linked_list_4 = (LinkedList *)new fn_0068d020();
-                            ((Friendly *)self)->friendly_list = linked_list_4;
+                            self->friendly_list = linked_list_4;
                             for (s32 j = 0; j < frame.value; j++) {
                                 read_file((u32)(u8 *)&date_2, 8, 1, file);
                                 read_file((u32)frame.values, 4, 1, file);
@@ -4396,8 +4396,8 @@ s32 Friendly::load_friendly_state(s32 flag)
                                     club = 0;
                                 }
                                 frame.values[0] = (s32)club;
-                                s32 friendly_record = ((Friendly *)self)->find_friendly_record((u32)(u8 *)&date_2, club);
-                                linked_list_3 = ((Friendly *)self)->friendly_list;
+                                s32 friendly_record = self->find_friendly_record((u32)(u8 *)&date_2, club);
+                                linked_list_3 = self->friendly_list;
                                 *(s32 *)&frame__344 = friendly_record;
                                 linked_list_3->append_item((u32)&frame__344, 4);
                             }
@@ -4409,15 +4409,15 @@ s32 Friendly::load_friendly_state(s32 flag)
                         result = 0;
                         return result;
                     }
-                    s32 value_5 = (s32)((Friendly *)self)->day_list;
+                    s32 value_5 = (s32)self->day_list;
                     if (value_5 != (s32)linked_list) {
                         ((CompScreens *)value_5)->delete_all_items();
                         delete_object(value_5);
-                        ((Friendly *)self)->day_list = linked_list;
+                        self->day_list = linked_list;
                     }
                     if (frame.value != (s32)linked_list) {
                         linked_list_2 = (LinkedList *)new fn_0068d020();
-                        ((Friendly *)self)->day_list = linked_list_2;
+                        self->day_list = linked_list_2;
                         s32 count_2 = 0;
                         if (frame.value > (s32)linked_list) {
                             while (1) {
@@ -4456,7 +4456,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                                         preferences_2->disliked_clubs[1] = 0;
                                     }
                                 }
-                                ((Friendly *)self)->day_list->append_item((u32)(u8 *)(u8 (*)[776])(s32)&text[8], 263);
+                                self->day_list->append_item((u32)(u8 *)(u8 (*)[776])(s32)&text[8], 263);
                                 count_2++;
                                 if (count_2 >= frame.value) {
                                     break;
@@ -4466,7 +4466,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                             linked_list = 0;
                         }
                     }
-                    if (read_file((s32)&((Friendly *)self)->field_34f4, 2, 1, file) != 1) {
+                    if (read_file((s32)&self->field_34f4, 2, 1, file) != 1) {
                         REPORT_ERROR(friendly_source, 0x131b);
                         close_file((s32)file);
                         result = 0;
@@ -4474,7 +4474,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                     }
                     for (s32 index = 0; index < nation_count; index++) {
                         nation_index = (LinkedList *)new fn_0068d020();
-                        ((s32 *)((Friendly *)self)->entry_lists)[index] = (s32)nation_index;
+                        ((s32 *)self->entry_lists)[index] = (s32)nation_index;
                         if (read_file((u32)&frame.value_2, 2, 1, file) != 1) {
                             REPORT_ERROR(friendly_source, 0x1329);
                             close_file((s32)file);
@@ -4488,7 +4488,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                                 result = 0;
                                 return result;
                             }
-                            ((LinkedList *)((s32 *)((Friendly *)self)->entry_lists)[index])->append_item((u32)((u8 *)&frame__0 + 8), 4);
+                            ((LinkedList *)((s32 *)self->entry_lists)[index])->append_item((u32)((u8 *)&frame__0 + 8), 4);
                         }
                     }
                     close_file((s32)file);
@@ -6100,11 +6100,11 @@ struct T {
     Date fn_0054c8e0(s32);
     void remove_fixture(s32);  // fn_005abc30
     void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
-    void cancel_friendly_slot(s32);  // fn_005cb9e0
+    void cancel_friendly_slot(MatchFixture *);  // fn_005cb9e0
     s32 next_item();  // fn_0068d1b0
 };
 
-void T::cancel_friendly_slot(s32 record)
+void T::cancel_friendly_slot(MatchFixture *record)
 {
     Friendly *self = (Friendly *)((s32)this);
     s32 list;
@@ -6112,18 +6112,18 @@ void T::cancel_friendly_slot(s32 record)
     Club *club;
     s16 flags;
     List list_2;
-    flags = ((MatchFixture *)record)->field_4d & 768;
+    flags = record->field_4d & 768;
     if (flags == 256) {
-        club = (Club *)((s32)((MatchFixture *)record)->home_club);
+        club = (Club *)((s32)record->home_club);
     } else if (flags == 512) {
-        club = (Club *)(get_national_team_database((s32)((Club *)(*(s32 *)(record + 28)))->nation));
+        club = (Club *)(get_national_team_database((s32)record->home_club->nation));
     } else {
-        ((T *)fixture_manager)->remove_fixture(record);
+        ((T *)fixture_manager)->remove_fixture((s32)record);
         return;
     }
     id = club->id;
     if (id != -1) {
-        Date date(((MatchFixture *)record)->match_day, ((MatchFixture *)record)->match_year);
+        Date date(record->match_day, record->match_year);
         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c8e0(1)));
         ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)&date, *(s32 *)((u8 *)&date + 2), id, (u32)(u8 *)&list_2, -1, -2, -1);
         *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
@@ -6132,7 +6132,7 @@ void T::cancel_friendly_slot(s32 record)
             ((T *)fixture_manager)->remove_fixture(list);
         }
     }
-    ((T *)fixture_manager)->remove_fixture(record);
+    ((T *)fixture_manager)->remove_fixture((s32)record);
 }
 
 // fn_005cbb00 plays

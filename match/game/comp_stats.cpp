@@ -5219,7 +5219,7 @@ s32 T::fn_004ab0c0(s32 out_count)
         ((T *)(s32)self)->update_best_rating_record();
     }
     s32 value_3 = (s32)self + 655;
-    *(s16 *)(*(s32 *)out_count * 619 + entries) = ((League *)(*(s32 *)((s32)self + 1282)))->year;
+    *(s16 *)(*(s32 *)out_count * 619 + entries) = self->comp->year;
     s32 value_4 = *(s32 *)out_count * 619 + entries + 2;
     *(R2 *)value_4 = *(R2 *)value_3;
     *(s32 *)out_count += 1;

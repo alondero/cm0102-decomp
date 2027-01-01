@@ -584,14 +584,14 @@ struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
 char *TeamAward::list_team_award_members()
 {
     void *self = (void *)this;
-    u8 *base;
-    base = (u8 *)self;
-    LinkedList *esi_val = (LinkedList *)award_manager->find_team_award(((TeamAward *)base)->field_254, ((TeamAward *)base)->field_258);
-    if ((s32)((TeamAward *)base)->member_count >= (s32)((TeamAward *)base)->substitute_count + 0x0b) {
+    TeamAward *base;
+    base = (TeamAward *)self;
+    LinkedList *esi_val = (LinkedList *)award_manager->find_team_award(base->field_254, base->field_258);
+    if ((s32)base->member_count >= (s32)base->substitute_count + 0x0b) {
         if (esi_val == 0) {
             esi_val = (LinkedList *)new fn_0068d020();
         }
-        esi_val->append_item((s32)(base + 78), (s16)0x205);
+        esi_val->append_item((s32)base + 78, (s16)0x205);
     }
     return (char *)esi_val;
 }

@@ -922,23 +922,23 @@ struct T {
 
 void T::recover_from_jadedness(s32 index)
 {
-    s32 self = (s32)this;
+    Injury *self = (Injury *)this;
     if (index < *(s32 *)person_count) {
-        if (((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness < -1000) {
-            ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness = ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness - 1;
+        if (((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness < -1000) {
+            ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness = ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness - 1;
         }
-        if (*(s8 *)(index * 110 + *(s32 *)persons + 24) < 19 && ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness < 0) {
-            ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness = 0;
+        if (*(s8 *)(index * 110 + *(s32 *)persons + 24) < 19 && ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness < 0) {
+            ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness = 0;
         } else {
-            if (((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness >= -500 && *(s8 *)(index * 110 + *(s32 *)persons + 24) >= random_below(25)) {
-                ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness -= 13;
+            if (((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness >= -500 && *(s8 *)(index * 110 + *(s32 *)persons + 24) >= random_below(25)) {
+                ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness -= 13;
             } else {
-                s16 &m = ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness;
+                s16 &m = ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness;
                 m -= random_below(13);
             }
         }
-        if ((s32)((Person *)(index * 110 + *(s32 *)persons))->player != 0 && ((Player *)(*(s32 *)(index * 110 + *(s32 *)persons + 97)))->goalkeeper == 20) {
-            s16 *m = (s16 *)(index * 31 + (s32)((Injury *)self)->player_conditions + 12); *m = *m < 1050 ? *m : 1050;
+        if ((s32)((Person *)(index * 110 + *(s32 *)persons))->player != 0 && ((Person *)(index * 110 + *(s32 *)persons))->player->goalkeeper == 20) {
+            s16 *m = (s16 *)(index * 31 + (s32)self->player_conditions + 12); *m = *m < 1050 ? *m : 1050;
         }
     }
 }
@@ -1073,14 +1073,14 @@ struct T {
     void init_default_date_2();  // fn_0054a110
     Date fn_0054cc30(s32, s32);
     u16 get_days_since(s32, s32);  // fn_0054cdb0
-    s32 update_player_fitness(s32);  // fn_0062c680
+    s32 update_player_fitness(Person *);  // fn_0062c680
     void clear_player_injury(s32, s32);  // fn_0062e700
     s8 get_squad_type(s32, s32);  // fn_0076d780
     s32 get_squad_record(s32, u8);  // fn_0076e040
 };
 
 #pragma optimize("p", on)
-s32 T::update_player_fitness(s32 player)
+s32 T::update_player_fitness(Person *player)
 {
     Injury *self = (Injury *)((s32)this);
     u8 frame__28[8];
@@ -1157,9 +1157,9 @@ s32 T::update_player_fitness(s32 player)
         result = at_exit((u32)destroy_cached_end_date);
     }
     if (player != 0) {
-        result = ((Person *)player)->id;
+        result = player->id;
         if (result < *(s32 *)person_count) {
-            value_27 = (Player *)((s32)((Person *)player)->player);
+            value_27 = (Player *)((s32)player->player);
             if (value_27 != 0) {
                 value = (s32)self->player_conditions;
                 value_2 = result * 31;
@@ -1205,10 +1205,10 @@ s32 T::update_player_fitness(s32 player)
                                     value_8 = value_10 - value_12;
                                     value_9 = value_16 - value_8;
                                     value_10 = value_10 - value_8 - value_9;
-                                    ((T *)(s32)self)->clear_player_injury(player, 1);
+                                    ((T *)(s32)self)->clear_player_injury((s32)player, 1);
                                     value_11 = 0;
                                 } else {
-                                    ((T *)(s32)self)->clear_player_injury(player, 1);
+                                    ((T *)(s32)self)->clear_player_injury((s32)player, 1);
                                     value_9 = 0;
                                     value_11 = 0;
                                     value_8 = value_10;
@@ -1218,9 +1218,9 @@ s32 T::update_player_fitness(s32 player)
                         }
                     } else {
                         value_36 = 0;
-                        club_2 = (s32)((Person *)player)->national_job_nation;
+                        club_2 = (s32)player->national_job_nation;
                         if (club_2 != 0) {
-                            squad_record = ((T *)competition_manager)->get_squad_record(*(s32 *)((s32)((Person *)player)->national_job_nation + 83), ((T *)competition_manager)->get_squad_type(club_2, (u8)(((Person *)player)->playing_squad & 8)));
+                            squad_record = ((T *)competition_manager)->get_squad_record(*(s32 *)((s32)player->national_job_nation + 83), ((T *)competition_manager)->get_squad_type(club_2, (u8)(player->playing_squad & 8)));
                             value_35 = game_year;
                             *(s32 *)&frame__28 = *(s32 *)squad_record;
                             *(s32 *)((u8 *)&frame__28 + 4) = *(s32 *)(squad_record + 4);
@@ -1228,7 +1228,7 @@ s32 T::update_player_fitness(s32 player)
                         } else {
                             value_35 = game_year;
                         }
-                        club = (s32)((Person *)player)->club;
+                        club = (s32)player->club;
                         value_9 = 0;
                         value_11 = 0;
                         value_8 = value_10;
@@ -1239,7 +1239,7 @@ s32 T::update_player_fitness(s32 player)
                             if (value_36 == 0) {
                                 if (club != g_00b63d2c || g_00b63d0a != value_35 || *(s16 *)fitness_check_date != *(s16 *)game_date) {
                                     g_00b63d30 = get_club_season_dates(club, (u32)club_season_start, (u32)club_season_end) == 0;
-                                    g_00b63d2c = (s32)((Person *)player)->club;
+                                    g_00b63d2c = (s32)player->club;
                                     ((T *)(u32)fitness_check_date)->copy_date((u32)game_date);
                                 }
                                 value_9 = 0;
@@ -1260,9 +1260,9 @@ s32 T::update_player_fitness(s32 player)
                                         if (value_11 > 0) {
                                             while (1) {
                                                 value_10 = 0;
-                                                if (*(u8 *)(((Person *)player)->id * 79 + person_contract_index + 10) < 50) {
-                                                    if (random_below(((Person *)player)->professionalism / 3 + 2) == 0) {
-                                                        *(s8 *)(((Person *)player)->id * 79 + person_contract_index + 10) += 1;
+                                                if (*(u8 *)(player->id * 79 + person_contract_index + 10) < 50) {
+                                                    if (random_below(player->professionalism / 3 + 2) == 0) {
+                                                        *(s8 *)(player->id * 79 + person_contract_index + 10) += 1;
                                                     }
                                                     count++;
                                                     if (count >= value_11) {
@@ -4055,11 +4055,11 @@ void Injury::compose_match_injury_line(MatchInjuryEntry *injury, CompText *comp_
 // fn_00631f90 exact
 struct T {
     s32 fn_0058f110(s32, s32);
-    u32 free_injury_history(s32);  // fn_00631f90
+    u32 free_injury_history(Person *);  // fn_00631f90
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
 
-u32 T::free_injury_history(s32 player)
+u32 T::free_injury_history(Person *player)
 {
     char file_type[256];
     char file_name[256];
@@ -4072,5 +4072,5 @@ u32 T::free_injury_history(s32 player)
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    return ((T *)((Injury *)this)->history_list)->fn_0058f110((s32)&((Injury *)this)->player_conditions[((Person *)player)->id].field_14, (s32)&((Injury *)this)->player_conditions[((Person *)player)->id].field_18);
+    return ((T *)((Injury *)this)->history_list)->fn_0058f110((s32)&((Injury *)this)->player_conditions[player->id].field_14, (s32)&((Injury *)this)->player_conditions[player->id].field_18);
 }

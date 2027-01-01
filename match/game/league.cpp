@@ -3409,20 +3409,20 @@ void League::shuffle_fixture_order(s32 team_slots)
 
 // fn_00687430 exact
 struct T {
-    u32 set_table_entry(s8, s32, s8, s32);  // fn_00687430
+    u32 set_table_entry(s8, Club *, s8, s32);  // fn_00687430
 };
 #pragma pack(push, 1)
 struct E14 { u8 p[4]; s8 f4, f5, f6, f7; s16 f8, f10, f12; };
 #pragma pack(pop)
 
-u32 T::set_table_entry(s8 slot, s32 club, s8 flag, s32 table)
+u32 T::set_table_entry(s8 slot, Club *club, s8 flag, s32 table)
 {
     League *self = (League *)this;
     char unused[256];
     char unused_2[256];
     s32 result;
-    if (club != 0 && ((Club *)club)->professional_status == 3) {
-        ((Club *)club)->professional_status = 2;
+    if (club != 0 && club->professional_status == 3) {
+        club->professional_status = 2;
     }
     if (self->matches_per_team == -1 && self->team_count > 0) {
         if (self->team_count > 50) {
@@ -3433,7 +3433,7 @@ u32 T::set_table_entry(s8 slot, s32 club, s8 flag, s32 table)
     if (table == 0) {
         table = (s32)self->table_entries;
     }
-    ((LeagueTableEntry4 *)table)[slot].club = (Club *)club;
+    ((LeagueTableEntry4 *)table)[slot].club = club;
     ((LeagueTableEntry4 *)table)[slot].table_position = slot;
     s32 entry_fields = (s32)&((LeagueTableEntry4 *)table)[slot].matches_played;
     s32 value_2 = 3;

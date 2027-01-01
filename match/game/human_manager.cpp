@@ -2566,7 +2566,7 @@ u32 is_managed_by_human(Club *club, s32 ignore_absence, u8 forced, Person *perso
 }
 
 // fn_00600c90 exact
-u32 is_managed_by_current_human(s32 club, s32 ignore_absence, s8 forced)
+u32 is_managed_by_current_human(Club *club, s32 ignore_absence, s8 forced)
 {
     char unused[256];
     char unused_2[256];
@@ -2577,7 +2577,7 @@ u32 is_managed_by_current_human(s32 club, s32 ignore_absence, s8 forced)
     Person *person_3;
     while (club != 0) {
         person = (Person *)page_managers[current_page].field_0;
-        person_3 = ((Club *)club)->manager;
+        person_3 = club->manager;
         if (person_3 != 0 && person == person_3) {
             if (ignore_absence == 0) {
                 if (human_managers->get_absence_value(person) != 0) {
@@ -2598,15 +2598,15 @@ u32 is_managed_by_current_human(s32 club, s32 ignore_absence, s8 forced)
                 }
             }
         go_on:;
-            if (forced != 0 || is_human_club((Club *)club) != 0 || human_managers->is_first_option_set(person) != 0) {
+            if (forced != 0 || is_human_club(club) != 0 || human_managers->is_first_option_set(person) != 0) {
                 return 1;
             }
         }
     go_on_2:;
-        if (is_youth_national_team((Club *)club) == 0) {
+        if (is_youth_national_team(club) == 0) {
             return 0;
         }
-        club = (s32)get_national_team(((Club *)club)->nation);
+        club = (Club *)((s32)get_national_team(club->nation));
     }
     REPORT_ERROR(human_manager_source, 2879);
     return 0;

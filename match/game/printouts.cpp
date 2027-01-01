@@ -624,7 +624,7 @@ namespace here {
 }
 void before() {}
 
-u32 print_club_transfers(s32 club, u32 value, s32 file)
+u32 print_club_transfers(Club *club, u32 value, s32 file)
 {
     struct Frame {
         u8 unused[4];
@@ -669,7 +669,7 @@ u32 print_club_transfers(s32 club, u32 value, s32 file)
     s32 result;
     s32 first_year;
     frame.value_2 = 0;
-    if (is_human_club((Club *)club) != 0) {
+    if (is_human_club(club) != 0) {
         return 0;
     }
     *(s16 *)&frame.capacity[4] = print_year;
@@ -682,7 +682,7 @@ u32 print_club_transfers(s32 club, u32 value, s32 file)
         value_7 = 0;
         do {
             entry = value_7 + frame.value_2;
-            club_id = ((Club *)club)->id;
+            club_id = club->id;
             if (*(s32 *)(entry + 16) != club_id && *(s32 *)(entry + 20) != club_id) {
                 remaining = *(s32 *)frame.capacity - 1;
                 value_7 -= 37;
@@ -712,7 +712,7 @@ u32 print_club_transfers(s32 club, u32 value, s32 file)
     if (*(s32 *)frame.capacity != 0) {
         here::fn_00945333(sort_count, *(s32 *)frame.capacity, 37, (u32)compare_transfer_dates);
     }
-    here::fn_00669630(print_year, club, (u32)frame.out, 200);
+    here::fn_00669630(print_year, (s32)club, (u32)frame.out, 200);
     format_text(print_line, club_transfers_text_1, frame.out);
     print_to_file(file, equals_separator_line);
     print_to_file(file, line_break);
@@ -740,10 +740,10 @@ u32 print_club_transfers(s32 club, u32 value, s32 file)
             for (; i < *(s32 *)frame.capacity; i++, offset = *(s32 *)&frame.capacity[4] += 37) {
                 transfer = offset + frame.value_2;
                 if ((s8)direction == 1) {
-                    if (*(s32 *)(transfer + 16) != ((Club *)club)->id) {
+                    if (*(s32 *)(transfer + 16) != club->id) {
                         continue;
                     }
-                } else if ((s8)direction == 2 && *(s32 *)(transfer + 20) != ((Club *)club)->id) {
+                } else if ((s8)direction == 2 && *(s32 *)(transfer + 20) != club->id) {
                     continue;
                 }
                 date = (Date *)(transfer + 29);

@@ -651,8 +651,8 @@ s32 T::fn_0068b720(s32 file)
         }
         for (k = 0; k < ((LeagueStage *)this)->team_count; k++) {
             if (*&value != 0) {
-                ((Row59_404 *)(k * 59 + *(s32 *)(((s32)this) + 177)))->field_5 = allocate((((LeagueStage *)this)->team_count - 1) * 14);
-                if (((Row59_404 *)(k * 59 + *(s32 *)(((s32)this) + 177)))->field_5 == 0) {
+                ((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->field_5 = allocate((((LeagueStage *)this)->team_count - 1) * 14);
+                if (((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->field_5 == 0) {
                     {
                         u8 file_name_55[256];
                         u8 file_type_56[256];
@@ -663,7 +663,7 @@ s32 T::fn_0068b720(s32 file)
                     }
                     return 0;
                 }
-                if (read_file(((Row59_404 *)(k * 59 + *(s32 *)(((s32)this) + 177)))->field_5, 14, ((LeagueStage *)this)->team_count - 1, file) != ((LeagueStage *)this)->team_count - 1) {
+                if (read_file(((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->field_5, 14, ((LeagueStage *)this)->team_count - 1, file) != ((LeagueStage *)this)->team_count - 1) {
                     {
                         u8 file_name_57[256];
                         u8 file_type_58[256];
@@ -675,7 +675,7 @@ s32 T::fn_0068b720(s32 file)
                     return 0;
                 }
             } else {
-                ((Row59_404 *)(k * 59 + *(s32 *)(((s32)this) + 177)))->field_5 = 0;
+                ((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->field_5 = 0;
             }
         }
         if (read_file((u32)&value_2, 4, 1, file) != 1) {
@@ -721,7 +721,7 @@ s32 T::fn_0068b720(s32 file)
             }
         } else {
             for (i = 0; i < ((LeagueStage *)this)->team_count; i++) {
-                ((Row59_404 *)(i * 59 + *(s32 *)(((s32)this) + 177)))->field_9 = 0;
+                ((Row59_404 *)(i * 59 + (s32)((LeagueStage *)this)->table))->field_9 = 0;
             }
         }
         for (i = 0; i < ((LeagueStage *)this)->team_count; i++) {
@@ -731,7 +731,7 @@ s32 T::fn_0068b720(s32 file)
             } else {
                 *(s32 *)(value_4 + (s32)((LeagueStage *)this)->table) = 0;
             }
-            if (((Row59_404 *)(*(s32 *)(((s32)this) + 177)))->field_5 != 0) {
+            if (((LeagueStage *)this)->table->field_5 != 0) {
                 for (j = 0; j < ((LeagueStage *)this)->team_count - 1; j++) {
                     if (*(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) != -1) {
                         *(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) = *(s32 *)clubs + *(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) * 581;

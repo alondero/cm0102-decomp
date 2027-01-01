@@ -632,7 +632,7 @@ struct OwnSearch {
 };
 #pragma optimize("p", on)
 
-void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
+void fn_004de1f0(Person *person, OwnMoney offer, u32 value, u32 value_2)
 {
     u8 frame[4];
     s32 value_3;
@@ -642,7 +642,7 @@ void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
     ContractManager *contract_manager_2_2;
     club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
     if (screens.open_page((u32)build_offer_page, (char *)(u32)handle_offer_button, 1, (char *)(u32)release_offer_page, 0) != 0) {
-        screens.set_page_value(0, ((Person *)person)->id, 0);
+        screens.set_page_value(0, person->id, 0);
         screens.set_page_value(1, *(s16 *)((u8 *)&offer + 8), 0);
         screens.set_page_value(2, 0, 0);
         screens.set_page_value(3, 0, 0);
@@ -662,7 +662,7 @@ void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
         screens.set_page_value(18, 0, 0);
         screens.set_page_value(19, 0, 0);
         screens.set_page_value(20, 0, 0);
-        s32 budget = ((Finance3 *)finance_manager->get_club_finances(club))->get_transfer_funds((Person *)person, 0, 0, 1, 0);
+        s32 budget = ((Finance3 *)finance_manager->get_club_finances(club))->get_transfer_funds(person, 0, 0, 1, 0);
         if (budget < 0) {
             budget = 0;
         } else if (budget > 0x4c4b40) {
@@ -670,8 +670,8 @@ void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
         }
         screens.set_page_value(21, budget, 0);
         screens.set_page_value(22, 0, 0);
-        if (((Person *)person)->player != 0) {
-            *(s32 *)&offer = contract_manager_2->calculate_player_value((Person *)person, club, 1, -1, 0);
+        if (person->player != 0) {
+            *(s32 *)&offer = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
             *(s32 *)&offer = (s32)((double)*(s32 *)&offer * 0.7);
             screens.set_page_value(23, ((Cash *)&offer)->step_amount_down(4), 0);
         } else {
@@ -682,10 +682,10 @@ void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
             contract_manager_2_2 = contract_manager_2;
             *(s32 *)((u8 *)&offer + 8) = wage_limit;
             number = (double)*(s32 *)((u8 *)&offer + 8);
-            if (club_of((Person *)person) != 0) {
-                club_2 = club_of((Person *)person);
+            if (club_of(person) != 0) {
+                club_2 = club_of(person);
                 if (club_2 == club) {
-                    *(s32 *)((u8 *)&offer + 8) = contract_manager_2->get_contract_wage((Person *)person);
+                    *(s32 *)((u8 *)&offer + 8) = contract_manager_2->get_contract_wage(person);
                     double offer_amount = (double)*(s32 *)((u8 *)&offer + 8);
                     if (offer_amount > number) {
                         number = offer_amount;
@@ -693,13 +693,13 @@ void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
                 }
             }
         } else {
-            *(s32 *)((u8 *)&offer + 8) = ((Finance *)finance_manager->get_club_finances(club))->get_wage_limit_for_person((Person *)person, -1);
+            *(s32 *)((u8 *)&offer + 8) = ((Finance *)finance_manager->get_club_finances(club))->get_wage_limit_for_person(person, -1);
             number = (double)*(s32 *)((u8 *)&offer + 8);
         }
         screens.set_page_value(24, (s32)number, 0);
         screens.set_page_value(25, 0, 0);
         screens.set_page_value(26, 0, 0);
-        StaffContracts *contract = contract_manager_2->find_contract((Person *)person);
+        StaffContracts *contract = contract_manager_2->find_contract(person);
         if (contract != 0) {
             value_3 = contract->field_45;
         } else {
@@ -737,7 +737,7 @@ struct OwnSearch {
 };
 #pragma optimize("p", on)
 
-void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer)
+void fn_004de5d0(s32 agent_offer, Person *person, s32 role, s32 kind, OwnMoney offer)
 {
     u8 frame[4];
     Club *club;
@@ -757,17 +757,17 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
         screens.set_page_value(12, 1900, 0);
         screens.set_page_value(13, (s8)role, 0);
         if (agent_offer != 0) {
-            screens.set_page_value(0, ((Person *)person)->id, 0);
+            screens.set_page_value(0, person->id, 0);
             screens.set_page_value(7, *(s8 *)(*(s32 *)agent_offer + 45), 0);
             screens.set_page_value(4, *(s32 *)(*(s32 *)agent_offer + 32), 0);
             screens.set_page_value(5, *(s32 *)(*(s32 *)agent_offer + 36), 0);
-            if (*(s32 *)(*(s32 *)agent_offer + 12) == ((Person *)person)->id) {
+            if (*(s32 *)(*(s32 *)agent_offer + 12) == person->id) {
                 screens.set_page_value(6, 0, 0);
             } else {
                 screens.set_page_value(6, 1, 0);
             }
         } else {
-            screens.set_page_value(0, ((Person *)person)->id, 0);
+            screens.set_page_value(0, person->id, 0);
             screens.set_page_value(6, 0, 0);
             screens.set_page_value(7, 0, 0);
         }
@@ -779,7 +779,7 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
         screens.set_page_value(19, 0, 0);
         screens.set_page_value(20, 0, 0);
         club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
-        s32 budget = ((Finance3 *)finance_manager->get_club_finances(club))->get_transfer_funds((Person *)person, 0, 0, 1, 0);
+        s32 budget = ((Finance3 *)finance_manager->get_club_finances(club))->get_transfer_funds(person, 0, 0, 1, 0);
         if (agent_offer != 0) {
             s32 agent = *(s32 *)agent_offer;
             if (agent != 0) {
@@ -792,13 +792,13 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
             budget = 0x4c4b40;
         }
         screens.set_page_value(21, budget, 0);
-        if (((Person *)person)->player != 0) {
-            screens.set_page_value(22, contract_manager_2->get_minimum_wage_demand((Person *)person, club), 0);
+        if (person->player != 0) {
+            screens.set_page_value(22, contract_manager_2->get_minimum_wage_demand(person, club), 0);
         } else {
             screens.set_page_value(22, 0, 0);
         }
-        if (((Person *)person)->player != 0) {
-            *(s32 *)&offer = contract_manager_2->calculate_player_value((Person *)person, (Club *)*(s32 *)(page_managers[current_page].field_0 + 57), 1, -1, 0);
+        if (person->player != 0) {
+            *(s32 *)&offer = contract_manager_2->calculate_player_value(person, (Club *)*(s32 *)(page_managers[current_page].field_0 + 57), 1, -1, 0);
             *(s32 *)&offer = (s32)((double)*(s32 *)&offer * 0.7);
             screens.set_page_value(23, ((Cash *)&offer)->step_amount_down(4), 0);
         } else {
@@ -806,22 +806,22 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
         }
         if ((s8)kind != 11 && (s8)kind != 12 && (s8)kind != 15 && (s8)kind != 13) {
             fee = (double)((T *)finance_manager->get_club_finances(club_2))->get_wage_limit_for_job(kind);
-            if (club_of((Person *)person) != 0) {
-                person_club = club_of((Person *)person);
+            if (club_of(person) != 0) {
+                person_club = club_of(person);
                 if (person_club == club_2) {
-                    double contract_wage = (double)((T *)contract_manager_2)->get_contract_wage(person);
+                    double contract_wage = (double)((T *)contract_manager_2)->get_contract_wage((s32)person);
                     if (contract_wage > fee) {
                         fee = contract_wage;
                     }
                 }
             }
         } else {
-            fee = (double)((T *)finance_manager->get_club_finances(club_2))->get_wage_limit_for_person(person, role);
+            fee = (double)((T *)finance_manager->get_club_finances(club_2))->get_wage_limit_for_person((s32)person, role);
         }
         screens.set_page_value(24, (s32)fee, 0);
         screens.set_page_value(25, 0, 0);
         screens.set_page_value(26, 0, 0);
-        StaffContracts *contract = contract_manager_2->find_contract((Person *)person);
+        StaffContracts *contract = contract_manager_2->find_contract(person);
         if (contract != 0) {
             value = contract->field_45;
         } else {
@@ -832,7 +832,7 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
             screens.set_page_value(28, 3, 0);
         } else {
             screens.set_page_value(28, 0, 0);
-            if (contract != 0 && ((Person *)person)->player != 0) {
+            if (contract != 0 && person->player != 0) {
                 screens.set_page_value(29, 1, 0);
                 return;
             }

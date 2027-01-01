@@ -187,26 +187,26 @@ struct T {
 
 fn_004210e0::~fn_004210e0()
 {
-    u8 *self = (u8 *)this;
+    Cup *self = (Cup *)this;
     char *child;
-    u32 value = (u32)((Cup *)self)->entrants;
+    u32 value = (u32)self->entrants;
     if (value != 0) {
         free_memory(value);
     }
-    value = (u32)((Cup *)self)->round_table;
+    value = (u32)self->round_table;
     if (value != 0) {
         free_memory(value);
     }
-    if (((Cup *)self)->round_ties != 0) {
-        for (s32 index = 0; index < ((Cup *)self)->round_count; index++) {
-            value = ((u32 *)((Cup *)self)->round_ties)[index];
+    if (self->round_ties != 0) {
+        for (s32 index = 0; index < self->round_count; index++) {
+            value = ((u32 *)self->round_ties)[index];
             if (value != 0) {
                 free_memory(value);
             }
         }
-        free_memory((u32)((Cup *)self)->round_ties);
+        free_memory((u32)self->round_ties);
     }
-    child = (char *)((Cup *)self)->statistics;
+    child = (char *)self->statistics;
     if (child != 0) {
         ((T *)child)->fn_0049f450();
         delete_object((s32)child);

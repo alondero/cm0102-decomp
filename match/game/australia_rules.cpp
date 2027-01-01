@@ -159,7 +159,7 @@ struct T {
 };
 #pragma optimize("p", on)
 
-u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floor, s32 is_player)
+u32 raise_person_reputation(Person *person, Club *club, s32 reputation, s16 world_floor, s32 is_player)
 {
     char *manager_manager_2;
     NonPlayer *non_player;
@@ -183,28 +183,28 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
     s16 current_reputation = reputation;
     s16 reputation_2 = reputation;
     s16 reputation_3 = reputation;
-    player_9 = ((Person *)person)->player;
+    player_9 = person->player;
     if (player_9 != 0 && is_player != 0) {
         player_9->world_reputation += (s32)((double)world_floor * 0.05);
-        player_8 = ((Person *)person)->player;
+        player_8 = person->player;
         s32 current_reputation_2 = 0x2710;
         if (player_8->world_reputation > 0x2710) {
             player_8->world_reputation = 0x2710;
         }
-        player_7 = ((Person *)person)->player;
+        player_7 = person->player;
         s16 world_reputation = player_7->world_reputation;
         if (world_reputation <= world_floor) {
             world_reputation = world_floor;
         }
         player_7->world_reputation = world_reputation;
-        if (club != 0 && ((Club *)club)->nation == ((Person *)person)->nation) {
+        if (club != 0 && club->nation == person->nation) {
             base_reputation = (s16)reputation;
-            ((Person *)person)->player->home_reputation += (s32)((double)base_reputation * 0.1);
-            player_6 = ((Person *)person)->player;
+            person->player->home_reputation += (s32)((double)base_reputation * 0.1);
+            player_6 = person->player;
             if (player_6->home_reputation > 0x2710) {
                 player_6->home_reputation = 0x2710;
             }
-            player_5 = ((Person *)person)->player;
+            player_5 = person->player;
             s16 home_reputation_2 = player_5->home_reputation;
             if (home_reputation_2 <= (s16)reputation) {
                 home_reputation_2 = reputation_3;
@@ -212,12 +212,12 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
             player_5->home_reputation = home_reputation_2;
         } else {
             base_reputation = (s16)reputation;
-            ((Person *)person)->player->home_reputation += (s32)((double)(base_reputation + world_floor) * 0.025);
-            player_4 = ((Person *)person)->player;
+            person->player->home_reputation += (s32)((double)(base_reputation + world_floor) * 0.025);
+            player_4 = person->player;
             if (player_4->home_reputation > 0x2710) {
                 player_4->home_reputation = 0x2710;
             }
-            player_3 = ((Person *)person)->player;
+            player_3 = person->player;
             s32 floor_average = world_floor / 2 + base_reputation / 2;
             s16 home_reputation_3 = floor_average;
             s16 home_reputation_4 = player_3->home_reputation;
@@ -227,12 +227,12 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
             player_3->home_reputation = home_reputation_3;
             current_reputation_2 = 0x2710;
         }
-        ((Person *)person)->player->current_reputation += (s32)((double)base_reputation * 0.1);
-        player_2 = ((Person *)person)->player;
+        person->player->current_reputation += (s32)((double)base_reputation * 0.1);
+        player_2 = person->player;
         if (player_2->current_reputation > (s16)current_reputation_2) {
             player_2->current_reputation = current_reputation_2;
         }
-        player = ((Person *)person)->player;
+        player = person->player;
         s16 current_reputation_3 = player->current_reputation;
         if (current_reputation_3 <= (s16)reputation) {
             current_reputation_3 = reputation_2;
@@ -240,11 +240,11 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
         player->current_reputation = current_reputation_3;
         shortlist_manager = all_transfers->player_search;
         if (shortlist_manager != 0) {
-            return ((T *)shortlist_manager)->alert_clubs_to_player(person, 1);
+            return ((T *)shortlist_manager)->alert_clubs_to_player((s32)person, 1);
         }
         return (u32)player;
     }
-    non_player_4 = ((Person *)person)->non_player;
+    non_player_4 = person->non_player;
     if (non_player_4 != 0) {
         if (is_player == 0) {
             s16 world_reputation_2 = non_player_4->world_reputation;
@@ -252,8 +252,8 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
                 world_reputation_2 = world_floor;
             }
             non_player_4->world_reputation = world_reputation_2;
-            if (club != 0 && ((Club *)club)->nation == ((Person *)person)->nation) {
-                non_player_3 = ((Person *)person)->non_player;
+            if (club != 0 && club->nation == person->nation) {
+                non_player_3 = person->non_player;
                 s16 home_reputation_5 = non_player_3->home_reputation;
                 home_reputation = (u16)home_reputation_5;
                 if (home_reputation_5 <= (s16)reputation) {
@@ -261,7 +261,7 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
                 }
                 non_player_3->home_reputation = home_reputation;
             } else {
-                non_player_2 = ((Person *)person)->non_player;
+                non_player_2 = person->non_player;
                 home_reputation = world_floor / 2 + (s16)reputation / 2;
                 s32 home_reputation_6 = non_player_2->home_reputation;
                 if (home_reputation_6 > home_reputation) {
@@ -269,7 +269,7 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
                 }
                 non_player_2->home_reputation = home_reputation;
             }
-            non_player = ((Person *)person)->non_player;
+            non_player = person->non_player;
             s16 current_reputation_4 = non_player->current_reputation;
             if (current_reputation_4 > (s16)reputation) {
                 current_reputation = current_reputation_4;
@@ -277,8 +277,8 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
             non_player->current_reputation = current_reputation;
             manager_manager_3 = manager_manager;
             if (club != 0) {
-                manager_manager_3->club_records[((Club *)club)->id].confidence_rating += 1000;
-                s32 confidence_address = (s32)&manager_manager_3->club_records[((Club *)club)->id].confidence_rating;
+                manager_manager_3->club_records[club->id].confidence_rating += 1000;
+                s32 confidence_address = (s32)&manager_manager_3->club_records[club->id].confidence_rating;
                 s16 club_confidence = *(s16 *)confidence_address;
                 if (club_confidence < 1) {
                     value = 1;
@@ -288,7 +288,7 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
                     value = club_confidence;
                 }
                 *(s16 *)confidence_address = value;
-                s32 club_offset = ((Club *)club)->id * 73;
+                s32 club_offset = club->id * 73;
                 manager_manager_2 = (char *)manager_manager->club_records;
                 s32 result = club_offset + (s32)manager_manager_2 + 6;
                 if (*(s16 *)(club_offset + (s32)manager_manager_2 + 6) < 0x1964) {

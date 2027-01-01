@@ -149,7 +149,7 @@ struct Line {
 struct T {
     Line *list;
     s32 count, room;
-    void fn_00931690(s32, s32, s32);  // add_player_rating
+    void fn_00931690(s32, StaffContracts *, Club *);  // add_player_rating
 };
 #pragma pack(pop)
 extern "C" u8 source_file_path_8[];  // g_00ad6a38
@@ -166,13 +166,13 @@ extern "C" s32 print_to_text(s32, s32, ...);  // fn_00944c9f
 s32 version_text();  // fn_0090d130
 void show_message(s32, s32, s32);  // fn_005e8290
 
-void T::fn_00931690(s32 played, s32 competition, s32 club)
+void T::fn_00931690(s32 played, StaffContracts *competition, Club *club)
 {
     char name[256], ending[256];
     s32 nation = 0;
     s8 level, points, second, third;
-    if ((s32)((StaffContracts *)competition)->person_id >= 0) {
-        nation = ((s32 *)competition_objects)[(s32)((StaffContracts *)competition)->person_id];
+    if ((s32)competition->person_id >= 0) {
+        nation = ((s32 *)competition_objects)[(s32)competition->person_id];
     }
     s32 id = *(s32 *)played;
     Person *person = (Person *)(persons + id * 110);
@@ -202,8 +202,8 @@ void T::fn_00931690(s32 played, s32 competition, s32 club)
         line->times = 0;
         count++;
     }
-    Competition *stage = (Competition *)((s32)((StaffContracts *)competition)->field_14);
-    s16 reputation = ((Club *)club)->reputation;
+    Competition *stage = (Competition *)((s32)competition->field_14);
+    s16 reputation = club->reputation;
     if (stage != 0) {
         level = stage->reputation * (reputation / 500) / 20 + (reputation - 5000) / 1700;
         if (level < 1) {
@@ -215,7 +215,7 @@ void T::fn_00931690(s32 played, s32 competition, s32 club)
     /* with a nation and no (s32)stage the game reads `level` before anything sets it */
     s32 worth, rating = *(u8 *)(played + 0x35);
     if (nation == 0) {
-        s16 strength = ((Nation *)(*(s32 *)(club + 0x53)))->reputation;
+        s16 strength = club->nation->reputation;
         s8 part = reputation / 500;
         part = (strength > 7000 ? part * 16 : strength > 4000 ? part * 8 : part * 4) / 20;
         worth = rating * part;
@@ -255,19 +255,19 @@ namespace here {
 
 char *YearRatings::reset_for_year(s16 *key)
 {
-    u8 *self = (u8 *)this;
+    YearRatings *self = (YearRatings *)this;
     char *result;
-    u32 stored_key = ((YearRatings *)self)->field_c;
+    u32 stored_key = self->field_c;
     if ((s32)*key != (s32)stored_key) {
         return (char *)stored_key;
     }
-    result = ((YearRatings *)self)->ratings;
+    result = self->ratings;
     if (result) {
         result = (char *)here::fn_009452ca((u32)result);
-        ((YearRatings *)self)->ratings = 0;
+        self->ratings = 0;
     }
-    ((YearRatings *)self)->rating_count = 0;
-    ((YearRatings *)self)->field_8 = 0;
+    self->rating_count = 0;
+    self->field_8 = 0;
     return result;
 }
 

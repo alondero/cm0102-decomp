@@ -2799,7 +2799,7 @@ struct T {
     s32 fn_00456740(s32, s32);
 };
 
-u32 __fastcall fn_0055cc20(s32 self, s32 second, s32 ban, s32 out_text, s32 size)
+u32 __fastcall fn_0055cc20(s32 self, s32 second, BanRecord *ban, s32 out_text, s32 size)
 {
     char text[52];
     char out_text_2[100];
@@ -2817,11 +2817,11 @@ u32 __fastcall fn_0055cc20(s32 self, s32 second, s32 ban, s32 out_text, s32 size
         }
         return (s32)result;
     }
-    s8 arguments = ((Discipline *)self)->describe_ban_scope((s32)&((BanRecord *)ban)->scope, out_text_2, 100, (u8)((u8)((BanRecord *)ban)->flags >> 1 & 1), 4);
-    Date *ban_date_2 = (Date *)&((BanRecord *)ban)->ban_date;
+    s8 arguments = ((Discipline *)self)->describe_ban_scope((s32)&ban->scope, out_text_2, 100, (u8)((u8)ban->flags >> 1 & 1), 4);
+    Date *ban_date_2 = (Date *)&ban->ban_date;
     if (((T *)ban_date_2)->fn_00456740(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
         ban_date_2->format_short_numeric_date(text, 50, 255);
-        s8 match_count_2 = ((BanRecord *)ban)->match_count;
+        s8 match_count_2 = ban->match_count;
         if (match_count_2 > 0) {
             if (match_count_2 == 1) {
                 return (s32)format_text((char *)out_text, g_009c3400, arguments, arguments, 100, out_text_2, text);
@@ -2830,11 +2830,11 @@ u32 __fastcall fn_0055cc20(s32 self, s32 second, s32 ban, s32 out_text, s32 size
         }
         {
             char length_text[32];
-            format_time_length(((BanRecord *)ban)->ban_length, length_text, 30, 0);
+            format_time_length(ban->ban_length, length_text, 30, 0);
             return (s32)format_text((char *)out_text, g_009c332c, 100, arguments, arguments, length_text, out_text_2, text);
         }
     }
-    s8 arguments_2 = ((BanRecord *)ban)->match_count;
+    s8 arguments_2 = ban->match_count;
     if (arguments_2 > 0) {
         if (arguments_2 == 1) {
             return (s32)format_text((char *)out_text, g_009c3300, arguments, arguments, out_text_2);
@@ -2843,7 +2843,7 @@ u32 __fastcall fn_0055cc20(s32 self, s32 second, s32 ban, s32 out_text, s32 size
     }
     {
         char text_3[32];
-        format_time_length(((BanRecord *)ban)->ban_length, text_3, 30, 0);
+        format_time_length(ban->ban_length, text_3, 30, 0);
         return (s32)format_text((char *)out_text, g_009c327c, 100, arguments, arguments, text_3, out_text_2);
     }
 }
@@ -3262,11 +3262,11 @@ void Discipline::create_ruling_bodies(s32 save_file)
 // fn_0055e1d0 exact
 struct T {
     void fn_0058f110(s32, s32);
-    void clear_ban_history(s32);  // fn_0055e1d0
+    void clear_ban_history(Person *);  // fn_0055e1d0
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
 
-void T::clear_ban_history(s32 person)
+void T::clear_ban_history(Person *person)
 {
     if (person == 0) {
         {
@@ -3283,7 +3283,7 @@ void T::clear_ban_history(s32 person)
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    if (((Person *)person)->player == 0) {
+    if (person->player == 0) {
         {
             char file_name_2[256];
             {
@@ -3298,7 +3298,7 @@ void T::clear_ban_history(s32 person)
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    ((T *)((Discipline *)this)->served_ban_file)->fn_0058f110(((Person *)person)->id * 29 + (s32)((Discipline *)this)->person_records + 20, ((Person *)person)->id * 29 + (s32)((Discipline *)this)->person_records + 24);
+    ((T *)((Discipline *)this)->served_ban_file)->fn_0058f110(person->id * 29 + (s32)((Discipline *)this)->person_records + 20, person->id * 29 + (s32)((Discipline *)this)->person_records + 24);
 }
 
 // fn_0055e300 plays
