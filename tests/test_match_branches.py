@@ -212,3 +212,21 @@ def test_a_record_goes_over_to_a_text_with_the_same_branches():
 def test_a_record_stays_behind_where_a_branch_is_another(old, new):
     assert SOURCE.count(old) == 1
     assert branches.frame(SOURCE) != branches.frame(SOURCE.replace(old, new))
+
+
+def test_the_table_is_written_even_if_somebody_is_reading_it(monkeypatch, tmp_path):
+    """On 1 January 2027 Windows refused the table for a moment, and 15 scenarios that had played were not recorded."""
+    table = tmp_path / "branches.tsv"
+    table.write_text("old\n", encoding="utf-8")
+    monkeypatch.setattr(branches, "TABLE", table)
+    monkeypatch.setattr(branches.match.files.time, "sleep", lambda seconds: None)
+    real, refused = branches.match.files.os.replace, [OSError(22, "Invalid argument"), PermissionError(13, "in use")]
+
+    def busy(old, new):
+        if refused:
+            assert table.read_text(encoding="utf-8") == "old\n"         # never half a table
+            raise refused.pop()
+        real(old, new)
+    monkeypatch.setattr(branches.match.files.os, "replace", busy)
+    branches.save({"a": ("1:x", {"news@1": {0}}), "b": ("1:x", {})}, {"a"})
+    assert table.read_text(encoding="utf-8") == "a\t1:x\tnews@1=1\n" and list(tmp_path.iterdir()) == [table]

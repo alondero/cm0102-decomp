@@ -230,6 +230,13 @@ def table() -> dict[str, tuple[str, dict[str, set[int]]]]:
 WRITING = threading.Lock()
 
 
+def save(known: dict, keys: set[str]) -> None:
+    """Write the table in one go. While somebody reads the old one Windows refuses that, so it is tried again for a while."""
+    new = TABLE.with_suffix(".new")
+    new.write_text("".join(row(key, *known[key]) + "\n" for key in sorted(known) if key in keys), encoding="utf-8", newline="\n")
+    match.files.replace(new, TABLE)
+
+
 def learn(rows: dict, records: dict[str, bytes]) -> int:
     """Take over what runs that matched have marked: scenario -> its record. All at once, since the table is read and written each time."""
     import broken
@@ -246,7 +253,7 @@ def learn(rows: dict, records: dict[str, bytes]) -> int:
             seen = {name: found for name, found in seen.items() if name in today} | {name: found for name, found in new.items() if found}
             known[one["key"]] = marks, kept(seen, long)
         now = {play.Verdicts.key(va, text) for va, text in match.load(play.PLAYS).items()}
-        TABLE.write_text("".join(row(key, *known[key]) + "\n" for key in sorted(known) if key in now), encoding="utf-8", newline="\n")
+        save(known, now)
         return ran
 
 
@@ -346,7 +353,7 @@ def carry(before: Path) -> None:
             known[key] = about(b[1]), rows[keys[va]][1]
             taken += 1
     today = {play.Verdicts.key(va, text) for va, text in now.items()}
-    TABLE.write_text("".join(row(key, *known[key]) + "\n" for key in sorted(known) if key in today), encoding="utf-8", newline="\n")
+    save(known, today)
     print(f"{there} had a record, {taken} got the one of their earlier text, {len(now) - there - taken} have none")
 
 
