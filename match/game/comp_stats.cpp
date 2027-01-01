@@ -1062,7 +1062,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                                 self->has_new_record = 1;
                             }
                         }
-                        self->field_3b = *(s32 *)&self->field_2a4;
+                        self->field_3b = (Person *)*(s32 *)&self->field_2a4;
                         self->field_3f = *(s32 *)((s32)self + 680);
                         *(s16 *)((s32)self + 65) = self->comp->year;
                     }
@@ -2611,13 +2611,9 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
     s32 arguments;
     u8 arguments_2;
     s8 *count;
-    s8 outcome;
     s8 *count_2;
-    s8 value_2;
     s8 *count_3;
-    s8 value_3;
     u8 value_4;
-    u32 stat_case;
     char *empty_stat_text_2;
     if (out == 0 || out_size < 51) {
         REPORT_ERROR(comp_stats_source, 2756);
@@ -2629,7 +2625,7 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         REPORT_ERROR(comp_stats_source, 2767);
         return 0;
     }
-    stat_case = stat - 1;
+    u32 stat_case = stat - 1;
     switch ((s32)stat_case) {
     case 0:
         print_to_text(out, number_format, record->field_4);
@@ -2648,7 +2644,7 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         *out = 0;
         count_3 = (s8 *)((s32)record + 14);
         do {
-            value_3 = *count_3;
+            s8 value_3 = *count_3;
             if (value_3 == 3) {
                 strcat(out, (char *)&frame.out_3);
             } else if (value_3 == 2) {
@@ -2669,7 +2665,7 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         *out = 0;
         count_2 = (s8 *)((s32)record + 19);
         do {
-            value_2 = *count_2;
+            s8 value_2 = *count_2;
             if (value_2 == 3) {
                 strcat(out, (char *)&frame.out_3);
             } else if (value_2 == 2) {
@@ -2690,7 +2686,7 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         *out = 0;
         count = (s8 *)((s32)record + 24);
         do {
-            outcome = *count;
+            s8 outcome = *count;
             if (outcome == 3) {
                 strcat(out, (char *)&frame.out_3);
             } else if (outcome == 2) {
@@ -2787,23 +2783,19 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
     s32 value_7;
     double club_record_stat_3;
     Club *club_4;
-    s16 value_8;
     s32 value_9;
     s32 value_10;
     double club_record_stat_4;
     Club *club_5;
-    u8 appearances_2;
     float club_record_stat_5;
     u8 arguments_2;
     u8 substitute_appearances_2;
-    u32 value_13;
     char *empty_stat_text_2;
-    u32 value_14;
     if (out == 0 || out_size < 51) {
         REPORT_ERROR(comp_stats_source, 3045);
         return 0;
     }
-    value_14 = stat - 13;
+    u32 value_14 = stat - 13;
     switch ((s32)value_14) {
     case 1:
     case 2:
@@ -2823,7 +2815,7 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         REPORT_ERROR(comp_stats_source, 3069);
         return 0;
     }
-    value_13 = stat - 1;
+    u32 value_13 = stat - 1;
     switch ((s32)value_13) {
     case 0:
         substitute_appearances_2 = record->substitute_appearances;
@@ -2875,7 +2867,7 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         club_5 = &clubs[record->club_id];
         club_record_stat_5 = club_record_rating(this, club_5);
         if (get_player_record_stat(record, 1) >= club_record_stat_5 * 0.5) {
-            appearances_2 = record->appearances;
+            u8 appearances_2 = record->appearances;
             if (appearances_2 != 0) {
                 print_to_text(out, decimal_format, (double)record->total_match_rating / (double)appearances_2);
                 return 1;
@@ -2888,7 +2880,7 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         value_10 = (s32)&record->minutes_played;
         value_9 = *(s32 *)value_10;
         if ((double)*(s32 *)value_10 >= club_record_stat_4 * 35.0) {
-            value_8 = record->field_1d;
+            s16 value_8 = record->field_1d;
             if (value_8 > 20 && (value_8 > 500 || value_8 > value_9 / 4)) {
                 print_to_text(out, percent_format, (s32)((double)record->field_1f * 100.0 / (double)value_8));
                 return 1;
@@ -5857,13 +5849,13 @@ char *CompStats::add_club_record(Club *club)
             fn_00945934(-1);
         }
     }
-    s32 record = (s32)self->club_records + self->club_record_count * 118;
+    ClubForm *record = (ClubForm *)((s32)self->club_records + self->club_record_count * 118);
     memset((s32 *)record, 0, 118);
-    *(s32 *)record = club->id;
+    record->field_0 = club->id;
     s32 value_4 = self->club_record_count;
     self->club_sort_stat = -2;
     self->club_record_count = value_4 + 1;
-    ((T *)self)->restore_club_totals(record);
+    ((T *)self)->restore_club_totals((s32)record);
     return (char *)record;
 }
 

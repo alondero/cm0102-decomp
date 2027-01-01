@@ -988,7 +988,7 @@ u32 Tactics::clear_or_restore_selection(Club *club, s32 reserve, s32 use_backup,
         return 1;
     }
     if (use_backup != 0) {
-        s32 page_manager = page_managers[current_page].field_0;
+        s32 page_manager = (s32)page_managers[current_page].field_0;
         if (page_manager != 0) {
             s32 manager_slot = person_count - *(s32 *)page_manager - 1;
             if (manager_slot >= 0 && manager_slot < 16) {
@@ -1037,7 +1037,7 @@ s32 Tactics::has_selection_backup(Club *club, u32 reserve)
     s32 w;
     if (self->selection_backup_count != 0u) {
         w = (s32)(s16)current_page;
-        base = page_managers[(u32)w].field_0;
+        base = (u32)page_managers[(u32)w].field_0;
         if (base != 0u) {
             n = person_count;
             index = n - *(u32 *)base - 1u;

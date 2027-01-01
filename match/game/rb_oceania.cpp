@@ -14,7 +14,7 @@ void RbOceania::get_oceania_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007e1610 exact
-RbArgentina *RbArgentina::construct_croatia_rules_rb_oceania(u32 input)
+RbArgentina *RbArgentina::construct_croatia_rules_rb_oceania(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

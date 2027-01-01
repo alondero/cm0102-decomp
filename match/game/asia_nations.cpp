@@ -202,38 +202,38 @@ ScheduledRound2 *AsiaNations::build_round_schedule(s8 stage, s32 team_total, s32
             return 0;
         }
         set_round_date((s32)rounds, 0, 13, 9, 0, 4, 1, this->year, 1);
-        set_round_draw((s32)rounds, 0, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 16, 9, 0, 0, 1, this->year, 1);
-        set_round_draw((s32)rounds, 1, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 19, 9, 0, 3, 1, this->year, 1);
-        set_round_draw((s32)rounds, 2, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 2, -1, -1, -1, 0);
         if (stage != -1) {
             if (stage != 0) {
                 if (stage == 1) {
-                    set_round_draw((s32)rounds, 0, 0, 5, 1, 3, 4);
-                    set_round_draw((s32)rounds, 0, 1, 5, 2, 3, 64);
-                    set_round_draw((s32)rounds, 1, 0, 1, 1, 3, 4);
-                    set_round_draw((s32)rounds, 1, 1, 1, 2, 3, 64);
-                    set_round_draw((s32)rounds, 2, 0, 4, 1, 3, 4);
-                    set_round_draw((s32)rounds, 2, 1, 4, 2, 3, 64);
+                    set_round_draw((Row65_46 *)rounds, 0, 0, 5, 1, 3, 4);
+                    set_round_draw((Row65_46 *)rounds, 0, 1, 5, 2, 3, 64);
+                    set_round_draw((Row65_46 *)rounds, 1, 0, 1, 1, 3, 4);
+                    set_round_draw((Row65_46 *)rounds, 1, 1, 1, 2, 3, 64);
+                    set_round_draw((Row65_46 *)rounds, 2, 0, 4, 1, 3, 4);
+                    set_round_draw((Row65_46 *)rounds, 2, 1, 4, 2, 3, 64);
                     return rounds;
                 }
             } else {
-                set_round_draw((s32)rounds, 0, 0, 4, 1, 3, 4);
-                set_round_draw((s32)rounds, 0, 1, 4, 2, 3, 64);
-                set_round_draw((s32)rounds, 1, 0, 0, 1, 3, 4);
-                set_round_draw((s32)rounds, 1, 1, 0, 2, 3, 64);
-                set_round_draw((s32)rounds, 2, 0, 3, 1, 3, 4);
-                set_round_draw((s32)rounds, 2, 1, 3, 2, 3, 64);
+                set_round_draw((Row65_46 *)rounds, 0, 0, 4, 1, 3, 4);
+                set_round_draw((Row65_46 *)rounds, 0, 1, 4, 2, 3, 64);
+                set_round_draw((Row65_46 *)rounds, 1, 0, 0, 1, 3, 4);
+                set_round_draw((Row65_46 *)rounds, 1, 1, 0, 2, 3, 64);
+                set_round_draw((Row65_46 *)rounds, 2, 0, 3, 1, 3, 4);
+                set_round_draw((Row65_46 *)rounds, 2, 1, 3, 2, 3, 64);
                 return rounds;
             }
         } else {
-            set_round_draw((s32)rounds, 0, 0, 3, 1, 3, 4);
-            set_round_draw((s32)rounds, 0, 1, 3, 2, 3, 64);
-            set_round_draw((s32)rounds, 1, 0, 6, 1, 3, 4);
-            set_round_draw((s32)rounds, 1, 1, 6, 2, 3, 64);
-            set_round_draw((s32)rounds, 2, 0, 2, 1, 3, 4);
-            set_round_draw((s32)rounds, 2, 1, 2, 2, 3, 64);
+            set_round_draw((Row65_46 *)rounds, 0, 0, 3, 1, 3, 4);
+            set_round_draw((Row65_46 *)rounds, 0, 1, 3, 2, 3, 64);
+            set_round_draw((Row65_46 *)rounds, 1, 0, 6, 1, 3, 4);
+            set_round_draw((Row65_46 *)rounds, 1, 1, 6, 2, 3, 64);
+            set_round_draw((Row65_46 *)rounds, 2, 0, 2, 1, 3, 4);
+            set_round_draw((Row65_46 *)rounds, 2, 1, 2, 2, 3, 64);
         }
         return rounds;
     }

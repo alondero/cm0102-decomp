@@ -188,17 +188,17 @@ Row65_121 *ConmebolMerc::get_round_schedule(s8 stage_index, u32 out_round_count,
             return 0;
         }
         set_round_date((s32)rounds, 0, 29, 6, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 19, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 2, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 16, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 30, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 14, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 5, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage_index == 4) {

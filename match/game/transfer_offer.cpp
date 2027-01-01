@@ -141,8 +141,8 @@ void TransferManager::post_contract_offer_news(Person *person, ContractOfferDeta
         news_manager->send_to_club((char *)&news, club);
     }
     if (club_of(person) != 0) {
-        s32 person_club = (s32)club_of(person);
-        if (*(s32 *)person_club != offer->club_id) {
+        Club *person_club = (Club *)(s32)club_of(person);
+        if (person_club->id != offer->club_id) {
             own_club = club_of(person);
             news_manager->send_to_club((char *)&news, own_club);
         }
@@ -435,9 +435,9 @@ u8 TransferManager::build_refusal_reasons(s32 current_club, s32 bidding_club, u3
             }
             if (is_domestic == 0 && (reason_flags & 0x10000) != 0) {
                 format_text((char *)((u32)frame.out + reason_count * 250), g_00a9ddcc);
-                goto otherwise;
+            } else {
+                goto go_on_7;
             }
-            goto go_on_7;
         otherwise:;
             reason_count++;
         go_on_7:;
@@ -1934,11 +1934,11 @@ void TransferOffer::set_up_fee_offer(Person *person, Club *club, Club *fee)
     char unused[256];
     char unused_2[256];
     s8 timing_value;
-    s32 person_club;
+    Club *person_club;
     if (person == 0 || club == 0) {
         REPORT_ERROR(transfer_offer_source, 1201);
     } else {
-        if (club_of(person) != 0 && *(s32 *)((person_club = (s32)club_of(person)) + 87) == (s32)club->division && random_below(20) == 0 && person->player->current_reputation > 0x1b58) {
+        if (club_of(person) != 0 && (person_club = (Club *)(s32)club_of(person))->division == club->division && random_below(20) == 0 && person->player->current_reputation > 0x1b58) {
             self->field_2d = 1;
         } else {
             self->field_2d = 0;
@@ -2026,44 +2026,30 @@ namespace here {
 
 s32 TransferOffer::get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s32 use_valuation, s32 use_balance, s32 count_sell_on)
 {
-    double money_weight;
     Club *fee;
-    s32 item;
-    double clause_weight;
-    s16 old_games;
-    s32 value;
-    s16 new_games;
-    s8 value_2;
     Person *person;
-    double chance;
-    s32 reputation;
-    s32 value_3;
-    s8 age;
-    s32 value_4;
-    s32 appearance_fee;
     LinkedList *exchange_list;
     s8 instalments;
-    u32 finance_state;
     Club *own_club;
     Club *club;
-    old_games = 0;
-    new_games = 0;
-    person = (Person *)(*(s32 *)&persons + (s32)this->person_id * 110);
+    s16 old_games = 0;
+    s16 new_games = 0;
+    person = &persons[(s32)this->person_id];
     own_club = club_unless_5(person);
-    age = *(s8 *)&person->year_of_birth;
+    s8 age = *(s8 *)&person->year_of_birth;
     fee = this->fee;
     if (this->job == 11) {
         club = person->club;
         old_games = 0;
         new_games = 0;
         if (club != 0) {
-            value = here::fn_006e86d0((s32)club->manager, (s32)person, (s32)club, 2, person->player->current_reputation);
+            s32 value = here::fn_006e86d0((s32)club->manager, (s32)person, (s32)club, 2, person->player->current_reputation);
             old_games = value;
             new_games = here::fn_006e86d0((s32)person->club->manager, (s32)person, (s32)person->club, 1, value * 50);
         }
     }
-    money_weight = 1.0;
-    clause_weight = 1.0;
+    double money_weight = 1.0;
+    double clause_weight = 1.0;
     if (own_club != 0) {
         money_weight = 1.0;
         clause_weight = 1.0;
@@ -2071,7 +2057,7 @@ s32 TransferOffer::get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s3
             money_weight = 1.0;
             clause_weight = 1.0;
             if (this->instalments > 0) {
-                finance_state = ((T *)((Finance *)(T *)*(s32 *)&finance_manager)->get_club_finances(own_club))->get_wealth_rating() + 2;
+                u32 finance_state = ((T *)finance_manager->get_club_finances(own_club))->get_wealth_rating() + 2;
                 money_weight = 1.0;
                 clause_weight = 1.0;
                 switch ((s32)finance_state) {
@@ -2113,23 +2099,23 @@ s32 TransferOffer::get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s3
         }
     }
     if (ignore_clauses == 0 && person->player != 0) {
-        appearance_fee = this->appearance_fee;
+        s32 appearance_fee = this->appearance_fee;
         if (appearance_fee > 0) {
             fee = (Club *)((s32)fee + (s32)((1.0 - (double)this->clause_appearance_count * 0.005) * (double)appearance_fee * clause_weight));
         }
-        value_4 = this->field_3a;
+        s32 value_4 = this->field_3a;
         if (value_4 > 0 && person->international_caps == 0 && age < 28) {
-            reputation = person->nation->reputation;
-            value_3 = new_games * 65;
+            s32 reputation = person->nation->reputation;
+            s32 value_3 = new_games * 65;
             if (value_3 > reputation) {
-                chance = (1.0 - fabs((double)(age - 24)) * 0.06666666666666667) * ((1.0 - (double)this->clause_goal_count * 0.005) * ((double)(value_3 - reputation) * 0.0013333333333333333 + 0.3));
+                double chance = (1.0 - fabs((double)(age - 24)) * 0.06666666666666667) * ((1.0 - (double)this->clause_goal_count * 0.005) * ((double)(value_3 - reputation) * 0.0013333333333333333 + 0.3));
                 if (chance > 0.75) {
                     chance = 0.75;
                 }
                 fee = (Club *)((s32)fee + (s32)((double)value_4 * chance * clause_weight));
             }
         }
-        value_2 = this->field_3f;
+        s8 value_2 = this->field_3f;
         if (value_2 > 0 && count_sell_on != 0 && (double)new_games * 0.8 > (double)old_games) {
             fee = (Club *)((s32)fee + (s32)((double)(person->value * value_2) * ((double)(new_games - old_games) * 0.030303030303030304) * clause_weight * 0.01));
         }
@@ -2137,13 +2123,13 @@ s32 TransferOffer::get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s3
     exchange_list = this->exchange_list;
     if (exchange_list != 0 && skip_exchange == 0) {
         exchange_list->current_node = exchange_list->head_node;
-        item = ((T *)this->exchange_list)->next_item();
+        s32 item = ((T *)this->exchange_list)->next_item();
         if (item != 0) {
             do {
                 if (use_valuation != 0) {
-                    fee = (Club *)((s32)fee + contract_manager_2->calculate_player_value((Person *)(*(s32 *)&persons + *(s32 *)item * 110), 0, 0, -1, 0));
+                    fee = (Club *)((s32)fee + contract_manager_2->calculate_player_value(&persons[*(s32 *)item], 0, 0, -1, 0));
                 } else {
-                    fee = (Club *)((s32)fee + *(s32 *)(*(s32 *)&persons + *(s32 *)item * 110 + 82));
+                    fee = (Club *)((s32)fee + persons[*(s32 *)item].value);
                 }
                 item = ((T *)this->exchange_list)->next_item();
             } while (item != 0);
@@ -2650,7 +2636,7 @@ u32 ItalyRules::can_complete_offer(ContractOffer *offer, Club *club, Date *date,
     }
     if (club->id == (s32)offer->field_8) {
         incoming = 0;
-        if (is_foreign_player((Person *)(*(s32 *)&persons + (s32)offer->field_c * 110), nation, 1) != 0) {
+        if (is_foreign_player(&persons[(s32)offer->field_c], nation, 1) != 0) {
             value_2 = 1;
             incoming = 1;
         }
@@ -2663,7 +2649,7 @@ u32 ItalyRules::can_complete_offer(ContractOffer *offer, Club *club, Date *date,
             foreign_count = value_3;
             if (item_2 != 0) {
                 do {
-                    if (is_foreign_player((Person *)(*(s32 *)&persons + *(s32 *)item_2 * 110), club->nation, 1) != 0) {
+                    if (is_foreign_player(&persons[*(s32 *)item_2], club->nation, 1) != 0) {
                         incoming = 0;
                         break;
                     }
@@ -2679,14 +2665,14 @@ u32 ItalyRules::can_complete_offer(ContractOffer *offer, Club *club, Date *date,
             item = ((LinkedList *)offer->club_id)->next_item();
             if (item != 0) {
                 do {
-                    if (is_foreign_player((Person *)(*(s32 *)&persons + *(s32 *)item * 110), club->nation, 1) != 0) {
+                    if (is_foreign_player(&persons[*(s32 *)item], club->nation, 1) != 0) {
                         foreign_count++;
                     }
                     item = ((LinkedList *)offer->club_id)->next_item();
                 } while (item != 0);
                 if (foreign_count != 0) {
                     incoming = foreign_count;
-                    if (is_foreign_player((Person *)(*(s32 *)&persons + (s32)offer->field_c * 110), club->nation, 1) != 0) {
+                    if (is_foreign_player(&persons[(s32)offer->field_c], club->nation, 1) != 0) {
                         foreign_count--;
                         incoming = foreign_count;
                     }

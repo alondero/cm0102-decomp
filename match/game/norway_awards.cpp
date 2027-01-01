@@ -134,7 +134,7 @@ void NorwayAwards::create_norway_awards(char *save_file)
             old_save = 0;
         }
         award_count = 0;
-        player_of_year_award = (MonthAward *)new fn_0092fe80((((((((((award_count = 1)))))))), owner), 0, NORWEGIAN_PLAYER_OF_THE_YEAR, 0x1770, 2250, -1, 0, 0, 0, (s32)save_file, 1);
+        player_of_year_award = (MonthAward *)new fn_0092fe80((award_count = 1, owner), 0, NORWEGIAN_PLAYER_OF_THE_YEAR, 0x1770, 2250, -1, 0, 0, 0, (s32)save_file, 1);
         this->awards[0] = (s32)player_of_year_award;
         goalkeeper_award = (MonthAward *)new fn_0092fe80(owner, award_count++, NORWEGIAN_GOALKEEPER_OF_THE_YEAR, 4000, 1000, -1, 0, 0, 0, (s32)save_file, 1);
         this->awards[1] = (s32)goalkeeper_award;

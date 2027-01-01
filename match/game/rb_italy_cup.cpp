@@ -26,7 +26,7 @@ s32 RbItalyCup::is_italy_cup_near_ban(s32 record, s32 out_count, s32 out_extra, 
 }
 
 // fn_007dfd70 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules_rb_italy_cup(u32 input)
+RbArgentina *RbArgentina::construct_brazil_national_rules_rb_italy_cup(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

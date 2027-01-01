@@ -207,17 +207,17 @@ Row65_135 *WelLgeCup::get_round_setup(s8 stage, s32 out_rounds, s32 out_name_id,
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 23, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 30, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 6, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 3, 13, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 20, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 5, 27, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 5, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage == 5) {

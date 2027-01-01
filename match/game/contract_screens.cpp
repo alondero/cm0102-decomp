@@ -151,7 +151,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
     double result;
     double approach_threshold;
     Club *club;
-    s32 page_manager;
+    Row475202 *page_manager;
     Player *player;
     Player *player_2;
     s16 current_reputation;
@@ -169,7 +169,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
         REPORT_ERROR(contract_screens_source, 403);
         return;
     }
-    club = (Club *)*(s32 *)(page_manager + 57);
+    club = page_manager->field_39;
     if (club == 0) {
         REPORT_ERROR(contract_screens_source, 411);
         return;
@@ -182,7 +182,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
     }
     contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
     preferred_job = contract_manager_2->pick_preferred_job(person);
-    blocked_approach = contract_manager_2->find_blocked_approach(person, page_manager, club);
+    blocked_approach = contract_manager_2->find_blocked_approach(person, (u32)page_manager, club);
     if (blocked_approach != 0) {
         offer_kind = blocked_approach[20];
         if (offer_kind > -1 && ((T *)(blocked_approach + 12))->fn_004a7f20(*(s32 *)&game_date, (s32)game_date_second_word) != 0 && contract_count < 2) {
@@ -586,7 +586,7 @@ s32 handle_squad_role_button(s32 button_row)
         }
         s32 via_agent = screens.get_page_value(3);
         s8 kind = screens.get_page_value(4);
-        contract_manager_2->add_blocked_approach(person, page_managers[current_page].field_0, (Club *)*(s32 *)(page_managers[current_page].field_0 + 57), n);
+        contract_manager_2->add_blocked_approach(person, (s32)page_managers[current_page].field_0, page_managers[current_page].field_0->field_39, n);
         offer_person = (Person *)screens.get_page_value(7);
         if (offer != 0 && (offer->field_24 != offer_person || offer->status == 3 || offer->status == 2)) {
             open_offer_changed_screen(offer, offer_person);
@@ -639,7 +639,7 @@ void fn_004de1f0(s32 person, OwnMoney offer, u32 value, u32 value_2)
     Club *club;
     Club *club_2;
     ContractManager *contract_manager_2_2;
-    club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+    club = page_managers[current_page].field_0->field_39;
     if (screens.open_page((u32)build_offer_page, (char *)(u32)handle_offer_button, 1, (char *)(u32)release_offer_page, 0) != 0) {
         screens.set_page_value(0, ((Person *)person)->id, 0);
         screens.set_page_value(1, *(s16 *)((u8 *)&offer + 8), 0);
@@ -744,7 +744,7 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
     double fee;
     Club *club_2;
     Club *person_club;
-    club_2 = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+    club_2 = page_managers[current_page].field_0->field_39;
     if (screens.open_page((u32)build_offer_page, (char *)(u32)handle_offer_button, 1, (char *)(u32)release_offer_page, 0) != 0) {
         screens.set_page_value(1, *(s16 *)&offer, 0);
         screens.set_page_value(2, 0, 0);
@@ -777,7 +777,7 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
         screens.set_page_value(18, 0, 0);
         screens.set_page_value(19, 0, 0);
         screens.set_page_value(20, 0, 0);
-        club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+        club = page_managers[current_page].field_0->field_39;
         s32 budget = ((Finance3 *)finance_manager->get_club_finances(club))->get_transfer_funds((Person *)person, 0, 0, 1, 0);
         if (agent_offer != 0) {
             s32 agent = *(s32 *)agent_offer;
@@ -797,7 +797,7 @@ void fn_004de5d0(s32 agent_offer, s32 person, s32 role, s32 kind, OwnMoney offer
             screens.set_page_value(22, 0, 0);
         }
         if (((Person *)person)->player != 0) {
-            *(s32 *)&offer = contract_manager_2->calculate_player_value((Person *)person, (Club *)*(s32 *)(page_managers[current_page].field_0 + 57), 1, -1, 0);
+            *(s32 *)&offer = contract_manager_2->calculate_player_value((Person *)person, page_managers[current_page].field_0->field_39, 1, -1, 0);
             *(s32 *)&offer = (s32)((double)*(s32 *)&offer * 0.7);
             screens.set_page_value(23, ((Cash *)&offer)->step_amount_down(4), 0);
         } else {
@@ -970,7 +970,7 @@ void build_offer_page()
         REPORT_ERROR(contract_screens_source, 1386);
     } else {
         offer_2 = (StaffContracts *)screens.get_page_value(2);
-        *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[60] + 4) = *(s32 *)(page_managers[current_page].field_0 + 57);
+        *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[60] + 4) = (s32)page_managers[current_page].field_0->field_39;
         draft_offer = human_managers->get_manager_contract(0);
         if (offer_2 == 0) {
             *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[60] + 12) = screens.get_page_value(13);
@@ -1100,7 +1100,7 @@ void build_offer_page()
             club_3 = &clubs[(s32)contract->first_name];
             if (club_3 != 0 && (s32)club_3 == *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[60] + 4) && is_player_job(person->club_job) != 0) {
                 get_club_colours(club_3, 1, (u32)&whole_frame[56], (u32)*(u8 (*)[7])(s32)&whole_frame[16]);
-                result_4 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 15, 120, 35, 48, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], 12, 1, *(s32 *)&whole_frame[56], 0, 0, 0));
+                result_4 = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 15, 120, 35, 48, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], 12, 1, *(s32 *)&whole_frame[56], 0, 0, 0));
                 squad = club_3->squad;
                 here::fn_00945333((s32)squad, 50, 4, (u32)compare_player_ratings);
                 here::fn_00945333((s32)squad, 20, 4, (u32)compare_people_by_surname);
@@ -1109,7 +1109,7 @@ void build_offer_page()
                     person_2 = *squad;
                     if (person_2 != 0 && person_2 != person) {
                         format_person_name(person_2, text_buffer, 2000, 4);
-                        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 3, person_2->id, result_4);
+                        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 3, person_2->id, result_4);
                     }
                     squad = squad + 1;
                     value_11 = *(s32 *)((u8 *)&frame__318 + 12) -= 1;
@@ -2339,7 +2339,7 @@ u32 handle_contract_edit_button(s16 button_row)
     s32 offer_slot;
     s32 person_index;
     HumanManager *value_24;
-    value_24 = (HumanManager *)(s32)human_managers;
+    value_24 = human_managers;
     *(s32 *)((u8 *)&frame__4 + 16) = -1;
     draft_offer = value_24->get_manager_contract(0);
     if (draft_offer == 0) {
@@ -2349,8 +2349,8 @@ u32 handle_contract_edit_button(s16 button_row)
         fn_00945934(-1);
     }
     person_index = (&screens)->get_page_value(0);
-    *(s32 *)((u8 *)&frame__4 + 4) = (s32)persons + person_index * 110;
-    *(s32 *)&frame__20 = *(s32 *)(page_managers[current_page].field_0 + 57);
+    *(s32 *)((u8 *)&frame__4 + 4) = (s32)&persons[person_index];
+    *(s32 *)&frame__20 = (s32)page_managers[current_page].field_0->field_39;
     offer = (StaffContracts *)(&screens)->get_page_value(2);
     *(s32 *)((u8 *)&frame__4 + 20) = (&screens)->get_page_value(21);
     *(s32 *)((u8 *)&frame__20 + 16) = draft_offer->wage;
@@ -2668,7 +2668,7 @@ u32 handle_contract_edit_button(s16 button_row)
     case 24:
         page_value = (&screens)->get_page_value(8);
         person = (Person *)*(s32 *)((u8 *)&frame__4 + 4);
-        club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+        club = page_managers[current_page].field_0->field_39;
         if (person->player != 0) {
             page_value = page_value == 11 ? 15 : 11;
         } else {
@@ -2682,7 +2682,7 @@ u32 handle_contract_edit_button(s16 button_row)
                 job = *(s32 *)((u8 *)&frame__4 + 4);
             } while (contract_manager_2->is_suited_to_job(job, person) == 0);
             if (page_value != 11 && page_value != 12 && page_value != 15 && page_value != 13) {
-                wage_limit = ((Finance *)((Finance *)(T *)finance_manager)->get_club_finances(club))->get_wage_limit_for_job(job);
+                wage_limit = ((Finance *)finance_manager->get_club_finances(club))->get_wage_limit_for_job(job);
                 *(double *)&frame__20 = (double)wage_limit;
                 if (club_of(person) != 0) {
                     value_4 = (Club *)(s32)club_of(person);
@@ -2694,7 +2694,7 @@ u32 handle_contract_edit_button(s16 button_row)
                     }
                 }
             } else {
-                *(double *)&frame__20 = (double)((T *)((Finance *)(T *)finance_manager)->get_club_finances(club))->get_wage_limit_for_person((s32)person, -1);
+                *(double *)&frame__20 = (double)((T *)finance_manager->get_club_finances(club))->get_wage_limit_for_person((s32)person, -1);
             }
             (&screens)->set_page_value(24, (s32)*(double *)&frame__20, 0);
         }
@@ -3429,7 +3429,7 @@ void build_contract_offer_page()
     Text o_frame_8(0);
     Date o_frame_1c;
     v3 = (s32)human_managers->get_manager_contract(0)->person_id;
-    v13 = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+    v13 = page_managers[current_page].field_0->field_39;
     if (v3 == -1) {
         REPORT_ERROR(contract_screens_source, 0x11a0);
         return;
@@ -3549,58 +3549,40 @@ s32 handle_contract_offer_button(s32 button_row)
     char text[12];
     u32 o_frame_0_plain[2];
     char frame__14[68];
-    s32 page_value;
-    s32 result;
-    s32 value;
     StaffContracts *draft_offer;
-    s32 item;
-    s32 offer_ref;
     TransferOffer *transfer_offer;
-    s32 offer_club;
-    s32 page_value_2;
     TransferManager *transfer_manager;
-    s8 page_value_3;
     s8 value_2;
-    s8 value_3;
-    s32 person_club;
     Person *person;
-    s32 page_record;
-    s8 value_6;
     s8 value_7;
     ContractManager *contract_manager_2_2;
-    s8 page_value_4;
-    s8 club_job;
     Club *club;
     Club *club_2;
     TransferOffer *offer;
-    s32 o_frame_0_plain_2;
     char *offer_object;
     s8 status;
-    u32 value_8;
-    s32 withdraw_flag;
-    s32 button_kind;
-    button_kind = row_first_or_usual((u32)&screens, (s16)button_row);
+    s32 button_kind = row_first_or_usual((u32)&screens, (s16)button_row);
     if (button_kind == 20) {
-        page_value_2 = -1;
-        offer_club = -1;
+        s32 page_value_2 = -1;
+        s32 offer_club = -1;
         draft_offer = human_managers->get_manager_contract(0);
-        page_record = page_managers[current_page].field_0;
+        Row475202 *page_record = page_managers[current_page].field_0;
         person = &persons[(s32)draft_offer->person_id];
         text[8] = screens.get_page_value(4);
-        withdraw_flag = screens.get_page_value(5);
-        page_value_4 = screens.get_page_value(6);
-        page_value = screens.get_page_value(7);
+        s32 withdraw_flag = screens.get_page_value(5);
+        s8 page_value_4 = screens.get_page_value(6);
+        s32 page_value = screens.get_page_value(7);
         if (withdraw_flag != 0) {
-            contract_manager_2->remove_offer(person, (Club *)*(s32 *)(page_record + 57));
+            contract_manager_2->remove_offer(person, page_record->field_39);
             return -10;
         }
-        offer_ref = screens.get_page_value(0);
+        s32 offer_ref = screens.get_page_value(0);
         *(s32 *)&o_frame_0_plain = offer_ref;
         if (offer_ref != 0) {
             offer = (TransferOffer *)*(s32 *)offer_ref;
             page_value_2 = screens.get_page_value(1);
             offer_club = screens.get_page_value(2);
-            value_8 = (s8)((Bits4_4 *)&draft_offer->squad_status)->field - 2;
+            u32 value_8 = (s8)((Bits4_4 *)&draft_offer->squad_status)->field - 2;
             switch ((s32)value_8) {
             case 0:
                 draft_offer->happiness = 75;
@@ -3614,7 +3596,7 @@ s32 handle_contract_offer_button(s32 button_row)
                 break;
             }
             if ((s32)offer->field_24 != offer_club || (status = offer->status) == 3 || status == 2) {
-                o_frame_0_plain_2 = *(s32 *)&o_frame_0_plain;
+                s32 o_frame_0_plain_2 = *(s32 *)&o_frame_0_plain;
                 offer_object = (char *)*(s32 *)o_frame_0_plain_2;
                 if (offer_object != 0) {
                     ((T *)offer_object)->fn_008e5710();
@@ -3627,16 +3609,16 @@ s32 handle_contract_offer_button(s32 button_row)
             offer_ref = *(s32 *)&o_frame_0_plain;
         } else {
             club_2 = club_unless_5(person);
-            club = (Club *)*(s32 *)(page_record + 57);
+            club = page_record->field_39;
             if (club != club_2) {
                 Date &date = *(new (text) Date(*&game_date));
                 ((T *)&frame__14)->fn_008e56a0((s32)person, (s32)club, 0, -1, 1);
-                club_job = person->club_job;
-                value_6 = *(s8 *)(u8 (*)[4])(s32)&text[8];
+                s8 club_job = person->club_job;
+                s8 value_6 = *(s8 *)(u8 (*)[4])(s32)&text[8];
                 *(s8 *)((u8 *)&frame__14 + 17) = value_6;
                 if (is_player_job(club_job) != 0 && club_unless_5(person) != 0) {
                     if (page_value != 0 && page_value_4 == 0) {
-                        *(s32 *)((u8 *)&frame__14 + 27) = all_transfers->get_compensation_amount(person, (Club *)*(s32 *)(page_record + 57), 0);
+                        *(s32 *)((u8 *)&frame__14 + 27) = all_transfers->get_compensation_amount(person, page_record->field_39, 0);
                         value_7 = *(s8 *)((u8 *)&frame__14 + 48) & 245 | 5;
                         *(s8 *)((u8 *)&frame__14 + 48) = value_7;
                     } else {
@@ -3651,9 +3633,9 @@ s32 handle_contract_offer_button(s32 button_row)
                     value_7 = *(s8 *)((u8 *)&frame__14 + 48);
                 }
                 if (person->player != 0 && (s8)(value_7 & 15) != 5 && (value_6 == 11 || value_6 == 13 || value_6 == 15)) {
-                    person_club = (s32)club_unless_5(person);
-                    if (all_transfers->is_transfer_window_open((Club *)*(s32 *)(page_record + 57), (Date *)(u8 *)&date, person, person_club, 0, 0) == 0) {
-                        value_3 = *(s8 *)((u8 *)&frame__14 + 48);
+                    s32 person_club = (s32)club_unless_5(person);
+                    if (all_transfers->is_transfer_window_open(page_record->field_39, (Date *)(u8 *)&date, person, person_club, 0, 0) == 0) {
+                        s8 value_3 = *(s8 *)((u8 *)&frame__14 + 48);
                         if ((s8)(value_3 & 15) == 0) {
                             value_2 = value_3 & 241 | 1;
                         } else {
@@ -3662,7 +3644,7 @@ s32 handle_contract_offer_button(s32 button_row)
                         *(s8 *)((u8 *)&frame__14 + 48) = value_2;
                     }
                 }
-                page_value_3 = screens.get_page_value(3);
+                s8 page_value_3 = screens.get_page_value(3);
                 transfer_manager = all_transfers;
                 *(s8 *)((u8 *)&frame__14 + 45) = page_value_3;
                 transfer_manager->add_transfer_offer((TransferOffer *)&frame__14, 0);
@@ -3680,7 +3662,7 @@ s32 handle_contract_offer_button(s32 button_row)
                 return -10;
             }
             transfer_offer->exchange_list->current_node = transfer_offer->exchange_list->head_node;
-            item = ((TransferOffer *)*(s32 *)offer_ref)->exchange_list->next_item();
+            s32 item = ((TransferOffer *)*(s32 *)offer_ref)->exchange_list->next_item();
             if (item != 0) {
                 do {
                     if (*(s32 *)item == (s32)draft_offer->person_id) {
@@ -3693,11 +3675,11 @@ s32 handle_contract_offer_button(s32 button_row)
         draft_offer->person_id = (Person *)-1;
         return -10;
     }
-    value = row_first_or_usual((u32)&screens, (s16)button_row);
+    s32 value = row_first_or_usual((u32)&screens, (s16)button_row);
     if (value == 21) {
         return -9;
     }
-    result = run_menubar_action(button_row);
+    s32 result = run_menubar_action(button_row);
     if (result == 0) {
         result = follow_screen_link(button_row);
     }
@@ -3737,7 +3719,7 @@ void build_terminate_contract_page()
     *(s16 *)&colour = light_grey_colour_2;
     *(s8 *)&value = 3;
     *(s8 *)((u8 *)&value + 1) = 1;
-    club = (Club *)*(s32 *)(page_managers[current_page_2].field_0 + 57);
+    club = page_managers[current_page_2].field_0->field_39;
     person = (Person *)screens.get_page_value(0);
     set_person_background(person, 0, 0);
     get_club_colours(club, 1, (u32)&value_2, (u32)&colour);

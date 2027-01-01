@@ -36,36 +36,20 @@ u32 on_history_tab_click(s16 click)
 {
     s32 scroll_value;
     s16 current_page_2;
-    s16 event_code;
     s32 button_value;
-    s32 next_page;
-    s32 value_3;
-    s16 page_count;
-    s16 page;
-    s16 value_4;
     s32 value_5;
-    s32 previous_page;
-    s16 value_6;
     s32 value_7;
-    s16 value_8;
     s32 value_9;
-    s16 value_10;
     s32 value_11;
     s32 sort_value;
-    s32 history_sort;
-    s16 value_12;
     s32 value_13;
-    s32 chosen_tab;
-    s32 tabs;
-    u32 tab_bit;
-    s16 click_code;
     s32 row_code;
     Person *person;
     person = (Person *)screens.get_page_value(0);
-    tabs = screens.get_page_value(5);
-    history_sort = screens.get_page_value(14);
-    page = screens.get_page_value(15);
-    page_count = screens.get_page_value(16);
+    s32 tabs = screens.get_page_value(5);
+    s32 history_sort = screens.get_page_value(14);
+    s16 page = screens.get_page_value(15);
+    s16 page_count = screens.get_page_value(16);
     if (person == 0 || person->id < person_count) {
         if (click != -1) {
             screens.set_page_value(9, screens.get_selected_row(screens.get_page_value(10)), 0);
@@ -73,19 +57,19 @@ u32 on_history_tab_click(s16 click)
     }
     if (click != -1) {
         current_page_2 = current_page;
-        row_code = *(s32 *)(page_displays[current_page].display + click * 396 + 0xba966);
+        row_code = page_displays[current_page].display[click + 1929].field_17a;
     } else {
         current_page_2 = current_page;
         row_code = 0;
     }
-    click_code = row_code;
+    s16 click_code = row_code;
     if ((s16)row_code == 0) {
         click_code = fallback_widget_id;
     }
     if (click_code == 20) {
-        chosen_tab = row_second((u32)&screens, click);
+        s32 chosen_tab = row_second((u32)&screens, click);
         if ((tabs & chosen_tab) == 0) {
-            tab_bit = chosen_tab - 1;
+            u32 tab_bit = chosen_tab - 1;
             switch ((s32)tab_bit) {
             case 0:
             case 1:
@@ -100,17 +84,17 @@ u32 on_history_tab_click(s16 click)
         }
     }
     if (click != -1) {
-        value_13 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
+        value_13 = page_displays[current_page_2].display[click + 1929].field_17a;
     } else {
         value_13 = 0;
     }
-    value_12 = value_13;
+    s16 value_12 = value_13;
     if ((s16)value_13 == 0) {
         value_12 = fallback_widget_id;
     }
     if (value_12 == 32) {
         if (click != -1) {
-            sort_value = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba9a6);
+            sort_value = page_displays[current_page_2].display[click + 1930].field_2e;
         } else {
             sort_value = 0;
         }
@@ -121,11 +105,11 @@ u32 on_history_tab_click(s16 click)
         return -11;
     }
     if (click != -1) {
-        value_11 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
+        value_11 = page_displays[current_page_2].display[click + 1929].field_17a;
     } else {
         value_11 = 0;
     }
-    value_10 = value_11;
+    s16 value_10 = value_11;
     if ((s16)value_11 == 0) {
         value_10 = fallback_widget_id;
     }
@@ -134,11 +118,11 @@ u32 on_history_tab_click(s16 click)
         return -11;
     }
     if (click != -1) {
-        value_9 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
+        value_9 = page_displays[current_page_2].display[click + 1929].field_17a;
     } else {
         value_9 = 0;
     }
-    value_8 = value_9;
+    s16 value_8 = value_9;
     if ((s16)value_9 == 0) {
         value_8 = fallback_widget_id;
     }
@@ -147,16 +131,16 @@ u32 on_history_tab_click(s16 click)
         return -11;
     }
     if (click != -1) {
-        value_7 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
+        value_7 = page_displays[current_page_2].display[click + 1929].field_17a;
     } else {
         value_7 = 0;
     }
-    value_6 = value_7;
+    s16 value_6 = value_7;
     if ((s16)value_7 == 0) {
         value_6 = fallback_widget_id;
     }
     if (value_6 == 33) {
-        previous_page = page - 1;
+        s32 previous_page = page - 1;
         if (previous_page < 1) {
             previous_page = 1;
         }
@@ -164,17 +148,17 @@ u32 on_history_tab_click(s16 click)
         return -11;
     }
     if (click != -1) {
-        value_5 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
+        value_5 = page_displays[current_page_2].display[click + 1929].field_17a;
     } else {
         value_5 = 0;
     }
-    value_4 = value_5;
+    s16 value_4 = value_5;
     if ((s16)value_5 == 0) {
         value_4 = fallback_widget_id;
     }
     if (value_4 == 34) {
-        value_3 = page_count;
-        next_page = page + 1;
+        s32 value_3 = page_count;
+        s32 next_page = page + 1;
         if (value_3 < next_page) {
             next_page = value_3;
         }
@@ -182,17 +166,17 @@ u32 on_history_tab_click(s16 click)
         return -11;
     }
     if (click != -1) {
-        button_value = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
+        button_value = page_displays[current_page_2].display[click + 1929].field_17a;
     } else {
         button_value = 0;
     }
-    event_code = button_value;
+    s16 event_code = button_value;
     if ((s16)button_value == 0) {
         event_code = fallback_widget_id;
     }
     if (event_code == 21) {
         if (click != -1) {
-            scroll_value = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba9a6);
+            scroll_value = page_displays[current_page_2].display[click + 1930].field_2e;
         } else {
             scroll_value = 0;
         }
@@ -227,7 +211,7 @@ struct T {
 };
 inline s32 name_of(s32 name)
 {
-    return name != 0 ? name : (s32)(((((u8 *)&asterisk_text))));
+    return name != 0 ? name : (s32)((((((u8 *)&asterisk_text)))));
 }
 
 void draw_person_team_tabs(Person *person, s8 team_mode, s16 colour, s16 text_colour, s32 teammate_action, s32 history_action)

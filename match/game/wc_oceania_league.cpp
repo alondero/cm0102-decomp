@@ -169,7 +169,7 @@ fn_0091e200::~fn_0091e200()
 }
 
 // fn_0091e2e0 exact
-s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
+Row65_46 *WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     char unused[256];
     char unused_2[256];
@@ -181,20 +181,20 @@ s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_i
         }
         *(s16 *)out_rounds = 5;
         *(s16 *)out_name_id = stage != -1 ? 1001 : 1000;
-        s32 group_rounds = allocate(325);
+        Row65_46 *group_rounds = (Row65_46 *)allocate(325);
         if (group_rounds == 0) {
             REPORT_ERROR(wc_oceania_league_source, 193);
             return 0;
         }
-        set_round_date(group_rounds, 0, 7, 3, 1, 5, 1, this->year, 1);
+        set_round_date((s32)group_rounds, 0, 7, 3, 1, 5, 1, this->year, 1);
         set_round_draw(group_rounds, 0, 2, -1, -1, -1, 0);
-        set_round_date(group_rounds, 1, 9, 3, 1, 0, 2, this->year, 1);
+        set_round_date((s32)group_rounds, 1, 9, 3, 1, 0, 2, this->year, 1);
         set_round_draw(group_rounds, 1, 2, -1, -1, -1, 0);
-        set_round_date(group_rounds, 2, 11, 3, 1, 2, 2, this->year, 1);
+        set_round_date((s32)group_rounds, 2, 11, 3, 1, 2, 2, this->year, 1);
         set_round_draw(group_rounds, 2, 2, -1, -1, -1, 0);
-        set_round_date(group_rounds, 3, 14, 3, 1, 5, 1, this->year, 1);
+        set_round_date((s32)group_rounds, 3, 14, 3, 1, 5, 1, this->year, 1);
         set_round_draw(group_rounds, 3, 2, -1, -1, -1, 0);
-        set_round_date(group_rounds, 4, 16, 3, 1, 0, 2, this->year, 1);
+        set_round_date((s32)group_rounds, 4, 16, 3, 1, 0, 2, this->year, 1);
         set_round_draw(group_rounds, 4, 2, -1, -1, -1, 0);
         if (stage == -1) {
             set_round_draw(group_rounds, 0, 0, 5, 1, 3, 128);
@@ -251,7 +251,7 @@ s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_i
         final_round->field_5c = 0;
         final_round->field_60 = 0;
         final_round->field_64 = 0;
-        return (s32)final_round;
+        return (Row65_46 *)final_round;
     }
     if (stage == 2) {
         value = 0;
@@ -283,7 +283,7 @@ s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_i
         playoff->field_5c = 0;
         playoff->field_60 = 0;
         playoff->field_64 = 0;
-        return (s32)playoff;
+        return (Row65_46 *)playoff;
     }
     return 0;
 }
@@ -631,7 +631,7 @@ s8 League::update_for_date_wc_oceania_league(Date *date, NewsObject2 *news)
                 entry_index = j;
             } while (entry_index < *(s32 *)((s32)this + 243));
         }
-        s32 made = make_fixture_list();
+        Row475202 *made = make_fixture_list();
         if (made == 0) {
             REPORT_ERROR(wc_oceania_league_source, 932);
             return (s8)0;
@@ -692,8 +692,8 @@ void WcAsiaLeague::build_intercontinental_playoff()
     Cup *stage_object;
     s32 found;
     s32 j;
-    s32 other_entries;
-    s32 other_table;
+    LeagueTableEntry4 *other_entries;
+    League *other_table;
     s32 other_count;
     s8 *other_status;
     s32 i;
@@ -702,7 +702,7 @@ void WcAsiaLeague::build_intercontinental_playoff()
     s32 count;
     s8 *status_byte;
     value = 0;
-    other_table = *(s32 *)(*(s32 *)&competition_objects + WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION * 4);
+    other_table = (League *)*(s32 *)((s32)competition_objects + WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION * 4);
     teams = (s32 *)allocate(8);
     if (teams == 0) {
         REPORT_ERROR(wc_oceania_league_source, 1027);
@@ -726,14 +726,14 @@ void WcAsiaLeague::build_intercontinental_playoff()
         } while (i < count);
     }
     j = 0;
-    other_count = *(s16 *)(other_table + 62);
+    other_count = other_table->team_count;
     if (other_count > 0) {
-        other_entries = *(s32 *)(other_table + 177);
-        other_status = (s8 *)(other_entries + 55);
+        other_entries = other_table->table_entries;
+        other_status = &other_entries->outcome;
         do {
             if (*other_status == 1) {
                 found++;
-                teams[found - 1] = *(s32 *)(other_entries + j * 59);
+                teams[found - 1] = (s32)other_entries[j].club;
                 break;
             }
             j++;

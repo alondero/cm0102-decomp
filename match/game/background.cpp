@@ -174,37 +174,25 @@ char *Awol::describe_unfit_news(NewsObject *news, s32 is_board, CompText *comp_t
         char arguments_2[400];
     } frame;
     char *result;
-    s32 value;
-    s32 value_2;
     char *value_3;
     Club *value_4;
     Club *value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
     char *value_11;
     Club *value_12;
     Club *value_13;
-    s32 value_14;
-    s32 value_15;
     char *value_16;
     Club *value_17;
     Club *value_18;
-    s32 value_19;
-    s32 value_20;
-    s32 value_21;
-    s32 value_22;
+    Club *value_21;
     if (is_board != 0) {
-        value_15 = news->get_value(0);
+        s32 value_15 = news->get_value(0);
         value_18 = (Club *)news->get_value(1);
         value_17 = (Club *)news->get_value(2);
         value_16 = (char *)news->get_value(3);
-        value_8 = news->get_value(4);
-        value_20 = news->get_value(5);
+        s32 value_8 = news->get_value(4);
+        s32 value_20 = news->get_value(5);
         news->get_value(6);
-        value_10 = news->get_value(7);
+        s32 value_10 = news->get_value(7);
         value_13 = (Club *)news->get_value(8);
         value_12 = (Club *)news->get_value(9);
         value_11 = (char *)news->get_value(10);
@@ -215,8 +203,8 @@ char *Awol::describe_unfit_news(NewsObject *news, s32 is_board, CompText *comp_t
             } else {
                 frame.arguments_2[0] = 0;
             }
-            value_22 = page_managers[current_page].field_0;
-            if (value_22 != 0 && (value_21 = *(s32 *)(value_22 + 57)) != 0 && value_8 == *(s32 *)value_21) {
+            Row475202 *value_22 = page_managers[current_page].field_0;
+            if (value_22 != 0 && (value_21 = value_22->field_39) != 0 && value_8 == value_21->id) {
                 switch (value_20) {
                 default:
                     if (value_10 == -1) {
@@ -243,7 +231,7 @@ char *Awol::describe_unfit_news(NewsObject *news, s32 is_board, CompText *comp_t
             } else {
                 if (value_10 != -1) {
                     if (value_20 != 0) {
-                        value_19 = value_8 * 9;
+                        s32 value_19 = value_8 * 9;
                         if (value_20 != 1) {
                             format_text(text_buffer, g_00989100, *(s8 *)((s32)clubs + value_8 * 5 + value_19 * 64 + 82), *(s8 *)((s32)clubs + value_8 * 5 + value_19 * 64 + 82), (s32)clubs + value_8 * 5 + value_19 * 64 + 56, frame.arguments_2, frame.arguments);
                         } else {
@@ -257,25 +245,25 @@ char *Awol::describe_unfit_news(NewsObject *news, s32 is_board, CompText *comp_t
                 }
             }
             comp_text->set_text(text_buffer);
-            value_14 = value_15 * 110;
+            s32 value_14 = value_15 * 110;
             if (matches_person_identity((Person *)(value_14 + (s32)persons), value_18, value_17, value_16, 0) != 0) {
                 comp_text->add_replacement(frame.arguments, 2010, value_14 + (s32)persons);
             }
         }
         if (value_10 != -1) {
-            value_9 = value_10 * 110;
+            s32 value_9 = value_10 * 110;
             if (matches_person_identity((Person *)(value_9 + (s32)persons), value_13, value_12, value_11, 0) != 0) {
                 comp_text->add_replacement(frame.arguments_2, 2010, value_9 + (s32)persons);
             }
         }
         return comp_text->add_replacement(clubs[value_8].name, 2005, (s32)&clubs[value_8]);
     }
-    value_2 = news->get_value(0);
+    s32 value_2 = news->get_value(0);
     value_5 = (Club *)news->get_value(1);
     value_4 = (Club *)news->get_value(2);
     value_3 = (char *)news->get_value(3);
-    value_6 = news->get_value(5);
-    value_7 = news->get_value(6);
+    s32 value_6 = news->get_value(5);
+    s32 value_7 = news->get_value(6);
     {
         char arguments_3[400];
         format_name_by_indexes(value_5, value_4, value_3, arguments_3, 400, 5, value_2);
@@ -287,7 +275,7 @@ char *Awol::describe_unfit_news(NewsObject *news, s32 is_board, CompText *comp_t
             format_text(text_buffer, g_00988e20, arguments_3);
         }
         comp_text->set_text(text_buffer);
-        value = value_2 * 110;
+        s32 value = value_2 * 110;
         result = (char *)matches_person_identity((Person *)(value + (s32)persons), value_5, value_4, value_3, 0);
         if (result != 0) {
             return comp_text->add_replacement(arguments_3, 2010, value + (s32)persons);
@@ -946,10 +934,10 @@ void show_random_background()
             while (count < 6) {
                 if (picture_lists[result].pictures != 0 && result != 2) {
                     s16 result_2 = random_below(*(s16 *)((u32)section_picture_counts + result * 10));
-                    if (*(s32 *)(picture_lists[result].pictures + result_2 * 16 + 8) != 0) {
-                        s16 result_3 = random_below(*(s16 *)(picture_lists[result].pictures + result_2 * 16 + 4));
-                        if (((s32 *)*(s32 *)(picture_lists[result].pictures + result_2 * 16 + 8))[result_3] != 0) {
-                            screens.set_page_caption(build_file_path(pictures_folder, (char *)((s32 *)*(s32 *)(picture_lists[result].pictures + result_2 * 16 + 8))[result_3]));
+                    if (*(s32 *)((s32)picture_lists[result].pictures + result_2 * 16 + 8) != 0) {
+                        s16 result_3 = random_below(*(s16 *)((s32)picture_lists[result].pictures + result_2 * 16 + 4));
+                        if (((s32 *)*(s32 *)((s32)picture_lists[result].pictures + result_2 * 16 + 8))[result_3] != 0) {
+                            screens.set_page_caption(build_file_path(pictures_folder, (char *)((s32 *)*(s32 *)((s32)picture_lists[result].pictures + result_2 * 16 + 8))[result_3]));
                             return;
                         }
                     }
@@ -989,7 +977,7 @@ namespace here {
 static __forceinline u32 report(u32 obj, u32 r)
 {
     u32 p;
-    p = here::fn_0090bde0((u32)((((&*(u8 *)&pictures_folder)))), r);
+    p = here::fn_0090bde0((u32)(((((&*(u8 *)&pictures_folder))))), r);
     ((T *)obj)->fn_007feeb0(p);
     return 1u;
 }

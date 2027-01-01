@@ -190,17 +190,17 @@ Row65_91 *ConmebolLiber::get_round_schedule(s8 stage_index, s32 out_round_count,
             return 0;
         }
         set_round_date((s32)rounds, 0, 25, 1, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 4, 2, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 11, 2, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 18, 2, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 25, 2, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 1, 3, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 5, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage_index == 7) {
@@ -629,15 +629,15 @@ s32 ConmebolLiber::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 v
             }
             if (fate == 1) {
                 staff_records->record_cup_win(club, (Preferences *)match, extra);
-                s32 club_competition = ((s32 *)competition_objects)[WORLD_CLUB_CUP];
-                s32 club_table_2 = *(s32 *)(club_competition + 167);
+                League *club_competition = (League *)((s32 *)competition_objects)[WORLD_CLUB_CUP];
+                s32 club_table_2 = *(s32 *)((s32)club_competition + 167);
                 nation = ((Club *)*(s32 *)club_table_2)->nation;
                 if (nation != 0 && nation->continent->id == SOUTH_AMERICA) {
                     *(s32 *)club_table_2 = (s32)club;
                 } else {
                     *(s32 *)(club_table_2 + 6) = (s32)club;
                 }
-                ((CompStats *)*(s32 *)(club_competition + 8))->close_stats_season(1);
+                club_competition->stats->close_stats_season(1);
                 ((V5c_0 *)club_competition)->call();
                 return 0;
             }

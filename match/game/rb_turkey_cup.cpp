@@ -14,7 +14,7 @@ void RbTurkeyCup::get_turkey_cup_name(char *out, s32 size, s32 form)
 }
 
 // fn_007e3d60 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules_rb_turkey_cup(u32 input)
+RbArgentina *RbArgentina::construct_brazil_national_rules_rb_turkey_cup(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

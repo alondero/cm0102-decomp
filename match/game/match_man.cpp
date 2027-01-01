@@ -2252,7 +2252,7 @@ u8 MatchMan::choose_team_mentality()
     s32 value_34;
     s32 value_35;
     CompStats *comp_stats;
-    s32 value_36;
+    League *value_36;
     Preferences *preferences_3;
     Club *club_3;
     Competition *disliked_club;
@@ -2425,9 +2425,9 @@ go_on_3:;
         if (disliked_club != 0) {
             number_8 += number_8;
             if (disliked_club == club_3->division) {
-                value_36 = *(s32 *)((s32)competition_objects + preferences_3->id * 4);
+                value_36 = (League *)*(s32 *)((s32)competition_objects + preferences_3->id * 4);
                 if (value_36 != 0) {
-                    comp_stats = (CompStats *)*(s32 *)(value_36 + 8);
+                    comp_stats = value_36->stats;
                     if (comp_stats != 0) {
                         club_record_2 = (ClubForm *)comp_stats->find_club_record(club_3);
                         *(s32 *)&frame.is_second_leg[1] = 0;
@@ -2457,14 +2457,14 @@ go_on_3:;
                                 *(s32 *)&frame.is_second_leg[1] = 0;
                             }
                             if (club_record_2->field_72 < 5 && frame.value - 3 < frame.value_2) {
-                                club_record = ((CompStats *)*(s32 *)(*(s32 *)((s32)competition_objects + self->field_37->id * 4) + 8))->find_club_record(self->opponent_club);
+                                club_record = ((League *)*(s32 *)((s32)competition_objects + self->field_37->id * 4))->stats->find_club_record(self->opponent_club);
                                 if (club_record != 0) {
                                     value_24 = *(u8 *)(club_record + 114);
                                     value_30 = club_record_2->field_72;
                                     frame.is_second_leg[5] = value_30;
                                     if (value_24 > value_30) {
                                         preferences_2 = self->field_37;
-                                        value_29 = *(s16 *)(*(s32 *)((s32)competition_objects + preferences_2->id * 4) + 62);
+                                        value_29 = ((League *)*(s32 *)((s32)competition_objects + preferences_2->id * 4))->team_count;
                                         if (value_29 > 0) {
                                             *(s32 *)&frame.is_second_leg[13] = value_29;
                                             *(double *)&frame.is_second_leg[25] = 22.0 / (double)*(s32 *)&frame.is_second_leg[13];
@@ -2727,10 +2727,10 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
         s32 list_78[34];
         u8 unused_100[264];
     } frame;
-    s32 self = (s32)this;
-    s32 current_tactics;
-    s32 value;
-    s32 value_2;
+    MatchMan *self = this;
+    Formation *current_tactics;
+    Formation *value;
+    Tactics *value_2;
     s8 idx;
     s8 result;
     s32 best_index;
@@ -2739,7 +2739,7 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
     double best_score;
     double number;
     s32 divisor;
-    s32 value_3;
+    Club *value_3;
     s32 value_4;
     s32 value_5;
     s32 value_6;
@@ -2766,8 +2766,8 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
     s8 man_status;
     s64 value_12;
     s32 value_13;
-    s32 formation;
-    s32 value_14;
+    Formation *formation;
+    Formation *value_14;
     s32 value_15;
     s8 value_16;
     s32 value_17;
@@ -2790,29 +2790,29 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
     s32 value_29;
     s32 value_30;
     s32 *value_31;
-    s32 person;
+    Person *person;
     s32 value_32;
     s32 value_33;
     best_index = -1;
     best_score = 0.0;
-    team_mentality = ((MatchMan *)self)->choose_team_mentality();
-    value_3 = *(s32 *)(self + 47);
-    divisor = *(s16 *)(value_3 + 128) * 8;
+    team_mentality = self->choose_team_mentality();
+    value_3 = self->club;
+    divisor = value_3->reputation * 8;
     if (divisor <= 2000) {
         divisor = 2000;
     }
-    if (*(s8 *)*(s32 *)(self + 18) != 0 || mode == 2) {
-        if (*(s8 *)*(s32 *)(self + 18) != 0) {
-            result = random_below(*(s32 *)(*(s32 *)&tactics_manager + 1533) + *(s32 *)(*(s32 *)&tactics_manager + 1525));
+    if (self->match_engine->match_mode != 0 || mode == 2) {
+        if (self->match_engine->match_mode != 0) {
+            result = random_below(tactics_manager->user_formation_count + tactics_manager->preset_formation_count);
         } else {
-            if (*(s8 *)(self + 25) == 0) {
-                person = *(s32 *)(value_3 + 207);
+            if (self->field_19 == 0) {
+                person = value_3->manager;
                 if (person != 0) {
-                    value_32 = *(s32 *)(u8 *)&person_count;
-                    value_33 = *(s32 *)person;
-                    if (value_33 >= value_32 - 16 && value_33 < value_32 && *(s8 *)(person + 95) != 0 && ((HumanManager *)(T *)human_managers)->get_holiday_value((Person *)person) != 0 && ((HumanManager *)(T *)human_managers)->get_match_option(2, (Person *)*(s32 *)(*(s32 *)(self + 47) + 207)) != 0) {
-                        ((HumanManager *)(T *)human_managers)->choose_active_profile(0, (Club *)*(s32 *)(self + 47), (Person *)*(s32 *)(*(s32 *)(self + 47) + 207));
-                        current_tactics = ((T *)human_managers)->get_current_tactics(*(s32 *)(*(s32 *)(self + 47) + 207));
+                    value_32 = person_count;
+                    value_33 = person->id;
+                    if (value_33 >= value_32 - 16 && value_33 < value_32 && person->classification != 0 && human_managers->get_holiday_value(person) != 0 && human_managers->get_match_option(2, self->club->manager) != 0) {
+                        human_managers->choose_active_profile(0, self->club, self->club->manager);
+                        current_tactics = (Formation *)((T *)human_managers)->get_current_tactics((s32)self->club->manager);
                         goto go_on_6;
                     }
                 }
@@ -2879,9 +2879,9 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                     value_24 = -0x2710;
                     if (count_5 > 0) {
                         value_24 = -0x2710;
-                        value_31 = (s32 *)(persons);
+                        value_31 = (s32 *)persons;
                         do {
-                            result_3 = rate_player_for_position((Person *)*value_31, (Player *)*(s32 *)(*value_31 + 97), 0, (s16)(value_29 | value_28), extra, (Club *)*(s32 *)(self + 47), (MatchMan *)self, (Person *)*(s32 *)(self + 27), -1, 0, 0, 0, 0, 0, 0);
+                            result_3 = rate_player_for_position((Person *)*value_31, ((Person *)*value_31)->player, 0, (s16)(value_29 | value_28), extra, self->club, self, self->manager, -1, 0, 0, 0, 0, 0, 0);
                             if (result_3 < -0x2710) {
                                 result_3 = -0x2710;
                             }
@@ -2971,16 +2971,16 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                     *(s32 *)&frame.text_0[76] = value_17;
                 }
             }
-            result_2 = allocate_zeroed(*(s32 *)(*(s32 *)&tactics_manager + 1533) + *(s32 *)(*(s32 *)&tactics_manager + 1525), 8);
+            result_2 = allocate_zeroed(tactics_manager->user_formation_count + tactics_manager->preset_formation_count, 8);
             value_10 = 0;
             count_2 = 0;
             value_11 = (double *)result_2;
             while (1) {
                 result = best_index;
                 idx = best_index;
-                value_2 = *(s32 *)&tactics_manager;
-                if (count_2 < *(s32 *)(value_2 + 1533) + *(s32 *)(value_2 + 1525)) {
-                    value_9 = value_10 + *(s32 *)value_2;
+                value_2 = tactics_manager;
+                if (count_2 < value_2->user_formation_count + value_2->preset_formation_count) {
+                    value_9 = value_10 + (s32)value_2->field_0;
                     value_8 = *(s16 *)(value_9 + 2);
                     if ((double)value_8 > 3000.0) {
                         value_8 = 3000;
@@ -3004,9 +3004,9 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                     }
                     slot = 0;
                     number_2 = ((3000.0 - (double)value_8) * 5.0 + number_4 * (double)value_8) * 0.005;
-                    formation = ((T *)value_2)->get_formation(*(s16 *)value_9, 0);
-                    value_7 = (s8 *)*(s32 *)(self + 31);
-                    value_13 = *(s32 *)(formation + 1412);
+                    formation = (Formation *)((T *)value_2)->get_formation(*(s16 *)value_9, 0);
+                    value_7 = (s8 *)self->manager_attributes;
+                    value_13 = formation->tactic_flags;
                     if (value_7 != 0) {
                         if ((value_13 & 1024) != 0) {
                             number_2 = (double)(value_7[28] - 10) + number_2;
@@ -3018,7 +3018,7 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                             number_2 += (double)(value_7[31] - 10);
                         }
                         value_16 = value_7[67];
-                        if (value_16 > 0 && value_16 < 10 && (value_15 = ((s32 *)*(s32 *)&tactics_manager)[value_16 + 2]) != 0 && value_15 == *(s32 *)(formation + 0x187b)) {
+                        if (value_16 > 0 && value_16 < 10 && (value_15 = ((s32 *)tactics_manager)[value_16 + 2]) != 0 && value_15 == formation->position_mask) {
                             if (count >= 11) {
                                 number_5 = (double)count * 0.2 - 0.2;
                                 if (number_5 > 3.75) {
@@ -3041,23 +3041,23 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                     number_9 = 0.0;
                     value_14 = formation;
                     while (1) {
-                        slot_player = ((Formation *)value_14)->get_slot_player(slot, 0);
-                        slot_player_2 = ((Formation *)value_14)->get_slot_player(slot, 1);
+                        slot_player = value_14->get_slot_player(slot, 0);
+                        slot_player_2 = value_14->get_slot_player(slot, 1);
                         value_6 = -1;
-                        if (*(s32 *)(self + 31) != 0) {
+                        if (self->manager_attributes != 0) {
                             value_12 = ((T *)formation)->fn_005b5270(slot);
-                            man_status = ((Formation *)formation)->get_man_status(slot);
+                            man_status = formation->get_man_status(slot);
                             if ((value_12 & 0x8000) != 0 && (value_13 & 256) == 0) {
-                                number_2 = (double)*(s8 *)(*(s32 *)(self + 31) + 31) * 0.25 - 2.5 + number_2;
+                                number_2 = (double)self->manager_attributes->pressing * 0.25 - 2.5 + number_2;
                             }
                             if ((value_12 & 0x200000) != 0) {
-                                number_2 = (double)*(s8 *)(*(s32 *)(self + 31) + 21) - 10.0 + number_2;
+                                number_2 = (double)self->manager_attributes->free_roles - 10.0 + number_2;
                             }
                             if ((value_12 & 0x800000i64) != 0) {
-                                number_2 = (double)*(s8 *)(*(s32 *)(self + 31) + 14) * 0.5 - 5.0 + number_2;
+                                number_2 = (double)self->manager_attributes->attacking * 0.5 - 5.0 + number_2;
                             }
                             if ((s8)(man_status & 4) != 0) {
-                                number_2 = (double)*(s8 *)(*(s32 *)(self + 31) + 26) * 1.5 - 15.0 + number_2;
+                                number_2 = (double)self->manager_attributes->marking * 1.5 - 15.0 + number_2;
                             }
                         }
                         if ((s8)(slot_player & 1) != 0) {
@@ -3150,18 +3150,18 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                 free_memory(result_2);
             }
         }
-        value_2 = *(s32 *)&tactics_manager;
+        value_2 = tactics_manager;
         idx = result;
-        ((T *)value_2)->set_club_formation_index(*(s32 *)(self + 47), idx, *(s8 *)(self + 25));
+        ((T *)value_2)->set_club_formation_index((s32)self->club, idx, self->field_19);
     }
-    current_tactics = ((T *)*(s32 *)&tactics_manager)->get_club_formation(*(s32 *)(self + 47), *(s8 *)(self + 25));
+    current_tactics = (Formation *)((T *)tactics_manager)->get_club_formation((s32)self->club, self->field_19);
 go_on_6:;
-    memcpy((s32 *)(*(s8 *)(self + 24) * 0x18e3 + *(s32 *)(self + 18) + 0x91e2), (s32 *)current_tactics, 0x18e3);
+    memcpy((s32 *)(self->team_side * 0x18e3 + (s32)self->match_engine + 0x91e2), (s32 *)current_tactics, 0x18e3);
     if (current_tactics != 0) {
-        value = *(s32 *)(self + 43);
+        value = self->formation;
         if (value != 0) {
             memcpy((s32 *)value, (s32 *)current_tactics, 0x18e3);
-            ((MatchMan *)self)->set_tactical_instructions();
+            self->set_tactical_instructions();
             return 0;
         }
     }
@@ -3854,15 +3854,15 @@ void MatchMan::reorder_starting_eleven()
     player_slot = (s32)this->match_players;
     moved_count = 0;
     for (left = 20; left != 0; left--) {
-        if (*(s8 *)(player_slot + 25) >= 0 && ((T *)player_slot)->get_player_flags() != 1) {
-            *(s8 *)((u32)frame.text + moved_count) = *(s8 *)(player_slot + 25);
+        if (((Block35 *)player_slot)->field_19 >= 0 && ((T *)player_slot)->get_player_flags() != 1) {
+            *(s8 *)((u32)frame.text + moved_count) = ((Block35 *)player_slot)->field_19;
             frame.values[moved_count] = ((T *)player_slot)->get_player_flags();
             frame.values_2[moved_count] = ((MatchScreens *)player_slot)->get_player_flags_2();
-            value_4 = ((T *)this->formation)->fn_005b5270(*(s8 *)(player_slot + 25));
+            value_4 = ((T *)this->formation)->fn_005b5270(((Block35 *)player_slot)->field_19);
             formation = this->formation;
             ((s64 *)&frame.value)[moved_count] = value_4;
-            *(s8 *)((u32)frame.text_c + moved_count) = formation->get_man_status(*(s8 *)(player_slot + 25));
-            frame.persons[moved_count++] = *(s32 *)(player_slot + 105);
+            *(s8 *)((u32)frame.text_c + moved_count) = formation->get_man_status(((Block35 *)player_slot)->field_19);
+            frame.persons[moved_count++] = ((Block35 *)player_slot)->field_69;
         }
         player_slot += 446;
     }
@@ -3874,9 +3874,9 @@ void MatchMan::reorder_starting_eleven()
             value_2 = 0x8800;
             if (manager != 0) {
                 value_2 = 0x8800;
-                if (((HumanManager *)(T *)*(s32 *)&human_managers)->get_holiday_value(manager) != 0) {
+                if (human_managers->get_holiday_value(manager) != 0) {
                     value_2 = 0x8800;
-                    if (((HumanManager *)(T *)*(s32 *)&human_managers)->get_match_option(3, this->club->manager) != 0) {
+                    if (human_managers->get_match_option(3, this->club->manager) != 0) {
                         value_2 = 0x408800;
                     }
                 }
@@ -3946,26 +3946,18 @@ namespace here {
 
 s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club)
 {
-    s16 score;
-    double contract_factor;
     Club *contract;
-    double reputation_bonus;
-    double hidden_score;
-    double tenure_factor;
     double days_at_club;
-    s8 professionalism;
-    s8 year_of_birth;
-    u32 contract_status;
-    tenure_factor = 1.0;
-    contract_factor = 0.0;
+    double tenure_factor = 1.0;
+    double contract_factor = 0.0;
     if (player != 0) {
         person = player->person;
     }
     if (person == 0) {
         return -0x2710;
     }
-    hidden_score = (float)here::fn_0053ce90((s32)person, (s32)club);
-    reputation_bonus = (float)(person->player->world_reputation - club->reputation) * 0.002 + 1.5;
+    double hidden_score = (float)here::fn_0053ce90((s32)person, (s32)club);
+    double reputation_bonus = (float)(person->player->world_reputation - club->reputation) * 0.002 + 1.5;
     if (-4.0 > reputation_bonus) {
         reputation_bonus = -4.0;
     } else {
@@ -3975,30 +3967,30 @@ s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club)
     }
     contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
     if (contract != 0) {
-        contract_status = (s8)((Bits4_4 *)&contract->short_name[23])->field;
+        u32 contract_status = (s8)((Bits4_4 *)&contract->short_name[23])->field;
         contract_factor = (float)contract->short_name[12] / 75.0 + 0.5;
         switch ((s32)contract_status) {
         case 0:
         case 5:
-            contract_factor = contract_factor - 10.0;
+            contract_factor -= 10.0;
             break;
         case 1:
-            contract_factor = contract_factor + 2.5;
+            contract_factor += 2.5;
             break;
         case 2:
-            contract_factor = contract_factor + 2.0;
+            contract_factor += 2.0;
             break;
         case 4:
-            contract_factor = contract_factor - 3.0;
+            contract_factor -= 3.0;
             break;
         case 6:
-            contract_factor = contract_factor - 15.0;
+            contract_factor -= 15.0;
             break;
         case 7:
-            contract_factor = contract_factor - 20.0;
+            contract_factor -= 20.0;
             break;
         case 8:
-            contract_factor = contract_factor - 50.0;
+            contract_factor -= 50.0;
             break;
         }
     }
@@ -4010,8 +4002,8 @@ s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club)
     if (days_at_club > 1000.0) {
         tenure_factor = (days_at_club - 1000.0) * 0.000125 + 1.0;
     }
-    score = (s32)((float)person->player->leadership * tenure_factor - (hidden_score * hidden_score + 5.0) * 0.1 + reputation_bonus + contract_factor + 0.5);
-    year_of_birth = *(s8 *)&person->year_of_birth;
+    s16 score = (s32)((float)person->player->leadership * tenure_factor - (hidden_score * hidden_score + 5.0) * 0.1 + reputation_bonus + contract_factor + 0.5);
+    s8 year_of_birth = *(s8 *)&person->year_of_birth;
     if (year_of_birth < 18) {
         score = (s32)((float)score * 0.5);
     } else if (year_of_birth < 21) {
@@ -4024,7 +4016,7 @@ s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club)
     if (days_at_club < (float)(-(person->loyalty * 10) + 500)) {
         score = (s32)((float)score * 0.9);
     }
-    professionalism = person->professionalism;
+    s8 professionalism = person->professionalism;
     if (professionalism < 10) {
         score = (s32)(((float)professionalism * 0.01 + 0.9) * (double)score);
     }

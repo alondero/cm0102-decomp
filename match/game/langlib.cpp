@@ -4801,7 +4801,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, g_009f02dc) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4817,7 +4819,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, g_009f02bc) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4833,7 +4837,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, g_009f029c) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4849,7 +4855,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, g_009f027c) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4865,7 +4873,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, g_009f0258) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4881,7 +4891,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, german_verb_resembles) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4897,7 +4909,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, german_verb_resembled) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4913,7 +4927,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, german_verb_led) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4929,7 +4945,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, g_009f01e0) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4945,7 +4963,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, g_009f01bc) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4961,7 +4981,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, german_verb_took) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4977,7 +4999,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, german_verb_switched) == 0) {
                                                                                                             if (gender >= 0) {
@@ -4993,7 +5017,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, german_verb_brought) == 0) {
                                                                                                             if (gender >= 0) {
@@ -5009,7 +5035,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, german_verb_tries) == 0) {
                                                                                                             if (gender >= 0) {
@@ -5025,7 +5053,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                     goto go_on_23;
                                                                                                                 }
                                                                                                             }
-                                                                                                            goto otherwise_33;
+                                                                                                            empty_text_7 = single_space_text;
+                                                                                                            text_6 = frame.out_2;
+                                                                                                            goto go_on_26;
                                                                                                         }
                                                                                                         if (strcmp((char *)prefix_form, german_verb_tried) == 0) {
                                                                                                             if (gender >= 0) {
@@ -5035,10 +5065,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
-                                                                                                                    goto otherwise_33;
+                                                                                                                    empty_text_7 = single_space_text;
+                                                                                                                    text_6 = frame.out_2;
+                                                                                                                    goto go_on_26;
                                                                                                                 }
                                                                                                             } else {
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                         } else {
                                                                                                             if (strcmp((char *)prefix_form, german_verb_builds) == 0) {
@@ -5055,7 +5089,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_built) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5071,7 +5107,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_was) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5087,7 +5125,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_won) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5103,7 +5143,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_meets) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5119,7 +5161,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_met) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5135,7 +5179,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_played) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5151,7 +5197,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009f0068) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5167,7 +5215,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009f004c) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5183,7 +5233,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009f0030) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5199,7 +5251,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009f0018) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5215,7 +5269,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_shows) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5231,7 +5287,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_showed) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5247,7 +5305,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009effc0) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5263,7 +5323,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_begins) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5279,7 +5341,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_undertakes) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5295,7 +5359,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_undertook) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5311,7 +5377,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_verb_stood) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5327,7 +5395,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009eff14) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5343,7 +5413,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009efef8) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5359,7 +5431,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009efee4) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5375,7 +5449,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, g_009efebc) == 0) {
                                                                                                                 if (gender >= 0) {
@@ -5391,7 +5467,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 }
-                                                                                                                goto otherwise_33;
+                                                                                                                empty_text_7 = single_space_text;
+                                                                                                                text_6 = frame.out_2;
+                                                                                                                goto go_on_26;
                                                                                                             }
                                                                                                             if (strcmp((char *)prefix_form, german_phrase_tried_the) == 0) {
                                                                                                                 switch (gender) {
@@ -6969,10 +7047,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            goto otherwise_36;
+                                                                            empty_text_6 = g_009ef344;
+                                                                            grammar_text_2 = frame.out;
+                                                                            goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        goto go_on_30;
+                                                                        empty_text_6 = g_009ef554;
+                                                                        grammar_text_2 = frame.out;
+                                                                        goto go_on_36;
                                                                     }
                                                                 }
                                                                 goto go_on_35;
@@ -6997,10 +7079,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            goto otherwise_38;
+                                                                            empty_text_6 = g_009ef32c;
+                                                                            grammar_text_2 = frame.out;
+                                                                            goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        goto go_on_31;
+                                                                        empty_text_6 = g_009ef684;
+                                                                        grammar_text_2 = frame.out;
+                                                                        goto go_on_36;
                                                                     }
                                                                 }
                                                                 goto go_on_35;
@@ -7245,7 +7331,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    goto otherwise_37;
+                                                                                    empty_text_6 = g_009ef204;
+                                                                                    grammar_text_2 = frame.out;
+                                                                                    goto go_on_36;
                                                                                 }
                                                                             } else {
                                                                                 empty_text_6 = g_009ef61c;
@@ -7355,7 +7443,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    goto otherwise_39;
+                                                                                    empty_text_6 = g_009ef180;
+                                                                                    grammar_text_2 = frame.out;
+                                                                                    goto go_on_36;
                                                                                 }
                                                                             } else {
                                                                                 goto go_on_32;
@@ -7399,7 +7489,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    goto otherwise_40;
+                                                                                    empty_text_6 = g_009ef13c;
+                                                                                    grammar_text_2 = frame.out;
+                                                                                    goto go_on_36;
                                                                                 }
                                                                             } else {
                                                                                 goto go_on_33;
@@ -7564,7 +7656,6 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     }
-                                                go_on_30:;
                                                     empty_text_6 = g_009ef554;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
@@ -7582,7 +7673,6 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             }
-                                        go_on_31:;
                                             empty_text_6 = g_009ef684;
                                             grammar_text_2 = frame.out;
                                             goto go_on_36;

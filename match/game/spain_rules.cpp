@@ -169,8 +169,8 @@ s32 ItalyRules::check_loan_allowed_spain_rules(Club *club, Person *person, char 
         return 0;
     }
     if (club_of(person) != 0) {
-        s32 person_club = (s32)club_of(person);
-        if ((s32)club->division == *(s32 *)(person_club + 87) && player_stats->get_weighted_stat(person->player, 2, 1, 6.5f) > 5.0f) {
+        Club *person_club = (Club *)(s32)club_of(person);
+        if (club->division == person_club->division && player_stats->get_weighted_stat(person->player, 2, 1, 6.5f) > 5.0f) {
             if (message != 0) {
                 format_text(message, g_00a82b00, this->nation->name_gender, this->nation->name_gender, this->nation->name);
             }

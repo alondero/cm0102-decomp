@@ -131,44 +131,44 @@ ScheduledRound2 *EuroChamp::get_round_schedule(s8 stage, s32 round_count, s32 ex
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 9, 5, 0, 6, 1, this->year, 1);
-        set_round_draw((s32)group_rounds, 0, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 2, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 15, 5, 0, 5, 1, this->year, 1);
-        set_round_draw((s32)group_rounds, 1, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 2, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 19, 5, 0, 2, 1, this->year, 1);
-        set_round_draw((s32)group_rounds, 2, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 2, -1, -1, -1, 0);
         u32 stage_number = stage + 1;
         switch ((s32)stage_number) {
         case 0:
-            set_round_draw((s32)group_rounds, 0, 0, 5, 2, 3, 4);
-            set_round_draw((s32)group_rounds, 0, 1, 0, 2, 3, 128);
-            set_round_draw((s32)group_rounds, 1, 0, 3, 2, 3, 4);
-            set_round_draw((s32)group_rounds, 1, 1, 5, 1, 3, 128);
-            set_round_draw((s32)group_rounds, 2, 0, 1, 1, 3, 4);
-            set_round_draw((s32)group_rounds, 2, 1, 1, 1, 3, 128);
+            set_round_draw((Row65_46 *)group_rounds, 0, 0, 5, 2, 3, 4);
+            set_round_draw((Row65_46 *)group_rounds, 0, 1, 0, 2, 3, 128);
+            set_round_draw((Row65_46 *)group_rounds, 1, 0, 3, 2, 3, 4);
+            set_round_draw((Row65_46 *)group_rounds, 1, 1, 5, 1, 3, 128);
+            set_round_draw((Row65_46 *)group_rounds, 2, 0, 1, 1, 3, 4);
+            set_round_draw((Row65_46 *)group_rounds, 2, 1, 1, 1, 3, 128);
             break;
         case 1:
-            set_round_draw((s32)group_rounds, 0, 0, 6, 1, 3, 64);
-            set_round_draw((s32)group_rounds, 0, 1, 0, 1, 3, 0x1000);
-            set_round_draw((s32)group_rounds, 1, 0, 3, 1, 3, 64);
-            set_round_draw((s32)group_rounds, 1, 1, 5, 2, 3, 0x1000);
-            set_round_draw((s32)group_rounds, 2, 0, 1, 2, 3, 0x1000);
-            set_round_draw((s32)group_rounds, 2, 1, 1, 2, 3, 64);
+            set_round_draw((Row65_46 *)group_rounds, 0, 0, 6, 1, 3, 64);
+            set_round_draw((Row65_46 *)group_rounds, 0, 1, 0, 1, 3, 0x1000);
+            set_round_draw((Row65_46 *)group_rounds, 1, 0, 3, 1, 3, 64);
+            set_round_draw((Row65_46 *)group_rounds, 1, 1, 5, 2, 3, 0x1000);
+            set_round_draw((Row65_46 *)group_rounds, 2, 0, 1, 2, 3, 0x1000);
+            set_round_draw((Row65_46 *)group_rounds, 2, 1, 1, 2, 3, 64);
             break;
         case 2:
-            set_round_draw((s32)group_rounds, 0, 0, 6, 2, 3, 256);
-            set_round_draw((s32)group_rounds, 0, 1, 1, 1, 3, 1024);
-            set_round_draw((s32)group_rounds, 1, 0, 4, 1, 3, 256);
-            set_round_draw((s32)group_rounds, 1, 1, 6, 1, 3, 1024);
-            set_round_draw((s32)group_rounds, 2, 0, 2, 2, 3, 1024);
-            set_round_draw((s32)group_rounds, 2, 1, 2, 2, 3, 256);
+            set_round_draw((Row65_46 *)group_rounds, 0, 0, 6, 2, 3, 256);
+            set_round_draw((Row65_46 *)group_rounds, 0, 1, 1, 1, 3, 1024);
+            set_round_draw((Row65_46 *)group_rounds, 1, 0, 4, 1, 3, 256);
+            set_round_draw((Row65_46 *)group_rounds, 1, 1, 6, 1, 3, 1024);
+            set_round_draw((Row65_46 *)group_rounds, 2, 0, 2, 2, 3, 1024);
+            set_round_draw((Row65_46 *)group_rounds, 2, 1, 2, 2, 3, 256);
             break;
         case 3:
-            set_round_draw((s32)group_rounds, 0, 0, 6, 1, 3, 512);
-            set_round_draw((s32)group_rounds, 0, 1, 1, 2, 3, 2048);
-            set_round_draw((s32)group_rounds, 1, 0, 4, 2, 3, 512);
-            set_round_draw((s32)group_rounds, 1, 1, 6, 2, 3, 2048);
-            set_round_draw((s32)group_rounds, 2, 0, 2, 1, 3, 512);
-            set_round_draw((s32)group_rounds, 2, 1, 2, 1, 3, 2048);
+            set_round_draw((Row65_46 *)group_rounds, 0, 0, 6, 1, 3, 512);
+            set_round_draw((Row65_46 *)group_rounds, 0, 1, 1, 2, 3, 2048);
+            set_round_draw((Row65_46 *)group_rounds, 1, 0, 4, 2, 3, 512);
+            set_round_draw((Row65_46 *)group_rounds, 1, 1, 6, 2, 3, 2048);
+            set_round_draw((Row65_46 *)group_rounds, 2, 0, 2, 1, 3, 512);
+            set_round_draw((Row65_46 *)group_rounds, 2, 1, 2, 1, 3, 2048);
             break;
         }
         return group_rounds;

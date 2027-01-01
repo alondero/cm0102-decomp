@@ -295,7 +295,7 @@ u32 Cup::pick_champion_cup_entrants()
     u8 first_count = 0;
     u8 second_count = 0;
     u8 third_count = 0;
-    s32 other_comp = ((s32 *)competition_objects)[US_OPEN_CUP];
+    League *other_comp = (League *)((s32 *)competition_objects)[US_OPEN_CUP];
     for (s32 index = 0; index < club_count; index++) {
         if (is_human_club(&clubs_2[index]) != 0) {
             break;
@@ -344,7 +344,7 @@ u32 Cup::pick_champion_cup_entrants()
         self->entrants->second_club = (Club *)(s32)club[1];
     } else {
         self->entrants->club = get_latest_placed_club(&competitions[AMERICAN_MAJOR_LEAGUE], 0);
-        self->entrants->second_club = get_latest_placed_club((Competition *)*(s32 *)(other_comp + 4), 0);
+        self->entrants->second_club = get_latest_placed_club(other_comp->competition, 0);
         if (self->entrants->club == self->entrants->second_club) {
             self->entrants->club = get_latest_placed_club(&competitions[AMERICAN_MAJOR_LEAGUE], 1);
         }

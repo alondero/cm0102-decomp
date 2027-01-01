@@ -292,7 +292,7 @@ extern s32 use_random_backgrounds; // g_00989858
 extern u8 section_picture_counts[]; // g_00989864
 extern PictureList picture_lists[]; // g_00989866
 extern s16 g_0098986e;
-extern s32 club_pictures; // g_00989870
+extern CharacterMap *club_pictures; // g_00989870
 extern s16 g_00989878;
 extern CharacterMap *stadium_pictures; // g_0098987a
 extern s16 g_00989882;
@@ -20037,7 +20037,7 @@ extern Display outgoing_packet_buffer; // g_00ae2908
 extern char *screen_sequence_number; // g_00ae290c
 extern u32 g_00ae2910;
 extern s16 remote_player; // g_00ae2914
-extern s32 shared_buffer; // g_00ae2918
+extern Row475202 *shared_buffer; // g_00ae2918
 extern s16 widget_image_use_count; // g_00ae291c
 extern char loaded_image_path[]; // g_00ae2920
 extern char *g_00ae2a24;

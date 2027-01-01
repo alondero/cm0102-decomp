@@ -75,7 +75,7 @@ void Media::apply_plea_response(Person *person, Club *club, s8 response)
                     } else {
                         if (contract->field_3e > 1 && (this->entry_count <= 0 || (media_entry = this->entries)->topic_id != 3048 || media_entry->club_id != club->id || media_entry->person_id != 0)) {
                             contract->add_complaint(0x8000000, 0);
-                            ((Media *)(T *)*(s32 *)&media_manager)->add_player_plea_news(person, 2);
+                            media_manager->add_player_plea_news(person, 2);
                             mood_3 = contract->mood;
                             lowered_mood = mood_3 - 15;
                             if (lowered_mood > 100) {
@@ -91,7 +91,7 @@ void Media::apply_plea_response(Person *person, Club *club, s8 response)
                         }
                         loyalty = person->loyalty;
                         if (loyalty > 5 && random_below(loyalty) != 0) {
-                            ((Media *)(T *)*(s32 *)&media_manager)->add_player_plea_news(person, 1);
+                            media_manager->add_player_plea_news(person, 1);
                             if ((contract->get_concerns() & 512) != 0) {
                                 contract->clear_concern(512);
                             }
@@ -220,46 +220,26 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
     char text[400];
     char out_text[500];
     char text_2[400];
-    s32 value;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
     Club *club;
-    s32 value_8;
-    s32 value_9;
-    s32 short_name_gender;
-    s32 value_10;
-    s32 value_11;
     Club *clubs_2;
-    s32 value_12;
-    u32 value_13;
-    s32 value_14;
-    s32 value_15;
     Person *person;
     Club *club_2;
-    s32 value_16;
-    s32 value_17;
     Club *value_18;
     Club *value_19;
-    s32 value_20;
-    s32 value_21;
     *(s32 *)&out_gender[22] = ((T *)news)->get_value(0);
     *(s32 *)&out_gender[10] = ((T *)news)->get_value(1);
     *(s32 *)&out_gender[2] = ((T *)news)->get_value(2);
     *(s32 *)&out_gender[6] = ((T *)news)->get_value(3);
-    value_9 = ((T *)news)->get_value(4);
+    s32 value_9 = ((T *)news)->get_value(4);
     *(s32 *)&out_gender[34] = ((T *)news)->get_value(5);
-    value_14 = ((T *)news)->get_value(6);
-    value_15 = ((T *)news)->get_value(7);
-    value_16 = ((T *)news)->get_value(8);
-    value_5 = ((T *)news)->get_value(9);
-    value_20 = 11;
+    s32 value_14 = ((T *)news)->get_value(6);
+    s32 value_15 = ((T *)news)->get_value(7);
+    s32 value_16 = ((T *)news)->get_value(8);
+    s32 value_5 = ((T *)news)->get_value(9);
+    s32 value_20 = 11;
     ((T *)news)->get_value(10);
     if (value_5 == 2) {
-        value_21 = ((T *)news)->get_value(11);
+        s32 value_21 = ((T *)news)->get_value(11);
         *(s32 *)&out_gender[30] = value_21;
         *(s32 *)&out_gender[18] = ((T *)news)->get_value(12);
         *(s32 *)&out_gender[14] = ((T *)news)->get_value(13);
@@ -273,20 +253,20 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
         *(s32 *)&out_gender[26] = 0;
         print_to_text(out_3, g_00a592c8);
     }
-    value_10 = ((T *)news)->get_value((s8)value_20);
-    value_17 = ((T *)news)->get_value((s8)(value_20 + 1));
+    s32 value_10 = ((T *)news)->get_value((s8)value_20);
+    s32 value_17 = ((T *)news)->get_value((s8)(value_20 + 1));
     *(s8 *)&out_gender[38] = value_20 + 3;
     value_19 = (Club *)((T *)news)->get_value((s8)(value_20 + 2));
     value_18 = (Club *)((T *)news)->get_value(*(s32 *)&out_gender[38]);
     *(s32 *)&out_gender[38] = ((T *)news)->get_value((s8)(value_20 + 4));
-    value_8 = value_9 * 581;
+    s32 value_8 = value_9 * 581;
     club = (Club *)(value_8 + (s32)clubs);
     format_name_by_indexes((Club *)*(s32 *)&out_gender[10], (Club *)*(s32 *)&out_gender[2], (char *)*(s32 *)&out_gender[6], arguments, 400, 1, *(s32 *)&out_gender[22]);
     format_name_by_indexes((Club *)*(s32 *)&out_gender[10], (Club *)*(s32 *)&out_gender[2], (char *)*(s32 *)&out_gender[6], text_2, 400, 5, *(s32 *)&out_gender[22]);
     format_name_by_indexes(value_19, value_18, (char *)*(s32 *)&out_gender[38], text, 400, 5, value_17);
     *(s8 *)&out_gender[1] = format_position_noun(value_16, out_text, 200, 1);
     clubs_2 = clubs;
-    value_12 = 0;
+    s32 value_12 = 0;
     person = (Person *)page_managers[current_page].field_0;
     if (person != 0) {
         club_2 = person->club;
@@ -305,7 +285,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
     if (value_9 != -1 && value_14 != -1 && value_15 != -1 && *(s32 *)(value_8 + (s32)clubs_2 + 83) != 0 && value_12 != 0) {
         ((RbArgentina2 *)pundit_manager)->get_pundit_name(value_14, value_15, out, (u32)out_gender);
     } else {
-        value_13 = value_14 - 1;
+        u32 value_13 = value_14 - 1;
         switch ((s32)value_13) {
         case 0:
             if (value_12 != 0) {
@@ -384,7 +364,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
                 break;
             case 2:
                 if (value_10 != 0) {
-                    value_11 = (s32)&club->stadium;
+                    s32 value_11 = (s32)&club->stadium;
                     if (*(s32 *)&out_gender[34] != 0) {
                         {
                             format_text(out_4, g_00a59144, club->name_gender, club->name_gender, 100, *(s8 *)(*(s32 *)value_11 + 55), *(s8 *)(*(s32 *)value_11 + 55), 100, club->name, out_3, *(s32 *)value_11 + 4, arguments);
@@ -411,7 +391,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
                         format_text(out_4, g_00a58b9c, club->name_gender, club->name_gender, 100, 100, club->name, text, arguments);
                     }
                 } else {
-                    short_name_gender = club->short_name_gender;
+                    s32 short_name_gender = club->short_name_gender;
                     if (*(s32 *)&out_gender[34] != 0) {
                         {
                             format_text(out_4, g_00a58a78, club->name_gender, club->name_gender, 100, *(s8 *)&out_gender[1], *(s8 *)&out_gender[1], 100, short_name_gender, short_name_gender, club->name, text, out_text, arguments, club->short_name);
@@ -430,21 +410,21 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
             comp_text->add_replacement(club->short_name, 2005, (s32)club);
             comp_text->add_replacement(club->name, 2005, (s32)club);
             if (value_5 == 2) {
-                value_7 = *(s32 *)&out_gender[30] * 110;
+                s32 value_7 = *(s32 *)&out_gender[30] * 110;
                 if (matches_person_identity((Person *)(value_7 + (s32)persons), (Club *)*(s32 *)&out_gender[18], (Club *)*(s32 *)&out_gender[14], (char *)*(s32 *)&out_gender[26], 0) != 0) {
                     comp_text->add_replacement(out_3, 2007, value_7 + (s32)persons);
                 }
             }
-            value_6 = *(s32 *)&out_gender[22] * 110;
+            s32 value_6 = *(s32 *)&out_gender[22] * 110;
             if (matches_person_identity((Person *)(value_6 + (s32)persons), (Club *)*(s32 *)&out_gender[10], (Club *)*(s32 *)&out_gender[2], (char *)*(s32 *)&out_gender[6], 0) != 0) {
                 comp_text->add_replacement(arguments, 2007, value_6 + (s32)persons);
                 comp_text->add_replacement(text_2, 2007, value_6 + (s32)persons);
                 return;
             }
         } else {
-            value_2 = *(s32 *)&out_gender[22];
+            s32 value_2 = *(s32 *)&out_gender[22];
             format_name_by_indexes((Club *)*(s32 *)&out_gender[10], (Club *)*(s32 *)&out_gender[2], (char *)*(s32 *)&out_gender[6], arguments, 400, 5, value_2);
-            value_4 = *(s32 *)&out_gender[30];
+            s32 value_4 = *(s32 *)&out_gender[30];
             if (value_5 == 2 && value_4 != -1) {
                 format_name_by_indexes((Club *)*(s32 *)&out_gender[18], (Club *)*(s32 *)&out_gender[14], (char *)*(s32 *)&out_gender[26], out_3, 400, 5, value_4);
             }
@@ -470,12 +450,12 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
                 comp_text->set_text(out_4);
             }
             if (value_5 == 2) {
-                value_3 = value_4 * 110;
+                s32 value_3 = value_4 * 110;
                 if (matches_person_identity((Person *)(value_3 + (s32)persons), (Club *)*(s32 *)&out_gender[18], (Club *)*(s32 *)&out_gender[14], (char *)*(s32 *)&out_gender[26], 0) != 0) {
                     comp_text->add_replacement(out_3, 2007, value_3 + (s32)persons);
                 }
             }
-            value = value_2 * 110;
+            s32 value = value_2 * 110;
             if (matches_person_identity((Person *)(value + (s32)persons), (Club *)*(s32 *)&out_gender[10], (Club *)*(s32 *)&out_gender[2], (char *)*(s32 *)&out_gender[6], 0) != 0) {
                 comp_text->add_replacement(arguments, 2007, value + (s32)persons);
             }
@@ -1063,9 +1043,9 @@ go_on_2:;
             comp_text->add_replacement(other_club->short_name, 2005, (s32)other_club);
             comp_text->add_replacement(other_club->name, 2005, (s32)other_club);
             person_offset = second_index * 110;
-            if (matches_person_identity((Person *)(person_offset + *(s32 *)&persons), second_forename, second_surname, second_nickname, 0) != 0) {
-                comp_text->add_replacement(second_name_text, 2007, person_offset + *(s32 *)&persons);
-                comp_text->add_replacement(second_short_text, 2007, person_offset + *(s32 *)&persons);
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), second_forename, second_surname, second_nickname, 0) != 0) {
+                comp_text->add_replacement(second_name_text, 2007, person_offset + (s32)persons);
+                comp_text->add_replacement(second_short_text, 2007, person_offset + (s32)persons);
                 return;
             }
         } else {
@@ -1092,12 +1072,12 @@ go_on_2:;
                 comp_text->set_text(headline);
             }
             second_offset = second_index * 110;
-            if (matches_person_identity((Person *)(second_offset + *(s32 *)&persons), second_forename, second_surname, second_nickname, 0) != 0) {
-                comp_text->add_replacement(second_short_text, 2007, second_offset + *(s32 *)&persons);
+            if (matches_person_identity((Person *)(second_offset + (s32)persons), second_forename, second_surname, second_nickname, 0) != 0) {
+                comp_text->add_replacement(second_short_text, 2007, second_offset + (s32)persons);
             }
             third_offset = third_index * 110;
-            if (matches_person_identity((Person *)(third_offset + *(s32 *)&persons), third_forename, third_surname, third_nickname, 0) != 0) {
-                comp_text->add_replacement(third_short_text, 2007, third_offset + *(s32 *)&persons);
+            if (matches_person_identity((Person *)(third_offset + (s32)persons), third_forename, third_surname, third_nickname, 0) != 0) {
+                comp_text->add_replacement(third_short_text, 2007, third_offset + (s32)persons);
             }
         }
     }
@@ -1283,7 +1263,7 @@ u32 draw_menubar(s32 mode, s32 title)
     g_00b77c42 = 1059;
     g_00b77c46 = 1060;
     if (is_game_in_progress != 0) {
-        current_human = page_managers[current_page].field_0;
+        current_human = (s32)page_managers[current_page].field_0;
         if (current_human != 0) {
             human_index = *(s32 *)current_human - person_count + 16;
             if (human_index >= 0 && human_index < 16) {
@@ -1590,7 +1570,7 @@ go_on_2:;
                         person_3 = persons;
                         person_2 = &person_3[person_count - j - 1];
                         person = person_2;
-                        if (person_2->classification == 1 && (s32)person != page_managers[current_page].field_0) {
+                        if (person_2->classification == 1 && (s32)person != (s32)page_managers[current_page].field_0) {
                             format_person_name(person, frame.out_2, 200, 1);
                             ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, frame.out_2, 0, 1044, (s32)person, result_10);
                         }
@@ -1862,7 +1842,7 @@ go_on_7:;
         if (seat_modal_page_counts[page].field_0 == (s16)(s32)zero) {
             news_source_2 = (s32)news_manager;
             if (news_source_2 != (s32)zero) {
-                if (((T *)news_source_2)->count_unread_news(page_managers[page].field_0, (s32)zero) > 0 && (s8)mode != 3) {
+                if (((T *)news_source_2)->count_unread_news((s32)page_managers[page].field_0, (s32)zero) > 0 && (s8)mode != 3) {
                     format_text(text_buffer, g_00a5a3e0);
                     if ((game_settings->options & 0x20000) != 0) {
                         black_colour_7 = black_colour;
@@ -1955,7 +1935,7 @@ go_on_7:;
     }
 go_on_9:;
     current_page_2 = current_page;
-    if (page_managers[current_page_2].field_0 != (s32)zero) {
+    if ((s32)page_managers[current_page_2].field_0 != (s32)zero) {
         current_page_2 = (s32)human_managers->get_holiday_value(zero);
         if (current_page_2 != 0) {
             current_page_2 = human_managers->set_manager_stored_value(here::fn_0090c510(), zero);
@@ -2033,7 +2013,7 @@ u32 draw_change_player_menu(s16 parent_box, s32 row_count, s32 ignore_busy)
                     }
                     page = current_page;
                     listed_person = *entry;
-                    if ((s32)listed_person == page_managers[page].field_0) {
+                    if ((s32)listed_person == (s32)page_managers[page].field_0) {
                         ((Display *)page_displays[page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, black_colour, 1, 1, light_grey_colour, text_buffer, 0, 1021, (s32)person, column);
                     } else if (screens.get_person_ready_flag(listed_person) != 0 && ignore_busy == 0) {
                         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 33, 1, black_colour, text_buffer, 0, 0, 0, column);

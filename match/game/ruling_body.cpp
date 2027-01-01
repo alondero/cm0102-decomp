@@ -415,7 +415,7 @@ struct A1 {
 };
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
 
-RbArgentina *RbArgentina::construct_rule_book(u32 input)
+RbArgentina *RbArgentina::construct_rule_book(League *input)
 {
     RbArgentina *self = this;
     u32 scratch[129];
@@ -465,13 +465,13 @@ struct Held4 { u8 gap[0x4]; Date date; Held4() {} ~Held4() {} };
 struct Held4n14t70 { Held4 part; u8 gap_c[0x8]; Date date_14; u8 rest[0x54]; Held4n14t70() {} ~Held4n14t70() {} };
 SLOT(6, V18_0, s32, (s32));
 
-s32 RbArgentina::load_rule_book(s32 file)
+s32 RbArgentina::load_rule_book(League *file)
 {
     s16 frame__0;
     Club *clubs_2;
     char *records;
     s32 loaded_count;
-    if (read_buffered((char *)&this->record_count, 4, 1, (ZipArchive *)*(s32 *)file) != 1) {
+    if (read_buffered((char *)&this->record_count, 4, 1, (ZipArchive *)file->vtable) != 1) {
         loaded_count = 0;
         REPORT_ERROR(ruling_body_source, 95);
         return 0;
@@ -486,19 +486,19 @@ s32 RbArgentina::load_rule_book(s32 file)
             REPORT_ERROR(ruling_body_source, 108);
             return 0;
         }
-        if (read_buffered(records, 14, this->record_count, (ZipArchive *)*(s32 *)file) != this->record_count) {
+        if (read_buffered(records, 14, this->record_count, (ZipArchive *)file->vtable) != this->record_count) {
             REPORT_ERROR(ruling_body_source, 116);
             return 0;
         }
     }
     Held4n14t70 rule_record;
-    if (read_buffered((char *)&frame__0, 2, 1, (ZipArchive *)*(s32 *)file) != 1) {
+    if (read_buffered((char *)&frame__0, 2, 1, (ZipArchive *)file->vtable) != 1) {
         REPORT_ERROR(ruling_body_source, 126);
         return 0;
     }
     if (frame__0 != 0) {
         for (s16 i = 0; i < frame__0; i++) {
-            if (read_buffered((char *)&rule_record, 112, 1, (ZipArchive *)*(s32 *)file) != 1) {
+            if (read_buffered((char *)&rule_record, 112, 1, (ZipArchive *)file->vtable) != 1) {
                 REPORT_ERROR(ruling_body_source, 139);
                 return 0;
             }
@@ -510,7 +510,7 @@ s32 RbArgentina::load_rule_book(s32 file)
             this->field_7->append_item((u32)&rule_record, 112);
         }
     }
-    if (((V18_0 *)this)->call(file) == 0) return 0; return 1;
+    if (((V18_0 *)this)->call((s32)file) == 0) return 0; return 1;
 }
 
 // fn_007e7b80 exact
@@ -1187,11 +1187,8 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
     s32 matches;
     s8 value_4;
     s8 level;
-    u32 offence_case;
     s8 offence;
-    u32 value_6;
-    s8 card_count;
-    card_count = card->field_2c;
+    s8 card_count = card->field_2c;
     if (card_count == 0) {
         offence = card->field_2e;
     } else if (card_count == 1) {
@@ -1200,7 +1197,7 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
         return 0;
     }
     if (count_matches != 0) {
-        value_6 = offence - 9;
+        u32 value_6 = offence - 9;
         switch ((s32)value_6) {
         case 0:
             level = this->field_6;
@@ -1248,7 +1245,7 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
             return 0;
         }
     } else {
-        offence_case = offence - 9;
+        u32 offence_case = offence - 9;
         switch ((s32)offence_case) {
         case 0:
             value_3 = this->field_6;

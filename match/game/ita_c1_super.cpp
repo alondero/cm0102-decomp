@@ -8,9 +8,9 @@ s32 ItaC1Super::count_club_loan(ClubTransferEntry *transfer)
     s32 club_record = (s32)clubs + club_id_2;
     s32 club_entry = club_id_2 * 580 + club_record;
     s32 result = club_entry;
-    s32 nation = *(s32 *)(club_entry + 83);
+    Nation *nation = (Nation *)*(s32 *)(club_entry + 83);
     if (nation != 0) {
-        if (*(s32 *)nation == REPUBLIC_OF_IRELAND) {
+        if (nation->id == REPUBLIC_OF_IRELAND) {
             s32 result_2 = *(s32 *)result * 16 + (s32)all_transfers->club_transfer_table;
             *(s8 *)result_2 += 1;
             return result_2;

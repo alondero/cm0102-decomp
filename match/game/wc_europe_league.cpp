@@ -5,17 +5,11 @@
 char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 second_place, u8 last_place)
 {
     char *record;
-    s32 last;
-    s32 place_limit;
     s32 last_zone;
-    u32 top_index;
-    u32 last_index;
-    u32 second_index;
-    s8 first_value;
     record = this->statistics->find_club_record(club);
     if (stage != -1 && !(stage == 0 && this->field_bc < 2)) {
         if ((stage < 4 && this->field_bc < 2) || (stage < 3 && this->field_bc == 2)) {
-            second_index = second_place - 1;
+            u32 second_index = second_place - 1;
             switch ((s32)second_index) {
             case 0:
             case 1:
@@ -30,7 +24,7 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
             default:
                 break;
             }
-            last_index = last_place - 1;
+            u32 last_index = last_place - 1;
             switch ((s32)last_index) {
             case 0:
             case 1:
@@ -47,7 +41,7 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
                 break;
             }
             last_place = last_zone;
-            top_index = top_place - 1;
+            u32 top_index = top_place - 1;
             switch ((s32)top_index) {
             case 0:
             case 1:
@@ -67,11 +61,11 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
                 return record;
             }
         } else if ((stage == 4 && this->field_bc < 2) || (stage == 3 && this->field_bc == 2)) {
-            place_limit = -this->rounds + 3;
+            s32 place_limit = -this->rounds + 3;
             if (second_place <= place_limit) {
                 second_place = 1;
             }
-            last = 1;
+            s32 last = 1;
             if (last_place > place_limit) {
                 last = last_place;
             }
@@ -88,7 +82,7 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
         record[117] = last_place;
         return record;
     }
-    first_value = 13;
+    s8 first_value = 13;
     switch (second_place) {
     case 1:
         first_value = 1;
@@ -272,25 +266,25 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 2, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 6, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 7, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 3, 11, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 24, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 5, 28, 2, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 5, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 6, 6, 5, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 6, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 6, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 7, 2, 8, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 7, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 8, 6, 8, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 8, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 8, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 9, 7, 9, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 9, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 9, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage == this->runners_up_index || stage != this->playoff_index) {
@@ -812,7 +806,7 @@ void WcEuropeLeague::build_playoffs()
     s32 offset;
     Club *club;
     s32 entry_base;
-    s32 entry_address;
+    Block51 *entry_address;
     Competition *competition;
     Club *bye_club;
     s32 pick;
@@ -836,7 +830,7 @@ void WcEuropeLeague::build_playoffs()
     s32 value_8;
     s32 table;
     s32 i_2;
-    s32 row_address;
+    Block40 *row_address;
     s32 value_10;
     if (this->runners_up_index == -1) {
         group = -1;
@@ -852,9 +846,9 @@ void WcEuropeLeague::build_playoffs()
                     value_8 = group;
                     do {
                         value_10 = *(s32 *)(table + 177);
-                        row_address = value_10 + i_2 * 59;
+                        row_address = (Block40 *)(value_10 + i_2 * 59);
                         if (*(s8 *)(value_10 + i_2 * 59 + 55) != 7) {
-                            staff_records->record_yearly_award((Club *)*(s32 *)row_address, this->competition, 1052, 100);
+                            staff_records->record_yearly_award(row_address->field_0, this->competition, 1052, 100);
                             competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(*(s32 *)(table + 177) + i_2 * 59) + 83));
                             value_8 = group;
                         }
@@ -931,8 +925,8 @@ void WcEuropeLeague::build_playoffs()
                             m = 0;
                             m = 0;
                             if ((s16)runner_count > 0) {
-                                entry_address = *(s32 *)(source + 177) + offset;
-                                value_4 = *(s32 *)entry_address;
+                                entry_address = (Block51 *)(*(s32 *)(source + 177) + offset);
+                                value_4 = entry_address->field_0;
                                 count = (s32 *)teams;
                                 do {
                                     if (*count == value_4) {
@@ -943,17 +937,17 @@ void WcEuropeLeague::build_playoffs()
                                 } while (m < (s16)runner_count);
                             }
                             entry_base = *(s32 *)(source + 177);
-                            entry_address = entry_base + offset;
+                            entry_address = (Block51 *)(entry_base + offset);
                             club = (Club *)*(s32 *)(entry_base + offset);
                             if (club != bye_club) {
-                                if (*(s8 *)(entry_address + 55) != 7) {
+                                if (entry_address->field_37 != 7) {
                                     staff_records->record_yearly_award(club, this->competition, 1052, 100);
                                     competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(*(s32 *)(source + 177) + offset) + 83));
                                 }
                                 continue;
                             }
                         go_on_2:;
-                            *(s8 *)(entry_address + 55) = 1;
+                            entry_address->field_37 = 1;
                             if (((s32 *)teams)[m] == (s32)bye_club) {
                                 competition = &competitions[(s32)WORLD_CUP_ASIAN_QUALIFYING_SECTION];
                             } else {
@@ -1770,12 +1764,9 @@ char *WcEuropeLeague::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 
     s32 used_limit;
     s32 value_4;
     s8 used_setting;
-    u32 named_case;
-    u32 extra_case;
-    u32 used_case;
     rules = this->statistics->find_club_record(club);
     if (stage <= this->last_group) {
-        used_case = (u8)used_subs - 1;
+        u32 used_case = (u8)used_subs - 1;
         switch ((s32)used_case) {
         case 0:
             value_4 = 1;
@@ -1801,7 +1792,7 @@ char *WcEuropeLeague::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 
         }
         used_subs = value_4;
         used_setting = value_4;
-        extra_case = extra_subs - 1;
+        u32 extra_case = extra_subs - 1;
         switch ((s32)extra_case) {
         case 0:
             extra_limit = 1;
@@ -1827,7 +1818,7 @@ char *WcEuropeLeague::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 
         }
         extra_setting = extra_limit;
         extra_subs = extra_limit;
-        named_case = named_subs - 1;
+        u32 named_case = named_subs - 1;
         switch ((s32)named_case) {
         case 0:
             rules[116] = value_4;

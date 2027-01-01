@@ -45,7 +45,7 @@ char *NirLgeCup::set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b, u8 c
     } else if (mode == 0) {
         s32 division = NORTHERN_IRELAND_PREMIER_DIVISION;
         if (club->division->id == division) {
-            record = ((CompStats *)*(s32 *)(*(s32 *)((s32)competition_objects + division * 4) + 8))->find_club_record(club);
+            record = ((League *)*(s32 *)((s32)competition_objects + division * 4))->stats->find_club_record(club);
             switch ((u8)code_b) {
             case 2:
                 status_code = 10;
@@ -229,15 +229,15 @@ Row65_129 *NirLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 29, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 12, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 26, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 3, 10, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 24, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage == 3) {

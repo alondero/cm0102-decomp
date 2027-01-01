@@ -607,13 +607,11 @@ namespace here {
 
 u32 read_text_line(char *file, char *out_line)
 {
-    s32 length;
     s8 character;
-    u32 control_code;
-    length = 0;
+    s32 length = 0;
     length = 0;
     while ((character = here::fn_009469e0((s32)file)) != -1) {
-        control_code = character - 9;
+        u32 control_code = character - 9;
         switch ((s32)control_code) {
         case 26:
             if (character != 10) {

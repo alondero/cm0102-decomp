@@ -72,3 +72,10 @@ def test_a_question_shows_the_lines_of_each_variable_that_is_left_and_of_no_othe
 def test_a_long_line_is_cut_around_the_name():
     line = "f(" + "a, " * 200 + "value_2, " + "b, " * 200 + ");"
     assert "value_2" in defined.around(line, "value_2") and len(defined.around(line, "value_2")) < 160
+
+
+def test_a_text_is_called_after_its_function_and_not_after_its_words():
+    declared = "extern char g_009bb438[];\nextern char g_009bb388[];\nextern u8 g_009bb000[];\n"
+    body = "void f()\n{\n    print(g_009bb438, g_009bb000);\n    print(g_009bb388);\n}\n"
+    assert defined.texts({0x401000: body, 0x402000: body}, {0x401000: "format_ban_news", 0x402000: "other"}, declared) == [
+        "G 009bb388 ban_news_text_2", "G 009bb438 ban_news_text_1"]

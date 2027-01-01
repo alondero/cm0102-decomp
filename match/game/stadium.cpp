@@ -754,7 +754,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
     s32 value_15;
     s32 value_16;
     CompStats *comp_stats;
-    s32 value_17;
+    League *value_17;
     Competition *division_2;
     Club *favourite_staff_5;
     Competition *disliked_club_6;
@@ -1095,9 +1095,9 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
             if (favourite_staff_5 != 0) {
                 division_2 = favourite_staff_5->division;
                 if (disliked_club_6 == division_2) {
-                    value_17 = *(s32 *)((s32)competition_objects + division_2->id * 4);
+                    value_17 = (League *)*(s32 *)((s32)competition_objects + division_2->id * 4);
                     if (value_17 != 0) {
-                        comp_stats = (CompStats *)*(s32 *)(value_17 + 8);
+                        comp_stats = value_17->stats;
                         if (comp_stats != 0) {
                             club_record = (ClubForm *)comp_stats->find_club_record(favourite_staff_5);
                             if (club_record != 0) {
@@ -1397,7 +1397,7 @@ u32 StadiumObject::score_stadium(Stadium *stadium, s8 choice, Club *home_club, C
     double number_11;
     double number_12;
     double number_13;
-    if ((s32)stadium == *(s32 *)(*(s32 *)&nations + ENGLAND * 290 + 128) && (u16)game_year < 2004) {
+    if (stadium == nations[ENGLAND].national_stadium && (u16)game_year < 2004) {
         return 0;
     }
     score = 0x186a0;

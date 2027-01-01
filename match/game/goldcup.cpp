@@ -202,38 +202,38 @@ ScheduledRound2 *Goldcup::get_round_schedule(s8 stage, s32 team_total, s32 name_
             return 0;
         }
         set_round_date((s32)rounds, 0, 6, 6, 0, 3, 1, this->year, 1);
-        set_round_draw((s32)rounds, 0, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 10, 6, 0, 0, 1, this->year, 1);
-        set_round_draw((s32)rounds, 1, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 13, 6, 0, 3, 1, this->year, 1);
-        set_round_draw((s32)rounds, 2, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 2, -1, -1, -1, 0);
         if (stage != -1) {
             if (stage != 0) {
                 if (stage == 1) {
-                    set_round_draw((s32)rounds, 0, 0, 5, 1, 3, 128);
-                    set_round_draw((s32)rounds, 0, 1, 5, 2, 3, 4);
-                    set_round_draw((s32)rounds, 1, 0, 1, 1, 3, 256);
-                    set_round_draw((s32)rounds, 1, 1, 1, 2, 3, 64);
-                    set_round_draw((s32)rounds, 2, 0, 4, 1, 3, 4);
-                    set_round_draw((s32)rounds, 2, 1, 4, 2, 3, 128);
+                    set_round_draw((Row65_46 *)rounds, 0, 0, 5, 1, 3, 128);
+                    set_round_draw((Row65_46 *)rounds, 0, 1, 5, 2, 3, 4);
+                    set_round_draw((Row65_46 *)rounds, 1, 0, 1, 1, 3, 256);
+                    set_round_draw((Row65_46 *)rounds, 1, 1, 1, 2, 3, 64);
+                    set_round_draw((Row65_46 *)rounds, 2, 0, 4, 1, 3, 4);
+                    set_round_draw((Row65_46 *)rounds, 2, 1, 4, 2, 3, 128);
                     return rounds;
                 }
             } else {
-                set_round_draw((s32)rounds, 0, 0, 4, 1, 3, 64);
-                set_round_draw((s32)rounds, 0, 1, 4, 2, 3, 256);
-                set_round_draw((s32)rounds, 1, 0, 0, 1, 3, 4);
-                set_round_draw((s32)rounds, 1, 1, 0, 2, 3, 128);
-                set_round_draw((s32)rounds, 2, 0, 3, 1, 3, 64);
-                set_round_draw((s32)rounds, 2, 1, 3, 2, 3, 256);
+                set_round_draw((Row65_46 *)rounds, 0, 0, 4, 1, 3, 64);
+                set_round_draw((Row65_46 *)rounds, 0, 1, 4, 2, 3, 256);
+                set_round_draw((Row65_46 *)rounds, 1, 0, 0, 1, 3, 4);
+                set_round_draw((Row65_46 *)rounds, 1, 1, 0, 2, 3, 128);
+                set_round_draw((Row65_46 *)rounds, 2, 0, 3, 1, 3, 64);
+                set_round_draw((Row65_46 *)rounds, 2, 1, 3, 2, 3, 256);
                 return rounds;
             }
         } else {
-            set_round_draw((s32)rounds, 0, 0, 2, 2, 3, 4);
-            set_round_draw((s32)rounds, 0, 1, 3, 2, 3, 128);
-            set_round_draw((s32)rounds, 1, 0, 6, 1, 3, 256);
-            set_round_draw((s32)rounds, 1, 1, 6, 2, 3, 64);
-            set_round_draw((s32)rounds, 2, 0, 2, 1, 3, 4);
-            set_round_draw((s32)rounds, 2, 1, 2, 2, 3, 128);
+            set_round_draw((Row65_46 *)rounds, 0, 0, 2, 2, 3, 4);
+            set_round_draw((Row65_46 *)rounds, 0, 1, 3, 2, 3, 128);
+            set_round_draw((Row65_46 *)rounds, 1, 0, 6, 1, 3, 256);
+            set_round_draw((Row65_46 *)rounds, 1, 1, 6, 2, 3, 64);
+            set_round_draw((Row65_46 *)rounds, 2, 0, 2, 1, 3, 4);
+            set_round_draw((Row65_46 *)rounds, 2, 1, 2, 2, 3, 128);
         }
         return rounds;
     }
@@ -717,18 +717,18 @@ u32 League::choose_national_entrants()
     }
     year_2 = this->year;
     if (year_2 == 2001) {
-        this->entry_list->first_entrant = get_national_team((Nation *)(*(s32 *)&nations + COLOMBIA * 290));
-        this->entry_list->second_entrant = get_national_team((Nation *)(*(s32 *)&nations + BRAZIL * 290));
-        this->entry_list->third_entrant = get_national_team((Nation *)(*(s32 *)&nations + COSTA_RICA * 290));
-        *(s32 *)((char *)this->entry_list + 12) = (s32)get_national_team((Nation *)(*(s32 *)&nations + CHILE * 290));
-        *(s32 *)((char *)this->entry_list + 16) = (s32)get_national_team((Nation *)(*(s32 *)&nations + MEXICO * 290));
-        *(s32 *)((char *)this->entry_list + 20) = (s32)get_national_team((Nation *)(*(s32 *)&nations + HONDURAS * 290));
-        *(s32 *)((char *)this->entry_list + 24) = (s32)get_national_team((Nation *)(*(s32 *)&nations + ECUADOR * 290));
-        *(s32 *)((char *)this->entry_list + 28) = (s32)get_national_team((Nation *)(*(s32 *)&nations + PERU * 290));
-        *(s32 *)((char *)this->entry_list + 32) = (s32)get_national_team((Nation *)(*(s32 *)&nations + URUGUAY * 290));
-        *(s32 *)((char *)this->entry_list + 36) = (s32)get_national_team((Nation *)(*(s32 *)&nations + VENEZUELA * 290));
-        *(s32 *)((char *)this->entry_list + 40) = (s32)get_national_team((Nation *)(*(s32 *)&nations + PARAGUAY * 290));
-        *(s32 *)((char *)this->entry_list + 44) = (s32)get_national_team((Nation *)(*(s32 *)&nations + BOLIVIA * 290));
+        this->entry_list->first_entrant = get_national_team(&nations[COLOMBIA]);
+        this->entry_list->second_entrant = get_national_team(&nations[BRAZIL]);
+        this->entry_list->third_entrant = get_national_team(&nations[COSTA_RICA]);
+        *(s32 *)((char *)this->entry_list + 12) = (s32)get_national_team(&nations[CHILE]);
+        *(s32 *)((char *)this->entry_list + 16) = (s32)get_national_team(&nations[MEXICO]);
+        *(s32 *)((char *)this->entry_list + 20) = (s32)get_national_team(&nations[HONDURAS]);
+        *(s32 *)((char *)this->entry_list + 24) = (s32)get_national_team(&nations[ECUADOR]);
+        *(s32 *)((char *)this->entry_list + 28) = (s32)get_national_team(&nations[PERU]);
+        *(s32 *)((char *)this->entry_list + 32) = (s32)get_national_team(&nations[URUGUAY]);
+        *(s32 *)((char *)this->entry_list + 36) = (s32)get_national_team(&nations[VENEZUELA]);
+        *(s32 *)((char *)this->entry_list + 40) = (s32)get_national_team(&nations[PARAGUAY]);
+        *(s32 *)((char *)this->entry_list + 44) = (s32)get_national_team(&nations[BOLIVIA]);
         return 1;
     }
     frame.value = -1;
@@ -737,13 +737,13 @@ u32 League::choose_national_entrants()
     if (host_nations > 0) {
         count_3 = &frame.value;
         do {
-            national_team = get_national_team((Nation *)(*(s32 *)&nations + *count_3 * 290));
+            national_team = get_national_team(&nations[*count_3]);
             count_3++;
             ((s32 *)this->entry_list)[count++] = (s32)national_team;
             chosen = count;
         } while (count < host_nations);
     }
-    nation = (Nation *)*(s32 *)&nations;
+    nation = nations;
     for (i = 0; i < nation_count; i = i + 1, nation = nation + 1) {
         if (chosen >= (s32)this->entrant_count) {
             break;
@@ -2636,67 +2636,28 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
 
 
     s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
-    u16 value_9;
-    s32 value_10;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 count;
-    s32 value_15;
-    s32 count_2;
     s32 count_3;
-    s32 value_16;
     u16 value_17;
-    s32 value_18;
-    s32 value_19;
     u8 value_20;
-    s32 value_21;
-    s32 value_22;
     u8 value_23;
-    u16 value_24;
-    s32 value_25;
-    s32 value_26;
-    s32 value_27;
-    u32 value_28;
-    s32 value_29;
     s16 value_30;
-    u8 value_31;
     u8 value_32;
-    s32 value_33;
-    s32 value_34;
-    u32 value_35;
-    u8 value_36;
     u8 value_37;
-    s32 value_38;
-    s32 value_39;
-    u32 value_40;
-    s32 value_41;
-    s32 value_42;
-    s32 y2;
-    s32 value_43;
     s32 clip_fn;
-    s16 value_44;
-    s32 value_45;
-    s32 value_46;
     expand_to_wide_text((u32)(*(u8 (*)[8192])(whole_frame + 252)), value_3);
-    value_14 = -1;
+    s32 value_14 = -1;
     if (current_font != -1) {
         if (is_display_disabled == 0) {
-            value_45 = screen_surface;
+            s32 value_45 = screen_surface;
             if (value_45 != 0 && font != -1 && (u32)(*(u8 (*)[8192])(whole_frame + 252)) != 0) {
-                value_46 = *(s32 *)screen_height - 1;
+                s32 value_46 = *(s32 *)screen_height - 1;
                 *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = *(s32 *)screen_width - 1;
                 *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4) = 0;
                 *(s32 *)(*(u8 (*)[16])(whole_frame + 4)) = 0;
                 *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 12) = value_46;
                 *(s32 *)(*(u8 (*)[108])(whole_frame + 36)) = 108;
                 if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)value_45 + 100))(value_45, (u32)(*(u8 (*)[16])(whole_frame + 4)), (u32)(*(u8 (*)[108])(whole_frame + 36)), 33, 0) == 0) {
-                    value_44 = *(s16 *)screen_width;
+                    s16 value_44 = *(s16 *)screen_width;
                     *(s32 *)(frame + 0) = *(s32 *)((*(u8 (*)[108])(whole_frame + 36)) + 36);
                     *(s16 *)(frame + 8) = value_44;
                     *(s16 *)(frame + 10) = *(s16 *)screen_height;
@@ -2737,7 +2698,7 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
                     }
                     ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
                     if (marked_index > -1) {
-                        value_13 = marked_position;
+                        s32 value_13 = marked_position;
                         if (value_13 > -1) {
                             if (current_font != -1) {
                                 switch (font) {
@@ -2776,48 +2737,48 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
             }
         }
     } else if (is_display_disabled == 0 && screen_surface != 0 && font != -1) {
-        value_5 = (u32)font_table + font * 0x1404;
+        s32 value_5 = (u32)font_table + font * 0x1404;
         if ((u32)(*(u8 (*)[8192])(whole_frame + 252)) != 0) {
-            value_39 = display_blue_mask;
-            value_29 = (u16)colour;
-            count = 1;
-            value_38 = value_39 + 1;
-            value_40 = (value_29 & value_39) * 256;
-            value_34 = display_green_mask;
-            value_33 = value_34 + 1;
-            value_35 = (value_29 & value_34) * 256;
-            value_27 = colour_channel_mask;
-            value_28 = (value_29 & value_27) * 256;
-            value_26 = value_27 + 1;
-            value_11 = *(s32 *)&(*(u8 (*)[8192])(whole_frame + 252));
-            value_9 = value_11;
-            value_6 = -1;
+            s32 value_39 = display_blue_mask;
+            s32 value_29 = (u16)colour;
+            s32 count = 1;
+            s32 value_38 = value_39 + 1;
+            u32 value_40 = (value_29 & value_39) * 256;
+            s32 value_34 = display_green_mask;
+            s32 value_33 = value_34 + 1;
+            u32 value_35 = (value_29 & value_34) * 256;
+            s32 value_27 = colour_channel_mask;
+            u32 value_28 = (value_29 & value_27) * 256;
+            s32 value_26 = value_27 + 1;
+            s32 value_11 = *(s32 *)&(*(u8 (*)[8192])(whole_frame + 252));
+            u16 value_9 = value_11;
+            s32 value_6 = -1;
             count = 1;
             if ((s16)value_11 != 0) {
                 value_6 = -1;
-                value_42 = -1;
-                value_10 = (u32)(*(u8 (*)[8192])(whole_frame + 252));
-                value_12 = value;
-                value_7 = value;
+                s32 value_42 = -1;
+                s32 value_10 = (u32)(*(u8 (*)[8192])(whole_frame + 252));
+                s32 value_12 = value;
+                s32 value_7 = value;
                 do {
                     if (value_9 == 124) {
                         value_9 = 32;
                     }
                     if (value_9 >= 32) {
-                        value_8 = *(s32 *)(value_5 + value_9 * 20 + 4);
-                        value_22 = *(s32 *)(value_5 + value_9 * 20 + 20);
-                        value_15 = *(s32 *)value_5;
+                        s32 value_8 = *(s32 *)(value_5 + value_9 * 20 + 4);
+                        s32 value_22 = *(s32 *)(value_5 + value_9 * 20 + 20);
+                        s32 value_15 = *(s32 *)value_5;
                         if (value_22 != 0 && value_9 > 32) {
-                            value_16 = value_8 + value_7 - 1;
-                            y2 = value_15 + value_2 - 1;
+                            s32 value_16 = value_8 + value_7 - 1;
+                            s32 y2 = value_15 + value_2 - 1;
                             if (clip_rect_to_screen(value_7, value_2, value_16, y2, (u32)(*(u8 (*)[16])(whole_frame + 20))) != 0) {
-                                value_43 = screen_surface;
+                                s32 value_43 = screen_surface;
                                 *(s32 *)(*(u8 (*)[108])(whole_frame + 144)) = 108;
                                 if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)value_43 + 100))(value_43, (u32)(*(u8 (*)[16])(whole_frame + 20)), (u32)(*(u8 (*)[108])(whole_frame + 144)), 33, 0) == 0) {
-                                    value_25 = *(s32 *)((*(u8 (*)[108])(whole_frame + 144)) + 36);
+                                    s32 value_25 = *(s32 *)((*(u8 (*)[108])(whole_frame + 144)) + 36);
                                     if (value_2 <= y2) {
-                                        count_2 = value_2;
-                                        value_21 = value_22;
+                                        s32 count_2 = value_2;
+                                        s32 value_21 = value_22;
                                         do {
                                             if (value_7 <= value_16) {
                                                 count_3 = value_7;
@@ -2832,17 +2793,17 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
                                                     if (value_20 == 15) {
                                                         *(s16 *)value_25 = colour;
                                                     } else if (value_20 != 0) {
-                                                        value_24 = *(u16 *)value_25;
-                                                        value_41 = is_display_disabled;
+                                                        u16 value_24 = *(u16 *)value_25;
+                                                        s32 value_41 = is_display_disabled;
                                                         if (value_24 != value_42 && value_41 == 0) {
                                                             value_37 = (u32)((value_24 & display_blue_mask) * 256) / (u32)(display_blue_mask + 1);
                                                             value_32 = (u32)((value_24 & display_green_mask) * 256) / (u32)(display_green_mask + 1);
                                                             value_23 = (u32)((value_24 & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1);
                                                         }
-                                                        value_19 = -value_20 + 15;
-                                                        value_36 = ((u8)(value_40 / (u32)value_38) * value_20 + value_37 * value_19) / 15;
-                                                        value_31 = ((u8)(value_35 / (u32)value_33) * value_20 + value_32 * value_19) / 15;
-                                                        value_18 = (u8)(value_28 / (u32)value_26) * value_20 + value_23 * value_19;
+                                                        s32 value_19 = -value_20 + 15;
+                                                        u8 value_36 = ((u8)(value_40 / (u32)value_38) * value_20 + value_37 * value_19) / 15;
+                                                        u8 value_31 = ((u8)(value_35 / (u32)value_33) * value_20 + value_32 * value_19) / 15;
+                                                        s32 value_18 = (u8)(value_28 / (u32)value_26) * value_20 + value_23 * value_19;
                                                         if (value_41 != 0) {
                                                             value_17 = 0;
                                                         } else {

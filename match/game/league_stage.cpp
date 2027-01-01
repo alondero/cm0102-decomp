@@ -111,7 +111,7 @@ fn_0068b100_0068b6a0::fn_0068b100_0068b6a0(s32 source, s16 team_count, s32 clubs
         } while (slot < team_total);
     }
     if (((League *)this)->fixture_list != 0) {
-        s32 fixtures = ((League *)this)->make_fixture_list();
+        Row475202 *fixtures = ((League *)this)->make_fixture_list();
         if (fixtures == 0) {
             REPORT_ERROR(league_stage_source, 127);
             return;

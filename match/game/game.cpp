@@ -1949,7 +1949,7 @@ void fn_005ce2d0()
                                                         Date result_87 = ((T *)(u32)game_date)->add_days_to_date(10);
                                                         value_267 = (u32)&result_87;
                                                         value_266 = *(s32 *)(competition_objects + *(s32 *)nation_competition * 4);
-                                                        value_265 = (((((((((((((((((((((*(Words2 *)(*(u8 (*)[8])(whole_frame + 76)) = *(Words2 *)value_267)))))))))))))))))))), date_earlier((u32)(*(u8 (*)[8])(whole_frame + 76)), ((T *)value_266)->get_first_match_date((u32)(*(u8 (*)[8])(whole_frame + 156)))));
+                                                        value_265 = ((((((((((((((((((((((((((((((*(Words2 *)(*(u8 (*)[8])(whole_frame + 76)) = *(Words2 *)value_267))))))))))))))))))))))))))))), date_earlier((u32)(*(u8 (*)[8])(whole_frame + 76)), ((T *)value_266)->get_first_match_date((u32)(*(u8 (*)[8])(whole_frame + 156)))));
 
                                                     }
                                                     if (value_265 != 0) {
@@ -1957,7 +1957,7 @@ void fn_005ce2d0()
                                                             Date result_88 = ((T *)(u32)game_date)->add_days_to_date(100);
                                                             value_264 = (u32)&result_88;
                                                             value_263 = *(s32 *)(competition_objects + *(s32 *)nation_competition * 4);
-                                                            value_262 = (((((((((((((((((((((*(Words2 *)(*(u8 (*)[8])(whole_frame + 68)) = *(Words2 *)value_264)))))))))))))))))))), date_later((u32)(*(u8 (*)[8])(whole_frame + 68)), ((T *)value_263)->get_first_match_date((u32)(*(u8 (*)[8])(whole_frame + 108)))));
+                                                            value_262 = ((((((((((((((((((((((((((((((*(Words2 *)(*(u8 (*)[8])(whole_frame + 68)) = *(Words2 *)value_264))))))))))))))))))))))))))))), date_later((u32)(*(u8 (*)[8])(whole_frame + 68)), ((T *)value_263)->get_first_match_date((u32)(*(u8 (*)[8])(whole_frame + 108)))));
 
                                                         }
                                                         if (value_262 != 0) {

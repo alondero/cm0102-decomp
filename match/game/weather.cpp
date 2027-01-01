@@ -57,7 +57,7 @@ void Weather::load_weather_config()
         char text_200[1000];
     } frame;
     s32 *self = (s32 *)this;
-    s32 file = (s32)open_file(build_file_path(extra_data_folder, g_00ad4e18), text_read_mode);
+    League *file = (League *)open_file(build_file_path(extra_data_folder, g_00ad4e18), text_read_mode);
     s32 i = 0;
     if (file == 0) {
         REPORT_ERROR(source_file_path_7, 104);
@@ -122,7 +122,7 @@ void Weather::load_weather_config()
             i++;
         } while (i < city_count);
     }
-    close_file(file);
+    close_file((s32)file);
 }
 
 // fn_00922c40 exact
@@ -272,27 +272,16 @@ CityWeather *Weather::update_city_weather()
 // fn_00923010 plays
 void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
 {
-    s32 weather_kind;
-    s8 weather_class;
-    s32 value_3;
-    s32 value_4;
     s8 temperature;
     s8 *thresholds;
     s8 season;
-    s32 climate;
-    s32 climate_slot;
-    s32 capital_city;
     Nation *name;
     City *city;
     Nation *nation;
     Club *home_record;
     Stadium *stadium;
     Stadium *venue_record;
-    s32 climate_index;
     s16 day;
-    s8 temperature_roll;
-    s8 rain_roll;
-    s8 wind_roll;
     city = 0;
     if (this->climates != 0 && this->climate_count != 0) {
         if (match != 0) {
@@ -316,18 +305,18 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
                 }
             }
         }
-        climate = this->climates;
+        s32 climate = this->climates;
         if (city != 0) {
             out_weather->field_3 = this->city_weather[city->id].field_3;
-            climate_index = *(s32 *)&city->name[48];
+            s32 climate_index = *(s32 *)&city->name[48];
             if (climate_index >= 0 && climate_index < this->climate_count) {
                 climate = this->climates + climate_index * 110;
             } else {
                 name = (Nation *)*(s32 *)&city->name[27];
                 if (name != 0) {
-                    capital_city = (s32)name->capital;
+                    s32 capital_city = (s32)name->capital;
                     if (capital_city != 0) {
-                        climate_slot = *(s32 *)(capital_city + 52);
+                        s32 climate_slot = *(s32 *)(capital_city + 52);
                         if (climate_slot >= 0 && climate_slot < this->climate_count) {
                             climate = this->climates + climate_slot * 110;
                         }
@@ -338,7 +327,7 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
             out_weather->field_3 = 0;
         }
         if (match != 0) {
-            day = *(s16 *)((s32)match + 42);
+            day = match->match_day;
         } else {
             day = *(s32 *)&game_date;
         }
@@ -357,7 +346,7 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
             temperature = get_temperature(2, match);
         } else {
             thresholds = (s8 *)(climate + season * 19);
-            wind_roll = this->city_weather[city->id].field_2;
+            s8 wind_roll = this->city_weather[city->id].field_2;
             if (wind_roll < thresholds[32]) {
                 out_weather->field_0 = 0;
             } else if (wind_roll < thresholds[33]) {
@@ -369,7 +358,7 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
             } else {
                 out_weather->field_0 = wind_roll < thresholds[36] ? 4 : 0;
             }
-            rain_roll = this->city_weather[city->id].rain;
+            s8 rain_roll = this->city_weather[city->id].rain;
             if (rain_roll >= thresholds[37]) {
                 if (rain_roll < *(s8 *)(climate + season * 19 + 38)) {
                     out_weather->field_1 = 1;
@@ -385,7 +374,7 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
             } else {
                 out_weather->field_1 = 0;
             }
-            temperature_roll = this->city_weather[city->id].field_2;
+            s8 temperature_roll = this->city_weather[city->id].field_2;
             if (temperature_roll < thresholds[42]) {
                 temperature = get_temperature(1, match);
             } else if (temperature_roll < thresholds[43]) {
@@ -406,11 +395,11 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
         }
         out_weather->temperature = temperature;
         if (temperature < 0) {
-            weather_class = out_weather->field_1;
+            s8 weather_class = out_weather->field_1;
             if (weather_class == 1) {
                 out_weather->field_1 = 6;
             } else if (weather_class == 2) {
-                value_4 = out_weather->field_3;
+                s32 value_4 = out_weather->field_3;
                 switch (value_4) {
                 case 0:
                     out_weather->field_1 = 6;
@@ -423,7 +412,7 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
                     break;
                 }
             } else if (weather_class == 3) {
-                value_3 = out_weather->field_3;
+                s32 value_3 = out_weather->field_3;
                 switch (value_3) {
                 case 0:
                     out_weather->field_1 = 6;
@@ -436,7 +425,7 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
                     break;
                 }
             } else if (weather_class == 5) {
-                weather_kind = out_weather->field_3;
+                s32 weather_kind = out_weather->field_3;
                 switch (weather_kind) {
                 case 1:
                     out_weather->field_1 = 7;
@@ -630,7 +619,7 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                         }
                     }
                     if (*(s8 *)((s32)game + 63) == 2) {
-                        balance = (Finance *)((Finance *)(T *)*(s32 *)&finance_manager)->get_club_finances((Club *)home_club);
+                        balance = (Finance *)finance_manager->get_club_finances((Club *)home_club);
                         if (balance != 0) {
                             finance_state = balance->get_wealth_rating();
                             if (finance_state != -2) {

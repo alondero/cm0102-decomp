@@ -134,23 +134,23 @@ void Cup::send_next_round_opponent_news(s16 round, s16 tie)
                 ((NewsObject *)&news)->set_value(6, away_two->id);
             }
             if (known_club != 0) {
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, known_club);
+                news_manager->send_to_club((char *)&news, known_club);
             } else {
                 if (home_one != 0) {
-                    ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, home_one);
+                    news_manager->send_to_club((char *)&news, home_one);
                 }
                 if (away_one != 0) {
-                    ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, away_one);
+                    news_manager->send_to_club((char *)&news, away_one);
                 }
             }
             if (known_other != 0) {
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, known_other);
+                news_manager->send_to_club((char *)&news, known_other);
             } else {
                 if (home_two != 0) {
-                    ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, home_two);
+                    news_manager->send_to_club((char *)&news, home_two);
                 }
                 if (away_two != 0) {
-                    ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, away_two);
+                    news_manager->send_to_club((char *)&news, away_two);
                 }
             }
         }

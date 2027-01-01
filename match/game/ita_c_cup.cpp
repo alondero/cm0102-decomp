@@ -139,15 +139,15 @@ Row65_71 *ItaCCup::get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s3
             return 0;
         }
         set_round_date((s32)rounds, 0, 12, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 19, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 22, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 26, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 29, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage == 15) {

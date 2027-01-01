@@ -19,12 +19,7 @@ namespace here {
 s32 get_text_width(s16 font, s32 text_pointer)
 {
     s32 out[2048];
-    s32 result;
-    s32 glyph_width;
-    u16 char_code;
     s16 *count;
-    s32 value_4;
-    s32 count_2;
     expand_to_wide_text((u32)out, (char *)text_pointer);
     if (current_font != -1) {
         switch (font) {
@@ -50,10 +45,10 @@ s32 get_text_width(s16 font, s32 text_pointer)
             return 0;
         }
         if (out != 0) {
-            value_4 = out[0];
-            char_code = value_4;
-            result = 0;
-            count_2 = 1;
+            s32 value_4 = out[0];
+            u16 char_code = value_4;
+            s32 result = 0;
+            s32 count_2 = 1;
             result = 0;
             if ((s16)value_4 != 0) {
                 count = (s16 *)out;
@@ -62,7 +57,7 @@ s32 get_text_width(s16 font, s32 text_pointer)
                         char_code = 32;
                     }
                     if (char_code >= 32) {
-                        glyph_width = *(s32 *)((u32)g_00ae1db0 + (font * 0x1404 + char_code * 20));
+                        s32 glyph_width = *(s32 *)((u32)g_00ae1db0 + (font * 0x1404 + char_code * 20));
                         result = result + here::fn_005e5d60(font, (u32)out, count_2) + glyph_width;
                     }
                     char_code = count[1];
@@ -569,56 +564,33 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
     u8 frame[4];
     LinkedList *lines;
     char *line;
-    u32 value;
     s32 value_2;
     s32 value_3;
     s32 value_4;
-    u32 value_5;
-    s32 height;
     Block42 *value_6;
-    s32 width;
     s32 colour_2;
-    s32 value_7;
     u16 value_8;
     s32 value_9;
-    s32 value_10;
-    s32 display_green_mask_2;
-    s32 value_11;
     s32 colour_3;
-    s32 value_12;
     s32 value_13;
-    s32 value_14;
-    s32 display_green_mask_3;
-    s32 value_15;
-    s32 screen_surface_2;
-    s32 value_16;
-    s32 value_17;
-    s32 i;
-    s32 value_18;
-    s32 j;
-    s32 value_19;
-    s32 count;
     char *text_2;
-    u8 arguments;
-    u32 value_20;
-    s32 value_21;
     char *empty_text_2;
     *(s8 *)&whole_frame[384] = empty_text[0];
     memset((s32 *)*(u8 (*)[251])(s32)&whole_frame[385], 0, 249);
     if (is_display_disabled == 0 && (s16)font != -1 && text != 0) {
-        width = right - left + 1;
-        height = bottom - top + 1;
+        s32 width = right - left + 1;
+        s32 height = bottom - top + 1;
         lines = (LinkedList *)new fn_0068d020();
-        value_20 = strlen(empty_text) + 1;
+        u32 value_20 = strlen(empty_text) + 1;
         empty_text_2 = empty_text;
-        value_21 = (value_20 >> 2) * 4;
+        s32 value_21 = (value_20 >> 2) * 4;
         memcpy((s32 *)&whole_frame[24], (s32 *)empty_text_2, value_21);
         memcpy((s32 *)((u32)&whole_frame[24] + value_21), (s32 *)((s32)empty_text_2 + value_21), value_20 & 3);
-        value_18 = strlen(text);
-        value_19 = 0;
+        s32 value_18 = strlen(text);
+        s32 value_19 = 0;
         text_2 = (char *)(*(u8 (*)[16])(s32)&whole_frame[8] + 11);
-        for (j = 1; j <= value_18; j = j + 1, text_2 = text_2 + 1) {
-            arguments = *(u8 *)((s32)text + j - 1);
+        for (s32 j = 1; j <= value_18; j = j + 1, text_2 = text_2 + 1) {
+            u8 arguments = *(u8 *)((s32)text + j - 1);
             if (arguments >= 32 && value_19 == 0) {
                 if (arguments == 35 && j < value_18 - 4 && *(s8 *)((s32)text + j + 4) == 35) {
                     print_to_text((char *)whole_frame, g_0099ec0c, 35, *(s8 *)((s32)text + j), *(s8 *)((s32)text + j + 1), *(s8 *)((s32)text + j + 2), *(s8 *)((s32)text + j + 3), 35);
@@ -629,7 +601,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                 }
                 strcat((char *)&whole_frame[24], (char *)whole_frame);
                 if (get_text_width(font, (char *)&whole_frame[24]) > width) {
-                    count = j - 1;
+                    s32 count = j - 1;
                     if (j > 6 && *(s8 *)((u32)(*(u8 (*)[16])(s32)&whole_frame[8] + 15) + j) == 35) {
                         strcpy((char *)&whole_frame[384], text_2);
                         *text_2 = 0;
@@ -670,7 +642,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
         if ((s8)(style & 2) != 0) {
             value_2 = top;
         } else {
-            value_5 = (s16)font;
+            u32 value_5 = (s16)font;
             if (current_font != -1) {
                 switch ((s32)value_5) {
                 case 0:
@@ -709,7 +681,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
         if (line != 0) {
             do {
                 if ((style & 128) != 0) {
-                    for (i = 0; i < (s32)strlen(line); i++) {
+                    for (s32 i = 0; i < (s32)strlen(line); i++) {
                         *(s8 *)(i + (s32)line) = 42;
                     }
                 }
@@ -723,8 +695,8 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     }
                 }
                 if ((s8)(style & 32) != 0) {
-                    value_16 = height / 2;
-                    value_17 = width / 2;
+                    s32 value_16 = height / 2;
+                    s32 value_17 = width / 2;
                     if (is_display_disabled != 0) {
                         value_8 = 0;
                     } else if (screen_surface == 0) {
@@ -732,7 +704,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     } else if (clip_rect_to_screen((Block42 *)(value_17 + left), value_16 + top, (Block42 *)(value_17 + left), value_16 + top, (s32 *)(u32)*(u8 (*)[16])(s32)&whole_frame[8]) == 0) {
                         value_8 = 0;
                     } else {
-                        screen_surface_2 = screen_surface;
+                        s32 screen_surface_2 = screen_surface;
                         *(s32 *)*(u8 (*)[108])(s32)&whole_frame[276] = 108;
                         if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)*(u8 (*)[16])(s32)&whole_frame[8], (u32)*(u8 (*)[108])(s32)&whole_frame[276], 17, 0) != 0) {
                             value_8 = 0;
@@ -742,10 +714,10 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                         }
                     }
                     if (is_display_disabled == 0) {
-                        display_green_mask_3 = display_green_mask;
-                        value_15 = (u8)((u32)((value_8 & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 166 / 100;
-                        value_14 = (u8)((u32)((value_8 & display_green_mask_3) * 256) / (u32)(display_green_mask_3 + 1)) * 166 / 100;
-                        value_12 = (u8)((u32)((value_8 & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 166 / 100;
+                        s32 display_green_mask_3 = display_green_mask;
+                        s32 value_15 = (u8)((u32)((value_8 & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 166 / 100;
+                        s32 value_14 = (u8)((u32)((value_8 & display_green_mask_3) * 256) / (u32)(display_green_mask_3 + 1)) * 166 / 100;
+                        s32 value_12 = (u8)((u32)((value_8 & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 166 / 100;
                         if (value_12 >= 255) {
                             value_12 = 255;
                         }
@@ -768,10 +740,10 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     if (is_display_disabled != 0) {
                         colour_2 = 0;
                     } else {
-                        display_green_mask_2 = display_green_mask;
-                        value_11 = (u8)((u32)((value_8 & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 66 / 100;
-                        value_10 = (u8)((u32)((value_8 & display_green_mask_2) * 256) / (u32)(display_green_mask_2 + 1)) * 66 / 100;
-                        value_7 = (u8)((u32)((value_8 & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 66 / 100;
+                        s32 display_green_mask_2 = display_green_mask;
+                        s32 value_11 = (u8)((u32)((value_8 & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 66 / 100;
+                        s32 value_10 = (u8)((u32)((value_8 & display_green_mask_2) * 256) / (u32)(display_green_mask_2 + 1)) * 66 / 100;
+                        s32 value_7 = (u8)((u32)((value_8 & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 66 / 100;
                         if (value_7 >= 255) {
                             value_7 = 255;
                         }
@@ -792,7 +764,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                 } else {
                     draw_glyph_text(value_6, value_2, font, colour, line, marked_index);
                 }
-                value = (s16)font;
+                u32 value = (s16)font;
                 if (current_font != -1) {
                     switch ((s32)value) {
                     case 0:
@@ -1607,17 +1579,17 @@ Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, 
             return 0;
         }
         set_round_date((s32)rounds, 0, 11, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 18, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 22, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 25, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 29, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 8, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 5, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage == 10) {

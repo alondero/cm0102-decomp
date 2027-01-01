@@ -97,20 +97,20 @@ fn_007d3020::~fn_007d3020()
 {
     void *self = (void *)this;
     char *edi_val;
-    u32 entrant_list = (u32)((Cup *)self)->entrants;
+    CupTie *entrant_list = (CupTie *)((Cup *)self)->entrants;
     if (entrant_list != 0) {
-        free_memory(entrant_list);
+        free_memory((s32)entrant_list);
     }
-    entrant_list = (u32)((Cup *)self)->round_table;
+    entrant_list = (CupTie *)((Cup *)self)->round_table;
     if (entrant_list != 0) {
-        free_memory(entrant_list);
+        free_memory((s32)entrant_list);
     }
-    entrant_list = (u32)((Cup *)self)->round_ties;
+    entrant_list = (CupTie *)((Cup *)self)->round_ties;
     if (entrant_list != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            entrant_list = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            entrant_list = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (entrant_list != 0) {
-                free_memory(entrant_list);
+                free_memory((s32)entrant_list);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);

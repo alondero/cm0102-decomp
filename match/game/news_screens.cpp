@@ -164,7 +164,7 @@ void draw_news_page()
     row_widget = value_4 * 3 + 9;
     news_id = ((T *)&screens)->get_page_value(row_widget);
     if (close_wanted != 0) {
-        if (((NewsObject *)(T *)*(s32 *)&news_manager)->has_waiting_news(manager, 1) == 0 && screens.get_person_ready_flag(manager) == 0) {
+        if (news_manager->has_waiting_news(manager, 1) == 0 && screens.get_person_ready_flag(manager) == 0) {
             set_background(0);
             return;
         }
@@ -182,7 +182,7 @@ void draw_news_page()
         screens.set_page_value(4, 0, 0);
     }
     if (news_item == 0) {
-        news_item = ((NewsObject *)(T *)*(s32 *)&news_manager)->collect_person_news(manager, (u32)frame.found_count, *(s32 *)&frame.found_count[8]);
+        news_item = news_manager->collect_person_news(manager, (u32)frame.found_count, *(s32 *)&frame.found_count[8]);
         *(s32 *)&frame.found_count[12] = (s32)news_item;
         screens.set_page_value(2, (s32)news_item, 0);
         screens.set_page_value(3, *(s32 *)frame.found_count, 0);
@@ -368,7 +368,7 @@ void draw_news_page()
                     print_to_text(text_buffer, news_headline_format, *(s32 *)&headline);
                     ((SearchEditSession *)&screens)->add_label(table, 1, frame.row, 528, dark_red_colour, 1, 2, silver_colour_2, text_buffer);
                     if (news_item->is_read == 0) {
-                        ((NewsObject *)(T *)*(s32 *)&news_manager)->mark_news_read(manager, news_item->news_id, 1);
+                        news_manager->mark_news_read(manager, news_item->news_id, 1);
                         screens.set_page_value(4, 1, 0);
                     }
                     screens.set_page_value(5, (s32)news_item, 0);
@@ -437,7 +437,7 @@ void draw_news_page()
     ((SearchEditSession *)&screens)->add_label(result_2, 0, 0, 1, 0, 12, 1, light_grey_colour, text_buffer);
     ((Display *)page_displays[current_page].display)->draw_text_box(0x80008, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, pale_cyan_colour, (char *)*(s32 *)&frame.found_count[4], 25, 9, 0, result_2);
     format_text(text_buffer, g_00a694dc);
-    if (((NewsObject *)(T *)*(s32 *)&news_manager)->count_unread_news(manager, 0) != 0) {
+    if (news_manager->count_unread_news(manager, 0) != 0) {
         screens.draw_button(655, *(s32 *)frame.text, 780, *(s32 *)frame.text + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 5, 0);
     } else {
         screens.draw_label(655, *(s32 *)frame.text, 780, *(s32 *)frame.text + 20, 48, grey_colour, 44, 1, light_grey_colour, text_buffer, 1);
@@ -489,5 +489,5 @@ void draw_news_page()
     draw_menubar(4, (char *)has_scroll);
     back_state = screens.is_newest_page();
     add_back_next_buttons(screens.is_first_page(0) == 0, back_state == 0);
-    screens.set_page_value(6, ((NewsObject *)(T *)*(s32 *)&news_manager)->count_unread_news(manager, 0), 0);
+    screens.set_page_value(6, news_manager->count_unread_news(manager, 0), 0);
 }

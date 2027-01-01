@@ -238,17 +238,17 @@ Row65_133 *WelPrmCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 5, 8, 0, 1, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 3, 9, 0, 1, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 10, 9, 0, 1, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 3, 14, 10, 0, 1, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 12, 11, 0, 1, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 5, 9, 0, 1, 1, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 5, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage == 1) {

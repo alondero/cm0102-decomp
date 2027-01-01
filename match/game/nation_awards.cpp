@@ -592,7 +592,7 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
     float required_share;
     s16 matches;
     League *competition;
-    competition = (League *)*(s32 *)(*(s32 *)&competition_objects + competition_id * 4);
+    competition = (League *)*(s32 *)((s32)competition_objects + competition_id * 4);
     found = 0;
     zero = 0;
     if (stat_kind != 2 && (stat_kind <= 3 || stat_kind > 5)) {
@@ -614,7 +614,7 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
                 *(s32 *)&frame.out_count[8] = (s32)((double)matches * required_share);
                 entry = (PlayerCompetitionTally *)*(s32 *)&frame.out_count[4];
                 for (i = 0; i < *(s32 *)frame.out_count; i = i + 1, entry = entry + 1) {
-                    people = (Person *)*(s32 *)&persons;
+                    people = persons;
                     person = &people[entry->person_id];
                     candidate = person;
                     if (person->player != 0 && (position_mask == 0 || (s16)(get_position_flags(candidate) & position_mask) != 0)) {
@@ -802,7 +802,7 @@ void NationAwards::award_competition_players(s32 competition_id, s32 date, YearA
     float required_share;
     s32 *competition;
     s8 competition_type;
-    competition = (s32 *)*(s32 *)(*(s32 *)&competition_objects + competition_id * 4);
+    competition = (s32 *)*(s32 *)((s32)competition_objects + competition_id * 4);
     found = 0;
     required_share = 0.6600000262260437;
     *(s32 *)&frame.out_count[4] = 0;
@@ -821,7 +821,7 @@ void NationAwards::award_competition_players(s32 competition_id, s32 date, YearA
                 *(s32 *)&frame.out_count[8] = (s32)(required_share * 3.0);
                 entry = entries;
                 for (i = 0; i < *(s32 *)frame.out_count; i = i + 1, entry = entry + 1) {
-                    people = (Person *)*(s32 *)&persons;
+                    people = persons;
                     person = &people[entry->person_id];
                     candidate = person;
                     if (person->player != 0 && (position_mask == 0 || (s16)(get_position_flags(candidate) & position_mask) != 0)) {
@@ -994,7 +994,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
         REPORT_ERROR(nation_awards_source, 1276);
         return;
     }
-    nation_table = (Nation *)*(s32 *)&nations;
+    nation_table = nations;
     club_nation = 0;
     if (club_nation_id > -1) {
         club_nation = &nation_table[club_nation_id];
@@ -1011,7 +1011,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
     if (home_nation_id > -1) {
         home_nation = &nation_table[home_nation_id];
     }
-    person = (Person *)*(s32 *)&persons;
+    person = persons;
     season_kind = stat_kind == 2 ? 2 : 6;
     if (person_count > 0) {
         row = score_table + 4;
@@ -1021,7 +1021,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
             if (person->player != 0) {
                 club = person->club;
                 if (club != 0) {
-                    competitions_2 = (char *)*(s32 *)&competition_objects;
+                    competitions_2 = (char *)competition_objects;
                     if (competitions_2 != 0) {
                         division = club->division;
                         if (division == 0 || ((s32 *)competitions_2)[division->id] == 0) {
@@ -1198,7 +1198,7 @@ void NationAwards::award_league_team(s32 competition_id, Club *team_award)
     s32 comp;
     Competition *division;
     char *competitions_2;
-    competition = (League *)*(s32 *)(*(s32 *)&competition_objects + competition_id * 4);
+    competition = (League *)*(s32 *)((s32)competition_objects + competition_id * 4);
     required_share = 0.6600000262260437;
     if (competition == 0 || competition->stage_type == 1) {
         REPORT_ERROR(nation_awards_source, 1624);
@@ -1209,7 +1209,7 @@ void NationAwards::award_league_team(s32 competition_id, Club *team_award)
         }
         entries = competition->stats->get_sorted_player_records(17, (u32)&frame.value, -1, -1);
         if (frame.value != 0) {
-            competitions_2 = (char *)*(s32 *)&competition_objects;
+            competitions_2 = (char *)competition_objects;
             formation = 3;
             formation = 3;
             if (competitions_2 != 0) {
@@ -1227,7 +1227,7 @@ void NationAwards::award_league_team(s32 competition_id, Club *team_award)
             do {
                 entry = entries;
                 for (i = 0; i < frame.value; i = i + 1, entry = entry + 1) {
-                    person = (Person *)(*(s32 *)&persons + entry->person_id * 110);
+                    person = &persons[entry->person_id];
                     games = entry->appearances;
                     if (games - (u8)entry->substitute_appearances > (s16)(s32)((double)match_count * required_share)) {
                         if (((TeamAward *)team_award)->add_team_award_player(person, person->club, (double)entry->total_match_rating / (double)games, 0) != 0) {
@@ -1273,7 +1273,7 @@ s16 NationAwards::award_competition_team(u32 competition_id, MonthAward *award)
     s32 *competition;
     s8 competition_type;
     index = competition_id;
-    competition = (s32 *)*(s32 *)(*(s32 *)&competition_objects + index * 4);
+    competition = (s32 *)*(s32 *)((s32)competition_objects + index * 4);
     required_share = 0.6600000262260437;
     is_international = 0;
     if (competition != 0) {
@@ -1284,7 +1284,7 @@ s16 NationAwards::award_competition_team(u32 competition_id, MonthAward *award)
         entries = ((CompStats *)competition[2])->get_sorted_player_records(17, (u32)&competition_id, -1, -1);
         entry_count = competition_id;
         if (entry_count != 0) {
-            competitions_2 = (char *)*(s32 *)&competition_objects;
+            competitions_2 = (char *)competition_objects;
             formation = 3;
             formation = 3;
             if (competitions_2 != 0) {
@@ -1302,7 +1302,7 @@ s16 NationAwards::award_competition_team(u32 competition_id, MonthAward *award)
             do {
                 entry = entries;
                 for (i = 0; i < (s32)competition_id; i = i + 1, entry = entry + 1) {
-                    person = (Person *)(*(s32 *)&persons + entry->person_id * 110);
+                    person = &persons[entry->person_id];
                     games = entry->appearances;
                     if (games - (u8)entry->substitute_appearances > (s16)(s32)(required_share * 3.0)) {
                         if (is_international != 0) {

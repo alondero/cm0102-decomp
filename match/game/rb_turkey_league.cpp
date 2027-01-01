@@ -26,7 +26,7 @@ s32 RbTurkeyLeague::is_greece_near_ban(s32 record, s32 out_count, s32 out_extra,
 }
 
 // fn_007e40f0 exact
-RbArgentina *RbArgentina::construct_usa_rules(u32 input)
+RbArgentina *RbArgentina::construct_usa_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
@@ -141,13 +141,13 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
     ((Bits1_1 *)((u8 *)&ban_record + 19))->field = 0;
     ((Bits2_1 *)((u8 *)&ban_record + 19))->field = suspended == 0 & 1;
     person_id = (char *)card->person_id;
-    discipline = (Discipline *)*(s32 *)&discipline_manager;
+    discipline = discipline_manager;
     *(s16 *)((u8 *)&ban_record + 17) = weight;
     *(s8 *)((u8 *)&ban_record + 12) = 30;
     *(s8 *)((u8 *)&ban_record + 13) = -1;
     *(s8 *)((u8 *)&ban_record + 14) = -1;
     *(s8 *)((u8 *)&ban_record + 15) = -1;
     discipline->add_ban(person_id, (BanRecord *)&ban_record);
-    record = ((T *)*(s32 *)&discipline_manager)->send_ban_news(*(s32 *)&persons + card->person_id * 110, (u32)&ban_record, (s32)match);
+    record = ((T *)discipline_manager)->send_ban_news((s32)&persons[card->person_id], (u32)&ban_record, (s32)match);
     return record;
 }

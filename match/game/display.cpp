@@ -185,9 +185,9 @@ fn_0055efe0::~fn_0055efe0()
         free_memory(*(s32 *)self->field_12f529);
         self->field_12f529 = 0;
     }
-    s32 shared_buffer_2 = shared_buffer;
+    Row475202 *shared_buffer_2 = shared_buffer;
     if (shared_buffer_2 != 0) {
-        free_memory(shared_buffer_2);
+        free_memory((s32)shared_buffer_2);
         shared_buffer = 0;
     }
     for (s16 i = 0; i < self->area_count; i++) {
@@ -240,9 +240,9 @@ char *Display::get_scratch_buffer(s16 size)
 {
     char file_type[256];
     char file_name[256];
-    s32 existing = shared_buffer;
+    Row475202 *existing = shared_buffer;
     if (existing == 0) {
-        s32 result = allocate_zeroed(0x74042, size);
+        Row475202 *result = (Row475202 *)allocate_zeroed(0x74042, size);
         shared_buffer = result;
         if (result == 0) {
             split_path(display_source, (char *)result, (char *)result, file_name, file_type);
@@ -263,11 +263,11 @@ namespace here {
     u32 fn_009452ca(u32) throw();
 }
 
-u32 free_scratch_buffer()
+Row475202 *free_scratch_buffer()
 {
-    u32 buffer_block = shared_buffer;
+    Row475202 *buffer_block = shared_buffer;
     if (buffer_block != 0) {
-        buffer_block = here::fn_009452ca(buffer_block);
+        buffer_block = (Row475202 *)here::fn_009452ca((u32)buffer_block);
         shared_buffer = 0;
     }
     return buffer_block;
@@ -276,9 +276,9 @@ u32 free_scratch_buffer()
 // fn_0055f290 exact
 void __stdcall fn_0055f290(u32 index)
 {
-    u32 base = shared_buffer;
+    Row475202 *base = shared_buffer;
     if (base) {
-        *(u16 *)(base + index * 237601u * 2u + 0x74040u) = 0;
+        base[index].field_74040 = 0;
     }
 }
 
@@ -781,8 +781,7 @@ s16 Display::poll_mouse_over_items()
                     if (value_21->message_sizes[190835] != 0) {
                         ((Guio *)((s32)value_21 + 0xba95e))->clear_highlight();
                     }
-                    if (value_28 == 0) {
-                    } else {
+                    if (value_28 != 0) {
                     go_on_2:;
                         value_27 = *(s16 *)value_15 * 396 + (s32)self;
                         value_26 = value_27;
@@ -856,8 +855,7 @@ s16 Display::poll_mouse_over_items()
                                     if (*(s32 *)(value_19 + 0xbaae6) != 0) {
                                         ((Guio *)(value_19 + 0xba95e))->clear_highlight();
                                     }
-                                    if (value_20 == 0) {
-                                    } else {
+                                    if (value_20 != 0) {
                                     go_on_4:;
                                         if (*(s32 *)(value_19 + 0xba966) != 0 || *(s16 *)(value_19 + 0xba9da) != -1) {
                                             pending_cursor_kind = 2;
@@ -3367,7 +3365,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                     *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4) = value_15;
                     if (value_15 != 0) {
                         s32 value_16 = *(s16 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8) * 396;
-                        ((Guio *)(value_16 + shared_buffer))->get_widget_properties((u32)*(u8 (*)[6])(s32)&whole_frame[48], (u32)&whole_frame[116], (u32)&whole_frame[124], (u32)&whole_frame[156], (u32)&whole_frame[132], (u32)&whole_frame[148], (u32)&whole_frame[140], (u32)&whole_frame[36], (u32)&whole_frame[20], (u32)&whole_frame[80], (u32)&whole_frame[60], (u32)&whole_frame[114], (u32)&whole_frame[76], (u32)&whole_frame[128], (u32)&whole_frame[120], (u32)&whole_frame[72], (u32)&whole_frame[68], (u32)&whole_frame[64], (u32)&whole_frame[160]);
+                        ((Guio *)(value_16 + (s32)shared_buffer))->get_widget_properties((u32)*(u8 (*)[6])(s32)&whole_frame[48], (u32)&whole_frame[116], (u32)&whole_frame[124], (u32)&whole_frame[156], (u32)&whole_frame[132], (u32)&whole_frame[148], (u32)&whole_frame[140], (u32)&whole_frame[36], (u32)&whole_frame[20], (u32)&whole_frame[80], (u32)&whole_frame[60], (u32)&whole_frame[114], (u32)&whole_frame[76], (u32)&whole_frame[128], (u32)&whole_frame[120], (u32)&whole_frame[72], (u32)&whole_frame[68], (u32)&whole_frame[64], (u32)&whole_frame[160]);
                         whole_frame_5 = (char *)*(s32 *)&whole_frame[128];
                         *(s32 *)&whole_frame[24] = *(s32 *)&whole_frame[116];
                         *(s32 *)&whole_frame[32] = *(s32 *)&whole_frame[124];
@@ -3375,10 +3373,10 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         *(s32 *)&whole_frame[28] = *(s32 *)&whole_frame[132];
                         *(s8 *)&whole_frame[7] = *(s8 *)&whole_frame[148];
                         *(s32 *)*(u8 (*)[7])(s32)&whole_frame[84] = *(s32 *)&whole_frame[140];
-                        s32 shared_buffer_2 = shared_buffer;
+                        Row475202 *shared_buffer_2 = shared_buffer;
                         *(s8 *)&whole_frame[5] = *(s8 *)&whole_frame[114];
                         *(s32 *)*(u8 (*)[12])(s32)&whole_frame[92] = *(s32 *)&whole_frame[120];
-                        *(s32 *)&whole_frame[56] = *(s32 *)(value_16 + shared_buffer_2 + 88);
+                        *(s32 *)&whole_frame[56] = *(s32 *)(value_16 + (s32)shared_buffer_2 + 88);
                         if (whole_frame_5 != 0) {
                             strcpy((char *)(s8 *)*(u8 (*)[256])(s32)&whole_frame[1012], whole_frame_5);
                         } else {
@@ -3789,7 +3787,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                     *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8) = value_6;
                 } while ((s16)value_6 < new_widget_count);
             }
-            *(s16 *)(shared_buffer + 0x74040) = this->widget_count;
+            shared_buffer->field_74040 = this->widget_count;
             memcpy((s32 *)shared_buffer, (s32 *)((s32)this + 0xba95e), this->widget_count * 396);
             if (this->is_local_only != 0) {
                 send_reply_byte(network, player, 3);
@@ -4885,17 +4883,14 @@ void localise_data_path(char *path, s32 check_media)
 {
     char text[260];
     char *result;
-    s8 character;
     s8 *count;
     char *count_2;
     char *folder_match;
     s8 *count_3;
-    s8 value_2;
     s8 *count_4;
     char *count_5;
     char *text_3;
     s8 *count_6;
-    s8 value_3;
     s8 *count_7;
     char *count_8;
     char *text_4;
@@ -4912,7 +4907,7 @@ void localise_data_path(char *path, s32 check_media)
                         text_4 = (char *)here::fn_00945a60((s32)count_8, (u32)pictures_folder_name);
                     } while (text_4 != 0);
                     if (count_8 != path) {
-                        value_3 = count_8[1];
+                        s8 value_3 = count_8[1];
                         count_8++;
                         count_7 = (s8 *)(count_8 + 1);
                         text[0] = value_3;
@@ -4941,7 +4936,7 @@ void localise_data_path(char *path, s32 check_media)
                         text_3 = (char *)here::fn_00945a60((s32)count_5, (u32)sounds_folder_name);
                     } while (text_3 != 0);
                     if (count_5 != path) {
-                        value_2 = count_5[1];
+                        s8 value_2 = count_5[1];
                         count_5++;
                         count_4 = (s8 *)(count_5 + 1);
                         text[0] = value_2;
@@ -4970,7 +4965,7 @@ void localise_data_path(char *path, s32 check_media)
                     folder_match = (char *)here::fn_00945a60((s32)count_2, (u32)data_folder_name);
                 } while (folder_match != 0);
                 if (count_2 != path) {
-                    character = count_2[1];
+                    s8 character = count_2[1];
                     count_2++;
                     count = (s8 *)(count_2 + 1);
                     text[0] = character;

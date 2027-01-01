@@ -1090,7 +1090,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                     } else {
                                                         value_49 = value_48;
                                                         if (value_48 == 0) {
-                                                            format_record_name((s32)officials + teams->referee_index * 43, frame.out_name_2, 200, 5);
+                                                            format_record_name((s32)&((OfficialListEntry *)officials)[teams->referee_index], frame.out_name_2, 200, 5);
                                                             format_text(commentary_line_buffer, referee_title_format, frame.out_name_2);
                                                             goto go_on_2;
                                                         }
@@ -1100,7 +1100,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                         goto go_on_3;
                                                     }
                                                 go_on:;
-                                                    format_record_name((s32)officials + teams->referee_index * 43, frame.out_name_2, 200, 1);
+                                                    format_record_name((s32)&((OfficialListEntry *)officials)[teams->referee_index], frame.out_name_2, 200, 1);
                                                     format_text(commentary_line_buffer, commentary_format_3, frame.out_name_2);
                                                 go_on_2:;
                                                 go_on_3:;
@@ -1123,7 +1123,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                     } else {
                                                         value_47 = value_46;
                                                         if (value_46 == 0) {
-                                                            format_record_name((s32)officials + teams->referee_index * 43, frame.out_name, 200, 5);
+                                                            format_record_name((s32)&((OfficialListEntry *)officials)[teams->referee_index], frame.out_name, 200, 5);
                                                             format_text(commentary_line_buffer, referee_title_format, frame.out_name);
                                                             goto go_on_5;
                                                         }
@@ -1133,7 +1133,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                         goto go_on_6;
                                                     }
                                                 go_on_4:;
-                                                    format_record_name((s32)officials + teams->referee_index * 43, frame.out_name, 200, 1);
+                                                    format_record_name((s32)&((OfficialListEntry *)officials)[teams->referee_index], frame.out_name, 200, 1);
                                                     format_text(commentary_line_buffer, commentary_format_3, frame.out_name);
                                                 go_on_5:;
                                                 go_on_6:;
@@ -1141,7 +1141,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                     goto otherwise_4;
                                                 }
                                                 format_text((char *)((u32)frame.text_2 + count), commentary_format);
-                                                goto otherwise_2;
+                                                goto otherwise_4;
                                             }
                                             goto otherwise_3;
                                         case 0:
@@ -1288,8 +1288,6 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                     otherwise:;
                                         *(s16 *)frame.text = yellow_colour_2;
                                         *(s8 *)((u32)frame.text_2 + count) = 0;
-                                        goto otherwise_4;
-                                    otherwise_2:;
                                         goto otherwise_4;
                                     otherwise_3:;
                                         yellow_colour_2 = red_colour;
@@ -1833,7 +1831,7 @@ char *MatchEvents::format_commentary_text(CommentaryEvent *record, TacticsScreen
                                         } else {
                                             value_26 = value_25;
                                             if (value_25 == 0) {
-                                                format_record_name((s32)officials + teams->referee_index * 43, (char *)whole_frame, 200, 5);
+                                                format_record_name((s32)&((OfficialListEntry *)officials)[teams->referee_index], (char *)whole_frame, 200, 5);
                                                 whole_frame_2 = (u32)whole_frame;
                                                 goto otherwise;
                                             }
@@ -1843,7 +1841,7 @@ char *MatchEvents::format_commentary_text(CommentaryEvent *record, TacticsScreen
                                             goto go_on_6;
                                         }
                                     go_on_3:;
-                                        format_record_name((s32)officials + teams->referee_index * 43, (char *)whole_frame, 200, 1);
+                                        format_record_name((s32)&((OfficialListEntry *)officials)[teams->referee_index], (char *)whole_frame, 200, 1);
                                         format_text(commentary_line_buffer, commentary_format_3, whole_frame);
                                         goto go_on_5;
                                     }
@@ -1863,7 +1861,7 @@ char *MatchEvents::format_commentary_text(CommentaryEvent *record, TacticsScreen
                                         } else {
                                             value_24 = value_23;
                                             if (value_23 == 0) {
-                                                format_record_name((s32)officials + teams->referee_index * 43, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[200], 200, 5);
+                                                format_record_name((s32)&((OfficialListEntry *)officials)[teams->referee_index], (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[200], 200, 5);
                                                 whole_frame_2 = (u32)*(u8 (*)[200])(s32)&whole_frame[200];
                                                 goto otherwise;
                                             }
@@ -1873,7 +1871,7 @@ char *MatchEvents::format_commentary_text(CommentaryEvent *record, TacticsScreen
                                             goto go_on_6;
                                         }
                                     go_on_4:;
-                                        format_record_name((s32)officials + teams->referee_index * 43, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[200], 200, 1);
+                                        format_record_name((s32)&((OfficialListEntry *)officials)[teams->referee_index], (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[200], 200, 1);
                                         format_text(commentary_line_buffer, commentary_format_3, (u32)*(u8 (*)[200])(s32)&whole_frame[200]);
                                         goto go_on_5;
                                     }
@@ -2079,7 +2077,7 @@ namespace here {
     s32 fn_00946aae(s32) throw();
 }
 
-u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
+u8 MatchEvents::save_highlight_events(Block48 *highlight, s8 is_human)
 {
     struct Frame {
         s32 count;
@@ -2169,10 +2167,10 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
         fn_00946a22((s32)file, 0, 2);
         value_6 = here::fn_00946aae((s32)file);
         event_count = frame.value_2;
-        *(s32 *)highlight = value_6;
-        *(s32 *)(highlight + 4) = this->highlight_count;
-        *(s32 *)(highlight + 8) = event_count;
-        *(s8 *)(highlight + 12) = is_human;
+        highlight->field_0 = value_6;
+        highlight->field_4 = this->highlight_count;
+        highlight->field_8 = event_count;
+        highlight->field_c = is_human;
         result = write_file((s32)this + 1824, 14, this->highlight_count, file) > 0;
         frame.count++;
         fn_00946a22((s32)file, 8, 0);
@@ -2187,7 +2185,7 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
 #include "game.h"
 #pragma pack(1)
 
-u8 MatchEvents::load_highlight_events(s32 highlight)
+u8 MatchEvents::load_highlight_events(Block48 *highlight)
 {
     struct Frame {
         s32 value;
@@ -2200,7 +2198,7 @@ u8 MatchEvents::load_highlight_events(s32 highlight)
     char *file_name;
     frame.value = 0;
     if (highlight != 0) {
-        if (*(s8 *)(highlight + 12) != 0) {
+        if (highlight->field_c != 0) {
             file_name = g_00a15a8c;
             other_file_name = g_00a15a78;
         } else {
@@ -2215,12 +2213,12 @@ u8 MatchEvents::load_highlight_events(s32 highlight)
                 REPORT_ERROR(match_events_source, 3062);
                 return 0;
             }
-            if (frame.value_2 != *(s32 *)(highlight + 8)) {
+            if (frame.value_2 != highlight->field_8) {
                 close_file((s32)file);
             } else {
-                fn_00946a22((s32)file, *(s32 *)highlight, 0);
-                result = read_file((s32)this + 1824, 14, *(s32 *)(highlight + 4), file) > 0;
-                this->highlight_count = *(s16 *)(highlight + 4);
+                fn_00946a22((s32)file, highlight->field_0, 0);
+                result = read_file((s32)this + 1824, 14, highlight->field_4, file) > 0;
+                this->highlight_count = *(s16 *)((s32)highlight + 4);
                 close_file((s32)file);
                 return result;
             }
@@ -2233,12 +2231,12 @@ u8 MatchEvents::load_highlight_events(s32 highlight)
                 REPORT_ERROR(match_events_source, 3089);
                 return 0;
             }
-            if (frame.value_2 != *(s32 *)(highlight + 8)) {
+            if (frame.value_2 != highlight->field_8) {
                 close_file((s32)file);
             } else {
-                fn_00946a22((s32)file, *(s32 *)highlight, 0);
-                result = read_file((s32)this + 1824, 14, *(s32 *)(highlight + 4), file) > 0;
-                this->highlight_count = *(s16 *)(highlight + 4);
+                fn_00946a22((s32)file, highlight->field_0, 0);
+                result = read_file((s32)this + 1824, 14, highlight->field_4, file) > 0;
+                this->highlight_count = *(s16 *)((s32)highlight + 4);
                 close_file((s32)file);
                 return result;
             }
@@ -2260,7 +2258,7 @@ void load_commentary_config()
 {
     u8 whole_frame[1536];
     s32 file;
-    s32 value;
+    Row18_48 *value;
     s32 drive;
     s32 arguments;
     s32 event_index;
@@ -2902,34 +2900,34 @@ void load_commentary_config()
             } while ((s8)(*(s8 *)(file + 12) & 16) == 0);
         }
         drive = 0;
-        value = (u32)commentary_line_tables;
+        value = (Row18_48 *)commentary_line_tables;
         arguments = 0;
         do {
-            if (*(s32 *)value != drive) {
-                *(s32 *)(value + 6) = *(s32 *)(value + 6) * 10;
+            if (value->field_0 != drive) {
+                value->field_6 = value->field_6 * 10;
                 value_2 = drive;
-                if (*(s16 *)(value + 4) > (s16)drive) {
+                if (value->field_4 > (s16)drive) {
                     value_2 = drive;
                     count = drive;
                     do {
                         value_3 = drive + 272;
-                        *(s16 *)(value_3 + *(s32 *)value - 272) = *(s32 *)(value + 6) / *(s16 *)(drive + *(s32 *)value);
-                        value_2 += *(s16 *)(*(s32 *)value + value_3 - 272);
+                        *(s16 *)(value_3 + value->field_0 - 272) = value->field_6 / *(s16 *)(drive + value->field_0);
+                        value_2 += *(s16 *)(value->field_0 + value_3 - 272);
                         count++;
                         drive = value_3;
-                    } while (count < *(s16 *)(value + 4));
+                    } while (count < value->field_4);
                     drive = 0;
                 }
-                *(s32 *)(value + 6) = value_2;
+                value->field_6 = value_2;
             } else {
-                *(s32 *)value = (u32)match_events_sentinel;
-                *(s16 *)(value + 4) = 1;
+                value->field_0 = (u32)match_events_sentinel;
+                value->field_4 = 1;
                 print_to_text(text_buffer, g_00a15b38, arguments);
                 REPORT_ERROR(match_events_source, 3654);
             }
-            value += 18;
+            value++;
             arguments++;
-        } while (value < (s32)g_00b6b72a);
+        } while ((s32)value < (s32)g_00b6b72a);
         close_file(file);
         return;
     otherwise:;

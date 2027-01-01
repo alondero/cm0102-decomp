@@ -355,7 +355,7 @@ void fn_007daf50(Club_ *person, void *club, Item_ *offence)
 }
 
 // fn_007db100 exact
-RbArgentina *RbArgentina::construct_argentina_rules(u32 input)
+RbArgentina *RbArgentina::construct_argentina_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
@@ -442,7 +442,7 @@ void RbArgentina::get_argentina_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007db360 exact
-RbArgentina *RbArgentina::construct_asia_rules(u32 input)
+RbArgentina *RbArgentina::construct_asia_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

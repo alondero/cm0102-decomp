@@ -187,7 +187,7 @@ s16 draw_file_dialog()
     }
     page_value_3 = screens.get_page_value(14);
     if (table_3 != -1) {
-        ((Area *)(page_displays[current_page].display + table_3 * 3057 + 4))->set_scroll_line(page_value_3);
+        ((Area *)((s32)page_displays[current_page].display + table_3 * 3057 + 4))->set_scroll_line(page_value_3);
     }
     screens.set_page_value(15, table_3, 0);
     if (page_value_2 != 0) {
@@ -359,7 +359,7 @@ s32 handle_file_dialog(s32 button)
     } else if ((s16)button != -1) {
         screens.set_page_value(14, screens.get_selected_row(screens.get_page_value(15)), 0);
     }
-    button_value = (s16)button != -1 ? *(s32 *)(page_displays[current_page].display + (s16)button * 396 + 0xba966) : 0;
+    button_value = (s16)button != -1 ? page_displays[current_page].display[(s16)button + 1929].field_17a : 0;
     action = button_value;
     if ((s16)button_value == 0) {
         action = fallback_widget_id;
@@ -423,7 +423,7 @@ s32 handle_file_dialog(s32 button)
         if (action == 2) {
             page_value_15 = (char *)screens.get_page_value(7);
             if ((s16)button != -1) {
-                button_text = (char *)(page_displays[current_page].display + (s16)button * 396 + 0xba9de);
+                button_text = (char *)((s32)&page_displays[current_page].display[(s16)button] + 0xba9de);
             } else {
                 button_text = 0;
             }

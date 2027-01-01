@@ -1066,9 +1066,9 @@ __forceinline void add(T *self, s32 record, s32 message)
     if (record == 0 || message == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::fn_00944cff((u32)(((((u8 *)&staff_records_source)))), 0, 0, (s32)file_name, (s32)file_type);
-        here::fn_00944c9f((u32)(((((u8 *)&message_text)))), (u32)(((((u8 *)&error_format)))), here::fn_0090d130(), file_name, file_type, 4112);
-        here::fn_005e8290((u32)(((((u8 *)&error_title)))), (u32)(((((u8 *)&message_text)))), 0);
+        here::fn_00944cff((u32)((((((u8 *)&staff_records_source))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::fn_00944c9f((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::fn_0090d130(), file_name, file_type, 4112);
+        here::fn_005e8290((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
         *(s32 *)&left_button_down = 0;
         return;
     }
@@ -2733,9 +2733,9 @@ __forceinline void add(T *self, s32 record, s32 message)
     if (record == 0 || message == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::fn_00944cff((u32)(((((u8 *)&staff_records_source)))), 0, 0, (s32)file_name, (s32)file_type);
-        here::fn_00944c9f((u32)(((((u8 *)&message_text)))), (u32)(((((u8 *)&error_format)))), here::fn_0090d130(), file_name, file_type, 4112);
-        here::fn_005e8290((u32)(((((u8 *)&error_title)))), (u32)(((((u8 *)&message_text)))), 0);
+        here::fn_00944cff((u32)((((((u8 *)&staff_records_source))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::fn_00944c9f((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::fn_0090d130(), file_name, file_type, 4112);
+        here::fn_005e8290((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
         *(s32 *)&left_button_down = 0;
         return;
     }

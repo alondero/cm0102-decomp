@@ -140,19 +140,19 @@ fn_006331c0::~fn_006331c0()
 {
     Cup *self = (Cup *)this;
     char *child;
-    u32 pointer = (u32)self->entrants;
+    CupTie *pointer = (CupTie *)self->entrants;
     if (pointer != 0) {
-        free_memory(pointer);
+        free_memory((s32)pointer);
     }
-    pointer = (u32)self->round_table;
+    pointer = (CupTie *)self->round_table;
     if (pointer != 0) {
-        free_memory(pointer);
+        free_memory((s32)pointer);
     }
     if (self->round_ties != 0) {
         for (s32 index = 0; index < self->round_count; ++index) {
-            pointer = ((u32 *)self->round_ties)[index];
+            pointer = (CupTie *)((u32 *)self->round_ties)[index];
             if (pointer != 0) {
-                free_memory(pointer);
+                free_memory((s32)pointer);
             }
         }
         free_memory((u32)self->round_ties);

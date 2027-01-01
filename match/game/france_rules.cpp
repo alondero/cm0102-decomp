@@ -215,7 +215,7 @@ s32 ItalyRules::check_italy_loan(ContractOffer *record, Club *club, Date *date, 
             if (*(s8 *)(deadline_flag + 1) != 1) {
                 return can_complete_offer(record, club, date, reason);
             }
-            counts = (s8 *)(club->id * 16 + *(s32 *)(*(s32 *)&all_transfers + 2332));
+            counts = (s8 *)(club->id * 16 + (s32)all_transfers->club_transfer_table);
             if (club == own_club) {
                 if (record->exchange_count != 0) {
                     if (counts[1] + 1 > 1) {

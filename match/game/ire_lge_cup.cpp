@@ -215,11 +215,11 @@ Row65_134 *IreLgeCup::get_round_schedule(s8 stage, s32 count_out, s32 extra_out,
             return 0;
         }
         set_round_date((s32)rounds, 0, 20, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 24, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 27, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage == 7) {
@@ -751,7 +751,7 @@ u32 League::collect_cup_entrants()
                     club_count_2 = 0;
                     if (club_count > 0) {
                         while (1) {
-                            if (clubs_2->division != 0 && (s32)clubs_2->nation == *(s32 *)&nations + REPUBLIC_OF_IRELAND * 290) {
+                            if (clubs_2->division != 0 && clubs_2->nation == &nations[REPUBLIC_OF_IRELAND]) {
                                 club = (Club **)entry_list;
                                 for (entrant_count = 0; entrant_count < (s32)this->entrant_count; entrant_count++, club++) {
                                     if (*club == clubs_2) {

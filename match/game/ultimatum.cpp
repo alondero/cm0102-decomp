@@ -55,7 +55,7 @@ u32 T::send_europe_qualifiers_news()
                     ((NewsObject *)&o_frame)->set_value(v9, -1);
                     ((NewsObject *)&o_frame)->set_value((s8)(v8 + 10), -1);
                     ((NewsObject *)&o_frame)->set_value((s8)(v7 + 20), -1);
-                    ((NewsObject *)(T *)news_manager)->send_to_nation_clubs((char *)&o_frame, v4);
+                    news_manager->send_to_nation_clubs((char *)&o_frame, v4);
                     v9 = 0;
                     v8 = 0;
                     v7 = 0;
@@ -81,7 +81,7 @@ u32 T::send_europe_qualifiers_news()
             ((NewsObject *)&o_frame)->set_value(v9, -1);
             ((NewsObject *)&o_frame)->set_value((s8)(v8 + 10), -1);
             ((NewsObject *)&o_frame)->set_value((s8)(v7 + 20), -1);
-            v1 = ((NewsObject *)(T *)news_manager)->send_to_nation_clubs((char *)&o_frame, v4);
+            v1 = news_manager->send_to_nation_clubs((char *)&o_frame, v4);
         }
     }
     return (u32)v1;

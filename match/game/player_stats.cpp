@@ -819,7 +819,7 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
     s32 player_index;
     s32 competition_id_2;
     s8 value_10;
-    s32 competition_object;
+    League *competition_object;
     Club *team_id;
     s32 fixture_competition;
     side = 0;
@@ -851,13 +851,13 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
             } else {
                 team_id = fixture->away_club;
             }
-            if (((Friendly *)(T *)*(s32 *)&friendly_manager)->is_friendly_club_valid(fixture->competition) != 0) {
+            if (friendly_manager->is_friendly_club_valid(fixture->competition) != 0) {
                 stats_type = is_human_club(fixture->home_club) != 0 ? 5 : 1;
             } else {
                 fixture_competition = fixture->competition->id;
                 if (fixture_competition != RESERVE && fixture_competition != UNDER_21_INTERNATIONAL && fixture_competition != _B_INTERNATIONAL && (team_id != fixture->home_club || fixture->field_40 != 0) && (team_id != fixture->away_club || fixture->field_41 != 0)) {
                     competition_id_2 = fixture->fixture_type;
-                    competition_object = *(s32 *)(*(s32 *)&competition_objects + competition_id_2 * 4);
+                    competition_object = (League *)*(s32 *)((s32)competition_objects + competition_id_2 * 4);
                     if (competition_object == 0) {
                         {
                             char file_name_2[256];
@@ -871,7 +871,7 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                         left_button_down = 0;
                         stats_type = 2;
                     } else {
-                        value_10 = *(s8 *)(competition_object + 66);
+                        value_10 = competition_object->field_42;
                         if (value_10 == 4) {
                             stats_type = 5;
                         } else if (value_10 == 2) {
@@ -902,7 +902,7 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                 if (person_id != -1) {
                     player_index = entry->club_id;
                     if (player_index != -1) {
-                        person = (Person *)(*(s32 *)&persons + person_id * 110);
+                        person = &persons[person_id];
                         if (person != 0 && person->id >= person_count) {
                             value = side;
                         } else {
@@ -1610,7 +1610,6 @@ u32 PlayerStats2::format_stat_value(PlayerStatTotals *stats, s8 column, char *ou
     u8 value_15;
     u8 value_16;
     u8 substitute_apps;
-    u32 column_index;
     char *empty_text_2;
     if (out_text != 0 && size >= 51) {
         empty_text_2 = dash_text;
@@ -1624,7 +1623,7 @@ u32 PlayerStats2::format_stat_value(PlayerStatTotals *stats, s8 column, char *ou
                 return 0;
             }
         }
-        column_index = column - 1;
+        u32 column_index = column - 1;
         switch ((s32)column_index) {
         case 0:
             substitute_apps = stats->field_1;
@@ -1853,13 +1852,10 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
         u8 unused_2[264];
     } frame;
     s16 shots;
-    s32 value;
     s32 minutes;
     double amount;
     s16 passes;
     s32 appearances;
-    s32 value_3;
-    s32 value_4;
     s32 value_5;
     s32 value_6;
     s32 value_7;
@@ -1874,7 +1870,6 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
     s32 value_15;
     s32 apps;
     s32 substitute_apps;
-    u32 value_16;
     char *empty_text_2;
     if (out_text != 0 && size >= 51) {
         empty_text_2 = dash_text;
@@ -1882,14 +1877,14 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
             empty_text_2 = empty_stat_text;
         }
         strcpy(out_text, empty_text_2);
-        value = 0;
+        s32 value = 0;
         if (stats == 0) {
             {
                 REPORT_ERROR(player_stats_source, 2372);
                 return 0;
             }
         }
-        value_16 = column - 1;
+        u32 value_16 = column - 1;
         switch ((s32)value_16) {
         case 0:
             substitute_apps = stats->field_4;
@@ -2037,12 +2032,12 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
             appearances = stats->appearance_count;
             if (appearances != 0) {
                 if (show_total != 0) {
-                    value_4 = stats->field_38;
+                    s32 value_4 = stats->field_38;
                     frame.values[0] = 0;
                     print_to_text(out_text, g_00a784b4, (double)value_4 / (double)appearances, appearances);
                     return 1;
                 }
-                value_3 = stats->field_38;
+                s32 value_3 = stats->field_38;
                 frame.values[0] = 0;
                 print_to_text(out_text, decimal_format, (double)value_3 / (double)appearances);
                 return 1;
@@ -3680,49 +3675,49 @@ u32 T::clear_player_stats(s32 person)
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    s32 record = player_data->id * 39 + (s32)((PlayerStats *)this)->season_records;
-    s32 value = *(s32 *)record;
+    Block220 *record = (Block220 *)(player_data->id * 39 + (s32)((PlayerStats *)this)->season_records);
+    s32 value = record->field_0;
     if (value != -1) {
         *(s16 *)(value * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        *(s32 *)record = -1;
+        record->field_0 = -1;
     }
-    s32 value_2 = *(s32 *)(record + 4);
+    s32 value_2 = record->field_4;
     if (value_2 != -1) {
         *(s16 *)(value_2 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        *(s32 *)(record + 4) = -1;
+        record->field_4 = -1;
     }
-    s32 value_3 = *(s32 *)(record + 8);
+    s32 value_3 = record->field_8;
     if (value_3 != -1) {
         *(s16 *)(value_3 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        *(s32 *)(record + 8) = -1;
+        record->field_8 = -1;
     }
-    s32 value_4 = *(s32 *)(record + 12);
+    s32 value_4 = record->field_c;
     if (value_4 != -1) {
         *(s16 *)(value_4 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        *(s32 *)(record + 12) = -1;
+        record->field_c = -1;
     }
-    s32 value_5 = *(s32 *)(record + 16);
+    s32 value_5 = record->field_10;
     if (value_5 != -1) {
         *(s16 *)(value_5 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        *(s32 *)(record + 16) = -1;
+        record->field_10 = -1;
     }
-    s32 value_6 = *(s32 *)(record + 20);
+    s32 value_6 = record->field_14;
     if (value_6 != -1) {
         *(s16 *)(value_6 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        *(s32 *)(record + 20) = -1;
+        record->field_14 = -1;
     }
-    *(s16 *)(record + 32) = 0;
-    *(s16 *)(record + 34) = 0;
-    *(s8 *)(record + 38) = 0;
-    *(s8 *)(record + 37) = 0;
-    *(s8 *)(record + 36) = 0;
-    return ((T *)((PlayerStats *)this)->season_history_file)->fn_0058f110(record + 24, record + 28);
+    record->field_20 = 0;
+    record->field_22 = 0;
+    record->field_26 = 0;
+    record->field_25 = 0;
+    record->field_24 = 0;
+    return ((T *)((PlayerStats *)this)->season_history_file)->fn_0058f110((s32)&record->field_18, (s32)&record->field_1c);
 }
 
 // fn_007c6830 exact

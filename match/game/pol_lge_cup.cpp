@@ -137,20 +137,20 @@ fn_007ca6d0::~fn_007ca6d0()
 {
     void *self = (void *)this;
     char *edi_val;
-    u32 entrants_ptr = (u32)((Cup *)self)->entrants;
+    CupTie *entrants_ptr = (CupTie *)((Cup *)self)->entrants;
     if (entrants_ptr != 0) {
-        free_memory(entrants_ptr);
+        free_memory((s32)entrants_ptr);
     }
-    entrants_ptr = (u32)((Cup *)self)->round_table;
+    entrants_ptr = (CupTie *)((Cup *)self)->round_table;
     if (entrants_ptr != 0) {
-        free_memory(entrants_ptr);
+        free_memory((s32)entrants_ptr);
     }
-    entrants_ptr = (u32)((Cup *)self)->round_ties;
+    entrants_ptr = (CupTie *)((Cup *)self)->round_ties;
     if (entrants_ptr != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            entrants_ptr = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            entrants_ptr = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (entrants_ptr != 0) {
-                free_memory(entrants_ptr);
+                free_memory((s32)entrants_ptr);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);

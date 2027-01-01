@@ -58,7 +58,7 @@ s32 T::construct_human_managers(s32 save_file)
         } else {
             memset((s32 *)drive, 0, ((HumanManager *)this)->manager_count * 0xa6ef);
             for (s32 i = 0; i < ((HumanManager *)this)->manager_count; i++) {
-                ((HumanManager *)this)->reset_manager_record((Person *)&((R110 *)(s32)persons)[person_count - i - 1]);
+                ((HumanManager *)this)->reset_manager_record((Person *)&((R110 *)persons)[person_count - i - 1]);
             }
             ((HumanManager *)this)->absence_count = 0;
             ((HumanManager *)this)->holiday_count = 0;
@@ -75,9 +75,9 @@ struct fn_005fb690 { fn_005fb720_005a53c0 m_0[5]; u8 gap_9a01[0x8]; Search m_9a0
 
 fn_005fb690::fn_005fb690()
 {
-    s32 self = (s32)this;
+    Row475202 *self = (Row475202 *)this;
     u8 frame[4];
-    ((ClubScreens2 *)(self + 0xa6d4))->construct();
+    ((ClubScreens2 *)((s32)self + 0xa6d4))->construct();
 }
 
 // fn_005fb700 exact
@@ -651,10 +651,10 @@ u32 T::get_recent_file(s8 index, s32 out, s32 size, s32 strip_folder, s32 person
     char *stored_path;
     char *recent_path;
     if (out != 0 && size >= 260) {
-        *(s8 *)out = 0;
+        ((Row475202 *)out)->field_0 = 0;
         if (index >= 0 && index <= 3) {
             if (person == 0) {
-                person = page_managers[current_page].field_0;
+                person = (s32)page_managers[current_page].field_0;
                 if (person == 0) {
                     {
                         {
@@ -1713,10 +1713,10 @@ u32 T::clear_stale_pending_fixtures()
 }
 
 // fn_005fe950 exact
-ClubScreens2 *HumanManager::get_screen_settings(Club *person)
+ClubScreens2 *HumanManager::get_screen_settings(Row475202 *person)
 {
     if (person == 0) {
-        person = (Club *)page_managers[current_page].field_0;
+        person = page_managers[current_page].field_0;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1731,7 +1731,7 @@ ClubScreens2 *HumanManager::get_screen_settings(Club *person)
             return 0;
         }
     }
-    s32 manager_index = person->id - person_count + 16;
+    s32 manager_index = ((Club *)person)->id - person_count + 16;
     if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
         return (ClubScreens2 *)((s32)&this->manager_records[manager_index] + 0xa6d4);
     }
@@ -1910,10 +1910,10 @@ s32 HumanManager::load_managers_from_save(char *save_file)
         flush_buffered((u32)text);
     } else {
         s32 value_10 = *(s32 *)out_4;
-        s32 value_11 = (u32)new fn_005fb690_005fb700[value_10];
+        Row475202 *value_11 = (Row475202 *)new fn_005fb690_005fb700[value_10];
         left_button_down_2 = 0;
-        *self = value_11;
-        if (value_11 == left_button_down_2) {
+        *self = (s32)value_11;
+        if ((s32)value_11 == left_button_down_2) {
             REPORT_ERROR(human_manager_source, 2112);
             flush_buffered((u32)text);
         } else {
@@ -1963,9 +1963,9 @@ s32 HumanManager::load_managers_from_save(char *save_file)
                     if (formation->tactic_flags < 0x8000) {
                         formation->set_tactic_flag(0x20000);
                     }
-                    s32 value_22 = *self;
-                    s32 value_23 = left_button_down_2 + value_22;
-                    if (*(s32 *)(left_button_down_2 + value_22 + 0x2451) < 0x8000) {
+                    Row475202 *value_22 = (Row475202 *)*self;
+                    s32 value_23 = left_button_down_2 + (s32)value_22;
+                    if (*(s32 *)(left_button_down_2 + (s32)value_22 + 0x2451) < 0x8000) {
                         ((Formation *)(value_23 + 0x1ecd))->set_tactic_flag(0x20000);
                     }
                     read_buffered((char *)(left_button_down_2 + *self + 0x9a01), 4, 1, (ZipArchive *)*(s32 *)text);
@@ -2010,9 +2010,9 @@ s32 HumanManager::load_managers_from_save(char *save_file)
                         return result;
                     }
                     *(s32 *)(left_button_down_2 + *self + 0xa6e7) = *(s32 *)(left_button_down_2 + *self + 0xa6eb);
-                    s32 value_27 = *self;
-                    s32 value_28 = *(s32 *)(left_button_down_2 + value_27 + 0xa6e7);
-                    s32 value_29 = left_button_down_2 + value_27;
+                    Row475202 *value_27 = (Row475202 *)*self;
+                    s32 value_28 = *(s32 *)(left_button_down_2 + (s32)value_27 + 0xa6e7);
+                    s32 value_29 = left_button_down_2 + (s32)value_27;
                     if (value_28 != 0) {
                         *(s32 *)(left_button_down_2 + *self + 0xa6e3) = allocate(value_28 * 30);
                         s32 value_30 = *self + left_button_down_2;
@@ -2046,9 +2046,9 @@ s32 HumanManager::load_managers_from_save(char *save_file)
                 do {
                     *(s32 *)(value_32 + *self + 0x9a59) = left_button_down_2;
                     *(s32 *)(value_32 + *self + 0x9a5d) = left_button_down_2;
-                    s32 value_33 = *self;
-                    pointer = (s32 *)(value_32 + value_33);
-                    if (*(s32 *)(value_32 + value_33 + 0x9ae8) != left_button_down_2) {
+                    Row475202 *value_33 = (Row475202 *)*self;
+                    pointer = (s32 *)(value_32 + (s32)value_33);
+                    if (*(s32 *)(value_32 + (s32)value_33 + 0x9ae8) != left_button_down_2) {
                         pointer[9914] = (s32)&competitions[pointer[9909]];
                         *(s32 *)(value_32 + *self + 0x9af0) = (s32)&clubs[*(s32 *)(value_32 + *self + 0x9ae0)];
                         *(s32 *)(*self + value_32 + 0x9af4) = (s32)&clubs[*(s32 *)(*self + value_32 + 0x9ae4)];
@@ -2288,7 +2288,7 @@ void T::add_player_note(s32 player, s32 value, s32 manager)
     char unused_2[256];
     if (player != 0) {
         if (manager == 0) {
-            manager = page_managers[current_page].field_0;
+            manager = (s32)page_managers[current_page].field_0;
             if (manager == 0) {
                 REPORT_ERROR(human_manager_source, 2483);
                 return;
@@ -2672,7 +2672,7 @@ void HumanManager::prune_squad_order()
     while (left != 0) {
         player_id = *entry;
         if (player_id != -1) {
-            player = (Person *)(*(s32 *)&persons + player_id * 110);
+            player = &persons[player_id];
             order_state = *(s8 *)(manager_offset + (s32)this->manager_records + 0x9a69);
             if (order_state != 0 && order_state != 1) {
                 if (order_state == 2) {

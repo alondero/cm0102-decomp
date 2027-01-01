@@ -1294,7 +1294,7 @@ u32 T::is_newest_page()
 {
     char file_type[256];
     char file_name[256];
-    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         split_path(scrman_source_2, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1486);
@@ -1304,7 +1304,7 @@ u32 T::is_newest_page()
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    return *(s32 *)(page + 504) == 0;
+    return page[126] == 0;
 }
 
 // fn_007fec60 exact
@@ -1343,7 +1343,7 @@ u32 T::is_page_modal()
 {
     char file_type[256];
     char file_name[256];
-    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         split_path(scrman_source_2, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1525);
@@ -1353,7 +1353,7 @@ u32 T::is_page_modal()
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    return *(s32 *)(page + 16);
+    return page[4];
 }
 
 // fn_007fedd0 exact
@@ -1366,7 +1366,7 @@ u32 T::has_page_enter_callback()
 {
     char file_type[256];
     char file_name[256];
-    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         split_path(scrman_source_2, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1544);
@@ -1376,7 +1376,7 @@ u32 T::has_page_enter_callback()
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    return *(s32 *)(page + 12) != 0;
+    return page[3] != 0;
 }
 
 // fn_007fee80 exact
@@ -1443,7 +1443,7 @@ extern "C" __declspec(noreturn) void fn_00945934(s32);
 
 u32 T::get_page_value(s32 index)
 {
-    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         {
             char file_type[256];
@@ -1460,7 +1460,7 @@ u32 T::get_page_value(s32 index)
         fn_00945934(-1);
     }
     if (index >= 0 && index <= 59) {
-        return *(s32 *)(page + index * 8 + 20);
+        return page[index * 2 + 5];
     }
     {
         char file_name_2[256];
@@ -1533,7 +1533,7 @@ u32 T::set_page_value(s32 index, s32 value, s32 kind)
     char unused_2[256];
     s32 result;
     s32 result_2;
-    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         REPORT_ERROR(scrman_source_2, 1754);
         shut_down_game();
@@ -1551,14 +1551,14 @@ u32 T::set_page_value(s32 index, s32 value, s32 kind)
         }
         return result;
     }
-    if (*(s32 *)(page + index * 8 + 24) != 0) {
-        delete_object(*(s32 *)(page + index * 8 + 20));
-        *(s32 *)(*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018) + index * 8 + 24) = 0;
+    if (page[index * 2 + 6] != 0) {
+        delete_object(page[index * 2 + 5]);
+        ((s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018))[index * 2 + 6] = 0;
     }
     if (value != 0 && kind != 0) {
         s32 length = strlen((char *)value) + 1;
-        *(s32 *)(*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018) + index * 8 + 20) = (s32)allocate_object(length);
-        s32 drive = *(s32 *)(*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018) + index * 8 + 20);
+        ((s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018))[index * 2 + 5] = (s32)allocate_object(length);
+        Row475202 *drive = (Row475202 *)((s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018))[index * 2 + 5];
         if (drive == 0) {
             {
                 char file_name_3[256];
@@ -1575,9 +1575,9 @@ u32 T::set_page_value(s32 index, s32 value, s32 kind)
         *(s32 *)(*(s32 *)(offset + (s32)this + 2018) + index * 8 + 24) = 1;
         return offset;
     }
-    *(s32 *)(*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018) + index * 8 + 20) = value;
+    ((s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018))[index * 2 + 5] = value;
     s16 seat = ((Scrman *)this)->current_seat;
-    *(s32 *)(*(s32 *)(seat * 768 + (s32)this + 2018) + index * 8 + 24) = 0;
+    ((s32 *)*(s32 *)(seat * 768 + (s32)this + 2018))[index * 2 + 6] = 0;
     return seat;
 }
 
@@ -1883,7 +1883,7 @@ s32 T::close_player_seat(s32 person, s16 seat)
         g_00b74c32 = 0;
         seat_modal_page_counts->field_0 = 0;
         g_00b74c38 = 0;
-        page_displays->display = (u32)g_00b77c94;
+        page_displays->display = (Row396 *)g_00b77c94;
         g_00b74c3e = 0;
         g_00b74c46 = -1;
         g_00b74c48 = 0;

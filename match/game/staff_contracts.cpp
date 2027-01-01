@@ -1327,14 +1327,14 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s32 sq
     double number_31;
     s8 loyalty_3;
     s8 ambition_2;
-    s32 value_118;
+    League *value_118;
     Competition *division;
     Club *club_7;
     s32 unused_6;
     s32 value_119;
     s32 value_120;
     double number_32;
-    s32 value_121;
+    League *value_121;
     Competition *division_2;
     s8 ambition_3;
     s32 value_122;
@@ -2286,8 +2286,8 @@ go_on_26:;
             if ((((double)value_3 + number_24 * 20.0) - (double)value_4) + (double)value_5 > (double)value_6 && club != 0) {
                 division_2 = club->division;
                 if (division_2 != 0) {
-                    value_121 = *(s32 *)((s32)competition_objects + division_2->id * 4);
-                    if (value_121 != 0 && *(s8 *)(value_121 + 67) == 2 && ((V98_0 *)value_121)->call() != 0) {
+                    value_121 = (League *)*(s32 *)((s32)competition_objects + division_2->id * 4);
+                    if (value_121 != 0 && value_121->stage_type == 2 && ((V98_0 *)value_121)->call() != 0) {
                         player_value_2 = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0);
                         value_44 = player_value_2 + (s32)(((double)player_value_2 * number_24) * 0.25);
                         value_119 = value_44;
@@ -2336,8 +2336,8 @@ go_on_26:;
             if (((double)value_9 + number_24 * 20.0) - (double)value_10 > (double)value_11 && club != 0) {
                 division = club->division;
                 if (division != 0) {
-                    value_118 = *(s32 *)((s32)competition_objects + division->id * 4);
-                    if (value_118 != 0 && *(s8 *)(value_118 + 67) == 2 && ((V9c_1 *)value_118)->call() != 0) {
+                    value_118 = (League *)*(s32 *)((s32)competition_objects + division->id * 4);
+                    if (value_118 != 0 && value_118->stage_type == 2 && ((V9c_1 *)value_118)->call() != 0) {
                         player_value_3 = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0);
                         value_44 = player_value_3 + (s32)(((double)player_value_3 * number_24) * -0.5);
                         value_117 = value_44;
@@ -5557,33 +5557,9 @@ void before() {}
 u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *terms)
 {
     Player *value;
-    s32 value_2;
     s32 result;
     double adjusted;
     float total;
-    double number;
-    s16 days_left;
-    s32 value_3;
-    double weekly_value;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 value_15;
-    double multiplier;
-    float years_left;
-    float age_factor;
-    s8 age;
-    s32 value_16;
-    s8 value_17;
-    s32 count;
     Club *club;
     Club *value_18;
     Club *club_2;
@@ -5591,35 +5567,13 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
     Club *club_3;
     Club *value_20;
     Club *value_21;
-    u32 count_2;
     s8 *count_3;
-    s16 world_reputation;
     Player *player;
-    s32 value_22;
-    s8 position_flags;
-    s32 value_23;
     Player *player_2;
-    s8 value_24;
-    s8 value_25;
     Person *value_26;
-    s8 value_27;
-    s32 value_28;
-    s8 value_29;
-    s32 value_30;
-    s8 value_31;
-    s8 value_32;
-    s8 value_33;
-    s16 value_34;
-    s32 value_35;
-    s8 value_36;
-    s32 value_37;
-    s8 value_38;
     Club *value_39;
-    s32 value_40;
     Competition *value_41;
-    s32 value_42;
     Person *value_43;
-    s32 value_44;
     Held25x2dt50 held25x2dt50;
     *(s8 *)((u8 *)&held25x2dt50 + 73) = 0;
     *(s32 *)((u8 *)&held25x2dt50 + 4) = -1;
@@ -5629,54 +5583,54 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
     *(s32 *)((u8 *)&held25x2dt50 + 64) = 0;
     *(s32 *)((u8 *)&held25x2dt50 + 69) = 0;
     *(s32 *)((u8 *)&held25x2dt50 + 8) = 0;
-    age_factor = 1.0;
+    float age_factor = 1.0;
     if (terms != 0) {
-        value_44 = terms->field_8;
+        s32 value_44 = terms->field_8;
         value_43 = terms->person_id;
         *(s32 *)((u8 *)&held25x2dt50 + 4) = (s32)terms->club_index;
-        value_42 = terms->field_10;
+        s32 value_42 = terms->field_10;
         *(s32 *)((u8 *)&held25x2dt50 + 8) = value_44;
         value_41 = terms->field_14;
         *(s32 *)&held25x2dt50 = (s32)value_43;
-        value_40 = terms->wage;
+        s32 value_40 = terms->wage;
         *(s32 *)((u8 *)&held25x2dt50 + 16) = value_42;
         value_39 = (Club *)*(s32 *)((s32)terms + 28);
         *(s32 *)((u8 *)&held25x2dt50 + 20) = (s32)value_41;
-        value_38 = terms->field_20;
+        s8 value_38 = terms->field_20;
         *(s32 *)((u8 *)&held25x2dt50 + 12) = value_40;
-        value_37 = terms->field_18;
+        s32 value_37 = terms->field_18;
         *(s32 *)((u8 *)&held25x2dt50 + 28) = (s32)value_39;
         *(s8 *)((u8 *)&held25x2dt50 + 32) = value_38;
         *(s32 *)((u8 *)&held25x2dt50 + 24) = value_37;
         *(s32 *)((u8 *)&held25x2dt50 + 33) = (s32)terms->field_21;
         ((ClubRecords2 *)((u8 *)&held25x2dt50 + 37))->copy_date((Date *)&terms->start_date);
         ((ClubRecords2 *)((u8 *)&held25x2dt50 + 45))->copy_date((Date *)&terms->expiry_date);
-        value_36 = terms->contract_type;
+        s8 value_36 = terms->contract_type;
         ((SBits0_6 *)((u8 *)&held25x2dt50 + 53))->field = value_36;
         ((SBits6_1 *)((u8 *)&held25x2dt50 + 53))->field = (u8)value_36 >> 6;
         *(s8 *)((u8 *)&held25x2dt50 + 58) = terms->field_3a;
-        value_32 = terms->field_3e;
+        s8 value_32 = terms->field_3e;
         ((Bits7_1 *)((u8 *)&held25x2dt50 + 53))->field = (u8)value_36 >> 7;
-        value_35 = terms->field_36;
-        value_34 = terms->field_3b;
+        s32 value_35 = terms->field_36;
+        s16 value_34 = terms->field_3b;
         *(s32 *)((u8 *)&held25x2dt50 + 54) = value_35;
-        value_33 = terms->happiness;
+        s8 value_33 = terms->happiness;
         *(s16 *)((u8 *)&held25x2dt50 + 59) = value_34;
-        value_31 = terms->field_3f;
+        s8 value_31 = terms->field_3f;
         *(s8 *)((u8 *)&held25x2dt50 + 61) = value_33;
-        value_30 = terms->concerns;
+        s32 value_30 = terms->concerns;
         *(s8 *)((u8 *)&held25x2dt50 + 62) = value_32;
-        value_29 = terms->mood;
+        s8 value_29 = terms->mood;
         *(s8 *)((u8 *)&held25x2dt50 + 63) = value_31;
-        value_28 = terms->field_45;
+        s32 value_28 = terms->field_45;
         *(s32 *)((u8 *)&held25x2dt50 + 64) = value_30;
-        value_27 = terms->field_49;
+        s8 value_27 = terms->field_49;
         *(s8 *)((u8 *)&held25x2dt50 + 68) = value_29;
         value_26 = terms->offer_id;
         *(s32 *)((u8 *)&held25x2dt50 + 69) = value_28;
-        value_25 = terms->flags;
+        s8 value_25 = terms->flags;
         *(s8 *)((u8 *)&held25x2dt50 + 73) = value_27;
-        value_24 = terms->squad_status;
+        s8 value_24 = terms->squad_status;
         *(s32 *)((u8 *)&held25x2dt50 + 74) = (s32)value_26;
         *(s8 *)((u8 *)&held25x2dt50 + 78) = value_25;
         ((Bits0_4 *)((u8 *)&held25x2dt50 + 79))->field = value_24;
@@ -5684,20 +5638,20 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
     } else {
         ((StaffContracts *)&held25x2dt50)->set_offer_terms(person, &clubs[(s32)this->club_index], -1, -1, 11, 0, 0);
     }
-    days_left = ((DbFiles *)&this->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word);
+    s16 days_left = ((DbFiles *)&this->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word);
     if (days_left < 7) {
         result = 0;
     } else {
-        age = *(s8 *)&person->year_of_birth;
+        s8 age = *(s8 *)&person->year_of_birth;
         player_2 = person->player;
-        weekly_value = (double)this->wage;
-        value_16 = 255;
+        double weekly_value = (double)this->wage;
+        s32 value_16 = 255;
         if (player_2 != 0) {
             weekly_value = (float)weekly_value;
-            position_flags = get_player_position_mask(player_2);
+            s8 position_flags = get_player_position_mask(player_2);
             if ((s8)(position_flags & 1) != 0) {
-                value_23 = this->field_18;
-                value_2 = value_23;
+                s32 value_23 = this->field_18;
+                s32 value_2 = value_23;
                 if (value_23 > -1) {
                     value_16 = 33;
                     weekly_value = (double)value_2 * 0.8 + weekly_value;
@@ -5708,52 +5662,52 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
                 value_16 = 255;
             }
             if ((s8)(position_flags & 6) != 0) {
-                value_15 = (s32)&this->field_10;
-                value_14 = *(s32 *)value_15;
+                s32 value_15 = (s32)&this->field_10;
+                s32 value_14 = *(s32 *)value_15;
                 if (*(s32 *)value_15 > -1) {
                     weekly_value += (double)value_14 * 0.3;
                 }
-                value_13 = (s32)&this->field_14;
-                value_12 = *(s32 *)value_13;
+                s32 value_13 = (s32)&this->field_14;
+                s32 value_12 = *(s32 *)value_13;
                 if (*(s32 *)value_13 > -1) {
                     weekly_value += (double)value_12 * 0.2;
                 }
                 value_16 = 31;
             }
             if ((s8)(position_flags & 56) != 0) {
-                value_11 = (s32)&this->field_10;
-                value_10 = *(s32 *)value_11;
+                s32 value_11 = (s32)&this->field_10;
+                s32 value_10 = *(s32 *)value_11;
                 if (*(s32 *)value_11 > -1) {
                     weekly_value += (double)value_10 * 0.4;
                 }
-                value_9 = (s32)&this->field_14;
-                value_8 = *(s32 *)value_9;
+                s32 value_9 = (s32)&this->field_14;
+                s32 value_8 = *(s32 *)value_9;
                 if (*(s32 *)value_9 > -1) {
                     weekly_value += (double)value_8 * 0.7;
                 }
                 value_16 = 29;
             }
             if ((s8)(position_flags & 64) != 0) {
-                value_7 = (s32)&this->field_10;
-                value_6 = *(s32 *)value_7;
+                s32 value_7 = (s32)&this->field_10;
+                s32 value_6 = *(s32 *)value_7;
                 if (*(s32 *)value_7 > -1) {
                     weekly_value += (double)value_6 * 0.8;
                 }
-                value_5 = (s32)&this->field_14;
-                value_4 = *(s32 *)value_5;
+                s32 value_5 = (s32)&this->field_14;
+                s32 value_4 = *(s32 *)value_5;
                 if (*(s32 *)value_5 > -1) {
                     weekly_value += (double)value_4 * 0.5;
                 }
                 value_16 = 28;
             }
         }
-        value_3 = this->field_8;
-        value_22 = this->field_8;
+        s32 value_3 = this->field_8;
+        s32 value_22 = this->field_8;
         player = person->player;
         value = player;
-        number = weekly_value + (double)value_3 / ((double)days_left * 0.2222222238779068);
+        double number = weekly_value + (double)value_3 / ((double)days_left * 0.2222222238779068);
         if (player != 0) {
-            world_reputation = player->world_reputation;
+            s16 world_reputation = player->world_reputation;
             if (world_reputation > 4000) {
                 total = number;
                 if ((double)value_22 < pow((double)world_reputation, 2.0) * 0.01) {
@@ -5764,8 +5718,8 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
             }
         }
         count_3 = &this->field_1c;
-        count_2 = 0;
-        count = 5;
+        u32 count_2 = 0;
+        s32 count = 5;
         while (count != 0) {
             if (*count_3 > 0) {
                 switch ((s32)count_2) {
@@ -5923,7 +5877,7 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
             count--;
         }
         total = number;
-        years_left = (double)(this->expiry_year - (u16)*(s32 *)((u8 *)&held25x2dt50 + 47));
+        float years_left = (double)(this->expiry_year - (u16)*(s32 *)((u8 *)&held25x2dt50 + 47));
         if ((s8)value_16 != -1) {
             age = value_16 - age;
         }
@@ -5941,11 +5895,11 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
                 age_factor = 0.875;
             }
         }
-        value_17 = age;
+        s8 value_17 = age;
         if (value_17 < 0 && value != 0) {
             age_factor = (1.0 - (double)age * 0.01) * age_factor;
         }
-        multiplier = pow(age_factor, fabs(years_left));
+        double multiplier = pow(age_factor, fabs(years_left));
         multiplier = 0.5 > multiplier ? 0.5 : 2.0 < multiplier ? 2.0 : multiplier;
         if (years_left < 0.0) {
             adjusted = total / multiplier;
@@ -5966,11 +5920,11 @@ void StaffContracts::reset_morale(Person *player, Club *club)
 {
     StaffContracts *self = this;
     Nation *nested;
-    u32 index = (u32)self->person_id;
+    Person *index = self->person_id;
     self->mood = 0;
     self->flags = 0;
     self->field_45 = 0;
-    clear_person_links(&persons[index]);
+    clear_person_links(&persons[(u32)index]);
     self->concerns = 0;
     self->flags = 4;
     self->field_3f = 0;
@@ -6394,10 +6348,10 @@ SLOT(39, V9c_1, s32, ());
 u32 is_clause_allowed(Person *person, Club *club, s8 clause)
 {
     Competition *division;
-    s32 competition = 0;
+    League *competition = 0;
     division = club->division;
     if (division != 0) {
-        s32 r = ((s32 *)competition_objects)[division->id];
+        League *r = (League *)((s32 *)competition_objects)[division->id];
         if (r != 0) competition = r;
     }
     switch (clause) {

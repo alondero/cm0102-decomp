@@ -29,7 +29,7 @@ s32 RbAustralia::is_australia_near_ban(s32 record, s32 out_count, s32 out_extra,
 }
 
 // fn_007db8f0 exact
-RbArgentina *RbArgentina::construct_belgian_cup_rules(u32 input)
+RbArgentina *RbArgentina::construct_belgian_cup_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

@@ -333,58 +333,41 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
     char out_text[200];
     char name[200] = { empty_text[0] };
     char arguments[200];
-    s32 third_offset;
-    s32 third_index;
-    s32 has_no_third;
     char *third_common_id;
     Club *third_second_id;
     Club *third_first_id;
-    s32 runner_offset;
-    s32 runner_index;
     char *runner_common_id;
     Club *runner_second_id;
     Club *runner_first_id;
-    s32 offset;
-    s32 winner_index;
     char *common_id;
     Club *second_id;
-    s32 first_id;
-    s32 third_club;
-    s32 runner_club;
-    s32 winner_club;
-    s8 variant;
     s8 arguments_2;
     s8 position_text;
-    s32 side_mask;
-    s32 position_mask;
     Club *comp;
     s8 value;
-    s8 value_2;
     s8 first_position;
     s8 second_position;
-    s32 gender_2;
-    u16 year;
-    year = message->get_value(2);
-    first_id = message->get_value(3);
+    u16 year = message->get_value(2);
+    s32 first_id = message->get_value(3);
     second_id = (Club *)message->get_value(4);
     common_id = (char *)message->get_value(5);
-    winner_index = message->get_value(6);
-    winner_club = message->get_value(7);
+    s32 winner_index = message->get_value(6);
+    s32 winner_club = message->get_value(7);
     runner_first_id = (Club *)message->get_value(8);
     runner_second_id = (Club *)message->get_value(9);
     runner_common_id = (char *)message->get_value(10);
-    runner_index = message->get_value(11);
-    runner_club = message->get_value(12);
-    has_no_third = message->get_value(13) != 0x420e9;
+    s32 runner_index = message->get_value(11);
+    s32 runner_club = message->get_value(12);
+    s32 has_no_third = message->get_value(13) != 0x420e9;
     third_first_id = (Club *)message->get_value(14);
     third_second_id = (Club *)message->get_value(15);
     third_common_id = (char *)message->get_value(16);
-    third_index = message->get_value(17);
-    third_club = message->get_value(18);
-    variant = message->get_value(19);
-    gender_2 = message->get_value(20);
-    position_mask = message->get_value(21);
-    side_mask = message->get_value(22);
+    s32 third_index = message->get_value(17);
+    s32 third_club = message->get_value(18);
+    s8 variant = message->get_value(19);
+    s32 gender_2 = message->get_value(20);
+    s32 position_mask = message->get_value(21);
+    s32 side_mask = message->get_value(22);
     if (gender_2 == 0 && !has_no_third) {
         position_text = format_position_noun(position_mask, out_text, 200, 1);
     }
@@ -431,7 +414,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                 switch (variant) {
                 default:
                     if (winner_club > -1) {
-                        value_2 = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                        s8 value_2 = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
                         format_text(text_buffer, g_00ad6170, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, value_2, value_2, this->competition->name_gender, this->competition->name_gender, clubs[winner_club].short_name, out_text, award_text, this->competition->name, text);
                         break;
                     }
@@ -494,17 +477,17 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
     if (!has_no_third && third_club > -1) {
         comp_text->add_replacement(clubs[third_club].short_name, 2005, (s32)&clubs[third_club]);
     }
-    offset = winner_index * 110;
+    s32 offset = winner_index * 110;
     if (matches_person_identity((Person *)(offset + (s32)persons), (Club *)first_id, second_id, common_id, 0) != 0) {
         comp_text->add_replacement(award_text, 2007, offset + (s32)persons);
         comp_text->add_replacement(arguments, 2007, offset + (s32)persons);
     }
-    runner_offset = runner_index * 110;
+    s32 runner_offset = runner_index * 110;
     if (matches_person_identity((Person *)(runner_offset + (s32)persons), runner_first_id, runner_second_id, runner_common_id, 0) != 0) {
         comp_text->add_replacement(text, 2007, runner_offset + (s32)persons);
     }
     if (!has_no_third && third_index > -1) {
-        third_offset = third_index * 110;
+        s32 third_offset = third_index * 110;
         if (matches_person_identity((Person *)(third_offset + (s32)persons), third_first_id, third_second_id, third_common_id, (CompStats *)has_no_third) != 0) {
             comp_text->add_replacement(name, 2007, third_offset + (s32)persons);
         }

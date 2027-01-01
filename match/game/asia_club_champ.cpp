@@ -243,7 +243,7 @@ namespace here {
     void fn_0068a160(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 }
 
-u32 AsiaClubChamp::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+Row65_46 *AsiaClubChamp::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     u8 whole_frame[512];
     if (stage != -1 && stage != 0) {
@@ -318,7 +318,7 @@ u32 AsiaClubChamp::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s
                 *(s32 *)((s32)final_rounds + 300) = 0;
                 *(s32 *)((s32)final_rounds + 304) = 0;
                 *(s32 *)((s32)final_rounds + 308) = 0;
-                return (s32)final_rounds;
+                return (Row65_46 *)final_rounds;
             }
             return 0;
         }
@@ -328,20 +328,20 @@ u32 AsiaClubChamp::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s
         *(s16 *)team_total = 3;
         *(s16 *)name_id = 0;
         *(s16 *)name_id = stage != 1 ? 1155 : 1154;
-        s32 draw_rounds = allocate(195);
+        Row65_46 *draw_rounds = (Row65_46 *)allocate(195);
         if (draw_rounds == 0) {
             REPORT_ERROR(asia_club_champ_source, 259);
             return 0;
         }
-        here::fn_0068a160(draw_rounds, 0, 21, 2, 1, 2, 1, this->year, 1);
+        here::fn_0068a160((s32)draw_rounds, 0, 21, 2, 1, 2, 1, this->year, 1);
         set_round_draw(draw_rounds, 0, 0, 2, 2, 3, 16);
         set_round_draw(draw_rounds, 0, 1, 2, 1, 3, 16);
         set_round_draw(draw_rounds, 0, 2, -1, -1, -1, 0);
-        here::fn_0068a160(draw_rounds, 1, 23, 2, 1, 4, 1, this->year, 1);
+        here::fn_0068a160((s32)draw_rounds, 1, 23, 2, 1, 4, 1, this->year, 1);
         set_round_draw(draw_rounds, 1, 0, 4, 2, 3, 16);
         set_round_draw(draw_rounds, 1, 1, 4, 1, 3, 16);
         set_round_draw(draw_rounds, 1, 2, -1, -1, -1, 0);
-        here::fn_0068a160(draw_rounds, 2, 25, 2, 1, 6, 1, this->year, 1);
+        here::fn_0068a160((s32)draw_rounds, 2, 25, 2, 1, 6, 1, this->year, 1);
         set_round_draw(draw_rounds, 2, 0, 6, 2, 3, 16);
         set_round_draw(draw_rounds, 2, 1, 6, 1, 3, 16);
         set_round_draw(draw_rounds, 2, 2, -1, -1, -1, 0);
@@ -393,7 +393,7 @@ u32 AsiaClubChamp::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s
     *(s32 *)((s32)knockout_rounds + 196) = 0;
     *(s32 *)((s32)knockout_rounds + 200) = 0;
     *(s32 *)((s32)knockout_rounds + 204) = 0;
-    return (s32)knockout_rounds;
+    return (Row65_46 *)knockout_rounds;
     return 0;
 }
 
@@ -731,7 +731,7 @@ u32 AsiaClubChamp::pick_qualifiers()
         *(s32 *)(this->qualifiers + 64) = (s32)latest_placed_club;
     }
     count_2 = 0;
-    if (*(s8 *)(*(s32 *)&nations + JAPAN * 290 + 284) != 0) {
+    if (nations[JAPAN].league_selected != 0) {
         latest_placed_club_3 = get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 0);
         qualifiers_4 = (Club **)this->qualifiers;
         if (latest_placed_club_3 == *qualifiers_4 || latest_placed_club_3 == qualifiers_4[16]) {
@@ -740,7 +740,7 @@ u32 AsiaClubChamp::pick_qualifiers()
         frame.value = (s32)latest_placed_club_3;
         count_2 = 1;
     }
-    if (*(s8 *)(*(s32 *)&nations + SOUTH_KOREA * 290 + 284) != 0) {
+    if (nations[SOUTH_KOREA].league_selected != 0) {
         latest_placed_club_2 = get_latest_placed_club(&competitions[SOUTH_KOREA_LEAGUE], 0);
         qualifiers_3 = (Club **)this->qualifiers;
         if (latest_placed_club_2 == *qualifiers_3 || latest_placed_club_2 == qualifiers_3[16]) {

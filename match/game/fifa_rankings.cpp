@@ -50,43 +50,27 @@ struct T {
 void FifaRankings::add_match_ranking_points(MatchFixture *match)
 {
     u8 whole_frame[512];
-    float away_points;
-    float number;
-    double number_2;
     s8 away_goals;
-    float wide_2;
-    double wide;
-    double weight_factor;
     Continent *home_continent;
     Nation *nation;
     Club *home;
     double match_weight;
     Club *away;
-    double home_points;
-    float home_factor;
-    double number_5;
     s8 home_goals;
-    s8 value_2;
     Nation *nation_2;
-    s16 home_reputation;
-    s16 away_reputation;
     CityLocation *value_5;
     Block150 *disliked_club;
     Competition *disliked_club_2;
-    u32 value_6;
     s32 value_7;
-    s8 ranking_tier;
-    s8 ranking_tier_2;
-    s32 disliked_club_3;
     Competition *disliked_club_4;
     Competition *disliked_club_5;
     Continent *away_continent;
     Nation *away_nation;
-    weight_factor = 1.0;
+    double weight_factor = 1.0;
     home = (Club *)((Preferences *)match)->favourite_staff[0];
     away = (Club *)((Preferences *)match)->favourite_staff[1];
     nation = home->nation;
-    number_2 = 0.0;
+    double number_2 = 0.0;
     if (nation != 0) {
         home_continent = nation->continent;
         if (home_continent != 0) {
@@ -97,8 +81,8 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     if (home_continent == away_continent) {
                         weight_factor = home_continent->field_be;
                     }
-                    ranking_tier = get_ranking_tier(nation);
-                    ranking_tier_2 = get_ranking_tier(away->nation);
+                    s8 ranking_tier = get_ranking_tier(nation);
+                    s8 ranking_tier_2 = get_ranking_tier(away->nation);
                     if (ranking_tier - 1 > ranking_tier_2) {
                         value_7 = 2;
                     } else if (ranking_tier_2 - 1 > ranking_tier) {
@@ -108,7 +92,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     } else {
                         value_7 = (u8)(ranking_tier_2 <= ranking_tier ? 0 : -1);
                     }
-                    value_2 = match->field_47;
+                    s8 value_2 = match->field_47;
                     if (value_2 == -1) {
                         home_goals = match->home_goals;
                     } else {
@@ -128,7 +112,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                         } else {
                             disliked_club_4 = (Competition *)((Preferences *)match)->disliked_clubs[1];
                             if (disliked_club_4->continent != 0 && ((T *)competition_manager)->fn_0076d940((s32)disliked_club_4) != 0) {
-                                disliked_club_3 = ((Preferences *)match)->disliked_clubs[1]->id;
+                                s32 disliked_club_3 = ((Preferences *)match)->disliked_clubs[1]->id;
                                 match_weight = 1.25;
                                 if (disliked_club_3 != FIFA_WORLD_CUP) {
                                     match_weight = 1.25;
@@ -152,8 +136,8 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                             }
                         }
                     }
-                    value_6 = (s8)value_7 + 2;
-                    number_5 = 0.0;
+                    u32 value_6 = (s8)value_7 + 2;
+                    double number_5 = 0.0;
                     switch ((s32)value_6) {
                     case 4:
                         if (home_goals > away_goals) {
@@ -235,18 +219,18 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                         away_goals = 5;
                     }
                     disliked_club = (Block150 *)((Preferences *)match)->disliked_clubs[2];
-                    home_factor = (number_5 * ((double)home_goals * 0.2)) * 0.3 + number_5;
-                    number = (number_2 * ((double)away_goals * 0.2)) * 0.3 + number_2;
+                    float home_factor = (number_5 * ((double)home_goals * 0.2)) * 0.3 + number_5;
+                    float number = (number_2 * ((double)away_goals * 0.2)) * 0.3 + number_2;
                     if (disliked_club != 0) {
                         value_5 = disliked_club->field_38;
                         if (value_5 != 0 && value_5->field_1f == home->nation) {
                             number += 0.30000001192092896;
                         }
                     }
-                    wide = match_weight * weight_factor;
-                    wide_2 = wide;
-                    home_points = wide * home_factor;
-                    away_points = (double)wide_2 * number;
+                    double wide = match_weight * weight_factor;
+                    float wide_2 = wide;
+                    double home_points = wide * home_factor;
+                    float away_points = (double)wide_2 * number;
                     if (home_points < 0.0) {
                         home_points = 0.0;
                     }
@@ -254,11 +238,11 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                         away_points = 0.0;
                     }
                     nation_2 = home->nation;
-                    home_reputation = nation_2->reputation;
+                    s16 home_reputation = nation_2->reputation;
                     if (home_reputation < 3500 && home_points > 3.0) {
                         home_points = 3.0;
                     }
-                    away_reputation = away->nation->reputation;
+                    s16 away_reputation = away->nation->reputation;
                     if (away_reputation < 3500) {
                         if (away_points > 3.0) {
                             away_points = 3.0;

@@ -112,7 +112,7 @@ void draw_squad_change_screen()
     person = (Person *)screens.get_page_value(0);
     *(s8 *)&layout[10] = screens.get_page_value(1);
     *(s32 *)&layout[6] = screens.get_page_value(2);
-    human = page_managers[current_page].field_0;
+    human = (s32)page_managers[current_page].field_0;
     if (human == 0) {
         REPORT_ERROR(national_teams_screens_source, 103);
         return;

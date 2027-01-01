@@ -26,7 +26,7 @@ s32 RbJapanCup::is_greece_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007e0490 exact
-RbArgentina *RbArgentina::construct_japan_league_rules(u32 input)
+RbArgentina *RbArgentina::construct_japan_league_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
@@ -145,12 +145,12 @@ u32 RuleBook::record_japan_league_cards(PlayerCardTally *card, MatchFixture *mat
         *(s16 *)((u8 *)&ban_record + 17) = weight;
         ((Bits2_1 *)((u8 *)&ban_record + 19))->field = not_suspended;
         person_id = (char *)card->person_id;
-        discipline = (Discipline *)*(s32 *)&discipline_manager;
+        discipline = discipline_manager;
         *(s8 *)((u8 *)&ban_record + 13) = -1;
         *(s8 *)((u8 *)&ban_record + 14) = -1;
         *(s8 *)((u8 *)&ban_record + 15) = -1;
         discipline->add_ban(person_id, (BanRecord *)&ban_record);
-        result = ((T *)*(s32 *)&discipline_manager)->send_ban_news(*(s32 *)&persons + card->person_id * 110, (u32)&ban_record, (s32)match);
+        result = ((T *)discipline_manager)->send_ban_news((s32)&persons[card->person_id], (u32)&ban_record, (s32)match);
     }
     return result;
 }

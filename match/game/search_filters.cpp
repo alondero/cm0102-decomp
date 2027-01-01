@@ -288,12 +288,11 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                 goto go_on_2;
                             }
                             if (low_bits == 128) {
-                                if (high_bits != 0) {
-                                    goto go_on_14;
+                                if (high_bits == 0) {
+                                    new_low = old_low & 0xfffc007fu;
+                                    new_high = old_high;
+                                    goto go_on_12;
                                 }
-                                new_low = old_low & 0xfffc007fu;
-                                new_high = old_high;
-                                goto go_on_12;
                             }
                             goto go_on_14;
                         }
@@ -805,7 +804,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             v1 = 0;
             return v1;
         }
-        v9 = (Person *)(*(s32 *)&persons + a1->person_id * 110);
+        v9 = &persons[a1->person_id];
         if ((v57 & 1) == 0) {
             v56 = v57 & 2;
             if (v56 != 0) {
@@ -1021,7 +1020,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             if ((self->extra_filter_flags & 0x2000) == 0) {
-                v36 = ((Injury *)(T *)*(s32 *)&injury_manager)->get_injury_state(v9);
+                v36 = injury_manager->get_injury_state(v9);
                 if ((self->extra_filter_flags & 0x4000) != 0 && (v36 == 2 || v36 == 1)) {
                     {
                         v1 = 0;
@@ -1035,7 +1034,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                     v35 = v9->player;
                     if (v35 != 0) {
                         if (v35->world_reputation <= v33->reputation + 0x1388) {
-                            v31 = ((ShortlistManager *)*(s32 *)(*(s32 *)&all_transfers + 2134))->rate_player_interest(v9, v33, 1, 0, 1, 0);
+                            v31 = all_transfers->player_search->rate_player_interest(v9, v33, 1, 0, 1, 0);
                         } else {
                             v1 = 0;
                             return v1;
@@ -1044,7 +1043,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                         v34 = v9->non_player;
                         if (v34 != 0) {
                             if (v34->world_reputation <= v33->reputation + 0x1388) {
-                                v31 = ((ShortlistManager *)*(s32 *)(*(s32 *)&all_transfers + 2134))->rate_staff_job_interest(v9, v33, 1, v32, 0);
+                                v31 = all_transfers->player_search->rate_staff_job_interest(v9, v33, 1, v32, 0);
                             } else {
                                 {
                                     v1 = 0;

@@ -551,7 +551,7 @@ s32 draw_manager_chat_screen()
     format_text(text_buffer, g_00a5aac0);
     screens.draw_label(110, 515, 145, 535, 2, black_colour, 1, 2, pale_cyan_colour, text_buffer, 1);
     text_buffer[0] = 0;
-    ((Display *)page_displays[current_page].display)->draw_text_box(0x10018, 145, 515, 780, 535, 0, 0, 2, black_colour, black_colour, 1, 2, pale_cyan_colour, text_buffer, -strlen((char *)*(s32 *)(page_managers[current_page].field_0 + 4)) - strlen((char *)*(s32 *)(page_managers[current_page].field_0 + 8)) + 96, 1, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text_box(0x10018, 145, 515, 780, 535, 0, 0, 2, black_colour, black_colour, 1, 2, pale_cyan_colour, text_buffer, -strlen((char *)page_managers[current_page].field_0->field_4) - strlen((char *)page_managers[current_page].field_0->field_8) + 96, 1, 0, -1);
     s32 line_base = human_index * 19;
     for (s16 row = 0; row < 19; row++) {
         s32 line_offset = row * 104 + line_base * 104;
@@ -598,7 +598,7 @@ s32 run_manager_chat_click(s32 widget)
             do {
                 s16 row_widget = screens.get_page_value(0) + row;
                 if (row_widget != -1) {
-                    shown_text = (char *)(page_displays[current_page].display + row_widget * 396 + 0xba9de);
+                    shown_text = (char *)((s32)&page_displays[current_page].display[row_widget] + 0xba9de);
                 } else {
                     shown_text = 0;
                 }
@@ -646,19 +646,19 @@ s32 run_manager_chat_click(s32 widget)
                                 line_entry = next_entry;
                             } while (shifts_left != 0);
                             if ((s16)widget != -1) {
-                                typed_text = page_displays[page].display + (s16)widget * 396 + 0xba9de;
+                                typed_text = (s32)&page_displays[page].display[(s16)widget] + 0xba9de;
                             } else {
                                 typed_text = 0;
                             }
-                            print_to_text((char *)author_slot_base, g_00a5aaf4, *(s32 *)(page_managers[page].field_0 + 4), *(s32 *)(page_managers[page].field_0 + 8), typed_text);
+                            print_to_text((char *)author_slot_base, g_00a5aaf4, page_managers[page].field_0->field_4, page_managers[page].field_0->field_8, typed_text);
                             author_slot_base[51] = human_id;
                         } else {
                             if ((s16)widget != -1) {
-                                new_text = page_displays[current_page].display + (s16)widget * 396 + 0xba9de;
+                                new_text = (s32)&page_displays[current_page].display[(s16)widget] + 0xba9de;
                             } else {
                                 new_text = 0;
                             }
-                            print_to_text((char *)((u32)g_00b6b810 + (line_count * 104 + line_base * 104)), g_00a5aaf4, *(s32 *)(page_managers[current_page].field_0 + 4), *(s32 *)(page_managers[current_page].field_0 + 8), new_text);
+                            print_to_text((char *)((u32)g_00b6b810 + (line_count * 104 + line_base * 104)), g_00a5aaf4, page_managers[current_page].field_0->field_4, page_managers[current_page].field_0->field_8, new_text);
                             s16 old_count = *count_slot;
                             s32 new_slot = old_count + line_base;
                             *count_slot = old_count + 1;

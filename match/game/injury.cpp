@@ -361,7 +361,7 @@ s32 Injury::load_injuries(char *save_path)
 namespace here {
     s32 fn_00932e10(s32, s32, s32, s32);
 }
-inline s32 put16(s16 v, s32 file) { return here::fn_00932e10((u32)((((&v)))), 2, 1, file); }
+inline s32 put16(s16 v, s32 file) { return here::fn_00932e10((u32)(((((&v))))), 2, 1, file); }
 
 void Injury::save_injuries(char *save_path)
 {
@@ -824,26 +824,26 @@ void Injury::apply_match_fatigue(MatchFixture *match, char *team_data)
         while (index < 20) {
             player_index = *(s32 *)(injury_entry - 48);
             if (player_index != -1) {
-                player = (Person *)(*(s32 *)&persons + player_index * 110);
+                player = &persons[player_index];
                 if (player == 0 || player->id < person_count) {
                     if (team_data[76] != 0 && index < 11) {
                         value_6 = 90;
                     } else if (team_data[76] == 0 && index < 11) {
-                        value_6 = *(s8 *)(injury_entry + 4);
+                        value_6 = ((Block49 *)injury_entry)->field_4;
                         if (value_6 <= -1) {
-                            value_6 = *(s8 *)injury_entry;
+                            value_6 = ((Block49 *)injury_entry)->field_0;
                             if (value_6 <= -1) {
                                 value_6 = team_data[77];
                             }
                         }
                     } else {
-                        value_7 = *(s8 *)(injury_entry + 2);
+                        value_7 = ((Block49 *)injury_entry)->field_2;
                         if (value_7 == -1) {
                             value_6 = 0;
                         } else {
-                            value_8 = *(s8 *)(injury_entry + 4);
+                            value_8 = ((Block49 *)injury_entry)->field_4;
                             if (value_8 <= -1) {
-                                value_8 = *(s8 *)injury_entry;
+                                value_8 = ((Block49 *)injury_entry)->field_0;
                                 if (value_8 <= -1) {
                                     value_8 = team_data[77];
                                 }
@@ -851,7 +851,7 @@ void Injury::apply_match_fatigue(MatchFixture *match, char *team_data)
                             value_6 = value_8 - value_7;
                         }
                     }
-                    value_9 = 0x2710 - *(s16 *)(injury_entry + 6);
+                    value_9 = 0x2710 - ((Block49 *)injury_entry)->field_6;
                     fatigue_amount = value_9 / 100;
                     *(s16 *)&value_9 = value_6;
                     fatigue_amount += value_9;
@@ -865,7 +865,7 @@ void Injury::apply_match_fatigue(MatchFixture *match, char *team_data)
                     if (((T *)&game_start_date)->fn_00456740(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
                         fatigue_amount = 0;
                     }
-                    ((T *)this)->add_player_fatigue((s32)player, *(s16 *)(injury_entry + 6), fatigue_amount);
+                    ((T *)this)->add_player_fatigue((s32)player, ((Block49 *)injury_entry)->field_6, fatigue_amount);
                     if (*(s8 *)(injury_entry - 17) != 0) {
                         match_knocks = this->match_knocks;
                         if (match_knocks != 0) {
@@ -1820,14 +1820,14 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, MatchFixture
                 if (club_2 != 0) {
                     is_managed_by_human_2 = (Club *)is_managed_by_human(club_2, 0, 1, 0, 0);
                     if (is_managed_by_human_2 == 0 && value_5 >= 100 && has_first_contract_flag(player, is_managed_by_human_2) == 0) {
-                        transfer_manager_2 = (TransferManager *)*(s32 *)&all_transfers;
+                        transfer_manager_2 = all_transfers;
                         if (transfer_manager_2 != 0) {
                             transfer_manager_2->player_search->club_budgets[player->club->id].field_8 = 100;
                         }
                     }
                 }
                 if (limit_6 >= random_below(50) + 30) {
-                    transfer_manager = (TransferManager *)*(s32 *)&all_transfers;
+                    transfer_manager = all_transfers;
                     if (transfer_manager != 0) {
                         player_search = transfer_manager->player_search;
                         if (player_search != 0) {
@@ -2150,7 +2150,7 @@ void Injury::process_injury_returns()
     person_count_2 = person_count;
     *(s32 *)&o_frame_28_plain = 0;
     do {
-        value_17 = *(s32 *)(*(s32 *)&persons + person_count_2 * 110 - o_frame_28_plain_3 * 110 - 53);
+        value_17 = (s32)persons[person_count_2 - o_frame_28_plain_3 - 1].club;
         if (value_17 != 0) {
             person_3 = (Person **)(value_17 + 215);
             for (left = 50; left != 0; left--) {
@@ -2220,7 +2220,7 @@ void Injury::process_injury_returns()
                     *(s32 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 4) = value_15;
                     value_14 = *(u16 *)((u8 *)(u8 (*)[8])(s32)&text[8] + 2);
                     if (value_14 <= year_3 && (value_14 < year_3 || (s16)(s32)club <= date.day) && ((T *)&date)->fn_00456740(*(s32 *)return_records_4, *(s32 *)(return_records_4 + 4)) == 0) {
-                        person_2 = (Person *)(*(s32 *)&persons + *(s32 *)(value_13 + 8) * 110);
+                        person_2 = &persons[*(s32 *)(value_13 + 8)];
                         Date &date_3 = *(new (text) Date(((T *)value_13)->fn_0054cc30(*(s32 *)return_records_4, *(s32 *)(return_records_4 + 4))));
                         ((T *)this)->send_recovery_news((s32)person_2, 0, *(s8 *)(value_13 + 13), *(s8 *)(value_13 + 12), (s16)(*(s32 *)((u8 *)&date_3 + 2) * 365 + *(s32 *)&date_3));
                         return_records_4 += 22;
@@ -2280,7 +2280,7 @@ void Injury::process_injury_returns()
                         *(s32 *)&o_frame_28_plain = o_frame_28_plain_2;
                         value_5 = *(u16 *)((u8 *)&o_frame_28_plain + 2);
                         if (value_5 >= year_2 && (value_5 > year_2 || (s16)o_frame_28_plain_2 >= (s16)value_4)) {
-                            ((T *)this)->send_recovery_news(*(s32 *)&persons + ((ClubScreens2 *)value_3)->field_8 * 110, 1, ((ClubScreens2 *)value_3)->field_d, ((ClubScreens2 *)value_3)->field_c, 0);
+                            ((T *)this)->send_recovery_news((s32)&persons[((ClubScreens2 *)value_3)->field_8], 1, ((ClubScreens2 *)value_3)->field_d, ((ClubScreens2 *)value_3)->field_c, 0);
                             return_records_2 += 22;
                             value_3 += 22;
                             if (return_records_2 > (u32)((s32)this->return_records + this->return_count * 22 - 22)) {
@@ -2341,43 +2341,33 @@ s8 Injury::inflict_recurring_injury(s32 record, s32 type)
 {
     char *result;
     char *text;
-    s32 person_count_2;
-    s32 result_2;
-    s32 result_3;
-    s8 result_4;
     Person *person;
     Person *person_2;
     s8 type_2;
-    u32 injury_index;
     s8 recurring_type_2;
-    s32 person_id;
     Club *club;
-    s32 count;
     s8 value_4;
-    s8 value_5;
     Player *player;
-    s8 value_6;
-    s8 value_7;
-    count = 0;
-    result_4 = *(s8 *)(record + 18);
-    value_5 = 0;
+    s32 count = 0;
+    s8 result_4 = *(s8 *)(record + 18);
+    s8 value_5 = 0;
     if (result_4 == -1) {
-        result_3 = *(s8 *)type;
+        s32 result_3 = *(s8 *)type;
         if (*(s32 *)((u32)injury_recurring_levels + result_3 * 13) != 0) {
-            result_2 = random_below(20);
+            s32 result_2 = random_below(20);
             if (result_2 == 0) {
-                value_7 = *(s8 *)type;
+                s8 value_7 = *(s8 *)type;
                 *(s8 *)(record + 19) = result_2;
                 *(s8 *)(record + 18) = value_7;
-                person_count_2 = person_count;
+                s32 person_count_2 = person_count;
                 text = (char *)this->player_conditions;
                 if (person_count_2 > 0) {
                     result = 0;
                     person_2 = 0;
                     do {
                         if (text[18] != -1) {
-                            person = (Person *)(*(s32 *)&persons + count * 110);
-                            value_6 = random_below(101) + text[19] * 251;
+                            person = &persons[count];
+                            s8 value_6 = random_below(101) + text[19] * 251;
                             player = person->player;
                             if (player == 0) {
                                 value_4 = 100;
@@ -2404,13 +2394,13 @@ s8 Injury::inflict_recurring_injury(s32 record, s32 type)
                         if (person->player != 0) {
                             club = person->club;
                             if (club != 0 && club->reputation > 0x109a && is_managed_by_human(club, 0, 1, 0, 0) == 0 && random_below(3) == 0 && person != 0) {
-                                person_id = person->id;
+                                s32 person_id = person->id;
                                 if (person_id < person_count && person->player != 0) {
                                     recurring_type_2 = this->player_conditions[person_id].recurring_type;
                                 } else {
                                     recurring_type_2 = -1;
                                 }
-                                injury_index = recurring_type_2 - 11;
+                                u32 injury_index = recurring_type_2 - 11;
                                 switch ((s32)injury_index) {
                                 case 0:
                                 case 6:
@@ -3142,9 +3132,7 @@ u32 Injury::get_injury_gender(s8 type)
     if (get_current_language() == 9) {
         current_language_3 = type;
         switch ((s32)current_language_3) {
-        case 42:
-            return 3;
-        case 43:
+        case 42: case 43:
             return 3;
         case 38:
             return 2;
@@ -3244,144 +3232,19 @@ u32 Injury::get_injury_gender(s8 type)
             return 1;
         default:
             return 1;
-        case 4:
-            return 0;
-        case 7:
-            return 0;
-        case 9:
-            return 0;
-        case 10:
-            return 0;
-        case 14:
-            return 0;
-        case 15:
-            return 0;
-        case 23:
-            return 0;
-        case 30:
-            return 0;
-        case 31:
-            return 0;
-        case 46:
-            return 0;
-        case 48:
-            return 0;
-        case 53:
-            return 0;
-        case 54:
-            return 0;
-        case 55:
-            return 0;
-        case 56:
-            return 0;
-        case 57:
-            return 0;
-        case 59:
-            return 0;
-        case 61:
-            return 0;
-        case 62:
-            return 0;
-        case 66:
-            return 0;
-        case 67:
-            return 0;
-        case 69:
-            return 0;
-        case 70:
-            return 0;
-        case 71:
-            return 0;
-        case 72:
-            return 0;
-        case 73:
-            return 0;
-        case 74:
+        case 4: case 7: case 9: case 10: case 14: case 15: case 23: case 30: case 31: case 46: case 48: case 53:
+        case 54: case 55: case 56: case 57: case 59: case 61: case 62: case 66: case 67: case 69: case 70: case 71:
+        case 72: case 73: case 74:
             return 0;
         }
     } else {
         if (get_current_language() == 3) {
             current_language_3 = type;
             switch ((s32)current_language_3) {
-            case 0:
-                return 2;
-            case 1:
-                return 2;
-            case 3:
-                return 2;
-            case 4:
-                return 2;
-            case 9:
-                return 2;
-            case 11:
-                return 2;
-            case 12:
-                return 2;
-            case 16:
-                return 2;
-            case 17:
-                return 2;
-            case 19:
-                return 2;
-            case 20:
-                return 2;
-            case 23:
-                return 2;
-            case 24:
-                return 2;
-            case 25:
-                return 2;
-            case 27:
-                return 2;
-            case 28:
-                return 2;
-            case 29:
-                return 2;
-            case 33:
-                return 2;
-            case 35:
-                return 2;
-            case 37:
-                return 2;
-            case 39:
-                return 2;
-            case 40:
-                return 2;
-            case 41:
-                return 2;
-            case 42:
-                return 2;
-            case 45:
-                return 2;
-            case 47:
-                return 2;
-            case 49:
-                return 2;
-            case 50:
-                return 2;
-            case 52:
-                return 2;
-            case 54:
-                return 2;
-            case 58:
-                return 2;
-            case 59:
-                return 2;
-            case 60:
-                return 2;
-            case 62:
-                return 2;
-            case 65:
-                return 2;
-            case 66:
-                return 2;
-            case 67:
-                return 2;
-            case 69:
-                return 2;
-            case 71:
-                return 2;
-            case 76:
+            case 0: case 1: case 3: case 4: case 9: case 11: case 12: case 16: case 17: case 19: case 20: case 23:
+            case 24: case 25: case 27: case 28: case 29: case 33: case 35: case 37: case 39: case 40: case 41: case 42:
+            case 45: case 47: case 49: case 50: case 52: case 54: case 58: case 59: case 60: case 62: case 65: case 66:
+            case 67: case 69: case 71: case 76:
                 return 2;
             case 30:
                 break;
@@ -3435,29 +3298,7 @@ u32 Injury::get_injury_gender(s8 type)
                 return 1;
             default:
                 return 1;
-            case 6:
-                return 0;
-            case 7:
-                return 0;
-            case 21:
-                return 0;
-            case 22:
-                return 0;
-            case 32:
-                return 0;
-            case 34:
-                return 0;
-            case 51:
-                return 0;
-            case 53:
-                return 0;
-            case 55:
-                return 0;
-            case 56:
-                return 0;
-            case 70:
-                return 0;
-            case 72:
+            case 6: case 7: case 21: case 22: case 32: case 34: case 51: case 53: case 55: case 56: case 70: case 72:
                 return 0;
             }
         } else {
@@ -3467,71 +3308,11 @@ u32 Injury::get_injury_gender(s8 type)
                 switch ((s32)current_language_3) {
                 case 27:
                     return 3;
-                case 1:
+                case 1: case 3: case 4: case 5: case 16: case 21: case 22: case 24: case 32: case 34: case 37: case 38:
+                case 39: case 40: case 42: case 44: case 45: case 49: case 53: case 56: case 61: case 63: case 65:
+                case 68: case 69: case 70: case 71: case 74: case 75: case 76:
                     return 2;
-                case 3:
-                    return 2;
-                case 4:
-                    return 2;
-                case 5:
-                    return 2;
-                case 16:
-                    return 2;
-                case 21:
-                    return 2;
-                case 22:
-                    return 2;
-                case 24:
-                    return 2;
-                case 32:
-                    return 2;
-                case 34:
-                    return 2;
-                case 37:
-                    return 2;
-                case 38:
-                    return 2;
-                case 39:
-                    return 2;
-                case 40:
-                    return 2;
-                case 42:
-                    return 2;
-                case 44:
-                    return 2;
-                case 45:
-                    return 2;
-                case 49:
-                    return 2;
-                case 53:
-                    return 2;
-                case 56:
-                    return 2;
-                case 61:
-                    return 2;
-                case 63:
-                    return 2;
-                case 65:
-                    return 2;
-                case 68:
-                    return 2;
-                case 69:
-                    return 2;
-                case 70:
-                    return 2;
-                case 71:
-                    return 2;
-                case 74:
-                    return 2;
-                case 75:
-                    return 2;
-                case 76:
-                    return 2;
-                case 29:
-                    break;
-                case 43:
-                    break;
-                case 64:
+                case 29: case 43: case 64:
                     break;
                 case 0:
                     return 1;
@@ -3774,7 +3555,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
     Person *manager_3;
     s8 value_4;
     s8 morale;
-    s32 contract;
+    Block5 *contract;
     s32 new_morale;
     s32 result_5;
     s32 result_6;
@@ -3804,10 +3585,10 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
             result = random_below(0x7d00);
             if (type == 81) {
                 value_4 = 0;
-                contract = (s32)contract_manager_2->find_contract(player);
+                contract = (Block5 *)contract_manager_2->find_contract(player);
                 if (contract != 0 && player->player != 0) {
                     if (club != 0) {
-                        if ((*(s32 *)(contract + 69) & 0x20000) != 0) {
+                        if ((*(s32 *)((s32)contract + 69) & 0x20000) != 0) {
                             result_7 = random_below(player->professionalism);
                             value_4 = 0;
                             if (result_7 > random_below(25)) {
@@ -3815,14 +3596,14 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                                 value_4 = 1;
                             }
                         }
-                        if ((s8)(*(s8 *)(contract + 69) & 32) != 0) {
+                        if ((s8)(contract->field_45 & 32) != 0) {
                             result_6 = random_below(player->professionalism);
                             if (result_6 > random_below(25)) {
                                 ((StaffContracts *)contract)->clear_complaint(32);
                                 value_4 = 1;
                             }
                         }
-                        if ((s8)(*(s8 *)(contract + 69) & 64) != 0) {
+                        if ((s8)(contract->field_45 & 64) != 0) {
                             result_5 = random_below(player->professionalism);
                             if (result_5 > random_below(25)) {
                                 ((StaffContracts *)contract)->clear_complaint(64);
@@ -3830,14 +3611,14 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                             }
                         }
                         if (value_4 != 0 || random_below(player->professionalism) != 0) {
-                            morale = *(s8 *)(contract + 68);
+                            morale = contract->field_44;
                             new_morale = morale + 15;
                             if (new_morale > 100) {
-                                *(s8 *)(contract + 68) = 100;
+                                contract->field_44 = 100;
                             } else if (new_morale < -100) {
-                                *(s8 *)(contract + 68) = -100;
+                                contract->field_44 = -100;
                             } else {
-                                *(s8 *)(contract + 68) = morale + 15;
+                                contract->field_44 = morale + 15;
                             }
                         }
                         if (value_4 != 0) {

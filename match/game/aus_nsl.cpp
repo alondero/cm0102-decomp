@@ -156,53 +156,53 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
             return 0;
         }
         here::fn_0068a160((s32)league_rounds, 0, 5, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 0, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 1, 12, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 1, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 2, 19, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 2, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 3, 26, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 3, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 4, 2, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 4, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 5, 9, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 5, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 6, 16, 10, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)league_rounds, 6, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 6, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 7, 23, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 7, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 8, 30, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 8, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 8, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 9, 7, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 9, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 9, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 10, 14, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 10, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 10, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 11, 21, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 11, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 11, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 12, 28, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 12, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 12, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 13, 4, 0, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 13, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 13, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 14, 11, 0, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 14, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 14, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 15, 18, 0, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 15, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 15, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 16, 25, 0, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 16, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 16, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 17, 1, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 17, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 17, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 18, 8, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 18, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 18, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 19, 15, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 19, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 19, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 20, 22, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 20, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 20, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 21, 1, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 21, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 21, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 22, 8, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 22, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 22, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)league_rounds, 23, 15, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)league_rounds, 23, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)league_rounds, 23, 0, -1, -1, -1, 0);
         return league_rounds;
     }
     value = 0;
@@ -218,25 +218,25 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
             return 0;
         }
         here::fn_0068a160((s32)finals_rounds, 0, 29, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 0, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 1, 5, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 1, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 2, 12, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 2, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 3, 17, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 3, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 4, 24, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 4, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 5, 1, 5, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 5, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 6, 8, 5, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 6, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 6, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 7, 15, 5, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 7, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 8, 22, 5, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 8, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 8, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)finals_rounds, 9, 29, 5, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)finals_rounds, 9, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)finals_rounds, 9, 0, -1, -1, -1, 0);
         return finals_rounds;
     }
     if (has_groups != 0) {
@@ -589,11 +589,6 @@ char *AusNsl::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_
     s32 value_2;
     s8 value_3;
     s32 value_4;
-    s8 value_5;
-    s8 value_6;
-    u32 value_7;
-    u32 value_8;
-    u32 value_9;
     stats_entry = this->field_8->find_club_record(club);
     if (stage == -1) {
         if (cup_place > 0) {
@@ -639,7 +634,7 @@ char *AusNsl::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_
         return stats_entry;
     } else {
         if (stage < 1) {
-            value_9 = cup_place - 1;
+            u32 value_9 = cup_place - 1;
             switch ((s32)value_9) {
             case 0:
             case 1:
@@ -656,9 +651,9 @@ char *AusNsl::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_
                 break;
             }
             value_3 = value_4;
-            value_6 = value_4;
+            s8 value_6 = value_4;
             cup_place = value_4;
-            value_8 = final_place - 1;
+            u32 value_8 = final_place - 1;
             switch ((s32)value_8) {
             case 0:
             case 1:
@@ -675,9 +670,9 @@ char *AusNsl::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_
                 break;
             }
             value = value_2;
-            value_5 = value_2;
+            s8 value_5 = value_2;
             final_place = value_2;
-            value_7 = group_place - 1;
+            u32 value_7 = group_place - 1;
             if (value_7 <= 3) {
                 final_place = value_5;
                 cup_place = value_6;

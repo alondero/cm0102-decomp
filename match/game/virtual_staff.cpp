@@ -713,7 +713,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                     }
                 } else {
                     nation = club->nation;
-                    if (nation != 0 && (nation->league_selected != 0 && (division_2 = club->division) != 0 && *(s32 *)(*(s32 *)&competition_objects + division_2->id * 4) != 0 || nation != 0 && nation->id == JAPAN && (spare_division = club->division) != 0 && (division_id = spare_division->id) != JAPANESE_ADMINISTRATIVE_DIVISION && division_id != JAPANESE_UNIVERSITY_LEAGUE && division_id != JAPANESE_FOOTBALL_LEAGUE && division_id != JAPANESE_J_LEAGUE_2 && division_id != JAPANESE_J_LEAGUE_1)) {
+                    if (nation != 0 && (nation->league_selected != 0 && (division_2 = club->division) != 0 && *(s32 *)((s32)competition_objects + division_2->id * 4) != 0 || nation != 0 && nation->id == JAPAN && (spare_division = club->division) != 0 && (division_id = spare_division->id) != JAPANESE_ADMINISTRATIVE_DIVISION && division_id != JAPANESE_UNIVERSITY_LEAGUE && division_id != JAPANESE_FOOTBALL_LEAGUE && division_id != JAPANESE_J_LEAGUE_2 && division_id != JAPANESE_J_LEAGUE_1)) {
                         is_weaker = 1;
                         is_full = 0;
                     } else {
@@ -737,7 +737,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                 squad_target = max_squad_size;
                             }
                         } else {
-                            if (is_managed_by_human(get_national_team(club->nation), 0, 1, 0, 0) != 0 && (((HumanManager *)(T *)*(s32 *)&human_managers)->is_second_option_set(0, (Person *)(u32)&frame.value_2) != 0 || frame.value_2 == 0 || competition == 0 && is_youth_national_team(club) == 0)) {
+                            if (is_managed_by_human(get_national_team(club->nation), 0, 1, 0, 0) != 0 && (human_managers->is_second_option_set(0, (Person *)(u32)&frame.value_2) != 0 || frame.value_2 == 0 || competition == 0 && is_youth_national_team(club) == 0)) {
                                 return;
                             }
                             squad_cap = 255;
@@ -798,7 +798,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                         }
                                     }
                                 } else {
-                                    if (((division = club->division) == 0 || *(s32 *)(*(s32 *)&competition_objects + division->id * 4) == 0) && (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s32)this + 16) || frame.count < 20) || (s8)squad_cap != -1 && frame.max_squad_size_2 < (s8)squad_cap) {
+                                    if (((division = club->division) == 0 || *(s32 *)((s32)competition_objects + division->id * 4) == 0) && (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s32)this + 16) || frame.count < 20) || (s8)squad_cap != -1 && frame.max_squad_size_2 < (s8)squad_cap) {
                                         next_number = squad_number + 1;
                                         ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                         frame.count++;

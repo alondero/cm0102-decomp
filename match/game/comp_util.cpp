@@ -508,14 +508,14 @@ u32 has_club_league_table(s32 competition_id)
 s32 compare_by_rating_byte_descending(s32 first, s32 second)
 {
     s8 first_rating = 0;
-    s32 first_person = *(s32 *)first;
-    s32 second_person = *(s32 *)second;
+    Person *first_person = (Person *)*(s32 *)first;
+    Person *second_person = (Person *)*(s32 *)second;
     s8 second_rating = 0;
     if (first_person != 0) {
-        first_rating = *(s8 *)(first_person + 95);
+        first_rating = first_person->classification;
     }
     if (second_person != 0) {
-        second_rating = *(s8 *)(second_person + 95);
+        second_rating = second_person->classification;
     }
     return second_rating - first_rating;
 }
@@ -8441,7 +8441,7 @@ s32 compare_history_entries(s32 first, s32 second)
                 } else if (nation != 0) {
                     second_competition_id = competition_2->id;
                     value_5 = SPANISH_LOWER_DIVISION;
-                    text = (char *)*(s32 *)&competition_objects;
+                    text = (char *)competition_objects;
                     competitions_2 = competitions;
                     value_4 = FRENCH_CFA;
                     if (second_competition_id == value_5 || second_competition_id == value_4 || second_competition_id == FRENCH_LOWER_DIVISION) {

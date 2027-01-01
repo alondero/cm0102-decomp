@@ -340,7 +340,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                 }
                                 if (nation == -1 || entry[1] == nation) {
                                     if (club_nation != -1) {
-                                        club = (Club *)*(s32 *)(*(s32 *)&persons + *entry * 110 + 57);
+                                        club = persons[*entry].club;
                                         if (club != 0) {
                                             nation_of_club = club->nation;
                                             if (nation_of_club == 0 || nation_of_club->id != club_nation) {
@@ -352,7 +352,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                     }
                                     if (excluded_nation == -1 || entry[1] != excluded_nation) {
                                         if (home_nation != -1) {
-                                            home_club = (Club *)*(s32 *)(*(s32 *)&persons + *entry * 110 + 57);
+                                            home_club = persons[*entry].club;
                                             if (home_club != 0) {
                                                 home_club_nation = home_club->nation;
                                                 if (home_club_nation == 0 || home_club_nation->id != home_nation || entry[1] != home_nation) {
@@ -362,9 +362,9 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                                 goto go_on;
                                             }
                                         }
-                                        if (max_age == -1 || *(s8 *)(*(s32 *)&persons + *entry * 110 + 24) <= max_age) {
+                                        if (max_age == -1 || *(s8 *)((s32)persons + *entry * 110 + 24) <= max_age) {
                                             if (club_division != -1) {
-                                                div_club = (Club *)*(s32 *)(*(s32 *)&persons + *entry * 110 + 57);
+                                                div_club = persons[*entry].club;
                                                 if (div_club != 0) {
                                                     division = div_club->division;
                                                     if (division == 0 || division->id != club_division) {
@@ -467,7 +467,7 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                             }
                             if (continent != -1) {
                                 if (continent == SOUTH_AMERICA) {
-                                    club = (Club *)*(s32 *)(*(s32 *)&persons + *(s32 *)entry * 110 + 57);
+                                    club = persons[*(s32 *)entry].club;
                                     if (club != 0) {
                                         nation = club->nation;
                                         if (nation != 0) {
@@ -483,12 +483,12 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                     }
                                 }
                                 nation_index = *(s32 *)(entry + 4);
-                                if (nation_index > -1 && *(s32 *)(*(s32 *)&nations + nation_index * 290 + 113) != (s32)&continents[continent]) {
+                                if (nation_index > -1 && nations[nation_index].continent != &continents[continent]) {
                                     goto go_on_2;
                                 }
                             }
                             if (position_mask != 0) {
-                                people = (Person *)*(s32 *)&persons;
+                                people = persons;
                                 person = &people[*(s32 *)entry];
                                 candidate = person;
                                 if (person->player != 0 && (s16)(get_position_flags(candidate) & position_mask) == 0) {

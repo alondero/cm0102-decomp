@@ -2,10 +2,12 @@
 
     py -3.13 match/tidy/defined.py NAMES [--only LIST]       writes lines `V <address> value_7=cash ...` for rename.py
     py -3.13 match/tidy/defined.py NAMES --ask OUT [--size 150000]     and for the others OUT/ask-NN.txt: the lines around each, for a reader
+    py -3.13 match/tidy/defined.py NAMES --texts             lines `G <address> global_ban_news_text_4` for the texts of the game
 
 `value_7 = club->cash` holds the cash of a club; `set_wage(person, value_7)` takes a wage, by the name in the header. A name needs one meaning:
 where the reasons disagree the variable keeps its number. A name that was found is a reason for others, so the search goes round until nothing
-is new. The compiler judges the renaming (rename.py), and nothing judges the meaning: it is as good as the names it comes from."""
+is new. A text of the game is called after the function that uses it and its place there, never after its words: those are not ours to publish.
+The compiler judges the renaming (rename.py), and nothing judges the meaning: it is as good as the names it comes from."""
 from __future__ import annotations
 
 import argparse
@@ -174,6 +176,35 @@ class Function:
             self.names |= new
 
 
+def called() -> dict[int, str]:
+    """The names of the functions by address, those of classes with their class"""
+    found, owner = {}, ""
+    for text in match.headers():
+        for line in text.splitlines():
+            if m := re.match(r"(?:struct|class) (\w+)[^;]*\{$", line):
+                owner = m[1]
+            elif line.startswith("}"):
+                owner = ""
+            elif m := re.search(r"\b(\w+)\([^()]*\)[^/]*// fn_([0-9a-f]{8})$", line):
+                own = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", owner).lower()
+                found.setdefault(int(m[2], 16), (own, m[1]))
+    often = collections.Counter(name for _, name in found.values())
+    return {va: name if often[name] == 1 or not own else f"{own}_{name}" for va, (own, name) in found.items() if not name.startswith("fn_")}
+
+
+def texts(sources: dict[int, str], names: dict[int, str], declared: str) -> list[str]:
+    """Names for texts without one: the first function that uses it, and the how manieth text of that function it is"""
+    plain_texts = set(re.findall(r"(?m)^extern char (g_[0-9a-f]{8})\[\];", declared))
+    found: dict[str, str] = {}
+    for va in sorted(sources):
+        text = sources[va]
+        mine = [g for g in dict.fromkeys(re.findall(r"\bg_[0-9a-f]{8}\b", text[text.rfind("\n{\n"):])) if g in plain_texts and g not in found]
+        if va in names:
+            title = re.sub(r"^(?:format|show|draw|build|write|make|add|print|create|fill|describe)_(?=\w+_)", "", names[va].lower())
+            found |= {g: f"{title}_text_{n}" for n, g in enumerate(mine, 1)}
+    return [f"G {g[2:]} {name}" for g, name in sorted(found.items())]
+
+
 def question(va: int, text: str, f: Function, most: int = 6) -> str:
     """What a reader needs to name the variables that are left: the head of the function, and for each the lines that fill and use it"""
     at = text.rfind("\n{\n")
@@ -200,7 +231,13 @@ def main() -> None:
     parser.add_argument("--only", type=Path)
     parser.add_argument("--ask", type=Path)
     parser.add_argument("--size", type=int, default=150000)
+    parser.add_argument("--texts", action="store_true")
     a = parser.parse_args()
+    if a.texts:
+        rows = texts(match.load(match.HERE / "src") | match.load(match.HERE / "plays"), called(), match.header("globals.h"))
+        a.names.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+        print(f"{len(rows)} texts get a name")
+        return
     wanted = {int(w.removeprefix("fn_"), 16) for w in a.only.read_text().split()} if a.only else None
     given, lines, weak, asked = parameters(), [], 0, [""]
     for va, text in sorted((match.load(match.HERE / "src") | match.load(match.HERE / "plays")).items()):

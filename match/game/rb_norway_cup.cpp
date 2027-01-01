@@ -97,7 +97,7 @@ s32 RbNorwayCup::is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s
 }
 
 // fn_007e1150 exact
-RbArgentina *RbArgentina::construct_norway_league_rules(u32 input)
+RbArgentina *RbArgentina::construct_norway_league_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

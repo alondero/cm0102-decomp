@@ -302,7 +302,7 @@ s32 respond_history_input(s16 widget)
         if (widget == -1) {
             return 0;
         }
-        s32 row_record = page_displays[current_page].display + widget * 396;
+        s32 row_record = (s32)&page_displays[current_page].display[widget];
         s32 row_kind = *(s32 *)(row_record + 0xba966);
         switch ((s16)row_kind != 0 ? (s16)row_kind : fallback_widget_id) {
         default:
@@ -815,12 +815,9 @@ void verify_history_files()
         char search[276];
         char text[260];
     } frame;
-    s32 history_kind;
     s32 i;
-    u16 value_2;
     Person *person;
     Person *person_2;
-    s32 month_number;
     char *shown_text;
     char *arguments;
     DbFiles *db_files;
@@ -828,27 +825,22 @@ void verify_history_files()
     Competition *competition;
     s32 k;
     Club *club;
-    u32 history_category;
-    s32 count;
-    s32 second;
-    s32 count_2;
-    s32 first_2;
     char *result;
-    second = 0;
+    s32 second = 0;
     result = build_file_path(history_folder_name, empty_text);
-    history_kind = 1;
+    s32 history_kind = 1;
     strcpy(frame.text, result);
     while (1) {
-        count_2 = 0;
+        s32 count_2 = 0;
         fn_00945b13(frame.first, 0, frame.text, asterisk_text, g_009cedb0);
         if (find_first_matching_file(frame.first, (FileSearch *)(u32)frame.search, 0) == 0) {
-            first_2 = 1;
+            s32 first_2 = 1;
             do {
                 if ((s8)history_kind == 2) {
                     format_text(text_buffer, g_009ced98);
                     screens.send_message_packet(text_buffer, first_2, second, -1);
                     strcpy(frame.first, &frame.search[16]);
-                    count = strlen(frame.first) - 1;
+                    s32 count = strlen(frame.first) - 1;
                     if (count >= 0) {
                         do {
                             if (*(s8 *)((u32)frame.first + count) == 46) {
@@ -858,7 +850,7 @@ void verify_history_files()
                             count--;
                         } while (count >= 0);
                     }
-                    history_category = get_history_category((u32)frame.first);
+                    u32 history_category = get_history_category((u32)frame.first);
                     switch ((s32)history_category) {
                     case 0:
                     case 1:
@@ -889,7 +881,7 @@ void verify_history_files()
                     case 4:
                         person_2 = 0;
                         for (i = 0; i < person_count; i = i + 1, person_2 = person_2 + 1) {
-                            person = (Person *)*(s32 *)&persons;
+                            person = persons;
                             shown_text = (char *)*(s32 *)((s32)person_2 + (s32)person + 8);
                             if (shown_text == 0) {
                                 shown_text = asterisk_text;
@@ -898,9 +890,9 @@ void verify_history_files()
                             if (arguments == 0) {
                                 arguments = asterisk_text;
                             }
-                            value_2 = *(u16 *)((s32)person_2 + (s32)person + 18);
+                            u16 value_2 = *(u16 *)((s32)person_2 + (s32)person + 18);
                             db_files = (DbFiles *)((s32)person_2 + (s32)person + 16);
-                            month_number = db_files->month_index() + 1;
+                            s32 month_number = db_files->month_index() + 1;
                             print_to_text(text_buffer, person_key_format, arguments, shown_text, db_files->day_of_month(), month_number, value_2);
                             if (compare_text_folded(frame.first, text_buffer, 1, 0) == 0) {
                                 break;

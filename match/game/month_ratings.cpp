@@ -244,7 +244,7 @@ void MonthRatings::add_player_rating(s32 match_player)
     }
     new_id = *(s32 *)match_player;
     division_id = -1;
-    club = (Club *)*(s32 *)(*(s32 *)&persons + new_id * 110 + 57);
+    club = persons[new_id].club;
     if (club == 0) {
         division_id = -1;
     } else {
@@ -256,7 +256,7 @@ void MonthRatings::add_player_rating(s32 match_player)
     ((PlayerRatingTally *)entries)[self[1]].person_id = new_id;
     ((PlayerRatingTally *)*self)[self[1]].division_id = division_id;
     ((PlayerRatingTally *)*self)[self[1]].rating_total = 0;
-    ((PlayerRatingTally *)*self)[self[1]].age = *(s8 *)(*(s32 *)&persons + *(s32 *)match_player * 110 + 24);
+    ((PlayerRatingTally *)*self)[self[1]].age = *(s8 *)((s32)persons + *(s32 *)match_player * 110 + 24);
     ((PlayerRatingTally *)*self)[self[1]].appearance_count = 0;
     new_count = self[1] += 1;
     entry = &((PlayerRatingTally *)*self)[new_count - 1];

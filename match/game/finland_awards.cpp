@@ -129,43 +129,28 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
         char text[100];
         char arguments[400];
     } frame;
-    s32 person_offset;
-    s32 person_id;
     char *name_key;
     Club *value_4;
     Club *value_5;
-    s32 penalty_kind;
-    s32 value_7;
-    s32 value_8;
-    s32 person_index;
     char *value_9;
     Club *value_10;
     Club *value_11;
-    s32 flag_b;
-    s32 flag_d;
-    s32 flag_e;
-    s32 flag_a;
-    s32 flag_f;
     u32 value_12;
-    s32 reason;
-    s32 kind;
-    s32 flag_g;
     u32 value_13;
-    s32 flag_c;
     if (is_done != 0) {
-        person_index = message->get_value(0);
+        s32 person_index = message->get_value(0);
         value_11 = (Club *)message->get_value(1);
         value_10 = (Club *)message->get_value(2);
         value_9 = (char *)message->get_value(3);
-        reason = message->get_value(4);
-        kind = message->get_value(5);
-        flag_a = message->get_value(6);
-        flag_b = message->get_value(7);
-        flag_c = message->get_value(8);
-        flag_d = message->get_value(9);
-        flag_e = message->get_value(10);
-        flag_f = message->get_value(11);
-        flag_g = message->get_value(12);
+        s32 reason = message->get_value(4);
+        s32 kind = message->get_value(5);
+        s32 flag_a = message->get_value(6);
+        s32 flag_b = message->get_value(7);
+        s32 flag_c = message->get_value(8);
+        s32 flag_d = message->get_value(9);
+        s32 flag_e = message->get_value(10);
+        s32 flag_f = message->get_value(11);
+        s32 flag_g = message->get_value(12);
         {
             format_name_by_indexes(value_11, value_10, value_9, frame.arguments, 400, 1, person_index);
             ((T *)this)->fn_005a73a0(reason, (u32)frame.text, 100, 1);
@@ -305,20 +290,20 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
                 }
             }
             comp_text->set_text(text_buffer);
-            value_8 = person_index * 110;
-            if (matches_person_identity((Person *)(value_8 + *(s32 *)&persons), value_11, value_10, value_9, 0) != 0) {
-                comp_text->add_replacement(frame.arguments, 2010, value_8 + *(s32 *)&persons);
+            s32 value_8 = person_index * 110;
+            if (matches_person_identity((Person *)(value_8 + (s32)persons), value_11, value_10, value_9, 0) != 0) {
+                comp_text->add_replacement(frame.arguments, 2010, value_8 + (s32)persons);
                 return;
             }
         }
     } else {
-        person_id = message->get_value(0);
+        s32 person_id = message->get_value(0);
         value_5 = (Club *)message->get_value(1);
         value_4 = (Club *)message->get_value(2);
         name_key = (char *)message->get_value(3);
         message->get_value(4);
-        penalty_kind = message->get_value(5);
-        value_7 = message->get_value(8);
+        s32 penalty_kind = message->get_value(5);
+        s32 value_7 = message->get_value(8);
         {
             char arguments_2[400];
             format_name_by_indexes(value_5, value_4, name_key, arguments_2, 400, 5, person_id);
@@ -348,9 +333,9 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
                 }
             }
             comp_text->set_text(text_buffer);
-            person_offset = person_id * 110;
-            if (matches_person_identity((Person *)(person_offset + *(s32 *)&persons), value_5, value_4, name_key, 0) != 0) {
-                comp_text->add_replacement(arguments_2, 2010, person_offset + *(s32 *)&persons);
+            s32 person_offset = person_id * 110;
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), value_5, value_4, name_key, 0) != 0) {
+                comp_text->add_replacement(arguments_2, 2010, person_offset + (s32)persons);
             }
         }
     }
@@ -672,88 +657,71 @@ struct T {
 
 s32 handle_discipline_pick(s32 row)
 {
-    s32 result;
-    s32 row_kind;
-    s32 action;
-    s32 level;
     Person *person;
-    s32 person_index;
-    s32 value_2;
-    u32 row_choice;
     s16 grey_colour_2;
     s16 control;
-    s16 page_value;
     s16 control_2;
     s16 grey_colour_3;
-    s32 value_4;
-    s16 control_3;
-    s16 control_4;
-    s16 control_5;
-    s32 value_5;
-    s16 control_6;
-    s16 control_7;
-    s16 control_8;
-    s32 value_6;
-    person_index = screens.get_page_value(0);
-    person = (Person *)(*(s32 *)&persons + person_index * 110);
-    level = screens.get_page_value(1);
-    action = screens.get_page_value(3);
+    s32 person_index = screens.get_page_value(0);
+    person = &persons[person_index];
+    s32 level = screens.get_page_value(1);
+    s32 action = screens.get_page_value(3);
     if (is_resuming_page != 0) {
         command_argument = 0;
         return -9;
     }
-    value_6 = row_first_or_usual((u32)&screens, (s16)row);
+    s32 value_6 = row_first_or_usual((u32)&screens, (s16)row);
     if (value_6 == 2) {
         if (level > 1) {
             level--;
         }
         screens.set_page_value(1, level, 0);
-        control_7 = screens.get_page_value(2);
+        s16 control_7 = screens.get_page_value(2);
         if (level <= 1) {
             screens.send_control_number(control_7, 6);
             ((T *)&screens)->send_control_state(control_7, grey_colour);
             ((T *)&screens)->send_control_value(control_7, 0);
         }
-        control_8 = control_7 + 1;
+        s16 control_8 = control_7 + 1;
         if (level == 1) {
             format_text(text_buffer, official_warning_text);
         } else {
             format_text(text_buffer, weekly_fine_format, level - 1);
         }
         screens.send_control_text(control_8, text_buffer);
-        control_6 = control_7 + 2;
+        s16 control_6 = control_7 + 2;
         screens.send_control_number(control_6, 2);
         ((T *)&screens)->send_control_state(control_6, light_grey_colour);
         screens.send_control_dword(control_6, 1);
     } else {
-        value_5 = row_first_or_usual((u32)&screens, (s16)row);
+        s32 value_5 = row_first_or_usual((u32)&screens, (s16)row);
         if (value_5 == 1) {
             if (level < 3) {
                 level++;
             }
             screens.set_page_value(1, level, 0);
-            control_4 = screens.get_page_value(2);
+            s16 control_4 = screens.get_page_value(2);
             screens.send_control_number(control_4, 2);
             ((T *)&screens)->send_control_state(control_4, light_grey_colour);
             screens.send_control_dword(control_4, 2);
-            control_5 = control_4 + 1;
+            s16 control_5 = control_4 + 1;
             if (level == 1) {
                 format_text(text_buffer, official_warning_text);
             } else {
                 format_text(text_buffer, weekly_fine_format, level - 1);
             }
             screens.send_control_text(control_5, text_buffer);
-            control_3 = control_4 + 2;
+            s16 control_3 = control_4 + 2;
             if (level >= 3) {
                 screens.send_control_number(control_3, 6);
                 ((T *)&screens)->send_control_state(control_3, grey_colour);
                 ((T *)&screens)->send_control_value(control_3, 0);
             }
         } else {
-            value_4 = row_first_or_usual((u32)&screens, (s16)row);
+            s32 value_4 = row_first_or_usual((u32)&screens, (s16)row);
             if (value_4 == 3) {
-                row_choice = row_second((u32)&screens, (s16)row);
-                page_value = screens.get_page_value(2);
+                u32 row_choice = row_second((u32)&screens, (s16)row);
+                s16 page_value = screens.get_page_value(2);
                 switch ((s32)row_choice) {
                 case 0:
                     ((T *)&screens)->send_control_state((s16)(page_value + 4), yellow_colour);
@@ -801,16 +769,16 @@ s32 handle_discipline_pick(s32 row)
                 }
                 screens.set_page_value(3, row_choice, 0);
             } else {
-                value_2 = row_first_or_usual((u32)&screens, (s16)row);
+                s32 value_2 = row_first_or_usual((u32)&screens, (s16)row);
                 if (value_2 == 5) {
                     ((FinlandAwards *)fine_manager)->process_contract_change(person, level, action);
                     return -9;
                 }
-                row_kind = row_first_or_usual((u32)&screens, (s16)row);
+                s32 row_kind = row_first_or_usual((u32)&screens, (s16)row);
                 if (row_kind == 4) {
                     return -9;
                 }
-                result = run_menubar_action(row);
+                s32 result = run_menubar_action(row);
                 if (result == 0) {
                     return follow_screen_link(row);
                 }

@@ -812,7 +812,8 @@ void fn_006ae2a0()
         otherwise_4:;
             if (*(s32 *)(value_8 + 94) > -1) {
                 days_since = ((T *)(value_8 + 106))->get_days_since(*(s32 *)(value_8 + 98), *(s32 *)(value_8 + 102));
-                goto go_on_6;
+                format_text((u32)text_buffer, (u32)g_00a14fa4, days_since);
+                goto go_on_8;
             }
             goto otherwise_6;
         otherwise_5:;
@@ -888,7 +889,7 @@ s32 manager_stats_screen_click(s32 widget)
         screens.set_page_value(5, screens.get_selected_row(screens.get_page_value(6)), 0);
     }
     if ((s16)widget != -1) {
-        value_12 = *(s32 *)(page_displays[current_page].display + (s16)widget * 396 + 0xba966);
+        value_12 = page_displays[current_page].display[(s16)widget + 1929].field_17a;
     } else {
         value_12 = 0;
     }
@@ -1164,7 +1165,6 @@ void draw_job_info_screen()
                         }
                     }
                 }
-            next_round:;
                 count++;
             } while (count < club_count);
         }
@@ -1271,14 +1271,14 @@ void draw_job_info_screen()
     if (scroll_pending != 0) {
         scroll_line = (value_4 > 0 ? value_4 : 0) - ((u32)previous_columns >> 1);
         if (table != -1) {
-            ((Area *)(page_displays[current_page].display + table * 3057 + 4))->set_scroll_line(scroll_line > 0 ? scroll_line : 0);
+            ((Area *)((s32)page_displays[current_page].display + table * 3057 + 4))->set_scroll_line(scroll_line > 0 ? scroll_line : 0);
         }
         screens.set_page_value(6, table, 0);
         screens.set_page_value(7, 0, 0);
     } else {
         page_value = screens.get_page_value(5);
         if (table != -1) {
-            ((Area *)(page_displays[current_page].display + table * 3057 + 4))->set_scroll_line(page_value);
+            ((Area *)((s32)page_displays[current_page].display + table * 3057 + 4))->set_scroll_line(page_value);
         }
         screens.set_page_value(6, table, 0);
     }
@@ -1353,19 +1353,19 @@ void free_job_list_cache()
 }
 
 // fn_006b19d0 exact
-void open_job_apply_confirm(s32 club)
+void open_job_apply_confirm(Row475202 *club)
 {
     char file_type[256];
     char file_name[256];
     if (club == 0) {
         split_path(manager_screens_source, (char *)club, (char *)club, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1319);
-        show_message(error_title, message_text, club);
-        left_button_down = club;
+        show_message(error_title, message_text, (s32)club);
+        left_button_down = (s32)club;
         return;
     }
     if (screens.open_page((u32)draw_job_apply_confirm, (char *)(u32)job_apply_confirm_click, 1, 0, 0) != 0) {
-        screens.set_page_value(0, club, 0);
+        screens.set_page_value(0, (s32)club, 0);
     }
 }
 
@@ -1443,19 +1443,19 @@ s32 fn_006b1c30(s32 widget)
 }
 
 // fn_006b1d10 exact
-void open_job_apply_confirm_manager_screens(s32 club)
+void open_job_apply_confirm_manager_screens(Row475202 *club)
 {
     char file_type[256];
     char file_name[256];
     if (club == 0) {
         split_path(manager_screens_source, (char *)club, (char *)club, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1428);
-        show_message(error_title, message_text, club);
-        left_button_down = club;
+        show_message(error_title, message_text, (s32)club);
+        left_button_down = (s32)club;
         return;
     }
     if (screens.open_page((u32)draw_job_apply_confirm_manager_screens, (char *)(u32)accept_job_offer_click, 1, 0, 0) != 0) {
-        screens.set_page_value(0, club, 0);
+        screens.set_page_value(0, (s32)club, 0);
     }
 }
 
@@ -1519,19 +1519,19 @@ s32 accept_job_offer_click(s32 widget)
 }
 
 // fn_006b2080 exact
-void open_job_apply_confirm_2(s32 club)
+void open_job_apply_confirm_2(Row475202 *club)
 {
     char file_type[256];
     char file_name[256];
     if (club == 0) {
         split_path(manager_screens_source, (char *)club, (char *)club, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1548);
-        show_message(error_title, message_text, club);
-        left_button_down = club;
+        show_message(error_title, message_text, (s32)club);
+        left_button_down = (s32)club;
         return;
     }
     if (screens.open_page((u32)draw_board_confidence_screen, (char *)(u32)board_confidence_screen_click, 0, 0, 0) != 0) {
-        screens.set_page_value(0, club, 0);
+        screens.set_page_value(0, (s32)club, 0);
     }
 }
 

@@ -1533,16 +1533,16 @@ void compact_club_table(s8 database_size)
     s32 i;
     Club *value_6;
     Club *value_7;
-    s32 value_8;
+    WinnerHistoryEntry *value_8;
     Club *value_9;
     Club *value_10;
-    s32 value_11;
+    WinnerHistoryEntry *value_11;
     Club *value_12;
     Club *value_13;
-    s32 value_14;
+    WinnerHistoryEntry *value_14;
     Club *value_15;
     Club *value_16;
-    s32 value_17;
+    WinnerHistoryEntry *value_17;
     s32 j;
     Club *value_18;
     Club *value_19;
@@ -1569,10 +1569,10 @@ void compact_club_table(s8 database_size)
     s32 m;
     Club *value_39;
     Club *value_40;
-    s32 value_41;
+    Person *value_41;
     Club *value_42;
     Club *value_43;
-    s32 value_44;
+    Person *value_44;
     s32 n;
     Club *value_45;
     Club *value_46;
@@ -1597,17 +1597,17 @@ void compact_club_table(s8 database_size)
     s32 value_63;
     s32 value_64;
     u32 value_65;
-    u32 value_66;
+    WinnerHistoryEntry *value_66;
     s32 value_67;
-    s32 value_68;
+    Club *value_68;
     s32 value_69;
-    s32 value_70;
+    Club *value_70;
     s32 value_71;
-    s32 value_72;
+    Club *value_72;
     u32 value_73;
-    u32 value_74;
-    s32 value_75;
-    s32 value_76;
+    Person *value_74;
+    Nation *value_75;
+    Club *value_76;
     s32 nation_counts;
     s32 index;
     s32 *value_77;
@@ -1630,7 +1630,7 @@ void compact_club_table(s8 database_size)
     club_map = (s32)allocate_object(club_count * 4);
     if (club_map != 0) {
         value_91 = 20;
-        if ((s32)nations == 0) {
+        if (nations == 0) {
             REPORT_ERROR(database_source, 1270);
             delete_object(club_map);
             return;
@@ -1727,48 +1727,48 @@ void compact_club_table(s8 database_size)
             }
         }
         free_memory(nation_counts);
-        value_74 = (s32)persons;
-        value_73 = value_74 + person_count * 110 - 110;
-        if (value_74 <= value_73) {
+        value_74 = persons;
+        value_73 = (u32)&value_74[person_count - 1];
+        if ((u32)value_74 <= value_73) {
             do {
-                value_76 = *(s32 *)(value_74 + 57);
+                value_76 = value_74->club;
                 if (value_76 != 0) {
-                    ((s32 *)old_indexes)[*(s32 *)value_76] = 1;
+                    ((s32 *)old_indexes)[value_76->id] = 1;
                 }
-                value_75 = *(s32 *)(value_74 + 36);
+                value_75 = value_74->national_job_nation;
                 if (value_75 != 0) {
-                    ((s32 *)old_indexes)[*(s32 *)value_75] = 1;
+                    ((s32 *)old_indexes)[value_75->id] = 1;
                 }
-                value_74 += 110;
-            } while (value_74 <= value_73);
+                value_74++;
+            } while ((u32)value_74 <= value_73);
         }
-        value_66 = (u32)competition_history;
-        value_65 = value_66 + competition_history_count * 26 - 26;
-        if (value_66 <= value_65) {
+        value_66 = (WinnerHistoryEntry *)competition_history;
+        value_65 = (u32)&value_66[competition_history_count - 1];
+        if ((u32)value_66 <= value_65) {
             do {
-                value_72 = *(s32 *)(value_66 + 10);
+                value_72 = value_66->winner;
                 if (value_72 != 0) {
-                    value_71 = *(s32 *)value_72;
+                    value_71 = value_72->id;
                     if (value_71 < club_count && value_71 >= 0) {
                         ((s32 *)old_indexes)[value_71] = 1;
                     }
                 }
-                value_70 = *(s32 *)(value_66 + 14);
+                value_70 = value_66->runner_up;
                 if (value_70 != 0) {
-                    value_69 = *(s32 *)value_70;
+                    value_69 = value_70->id;
                     if (value_69 < club_count && value_69 >= 0) {
                         ((s32 *)old_indexes)[value_69] = 1;
                     }
                 }
-                value_68 = *(s32 *)(value_66 + 18);
+                value_68 = value_66->third_place;
                 if (value_68 != 0) {
-                    value_67 = *(s32 *)value_68;
+                    value_67 = value_68->id;
                     if (value_67 < club_count && value_67 >= 0) {
                         ((s32 *)old_indexes)[value_67] = 1;
                     }
                 }
-                value_66 += 26;
-            } while (value_66 <= value_65);
+                value_66++;
+            } while ((u32)value_66 <= value_65);
         }
         if (is_reduced == 0) {
             value_60 = (u32)staff_histories;
@@ -1848,22 +1848,22 @@ void compact_club_table(s8 database_size)
             value_47[n].rivals[2] = value_45;
         }
         for (m = 0; m < person_count; m++) {
-            value_44 = (s32)persons;
-            value_43 = (Club *)*(s32 *)(m * 110 + value_44 + 57);
+            value_44 = persons;
+            value_43 = value_44[m].club;
             if (value_43 != 0) {
                 value_42 = (Club *)((s32 *)club_map)[value_43->id];
             } else {
                 value_42 = 0;
             }
-            *(s32 *)(m * 110 + value_44 + 57) = (s32)value_42;
-            value_41 = (s32)persons;
-            value_40 = (Club *)*(s32 *)(m * 110 + value_41 + 36);
+            value_44[m].club = value_42;
+            value_41 = persons;
+            value_40 = (Club *)value_41[m].national_job_nation;
             if (value_40 != 0) {
                 value_39 = (Club *)((s32 *)club_map)[value_40->id];
             } else {
                 value_39 = 0;
             }
-            *(s32 *)(m * 110 + value_41 + 36) = (s32)value_39;
+            value_41[m].national_job_nation = (Nation *)value_39;
         }
         for (k = 0; k < preference_count; k++) {
             value_38 = preferences;
@@ -1926,38 +1926,38 @@ void compact_club_table(s8 database_size)
             value_20[j].club = value_18;
         }
         for (i = 0; i < competition_history_count; i++) {
-            value_17 = (s32)competition_history;
-            value_16 = (Club *)*(s32 *)(i * 26 + value_17 + 10);
+            value_17 = (WinnerHistoryEntry *)competition_history;
+            value_16 = value_17[i].winner;
             if (value_16 != 0) {
                 value_15 = (Club *)((s32 *)club_map)[value_16->id];
             } else {
                 value_15 = 0;
             }
-            *(s32 *)(i * 26 + value_17 + 10) = (s32)value_15;
-            value_14 = (s32)competition_history;
-            value_13 = (Club *)*(s32 *)(i * 26 + value_14 + 14);
+            value_17[i].winner = value_15;
+            value_14 = (WinnerHistoryEntry *)competition_history;
+            value_13 = value_14[i].runner_up;
             if (value_13 != 0) {
                 value_12 = (Club *)((s32 *)club_map)[value_13->id];
             } else {
                 value_12 = 0;
             }
-            *(s32 *)(i * 26 + value_14 + 14) = (s32)value_12;
-            value_11 = (s32)competition_history;
-            value_10 = (Club *)*(s32 *)(i * 26 + value_11 + 18);
+            value_14[i].runner_up = value_12;
+            value_11 = (WinnerHistoryEntry *)competition_history;
+            value_10 = value_11[i].third_place;
             if (value_10 != 0) {
                 value_9 = (Club *)((s32 *)club_map)[value_10->id];
             } else {
                 value_9 = 0;
             }
-            *(s32 *)(i * 26 + value_11 + 18) = (s32)value_9;
-            value_8 = (s32)competition_history;
-            value_7 = (Club *)*(s32 *)(i * 26 + value_8 + 22);
+            value_11[i].third_place = value_9;
+            value_8 = (WinnerHistoryEntry *)competition_history;
+            value_7 = value_8[i].host;
             if (value_7 != 0) {
                 value_6 = (Club *)((s32 *)club_map)[value_7->id];
             } else {
                 value_6 = 0;
             }
-            *(s32 *)(i * 26 + value_8 + 22) = (s32)value_6;
+            value_8[i].host = value_6;
         }
         count_3 = club_count;
         kept_count = 0;
@@ -14196,53 +14196,27 @@ namespace here {
 
 PersonName *pick_first_name(Nation *nation)
 {
-    s32 name_index;
-    s32 value_2;
-    s32 name_range;
     Nation *nation_2;
     Nation *nation_3;
-    s32 roll;
     Nation *nation_4;
     s32 nation_id;
     NationNameRange *nation_name_ranges_2;
-    s32 range_count;
-    s32 value_7;
-    s32 first_name_count_2;
-    s32 value_8;
-    s8 count;
-    s32 value_9;
-    u32 value_10;
-    s8 first_language;
-    s32 first_name_count_3;
-    s32 value_11;
-    s32 first_name_count_4;
-    s32 value_12;
-    s32 value_13;
-    s32 first_index;
-    s32 value_15;
     s32 *pointer;
-    s32 name_count;
-    s32 count_2;
     char *text;
-    s32 value_17;
     PersonName *first_names_2;
     s32 i;
-    s8 value_18;
-    s8 value_19;
-    s8 known;
-    s8 matched;
-    value_13 = 0;
+    s32 value_13 = 0;
     if (nation != 0) {
         pointer = (s32 *)&nation_name_ranges[nation->id];
-        name_count = pointer[6];
+        s32 name_count = pointer[6];
         if (name_count > 100) {
-            value_15 = *pointer;
-            value_18 = -1;
-            for (count_2 = 20; count_2 != 0; count_2--) {
-                first_index = (s32)((s64)here::fn_00946a04() * name_count / 0x8000) + value_15;
+            s32 value_15 = *pointer;
+            s8 value_18 = -1;
+            for (s32 count_2 = 20; count_2 != 0; count_2--) {
+                s32 first_index = (s32)((s64)here::fn_00946a04() * name_count / 0x8000) + value_15;
                 first_names_2 = first_names;
-                value_17 = (s32)&first_names_2[first_index];
-                value_19 = *(s8 *)(value_17 + 59);
+                s32 value_17 = (s32)&first_names_2[first_index];
+                s8 value_19 = *(s8 *)(value_17 + 59);
                 text = (char *)value_17;
                 if (value_19 > value_18) {
                     if (text != 0 && *text != 0) {
@@ -14264,17 +14238,17 @@ PersonName *pick_first_name(Nation *nation)
             }
             return &first_names[value_13];
         }
-        first_language = nation->first_language;
+        s8 first_language = nation->first_language;
         if (first_language == 0) {
-            first_name_count_3 = first_name_count;
+            s32 first_name_count_3 = first_name_count;
             if (first_name_count_3 > 0x7fff) {
                 first_name_count_3 = 0x7fff;
             }
-            value_11 = here::fn_00946a04();
+            s32 value_11 = here::fn_00946a04();
             return &second_names[(s32)((s64)value_11 * first_name_count_3 / 0x8000)];
         }
-        value_10 = first_language - 1;
-        known = 1;
+        u32 value_10 = first_language - 1;
+        s8 known = 1;
         switch ((s32)value_10) {
         case 0:
             nation_id = ALBANIA;
@@ -14376,20 +14350,20 @@ PersonName *pick_first_name(Nation *nation)
             known = 0;
             break;
         }
-        nation_2 = known ? (Nation *)(*(s32 *)&nations + nation_id * 290) : 0;
-        matched = 0;
+        nation_2 = known ? &nations[nation_id] : 0;
+        s8 matched = 0;
         if (nation_2 != 0) {
-            value_9 = here::fn_00946a04();
+            s32 value_9 = here::fn_00946a04();
             nation_name_ranges_2 = nation_name_ranges;
             if (nation_name_ranges_2[nation_2->id].first_name_count >= (s32)((s64)value_9 * 20 / 0x8000) + 15) {
                 matched = 1;
             }
         }
         if (!matched) {
-            count = 0;
+            s8 count = 0;
             while (count < 40) {
-                roll = here::fn_00946a04();
-                nation_4 = (Nation *)*(s32 *)&nations;
+                s32 roll = here::fn_00946a04();
+                nation_4 = nations;
                 nation_3 = &nation_4[(s32)((s64)roll * nation_count / 0x8000)];
                 nation_2 = nation_3;
                 nation_name_ranges_2 = nation_name_ranges;
@@ -14400,27 +14374,27 @@ PersonName *pick_first_name(Nation *nation)
             }
         }
         if (nation_2 != 0) {
-            name_range = (s32)&nation_name_ranges_2[nation_2->id];
-            range_count = *(s32 *)(name_range + 24);
-            value_2 = name_range;
+            s32 *name_range = (s32 *)&nation_name_ranges_2[nation_2->id];
+            s32 range_count = name_range[6];
+            s32 *value_2 = name_range;
             if (range_count >= 5 && nation_2 != 0) {
-                name_index = *(s32 *)value_2;
-                value_7 = here::fn_00946a04();
+                s32 name_index = value_2[0];
+                s32 value_7 = here::fn_00946a04();
                 return (PersonName *)((s32)&first_names[(s32)((s64)value_7 * range_count / 0x8000)] + name_index * 60);
             }
         }
-        first_name_count_2 = first_name_count;
+        s32 first_name_count_2 = first_name_count;
         if (first_name_count_2 > 0x7fff) {
             first_name_count_2 = 0x7fff;
         }
-        value_8 = here::fn_00946a04();
+        s32 value_8 = here::fn_00946a04();
         return &first_names[(s32)((s64)value_8 * first_name_count_2 / 0x8000)];
     }
-    first_name_count_4 = first_name_count;
+    s32 first_name_count_4 = first_name_count;
     if (first_name_count_4 > 0x7fff) {
         first_name_count_4 = 0x7fff;
     }
-    value_12 = here::fn_00946a04();
+    s32 value_12 = here::fn_00946a04();
     return &first_names[(s32)((s64)value_12 * first_name_count_4 / 0x8000)];
 }
 
@@ -14464,8 +14438,8 @@ PersonName *pick_second_name(Nation *nation)
 {
     s32 name_index;
     s32 range_start;
-    s32 value_3;
-    s32 name_range;
+    s32 *value_3;
+    s32 *name_range;
     Nation *nation_2;
     Nation *nation_3;
     s32 value_5;
@@ -14645,11 +14619,11 @@ PersonName *pick_second_name(Nation *nation)
                 goto go_on_4;
             }
         go_on_3:;
-            name_range = (s32)&nation_name_ranges_2[nation_2->id];
-            range_size = *(s32 *)(name_range + 28);
+            name_range = (s32 *)&nation_name_ranges_2[nation_2->id];
+            range_size = name_range[7];
             value_3 = name_range;
             if (range_size >= 5 && nation_2 != 0) {
-                range_start = *(s32 *)(value_3 + 4);
+                range_start = value_3[1];
                 name_index = (s32)((s64)here::fn_00946a04() * range_size / 0x8000) + range_start;
                 return &second_names[name_index];
             }
@@ -14975,7 +14949,6 @@ char *get_staff_job_name(s8 job, s32 out_flag)
 // fn_0053ad00 plays
 s32 format_job_title(s8 job, s32 is_short, s32 is_capitalised, s32 out_flag)
 {
-    s32 current_language_3;
     switch (job) {
     case 0:
         if (is_short != 0) {
@@ -15203,7 +15176,7 @@ s32 format_job_title(s8 job, s32 is_short, s32 is_capitalised, s32 out_flag)
     }
     if (out_flag != 0) {
         if (job == 2 || job == 5 || job == 6 || job == 7 || job == 9) {
-            current_language_3 = get_current_language();
+            s32 current_language_3 = get_current_language();
             if (current_language_3 == 4) {
                 *(s8 *)out_flag = current_language_3;
             }
@@ -15445,7 +15418,6 @@ u32 is_human_club(Club *club)
 u32 has_job_vacancy(Club *club, s8 job, Person *person)
 {
     u8 whole_frame[512];
-    s32 count;
     Person *person_2;
     Person **squad;
     s32 count_2;
@@ -15472,7 +15444,6 @@ u32 has_job_vacancy(Club *club, s8 job, Person *person)
     Person *person_10;
     Person **directors;
     Person *chairman;
-    u32 job_index;
     if (club == 0) {
         REPORT_ERROR(database_source, 0x34be);
         return 0;
@@ -15481,7 +15452,7 @@ u32 has_job_vacancy(Club *club, s8 job, Person *person)
         REPORT_ERROR(database_source, 0x34c5);
         return 0;
     }
-    job_index = job - 1;
+    u32 job_index = job - 1;
     switch ((s32)job_index) {
     case 0:
         chairman = club->chairman;
@@ -15615,7 +15586,7 @@ u32 has_job_vacancy(Club *club, s8 job, Person *person)
             person_3 = *coaches;
             if (person_3 == 0 || person_3 == person) {
                 if (count_2 < 5) {
-                    count = 0;
+                    s32 count = 0;
                     squad = club->squad;
                     while (count < 50) {
                         person_2 = *squad;
@@ -15919,7 +15890,6 @@ u32 remove_person_from_club(Club *club, Person *person, Date *date, s32 clear_pe
     s32 count_4;
     Person **coaches_2;
     Club *national_team_database;
-    s32 club_id;
     s32 count_5;
     Person **directors;
     s8 national_job;
@@ -15940,7 +15910,7 @@ u32 remove_person_from_club(Club *club, Person *person, Date *date, s32 clear_pe
                     }
                 }
             }
-            club_id = club->id;
+            s32 club_id = club->id;
             if (club_id >= club_count - nation_count * 2) {
                 national_job = person->national_job;
             } else {
@@ -16741,22 +16711,21 @@ u32 format_person_name(s32 person, s32 out, s16 size, u8 style)
     PersonName *first;
     PersonName *second;
     PersonName *nickname;
-    u32 style_index;
     HumanManager *human_manager;
     if (person == 0 || out == 0 || size < 105) {
         REPORT_ERROR(database_source, 0x3c3e);
         return 0;
     }
-    human_manager = (HumanManager *)*(s32 *)&human_managers;
+    human_manager = human_managers;
     first = ((Person *)person)->first_name;
     second = ((Person *)person)->second_name;
     if (human_manager != 0 && human_manager->has_player_note((Person *)person, 0) != 0) {
-        nickname = (PersonName *)((HumanManager *)(T *)*(s32 *)&human_managers)->get_player_note((Person *)person, 0);
+        nickname = (PersonName *)human_managers->get_player_note((Person *)person, 0);
     } else {
         nickname = ((Person *)person)->common_name;
     }
     *(s8 *)out = 0;
-    style_index = style - 1;
+    u32 style_index = style - 1;
     switch ((s32)style_index) {
     case 0:
         if (nickname != 0 && strlen((char *)nickname) != 0) {
@@ -16893,13 +16862,12 @@ u32 format_name_by_indexes(Club *first, Club *second, char *third, char *output,
 u32 compose_person_name(PersonName *first, PersonName *second, PersonName *nickname, char *out_name, s16 size, u8 style, s32 value)
 {
     u8 whole_frame[512];
-    u32 style_index;
     if (out_name == 0 || size < 105) {
         REPORT_ERROR(database_source, 0x3d0a);
         return 0;
     }
     *out_name = 0;
-    style_index = style - 1;
+    u32 style_index = style - 1;
     switch ((s32)style_index) {
     case 0:
         if (nickname != 0) {
@@ -17287,8 +17255,6 @@ u32 format_record_name(s32 record, char *out_name, s16 size, u8 style)
     u8 whole_frame[512];
     char *first;
     char *second;
-    u32 style_index;
-    s32 record_nation;
     if (record == 0 || out_name == 0 || size < 105) {
         REPORT_ERROR(database_source, 0x3dc7);
         return 0;
@@ -17296,9 +17262,9 @@ u32 format_record_name(s32 record, char *out_name, s16 size, u8 style)
     first = (char *)*(s32 *)(record + 4);
     second = (char *)*(s32 *)(record + 8);
     *out_name = 0;
-    record_nation = *(s32 *)(record + 22);
+    s32 record_nation = *(s32 *)(record + 22);
     if (record_nation == 0 || *(s32 *)record_nation != SPAIN) {
-        style_index = style - 1;
+        u32 style_index = style - 1;
         switch ((s32)style_index) {
         case 0:
             if (first != 0 && strlen(first) != 0 && second != 0 && strlen(second) != 0) {
@@ -17372,8 +17338,6 @@ u32 format_player_position(Player *player, char *out_text, s16 size, s8 style)
         char text[2000];
     } frame;
     s8 side_style;
-    u8 count;
-    u8 min_rating;
     if (out_text == 0) {
         REPORT_ERROR(database_source, 0x3e54);
         return 0;
@@ -17387,7 +17351,7 @@ u32 format_player_position(Player *player, char *out_text, s16 size, s8 style)
         REPORT_ERROR(database_source, 0x3e67);
         return 0;
     }
-    min_rating = 15;
+    u8 min_rating = 15;
     while (1) {
         strcpy(frame.arguments, empty_text);
         if (player->goalkeeper >= min_rating) {
@@ -17673,7 +17637,7 @@ u32 format_player_position(Player *player, char *out_text, s16 size, s8 style)
             strcat(frame.arguments, text_buffer);
         }
     }
-    count = 15;
+    u8 count = 15;
     while (1) {
         strcpy(frame.text, empty_text);
         side_style = style;
@@ -18828,42 +18792,23 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
 {
     u8 whole_frame[512];
     s32 short_name_gender;
-    s32 short_name_gender_2;
-    s32 short_name_gender_3;
-    s32 short_name_gender_4;
     s32 short_name_gender_5;
-    s32 short_name_gender_6;
-    s32 name_gender;
-    s32 name_gender_2;
-    s32 nation_count_2;
-    s32 club_count_2;
-    s32 club_id;
-    s32 nation_count_3;
-    s32 club_count_3;
-    s32 value_2;
-    s32 nation_count_4;
-    s32 club_count_4;
-    s32 value_3;
-    s32 nation_count_5;
-    s32 club_count_5;
-    s32 value_4;
-    u32 style_index;
     if (size < 71) {
         REPORT_ERROR(database_source, 0x460f);
         return 0;
     }
-    style_index = style - 1;
+    u32 style_index = style - 1;
     switch ((s32)style_index) {
     case 2:
         if (club == 0) {
             REPORT_ERROR(database_source, 0x349f);
         } else {
-            nation_count_5 = nation_count;
-            value_4 = club->id;
-            club_count_5 = club_count;
+            s32 nation_count_5 = nation_count;
+            s32 value_4 = club->id;
+            s32 club_count_5 = club_count;
             if (value_4 >= club_count_5 - nation_count_5 * 2) {
                 if (is_reserve != 0) {
-                    name_gender_2 = club->name_gender;
+                    s32 name_gender_2 = club->name_gender;
                     if (is_b_team != 0) {
                         format_text(out_name, national_b_team_format, name_gender_2, name_gender_2, club->name);
                         return 1;
@@ -18872,7 +18817,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
                     return 1;
                 }
                 if (value_4 >= club_count_5 - nation_count_5) {
-                    name_gender = club->name_gender;
+                    s32 name_gender = club->name_gender;
                     if (*(s8 *)(club->nation->id + (s32)competition_manager->nation_squad_flags) != 0) {
                         format_text(out_name, g_009b77f0, name_gender, name_gender, club->name);
                         return 1;
@@ -18894,9 +18839,9 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
         if (club == 0) {
             REPORT_ERROR(database_source, 0x349f);
         } else {
-            nation_count_4 = nation_count;
-            value_3 = club->id;
-            club_count_4 = club_count;
+            s32 nation_count_4 = nation_count;
+            s32 value_3 = club->id;
+            s32 club_count_4 = club_count;
             if (value_3 >= club_count_4 - nation_count_4 * 2) {
                 if (is_reserve != 0) {
                     short_name_gender_5 = club->short_name_gender;
@@ -18908,7 +18853,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
                     return 1;
                 }
                 if (value_3 >= club_count_4 - nation_count_4) {
-                    short_name_gender_6 = club->short_name_gender;
+                    s32 short_name_gender_6 = club->short_name_gender;
                     if (*(s8 *)(club->nation->id + (s32)competition_manager->nation_squad_flags) != 0) {
                         format_text(out_name, g_009b778c, short_name_gender_6, short_name_gender_6, club->short_name);
                         return 1;
@@ -18930,9 +18875,9 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
         if (club == 0) {
             REPORT_ERROR(database_source, 0x349f);
         } else {
-            nation_count_3 = nation_count;
-            value_2 = club->id;
-            club_count_3 = club_count;
+            s32 nation_count_3 = nation_count;
+            s32 value_2 = club->id;
+            s32 club_count_3 = club_count;
             if (value_2 >= club_count_3 - nation_count_3 * 2) {
                 if (is_reserve != 0) {
                     short_name_gender_5 = club->short_name_gender;
@@ -18944,7 +18889,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
                     return 1;
                 }
                 if (value_2 >= club_count_3 - nation_count_3) {
-                    short_name_gender_4 = club->short_name_gender;
+                    s32 short_name_gender_4 = club->short_name_gender;
                     if (*(s8 *)(club->nation->id + (s32)competition_manager->nation_squad_flags) != 0) {
                         format_text(out_name, g_009b7750, short_name_gender_4, short_name_gender_4, club->short_name);
                         return 1;
@@ -18966,12 +18911,12 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
         if (club == 0) {
             REPORT_ERROR(database_source, 0x349f);
         } else {
-            nation_count_2 = nation_count;
-            club_id = club->id;
-            club_count_2 = club_count;
+            s32 nation_count_2 = nation_count;
+            s32 club_id = club->id;
+            s32 club_count_2 = club_count;
             if (club_id >= club_count_2 - nation_count_2 * 2) {
                 if (is_reserve != 0) {
-                    short_name_gender_3 = club->short_name_gender;
+                    s32 short_name_gender_3 = club->short_name_gender;
                     if (is_b_team != 0) {
                         format_text(out_name, g_009b76e8, short_name_gender_3, short_name_gender_3, club->short_name);
                         return 1;
@@ -18980,7 +18925,7 @@ u32 format_team_name(Club *club, s32 is_reserve, char *out_name, s32 size, s8 st
                     return 1;
                 }
                 if (club_id >= club_count_2 - nation_count_2) {
-                    short_name_gender_2 = club->short_name_gender;
+                    s32 short_name_gender_2 = club->short_name_gender;
                     if (*(s8 *)(club->nation->id + (s32)competition_manager->nation_squad_flags) != 0) {
                         format_text(out_name, g_009b76a0, short_name_gender_2, short_name_gender_2, club->short_name);
                         return 1;
@@ -19310,7 +19255,6 @@ u8 get_player_attribute(Person *object, s32 argument)
 s8 is_attribute_known(s32 viewer, s32 person, s8 attribute)
 {
     s32 value;
-    s8 fog_level;
     Person *fog_entry;
     FogOfWar *fog_of_war_2;
     if (viewer != 0 && person != 0) {
@@ -19318,7 +19262,7 @@ s8 is_attribute_known(s32 viewer, s32 person, s8 attribute)
         if (fog_of_war_2 != 0 && is_fog_enabled != 0) {
             fog_entry = fog_of_war_2->get_fog_entry((Person *)viewer);
             if (fog_entry != 0) {
-                fog_level = fog_entry->get_fog_level((Person *)person);
+                s8 fog_level = fog_entry->get_fog_level((Person *)person);
                 if (fog_level != 3) {
                     if (fog_level == 2) {
                         if (attribute == 1 || attribute == 17 || attribute == 21 || attribute == 26 || attribute == 27) {
@@ -19426,11 +19370,9 @@ u8 fn_00543540(s32 person, s32 player, s8 attribute)
 
 
     double number;
-    double number_2;
     double number_3;
     double number_4;
     double number_5;
-    u32 value;
     if (person == 0 || attribute < 1 || attribute > 31) {
         {
             u8 file_name[256];
@@ -19453,7 +19395,7 @@ u8 fn_00543540(s32 person, s32 player, s8 attribute)
         }
         return -1;
     }
-    value = attribute - 1;
+    u32 value = attribute - 1;
     switch ((s32)value) {
     case 0:
         return *(s8 *)(player + 27);
@@ -19594,7 +19536,7 @@ u8 fn_00543540(s32 person, s32 player, s8 attribute)
         }
         return -1;
     }
-    number_2 = (number_4 + number_3) * 0.05 + 10.0;
+    double number_2 = (number_4 + number_3) * 0.05 + 10.0;
     number = ((number_2 * number_2) * 0.1 + number_2) * 0.3333333333333333 + 0.5;
     if (number <= 1.0) {
         return (s32)1.0;
@@ -19768,7 +19710,6 @@ u8 fn_00543fd0(s32 person, s32 staff, s8 attribute)
 
 
     double number;
-    u32 value;
     if (person == 0 || attribute < 1 || attribute > 12) {
         {
             u8 file_name[256];
@@ -19791,7 +19732,7 @@ u8 fn_00543fd0(s32 person, s32 staff, s8 attribute)
         }
         return -1;
     }
-    value = attribute - 1;
+    u32 value = attribute - 1;
     switch ((s32)value) {
     case 0:
         return *(s8 *)(person + 86);
@@ -20904,35 +20845,11 @@ s32 get_attribute_highlight_colour(s8 attribute, s32 group)
             if (group == 4) {
                 u32 value_3 = attribute - 1;
                 switch ((s32)value_3) {
-                case 12:
+                case 12: case 13: case 15: case 26:
                     return -255;
-                case 13:
-                    return -255;
-                case 15:
-                    return -255;
-                case 26:
-                    return -255;
-                case 1:
+                case 1: case 5: case 17: case 19:
                     break;
-                case 5:
-                    break;
-                case 17:
-                    break;
-                case 19:
-                    break;
-                case 0:
-                    return -254;
-                case 3:
-                    return -254;
-                case 4:
-                    return -254;
-                case 8:
-                    return -254;
-                case 16:
-                    return -254;
-                case 23:
-                    return -254;
-                case 27:
+                case 0: case 3: case 4: case 8: case 16: case 23: case 27:
                     return -254;
                 case 2:
                     return -256;
@@ -20980,72 +20897,12 @@ s32 get_attribute_highlight_colour(s8 attribute, s32 group)
             } else if (group == 5) {
                 u32 value_4 = attribute - 1;
                 switch ((s32)value_4) {
-                case 4:
-                    return -255;
-                case 7:
-                    return -255;
-                case 11:
-                    return -255;
-                case 14:
-                    return -255;
-                case 20:
-                    return -255;
-                case 21:
-                    return -255;
-                case 22:
-                    return -255;
-                case 25:
-                    return -255;
-                case 28:
-                    return -255;
-                case 29:
-                    return -255;
-                case 30:
-                    return -255;
+                case 4: case 7: case 11: case 14: case 20: case 21: case 22: case 25: case 28: case 29: case 30:
                 case 31:
                     return -255;
-                case 1:
+                case 1: case 5: case 10: case 12: case 13: case 15: case 17: case 26: case 32:
                     break;
-                case 5:
-                    break;
-                case 10:
-                    break;
-                case 12:
-                    break;
-                case 13:
-                    break;
-                case 15:
-                    break;
-                case 17:
-                    break;
-                case 26:
-                    break;
-                case 32:
-                    break;
-                case 0:
-                    return -254;
-                case 2:
-                    return -254;
-                case 3:
-                    return -254;
-                case 6:
-                    return -254;
-                case 8:
-                    return -254;
-                case 9:
-                    return -254;
-                case 16:
-                    return -254;
-                case 18:
-                    return -254;
-                case 23:
-                    return -254;
-                case 24:
-                    return -254;
-                case 27:
-                    return -254;
-                case 33:
-                    return -254;
+                case 0: case 2: case 3: case 6: case 8: case 9: case 16: case 18: case 23: case 24: case 27: case 33:
                 case 34:
                     return -254;
                 case 19:
@@ -21086,11 +20943,7 @@ s32 get_attribute_highlight_colour(s8 attribute, s32 group)
                     return -255;
                 case 33:
                     return -255;
-                case 13:
-                    break;
-                case 17:
-                    break;
-                case 19:
+                case 13: case 17: case 19:
                     break;
                 case 1:
                     return -254;
@@ -21104,27 +20957,7 @@ s32 get_attribute_highlight_colour(s8 attribute, s32 group)
                     return -254;
                 case 26:
                     return -254;
-                case 4:
-                    return -256;
-                case 11:
-                    return -256;
-                case 20:
-                    return -256;
-                case 21:
-                    return -256;
-                case 22:
-                    return -256;
-                case 25:
-                    return -256;
-                case 28:
-                    return -256;
-                case 29:
-                    return -256;
-                case 30:
-                    return -256;
-                case 31:
-                    return -256;
-                case 34:
+                case 4: case 11: case 20: case 21: case 22: case 25: case 28: case 29: case 30: case 31: case 34:
                     return -256;
                 default:
                     return -1;
@@ -21138,9 +20971,7 @@ s32 get_attribute_highlight_colour(s8 attribute, s32 group)
     } else {
         u32 value_6 = attribute - 1;
         switch ((s32)value_6) {
-        case 11:
-            break;
-        case 12:
+        case 11: case 12:
             break;
         case 0:
             return -256;
@@ -21270,7 +21101,7 @@ u16 get_club_standing_for_person(Club *club, Person *person)
     double position_factor;
     s32 position;
     s16 team_count;
-    s32 competition;
+    League *competition;
     Competition *division;
     char *club_record;
     u8 value_2;
@@ -21285,13 +21116,13 @@ u16 get_club_standing_for_person(Club *club, Person *person)
     if (division == 0) {
         return club->reputation;
     }
-    competition = *(s32 *)(*(s32 *)&competition_objects + division->id * 4);
+    competition = (League *)*(s32 *)((s32)competition_objects + division->id * 4);
     if (competition != 0 && division->reputation * 500 > club->reputation) {
-        club_record = ((CompStats *)*(s32 *)(competition + 8))->find_club_record(club);
+        club_record = competition->stats->find_club_record(club);
         if (club_record == 0) {
             return 0;
         }
-        team_count = *(s16 *)(competition + 62);
+        team_count = competition->team_count;
         position = *(u8 *)(club_record + 115) - 1;
         if (team_count != 0 && team_count != 20) {
             position = position * 20 / team_count;
@@ -21753,7 +21584,7 @@ u8 format_player_description(s32 person_index, s16 position_flags, s32 strength_
             if (person_index > -1) {
                 value_16 = strength_flags & 1;
                 if (value_16 == 0) {
-                    if (*(s8 *)(*(s32 *)&persons + person_index * 110 + 24) > person_index % 3 + 33) {
+                    if (*(s8 *)((s32)persons + person_index * 110 + 24) > person_index % 3 + 33) {
                         format_text(out_text, g_009b7d70);
                         if (current_language_3 == 4) {
                             return 4;
@@ -21767,7 +21598,7 @@ u8 format_player_description(s32 person_index, s16 position_flags, s32 strength_
                 if ((person_index + strength_flags) % 3 == 0) {
                     result = value_3;
                     if (value_16 == 0) {
-                        person = (Person *)(*(s32 *)&persons + person_index * 110);
+                        person = &persons[person_index];
                         result = value_3;
                         if (*(s8 *)&person->year_of_birth < person_index % 3 + 18) {
                             result = value_3;
@@ -22084,7 +21915,7 @@ u32 get_player_weakness_flags(Person *person, Club *club)
             }
         }
         limit = 4;
-        jadedness_2 = ((Injury *)(T *)*(s32 *)&injury_manager)->get_jadedness(person->id);
+        jadedness_2 = injury_manager->get_jadedness(person->id);
         if (jadedness_2 > random_below(1000) + 500) {
             limit = 8;
         }
@@ -22126,7 +21957,7 @@ u32 get_player_weakness_flags(Person *person, Club *club)
                 flags += 2048;
             }
         }
-        injury = (Injury *)*(s32 *)&injury_manager;
+        injury = injury_manager;
         if (injury != 0) {
             jadedness = injury->get_jadedness(person->id);
             if (jadedness > random_below(500) + 750) {

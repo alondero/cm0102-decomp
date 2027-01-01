@@ -26,7 +26,7 @@ s32 RbScotlandCup::is_scottish_cup_near_ban(s32 record, s32 out_count, s32 out_e
 }
 
 // fn_007e2470 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules_rb_scotland_cup(u32 input)
+RbArgentina *RbArgentina::construct_brazil_national_rules_rb_scotland_cup(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

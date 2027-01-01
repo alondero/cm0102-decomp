@@ -29,7 +29,7 @@ s32 RbItalyLeague::is_italy_league_near_ban(s32 record, s32 out_count, s32 out_e
 }
 
 // fn_007e01b0 exact
-RbArgentina *RbArgentina::construct_japan_cup_rules(u32 input)
+RbArgentina *RbArgentina::construct_japan_cup_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

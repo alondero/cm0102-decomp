@@ -605,33 +605,28 @@ void AwardShortlist2::cast_manager_vote(ManagerPerson *manager, Person *nominee)
 u16 AwardShortlist2::get_manager_vote_index(Person *person)
 {
     u8 whole_frame[512];
-    s32 wanted_nation;
-    s32 wanted_division;
     Continent *continent_2;
     Nation *club_nation;
     Club *club;
     Nation *nation;
     Club *club_2;
     Club *club_3;
-    u32 scope;
-    s16 manager_vote;
-    s32 manager_index;
     if (this->nominee_count != 0) {
-        manager_index = person->id - person_count + 16;
+        s32 manager_index = person->id - person_count + 16;
         if (manager_index < 0 || manager_index >= 16) {
             REPORT_ERROR(award_shortlist_source, 591);
             return -2;
         }
-        manager_vote = this->manager_votes[manager_index];
+        s16 manager_vote = this->manager_votes[manager_index];
         if (manager_vote > -1) {
             return manager_vote;
         }
-        scope = this->scope;
+        u32 scope = this->scope;
         switch ((s32)scope) {
         case 0:
             club_3 = person->club;
             if (club_3 != 0) {
-                wanted_division = this->division_id;
+                s32 wanted_division = this->division_id;
                 if (club_3->id == wanted_division && wanted_division != -1) {
                     return -1;
                 }
@@ -642,7 +637,7 @@ u16 AwardShortlist2::get_manager_vote_index(Person *person)
             if (club_2 != 0) {
                 nation = club_2->nation;
                 if (nation != 0) {
-                    wanted_nation = this->nation_id;
+                    s32 wanted_nation = this->nation_id;
                     if (nation->id == wanted_nation && wanted_nation != -1) {
                         return -1;
                     }

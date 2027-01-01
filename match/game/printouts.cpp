@@ -676,7 +676,7 @@ u32 print_club_transfers(s32 club, u32 value, s32 file)
     last_year = g_00b7435a;
     result = ((T *)&print_end_date)->month_index();
     first_year = *(s32 *)&frame.capacity[4];
-    ((TransferManager *)(T *)*(s32 *)&all_transfers)->get_past_transfers(((T *)&print_start_date)->month_index(), first_year, result, last_year, (u32)&frame.value_2, (u32)frame.capacity);
+    all_transfers->get_past_transfers(((T *)&print_start_date)->month_index(), first_year, result, last_year, (u32)&frame.value_2, (u32)frame.capacity);
     j = 0;
     if (*(s32 *)frame.capacity > 0) {
         value_7 = 0;
@@ -2430,14 +2430,10 @@ Printouts *Printouts::load_pundit_lists(s8 language)
     char path_buffer_2[500];
     u8 frame[4];
     char *out_file;
-    s32 j;
     Pundit *other_pundit;
-    s32 other_city;
     s32 pundit_nation;
     s32 other_nation;
-    s32 i;
     Pundit *pundit;
-    s32 city;
     s32 nation;
     char *file;
     char *path;
@@ -2509,12 +2505,12 @@ Printouts *Printouts::load_pundit_lists(s8 language)
             if (out_file != 0) {
                 print_to_file((s32)out_file, g_00a793ac);
                 self->local_pundits->current_node = self->local_pundits->head_node;
-                for (i = 0; i < self->local_pundits->item_count; i++) {
+                for (s32 i = 0; i < self->local_pundits->item_count; i++) {
                     pundit = (Pundit *)self->local_pundits->next_item();
                     if (pundit == 0) {
                         break;
                     }
-                    city = pundit->city_id;
+                    s32 city = pundit->city_id;
                     if (city != -1 && (nation = pundit->nation_id, nation != -1)) {
                         print_to_text(text_buffer, g_00a7936c, pundit->field_d3, pundit->pundit_type, pundit->field_0, (s32)pundit + 2, (s32)&((Row56 *)cities_3)[city] + 4, (s32)nations[nation].name);
                     } else {
@@ -2527,12 +2523,12 @@ Printouts *Printouts::load_pundit_lists(s8 language)
                     print_to_file((s32)out_file, text_buffer);
                 }
                 self->national_pundits->current_node = self->national_pundits->head_node;
-                for (j = 0; j < self->national_pundits->item_count; j++) {
+                for (s32 j = 0; j < self->national_pundits->item_count; j++) {
                     other_pundit = (Pundit *)self->national_pundits->next_item();
                     if (other_pundit == 0) {
                         break;
                     }
-                    other_city = other_pundit->city_id;
+                    s32 other_city = other_pundit->city_id;
                     if (other_city != -1 && (other_nation = other_pundit->nation_id) != -1) {
                         print_to_text(text_buffer, g_00a792a8, other_pundit->field_d3, other_pundit->pundit_type, other_pundit->field_0, (s32)other_pundit + 2, (s32)&((Row56 *)cities_3)[other_city] + 4, (s32)nations[other_nation].name);
                     } else if ((pundit_nation = other_pundit->nation_id) != -1) {
@@ -2701,7 +2697,7 @@ u8 Printouts::read_pundit_line(char *file, char *line)
     }
     read_quoted_field_rb_argentina(quoted_field_rb_argentina, (u32)frame.out_3);
     if ((u32)frame.out_3 != 0 && frame.out_3[0] != 0) {
-        nation = (Nation *)*(s32 *)&nations;
+        nation = nations;
         nation_index = 0;
         if (nation_count > 0) {
             nation_name = nation->short_name;

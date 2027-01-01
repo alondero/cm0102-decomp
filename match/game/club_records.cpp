@@ -2241,7 +2241,7 @@ u32 ClubRecords::record_transfer_fee(TransferOffer *offer)
     Date *date_4;
     s32 *record;
     Club *fee_2;
-    person = (Person *)(*(s32 *)&persons + (s32)offer->person_id * 110);
+    person = &persons[(s32)offer->person_id];
     buyer = &clubs[(s32)offer->buying_club_id];
     seller = club_of(person);
     buyer_season = (ClubRecordBook *)get_season_record(buyer, 1);
@@ -2423,7 +2423,7 @@ u32 ClubRecords::add_transfer_totals(s32 fee, Club *buyer, Club *seller)
 u32 ClubRecords::record_player_totals(Person *person, Club *club, s16 appearances, s16 goals)
 {
     if (person != 0 && club != 0) {
-        s32 record = get_all_time_record(club, 1);
+        Row475202 *record = (Row475202 *)get_all_time_record(club, 1);
         if (record == 0) {
             {
                 char file_type[256];
@@ -2438,17 +2438,17 @@ u32 ClubRecords::record_player_totals(Person *person, Club *club, s16 appearance
             return 0;
         }
         if (is_record_tracked(23, club, 1) != 0) {
-            s16 best_appearances = *(s16 *)(record + 583);
+            s16 best_appearances = record->field_247;
             if (best_appearances == -1 || appearances > best_appearances) {
-                *(s16 *)(record + 583) = appearances;
-                fill_person_record(person, (s32 *)(record + 585));
+                record->field_247 = appearances;
+                fill_person_record(person, (s32 *)((s32)record + 585));
             }
         }
         if (is_record_tracked(24, club, 1) != 0) {
-            s16 best_goals = *(s16 *)(record + 609);
+            s16 best_goals = record->field_261;
             if (best_goals == -1 || goals > best_goals) {
-                *(s16 *)(record + 609) = goals;
-                fill_person_record(person, (s32 *)(record + 611));
+                record->field_261 = goals;
+                fill_person_record(person, (s32 *)((s32)record + 611));
             }
         }
         return 1;
@@ -2694,12 +2694,11 @@ u32 ClubRecords::is_record_tracked(s8 record_type, Club *club, s8 period)
     char unused[256];
     char unused_2[256];
     s32 is_human_club_2;
-    u32 record_kind;
     if (club == 0) {
         REPORT_ERROR(club_records_source, 2194);
         return 0;
     }
-    record_kind = record_type - 1;
+    u32 record_kind = record_type - 1;
     switch ((s32)record_kind) {
     case 0:
         if (is_human_club(club) != 0) {
@@ -2778,7 +2777,6 @@ u32 ClubRecords::is_record_tracked(s8 record_type, Club *club, s8 period)
     default:
         break;
     }
-L12_l:;
     ;
     return 1;
 }
@@ -5749,8 +5747,8 @@ u32 ClubRecords::update_best_rating(Club *club)
         REPORT_ERROR(club_records_source, 0x16f2);
         return 0;
     }
-    s32 club_record = (s32)&this->club_records[club->id];
-    if (*(s8 *)(club_record + 16) == 0) {
+    ClubForm *club_record = (ClubForm *)&this->club_records[club->id];
+    if (*(s8 *)((s32)club_record + 16) == 0) {
         return 0;
     }
     s32 record = get_season_record(club, 0);
@@ -5768,7 +5766,7 @@ u32 ClubRecords::update_best_rating(Club *club)
                 StatTotals *area_stats = (StatTotals *)player_stats->get_area_stats(player, 6);
                 if (area_stats != 0) {
                     u8 stat_value = (s32)player_stats->get_stat_value(area_stats, 1, 6.5f);
-                    if (stat_value >= *(s8 *)(club_record + 16) / 2) {
+                    if (stat_value >= *(s8 *)((s32)club_record + 16) / 2) {
                         float stat_value_2 = player_stats->get_stat_value(area_stats, 17, 6.5f);
                         if (*(float *)(record + 497) == -1.0 || stat_value_2 > *(float *)(record + 497)) {
                             *(float *)(record + 497) = stat_value_2;

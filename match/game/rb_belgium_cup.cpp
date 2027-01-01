@@ -14,7 +14,7 @@ void RbBelgiumCup::get_belgian_cup_name(char *out, s32 size, s32 form)
 }
 
 // fn_007dbca0 exact
-RbArgentina *RbArgentina::construct_belgian_cup_rules_rb_belgium_cup(u32 input)
+RbArgentina *RbArgentina::construct_belgian_cup_rules_rb_belgium_cup(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

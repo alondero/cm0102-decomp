@@ -189,19 +189,19 @@ fn_004210e0::~fn_004210e0()
 {
     u8 *self = (u8 *)this;
     char *child;
-    u32 value = (u32)((Cup *)self)->entrants;
+    CupTie *value = (CupTie *)((Cup *)self)->entrants;
     if (value != 0) {
-        free_memory(value);
+        free_memory((s32)value);
     }
-    value = (u32)((Cup *)self)->round_table;
+    value = (CupTie *)((Cup *)self)->round_table;
     if (value != 0) {
-        free_memory(value);
+        free_memory((s32)value);
     }
     if (((Cup *)self)->round_ties != 0) {
         for (s32 index = 0; index < ((Cup *)self)->round_count; index++) {
-            value = ((u32 *)((Cup *)self)->round_ties)[index];
+            value = (CupTie *)((u32 *)((Cup *)self)->round_ties)[index];
             if (value != 0) {
-                free_memory(value);
+                free_memory((s32)value);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);

@@ -37,7 +37,7 @@ void RuleBook::expire_international_records()
 }
 
 // fn_007df480 exact
-RbArgentina *RbArgentina::construct_croatia_rules_rb_international(u32 input)
+RbArgentina *RbArgentina::construct_croatia_rules_rb_international(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
@@ -168,13 +168,13 @@ s8 RuleBook::record_ireland_cards(PlayerCardTally *card, MatchFixture *match)
         ((Bits1_1 *)((u8 *)&ban_record + 19))->field = 0;
         ((Bits2_1 *)((u8 *)&ban_record + 19))->field = card->field_48 == 0 & 1;
         person_id = (char *)card->person_id;
-        discipline = (Discipline *)*(s32 *)&discipline_manager;
+        discipline = discipline_manager;
         *(s8 *)((u8 *)&ban_record + 12) = 16;
         *(s8 *)((u8 *)&ban_record + 13) = -1;
         *(s8 *)((u8 *)&ban_record + 14) = -1;
         *(s8 *)((u8 *)&ban_record + 15) = -1;
         discipline->add_ban(person_id, (BanRecord *)&ban_record);
-        ban_matches = ((Discipline *)(T *)*(s32 *)&discipline_manager)->send_ban_news((Person *)(*(s32 *)&persons + card->person_id * 110), (BanRecord *)&ban_record, match);
+        ban_matches = discipline_manager->send_ban_news(&persons[card->person_id], (BanRecord *)&ban_record, match);
     }
     return ban_matches;
 }

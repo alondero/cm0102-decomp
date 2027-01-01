@@ -201,48 +201,31 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
         char out_5[1000];
         char out_6[1000];
     } frame;
-    s32 player_offset;
-    s32 player_index;
     char *player_name_table;
     Club *value_3;
     Club *value_4;
-    s32 physio_offset;
-    s32 physio_index;
     char *physio_name_table;
     Club *value_7;
     Club *value_8;
-    s32 variant;
     s32 has_extra;
     s32 has_injury;
-    u32 injury_case;
-    s32 old_injury;
-    s32 report_flags;
-    s8 injury_gender;
-    s8 injury_gender_2;
-    s8 injury_gender_3;
-    s8 injury_gender_4;
-    s8 injury_gender_5;
     s8 injury_gender_6;
-    s32 injury_kind;
-    s32 injury_weeks;
-    s8 weakness_flags;
-    s8 strength_flags;
-    physio_index = news_item->get_value(0);
+    s32 physio_index = news_item->get_value(0);
     value_8 = (Club *)news_item->get_value(1);
     value_7 = (Club *)news_item->get_value(2);
     physio_name_table = (char *)news_item->get_value(3);
-    player_index = news_item->get_value(4);
+    s32 player_index = news_item->get_value(4);
     value_4 = (Club *)news_item->get_value(5);
     value_3 = (Club *)news_item->get_value(6);
     player_name_table = (char *)news_item->get_value(7);
-    report_flags = news_item->get_value(8);
-    old_injury = news_item->get_value(9);
+    s32 report_flags = news_item->get_value(8);
+    s32 old_injury = news_item->get_value(9);
     news_item->get_value(10);
     news_item->get_value(11);
-    strength_flags = news_item->get_value(12);
-    weakness_flags = news_item->get_value(13);
-    injury_kind = news_item->get_value(14);
-    injury_weeks = news_item->get_value(15);
+    s8 strength_flags = news_item->get_value(12);
+    s8 weakness_flags = news_item->get_value(13);
+    s32 injury_kind = news_item->get_value(14);
+    s32 injury_weeks = news_item->get_value(15);
     format_name_by_indexes(value_8, value_7, physio_name_table, frame.arguments, 200, 1, physio_index);
     format_name_by_indexes(value_8, value_7, physio_name_table, frame.text_4, 200, 5, physio_index);
     format_name_by_indexes(value_4, value_3, player_name_table, frame.text, 200, 1, player_index);
@@ -295,10 +278,10 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
             }
             if ((s8)(report_flags & 1) != 0) {
                 if (old_injury == injury_kind) {
-                    injury_gender_5 = ((T *)injury_manager)->get_injury_gender(injury_kind);
+                    s8 injury_gender_5 = ((T *)injury_manager)->get_injury_gender(injury_kind);
                     format_text(frame.out_5, g_00a6aa94, 100, ((T *)injury_manager)->get_injury_gender(injury_kind), injury_gender_5, frame.text_2, frame.out, frame.text_3, frame.text_4);
                 } else if (old_injury > -1) {
-                    injury_gender_4 = ((T *)injury_manager)->get_injury_gender(old_injury);
+                    s8 injury_gender_4 = ((T *)injury_manager)->get_injury_gender(old_injury);
                     format_text(frame.out_5, g_00a6a9b0, 100, 100, ((T *)injury_manager)->get_injury_gender(old_injury), injury_gender_4, frame.arguments, frame.text, frame.out_2);
                 } else {
                     injury_gender_6 = ((T *)injury_manager)->get_injury_gender(injury_kind);
@@ -313,14 +296,14 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
         } else if ((s8)(report_flags & 1) != 0 && old_injury > -1) {
             has_injury = 1;
             injury_manager->describe_injury_type(old_injury, frame.out_2, 100, 1);
-            injury_gender_3 = ((T *)injury_manager)->get_injury_gender(old_injury);
+            s8 injury_gender_3 = ((T *)injury_manager)->get_injury_gender(old_injury);
             format_text(frame.out_5, g_00a6a840, 100, 100, ((T *)injury_manager)->get_injury_gender(old_injury), injury_gender_3, frame.arguments, frame.text, frame.out_2);
         } else if ((s8)(report_flags & 2) != 0) {
             has_injury = 0;
             if (old_injury > -1) {
                 has_injury = 1;
                 injury_manager->describe_injury_type(old_injury, frame.out_2, 100, 1);
-                injury_gender_2 = ((T *)injury_manager)->get_injury_gender(old_injury);
+                s8 injury_gender_2 = ((T *)injury_manager)->get_injury_gender(old_injury);
                 format_text(frame.out_5, g_00a6a778, 100, 100, ((T *)injury_manager)->get_injury_gender(old_injury), injury_gender_2, frame.arguments, frame.text, frame.out_2);
             }
         } else {
@@ -328,7 +311,7 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
             if (old_injury > -1) {
                 has_injury = 1;
                 injury_manager->describe_injury_type(old_injury, frame.out_2, 100, 1);
-                injury_gender = ((T *)injury_manager)->get_injury_gender(old_injury);
+                s8 injury_gender = ((T *)injury_manager)->get_injury_gender(old_injury);
                 format_text(frame.out_5, g_00a6a6b0, 100, 100, ((T *)injury_manager)->get_injury_gender(old_injury), injury_gender, frame.arguments, frame.text, frame.out_2);
             }
         }
@@ -336,7 +319,7 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
             if ((report_flags & 512) != 0) {
                 format_text(frame.out_3, g_00a6a66c);
             } else {
-                injury_case = old_injury - 11;
+                u32 injury_case = old_injury - 11;
                 switch ((s32)injury_case) {
                 case 0:
                 case 6:
@@ -376,7 +359,7 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
             }
         }
     } else {
-        variant = (player_index + physio_index) % 3;
+        s32 variant = (player_index + physio_index) % 3;
         switch (variant) {
         default:
             format_text(text_buffer, g_00a6a48c, 100, 100, frame.text_4, frame.text_2);
@@ -390,12 +373,12 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
         }
     }
     comp_text->set_text(text_buffer);
-    physio_offset = physio_index * 110;
+    s32 physio_offset = physio_index * 110;
     if (matches_person_identity((Person *)(physio_offset + (s32)persons), value_8, value_7, physio_name_table, 0) != 0) {
         comp_text->add_replacement(frame.arguments, 2007, physio_offset + (s32)persons);
         comp_text->add_replacement(frame.text_4, 2007, physio_offset + (s32)persons);
     }
-    player_offset = player_index * 110;
+    s32 player_offset = player_index * 110;
     if (matches_person_identity((Person *)(player_offset + (s32)persons), value_4, value_3, player_name_table, 0) != 0) {
         comp_text->add_replacement(frame.text, 2007, player_offset + (s32)persons);
         comp_text->add_replacement(frame.text_2, 2007, player_offset + (s32)persons);

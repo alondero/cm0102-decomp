@@ -50,8 +50,8 @@ FileLlist *FileLlist::construct_file_list(char *file_name, s32 record_size)
     s32 *self = (s32 *)this;
     char file_type[256];
     char file_name_2[256];
-    s32 drive = (s32)fn_00952f5b(file_name);
-    *self = drive;
+    Row475202 *drive = (Row475202 *)(s32)fn_00952f5b(file_name);
+    *self = (s32)drive;
     if (drive == 0) {
         split_path(file_list_source_path, (char *)drive, (char *)drive, file_name_2, file_type);
         print_to_text(message_text, error_format, version_text(), file_name_2, file_type, 44);

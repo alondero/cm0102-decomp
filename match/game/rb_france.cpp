@@ -58,7 +58,7 @@ s32 RbFrance::is_france_near_ban(s32 record, s32 out_count, s32 out_extra, s32 v
 }
 
 // fn_007de2e0 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_france(u32 input)
+RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_france(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

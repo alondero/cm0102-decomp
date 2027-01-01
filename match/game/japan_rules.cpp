@@ -134,7 +134,7 @@ s32 ItalyRules::can_complete_transfer_japan_rules(ContractOffer *deal, Club *clu
     Club *club_2;
     LinkedList *club_list;
     person_2 = &persons[(s32)deal->field_c];
-    s32 person_club = (s32)club_of(person_2);
+    Club *person_club = (Club *)(s32)club_of(person_2);
     s8 count_3 = 0;
     club_2 = &clubs[(s32)deal->field_8];
     club_list = (LinkedList *)deal->club_id;
@@ -185,7 +185,7 @@ s32 ItalyRules::can_complete_transfer_japan_rules(ContractOffer *deal, Club *clu
             if (count_2 > 0) {
                 s8 count = 0;
                 while (count < 50) {
-                    person = (Person *)*(s32 *)(person_club + count * 4 + 215);
+                    person = person_club->squad[count];
                     if (person != 0 && person->id < person_count) {
                         if (is_foreign_player(person, this->nation, 1) != 0) {
                             count_2++;

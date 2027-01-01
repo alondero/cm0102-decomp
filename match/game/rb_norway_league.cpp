@@ -30,7 +30,7 @@ s32 RbNorwayLeague::is_norway_league_near_ban(s32 record, s32 out_count, s32 out
 }
 
 // fn_007e13d0 exact
-RbArgentina *RbArgentina::construct_asia_rules_rb_norway_league(u32 input)
+RbArgentina *RbArgentina::construct_asia_rules_rb_norway_league(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

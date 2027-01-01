@@ -14,7 +14,7 @@ void RbBrazilRegional::get_brazil_regional_name(char *out, s32 size, s32 form)
 }
 
 // fn_007dc700 exact
-RbArgentina *RbArgentina::construct_croatia_rules(u32 input)
+RbArgentina *RbArgentina::construct_croatia_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

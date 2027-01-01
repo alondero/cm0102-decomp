@@ -335,7 +335,7 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
             set_round_date((s32)rounds, 5, 8, 10, 0, 2, 2, this->year, 0);
         }
         for (s32 index = 0; (s16)index < 6; index++) {
-            set_round_draw((s32)rounds, index, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, index, 0, -1, -1, -1, 0);
         }
         return rounds;
     }
@@ -370,7 +370,7 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
             set_round_date((s32)rounds, 5, 14, 2, 1, 2, 2, this->year, 0);
         }
         for (s32 i = 0; (s16)i < 6; i++) {
-            set_round_draw((s32)rounds, i, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, i, 0, -1, -1, -1, 0);
         }
         return rounds;
     }
@@ -903,7 +903,7 @@ void Cup::draw_first_group_stage()
     s32 whole_frame[268];
     Cup *self = this;
     u8 frame[4];
-    s32 value;
+    League *value;
     s32 value_2;
     s32 value_3;
     s32 value_4;
@@ -960,7 +960,7 @@ void Cup::draw_first_group_stage()
     s32 *value_52;
     s32 value_53;
     s32 value_54;
-    s32 drive;
+    Row475202 *drive;
     s16 count;
     s32 i;
     s32 *value_55;
@@ -1010,8 +1010,8 @@ void Cup::draw_first_group_stage()
                 char file_type_2[256];
                 split_path(european_cup_source, (char *)drive, (char *)drive, file_name_1, file_type_2);
                 print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 1262);
-                show_message(error_title, message_text, drive);
-                left_button_down = drive;
+                show_message(error_title, message_text, (s32)drive);
+                left_button_down = (s32)drive;
             }
             self->current_stage = -1;
             free_memory(draw);
@@ -1202,7 +1202,7 @@ void Cup::draw_first_group_stage()
                 do {
                     club = (Club *)*value_13;
                     uefa_seeding_2->add_nation_points(club->nation, 1);
-                    ((Finance2 *)((Finance *)(T *)finance_manager)->get_club_finances(club))->add_other_income(0x1b7740);
+                    ((Finance2 *)finance_manager->get_club_finances(club))->add_other_income(0x1b7740);
                     ((T *)self)->send_big_gate_news((s32)club, 0x1b7740, 0, -1, 1097, 0, -2);
                     value_13 = value_13 + 1;
                     value_12 = value_12 - 1;
@@ -1220,11 +1220,11 @@ void Cup::draw_first_group_stage()
                 value_8 = value_8 + 1;
             }
             free_memory(result);
-            value = *(s32 *)((s32)competition_objects + UEFA_CUP * 4);
+            value = (League *)*(s32 *)((s32)competition_objects + UEFA_CUP * 4);
             if (value == 0) {
                 REPORT_ERROR(european_cup_source, 1496);
             } else {
-                value_5 = *(s16 *)(value + 62) - 24;
+                value_5 = value->team_count - 24;
                 if (self->team_count > 0) {
                     value_4 = value_5 * 6;
                     value_2 = 0;
@@ -1232,15 +1232,15 @@ void Cup::draw_first_group_stage()
                         value_7 = self->entrants;
                         value_6 = (s32)value_7 + value_2 * 6;
                         if (*(s8 *)((s32)value_7 + value_2 * 6 + 5) == 2) {
-                            value_3 = *(s32 *)(value + 167) + value_4;
+                            value_3 = *(s32 *)((s32)value + 167) + value_4;
                             value_4 = value_4 + 6;
                             *(s32 *)value_3 = *(s32 *)value_6;
                             *(s8 *)(value_3 + 4) = 0;
                             *(s8 *)(value_3 + 5) = 0;
-                            *(s32 *)(*(s32 *)(value + 20) + *(s16 *)(value + 54) * 6) = *(s32 *)value_3;
-                            *(s8 *)(*(s32 *)(value + 20) + *(s16 *)(value + 54) * 6 + 4) = 5;
-                            *(s16 *)(value + 54) += 1;
-                            *(s32 *)(*(s32 *)value_3 + 475) = UEFA_CUP;
+                            *(s32 *)((s32)value->qualified + value->qualified_count * 6) = *(s32 *)value_3;
+                            *(s8 *)((s32)value->qualified + value->qualified_count * 6 + 4) = 5;
+                            value->qualified_count += 1;
+                            ((Club *)*(s32 *)value_3)->euro_flag = UEFA_CUP;
                         }
                         value_2 = value_2 + 1;
                     } while (value_2 < self->team_count);
@@ -1832,19 +1832,9 @@ struct T {
 
 s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs)
 {
-    s64 rules;
-    u32 named_index;
-    u32 extra_index;
-    u32 used_index;
-    u32 value_4;
-    u32 value_5;
-    u32 value_6;
-    u32 value_7;
-    u32 value_8;
-    u32 value_9;
-    rules = ((T *)this->history)->find_club_record((s32)club);
+    s64 rules = ((T *)this->history)->find_club_record((s32)club);
     if (stage == -1) {
-        value_9 = used_subs - 1;
+        u32 value_9 = used_subs - 1;
         switch ((s32)value_9) {
         case 0:
             used_subs = 1;
@@ -1861,7 +1851,7 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
         default:
             break;
         }
-        value_8 = extra_subs - 1;
+        u32 value_8 = extra_subs - 1;
         switch ((s32)value_8) {
         case 0:
             extra_subs = 25;
@@ -1878,7 +1868,7 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
         default:
             break;
         }
-        value_7 = named_subs - 1;
+        u32 value_7 = named_subs - 1;
         switch ((s32)value_7) {
         case 0:
             *(s8 *)((s32)rules + 116) = used_subs;
@@ -1905,7 +1895,7 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
         }
     } else {
         if (stage < 8) {
-            value_6 = used_subs - 1;
+            u32 value_6 = used_subs - 1;
             switch ((s32)value_6) {
             case 0:
             case 1:
@@ -1920,7 +1910,7 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
             default:
                 break;
             }
-            value_5 = extra_subs - 1;
+            u32 value_5 = extra_subs - 1;
             switch ((s32)value_5) {
             case 0:
             case 1:
@@ -1935,7 +1925,7 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
             default:
                 break;
             }
-            value_4 = named_subs - 1;
+            u32 value_4 = named_subs - 1;
             switch ((s32)value_4) {
             case 3:
                 *(s8 *)((s32)rules + 116) = used_subs;
@@ -1957,7 +1947,7 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
                 break;
             }
         } else if (stage < 12) {
-            used_index = used_subs - 1;
+            u32 used_index = used_subs - 1;
             switch ((s32)used_index) {
             case 0:
             case 1:
@@ -1972,7 +1962,7 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
             default:
                 break;
             }
-            extra_index = extra_subs - 1;
+            u32 extra_index = extra_subs - 1;
             switch ((s32)extra_index) {
             case 0:
             case 1:
@@ -1987,7 +1977,7 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
             default:
                 break;
             }
-            named_index = named_subs - 1;
+            u32 named_index = named_subs - 1;
             switch ((s32)named_index) {
             case 0:
             case 1:

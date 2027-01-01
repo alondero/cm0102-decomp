@@ -62,15 +62,15 @@ s32 is_record_of_current_nation(Person *person, StaffContracts *contract)
 }
 
 // fn_00414c20 exact
-void open_award_page(s32 competition)
+void open_award_page(Row475202 *competition)
 {
     char file_type[256];
     char file_name[256];
     if (competition == 0) {
         split_path(award_screens_source, (char *)competition, (char *)competition, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 90);
-        show_message(error_title, message_text, competition);
-        left_button_down = competition;
+        show_message(error_title, message_text, (s32)competition);
+        left_button_down = (s32)competition;
         return;
     }
     if (screens.open_page((u32)draw_award_page, (char *)(u32)handle_award_page_click, 0, 0, 0) != 0) {
@@ -805,7 +805,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                 value_17 = (s32)value_16->person_history_file;
                 if (value_17 > -1) {
                     value_15 = (s32)value_16->club_history_offsets;
-                    *(s32 *)frame.text = *(s32 *)&persons + value_17 * 110;
+                    *(s32 *)frame.text = (s32)&persons[value_17];
                     if (value_15 > -1) {
                         club_2 = &clubs[value_15];
                         if (club_2 != 0 && is_managed_by_human(club_2, 0, 1, 0, 0) != 0) {
@@ -847,7 +847,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
         do {
             value_8 = *(s32 *)(value_9 - 20);
             if (value_8 > -1) {
-                person = (Person *)(*(s32 *)&persons + value_8 * 110);
+                person = &persons[value_8];
                 value_10 = *(s32 *)(value_9 - 4);
                 if (value_10 > -1) {
                     club = &clubs[value_10];
@@ -904,7 +904,7 @@ s32 handle_award_page_click(s32 row)
     s32 button_code = row_first_or_usual((u32)&screens, (s16)row);
     if (button_code == 1) {
         s32 value_2 = row_second((u32)&screens, (s16)row);
-        s32 award_key = *(s32 *)(value_2 + 5);
+        Row475202 *award_key = (Row475202 *)*(s32 *)(value_2 + 5);
         if (award_key == 0) {
             REPORT_ERROR(award_screens_source, 90);
             return -4;
@@ -1091,7 +1091,7 @@ s16 draw_award_nominations()
                 } else {
                     club = 0;
                 }
-                if (manager_vote_index == ((T *)shortlist)->get_manager_vote_index(page_managers[current_page].field_0)) {
+                if (manager_vote_index == ((T *)shortlist)->get_manager_vote_index((s32)page_managers[current_page].field_0)) {
                     *(s16 *)&frame.row_data_2[4] = pale_cyan_colour;
                 } else if (club != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0) {
                     *(s16 *)&frame.row_data_2[4] = yellow_colour;
@@ -1100,7 +1100,7 @@ s16 draw_award_nominations()
                 }
                 format_person_name(person, frame.out, 200, 1);
                 print_to_text(text_buffer, text_format, frame.out);
-                if (page_value != 0 && ((T *)page_value_2->shortlist)->get_manager_vote_index(page_managers[current_page].field_0) == -1) {
+                if (page_value != 0 && ((T *)page_value_2->shortlist)->get_manager_vote_index((s32)page_managers[current_page].field_0) == -1) {
                     ((SearchEditSession *)&screens)->add_button(table_2, 0, row, 1, 0, 1, 3, *(s32 *)&frame.row_data_2[4], text_buffer, 1, (s32)person);
                 } else {
                     ((SearchEditSession *)&screens)->add_button(table_2, 0, row, 1, 0, 1, 3, *(s32 *)&frame.row_data_2[4], text_buffer, 2007, (s32)person);

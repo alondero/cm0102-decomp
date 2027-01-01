@@ -108,20 +108,20 @@ fn_007cdb70::~fn_007cdb70()
 {
     void *self = (void *)this;
     char *edi_val;
-    u32 block_pointer = (u32)((Cup *)self)->entrants;
+    CupTie *block_pointer = (CupTie *)((Cup *)self)->entrants;
     if (block_pointer != 0) {
-        free_memory(block_pointer);
+        free_memory((s32)block_pointer);
     }
-    block_pointer = (u32)((Cup *)self)->round_table;
+    block_pointer = (CupTie *)((Cup *)self)->round_table;
     if (block_pointer != 0) {
-        free_memory(block_pointer);
+        free_memory((s32)block_pointer);
     }
-    block_pointer = (u32)((Cup *)self)->round_ties;
+    block_pointer = (CupTie *)((Cup *)self)->round_ties;
     if (block_pointer != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            block_pointer = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            block_pointer = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (block_pointer != 0) {
-                free_memory(block_pointer);
+                free_memory((s32)block_pointer);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);

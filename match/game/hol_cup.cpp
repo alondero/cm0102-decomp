@@ -210,11 +210,11 @@ Row65_55 *HolCup::build_round_schedule(s8 stage, s32 round_count, s32 prize_code
             return 0;
         }
         set_round_date((s32)rounds, 0, 4, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 11, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 18, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage == 19) {

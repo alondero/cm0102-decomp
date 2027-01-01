@@ -674,11 +674,11 @@ void League::move_club_to_division(Club *club, Competition *competition, s32 che
     if (competition != 0) {
         if (competition_objects != 0) {
             s32 date = competition->id;
-            s32 target_league = ((s32 *)competition_objects)[date];
-            if (target_league != 0 && club->stadium != 0 && *(s8 *)(target_league + 67) == 2) {
-                s16 capacity_wanted = *(s16 *)(target_league + 226);
+            League *target_league = (League *)((s32 *)competition_objects)[date];
+            if (target_league != 0 && club->stadium != 0 && target_league->stage_type == 2) {
+                s16 capacity_wanted = target_league->required_capacity;
                 if (capacity_wanted != -1) {
-                    ((Finance2 *)finance_manager->get_club_finances(club))->expand_stadium(*(s16 *)(target_league + 228), capacity_wanted, date, 0);
+                    ((Finance2 *)finance_manager->get_club_finances(club))->expand_stadium(target_league->required_seats, capacity_wanted, date, 0);
                 }
             }
         }
@@ -1360,7 +1360,7 @@ void T::announce_first_fixtures(s32 told_clubs)
             linked_list = (LinkedList *)told_clubs;
             do {
                 entry_offset = count_2 * 59;
-                if (((T *)*(s32 *)&news_manager)->fn_007875e0(*(s32 *)((s32)self->table_entries + entry_offset)) != 0) {
+                if (((T *)news_manager)->fn_007875e0(*(s32 *)((s32)self->table_entries + entry_offset)) != 0) {
                     linked_list->current_node = linked_list->head_node;
                     item_2 = linked_list->next_item();
                     while (item_2 != 0) {
@@ -1403,7 +1403,7 @@ void T::announce_first_fixtures(s32 told_clubs)
                                     item = (MatchFixture *)((LinkedList *)&fixture_list_2)->next_item();
                                 } while (item != 0);
                             }
-                            ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&message, (Club *)*(s32 *)((s32)self->table_entries + entry_offset));
+                            news_manager->send_to_club((char *)&message, (Club *)*(s32 *)((s32)self->table_entries + entry_offset));
                             ((LinkedList *)told_clubs)->append_item(*(s32 *)((s32)self->table_entries + entry_offset), 4);
                             linked_list = (LinkedList *)told_clubs;
                         }
@@ -2544,8 +2544,8 @@ u32 League::apply_result(MatchFixture *match, Block145 *news)
         return 0;
     }
     add_result_to_table(match, this->table_entries, this->team_count, 1, (u32)&value_2, (u32)&value);
-    if (this->group_index != -2 && competition_objects != 0 && ((s32 *)competition_objects)[this->competition->id] != 0 && *(s32 *)(((s32 *)competition_objects)[this->competition->id] + 8) != 0 && news != 0) {
-        ((CompStats *)*(s32 *)(((s32 *)competition_objects)[this->competition->id] + 8))->add_match_to_stats((MatchSummary *)match, news, value_2, value);
+    if (this->group_index != -2 && competition_objects != 0 && ((s32 *)competition_objects)[this->competition->id] != 0 && ((League *)((s32 *)competition_objects)[this->competition->id])->stats != 0 && news != 0) {
+        ((League *)((s32 *)competition_objects)[this->competition->id])->stats->add_match_to_stats((MatchSummary *)match, news, value_2, value);
     }
     return 1;
 }
@@ -2998,10 +2998,10 @@ s32 League::send_outcome_news(Club *club, s32 outcome, s32 group, s32 arg_d, s32
     s16 competition_name_id;
     *(s8 *)&scope = -1;
     competition_name_id = this->competition_name_id;
-    if (((Friendly *)(T *)*(s32 *)&friendly_manager)->is_friendly_club_valid(this->competition) != 0) {
+    if (friendly_manager->is_friendly_club_valid(this->competition) != 0) {
         result = 0;
     } else {
-        outcome_value = ((V44_0 *)*(s32 *)(*(s32 *)&competition_objects + this->competition->id * 4))->call((s32)club, outcome, group, (u32)&scope, 0, 0);
+        outcome_value = ((V44_0 *)*(s32 *)((s32)competition_objects + this->competition->id * 4))->call((s32)club, outcome, group, (u32)&scope, 0, 0);
         if (outcome_value == -1) {
             result = 0;
         } else {
@@ -3022,34 +3022,34 @@ s32 League::send_outcome_news(Club *club, s32 outcome, s32 group, s32 arg_d, s32
                 } else {
                     continent = 0;
                 }
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_scope((char *)&news, club, this->competition, nation, continent, scope);
+                news_manager->send_to_scope((char *)&news, club, this->competition, nation, continent, scope);
             } else if ((s8)outcome == 5) {
                 competition = this->competition;
                 if (this->higher_division_id == -1) {
-                    ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_nation((char *)&news, competition->nation);
+                    news_manager->send_to_nation((char *)&news, competition->nation);
                 } else {
-                    ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_division((char *)&news, this->competition);
+                    news_manager->send_to_division((char *)&news, this->competition);
                 }
             } else if ((s8)outcome == 0) {
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_division((char *)&news, this->competition);
-                value_2 = *(s32 *)(*(s32 *)(*(s32 *)&competition_objects + this->competition->id * 4) + 28);
+                news_manager->send_to_division((char *)&news, this->competition);
+                value_2 = ((League *)*(s32 *)((s32)competition_objects + this->competition->id * 4))->higher_division_id;
                 if (value_2 != -1) {
-                    ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_division((char *)&news, &competitions[value_2]);
+                    news_manager->send_to_division((char *)&news, &competitions[value_2]);
                 }
             } else if ((s8)outcome == 7 || (s8)outcome == 6) {
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, club);
+                news_manager->send_to_club((char *)&news, club);
             } else if ((s8)outcome == 1) {
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_division((char *)&news, this->competition);
+                news_manager->send_to_division((char *)&news, this->competition);
             } else if ((s8)outcome == 2) {
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_division((char *)&news, this->competition);
+                news_manager->send_to_division((char *)&news, this->competition);
             } else if ((s8)outcome == 3) {
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_division((char *)&news, this->competition);
-                division_index = *(s32 *)(*(s32 *)(*(s32 *)&competition_objects + this->competition->id * 4) + 32);
+                news_manager->send_to_division((char *)&news, this->competition);
+                division_index = ((League *)*(s32 *)((s32)competition_objects + this->competition->id * 4))->lower_division_id;
                 if (division_index != -1) {
-                    ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_division((char *)&news, &competitions[division_index]);
+                    news_manager->send_to_division((char *)&news, &competitions[division_index]);
                 }
             } else if ((s8)outcome == -2) {
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, club);
+                news_manager->send_to_club((char *)&news, club);
             }
             result = 1;
         }
@@ -4762,7 +4762,7 @@ Row65_218 *set_round_date(s32 rounds, s32 round, s32 day, s32 month, s32 year_of
 }
 
 // fn_0068a1c0 exact
-u32 set_round_draw(s32 rounds, s16 round, s16 slot, s16 kind_a, s8 kind_b, s8 kind_c, s32 value)
+u32 set_round_draw(Row65_46 *rounds, s16 round, s16 slot, s16 kind_a, s8 kind_b, s8 kind_c, s32 value)
 {
     if (slot < 0 || slot >= 8) {
         {
@@ -4812,11 +4812,11 @@ u32 set_round_draw(s32 rounds, s16 round, s16 slot, s16 kind_a, s8 kind_b, s8 ki
         show_message(error_title, message_text, 0);
         left_button_down = 0;
     }
-    *(s8 *)(slot * 7 + round * 65 + rounds + 9) = kind_a;
-    *(s8 *)(slot * 7 + round * 65 + rounds + 10) = kind_b;
-    *(s8 *)(slot * 7 + round * 65 + rounds + 11) = kind_c;
-    *(s32 *)(slot * 7 + round * 65 + rounds + 5) = value;
-    return slot * 7 + round * 65 + rounds;
+    *(s8 *)(slot * 7 + round * 65 + (s32)rounds + 9) = kind_a;
+    *(s8 *)(slot * 7 + round * 65 + (s32)rounds + 10) = kind_b;
+    *(s8 *)(slot * 7 + round * 65 + (s32)rounds + 11) = kind_c;
+    *(s32 *)(slot * 7 + round * 65 + (s32)rounds + 5) = value;
+    return slot * 7 + round * 65 + (s32)rounds;
 }
 
 // fn_0068a3e0 plays

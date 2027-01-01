@@ -132,81 +132,81 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
             return 0;
         }
         set_round_date((s32)rounds, 0, 22, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 29, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 5, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 12, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 19, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 26, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 5, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 6, 3, 9, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 6, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 6, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 7, 10, 9, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 7, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 8, 17, 9, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 8, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 8, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 9, 24, 9, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 9, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 9, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 10, 31, 9, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 10, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 10, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 11, 7, 10, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 11, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 11, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 12, 14, 10, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 12, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 12, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 13, 21, 10, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 13, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 13, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 14, 28, 10, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 14, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 14, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 15, 5, 11, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 15, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 15, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 16, 12, 11, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 16, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 16, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 17, 19, 11, 0, -1, 2, this->year, 0);
-        set_round_draw((s32)rounds, 17, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 17, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 18, 9, 0, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 18, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 19, 16, 0, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 19, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 19, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 20, 23, 0, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 20, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 20, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 21, 30, 0, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 21, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 21, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 22, 6, 1, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 22, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 22, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 23, 13, 1, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 23, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 23, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 24, 20, 1, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 24, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 24, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 25, 27, 1, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 25, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 25, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 26, 5, 2, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 26, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 26, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 27, 12, 2, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 27, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 27, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 28, 19, 2, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 28, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 28, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 29, 26, 2, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 29, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 29, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 30, 2, 3, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 30, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 30, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 31, 5, 3, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 31, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 31, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 32, 9, 3, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 32, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 32, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 33, 16, 3, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 33, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 33, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 34, 23, 3, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 34, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 34, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 35, 30, 3, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 35, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 35, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 36, 7, 4, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 36, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 36, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 37, 14, 4, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)rounds, 37, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 37, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage < 7) {
@@ -222,17 +222,17 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
             return 0;
         }
         set_round_date((s32)playoff_rounds, 0, 21, 4, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)playoff_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)playoff_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)playoff_rounds, 1, 24, 4, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)playoff_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)playoff_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)playoff_rounds, 2, 28, 4, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)playoff_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)playoff_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)playoff_rounds, 3, 31, 4, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)playoff_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)playoff_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)playoff_rounds, 4, 4, 5, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)playoff_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)playoff_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)playoff_rounds, 5, 11, 5, 1, 6, 1, this->year, 0);
-        set_round_draw((s32)playoff_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)playoff_rounds, 5, 0, -1, -1, -1, 0);
         return playoff_rounds;
     }
     if (stage == 7) {
@@ -1046,9 +1046,6 @@ s32 SpaSecondB::rank_entrants()
 char *SpaSecondB::set_club_status(Club *club, s8 stage, u8 first_zone, u8 second_zone, u8 third_zone)
 {
     char *team_stats;
-    u32 value;
-    u32 value_2;
-    u32 value_3;
     team_stats = this->statistics->find_club_record(club);
     if (stage < 3) {
         if (second_zone > 0 && second_zone <= 4) {
@@ -1063,7 +1060,7 @@ char *SpaSecondB::set_club_status(Club *club, s8 stage, u8 first_zone, u8 second
         return team_stats;
     }
     if (stage < 7) {
-        value_3 = second_zone - 1;
+        u32 value_3 = second_zone - 1;
         switch ((s32)value_3) {
         case 0:
             second_zone = 1;
@@ -1080,7 +1077,7 @@ char *SpaSecondB::set_club_status(Club *club, s8 stage, u8 first_zone, u8 second
         default:
             break;
         }
-        value_2 = third_zone - 1;
+        u32 value_2 = third_zone - 1;
         switch ((s32)value_2) {
         case 0:
             third_zone = 1;
@@ -1095,7 +1092,7 @@ char *SpaSecondB::set_club_status(Club *club, s8 stage, u8 first_zone, u8 second
             third_zone = 13;
             break;
         }
-        value = first_zone - 1;
+        u32 value = first_zone - 1;
         switch ((s32)value) {
         case 0:
             team_stats[116] = second_zone;

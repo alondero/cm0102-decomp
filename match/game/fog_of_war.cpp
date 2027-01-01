@@ -898,10 +898,10 @@ namespace here {
     void fn_009466d0(s32, s32, s32) throw();
 }
 inline s32 get() {
-    s32 v = here::fn_0090bde0((u32)(((((u8 *)&video_folder)))), (u32)(((((u8 *)&fonts_folder_name)))));
-    if (v == 0) v = here::fn_0090bde0((u32)(((((u8 *)&extra_data_folder)))), (u32)(((((u8 *)&fonts_folder_name)))));
+    s32 v = here::fn_0090bde0((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    if (v == 0) v = here::fn_0090bde0((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
     if (v != 0) {
-        here::fn_009466d0((u32)(((((u8 *)&font_folder)))), v, 260);
+        here::fn_009466d0((u32)((((((u8 *)&font_folder))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -947,21 +947,17 @@ u32 FogOfWar::load_font_2(s32 size)
         char file_type[260];
     } frame;
     s32 *font_handle;
-    s32 length;
-    s32 value;
     Finance *memory_pool;
     s32 read_ok;
     char *result;
     char *object;
     u16 value_3;
-    s32 font_entry;
-    s32 current_font_2;
     char *font_list;
     char *result_2;
     char *font_file_name;
     font_handle = (s32 *)this->fog_table;
     free_font_tables();
-    current_font_2 = current_font;
+    s32 current_font_2 = current_font;
     font_file_name = 0;
     switch (size) {
     default:
@@ -987,7 +983,7 @@ u32 FogOfWar::load_font_2(s32 size)
         value_3 = 0;
     } else {
         font_list = loaded_font_list;
-        font_entry = current_font_2 * 10 + (s32)font_list;
+        s32 font_entry = current_font_2 * 10 + (s32)font_list;
         value_3 = *(s16 *)(font_entry + 8);
         font_file_name = (char *)*(s32 *)font_entry;
     }
@@ -1010,7 +1006,7 @@ u32 FogOfWar::load_font_2(s32 size)
             result = open_file(path, binary_read_mode);
             if (result != 0) {
                 if (fn_00946a22((s32)result, 0, 2) == 0) {
-                    length = here::fn_00946aae((s32)result);
+                    s32 length = here::fn_00946aae((s32)result);
                     if (length != 0) {
                         object = allocate_object(length);
                         font_handle[1] = (s32)object;
@@ -1023,7 +1019,7 @@ u32 FogOfWar::load_font_2(s32 size)
                             close_file((s32)result);
                             if (read_ok != 0) {
                                 memory_pool = create_memory_pool((u32)&frame.out_error);
-                                value = (s32)(font_handle + 1);
+                                s32 value = (s32)(font_handle + 1);
                                 font_handle[2] = (s32)memory_pool;
                                 font_handle[3] = create_file_stream(memory_pool, *(s32 *)value, length, &frame.out_error);
                                 *font_handle = 1;

@@ -417,7 +417,7 @@ u32 UefaCup::gather_uefa_cup_entrants()
             *(s8 *)(offset + (s32)self->entrants + 4) = club->euro_seeding;
             *(s8 *)(offset + (s32)self->entrants + 5) = 0;
             if (club->euro_seeding >= 10) {
-                self->late_entrant_count += 1;
+                self->late_entrant_count++;
             }
         }
     }
@@ -472,7 +472,7 @@ u32 UefaCup::gather_uefa_cup_entrants()
                         default:
                             *(s32 *)((s32)self->draw_list + self->draw_list_count * 6) = entry_club;
                             *(s8 *)((s32)self->draw_list + self->draw_list_count * 6 + 4) = 3;
-                            self->draw_list_count += 1;
+                            self->draw_list_count++;
                             break;
                         }
                     }
@@ -668,8 +668,8 @@ UefaCup *UefaCup::create_uefa_seeding()
     char unused_4[260];
     char unused_5[276];
     s16 i;
-    s32 nation;
-    s32 continent;
+    Nation *nation;
+    Continent *continent;
     check_disc();
 L9_l:;
     ;
@@ -679,14 +679,14 @@ L9_l:;
     if (load_uefa_seeding() == 0) {
         this->field_439 = 0;
         this->field_438 = 0;
-        nation = (s32)nations;
+        nation = nations;
         i = 0;
         if (nation_count > 0) {
             do {
-                continent = *(s32 *)(nation + 113);
-                if (continent != 0 && *(s32 *)continent == EUROPE) {
-                    *(s32 *)((s32)this + this->field_438 * 18) = *(s32 *)nation;
-                    *(s32 *)((s32)this + this->field_438 * 18 + 4) = nation;
+                continent = nation->continent;
+                if (continent != 0 && continent->id == EUROPE) {
+                    *(s32 *)((s32)this + this->field_438 * 18) = nation->id;
+                    *(s32 *)((s32)this + this->field_438 * 18 + 4) = (s32)nation;
                     *(s32 *)((s32)this + this->field_438 * 18 + 8) = 0;
                     *(s8 *)((s32)this + this->field_438 * 18 + 12) = 0;
                     *(s8 *)((s32)this + this->field_438 * 18 + 13) = 0;
@@ -696,7 +696,7 @@ L9_l:;
                     this->field_438++;
                 }
                 i++;
-                nation += 290;
+                nation++;
             } while (i < nation_count);
         }
     }

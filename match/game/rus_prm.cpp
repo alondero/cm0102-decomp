@@ -181,7 +181,7 @@ RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             set_round_date((s32)rounds, 29, 12, 10, 0, 6, 1, this->year, 0);
         }
         for (i = 0; (s16)i < 30; i++) {
-            set_round_draw((s32)rounds, i, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, i, 0, -1, -1, -1, 0);
         }
         if ((s16)i != 30) {
             REPORT_ERROR(rus_prm_source, 252);
@@ -511,7 +511,7 @@ void League::move_russian_clubs()
     competition_5 = &competitions_2[RUSSIAN_SECOND_DIVISION_VOLGA];
     competition = &competitions_2[RUSSIAN_SECOND_DIVISION_URAL];
     competition_4 = &competitions_2[RUSSIAN_SECOND_DIVISION_EAST];
-    lower_league = (WcAsiaLeague *)*(s32 *)(*(s32 *)&competition_objects + RUSSIAN_FIRST_DIVISION * 4);
+    lower_league = (WcAsiaLeague *)*(s32 *)((s32)competition_objects + RUSSIAN_FIRST_DIVISION * 4);
     clubs_2 = allocate(club_count * 4);
     if (clubs_2 == 0) {
         REPORT_ERROR(rus_prm_source, 701);

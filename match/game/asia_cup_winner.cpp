@@ -5,20 +5,11 @@
 char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, u8 final_place)
 {
     char *stats_entry;
-    s8 value;
     s32 value_2;
     s8 value_3;
-    s8 value_4;
     s32 value_5;
-    s8 value_6;
-    s8 value_7;
     s32 value_8;
-    s8 value_9;
     s8 value_10;
-    u32 value_11;
-    u32 value_12;
-    u32 value_13;
-    s8 value_14;
     s8 value_15;
     stats_entry = this->history->find_club_record(club);
     if (stage < 1) {
@@ -76,7 +67,7 @@ char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, 
             return stats_entry;
         }
     } else if (stage < 3) {
-        value_13 = (u8)cup_place - 1;
+        u32 value_13 = (u8)cup_place - 1;
         switch ((s32)value_13) {
         case 0:
         case 1:
@@ -92,11 +83,11 @@ char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, 
             value_5 = cup_place;
             break;
         }
-        value_4 = value_5;
-        value_6 = value_5;
-        value_7 = value_5;
+        s8 value_4 = value_5;
+        s8 value_6 = value_5;
+        s8 value_7 = value_5;
         value_3 = value_5;
-        value_12 = final_place - 1;
+        u32 value_12 = final_place - 1;
         switch ((s32)value_12) {
         case 0:
             value_2 = 4;
@@ -115,11 +106,11 @@ char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, 
             value_2 = final_place;
             break;
         }
-        value = value_2;
-        value_9 = value_2;
-        value_14 = value_2;
+        s8 value = value_2;
+        s8 value_9 = value_2;
+        s8 value_14 = value_2;
         final_place = value_2;
-        value_11 = group_place - 1;
+        u32 value_11 = group_place - 1;
         cup_place = value_3;
         if (value_11 > 3) {
             final_place = value;
@@ -783,7 +774,7 @@ u32 AsiaCupWinner::pick_qualifiers()
         }
     }
     count_2 = 0;
-    if (*(s8 *)(*(s32 *)&nations + JAPAN * 290 + 284) != 0) {
+    if (nations[JAPAN].league_selected != 0) {
         latest_placed_club_2 = get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 0);
         qualifiers_6 = (Club **)this->qualifiers;
         if (latest_placed_club_2 == *qualifiers_6 || latest_placed_club_2 == qualifiers_6[16] || is_club_in_main_table(latest_placed_club_2) != 0) {
@@ -798,7 +789,7 @@ u32 AsiaCupWinner::pick_qualifiers()
             count_2 = 1;
         }
     }
-    if (*(s8 *)(*(s32 *)&nations + SOUTH_KOREA * 290 + 284) != 0) {
+    if (nations[SOUTH_KOREA].league_selected != 0) {
         latest_placed_club = get_latest_placed_club(&competitions[SOUTH_KOREA_FA_CUP], 0);
         qualifiers_4 = (Club **)this->qualifiers;
         if (latest_placed_club == *qualifiers_4 || latest_placed_club == qualifiers_4[16] || is_club_in_main_table(latest_placed_club) != 0) {

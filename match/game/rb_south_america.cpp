@@ -69,7 +69,7 @@ void RbSouthAmerica::get_south_america_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007e2c30 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_south_america(u32 input)
+RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_south_america(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

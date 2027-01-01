@@ -137,17 +137,17 @@ Row65_191 *ConMercCup::get_round_schedule(s8 stage_index, s32 out_round_count, s
             return 0;
         }
         set_round_date((s32)rounds, 0, 9, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 23, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 7, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 21, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 4, 10, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 18, 10, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)rounds, 5, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage_index == 3) {
@@ -451,7 +451,7 @@ u32 League::pick_competition_entrants()
     this->entrant_count = (char *)16;
     u8 count_2 = 0;
     u8 count_3 = 0;
-    s32 other_comp = ((s32 *)competition_objects)[US_OPEN_CUP];
+    League *other_comp = (League *)((s32 *)competition_objects)[US_OPEN_CUP];
     u8 count_4 = 0;
     u8 count_5 = 0;
     allocate_2 = (char *)allocate(64);
@@ -533,7 +533,7 @@ u32 League::pick_competition_entrants()
         this->entry_list->second_entrant = (Club *)(s32)club[1];
     } else {
         this->entry_list->first_entrant = get_latest_placed_club(&competitions[AMERICAN_MAJOR_LEAGUE], 0);
-        this->entry_list->second_entrant = get_latest_placed_club((Competition *)*(s32 *)(other_comp + 4), 0);
+        this->entry_list->second_entrant = get_latest_placed_club(other_comp->competition, 0);
         if (this->entry_list->first_entrant == this->entry_list->second_entrant) {
             this->entry_list->first_entrant = get_latest_placed_club(&competitions[AMERICAN_MAJOR_LEAGUE], 1);
         }

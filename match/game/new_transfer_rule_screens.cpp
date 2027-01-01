@@ -597,15 +597,15 @@ void draw_transfer_rules_screen()
     s8 tab;
     s32 is_current;
     Club *team;
-    s32 human;
+    Row475202 *human;
     fn_004568f0_005a53c0 tabs[4];
     tab = screens.get_page_value(0);
     is_current = screens.get_page_value(1);
     human = page_managers[current_page].field_0;
-    team = (Club *)(*(s32 *)(human + 57) != 0 ? *(s32 *)(human + 57) : (s32)&clubs[BRIGHTON_AND_HOVE_ALBION]);
+    team = (Club *)(human->field_39 != 0 ? (s32)human->field_39 : (s32)&clubs[BRIGHTON_AND_HOVE_ALBION]);
     draw_menubar(4, 0);
     get_club_colours(team, 1, (u32)&second_colour, (u32)&first_colour);
-    if (*(s32 *)(human + 57) != 0) {
+    if (human->field_39 != 0) {
         screens.draw_title_bar(first_colour, second_colour, team->name);
     } else {
         screens.draw_title_bar(first_colour, second_colour, g_00a6543c);

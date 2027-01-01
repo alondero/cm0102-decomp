@@ -421,7 +421,7 @@ u32 MatchStats::write_match_record_2(MatchFixture *fixture, char *record, s32 ev
         REPORT_ERROR(match_stats_source, 358);
         return 0;
     }
-    s32 highlight = (s32)(record + 3433);
+    Block48 *highlight = (Block48 *)(record + 3433);
     memset((void *)highlight, 0, 13);
     ((MatchEvents *)events)->save_highlight_events(highlight, is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[0], 1, 1, 0, 0) || is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[1], 1, 1, 0, 0));
     file = open_file(build_file_path(data_folder, match_stats_file_name), file_write_mode);
@@ -471,56 +471,51 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
     u32 disliked_staff;
     u32 group_code;
     s32 match_kind;
-    u32 value_3;
-    s16 staff_rating;
     Club *home_club;
     Person *staff_person;
-    s32 people_total;
-    s32 staff_id;
     Person *manager;
-    s32 manager_id;
-    people_total = person_count;
+    s32 people_total = person_count;
     home_club = (Club *)((Preferences *)fixture)->favourite_staff[0];
     manager = home_club->manager;
     if (manager != 0) {
-        manager_id = manager->id;
+        s32 manager_id = manager->id;
         if (manager_id >= people_total - 16 && manager_id < people_total && manager->classification != 0) {
             return 0;
         }
     }
     staff_person = (Person *)*(s32 *)((s32)((Preferences *)fixture)->favourite_staff[1] + 207);
     if (staff_person != 0) {
-        staff_id = staff_person->id;
+        s32 staff_id = staff_person->id;
         if (staff_id >= people_total - 16 && staff_id < people_total && staff_person->classification != 0) {
             return 0;
         }
     }
     if (record[76] == 0 || is_match_engine_enabled == 0) {
-        if (*(s8 *)((s32)fixture + 64) == 0) {
-            if (*(s8 *)((s32)fixture + 58) != 1) {
+        if (fixture->field_40 == 0) {
+            if (fixture->field_3a != 1) {
                 return 2;
             }
             return 3;
         }
         if (is_human_club(home_club) != 0) {
-            if (*(s8 *)((s32)fixture + 64) != 0) {
-                staff_rating = *(s16 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 128);
+            if (fixture->field_40 != 0) {
+                s16 staff_rating = *(s16 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 128);
                 if (staff_rating * 2 >= 0x2710 || staff_rating >= 0x157c) {
                     return 0;
                 }
             }
             return 2;
         }
-        value_3 = *(s8 *)((s32)fixture + 58) - 1;
+        u32 value_3 = fixture->field_3a - 1;
         switch ((s32)value_3) {
         case 0:
             return 3;
         case 7:
-            match_kind = *(s16 *)((s32)fixture + 50);
+            match_kind = fixture->field_32;
             if (match_kind >= 1055 && match_kind <= 1062) {
                 return 0;
             }
-            group_code = *(s16 *)&((Preferences *)fixture)->disliked_staff[2] - 120;
+            group_code = fixture->field_30 - 120;
             switch ((s32)group_code) {
             case 0:
             case 1:
@@ -551,7 +546,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
         case 8:
             break;
         case 5:
-            disliked_staff = *(s16 *)&((Preferences *)fixture)->disliked_staff[2];
+            disliked_staff = fixture->field_30;
             switch ((s32)disliked_staff) {
             case 130:
             case 131:

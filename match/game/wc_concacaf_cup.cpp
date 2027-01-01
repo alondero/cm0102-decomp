@@ -138,7 +138,7 @@ fn_00914cc0::~fn_00914cc0()
 }
 
 // fn_00914de0 exact
-u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
+Row65_46 *WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     WcConcacafCup *self = this;
     char unused[256];
@@ -224,7 +224,7 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         *(s32 *)((s32)first_stage + 300) = 0;
         *(s32 *)((s32)first_stage + 304) = 0;
         *(s32 *)((s32)first_stage + 308) = 0;
-        return (s32)first_stage;
+        return (Row65_46 *)first_stage;
     }
     if (stage < 2) {
         s8 format = self->central_host_count;
@@ -239,23 +239,23 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         }
         *(s16 *)out_rounds = rounds;
         *(s16 *)out_name_id = stage != 0 ? 1140 : 1139;
-        s32 central_groups = allocate((s16)rounds * 65);
+        Row65_46 *central_groups = (Row65_46 *)allocate((s16)rounds * 65);
         if (central_groups == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 310);
             return 0;
         }
-        set_round_date(central_groups, 0, 5, 2, 0, 6, 1, self->year, 0);
+        set_round_date((s32)central_groups, 0, 5, 2, 0, 6, 1, self->year, 0);
         set_round_draw(central_groups, 0, 0, -1, -1, -1, 0);
-        set_round_date(central_groups, 1, 19, 2, 0, 6, 1, self->year, 0);
+        set_round_date((s32)central_groups, 1, 19, 2, 0, 6, 1, self->year, 0);
         set_round_draw(central_groups, 1, 0, -1, -1, -1, 0);
         if ((s16)rounds > 2) {
-            set_round_date(central_groups, 2, 2, 3, 0, 6, 1, self->year, 0);
+            set_round_date((s32)central_groups, 2, 2, 3, 0, 6, 1, self->year, 0);
             set_round_draw(central_groups, 2, 0, -1, -1, -1, 0);
-            set_round_date(central_groups, 3, 16, 3, 0, 6, 1, self->year, 0);
+            set_round_date((s32)central_groups, 3, 16, 3, 0, 6, 1, self->year, 0);
             set_round_draw(central_groups, 3, 0, -1, -1, -1, 0);
-            set_round_date(central_groups, 4, 7, 4, 0, 6, 1, self->year, 0);
+            set_round_date((s32)central_groups, 4, 7, 4, 0, 6, 1, self->year, 0);
             set_round_draw(central_groups, 4, 0, -1, -1, -1, 0);
-            set_round_date(central_groups, 5, 19, 4, 0, 6, 1, self->year, 0);
+            set_round_date((s32)central_groups, 5, 19, 4, 0, 6, 1, self->year, 0);
             set_round_draw(central_groups, 5, 0, -1, -1, -1, 0);
         }
         return central_groups;
@@ -290,7 +290,7 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         playoff->field_5c = 0;
         playoff->field_60 = 0;
         playoff->field_64 = 0;
-        return (s32)playoff;
+        return (Row65_46 *)playoff;
     }
     if (stage < 6) {
         value = 0;
@@ -299,22 +299,22 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         }
         *(s16 *)out_rounds = 6;
         *(s16 *)out_name_id = stage + 1033;
-        s32 semi_groups = allocate(390);
+        Row65_46 *semi_groups = (Row65_46 *)allocate(390);
         if (semi_groups == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 396);
             return 0;
         }
-        set_round_date(semi_groups, 0, 12, 6, 0, 2, 2, self->year, 0);
+        set_round_date((s32)semi_groups, 0, 12, 6, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 0, 0, -1, -1, -1, 0);
-        set_round_date(semi_groups, 1, 26, 6, 0, 2, 2, self->year, 0);
+        set_round_date((s32)semi_groups, 1, 26, 6, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 1, 0, -1, -1, -1, 0);
-        set_round_date(semi_groups, 2, 16, 7, 0, 2, 2, self->year, 0);
+        set_round_date((s32)semi_groups, 2, 16, 7, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 2, 0, -1, -1, -1, 0);
-        set_round_date(semi_groups, 3, 2, 8, 0, 5, 1, self->year, 0);
+        set_round_date((s32)semi_groups, 3, 2, 8, 0, 5, 1, self->year, 0);
         set_round_draw(semi_groups, 3, 0, -1, -1, -1, 0);
-        set_round_date(semi_groups, 4, 11, 9, 0, 2, 2, self->year, 0);
+        set_round_date((s32)semi_groups, 4, 11, 9, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 4, 0, -1, -1, -1, 0);
-        set_round_date(semi_groups, 5, 15, 10, 0, 2, 2, self->year, 0);
+        set_round_date((s32)semi_groups, 5, 15, 10, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 5, 0, -1, -1, -1, 0);
         return semi_groups;
     }
@@ -325,30 +325,30 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         }
         *(s16 *)out_rounds = 10;
         *(s16 *)out_name_id = 150;
-        s32 final_group = allocate(650);
+        Row65_46 *final_group = (Row65_46 *)allocate(650);
         if (final_group == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 437);
             return 0;
         }
-        set_round_date(final_group, 0, 2, 2, 1, 6, 1, self->year, 0);
+        set_round_date((s32)final_group, 0, 2, 2, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 0, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 1, 16, 2, 1, 6, 1, self->year, 0);
+        set_round_date((s32)final_group, 1, 16, 2, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 1, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 2, 23, 2, 1, 6, 1, self->year, 0);
+        set_round_date((s32)final_group, 2, 23, 2, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 2, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 3, 20, 3, 1, 6, 1, self->year, 0);
+        set_round_date((s32)final_group, 3, 20, 3, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 3, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 4, 29, 5, 1, 6, 1, self->year, 0);
+        set_round_date((s32)final_group, 4, 29, 5, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 4, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 5, 9, 8, 1, 2, 1, self->year, 0);
+        set_round_date((s32)final_group, 5, 9, 8, 1, 2, 1, self->year, 0);
         set_round_draw(final_group, 5, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 6, 1, 9, 1, 2, 2, self->year, 0);
+        set_round_date((s32)final_group, 6, 1, 9, 1, 2, 2, self->year, 0);
         set_round_draw(final_group, 6, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 7, 2, 10, 1, 6, 1, self->year, 0);
+        set_round_date((s32)final_group, 7, 2, 10, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 7, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 8, 9, 10, 1, 6, 1, self->year, 0);
+        set_round_date((s32)final_group, 8, 9, 10, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 8, 0, -1, -1, -1, 0);
-        set_round_date(final_group, 9, 16, 10, 1, 6, 1, self->year, 0);
+        set_round_date((s32)final_group, 9, 16, 10, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 9, 0, -1, -1, -1, 0);
         return final_group;
     }

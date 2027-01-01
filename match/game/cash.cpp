@@ -620,61 +620,45 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
         u8 unused_2[521];
     } frame;
     s32 value;
-    s16 count;
     char *text_2;
-    s8 digit_char;
-    s8 digit;
-    s64 value_2;
-    s32 value_3;
-    s8 digit_count;
     s8 value_4;
     s8 value_5;
-    s8 value_6;
     s8 value_7;
     s8 value_8;
     s8 value_9;
     s8 value_10;
     s8 value_11;
     s8 value_12;
-    s8 value_13;
-    s8 value_14;
     s8 value_15;
     s8 value_16;
     s8 value_17;
     s8 value_18;
-    s8 value_19;
     s8 value_20;
     s8 value_21;
     s8 value_22;
     s8 value_23;
-    s8 value_24;
-    s8 value_25;
     s8 value_26;
     s8 value_27;
-    u32 value_28;
-    u32 value_29;
-    s32 count_2;
     s8 *count_3;
-    s64 total;
-    total = 0;
+    s64 total = 0;
     if (out == 0 || size < 25) {
         REPORT_ERROR(cash_source, 755);
         return 0;
     }
-    digit_char = 0;
+    s8 digit_char = 0;
     *(s8 *)out = 0;
     frame.text[0] = 0;
-    digit_count = 0;
+    s8 digit_count = 0;
     while (digit_count < 15) {
         if (total >= amount) {
             break;
         }
-        value_3 = digit_count * 8;
-        value_2 = *(s64 *)((u32)g_0098b148 + value_3);
-        digit = (s8)(amount % *(s64 *)((u32)g_0098b150 + value_3) / value_2);
+        s32 value_3 = digit_count * 8;
+        s64 value_2 = *(s64 *)((u32)g_0098b148 + value_3);
+        s8 digit = (s8)(amount % *(s64 *)((u32)g_0098b150 + value_3) / value_2);
         digit_count++;
         if (digit_count > 0) {
-            count_2 = digit_count;
+            s32 count_2 = digit_count;
             count_3 = (s8 *)((u32)frame.text + count_2);
             do {
                 *count_3 = count_3[-1];
@@ -687,7 +671,7 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
         total += digit * value_2;
     }
     if ((s8)(flags & 2) != 0) {
-        value_29 = strlen(frame.text) - 1;
+        u32 value_29 = strlen(frame.text) - 1;
         switch ((s32)value_29) {
         case 14:
             print_to_text((char *)out, g_0098b600, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], thousands_separator, frame.text[9], frame.text[10], frame.text[11], thousands_separator, frame.text[12], frame.text[13], frame.text[14], currency_suffix);
@@ -743,7 +727,7 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             break;
         }
     } else {
-        value_28 = strlen(frame.text) - 1;
+        u32 value_28 = strlen(frame.text) - 1;
         switch ((s32)value_28) {
         case 14:
             value_20 = frame.text[4];
@@ -786,12 +770,12 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             break;
         case 11:
             if (billion_suffix[0] != 0) {
-                value_19 = frame.text[4];
+                s8 value_19 = frame.text[4];
                 if (value_19 != 48) {
                     print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_19, billion_suffix);
                     break;
                 }
-                value_14 = frame.text[3];
+                s8 value_14 = frame.text[3];
                 if (value_14 != 48) {
                     print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_14, billion_suffix);
                     break;
@@ -803,12 +787,12 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             break;
         case 10:
             if (billion_suffix[0] != 0) {
-                value_13 = frame.text[3];
+                s8 value_13 = frame.text[3];
                 if (value_13 != 48) {
                     print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_13, billion_suffix);
                     break;
                 }
-                value_25 = frame.text[2];
+                s8 value_25 = frame.text[2];
                 if (value_25 != 48) {
                     print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_25, billion_suffix);
                     break;
@@ -820,12 +804,12 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             break;
         case 9:
             if (billion_suffix[0] != 0) {
-                value_24 = frame.text[2];
+                s8 value_24 = frame.text[2];
                 if (value_24 != 48) {
                     print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_24, billion_suffix);
                     break;
                 }
-                value_6 = frame.text[1];
+                s8 value_6 = frame.text[1];
                 if (value_6 != 48) {
                     print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_6, billion_suffix);
                     break;
@@ -927,7 +911,7 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             break;
         }
     }
-    count = 0;
+    s16 count = 0;
     if (*(s8 *)out != 0) {
         text_2 = (char *)out;
         do {

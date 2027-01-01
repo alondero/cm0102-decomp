@@ -795,8 +795,8 @@ u32 SquadManager::select_continental_squads(s32 phase)
             competition_id = EUROPEAN_CHAMPIONS_CUP;
             break;
         }
-        s32 competition = *(s32 *)((s32)competition_objects + competition_id * 4);
-        if (competition != count) {
+        League *competition = (League *)*(s32 *)((s32)competition_objects + competition_id * 4);
+        if ((s32)competition != count) {
             s16 club_total = ((V58_0 *)competition)->call((u32)&buffer, phase);
             if (club_total > count) {
                 do {
@@ -998,10 +998,10 @@ u32 SquadManager::has_numbered_squad(Club *club, StaffContracts *other_division)
     if (((s32 *)competition_objects)[club->division->id] == 0) {
         return ((s32 *)competition_objects)[club->division->id];
     }
-    if ((s8)(*(s8 *)(((s32 *)competition_objects)[club->division->id] + 82) & 2) == 0) {
+    if ((s8)(((League *)((s32 *)competition_objects)[club->division->id])->field_52 & 2) == 0) {
         return 0;
     }
-    if (other_division != 0 && (s8)(*(s8 *)(((s32 *)competition_objects)[(s32)other_division->person_id] + 82) & 2) == 0) {
+    if (other_division != 0 && (s8)(((League *)((s32 *)competition_objects)[(s32)other_division->person_id])->field_52 & 2) == 0) {
         return 0;
     }
     return 1;

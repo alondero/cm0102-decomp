@@ -194,33 +194,33 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
             return 0;
         }
         here::fn_0068a160((s32)group_rounds, 0, 5, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 1, 12, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 2, 15, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 3, 19, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 4, 26, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 5, 29, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 5, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 6, 2, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 6, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 6, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 7, 5, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 7, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 8, 9, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 8, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 8, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 9, 16, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 9, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 9, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 10, 19, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 10, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 10, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 11, 23, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 11, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 11, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 12, 30, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 12, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 12, 0, -1, -1, -1, 0);
         here::fn_0068a160((s32)group_rounds, 13, 7, 9, 0, 6, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 13, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 13, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage == 7) {
@@ -262,17 +262,17 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
                 return 0;
             }
             here::fn_0068a160((s32)second_rounds, 0, 28, 9, 0, 6, 1, this->year, 0);
-            set_round_draw((s32)second_rounds, 0, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)second_rounds, 0, 0, -1, -1, -1, 0);
             here::fn_0068a160((s32)second_rounds, 1, 4, 10, 0, 6, 1, this->year, 0);
-            set_round_draw((s32)second_rounds, 1, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)second_rounds, 1, 0, -1, -1, -1, 0);
             here::fn_0068a160((s32)second_rounds, 2, 11, 10, 0, 6, 1, this->year, 0);
-            set_round_draw((s32)second_rounds, 2, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)second_rounds, 2, 0, -1, -1, -1, 0);
             here::fn_0068a160((s32)second_rounds, 3, 18, 10, 0, 6, 1, this->year, 0);
-            set_round_draw((s32)second_rounds, 3, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)second_rounds, 3, 0, -1, -1, -1, 0);
             here::fn_0068a160((s32)second_rounds, 4, 25, 10, 0, 6, 1, this->year, 0);
-            set_round_draw((s32)second_rounds, 4, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)second_rounds, 4, 0, -1, -1, -1, 0);
             here::fn_0068a160((s32)second_rounds, 5, 2, 11, 0, 6, 1, this->year, 0);
-            set_round_draw((s32)second_rounds, 5, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)second_rounds, 5, 0, -1, -1, -1, 0);
             return second_rounds;
         }
         if (stage == 10) {
@@ -480,18 +480,10 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
     s32 position_code;
     s32 position_index;
     s32 value_4;
-    u32 value_5;
-    u32 value_6;
-    u32 value_7;
-    s8 value_8;
     s8 value_9;
-    s8 value_10;
-    u32 value_11;
-    u32 value_12;
-    u32 value_13;
     entry = this->history->find_club_record(club);
     if (stage < 7) {
-        value_13 = (u8)low - 1;
+        u32 value_13 = (u8)low - 1;
         switch ((s32)value_13) {
         case 0:
         case 1:
@@ -517,9 +509,9 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
             break;
         }
         low = value_4;
-        value_10 = value_4;
+        s8 value_10 = value_4;
         value_9 = value_4;
-        value_12 = high - 1;
+        u32 value_12 = high - 1;
         switch ((s32)value_12) {
         case 0:
         case 1:
@@ -545,9 +537,9 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
             break;
         }
         value = position_code;
-        value_8 = position_code;
+        s8 value_8 = position_code;
         high = position_code;
-        value_11 = middle - 1;
+        u32 value_11 = middle - 1;
         if (value_11 <= 6) {
             high = value_8;
             value_9 = value_10;
@@ -595,7 +587,7 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
             return entry;
         }
         if (stage < 4) {
-            value_7 = (u8)low - 1;
+            u32 value_7 = (u8)low - 1;
             switch ((s32)value_7) {
             case 0:
                 position_index = 1;
@@ -615,7 +607,7 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
             }
             low = position_index;
             value_9 = position_index;
-            value_6 = high - 1;
+            u32 value_6 = high - 1;
             switch ((s32)value_6) {
             case 0:
                 high = 2;
@@ -632,7 +624,7 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
             default:
                 break;
             }
-            value_5 = middle - 1;
+            u32 value_5 = middle - 1;
             value = high;
             switch ((s32)value_5) {
             case 0:

@@ -1003,7 +1003,7 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
         competition = fixture->competition;
         *(s16 *)&fixture_2[77] = *(s16 *)&fixture_2[77] & 0xfbff;
         *(s16 *)&fixture_2[40] = date.year;
-        friendlies = (Friendly *)*(s32 *)&friendly_manager;
+        friendlies = friendly_manager;
         *(s16 *)&fixture_2[42] = date.day;
         *(s8 *)&fixture_2[59] = -1;
         *(s8 *)&fixture_2[58] = 9;

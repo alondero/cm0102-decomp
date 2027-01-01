@@ -277,42 +277,42 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
         } else {
             if (rounds_total == 10) {
                 here::fn_0068a160((s32)rounds, 0, 17, 5, 0, 5, 1, self->year, 0);
-                set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+                set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
                 round = 1;
             }
             here::fn_0068a160((s32)rounds, round, 8, 6, 0, 6, 1, self->year, 0);
-            set_round_draw((s32)rounds, round, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, round, 0, -1, -1, -1, 0);
             s16 second_round = (s8)(round + 1);
             here::fn_0068a160((s32)rounds, second_round, 27, 0, 1, 5, 1, self->year, 0);
-            set_round_draw((s32)rounds, second_round, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, second_round, 0, -1, -1, -1, 0);
             s8 next_round = round + 2;
             if (rounds_total == 10) {
                 s16 fourth_round = next_round;
                 here::fn_0068a160((s32)rounds, fourth_round, 24, 1, 1, 5, 1, self->year, 0);
-                set_round_draw((s32)rounds, fourth_round, 0, -1, -1, -1, 0);
+                set_round_draw((Row65_46 *)rounds, fourth_round, 0, -1, -1, -1, 0);
                 next_round = round + 3;
             }
             here::fn_0068a160((s32)rounds, next_round, 10, 2, 1, 5, 1, self->year, 0);
-            set_round_draw((s32)rounds, next_round, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, next_round, 0, -1, -1, -1, 0);
             s16 fifth_round = (s8)(next_round + 1);
             here::fn_0068a160((s32)rounds, fifth_round, 21, 3, 1, 5, 1, self->year, 0);
-            set_round_draw((s32)rounds, fifth_round, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, fifth_round, 0, -1, -1, -1, 0);
             s16 sixth_round = (s8)(next_round + 2);
             here::fn_0068a160((s32)rounds, sixth_round, 5, 4, 1, 5, 1, self->year, 0);
-            set_round_draw((s32)rounds, sixth_round, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, sixth_round, 0, -1, -1, -1, 0);
             s8 seventh_round = next_round + 3;
             if (rounds_total == 10) {
                 s16 eighth_round = seventh_round;
                 here::fn_0068a160((s32)rounds, eighth_round, 30, 5, 1, 5, 1, self->year, 0);
-                set_round_draw((s32)rounds, eighth_round, 0, -1, -1, -1, 0);
+                set_round_draw((Row65_46 *)rounds, eighth_round, 0, -1, -1, -1, 0);
                 seventh_round = next_round + 4;
             }
             here::fn_0068a160((s32)rounds, seventh_round, 14, 6, 1, 5, 1, self->year, 0);
-            set_round_draw((s32)rounds, seventh_round, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)rounds, seventh_round, 0, -1, -1, -1, 0);
             if (rounds_total == 10) {
                 s16 last_round = (s8)(seventh_round + 1);
                 here::fn_0068a160((s32)rounds, last_round, 17, 6, 1, 2, 2, self->year, 0);
-                set_round_draw((s32)rounds, last_round, 0, -1, -1, -1, 0);
+                set_round_draw((Row65_46 *)rounds, last_round, 0, -1, -1, -1, 0);
             }
             return rounds;
         }

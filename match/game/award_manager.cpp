@@ -317,7 +317,7 @@ u32 AwardManager::find_manager_vote(Person *manager, Person *nominee)
 }
 
 // fn_00414a60 exact
-u32 AwardManager::find_award_by_name(s32 key)
+u32 AwardManager::find_award_by_name(Row475202 *key)
 {
     AwardManager *self = this;
     s32 i = 0;
@@ -330,7 +330,7 @@ u32 AwardManager::find_award_by_name(s32 key)
                 u32 list = *(u32 *)(row + 4);
                 do {
                     u32 q = ((u32 *)list)[(u32)j];
-                    if (*(u32 *)(q + 5) == key) {
+                    if (*(u32 *)(q + 5) == (s32)key) {
                         TransferRules *row2 = (TransferRules *)((u32 *)self->nation_awards)[i];
                         u32 list2 = row2->field_4;
                         return ((u32 *)list2)[(u32)j];

@@ -15,13 +15,13 @@ s16 OfficialsManager::count_competition_officials(Competition *competition)
     s32 count_2;
     s32 competition_id;
     s8 value_4;
-    s32 competition_object;
+    League *competition_object;
     found = 0;
     if (competition != 0) {
         competition_id = competition->id;
-        competition_object = *(s32 *)((s32)competition_objects + competition_id * 4);
+        competition_object = (League *)*(s32 *)((s32)competition_objects + competition_id * 4);
         if (competition_object != 0) {
-            value_4 = *(s8 *)(competition_object + 66);
+            value_4 = competition_object->field_42;
             if (value_4 != 4 && value_4 != 2 && has_club_league_table(competition_id) != 0) {
                 nation_2 = competition->nation;
                 if (nation_2 != 0) {

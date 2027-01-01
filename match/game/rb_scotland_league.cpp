@@ -106,7 +106,7 @@ void T::shift_point_history()
 }
 
 // fn_007e29e0 exact
-RbArgentina *RbArgentina::construct_south_america_rules(u32 input)
+RbArgentina *RbArgentina::construct_south_america_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

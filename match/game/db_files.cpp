@@ -546,7 +546,7 @@ u32 read_club_records(char *stream, s32 is_buffered, Club *records, CompStats *f
         }
         return 1;
     case 1:
-        return read_old_club_records(stream, is_buffered, (u32)records, count);
+        return read_old_club_records(stream, is_buffered, records, count);
     }
 }
 

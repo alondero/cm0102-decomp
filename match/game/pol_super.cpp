@@ -45,7 +45,7 @@ char *PolSuper::set_club_status(Club *club, s8 round, u8 yellow_limit, s8 second
     } else if (round == 0) {
         s32 nation = POLISH_FIRST_DIVISION;
         if (club->division->id == nation) {
-            entry = ((CompStats *)*(s32 *)(*(s32 *)((s32)competition_objects + nation * 4) + 8))->find_club_record(club);
+            entry = ((League *)*(s32 *)((s32)competition_objects + nation * 4))->stats->find_club_record(club);
             switch ((u8)second_limit) {
             case 2:
                 limit = 16;
@@ -191,20 +191,20 @@ fn_007ccb00::~fn_007ccb00()
 {
     void *self = (void *)this;
     char *edi_val;
-    u32 value = (u32)((Cup *)self)->entrants;
+    CupTie *value = (CupTie *)((Cup *)self)->entrants;
     if (value != 0) {
-        free_memory(value);
+        free_memory((s32)value);
     }
-    value = (u32)((Cup *)self)->round_table;
+    value = (CupTie *)((Cup *)self)->round_table;
     if (value != 0) {
-        free_memory(value);
+        free_memory((s32)value);
     }
-    value = (u32)((Cup *)self)->round_ties;
+    value = (CupTie *)((Cup *)self)->round_ties;
     if (value != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            value = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            value = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (value != 0) {
-                free_memory(value);
+                free_memory((s32)value);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);

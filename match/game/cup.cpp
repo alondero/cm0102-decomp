@@ -797,7 +797,7 @@ void Cup2::record_final_places()
     }
     if (this->competition != 0 && this->competition->id == WELSH_PREMIER_CUP) {
         for (s16 team_b = 0; team_b < this->team_count; team_b++) {
-            if (*(((CompStats *)*(s32 *)(((s32 *)competition_objects)[this->competition->id] + 8))->find_club_record((Club *)*(s32 *)((s32)this->entry_records + team_b * 6)) + 115) == 3) {
+            if (*(((League *)((s32 *)competition_objects)[this->competition->id])->stats->find_club_record((Club *)*(s32 *)((s32)this->entry_records + team_b * 6)) + 115) == 3) {
                 third_club = (Club *)*(s32 *)((s32)this->entry_records + team_b * 6);
                 break;
             }
@@ -2882,7 +2882,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 *(s16 *)&fixture[40] = result_2.year;
             }
             fixture_manager->schedule_fixture((Preferences *)fixture, 1);
-            if ((((T *)*(s32 *)&news_manager)->fn_007875e0(*(s32 *)&fixture[28]) != 0 || ((T *)*(s32 *)&news_manager)->fn_007875e0(*(s32 *)&fixture[32]) != 0) && (s16)(*(s16 *)(value_6 + (s32)self->round_table + 13) & 256) == 0) {
+            if ((((T *)news_manager)->fn_007875e0(*(s32 *)&fixture[28]) != 0 || ((T *)news_manager)->fn_007875e0(*(s32 *)&fixture[32]) != 0) && (s16)(*(s16 *)(value_6 + (s32)self->round_table + 13) & 256) == 0) {
                 Message news(20, 0);
                 ((NewsObject *)&news)->set_value(0, self->competition->id);
                 ((NewsObject *)&news)->set_value(1, self->field_3a);
@@ -2891,17 +2891,17 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 ((NewsObject *)&news)->set_value(6, *(s32 *)&fixture[4]);
                 ((NewsObject *)&news)->set_value(7, *(u16 *)&fixture[42]);
                 ((NewsObject *)&news)->set_value(8, *(u16 *)&fixture[40]);
-                if (((T *)*(s32 *)&news_manager)->fn_007875e0(*(s32 *)&fixture[28]) != 0) {
+                if (((T *)news_manager)->fn_007875e0(*(s32 *)&fixture[28]) != 0) {
                     ((NewsObject *)&news)->set_value(3, *(s32 *)&fixture[12]);
                     ((NewsObject *)&news)->set_value(4, *(s32 *)&fixture[16]);
                 } else {
                     ((NewsObject *)&news)->set_value(3, *(s32 *)&fixture[16]);
                     ((NewsObject *)&news)->set_value(4, *(s32 *)&fixture[12]);
                 }
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, (Club *)*(s32 *)&fixture[28]);
-                ((NewsObject *)(T *)*(s32 *)&news_manager)->send_to_club((char *)&news, (Club *)*(s32 *)&fixture[32]);
+                news_manager->send_to_club((char *)&news, (Club *)*(s32 *)&fixture[28]);
+                news_manager->send_to_club((char *)&news, (Club *)*(s32 *)&fixture[32]);
             }
-            if (*(s32 *)(*(s32 *)&competition_objects + value_3 * 4) != 0) {
+            if (*(s32 *)((s32)competition_objects + value_3 * 4) != 0) {
                 value_11 = self->round_table;
                 value_10 = (ScheduledRound2 *)(value_6 + (s32)value_11);
                 if (*(s8 *)(value_6 + (s32)value_11 + 33) == 2) {
@@ -2968,7 +2968,7 @@ void Cup::draw_round_seeded(s16 round)
 {
     u8 whole_frame[512];
     Cup *self = this;
-    s32 team_list;
+    Row475202 *team_list;
     s16 *value;
     s32 value_2;
     s16 count;
@@ -3006,16 +3006,16 @@ void Cup::draw_round_seeded(s16 round)
     s32 value_28;
     s32 value_29;
     s32 value_30;
-    s32 value_31;
+    Row65 *value_31;
     s16 value_32;
     s32 value_33;
-    s32 value_34;
+    Row65 *value_34;
     s16 value_35;
     value_7 = 0;
     value_12 = round * 104;
     team_count = 0;
     relaxed = 0;
-    team_list = allocate(*(s16 *)(value_12 + (s32)self->round_table + 24) * 7);
+    team_list = (Row475202 *)allocate(*(s16 *)(value_12 + (s32)self->round_table + 24) * 7);
     if (team_list == 0) {
         {
             char file_name[256];
@@ -3024,8 +3024,8 @@ void Cup::draw_round_seeded(s16 round)
             print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 3064, g_009b56dc);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
-            show_message(message_title, message_body, team_list);
-            left_button_down = team_list;
+            show_message(message_title, message_body, (s32)team_list);
+            left_button_down = (s32)team_list;
         }
         shut_down_game();
         do_nothing_finland_awards();
@@ -3039,31 +3039,31 @@ void Cup::draw_round_seeded(s16 round)
             value_30 = (s16)count_3 * 53;
             value_35 = *(s16 *)(((s32 *)self->round_ties)[round] + value_30);
             if (value_35 != -1) {
-                value_34 = team_list + team_count * 7;
+                value_34 = (Row65 *)((s32)team_list + team_count * 7);
                 value_8 = team_count + 1;
-                *(s16 *)value_34 = value_35;
-                *(s16 *)(value_34 + 2) = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 14);
-                *(s16 *)(value_34 + 4) = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 10);
-                *(s8 *)(value_34 + 6) = *(s8 *)((s32)self->entrants + *(s16 *)value_34 * 6 + 4);
+                value_34->field_0 = value_35;
+                value_34->field_2 = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 14);
+                value_34->field_4 = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 10);
+                value_34->field_6 = *(s8 *)((s32)self->entrants + value_34->field_0 * 6 + 4);
                 *(s16 *)(((s32 *)self->round_ties)[round] + value_30) = -2;
             } else {
                 value_8 = team_count + 1;
-                value_33 = team_count * 7 + team_list;
+                value_33 = team_count * 7 + (s32)team_list;
                 *(s16 *)value_33 = -1;
                 *(s8 *)(value_33 + 6) = -1;
             }
             value_32 = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 2);
             if (value_32 != -1) {
-                value_31 = team_list + value_8 * 7;
+                value_31 = (Row65 *)((s32)team_list + value_8 * 7);
                 team_count = value_8 + 1;
-                *(s16 *)value_31 = value_32;
-                *(s16 *)(value_31 + 2) = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 16);
-                *(s16 *)(value_31 + 4) = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 12);
-                *(s8 *)(value_31 + 6) = *(s8 *)((s32)self->entrants + *(s16 *)value_31 * 6 + 4);
+                value_31->field_0 = value_32;
+                value_31->field_2 = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 16);
+                value_31->field_4 = *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 12);
+                value_31->field_6 = *(s8 *)((s32)self->entrants + value_31->field_0 * 6 + 4);
                 *(s16 *)(((s32 *)self->round_ties)[round] + value_30 + 2) = -2;
             } else {
                 team_count = value_8 + 1;
-                value_29 = value_8 * 7 + team_list;
+                value_29 = value_8 * 7 + (s32)team_list;
                 *(s16 *)value_29 = -1;
                 *(s8 *)(value_29 + 6) = -1;
             }
@@ -3073,14 +3073,14 @@ void Cup::draw_round_seeded(s16 round)
     } else {
         count_3 = 0;
     }
-    here::fn_00945333(team_list, value_7, 7, (u32)compare_draw_seed);
+    here::fn_00945333((s32)team_list, value_7, 7, (u32)compare_draw_seed);
     count = 0;
     value_6 = value_7;
     if (value_7 > 0) {
         while (1) {
             value_2 = count * 7;
-            value = (s16 *)(team_list + value_2);
-            if (*(s8 *)(team_list + value_2 + 6) != -1) {
+            value = (s16 *)((s32)team_list + value_2);
+            if (*(s8 *)((s32)team_list + value_2 + 6) != -1) {
                 result = random_below(*(s16 *)(value_12 + (s32)self->round_table + 26));
                 count_2 = result;
                 while (1) {
@@ -3151,7 +3151,7 @@ void Cup::draw_round_seeded(s16 round)
                         } else {
                             if (avoid_same_nation == 0) {
                                 REPORT_ERROR(cup_source, 3327);
-                                free_memory(team_list);
+                                free_memory((s32)team_list);
                                 return;
                             }
                             avoid_same_nation = 0;
@@ -3201,7 +3201,7 @@ void Cup::draw_round_seeded(s16 round)
             break;
         }
     }
-    free_memory(team_list);
+    free_memory((s32)team_list);
 }
 
 // fn_0051d9f0 plays alone
@@ -3217,8 +3217,8 @@ namespace here {
 void T::draw_round_by_nation(s16 round)
 {
     u8 whole_frame[512];
-    s32 team_list;
-    s32 value;
+    Row475202 *team_list;
+    Row65 *value;
     s32 value_2;
     s16 count;
     s16 count_2;
@@ -3261,12 +3261,12 @@ void T::draw_round_by_nation(s16 round)
     s32 value_34;
     Nation *value_35;
     Club *value_36;
-    s32 value_37;
+    Row65 *value_37;
     s16 value_38;
     s32 value_39;
     Nation *value_40;
     Club *value_41;
-    s32 value_42;
+    Row65 *value_42;
     s16 value_43;
     team_count = 0;
     value_6 = 0;
@@ -3287,7 +3287,7 @@ void T::draw_round_by_nation(s16 round)
         fn_00945934(-1);
     }
     value_13 = round * 104;
-    team_list = allocate(*(s16 *)((s32)((Cup *)this)->round_table + value_13 + 24) * 7);
+    team_list = (Row475202 *)allocate(*(s16 *)((s32)((Cup *)this)->round_table + value_13 + 24) * 7);
     if (team_list == 0) {
         {
             char file_name_1[256];
@@ -3296,8 +3296,8 @@ void T::draw_round_by_nation(s16 round)
             print_to_text(message_text, error_format_2, version_text(), file_name_1, file_type_2, 3380, g_009b56dc);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
-            show_message(message_title, message_body, team_list);
-            left_button_down = team_list;
+            show_message(message_title, message_body, (s32)team_list);
+            left_button_down = (s32)team_list;
         }
         shut_down_game();
         do_nothing_finland_awards();
@@ -3309,12 +3309,12 @@ void T::draw_round_by_nation(s16 round)
             value_34 = count_4 * 53;
             value_43 = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34);
             if (value_43 != -1) {
-                value_42 = team_list + team_count * 7;
+                value_42 = (Row65 *)((s32)team_list + team_count * 7);
                 value_7 = team_count + 1;
-                *(s16 *)value_42 = value_43;
-                *(s16 *)(value_42 + 2) = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 14);
-                *(s16 *)(value_42 + 4) = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 10);
-                *(s8 *)(value_42 + 6) = *(s8 *)((s32)((Cup *)this)->entrants + *(s16 *)value_42 * 6 + 4);
+                value_42->field_0 = value_43;
+                value_42->field_2 = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 14);
+                value_42->field_4 = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 10);
+                value_42->field_6 = *(s8 *)((s32)((Cup *)this)->entrants + value_42->field_0 * 6 + 4);
                 value_41 = (Club *)*(s32 *)((s32)((Cup *)this)->entrants + *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34) * 6);
                 if (value_41 != 0) {
                     value_40 = value_41->nation;
@@ -3325,18 +3325,18 @@ void T::draw_round_by_nation(s16 round)
                 *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34) = -2;
             } else {
                 value_7 = team_count + 1;
-                value_39 = team_count * 7 + team_list;
+                value_39 = team_count * 7 + (s32)team_list;
                 *(s16 *)value_39 = -1;
                 *(s8 *)(value_39 + 6) = -1;
             }
             value_38 = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 2);
             if (value_38 != -1) {
-                value_37 = team_list + value_7 * 7;
+                value_37 = (Row65 *)((s32)team_list + value_7 * 7);
                 team_count = value_7 + 1;
-                *(s16 *)value_37 = value_38;
-                *(s16 *)(value_37 + 2) = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 16);
-                *(s16 *)(value_37 + 4) = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 12);
-                *(s8 *)(value_37 + 6) = *(s8 *)((s32)((Cup *)this)->entrants + *(s16 *)value_37 * 6 + 4);
+                value_37->field_0 = value_38;
+                value_37->field_2 = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 16);
+                value_37->field_4 = *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 12);
+                value_37->field_6 = *(s8 *)((s32)((Cup *)this)->entrants + value_37->field_0 * 6 + 4);
                 value_36 = (Club *)*(s32 *)((s32)((Cup *)this)->entrants + *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 2) * 6);
                 if (value_36 != 0) {
                     value_35 = value_36->nation;
@@ -3347,7 +3347,7 @@ void T::draw_round_by_nation(s16 round)
                 *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_34 + 2) = -2;
             } else {
                 team_count = value_7 + 1;
-                value_33 = value_7 * 7 + team_list;
+                value_33 = value_7 * 7 + (s32)team_list;
                 *(s16 *)value_33 = -1;
                 *(s8 *)(value_33 + 6) = -1;
             }
@@ -3357,7 +3357,7 @@ void T::draw_round_by_nation(s16 round)
     }
     if (value_6 > 0) {
         count_3 = value_6;
-        value_32 = team_list;
+        value_32 = (s32)team_list;
         do {
             value_31 = *(s16 *)value_32;
             if (value_31 != -1) {
@@ -3371,21 +3371,21 @@ void T::draw_round_by_nation(s16 round)
         } while (count_3 != 0);
     }
     free_memory(nation_counts);
-    here::fn_00945333(team_list, value_6, 7, (u32)compare_draw_seed);
+    here::fn_00945333((s32)team_list, value_6, 7, (u32)compare_draw_seed);
     count = 0;
     value_12 = 0;
     if (value_6 > 0) {
         while (1) {
             value_2 = count * 7;
             value_11 = 1;
-            value_27 = *(s16 *)(value_2 + team_list);
-            value = value_2 + team_list;
+            value_27 = *(s16 *)(value_2 + (s32)team_list);
+            value = (Row65 *)(value_2 + (s32)team_list);
             if (value_27 != -1) {
                 value_26 = (Club *)*(s32 *)((s32)((Cup *)this)->entrants + value_27 * 6);
             } else {
                 value_26 = 0;
             }
-            if (*(s8 *)(value + 6) == -1) {
+            if (value->field_6 == -1) {
                 break;
             }
             result = random_below(*(s16 *)((s32)((Cup *)this)->round_table + value_13 + 26));
@@ -3463,7 +3463,7 @@ void T::draw_round_by_nation(s16 round)
                     } else {
                         if (value_11 == 0) {
                             REPORT_ERROR(cup_source, 3676);
-                            free_memory(team_list);
+                            free_memory((s32)team_list);
                             return;
                         }
                         value_11 = 0;
@@ -3476,14 +3476,14 @@ void T::draw_round_by_nation(s16 round)
             value_5 = 0;
         again:;
             value_9 = count_2 * 53;
-            *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_9 + 2) = *(s16 *)value;
-            *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_9 + 16) = *(s16 *)(value + 2);
-            *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_9 + 12) = *(s16 *)(value + 4);
-            value_8 = *(s16 *)(value + 2);
+            *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_9 + 2) = value->field_0;
+            *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_9 + 16) = value->field_2;
+            *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_9 + 12) = value->field_4;
+            value_8 = value->field_2;
             if (value_8 != -1) {
-                ((CupTie *)((s32 *)((Cup *)this)->round_ties)[value_8])[*(s16 *)(value + 4)].field_12 = round;
-                ((CupTie *)((s32 *)((Cup *)this)->round_ties)[*(s16 *)(value + 2)])[*(s16 *)(value + 4)].field_6 = count_2;
-                ((CupTie *)((s32 *)((Cup *)this)->round_ties)[*(s16 *)(value + 2)])[*(s16 *)(value + 4)].field_8 = 0;
+                ((CupTie *)((s32 *)((Cup *)this)->round_ties)[value_8])[value->field_4].field_12 = round;
+                ((CupTie *)((s32 *)((Cup *)this)->round_ties)[value->field_2])[value->field_4].field_6 = count_2;
+                ((CupTie *)((s32 *)((Cup *)this)->round_ties)[value->field_2])[value->field_4].field_8 = 0;
             }
         again_2:;
             count++;
@@ -3494,21 +3494,21 @@ void T::draw_round_by_nation(s16 round)
         go_on_4:;
             if (value_5 != 0) {
                 value_4 = count_2 * 53;
-                *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_4) = *(s16 *)value;
-                *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_4 + 14) = *(s16 *)(value + 2);
-                *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_4 + 10) = *(s16 *)(value + 4);
-                value_3 = *(s16 *)(value + 2);
+                *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_4) = value->field_0;
+                *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_4 + 14) = value->field_2;
+                *(s16 *)(((s32 *)((Cup *)this)->round_ties)[round] + value_4 + 10) = value->field_4;
+                value_3 = value->field_2;
                 if (value_3 != -1) {
-                    ((CupTie *)((s32 *)((Cup *)this)->round_ties)[value_3])[*(s16 *)(value + 4)].field_12 = round;
-                    ((CupTie *)((s32 *)((Cup *)this)->round_ties)[*(s16 *)(value + 2)])[*(s16 *)(value + 4)].field_6 = count_2;
-                    ((CupTie *)((s32 *)((Cup *)this)->round_ties)[*(s16 *)(value + 2)])[*(s16 *)(value + 4)].field_8 = 1;
+                    ((CupTie *)((s32 *)((Cup *)this)->round_ties)[value_3])[value->field_4].field_12 = round;
+                    ((CupTie *)((s32 *)((Cup *)this)->round_ties)[value->field_2])[value->field_4].field_6 = count_2;
+                    ((CupTie *)((s32 *)((Cup *)this)->round_ties)[value->field_2])[value->field_4].field_8 = 1;
                 }
                 goto again_2;
             }
             goto again;
         }
     }
-    free_memory(team_list);
+    free_memory((s32)team_list);
 }
 
 // fn_0051e220 plays alone

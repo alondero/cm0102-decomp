@@ -253,25 +253,25 @@ ScheduledRound2 *EuroChampQual::get_round_schedule(s8 stage, s32 round_count, s3
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 2, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 6, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 7, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 3, 11, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 24, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 5, 28, 2, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 5, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 6, 6, 5, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 6, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 6, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 7, 2, 8, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 7, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 8, 6, 8, 1, 2, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 8, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 8, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 9, 7, 9, 1, 5, 1, this->year, 0);
-        set_round_draw((s32)group_rounds, 9, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 9, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage != this->runners_up_stage && stage == this->playoff_round) {
@@ -1012,14 +1012,14 @@ void EuroChampQual::finish_group_stage()
         buffer = ((V3c_2 *)this)->call(this->playoff_round, (u32)*(u8 (*)[6])(s32)&whole_frame[6], (u32)&whole_frame[9], 0);
         *(Words2 *)*(u8 (*)[8])(s32)&whole_frame[2] = *(Words2 *)&game_start_date;
         if (date_later((u32)*(u8 (*)[8])(s32)&whole_frame[2], (u32)&game_date) != 0) {
-            playoff_clubs->id = (s32)get_national_team((Nation *)(*(s32 *)&nations + SCOTLAND * 290));
-            playoff_clubs->favourite_clubs[0] = get_national_team((Nation *)(*(s32 *)&nations + ENGLAND * 290));
-            playoff_clubs->favourite_clubs[1] = get_national_team((Nation *)(*(s32 *)&nations + ISRAEL * 290));
-            playoff_clubs->favourite_clubs[2] = get_national_team((Nation *)(*(s32 *)&nations + DENMARK * 290));
-            playoff_clubs->disliked_clubs[0] = get_national_team((Nation *)(*(s32 *)&nations + SLOVENIA * 290));
-            playoff_clubs->disliked_clubs[1] = get_national_team((Nation *)(*(s32 *)&nations + UKRAINE * 290));
-            playoff_clubs->disliked_clubs[2] = get_national_team((Nation *)(*(s32 *)&nations + REPUBLIC_OF_IRELAND * 290));
-            playoff_clubs->favourite_staff[0] = (Person *)get_national_team((Nation *)(*(s32 *)&nations + TURKEY * 290));
+            playoff_clubs->id = (s32)get_national_team(&nations[SCOTLAND]);
+            playoff_clubs->favourite_clubs[0] = get_national_team(&nations[ENGLAND]);
+            playoff_clubs->favourite_clubs[1] = get_national_team(&nations[ISRAEL]);
+            playoff_clubs->favourite_clubs[2] = get_national_team(&nations[DENMARK]);
+            playoff_clubs->disliked_clubs[0] = get_national_team(&nations[SLOVENIA]);
+            playoff_clubs->disliked_clubs[1] = get_national_team(&nations[UKRAINE]);
+            playoff_clubs->disliked_clubs[2] = get_national_team(&nations[REPUBLIC_OF_IRELAND]);
+            playoff_clubs->favourite_staff[0] = (Person *)get_national_team(&nations[TURKEY]);
             *(s8 *)(buffer + 14) = *(s8 *)(buffer + 14) | 2;
             stage_3 = (Cup *)new fn_00522e00((s32)this, playoff_count, (s32)playoff_clubs, *(s32 *)*(u8 (*)[6])(s32)&whole_frame[6], (s32)this->competition, buffer, this->year, this->playoff_round, 4, 0, 20, 1, 0, 0, 0);
             ((s32 *)this->stages)[this->playoff_round] = (s32)stage_3;
@@ -1506,17 +1506,13 @@ void EuroChampQual::rank_entrants()
 char *EuroChampQual::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 used_subs, u8 extra_subs)
 {
     char *rules;
-    s8 value;
     s32 value_2;
     s32 value_3;
     s32 value_4;
     s8 value_5;
-    u32 value_6;
-    u32 value_7;
-    u32 value_8;
     rules = this->statistics->find_club_record(club);
     if (stage <= this->last_group_index) {
-        value_8 = (u8)used_subs - 1;
+        u32 value_8 = (u8)used_subs - 1;
         switch ((s32)value_8) {
         case 0:
             value_4 = 1;
@@ -1542,7 +1538,7 @@ char *EuroChampQual::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 u
         }
         used_subs = value_4;
         value_5 = value_4;
-        value_7 = extra_subs - 1;
+        u32 value_7 = extra_subs - 1;
         switch ((s32)value_7) {
         case 0:
             value_2 = 1;
@@ -1566,9 +1562,9 @@ char *EuroChampQual::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 u
             value_2 = extra_subs;
             break;
         }
-        value = value_2;
+        s8 value = value_2;
         extra_subs = value_2;
-        value_6 = named_subs - 1;
+        u32 value_6 = named_subs - 1;
         switch ((s32)value_6) {
         case 0:
             rules[116] = value_4;

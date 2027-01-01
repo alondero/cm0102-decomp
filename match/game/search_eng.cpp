@@ -382,11 +382,11 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
     s32 value_18;
     s8 value_22;
     s32 j;
-    s32 contract;
+    Block28 *contract;
     Club *club;
     s8 first_letter;
     s32 k;
-    s32 contract_2;
+    Block28 *contract_2;
     Club *club_2;
     s32 i6;
     PersonContract *contract_3;
@@ -408,7 +408,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
     s32 j_2;
     s32 i_2;
     s8 kind;
-    person = (Person *)(s32)persons;
+    person = persons;
     if (person == 0) {
         REPORT_ERROR(search_eng_source, 172);
         return;
@@ -447,7 +447,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
     }
     if (first_letter != 0 && strcmp(pattern, g_00a7df2c) == 0) {
         for (j_2 = 0; j_2 < person_count; j_2++) {
-            if (person->player != 0 && ((Injury *)(T *)injury_manager)->get_recurring_level(person) != 0) {
+            if (person->player != 0 && injury_manager->get_recurring_level(person) != 0) {
                 *out = (s32)person;
                 out++;
                 self[14]++;
@@ -489,7 +489,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                     continue;
                 }
             }
-            if ((s8)(*(s8 *)(m * 79 + (s32)person_contract_index + 11) & 48) == 32) {
+            if ((s8)(((PersonContractIndex *)person_contract_index)[m].retirement_flags & 48) == 32) {
                 *out = (s32)person;
                 out++;
                 self[14]++;
@@ -510,7 +510,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                     continue;
                 }
             }
-            if ((s8)(*(s8 *)(n * 79 + (s32)person_contract_index + 11) & 48) == 16) {
+            if ((s8)(((PersonContractIndex *)person_contract_index)[n].retirement_flags & 48) == 16) {
                 *out = (s32)person;
                 out++;
                 self[14]++;
@@ -536,7 +536,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
     }
     if (first_letter != 0 && strcmp(pattern, g_00a7defc) == 0) {
         for (i3 = 0; i3 < person_count; i3++) {
-            if (((Awol *)(T *)awol_manager)->is_person_awol(person, 0) != 0) {
+            if (awol_manager->is_person_awol(person, 0) != 0) {
                 *out = (s32)person;
                 out++;
                 self[14]++;
@@ -547,7 +547,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
     }
     if (first_letter != 0 && strcmp(pattern, g_00a7def4) == 0) {
         for (i4 = 0; i4 < person_count; i4++) {
-            if (((Awol *)(T *)awol_manager)->is_person_unfit(person) != 0) {
+            if (awol_manager->is_person_unfit(person) != 0) {
                 *out = (s32)person;
                 out++;
                 self[14]++;
@@ -590,8 +590,8 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         for (k = 0; k < person_count; k++) {
             club_2 = person->club;
             if (club_2 != 0) {
-                contract_2 = ((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club_2);
-                if (contract_2 != 0 && (*(s32 *)(contract_2 + 69) & 0x3800) != 0) {
+                contract_2 = (Block28 *)((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club_2);
+                if (contract_2 != 0 && (contract_2->field_45 & 0x3800) != 0) {
                     *out = (s32)person;
                     out++;
                     self[14]++;
@@ -606,8 +606,8 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
             for (j = 0; j < person_count; j++) {
                 club = person->club;
                 if (club != 0) {
-                    contract = ((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club);
-                    if (contract != 0 && (*(s32 *)(contract + 69) & 0x20000) != 0) {
+                    contract = (Block28 *)((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club);
+                    if (contract != 0 && (contract->field_45 & 0x20000) != 0) {
                         *out = (s32)person;
                         out++;
                         self[14]++;

@@ -923,28 +923,28 @@ ScheduledRound2 *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 e
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 29, 6, 0, 5, 2, this->year, 1);
-        set_round_draw((s32)group_rounds, 0, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 2, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 1, 7, 0, 1, 1, this->year, 1);
-        set_round_draw((s32)group_rounds, 1, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 2, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 4, 7, 0, 4, 2, this->year, 1);
-        set_round_draw((s32)group_rounds, 2, 2, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 2, -1, -1, -1, 0);
         if (stage != -1) {
             if (stage == 0) {
-                set_round_draw((s32)group_rounds, 0, 0, 5, 1, 3, 64);
-                set_round_draw((s32)group_rounds, 0, 1, 5, 2, 3, 4);
-                set_round_draw((s32)group_rounds, 1, 0, 2, 1, 3, 64);
-                set_round_draw((s32)group_rounds, 1, 1, 2, 2, 3, 4);
-                set_round_draw((s32)group_rounds, 2, 0, 4, 1, 3, 4);
-                set_round_draw((s32)group_rounds, 2, 1, 4, 2, 3, 64);
+                set_round_draw((Row65_46 *)group_rounds, 0, 0, 5, 1, 3, 64);
+                set_round_draw((Row65_46 *)group_rounds, 0, 1, 5, 2, 3, 4);
+                set_round_draw((Row65_46 *)group_rounds, 1, 0, 2, 1, 3, 64);
+                set_round_draw((Row65_46 *)group_rounds, 1, 1, 2, 2, 3, 4);
+                set_round_draw((Row65_46 *)group_rounds, 2, 0, 4, 1, 3, 4);
+                set_round_draw((Row65_46 *)group_rounds, 2, 1, 4, 2, 3, 64);
                 return group_rounds;
             }
         } else {
-            set_round_draw((s32)group_rounds, 0, 0, 6, 1, 3, 4);
-            set_round_draw((s32)group_rounds, 0, 1, 6, 2, 3, 64);
-            set_round_draw((s32)group_rounds, 1, 0, 1, 1, 3, 4);
-            set_round_draw((s32)group_rounds, 1, 1, 1, 2, 3, 64);
-            set_round_draw((s32)group_rounds, 2, 0, 3, 1, 3, 4);
-            set_round_draw((s32)group_rounds, 2, 1, 3, 2, 3, 64);
+            set_round_draw((Row65_46 *)group_rounds, 0, 0, 6, 1, 3, 4);
+            set_round_draw((Row65_46 *)group_rounds, 0, 1, 6, 2, 3, 64);
+            set_round_draw((Row65_46 *)group_rounds, 1, 0, 1, 1, 3, 4);
+            set_round_draw((Row65_46 *)group_rounds, 1, 1, 1, 2, 3, 64);
+            set_round_draw((Row65_46 *)group_rounds, 2, 0, 3, 1, 3, 4);
+            set_round_draw((Row65_46 *)group_rounds, 2, 1, 3, 2, 3, 64);
         }
         return group_rounds;
     }

@@ -464,9 +464,9 @@ struct V0_0 {  virtual void call(); };
 
 void Discipline::update_competition_body(Competition *competition)
 {
-    s32 competition_object = ((s32 *)competition_objects)[competition->id];
+    League *competition_object = (League *)((s32 *)competition_objects)[competition->id];
     if (competition_object != 0) {
-        s8 body_index = *(s8 *)(competition_object + 80);
+        s8 body_index = competition_object->field_50;
         if (body_index != -1) {
             RuleBook *rule_book = (RuleBook *)((s32 *)this->rule_books)[body_index];
             if (rule_book != 0) {
@@ -533,9 +533,9 @@ void Discipline::drop_irrelevant_bans(Person *person, Club *old_club, Club *new_
                     }
                 }
             }
-            s32 player_record = (s32)rule_book->get_player_record((char *)person->id, 0);
+            Block23 *player_record = (Block23 *)rule_book->get_player_record((char *)person->id, 0);
             if (player_record != 0) {
-                s16 ban_index = *(s16 *)(player_record + 6);
+                s16 ban_index = player_record->field_6;
                 if (ban_index > -1) {
                     remove_ban((char *)person->id, ban_index);
                 }
@@ -548,7 +548,7 @@ void Discipline::drop_irrelevant_bans(Person *person, Club *old_club, Club *new_
                 s32 ban_offset = person->id * 29 + ban_slot;
                 *(s8 *)((s32)this->person_records + ban_offset) = -1;
                 *(s32 *)((s32)this->person_records + ban_offset + 1) = -1;
-                *(s32 *)player_record = -1;
+                player_record->field_0 = -1;
             }
         }
         ;
@@ -638,7 +638,7 @@ void Discipline::restore_parked_bans(Person *person)
     Discipline *self = this;
     s32 values[4];
     s8 count;
-    s32 player_record;
+    Block23 *player_record;
     s32 record_offset;
     s16 ban_index;
     RuleBook *rule_book;
@@ -660,7 +660,7 @@ void Discipline::restore_parked_bans(Person *person)
     s32 value_12;
     s32 value_13;
     s32 value_14;
-    s32 player_record_2;
+    Block23 *player_record_2;
     s32 value_15;
     s16 ban_index_2;
     s8 value_16;
@@ -688,16 +688,16 @@ void Discipline::restore_parked_bans(Person *person)
             if (*(s32 *)item == person_id) {
                 value_16 = *(s8 *)(item[4] * 5 + value_3);
                 if (value_16 != -1) {
-                    player_record_2 = (s32)((RuleBook *)((s32 *)self->rule_books)[value_16])->get_player_record((char *)person_id, 0);
+                    player_record_2 = (Block23 *)((RuleBook *)((s32 *)self->rule_books)[value_16])->get_player_record((char *)person_id, 0);
                     if (player_record_2 != 0) {
-                        ban_index_2 = *(s16 *)(player_record_2 + 6);
+                        ban_index_2 = player_record_2->field_6;
                         if (ban_index_2 > -1) {
                             ((T *)self)->remove_ban(person->id, ban_index_2);
                         }
                         value_15 = person->id * 29 + item[4] * 5;
                         *(s8 *)((s32)self->person_records + value_15) = -1;
                         *(s32 *)((s32)self->person_records + value_15 + 1) = -1;
-                        *(s32 *)player_record_2 = -1;
+                        player_record_2->field_0 = -1;
                     }
                 }
                 value_14 = item[4];
@@ -742,16 +742,16 @@ void Discipline::restore_parked_bans(Person *person)
                         }
                     }
                 }
-                player_record = (s32)rule_book->get_player_record((char *)person->id, 0);
+                player_record = (Block23 *)rule_book->get_player_record((char *)person->id, 0);
                 if (player_record != 0) {
-                    ban_index = *(s16 *)(player_record + 6);
+                    ban_index = player_record->field_6;
                     if (ban_index > -1) {
                         ((T *)self)->remove_ban(person->id, ban_index);
                     }
                     record_offset = count * 5 + person->id * 29;
                     *(s8 *)((s32)self->person_records + record_offset) = -1;
                     *(s32 *)((s32)self->person_records + record_offset + 1) = -1;
-                    *(s32 *)player_record = -1;
+                    player_record->field_0 = -1;
                 }
             }
         }
@@ -804,15 +804,15 @@ u32 Discipline::clear_person_bans(s32 person_index)
     for (s32 left = 4; left != 0; left--) {
         s8 book_index = *pointer;
         if (book_index != -1) {
-            s32 player_record = (s32)((RuleBook *)((s32 *)self->rule_books)[book_index])->get_player_record((char *)person_index, 0);
+            Block23 *player_record = (Block23 *)((RuleBook *)((s32 *)self->rule_books)[book_index])->get_player_record((char *)person_index, 0);
             if (player_record != 0) {
-                s16 ban_index = *(s16 *)(player_record + 6);
+                s16 ban_index = player_record->field_6;
                 if (ban_index > -1) {
                     ((T *)self)->remove_ban(person_index, ban_index);
                 }
                 *(s8 *)(record_offset + (s32)self->person_records) = -1;
                 *(s32 *)(record_offset + (s32)self->person_records + 1) = -1;
-                *(s32 *)player_record = -1;
+                player_record->field_0 = -1;
             }
         }
         pointer += 5;
@@ -868,7 +868,7 @@ void Discipline::add_ban(char *person_index, BanRecord *new_ban)
     s32 ban_records_2;
     s32 ban_entry;
     s32 player_ban_slot;
-    s32 player_record;
+    Block23 *player_record;
     char *ban_records_3;
     s8 existing_ban;
     s8 match_count_2;
@@ -879,10 +879,10 @@ void Discipline::add_ban(char *person_index, BanRecord *new_ban)
     while (count_2 < 4) {
         value_12 = *(s8 *)(count_2 + (s32)new_ban + 12);
         if (value_12 != -1) {
-            player_record = (s32)((RuleBook *)((s32 *)this->rule_books)[value_12])->get_player_record(person_index, 0);
-            if (player_record != 0 && *(s16 *)(player_record + 6) > -1) {
+            player_record = (Block23 *)((RuleBook *)((s32 *)this->rule_books)[value_12])->get_player_record(person_index, 0);
+            if (player_record != 0 && player_record->field_6 > -1) {
                 ban_records_3 = this->ban_records;
-                player_ban_slot = *(s16 *)(player_record + 6) * 20 + (s32)ban_records_3;
+                player_ban_slot = player_record->field_6 * 20 + (s32)ban_records_3;
                 ban_entry = player_ban_slot;
                 existing_ban = *(s8 *)player_ban_slot;
                 if (existing_ban != -1 && (match_count_2 = new_ban->match_count) != -1) {
@@ -1029,17 +1029,17 @@ void Discipline::remove_ban(char *person_index, s16 ban_index)
     s32 values[2];
     char unused[256];
     char unused_2[256];
-    s32 ban_entry;
+    BanRecord *ban_entry;
     s8 count;
     s32 ban_key_count;
     char *ban_keys;
     s32 key_index;
     Nation *nation;
     s8 rule_book_index;
-    ban_entry = (s32)this->ban_records + ban_index * 20;
+    ban_entry = (BanRecord *)((s32)this->ban_records + ban_index * 20);
     count = 0;
     while (count < 4) {
-        rule_book_index = *(s8 *)(count + ban_entry + 12);
+        rule_book_index = *(s8 *)(count + (s32)ban_entry + 12);
         if (rule_book_index != -1) {
             ((RuleBook *)((s32 *)this->rule_books)[rule_book_index])->clear_player_ban(person_index);
             if (count == 3) {
@@ -1066,8 +1066,8 @@ void Discipline::remove_ban(char *person_index, s16 ban_index)
         }
         count++;
     }
-    *(s8 *)ban_entry = -1;
-    *(s16 *)(ban_entry + 2) = -1;
+    ban_entry->match_count = -1;
+    ban_entry->ban_length = -1;
 }
 
 // fn_00556e90 exact
@@ -1082,31 +1082,31 @@ void Discipline::serve_ban_match(s32 person_index, s8 body_index, s32 counts_mat
 {
     char text[8];
     char *ban_records;
-    s32 player_record = (s32)((RuleBook *)((s32 *)this->rule_books)[body_index])->get_player_record((char *)person_index, 0);
+    Block23 *player_record = (Block23 *)((RuleBook *)((s32 *)this->rule_books)[body_index])->get_player_record((char *)person_index, 0);
     if (player_record != 0) {
-        s16 ban_index = *(s16 *)(player_record + 6);
+        s16 ban_index = player_record->field_6;
         if (ban_index != -1) {
             ban_records = this->ban_records;
-            s32 ban_entry = ban_index * 20 + (s32)ban_records;
-            s8 value_3 = *(s8 *)ban_entry;
-            s32 record = ban_entry;
+            BanRecord *ban_entry = (BanRecord *)(ban_index * 20 + (s32)ban_records);
+            s8 value_3 = ban_entry->match_count;
+            BanRecord *record = ban_entry;
             if (value_3 != -1) {
                 char today_date[8];
                 *(Words2 *)today_date = *(Words2 *)&game_date;
-                if (date_earlier((u32)today_date, record + 4) == 0 && counts_match != 0) {
-                    s8 served_count = *(s8 *)(record + 1) += 1;
+                if (date_earlier((u32)today_date, (s32)&record->ban_date) == 0 && counts_match != 0) {
+                    s8 served_count = record->matches_served += 1;
                     if (value_3 == served_count) {
                         this->served_ban_file->append_file_record(person_index * 29 + (s32)this->person_records + 20, person_index * 29 + (s32)this->person_records + 24, (char *)record);
-                        remove_ban((char *)person_index, *(s16 *)(player_record + 6));
+                        remove_ban((char *)person_index, player_record->field_6);
                         return;
                     }
                 }
             } else {
                 char today_date[8];
                 *(Words2 *)today_date = *(Words2 *)&game_date;
-                if (date_earlier((u32)today_date, ((T *)(record + 4))->add_days_to_date((u32)text, *(s16 *)(record + 2))) == 0) {
+                if (date_earlier((u32)today_date, ((T *)&record->ban_date)->add_days_to_date((u32)text, record->ban_length)) == 0) {
                     this->served_ban_file->append_file_record(person_index * 29 + (s32)this->person_records + 20, person_index * 29 + (s32)this->person_records + 24, (char *)record);
-                    remove_ban((char *)person_index, *(s16 *)(player_record + 6));
+                    remove_ban((char *)person_index, player_record->field_6);
                 }
             }
         }
@@ -1850,18 +1850,18 @@ go_on:;
                                     goto go_on_11;
                                 }
                                 format_text(frame.text_60c, g_009becb8, v26, v26, 100, frame.text_cc, frame.text_44, frame.text_1a0, v50);
-                                goto otherwise;
+                            } else {
+                                if (v44 != 0) {
+                                    format_text(frame.text_60c, g_009bec04, v26, v26, frame.text_cc, v25, frame.text_44, v50);
+                                    goto go_on_8;
+                                }
+                                if (v43 == 0) {
+                                    format_text(frame.text_60c, g_009beb58, v26, v26, frame.text_cc, v25, frame.text_44, v50);
+                                    goto go_on_8;
+                                }
+                                format_text(frame.text_60c, g_009bea78, v26, v26, 100, frame.text_cc, v25, frame.text_44, frame.text_1a0, v50);
+                                goto go_on_7;
                             }
-                            if (v44 != 0) {
-                                format_text(frame.text_60c, g_009bec04, v26, v26, frame.text_cc, v25, frame.text_44, v50);
-                                goto go_on_8;
-                            }
-                            if (v43 == 0) {
-                                format_text(frame.text_60c, g_009beb58, v26, v26, frame.text_cc, v25, frame.text_44, v50);
-                                goto go_on_8;
-                            }
-                            format_text(frame.text_60c, g_009bea78, v26, v26, 100, frame.text_cc, v25, frame.text_44, frame.text_1a0, v50);
-                            goto go_on_7;
                         }
                     } else {
                         if (v47 == 4) {
@@ -2208,8 +2208,6 @@ go_on:;
                             goto go_on_11;
                         }
                     }
-                    goto go_on_11;
-                otherwise:;
                     goto go_on_11;
                 otherwise_2:;
                     goto go_on_11;
@@ -2728,9 +2726,9 @@ void Discipline::record_match_discipline(MatchFixture *fixture, char *match_reco
     RuleBook *rule_book_3;
     s32 fixture_type_2 = fixture->fixture_type;
     if (fixture_type_2 > -1) {
-        s32 competition_object = ((s32 *)competition_objects)[fixture_type_2];
+        League *competition_object = (League *)((s32 *)competition_objects)[fixture_type_2];
         if (competition_object != 0) {
-            s8 rule_book_index = *(s8 *)(competition_object + 80);
+            s8 rule_book_index = competition_object->field_50;
             if (rule_book_index != -1) {
                 rule_book_3 = (RuleBook *)((s32 *)this->rule_books)[rule_book_index];
                 if (rule_book_3 != 0) {
@@ -2743,9 +2741,9 @@ void Discipline::record_match_discipline(MatchFixture *fixture, char *match_reco
     if (friendly_manager->is_friendly_club_valid((Competition *)((Preferences *)fixture)->disliked_clubs[1]) != 0 || fixture->fixture_type == RESERVE) {
         Competition *ambition = (Competition *)*(s32 *)&((Preferences *)fixture)->favourite_staff[0]->ambition;
         if (ambition != 0) {
-            s32 value_4 = ((s32 *)competition_objects)[ambition->id];
+            League *value_4 = (League *)((s32 *)competition_objects)[ambition->id];
             if (value_4 != 0) {
-                s8 value_5 = *(s8 *)(value_4 + 80);
+                s8 value_5 = value_4->field_50;
                 if (value_5 != -1) {
                     rule_book_2 = (RuleBook *)((s32 *)this->rule_books)[value_5];
                     if (rule_book_2 != 0) {
@@ -2756,9 +2754,9 @@ void Discipline::record_match_discipline(MatchFixture *fixture, char *match_reco
         }
         Competition *ambition_2 = (Competition *)*(s32 *)&((Preferences *)fixture)->favourite_staff[1]->ambition;
         if (ambition_2 != 0) {
-            s32 value_6 = ((s32 *)competition_objects)[ambition_2->id];
+            League *value_6 = (League *)((s32 *)competition_objects)[ambition_2->id];
             if (value_6 != 0) {
-                s8 value_7 = *(s8 *)(value_6 + 80);
+                s8 value_7 = value_6->field_50;
                 if (value_7 != -1) {
                     rule_book = (RuleBook *)((s32 *)this->rule_books)[value_7];
                     if (rule_book != 0) {
@@ -2910,25 +2908,18 @@ SLOT(4, V10_0, void, (s32, s32, s32));
 s8 Discipline::describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s32 is_global, s32 style)
 {
     u8 whole_frame[512];
-    u32 scope_case;
     s8 *pointer;
-    s8 book_index;
-    s8 second_body;
-    s8 third_body;
-    s8 fourth_body;
-    s8 scope_kind;
-    s32 value_7;
     s32 value_8;
-    value_7 = 1;
+    s32 value_7 = 1;
     if (size < 70) {
         REPORT_ERROR(discipline_source, 0x1475);
     } else {
-        book_index = *(s8 *)scope_bodies;
+        s8 book_index = *(s8 *)scope_bodies;
         if (book_index == -1) {
             value_7 = 0;
             book_index = -1;
         }
-        second_body = *(s8 *)(scope_bodies + 1);
+        s8 second_body = *(s8 *)(scope_bodies + 1);
         if (second_body != -1) {
             if (book_index == -1) {
                 book_index = second_body;
@@ -2936,7 +2927,7 @@ s8 Discipline::describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s3
         } else {
             value_7 = 0;
         }
-        third_body = *(s8 *)(scope_bodies + 2);
+        s8 third_body = *(s8 *)(scope_bodies + 2);
         if (third_body != -1) {
             if (book_index == -1) {
                 book_index = third_body;
@@ -2946,7 +2937,7 @@ s8 Discipline::describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s3
             value_8 = value_7;
             value_7 = 0;
         }
-        fourth_body = *(s8 *)(scope_bodies + 3);
+        s8 fourth_body = *(s8 *)(scope_bodies + 3);
         if (fourth_body != -1) {
             if (is_global != 0) {
                 format_text(out_text, g_009c3478);
@@ -2968,7 +2959,7 @@ s8 Discipline::describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s3
             format_text(out_text, g_009c3460);
         }
         pointer = (s8 *)((s32 *)this->rule_books)[book_index];
-        scope_kind = pointer[4];
+        s8 scope_kind = pointer[4];
         if (scope_kind == 1) {
             return 9;
         }
@@ -2981,7 +2972,7 @@ s8 Discipline::describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s3
         if (scope_kind == 3) {
             return 1;
         }
-        scope_case = pointer[5] - 1;
+        u32 scope_case = pointer[5] - 1;
         switch ((s32)scope_case) {
         case 0:
             return 2;
@@ -3389,9 +3380,9 @@ u32 Discipline::ban_for_misconduct(s32 person, MatchFixture *fixture, RuleBook *
     for (s32 left = 4; left != 0; left--) {
         s8 rule_book_index = *pointer;
         if (rule_book_index != -1) {
-            s32 player_record = (s32)((RuleBook *)((s32 *)this->rule_books)[rule_book_index])->get_player_record((char *)*(s32 *)person, 0);
+            Block23 *player_record = (Block23 *)((RuleBook *)((s32 *)this->rule_books)[rule_book_index])->get_player_record((char *)*(s32 *)person, 0);
             if (player_record != 0) {
-                s16 ban_index = *(s16 *)(player_record + 6);
+                s16 ban_index = player_record->field_6;
                 if (ban_index > -1) {
                     ((T *)this)->remove_ban(*(s32 *)person, ban_index);
                 }

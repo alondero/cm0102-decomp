@@ -2477,7 +2477,7 @@ s32 click_search_screen(s32 widget)
     Nation *fallback;
     Person *manager;
     Club *club_2;
-    s32 value_90;
+    Nation *value_90;
     s32 value_91;
     Person *scout_4;
     s32 value_92;
@@ -2562,7 +2562,7 @@ s32 click_search_screen(s32 widget)
     s32 entry;
     s8 slot;
     s32 page_number;
-    *(s32 *)&frame.text_c[4] = page_managers[current_page].field_0;
+    *(s32 *)&frame.text_c[4] = (s32)page_managers[current_page].field_0;
     session = (SearchSlot *)screens.get_page_value(0);
     param_a = screens.get_page_value(1);
     param_b = screens.get_page_value(2);
@@ -2596,7 +2596,7 @@ s32 click_search_screen(s32 widget)
             command = 0;
             pending_command = 0;
             if (answer == 2) {
-                fallback = (Nation *)(*(s32 *)&nations + ENGLAND * 290);
+                fallback = &nations[ENGLAND];
                 ((PlayerSearch *)&session[session->current_slot_index].player_search)->get_scout();
                 ((PlayerSearch *)&session[session->current_slot_index].player_search)->set_report_club(-2);
                 manager = (Person *)*(s32 *)&frame.text_c[4];
@@ -2691,24 +2691,24 @@ s32 click_search_screen(s32 widget)
                 command_argument = 0;
                 value_114 = session[session->current_slot_index].field_b;
                 if (value_114 == 1) {
-                    manager_folder_17 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                    manager_folder_17 = human_managers->get_manager_folder(0, 2);
                     result_18 = format_text(frame.out_2, select_file_title);
                     open_file_dialog(format_text(frame.out, load_short_list_title), result_18, 0, manager_folder_17, search_file_extension, 0, (char *)(u32)check_search_filter_file, param_a, param_b, 30, 0, 0, 0, 0);
                     return -4;
                 }
                 if (value_114 == 2) {
-                    manager_folder_16 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                    manager_folder_16 = human_managers->get_manager_folder(0, 2);
                     result_17 = format_text(frame.out_2, select_file_title);
                     open_file_dialog(format_text(frame.out, load_quick_search_title), result_17, 0, manager_folder_16, search_file_extension, 0, (char *)(u32)check_search_filter_file_player_search, param_a, param_b, 30, 0, 0, 0, 0);
                     return -4;
                 }
                 if (value_114 == 3) {
-                    manager_folder_15 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                    manager_folder_15 = human_managers->get_manager_folder(0, 2);
                     result_16 = format_text(frame.out_2, select_file_title);
                     open_file_dialog(format_text(frame.out, load_staff_search_title), result_16, 0, manager_folder_15, search_file_extension, 0, (char *)(u32)check_search_filter_file_2, param_a, param_b, 30, 0, 0, 0, 0);
                     return -4;
                 }
-                manager_folder_14 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                manager_folder_14 = human_managers->get_manager_folder(0, 2);
                 result_15 = format_text(frame.out_2, select_file_title);
                 open_file_dialog(format_text(frame.out, load_scout_search_title), result_15, 0, manager_folder_14, search_file_extension, 0, (char *)(u32)check_search_filter_file_3, param_a, param_b, 30, 0, 0, 0, 0);
                 return -4;
@@ -2722,7 +2722,7 @@ s32 click_search_screen(s32 widget)
             if (answer != 0) {
                 read_search_filter_file((char *)answer, (u32)frame.filter, 4);
                 if (frame.text_2[0] != 0) {
-                    if (strcmp(((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_text_buffer(0), frame.text_2) != 0) {
+                    if (strcmp(human_managers->get_manager_text_buffer(0), frame.text_2) != 0) {
                         strcpy(frame.arguments, (char *)answer);
                         value_113 = session[session->current_slot_index].field_b;
                         if (value_113 == 1) {
@@ -2805,7 +2805,7 @@ s32 click_search_screen(s32 widget)
             if (answer != 0) {
                 read_search_filter_file((char *)answer, (u32)frame.filter, 4);
                 if (frame.text_2[0] != 0) {
-                    if (strcmp(((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_text_buffer(0), frame.text_2) != 0) {
+                    if (strcmp(human_managers->get_manager_text_buffer(0), frame.text_2) != 0) {
                         strcpy(frame.arguments, (char *)answer);
                         value_111 = session[session->current_slot_index].field_b;
                         if (value_111 == 1) {
@@ -2901,7 +2901,7 @@ s32 click_search_screen(s32 widget)
             if (answer != 0) {
                 read_search_filter_file((char *)answer, (u32)frame.filter, 4);
                 if (frame.text_2[0] != 0) {
-                    if (strcmp(((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_text_buffer(0), frame.text_2) != 0) {
+                    if (strcmp(human_managers->get_manager_text_buffer(0), frame.text_2) != 0) {
                         strcpy(frame.arguments, (char *)answer);
                         value_109 = session[session->current_slot_index].field_b;
                         if (value_109 == 1) {
@@ -2991,24 +2991,24 @@ s32 click_search_screen(s32 widget)
                     if (*(s32 *)(value_107 + 685) == (s32)command_argument_2) {
                         empty_text_3 = empty_text;
                     }
-                    manager_folder_13 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(command_argument_2, 2);
+                    manager_folder_13 = human_managers->get_manager_folder(command_argument_2, 2);
                     result_14 = format_text(frame.out_2, enter_file_name_prompt);
                     open_file_dialog(format_text(frame.out, save_short_list_title), result_14, 1, manager_folder_13, search_file_extension, empty_text_3, (char *)(u32)check_search_filter_file, param_a, param_b, 31, command_argument_2, (s32)command_argument_2, command_argument_2, (s32)command_argument_2);
                     return -4;
                 }
                 if (value_106 == 2) {
-                    manager_folder_12 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(command_argument_2, 2);
+                    manager_folder_12 = human_managers->get_manager_folder(command_argument_2, 2);
                     result_13 = format_text(frame.out_2, enter_file_name_prompt);
                     open_file_dialog(format_text(frame.out, save_quick_search_title), result_13, 1, manager_folder_12, search_file_extension, frame.arguments_2, (char *)(u32)check_search_filter_file_player_search, param_a, param_b, 31, command_argument_2, (s32)command_argument_2, command_argument_2, (s32)command_argument_2);
                     return -4;
                 }
                 if (value_106 == 3) {
-                    manager_folder_11 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(command_argument_2, 2);
+                    manager_folder_11 = human_managers->get_manager_folder(command_argument_2, 2);
                     result_12 = format_text(frame.out_2, enter_file_name_prompt);
                     open_file_dialog(format_text(frame.out, save_staff_search_title), result_12, 1, manager_folder_11, search_file_extension, frame.arguments_2, (char *)(u32)check_search_filter_file_2, param_a, param_b, 31, command_argument_2, (s32)command_argument_2, command_argument_2, (s32)command_argument_2);
                     return -4;
                 }
-                manager_folder_10 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(command_argument_2, 2);
+                manager_folder_10 = human_managers->get_manager_folder(command_argument_2, 2);
                 result_11 = format_text(frame.out_2, enter_file_name_prompt);
                 open_file_dialog(format_text(frame.out, save_scout_search_title), result_11, 1, manager_folder_10, search_file_extension, frame.arguments_2, (char *)(u32)check_search_filter_file_3, param_a, param_b, 31, command_argument_2, (s32)command_argument_2, command_argument_2, (s32)command_argument_2);
                 return -4;
@@ -3045,10 +3045,10 @@ s32 click_search_screen(s32 widget)
             pending_command = 0;
             if (answer == 2) {
                 command_argument = 0;
-                ((HumanManager *)(T *)*(s32 *)&human_managers)->get_recent_file((s8)screens.get_page_value(4), frame.path, 260, 0, 0, answer);
+                human_managers->get_recent_file((s8)screens.get_page_value(4), frame.path, 260, 0, 0, answer);
                 read_search_filter_file(frame.path, (u32)frame.filter, 4);
                 if (frame.text_2[0] != 0) {
-                    if (strcmp(((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_text_buffer(0), frame.text_2) != 0) {
+                    if (strcmp(human_managers->get_manager_text_buffer(0), frame.text_2) != 0) {
                         strcpy(frame.arguments, frame.path);
                         value_105 = session[session->current_slot_index].field_b;
                         if (value_105 != 1) {
@@ -3192,7 +3192,7 @@ otherwise_3:;
             return -11;
         }
     } else if ((s16)widget != -1) {
-        value_100 = *(s32 *)(page_displays[current_page].display + (s16)widget * 396 + 0xba966);
+        value_100 = page_displays[current_page].display[(s16)widget + 1929].field_17a;
         goto go_on_2;
     }
     value_100 = 0;
@@ -3224,17 +3224,17 @@ go_on_2:;
         frame.page_value = value_94;
         scout_6 = ((PlayerSearch *)&session[session->current_slot_index].player_search)->get_scout();
         screens.set_page_value(8, frame.page_value, 0);
-        strcpy(frame.out_4, (char *)(*(s32 *)&nations + frame.page_value * 290 + 4));
+        strcpy(frame.out_4, nations[frame.page_value].name);
         format_person_name(scout_6, frame.out_3, 200, 1);
         value_83 = frame.page_value;
         value_84 = value_83 * 9;
         if (session[session->current_slot_index].field_2a5 == 0) {
-            result_125 = format_text(text_buffer, g_00a7f3e4, *(s8 *)(*(s32 *)&nations + value_84 * 32 + value_83 * 2 + 55), *(s8 *)(*(s32 *)&nations + value_84 * 32 + value_83 * 2 + 55), frame.arguments_2, frame.out_3, frame.out_4);
+            result_125 = format_text(text_buffer, g_00a7f3e4, *(s8 *)((s32)nations + value_84 * 32 + value_83 * 2 + 55), *(s8 *)((s32)nations + value_84 * 32 + value_83 * 2 + 55), frame.arguments_2, frame.out_3, frame.out_4);
             result_126 = format_text(frame.out_2, scout_search_unsaved_title);
             open_message_box(format_text(frame.out, assign_scout_label), result_126, result_125, 1, param_a, param_b, 25);
             return -4;
         }
-        result_123 = format_text(text_buffer, g_00a7f3b0, *(s8 *)(*(s32 *)&nations + value_84 * 32 + value_83 * 2 + 55), *(s8 *)(*(s32 *)&nations + value_84 * 32 + value_83 * 2 + 55), frame.out_3, frame.out_4);
+        result_123 = format_text(text_buffer, g_00a7f3b0, *(s8 *)((s32)nations + value_84 * 32 + value_83 * 2 + 55), *(s8 *)((s32)nations + value_84 * 32 + value_83 * 2 + 55), frame.out_3, frame.out_4);
         result_124 = format_text(frame.out_2, please_confirm_title);
         open_message_box(format_text(frame.out, assign_scout_label), result_124, result_123, 1, param_a, param_b, 25);
         return -4;
@@ -3256,7 +3256,7 @@ go_on_2:;
     }
     value_92 = row_first_or_usual((u32)&screens, (s16)widget);
     if (value_92 == 32) {
-        nation_2 = (Nation *)(*(s32 *)&nations + ENGLAND * 290);
+        nation_2 = &nations[ENGLAND];
         scout_4 = ((PlayerSearch *)&session[session->current_slot_index].player_search)->get_scout();
         value_91 = (s32)&session[session->current_slot_index];
         if (*(s32 *)(value_91 + 677) == 0) {
@@ -3276,8 +3276,8 @@ go_on_2:;
             if (nation == 0 || nation->league_selected == 0) {
                 count = 0;
                 while (count < 35) {
-                    value_90 = (s32)nation_season_table[count].nation;
-                    if (value_90 != 0 && *(s8 *)(value_90 + 284) != 0) {
+                    value_90 = nation_season_table[count].nation;
+                    if (value_90 != 0 && value_90->league_selected != 0) {
                         nation = nation_season_table[count].nation;
                         open_friendly_picker(4, nation->continent, nation, 0);
                         return -4;
@@ -3358,7 +3358,7 @@ go_on_2:;
                     return -4;
                 }
                 if (frame.value_3 != 0) {
-                    strcpy(frame.out_4, (char *)(*(s32 *)&nations + frame.page_value * 290 + 4));
+                    strcpy(frame.out_4, nations[frame.page_value].name);
                     format_person_name(person_2, frame.out_3, 200, 1);
                     result_101 = format_text(text_buffer, g_00a7f060, frame.out_3);
                     result_102 = format_text(frame.out_2, please_confirm_title);
@@ -3374,9 +3374,9 @@ go_on_2:;
                 }
                 value_78 = frame.page_value;
                 if (value_78 > -1) {
-                    strcpy(frame.out_4, (char *)(*(s32 *)&nations + value_78 * 290 + 4));
+                    strcpy(frame.out_4, nations[value_78].name);
                     format_person_name(person_2, frame.out_3, 200, 1);
-                    result_97 = format_text(text_buffer, g_00a7efec, *(s8 *)(*(s32 *)&nations + frame.page_value * 290 + 55), *(s8 *)(*(s32 *)&nations + frame.page_value * 290 + 55), frame.out_3, frame.out_4);
+                    result_97 = format_text(text_buffer, g_00a7efec, nations[frame.page_value].name_gender, nations[frame.page_value].name_gender, frame.out_3, frame.out_4);
                     result_98 = format_text(frame.out_2, please_confirm_title);
                     open_message_box(format_text(frame.out, recall_scout_title), result_98, result_97, 1, param_a, param_b, 28);
                     return -4;
@@ -3431,24 +3431,24 @@ go_on_2:;
                 return -4;
             }
             if (*(s8 *)value_74 == 1) {
-                manager_folder_9 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                manager_folder_9 = human_managers->get_manager_folder(0, 2);
                 result_10 = format_text(frame.out_2, select_file_title);
                 open_file_dialog(format_text(frame.out, load_short_list_title), result_10, 0, manager_folder_9, search_file_extension, 0, (char *)(u32)check_search_filter_file, param_a, param_b, 30, 0, 0, 0, 0);
                 return -4;
             }
             if (*(s8 *)value_74 == 2) {
-                manager_folder_8 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                manager_folder_8 = human_managers->get_manager_folder(0, 2);
                 result_9 = format_text(frame.out_2, select_file_title);
                 open_file_dialog(format_text(frame.out, load_quick_search_title), result_9, 0, manager_folder_8, search_file_extension, 0, (char *)(u32)check_search_filter_file_player_search, param_a, param_b, 30, 0, 0, 0, 0);
                 return -4;
             }
             if (*(s8 *)value_74 == 3) {
-                manager_folder_7 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                manager_folder_7 = human_managers->get_manager_folder(0, 2);
                 result_8 = format_text(frame.out_2, select_file_title);
                 open_file_dialog(format_text(frame.out, load_staff_search_title), result_8, 0, manager_folder_7, search_file_extension, 0, (char *)(u32)check_search_filter_file_2, param_a, param_b, 30, 0, 0, 0, 0);
                 return -4;
             }
-            manager_folder_6 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+            manager_folder_6 = human_managers->get_manager_folder(0, 2);
             result_7 = format_text(frame.out_2, select_file_title);
             open_file_dialog(format_text(frame.out, load_scout_search_title), result_7, 0, manager_folder_6, search_file_extension, 0, (char *)(u32)check_search_filter_file_3, param_a, param_b, 30, 0, 0, 0, 0);
             return -4;
@@ -3459,10 +3459,10 @@ go_on_2:;
             value_72 = fallback_widget_id;
         }
         if (value_72 == 9) {
-            fn_00945b13(frame.path, empty_text, ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2), frame.arguments_2, search_file_extension);
+            fn_00945b13(frame.path, empty_text, human_managers->get_manager_folder(0, 2), frame.arguments_2, search_file_extension);
             read_search_filter_file(frame.path, (u32)frame.filter, 4);
             if (frame.text_2[0] != 0) {
-                if (strcmp(((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_text_buffer(0), frame.text_2) != 0) {
+                if (strcmp(human_managers->get_manager_text_buffer(0), frame.text_2) != 0) {
                     strcpy(frame.arguments, frame.path);
                     value_71 = session[session->current_slot_index].field_b;
                     if (value_71 == 1) {
@@ -3536,24 +3536,24 @@ go_on_2:;
                     if (value_64 == 12) {
                         value_63 = session[session->current_slot_index].field_b;
                         if (value_63 == 1) {
-                            manager_folder_5 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                            manager_folder_5 = human_managers->get_manager_folder(0, 2);
                             result_6 = format_text(frame.out_2, select_file_title);
                             open_file_dialog(format_text(frame.out, delete_short_list_title), result_6, 2, manager_folder_5, search_file_extension, 0, (char *)(u32)check_search_filter_file, param_a, param_b, 32, 0, 0, 0, 0);
                             return -4;
                         }
                         if (value_63 == 2) {
-                            manager_folder_4 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                            manager_folder_4 = human_managers->get_manager_folder(0, 2);
                             result_5 = format_text(frame.out_2, select_file_title);
                             open_file_dialog(format_text(frame.out, delete_quick_search_title), result_5, 2, manager_folder_4, search_file_extension, 0, (char *)(u32)check_search_filter_file_player_search, param_a, param_b, 32, 0, 0, 0, 0);
                             return -4;
                         }
                         if (value_63 == 3) {
-                            manager_folder_3 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                            manager_folder_3 = human_managers->get_manager_folder(0, 2);
                             result_4 = format_text(frame.out_2, select_file_title);
                             open_file_dialog(format_text(frame.out, delete_staff_search_title), result_4, 2, manager_folder_3, search_file_extension, 0, (char *)(u32)check_search_filter_file_2, param_a, param_b, 32, 0, 0, 0, 0);
                             return -4;
                         }
-                        manager_folder_2 = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                        manager_folder_2 = human_managers->get_manager_folder(0, 2);
                         result_3 = format_text(frame.out_2, select_file_title);
                         open_file_dialog(format_text(frame.out, delete_scout_search_title), result_3, 2, manager_folder_2, search_file_extension, 0, (char *)(u32)check_search_filter_file_3, param_a, param_b, 32, 0, 0, 0, 0);
                         return -4;
@@ -3719,10 +3719,10 @@ go_on_2:;
                             open_message_box(format_text(frame.out, load_scout_search_title), result_30, result_29, 1, param_a, param_b, 36);
                             return -4;
                         }
-                        ((HumanManager *)(T *)*(s32 *)&human_managers)->get_recent_file((s8)screens.get_page_value(4), frame.path, 260, 0, 0, 2);
+                        human_managers->get_recent_file((s8)screens.get_page_value(4), frame.path, 260, 0, 0, 2);
                         read_search_filter_file(frame.path, (u32)frame.filter, 4);
                         if (frame.text_2[0] != 0) {
-                            if (strcmp(((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_text_buffer(0), frame.text_2) != 0) {
+                            if (strcmp(human_managers->get_manager_text_buffer(0), frame.text_2) != 0) {
                                 strcpy(frame.arguments, frame.path);
                                 value_44 = session[session->current_slot_index].field_b;
                                 if (value_44 == 1) {
@@ -4059,24 +4059,24 @@ go_on_2:;
                 if (*(s32 *)(value_4 + 685) == 0) {
                     empty_text_2 = empty_text;
                 }
-                manager_folder = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                manager_folder = human_managers->get_manager_folder(0, 2);
                 result_2 = format_text(frame.out_2, enter_file_name_prompt);
                 open_file_dialog(format_text(frame.out, save_short_list_title), result_2, 1, manager_folder, search_file_extension, empty_text_2, (char *)(u32)check_search_filter_file, param_a, param_b, 31, 0, 0, 0, 0);
                 return -4;
             }
             if (kind == 2) {
-                quick_owner = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                quick_owner = human_managers->get_manager_folder(0, 2);
                 quick_prompt = format_text(frame.out_2, enter_file_name_prompt);
                 open_file_dialog(format_text(frame.out, save_quick_search_title), quick_prompt, 1, quick_owner, search_file_extension, frame.arguments_2, (char *)(u32)check_search_filter_file_player_search, param_a, param_b, 31, 0, 0, 0, 0);
                 return -4;
             }
             if (kind == 3) {
-                staff_owner = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+                staff_owner = human_managers->get_manager_folder(0, 2);
                 staff_prompt = format_text(frame.out_2, enter_file_name_prompt);
                 open_file_dialog(format_text(frame.out, save_staff_search_title), staff_prompt, 1, staff_owner, search_file_extension, frame.arguments_2, (char *)(u32)check_search_filter_file_2, param_a, param_b, 31, 0, 0, 0, 0);
                 return -4;
             }
-            owner = ((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_folder(0, 2);
+            owner = human_managers->get_manager_folder(0, 2);
             prompt = format_text(frame.out_2, enter_file_name_prompt);
             open_file_dialog(format_text(frame.out, save_scout_search_title), prompt, 1, owner, search_file_extension, frame.arguments_2, (char *)(u32)check_search_filter_file_3, param_a, param_b, 31, 0, 0, 0, 0);
             return -4;

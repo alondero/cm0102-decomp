@@ -332,10 +332,10 @@ namespace here {
     void fn_009466d0(s32, s32, s32) throw();
 }
 inline s32 get() {
-    s32 v = here::fn_0090bde0((u32)(((((u8 *)&video_folder)))), (u32)(((((u8 *)&fonts_folder_name)))));
-    if (v == 0) v = here::fn_0090bde0((u32)(((((u8 *)&extra_data_folder)))), (u32)(((((u8 *)&fonts_folder_name)))));
+    s32 v = here::fn_0090bde0((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    if (v == 0) v = here::fn_0090bde0((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
     if (v != 0) {
-        here::fn_009466d0((u32)(((((u8 *)&font_folder)))), v, 260);
+        here::fn_009466d0((u32)((((((u8 *)&font_folder))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -362,10 +362,10 @@ namespace here {
     void fn_009466d0(s32, s32, s32) throw();
 }
 inline s32 get() {
-    s32 v = here::fn_0090bde0((u32)(((((u8 *)&video_folder)))), (u32)(((((u8 *)&fonts_folder_name)))));
-    if (v == 0) v = here::fn_0090bde0((u32)(((((u8 *)&extra_data_folder)))), (u32)(((((u8 *)&fonts_folder_name)))));
+    s32 v = here::fn_0090bde0((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    if (v == 0) v = here::fn_0090bde0((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
     if (v != 0) {
-        here::fn_009466d0((u32)(((((u8 *)&font_folder)))), v, 260);
+        here::fn_009466d0((u32)((((((u8 *)&font_folder))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -485,12 +485,12 @@ u32 load_font_list()
                                         if (font_total > 0) {
                                             *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12) = 12;
                                             do {
-                                                if (read_bytes_at((u32)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12), (char *)(u32)*(u8 (*)[16])(s32)&whole_frame[9], 16) != 0 && ((Formation *)(u32)*(u8 (*)[16])(s32)&whole_frame[9])->swap_header_words() != 0 && *(s32 *)*(u8 (*)[16])(s32)&whole_frame[9] == 0x6e616d65 && read_bytes_at((u32)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8), (char *)(u32)*(u8 (*)[8])(s32)&whole_frame[6], 6) != 0 && ((Formation2 *)(u32)*(u8 (*)[8])(s32)&whole_frame[6])->swap_table_header_words() != 0) {
+                                                if (read_bytes_at((League *)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12), (char *)(u32)*(u8 (*)[16])(s32)&whole_frame[9], 16) != 0 && ((Formation *)(u32)*(u8 (*)[16])(s32)&whole_frame[9])->swap_header_words() != 0 && *(s32 *)*(u8 (*)[16])(s32)&whole_frame[9] == 0x6e616d65 && read_bytes_at((League *)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8), (char *)(u32)*(u8 (*)[8])(s32)&whole_frame[6], 6) != 0 && ((Formation2 *)(u32)*(u8 (*)[8])(s32)&whole_frame[6])->swap_table_header_words() != 0) {
                                                     offset = (u16)*(s32 *)(*(u8 (*)[8])(s32)&whole_frame[6] + 4) + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8);
                                                     count_2 = 0;
                                                     if (*(u16 *)(*(u8 (*)[8])(s32)&whole_frame[6] + 2) > 0) {
                                                         do {
-                                                            if (read_bytes_at((u32)whole_frame, count_2 * 12 + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8) + 6, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[13], 12) != 0 && ((Formation2 *)(u32)*(u8 (*)[12])(s32)&whole_frame[13])->swap_name_record_words() != 0 && read_name_string((u32)whole_frame, (u32)*(u8 (*)[12])(s32)&whole_frame[13], 4, offset, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216], 255) != 0) {
+                                                            if (read_bytes_at((League *)whole_frame, count_2 * 12 + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8) + 6, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[13], 12) != 0 && ((Formation2 *)(u32)*(u8 (*)[12])(s32)&whole_frame[13])->swap_name_record_words() != 0 && read_name_string((League *)whole_frame, (u32)*(u8 (*)[12])(s32)&whole_frame[13], 4, offset, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216], 255) != 0) {
                                                                 *(s32 *)((u32)&whole_frame[281] + (u16)font_count * 10) = (s32)fn_00952f5b((char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216]);
                                                                 whole_frame_2 = (char *)*whole_frame;
                                                                 goto go_on;
@@ -576,7 +576,7 @@ u32 Formation2::swap_name_record_words()
 }
 
 // fn_005b26e0 plays
-u32 read_name_string(s32 file, s32 record, s16 platform, s32 offset, char *text, s32 max_length)
+u32 read_name_string(League *file, s32 record, s16 platform, s32 offset, char *text, s32 max_length)
 {
     char *file_ptr;
     if (*(u16 *)(record + 6) == platform) {
@@ -587,9 +587,9 @@ u32 read_name_string(s32 file, s32 record, s16 platform, s32 offset, char *text,
         }
         if (length > 0) {
             s32 position = *(u16 *)(record + 10) + offset;
-            file_ptr = (char *)*(s32 *)file;
+            file_ptr = (char *)file->vtable;
             if (file_ptr != 0 && fn_00946a22((s32)file_ptr, position, 0) == 0) {
-                switch (read_file((s32)text, length, 1, (char *)*(s32 *)file)) {
+                switch (read_file((s32)text, length, 1, (char *)file->vtable)) {
                 case 1:
                     *(s8 *)(length + (s32)text) = 0;
                     if (*text != 0) {
@@ -604,17 +604,17 @@ u32 read_name_string(s32 file, s32 record, s16 platform, s32 offset, char *text,
 }
 
 // fn_005b2770 exact
-s32 read_bytes_at(s32 file, s32 offset, char *text, s32 length)
+s32 read_bytes_at(League *file, s32 offset, char *text, s32 length)
 {
     char *result;
-    result = (char *)*(s32 *)file;
+    result = (char *)file->vtable;
     if (result == 0) {
         return (s32)result;
     }
     if (fn_00946a22((s32)result, offset, 0) != 0) {
         return 0;
     }
-    return read_file((s32)text, length, 1, (char *)*(s32 *)file) - 1 == 0;
+    return read_file((s32)text, length, 1, (char *)file->vtable) - 1 == 0;
 }
 
 // fn_005b27c0 plays
@@ -3308,7 +3308,7 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
             }
             *(s16 *)out = value_11;
             value_10 = *(s8 *)&frame.part_c;
-            if ((value_6 != 0 && (s16)value_8 > 0) || ((s8)(value_10 & 6) != 0 && (s16)value_8 == 0) || ((s8)(value_10 & 64) != 0 && ((value_9 = frame.value), (s16)(value_9 & 256) != 0 || (s16)(value_9 & 512) != 0 || (s16)(value_9 & 1024) != 0) && (s16)value_8 == 3 && half == 1)) {
+            if ((value_6 != 0 && (s16)value_8 > 0) || ((s8)(value_10 & 6) != 0 && (s16)value_8 == 0) || ((s8)(value_10 & 64) != 0 && (value_9 = frame.value, (s16)(value_9 & 256) != 0 || (s16)(value_9 & 512) != 0 || (s16)(value_9 & 1024) != 0) && (s16)value_8 == 3 && half == 1)) {
                 if ((s16)point == 0) {
                     value_5 = *(s16 *)out - 1;
                     value_5 = MIN(MAX(value_5, 2), 17);

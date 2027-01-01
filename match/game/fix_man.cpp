@@ -1248,7 +1248,7 @@ void FixMan::load_fixture_file()
     Finance *out = (Finance *)((s32)self + 0x1133);
     print_to_text((char *)out, g_009cc238, (u16)self->year);
     if ((u16)self->year >= 1980) {
-        s32 file = (s32)open_file(build_file_path(data_folder, (char *)out), binary_read_mode);
+        League *file = (League *)open_file(build_file_path(data_folder, (char *)out), binary_read_mode);
         if (file != 0) {
             if (read_file((u32)&fixture_count, 4, 1, (char *)file) != 1) {
                 {
@@ -1256,7 +1256,7 @@ void FixMan::load_fixture_file()
                     {
                         char unused_2[256];
                         REPORT_ERROR(fix_man_source, 1840);
-                        close_file(file);
+                        close_file((s32)file);
                         return;
                     }
                 }
@@ -1268,7 +1268,7 @@ void FixMan::load_fixture_file()
                         {
                             char unused_4[256];
                             REPORT_ERROR(fix_man_source, 1854);
-                            close_file(file);
+                            close_file((s32)file);
                             return;
                         }
                     }
@@ -1348,7 +1348,7 @@ void FixMan::load_fixture_file()
                     fn_00945934(-1);
                 }
             }
-            close_file(file);
+            close_file((s32)file);
         }
     }
 }

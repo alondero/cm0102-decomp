@@ -171,10 +171,10 @@ Row65_127 *TurSecondB::get_round_schedule(s8 stage, s32 round_count, s32 type, s
         s32 offset = 0;
         for (s16 i = 0; i < (s16)rounds; i = i + 1, offset = offset + 1) {
             if ((i != 1 && i != 5 && i != 9 && i != 15 || (s16)rounds != 22) && (stage + offset + 1) % 5 == 0) {
-                set_round_draw((s32)list, i, 0, 5, 1, 1, 0);
-                set_round_draw((s32)list, i, 1, -1, -1, -1, 0);
+                set_round_draw((Row65_46 *)list, i, 0, 5, 1, 1, 0);
+                set_round_draw((Row65_46 *)list, i, 1, -1, -1, -1, 0);
             } else {
-                set_round_draw((s32)list, i, 0, -1, -1, -1, 0);
+                set_round_draw((Row65_46 *)list, i, 0, -1, -1, -1, 0);
             }
         }
         return list;
@@ -213,8 +213,8 @@ Row65_127 *TurSecondB::get_round_schedule(s8 stage, s32 round_count, s32 type, s
         s8 count = 0;
         s16 round_2 = 0;
         do {
-            set_round_draw((s32)final_list, round_2, 0, 5, 1, 1, 0);
-            set_round_draw((s32)final_list, round_2, 1, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)final_list, round_2, 0, 5, 1, 1, 0);
+            set_round_draw((Row65_46 *)final_list, round_2, 1, -1, -1, -1, 0);
             count++;
             round_2 = count;
         } while (round_2 < 18);
@@ -250,7 +250,7 @@ Row65_127 *TurSecondB::get_round_schedule(s8 stage, s32 round_count, s32 type, s
         s8 count_2 = 0;
         s16 round_3 = 0;
         do {
-            set_round_draw((s32)allocate_2, round_3, 0, -1, -1, -1, 0);
+            set_round_draw((Row65_46 *)allocate_2, round_3, 0, -1, -1, -1, 0);
             count_2++;
             round_3 = count_2;
         } while (round_3 < 14);
@@ -625,10 +625,10 @@ void TurSecondB::create_promotion_league()
         s8 group_index = group;
         if (league->team_count > 0) {
             do {
-                s32 row_address = i * 59 + league->table;
-                if (*(s8 *)(row_address + 55) == 1) {
+                Block40 *row_address = (Block40 *)(i * 59 + league->table);
+                if (row_address->field_37 == 1) {
                     if (team_count < 10) {
-                        teams[team_count++] = *(s32 *)row_address;
+                        teams[team_count++] = (s32)row_address->field_0;
                     } else {
                         REPORT_ERROR(tur_second_b_source, 754);
                         group_index = group;
@@ -1032,11 +1032,7 @@ s32 TurSecondB::rank_entrants()
 s8 TurSecondB::set_club_status(Club *club, s8 stage, u8 seed_group, s8 country_key, u8 finish_place)
 {
     char *entry;
-    s8 key;
-    s8 middle_key;
     s32 first_key;
-    s8 result;
-    u32 place_index;
     entry = this->statistics->find_club_record(club);
     if (stage < 4) {
         finish_place = finish_place < 3 ? 7 : 46;
@@ -1044,7 +1040,7 @@ s8 TurSecondB::set_club_status(Club *club, s8 stage, u8 seed_group, s8 country_k
         seed_group = seed_group * 5 - 4;
     } else {
         if (stage == 4) {
-            place_index = finish_place - 1;
+            u32 place_index = finish_place - 1;
             switch ((s32)place_index) {
             case 0:
             case 1:
@@ -1065,8 +1061,8 @@ s8 TurSecondB::set_club_status(Club *club, s8 stage, u8 seed_group, s8 country_k
             first_key = country_key;
         }
     }
-    middle_key = first_key;
-    key = first_key;
+    s8 middle_key = first_key;
+    s8 key = first_key;
     if (stage >= 10) {
         if (stage == 10) {
             if ((s8)first_key != 1) {
@@ -1087,7 +1083,7 @@ s8 TurSecondB::set_club_status(Club *club, s8 stage, u8 seed_group, s8 country_k
         return stage;
     }
     entry[116] = 1;
-    result = seed_group * 5 + 1;
+    s8 result = seed_group * 5 + 1;
     entry[117] = finish_place * 5 + 1;
     entry[115] = result;
     return result;

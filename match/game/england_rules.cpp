@@ -196,9 +196,9 @@ s32 ItalyRules::can_loan_player(Club *club, Person *person, char *reason_text, s
     Competition *division;
     s8 loan_count = 0;
     if (club_of(person) != 0) {
-        s32 person_club = (s32)club_of(person);
+        Club *person_club = (Club *)(s32)club_of(person);
         division = club->division;
-        if ((s32)division == *(s32 *)(person_club + 87) && division != 0) {
+        if (division == person_club->division && division != 0) {
             s32 premier_division_id = ENGLISH_PREMIER_DIVISION;
             if (division->id == premier_division_id) {
                 if (reason_text != 0) {

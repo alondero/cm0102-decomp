@@ -34,7 +34,7 @@ s8 BrazilRules::is_transfer_blocked_european_awards(Person *person, MatchFixture
         if (competition != INTER_TOTO_CUP && competition != UEFA_CUP && competition != EUROPEAN_CHAMPIONS_CUP && competition != EUROPEAN_CUP_WINNERS_CUP) {
             return get_signing_block_reason(person, offer);
         }
-        if (*(s16 *)(*(s32 *)((s32)competition_objects + competition * 4) + 64) != *(u16 *)squad_numbers) {
+        if (((League *)*(s32 *)((s32)competition_objects + competition * 4))->year != *(u16 *)squad_numbers) {
             return get_signing_block_reason(person, offer);
         }
         if (competition == INTER_TOTO_CUP) {

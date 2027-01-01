@@ -93,7 +93,7 @@ void Display::animate_widgets()
                     s16 value_6 = widget->field_72;
                     widget->field_72 = widget->field_78;
                     widget->field_78 = value_6;
-                    if (*(s32 *)(page_displays[current_page].display + 0x12f545) != 0) {
+                    if (*(s32 *)((s32)page_displays[current_page].display + 0x12f545) != 0) {
                         draw_screen(widget->left, widget->top, widget->right, widget->bottom);
                     }
                 }

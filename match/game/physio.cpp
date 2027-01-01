@@ -71,16 +71,16 @@ void Physio::judge_player_fitness(Person *physio, Person *player, s32 out_flags,
             skill_delta = (physio->id + player->id) % 120 - 60;
             staff_attribute_value = get_staff_attribute_value(physio, staff_data, 10);
             skill = skill_delta + staff_attribute_value * 10;
-            if (skill > player->id % 40 - player->player->injury_proneness + 75 && ((Injury *)(T *)*(s32 *)&injury_manager)->get_recurring_level(player) != 0) {
-                *(s8 *)out_injury = ((Injury *)(T *)*(s32 *)&injury_manager)->get_recurring_type(player);
+            if (skill > player->id % 40 - player->player->injury_proneness + 75 && injury_manager->get_recurring_level(player) != 0) {
+                *(s8 *)out_injury = injury_manager->get_recurring_type(player);
                 *(s8 *)out_flags = *(s8 *)out_flags | 1;
-            } else if (((Injury *)(T *)*(s32 *)&injury_manager)->get_recurring_level(player) > 1 && player->player->world_reputation > 0x128e) {
-                *(s8 *)out_injury = ((Injury *)(T *)*(s32 *)&injury_manager)->get_recurring_type(player);
+            } else if (injury_manager->get_recurring_level(player) > 1 && player->player->world_reputation > 0x128e) {
+                *(s8 *)out_injury = injury_manager->get_recurring_type(player);
                 *(s8 *)out_flags = *(s8 *)out_flags | 1;
             }
             flags_copy = *(s16 *)out_flags;
             if ((s8)(flags_copy & 1) != 0 && (s8)(flags_copy & 16) == 0) {
-                recurring_level = ((Injury *)(T *)*(s32 *)&injury_manager)->get_recurring_level(player);
+                recurring_level = injury_manager->get_recurring_level(player);
                 if (recurring_level > 1 && player->player->injury_proneness + recurring_level > 15) {
                     *(s8 *)(out_flags + 1) = *(s8 *)(out_flags + 1) | 1;
                     flags_word = *(u16 *)out_flags;

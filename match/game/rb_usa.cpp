@@ -26,7 +26,7 @@ s32 RbUsa::is_usa_near_ban(s32 record, s32 out_count, s32 out_extra, s32 value)
 }
 
 // fn_007e43c0 exact
-RbArgentina *RbArgentina::construct_argentina_rules_rb_usa(u32 input)
+RbArgentina *RbArgentina::construct_argentina_rules_rb_usa(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);

@@ -241,7 +241,7 @@ char *ArgSecond::format_league_fate_news(s32 club_index, s32 fate, s32 value, s3
             format_text(text_buffer, won_competition_news_format, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), comp_record->name_gender, comp_record->name_gender, &clubs->short_name[club_offset], comp_record->name);
             text_out->set_text(text_buffer);
             text_out->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
-            is_friendly_club_valid_2 = (char *)((Friendly *)(T *)*(s32 *)&friendly_manager)->is_friendly_club_valid(this->competition);
+            is_friendly_club_valid_2 = (char *)friendly_manager->is_friendly_club_valid(this->competition);
             if (is_friendly_club_valid_2 != 0) {
                 return is_friendly_club_valid_2;
             }
@@ -395,11 +395,11 @@ s8 Comp::has_finished_all_stages()
     }
     s32 next_index = this->field_20;
     while (next_index >= 0) {
-        s32 next_comp = ((s32 *)competition_objects)[next_index];
+        League *next_comp = (League *)((s32 *)competition_objects)[next_index];
         if (((V10_0 *)next_comp)->call(1, 1) == 0) {
             return 0;
         }
-        next_index = *(s32 *)(next_comp + 32);
+        next_index = next_comp->lower_division_id;
     }
     return 1;
 }
@@ -1829,9 +1829,9 @@ void open_competition_screen(Competition *competition, s32 stage_index, s32 roun
             count++;
         }
     }
-    s32 comp = ((s32 *)competition_objects)[competition->id];
+    League *comp = (League *)((s32 *)competition_objects)[competition->id];
     if (screens.open_page((u32)draw_competition_screen, (char *)(u32)click_competition_screen, 0, (char *)(u32)close_competition_screen, 0) != 0) {
-        screens.set_page_value(0, comp, 0);
+        screens.set_page_value(0, (s32)comp, 0);
         screens.set_page_value(1, 1, 0);
         screens.set_page_value(2, stage_index, 0);
         screens.set_page_value(3, round_index, 0);

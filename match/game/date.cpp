@@ -458,31 +458,21 @@ Person *find_closest_teammate(Person *person, Club *club)
 {
     Person *best_person;
     Person *person_2;
-    s32 count;
-    s32 best_score;
-    s32 score;
     Player *player;
     StaffContracts *contract;
     Nation *nation;
-    s32 squad_status_2;
-    s8 professionalism;
-    s8 consistency;
     Preferences *preferences_2;
     double number;
     double *player_stats_2;
-    float weighted_stat;
     double stat_threshold;
-    float weighted_stat_2;
     Player *player_2;
-    s16 current_reputation;
     Preferences *preferences_3;
-    s32 loyalty_band;
     best_person = 0;
-    best_score = -0x2710;
+    s32 best_score = -0x2710;
     if (person != 0 && club != 0 && player_stats != 0) {
-        loyalty_band = person->id % 6;
+        s32 loyalty_band = person->id % 6;
         if (person->loyalty >= loyalty_band + 6 && person->ambition <= -loyalty_band + 15 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) >= person->id % 28 + 14) {
-            for (count = 0; count < 50; count++) {
+            for (s32 count = 0; count < 50; count++) {
                 person_2 = club->squad[count];
                 if (person_2 != 0 && person_2->player != 0) {
                     if (person_2->id < person_count && person_2 != person && (person_2->id + person->id) % 3 != 0) {
@@ -495,14 +485,14 @@ Person *find_closest_teammate(Person *person, Club *club)
                             }
                             contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person_2, club);
                             if (contract != 0) {
-                                current_reputation = person_2->player->current_reputation;
+                                s16 current_reputation = person_2->player->current_reputation;
                                 if (current_reputation > 0x109a && current_reputation > club->reputation - 750 && all_transfers->get_agreed_future_move(person_2, 0) == 0) {
                                     player_2 = person_2->player;
                                     if (player_2->current_ability > 100) {
-                                        weighted_stat = player_stats->get_weighted_stat(player_2, 6, 17, 6.5f);
-                                        weighted_stat_2 = player_stats->get_weighted_stat(person_2->player, 6, 1, 6.5f);
+                                        float weighted_stat = player_stats->get_weighted_stat(player_2, 6, 17, 6.5f);
+                                        float weighted_stat_2 = player_stats->get_weighted_stat(person_2->player, 6, 1, 6.5f);
                                         player = person_2->player;
-                                        score = player->current_reputation;
+                                        s32 score = player->current_reputation;
                                         if (weighted_stat_2 > 5.0f) {
                                             player_stats_2 = (double *)player_stats;
                                             if (player_stats_2[3] != 0.0) {
@@ -527,20 +517,20 @@ Person *find_closest_teammate(Person *person, Club *club)
                                         if (preferences_2 != 0 && (preferences_2->favourite_staff[0] == person_2 || preferences_2->favourite_staff[1] == person_2 || preferences_2->favourite_staff[2] == person_2)) {
                                             score += 1250;
                                         }
-                                        consistency = player->consistency;
+                                        s8 consistency = player->consistency;
                                         if (consistency == 20) {
                                             score += 75;
                                         } else if (consistency > 15) {
                                             score += 50;
                                         }
-                                        professionalism = person_2->professionalism;
+                                        s8 professionalism = person_2->professionalism;
                                         if (professionalism > 15) {
                                             score += 250;
                                         } else if (professionalism < 6) {
                                             score -= 100;
                                         }
                                         score += (person_2->id + person->id) % 500;
-                                        squad_status_2 = (s8)((Bits4_4 *)&contract->squad_status)->field;
+                                        s32 squad_status_2 = (s8)((Bits4_4 *)&contract->squad_status)->field;
                                         switch (squad_status_2) {
                                         case 3:
                                             score += 150;
@@ -589,8 +579,8 @@ u8 has_enough_defenders(Club *club)
     if (club == 0) {
         return 0;
     }
-    if (club->division != 0 && ((s32 *)competition_objects)[club->division->id] != 0 && *(s32 *)(((s32 *)competition_objects)[club->division->id] + 8) != 0) {
-        club_record = ((CompStats *)*(s32 *)(((s32 *)competition_objects)[club->division->id] + 8))->find_club_record(club);
+    if (club->division != 0 && ((s32 *)competition_objects)[club->division->id] != 0 && ((League *)((s32 *)competition_objects)[club->division->id])->stats != 0) {
+        club_record = ((League *)((s32 *)competition_objects)[club->division->id])->stats->find_club_record(club);
         if (club_record != 0 && *(u8 *)(club_record + 4) != 0 && (double)(*(u8 *)(club_record + 106) / *(u8 *)(club_record + 4)) > 1.35) {
             return 0;
         }
@@ -658,8 +648,8 @@ u8 has_enough_attackers(Club *club)
     if (club == 0) {
         return 0;
     }
-    if (club->division != 0 && ((s32 *)competition_objects)[club->division->id] != 0 && *(s32 *)(((s32 *)competition_objects)[club->division->id] + 8) != 0) {
-        club_record = ((CompStats *)*(s32 *)(((s32 *)competition_objects)[club->division->id] + 8))->find_club_record(club);
+    if (club->division != 0 && ((s32 *)competition_objects)[club->division->id] != 0 && ((League *)((s32 *)competition_objects)[club->division->id])->stats != 0) {
+        club_record = ((League *)((s32 *)competition_objects)[club->division->id])->stats->find_club_record(club);
         if (club_record != 0 && *(u8 *)(club_record + 4) != 0 && (double)(*(u8 *)(club_record + 105) / *(u8 *)(club_record + 4)) < 1.5) {
             return 0;
         }
@@ -1107,7 +1097,7 @@ Person *get_linked_person(Person *person, s32 reason)
             }
             if (links->field_4b == reason) {
                 if (links->most_titles_club_id != -1) {
-                    return &persons[links->field_3b];
+                    return &persons[(s32)links->field_3b];
                 }
             }
             return 0;

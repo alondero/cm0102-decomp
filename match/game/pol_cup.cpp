@@ -104,20 +104,20 @@ fn_007c7f70::~fn_007c7f70()
 {
     void *self = (void *)this;
     char *edi_val;
-    u32 round_tie_entry = (u32)((Cup *)self)->entrants;
+    CupTie *round_tie_entry = (CupTie *)((Cup *)self)->entrants;
     if (round_tie_entry != 0) {
-        free_memory(round_tie_entry);
+        free_memory((s32)round_tie_entry);
     }
-    round_tie_entry = (u32)((Cup *)self)->round_table;
+    round_tie_entry = (CupTie *)((Cup *)self)->round_table;
     if (round_tie_entry != 0) {
-        free_memory(round_tie_entry);
+        free_memory((s32)round_tie_entry);
     }
-    round_tie_entry = (u32)((Cup *)self)->round_ties;
+    round_tie_entry = (CupTie *)((Cup *)self)->round_ties;
     if (round_tie_entry != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            round_tie_entry = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            round_tie_entry = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (round_tie_entry != 0) {
-                free_memory(round_tie_entry);
+                free_memory((s32)round_tie_entry);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);

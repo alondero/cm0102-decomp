@@ -359,7 +359,7 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
         for (k = 0; k < team_size; k++) {
             person_index = *(s32 *)(k * 25 + (s32)this + 78);
             if (person_index != -1 && (s16)(this->position_masks[k] & position_mask) == this->position_masks[k]) {
-                other_positions = get_player_position_mask((Player *)*(s32 *)(*(s32 *)&persons + person_index * 110 + 97));
+                other_positions = get_player_position_mask(persons[person_index].player);
                 if ((s8)(other_positions & 2) != 0) {
                     other_positions = other_positions | 4;
                 }

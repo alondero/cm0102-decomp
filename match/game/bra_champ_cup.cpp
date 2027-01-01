@@ -297,12 +297,12 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
             return 0;
         }
         set_round_date((s32)qualifying_rounds, 0, 19, 5, 0, 1, 2, this->year, 0);
-        set_round_draw((s32)qualifying_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)qualifying_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)qualifying_rounds, 1, 26, 5, 0, 1, 2, this->year, 0);
-        set_round_draw((s32)qualifying_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)qualifying_rounds, 1, 0, -1, -1, -1, 0);
         s16 year = this->year;
         set_round_date((s32)qualifying_rounds, 2, 3, 6, 0, 1, 2, year, 0);
-        set_round_draw((s32)qualifying_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)qualifying_rounds, 2, 0, -1, -1, -1, 0);
         return qualifying_rounds;
     }
     if (stage < 2) {
@@ -318,12 +318,12 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 9, 6, 0, 0, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 16, 6, 0, 0, 2, this->year, 0);
-        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
         s16 year_2 = this->year;
         set_round_date((s32)group_rounds, 2, 20, 6, 0, 4, 2, year_2, 0);
-        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     value = 0;
@@ -744,15 +744,8 @@ void BraChampCup::record_final_placings()
 char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place)
 {
     char *stats_entry;
-    s8 value;
     s32 final_place_code;
-    s8 value_3;
     s32 cup_place_code;
-    s8 value_5;
-    s8 value_6;
-    u32 group_index;
-    u32 value_8;
-    u32 value_9;
     stats_entry = this->history->find_club_record(club);
     if (stage == -1) {
         if (cup_place > 0) {
@@ -787,7 +780,7 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
         }
     } else {
         if (stage < 2) {
-            value_9 = cup_place - 1;
+            u32 value_9 = cup_place - 1;
             switch ((s32)value_9) {
             case 0:
             case 1:
@@ -803,10 +796,10 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
                 cup_place_code = (s8)cup_place;
                 break;
             }
-            value_3 = cup_place_code;
-            value_6 = cup_place_code;
+            s8 value_3 = cup_place_code;
+            s8 value_6 = cup_place_code;
             cup_place = cup_place_code;
-            value_8 = final_place - 1;
+            u32 value_8 = final_place - 1;
             switch ((s32)value_8) {
             case 0:
             case 1:
@@ -822,10 +815,10 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
                 final_place_code = final_place;
                 break;
             }
-            value = final_place_code;
-            value_5 = final_place_code;
+            s8 value = final_place_code;
+            s8 value_5 = final_place_code;
             final_place = final_place_code;
-            group_index = group_place - 1;
+            u32 group_index = group_place - 1;
             if (group_index <= 3) {
                 final_place = value_5;
                 cup_place = value_6;
@@ -1032,7 +1025,7 @@ SLOT(23, V5c_0, void, ());
 void League::create_first_stage()
 {
     ((V5c_0 *)this)->call();
-    s32 table_entries_bra_champ_cup = create_table_entries_bra_champ_cup();
+    Row475202 *table_entries_bra_champ_cup = (Row475202 *)create_table_entries_bra_champ_cup();
     if (table_entries_bra_champ_cup == 0) {
         {
             char file_type[256];

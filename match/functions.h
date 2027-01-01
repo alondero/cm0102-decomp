@@ -8,7 +8,7 @@ s8 get_slot20_value(); // fn_004110b0
 u32 raise_person_reputation(Person *person, Club *club, s16 reputation, s16 world_floor, s32 is_player); // fn_00412f00
 s32 is_person_recent(Person *person); // fn_00414b20
 s32 is_record_of_current_nation(Person *person, StaffContracts *contract); // fn_00414b40
-void open_award_page(s32 competition); // fn_00414c20
+void open_award_page(Row475202 *competition); // fn_00414c20
 s32 draw_award_page(); // fn_00414cf0
 void draw_award_history(s32 top, s32 bottom); // fn_004156a0
 void draw_team_of_the_year(s32 top, s32 bottom); // fn_00415f60
@@ -554,7 +554,7 @@ u32 write_56_byte_records(char *, u32, char *, u32); // fn_0054d9a0
 u32 read_stadium_records(char *stream, s32 is_buffered, Stadium *records, CompStats *file_info); // fn_0054da00
 u32 write_stadium_records(char *, u32, Stadium *buffer, u32); // fn_0054daf0
 u32 read_club_records(char *stream, s32 is_buffered, Club *records, CompStats *file_info); // fn_0054db50
-u32 read_old_club_records(char *stream, u32 is_buffered, u32 records, u32 count); // fn_0054dc90
+u32 read_old_club_records(char *stream, u32 is_buffered, Club *records, u32 count); // fn_0054dc90
 u32 write_club_records(char *, u32, Club *buffer, u32); // fn_0054e5d0
 u32 read_person_records(char *, u32, Person *, CompStats *); // fn_0054e630
 u32 write_person_records(char *, u32, Person *buffer, u32); // fn_0054e720
@@ -591,7 +591,7 @@ void init_packet_buffer_a(); // fn_0055eef0
 void destroy_packet_buffer_a(); // fn_0055ef10
 void init_packet_buffer_b(); // fn_0055ef20
 void destroy_packet_buffer_b(); // fn_0055ef40
-u32 free_scratch_buffer(); // fn_0055f270
+Row475202 *free_scratch_buffer(); // fn_0055f270
 void localise_data_path(char *path, s32 check_media); // fn_005680f0
 void open_apply_confirm_screen_eng_fa_trophy(s32 person, s32 news_index); // fn_005708f0
 void draw_apply_confirm_screen_eng_fa_trophy(); // fn_00570940
@@ -678,8 +678,8 @@ void set_current_font(Person *font); // fn_005b1f30
 u32 get_font_count(); // fn_005b1fc0
 void get_font_name(Person *font, char *buffer, s32 size); // fn_005b2040
 u32 load_font_list(); // fn_005b2170
-u32 read_name_string(s32 file, s32 record, s16 platform, s32 offset, char *buffer, s32 max_length); // fn_005b26e0
-s32 read_bytes_at(s32 file, s32 offset, char *buffer, s32 length); // fn_005b2770
+u32 read_name_string(League *file, s32 record, s16 platform, s32 offset, char *buffer, s32 max_length); // fn_005b26e0
+s32 read_bytes_at(League *file, s32 offset, char *buffer, s32 length); // fn_005b2770
 u32 split_position_mask(s32 mask, s32 row_code, s32 column_code); // fn_005b73a0
 u32 describe_position_mask(s16 mask, char *text, s32 size, s32 strict); // fn_005b7580
 u32 format_short_position(s16 mask, char *text, s32 size, s32 with_side); // fn_005b7810
@@ -852,7 +852,7 @@ s32 compare_table_stats(s32 left, s32 right); // fn_006834f0
 s32 compare_dates_league(s32 left, s32 right); // fn_00685cf0
 s32 next_team_index(s32 index, s32 pattern_state, s32 competition_id, s16 team_total, s16 leg, s16 count, s8 flags); // fn_0068a030
 Row65_218 *set_round_date(s32, s32, s32, s32, s32, s32, s32, s16, s32); // fn_0068a160
-u32 set_round_draw(s32 rounds, s32 round, s32 slot, s32 kind_a, s32 kind_b, s32 kind_c, s32 value); // fn_0068a1c0
+u32 set_round_draw(Row65_46 *rounds, s32 round, s32 slot, s32 kind_a, s32 kind_b, s32 kind_c, s32 value); // fn_0068a1c0
 s32 compare_rating_descending(s32 left, s32 right); // fn_0068afb0
 s32 compare_score_descending(s32 left, s32 right); // fn_0068afd0
 s32 pump_messages(); // fn_0068d520
@@ -865,13 +865,13 @@ u32 open_job_info_screen(); // fn_006b0a10
 void draw_job_info_screen(); // fn_006b0b10
 s8 job_info_screen_click(s32 widget); // fn_006b1790
 void free_job_list_cache(); // fn_006b1980
-void open_job_apply_confirm(s32 club); // fn_006b19d0
+void open_job_apply_confirm(Row475202 *club); // fn_006b19d0
 void draw_job_apply_confirm(); // fn_006b1a80
 s32 job_apply_confirm_click(s32 widget); // fn_006b1c30
-void open_job_apply_confirm_manager_screens(s32 club); // fn_006b1d10
+void open_job_apply_confirm_manager_screens(Row475202 *club); // fn_006b1d10
 void draw_job_apply_confirm_manager_screens(); // fn_006b1dc0
 s32 accept_job_offer_click(s32 widget); // fn_006b1f70
-void open_job_apply_confirm_2(s32 club); // fn_006b2080
+void open_job_apply_confirm_2(Row475202 *club); // fn_006b2080
 void draw_board_confidence_screen(); // fn_006b2130
 s32 board_confidence_screen_click(s32 widget); // fn_006b2370
 u32 open_news_job_offer(Person *, u32); // fn_006b2450
@@ -911,7 +911,7 @@ u32 rate_player_for_position(Person *person, Player *player, MatchPl *match_play
 u32 rate_player_for_selection(Person *person, s32 position, s32 flags, Club *club, s32 slot, Person *staff); // fn_006e6340
 u32 estimate_player_ability(Person *judge, Person *person, Club *club, s8 want_current, s16 known_percent); // fn_006e86d0
 void enforce_team_selection_rules(Club *club, Person *staff, SelectionRule *rule, s32 flags, s8 slot_count, s8 extra_count, s8 reserve_count, s32 selected, s32 extras, char *reserves, s32 squad, s32 positions, s32 fixed_slots, s32 fixed_flags, s32 roles, MatchMan *manager); // fn_006e8910
-void open_competition_day_screen(Person *person, s32 day_info); // fn_00717cc0
+void open_competition_day_screen(Person *person, Row475202 *day_info); // fn_00717cc0
 s32 draw_competition_day_screen(); // fn_00717db0
 s32 click_competition_day_screen(s32 row); // fn_00718930
 void open_match_screen(Person *, MatchDay *); // fn_00718aa0
@@ -1499,7 +1499,7 @@ u32 find_stem_partners(AutoHinter *hinter); // fn_00935cb0
 s32 is_facing_point(AutoHinter *hinter, s32 from, s32 to, s32 dir_x, s32 dir_y); // fn_00935f90
 void build_link_list(AutoHinter *hinter, StemLink *links, s32 out_count); // fn_00936060
 u32 collect_stem_widths(AutoHinter *hinter, GlyphOutline *outline, s32 x_list, s32 x_count, s32 y_list, s32 y_count); // fn_009362b0
-u32 set_blue_zones(AutoHinter *hinter, s32 zones, s32 mode); // fn_009364c0
+u32 set_blue_zones(AutoHinter *hinter, Block3 *zones, s32 mode); // fn_009364c0
 u32 hint_outline(AutoHinter *hinter, GlyphOutline *outline, s32 command, s32 direction, s32 mode, s16 is_light, s16 extra_points); // fn_00936510
 u32 create_hinter(GlyphHinter *memory, s32 max_points, s16 units_per_em, s32 out_hinter); // fn_009365d0
 u32 delete_hinter(GlyphHinter *hinter); // fn_00936840
@@ -1663,7 +1663,7 @@ void run_glyph_instructions(HintingContext2 *context, Glyph *glyph); // fn_00941
 void destroy_hinting_context(HintingContext *context); // fn_00942140
 void prepare_scale_ratio(s32 size, s32 units_per_em, s32 out); // fn_00942200
 u32 find_font_table(FontFace *font, s32 tag); // fn_00942290
-Club *open_font_table(FontFace *font, s32 tag); // fn_009422d0
+FontStream *open_font_table(FontFace *font, s32 tag); // fn_009422d0
 u32 get_last_glyph_index(Preferences *); // fn_00942330
 Glyph *load_font_glyph(FontFace *font, s32 entry_index, s32 keep_instructions, s32 out_advance, s32 out_height); // fn_00942350
 Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_instructions, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height); // fn_00942560
@@ -1676,7 +1676,7 @@ void destroy_kerning_pairs(GlyphHinter *pairs, u32); // fn_00943960
 ListNode *load_kerning_table(GlyphHinter *memory, FontStream *stream); // fn_00943990
 u32 load_table_record(Finance *, Club *); // fn_00943b60
 TacticsScreens2 *load_metrics_header(GlyphHinter *memory, FontStream *stream); // fn_00943bb0
-Club *load_glyph_metrics(GlyphHinter *memory, Club *stream, s32 glyph_count, s32 metric_count); // fn_00943c80
+Block3 *load_glyph_metrics(GlyphHinter *memory, Club *stream, s32 glyph_count, s32 metric_count); // fn_00943c80
 s16 get_units_per_em(FontFace *font); // fn_00943d30
 u32 get_max_point_count(FontFace *arg); // fn_00943d50
 void get_line_metrics(FontFace *font, LineMetrics *out_horizontal, LineMetrics *out_vertical); // fn_00943d70

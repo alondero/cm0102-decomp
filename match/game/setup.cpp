@@ -512,14 +512,14 @@ u32 compare_by_report_date(s32 left, s32 right)
     value = 0;
     Date date;
     Date date_2;
-    people = (Person *)*(s32 *)&persons;
+    people = persons;
     left_person = &people[*(s32 *)(left + 12)];
     person = &people[*(s32 *)(right + 12)];
     left_report = ((ScoutManager *)*(s32 *)&scout_manager)->find_search_report(left_person);
     search_report = ((ScoutManager *)*(s32 *)&scout_manager)->find_search_report(person);
     if (left_report == 0) {
         if (search_report == 0) {
-            list = (Person *)*(s32 *)&persons;
+            list = persons;
             right_person = &list[*(s32 *)(right + 12)];
             format_person_name(&list[*(s32 *)(left + 12)], frame.text_cc, 200, 3);
             format_person_name(right_person, frame.out, 200, 3);
@@ -544,7 +544,7 @@ u32 compare_by_report_date(s32 left, s32 right)
         }
         if (left_date == 0) {
             if (right_date == 0) {
-                people_again = (Person *)*(s32 *)&persons;
+                people_again = persons;
                 other_person = &people_again[*(s32 *)(right + 12)];
                 format_person_name(&people_again[*(s32 *)(left + 12)], frame.out, 200, 3);
                 format_person_name(other_person, frame.text_cc, 200, 3);
@@ -565,7 +565,7 @@ u32 compare_by_report_date(s32 left, s32 right)
                         return result;
                     }
                     if ((s16)right_value >= (s16)left_value) {
-                        people_last = (Person *)*(s32 *)&persons;
+                        people_last = persons;
                         last_person = &people_last[*(s32 *)(right + 12)];
                         format_person_name(&people_last[*(s32 *)(left + 12)], frame.out, 200, 3);
                         format_person_name(last_person, frame.text_cc, 200, 3);
@@ -798,7 +798,7 @@ s32 compare_by_division(s32 left, s32 right)
     Nation *own_nation;
     Nation *left_nation;
     Club *team;
-    people = (Person *)*(s32 *)&persons;
+    people = persons;
     left_person = &people[*(s32 *)(left + 12)];
     left_club = left_person->club;
     right_person = &people[*(s32 *)(right + 12)];
@@ -831,7 +831,7 @@ s32 compare_by_division(s32 left, s32 right)
             return 1;
         }
         difference = compare_text_folded(frame.first, frame.second, 1, 0);
-        people = (Person *)*(s32 *)&persons;
+        people = persons;
     } else {
         if (right_division == 0) {
             return -1;
@@ -2744,7 +2744,7 @@ namespace here {
 void open_league_selection(s32 value, s32 value_2, s32 value_3, s32 value_4, s32 value_5, s32 value_6, s32 value_7, s32 value_8, s32 value_9, s32 value_10, s32 value_11, s32 value_12, s32 value_13, s32 value_14, s32 value_15, s32 value_16, s32 value_17, s32 value_18, s32 value_19, s32 value_20, s32 value_21, s32 value_22, s32 value_23, s32 value_24, s32 value_25, s32 value_26, s32 value_27, s32 value_28, s32 value_29, s32 value_30, s32 value_31, s32 value_32, s32 value_33, s32 value_34, s32 value_35, s32 value_36, s32 value_37, s32 value_38, s32 value_39, s32 value_40, s32 value_41, s32 value_42, s32 value_43, s32 value_44, s32 value_45, s32 value_46, s32 value_47, s32 value_48, s32 value_49, s32 value_50, s32 value_51, s32 value_52, s32 value_53, s32 value_54, s32 value_55, s32 value_56, s32 value_57, s32 value_58, s32 value_59, s32 value_60, s32 value_61, s32 value_62, s32 value_63, s32 value_64, s32 value_65, s32 value_66, s32 value_67, s32 value_68, s32 value_69, s32 value_70, s32 value_71, s32 value_72, s32 value_73, s32 value_74, s32 value_75, s32 value_76, s32 value_77, s32 value_78, s32 value_79, s32 value_80, s32 value_81, s32 value_82, s32 value_83, s32 value_84, s32 value_85, s32 value_86, s32 value_87, s32 value_88, s32 value_89, s32 value_90, s32 value_91, s32 value_92, s32 value_93, s32 value_94, s32 value_95, s32 value_96, s32 value_97, s32 value_98, s32 value_99, s32 value_100, s32 value_101, s32 value_102, s32 value_103, s32 value_104, s32 value_105, s32 value_106, s32 value_107, s32 value_108, s32 value_109, s32 value_110, s32 value_111, s32 value_112, s32 value_113, s32 value_114, s32 value_115, s32 value_116, s32 value_117, s32 value_118, s32 value_119, s32 value_120, s32 value_121, s32 value_122, s32 value_123, s32 value_124, s32 value_125, s32 value_126, s32 value_127, s32 value_128, s32 value_129, s32 value_130, s32 value_131, s32 value_132, s32 value_133, s32 value_134, s32 value_135, s32 value_136, s32 value_137, s32 value_138, s32 value_139, s32 value_140, s32 value_141, s32 value_142, s32 value_143, s32 value_144, s32 value_145, s32 value_146, s32 value_147, s32 value_148, s32 value_149, s32 value_150, s32 value_151, s32 value_152, s32 value_153, s32 value_154, s32 value_155, s32 value_156, s32 value_157, s32 value_158, s32 value_159, s32 value_160, s32 value_161, s32 value_162, s32 value_163, s32 value_164, s32 value_165, s32 value_166, s32 value_167, s32 value_168, s32 value_169)
 {
     char path[260];
-    if ((s32)nations == 0) {
+    if (nations == 0) {
         if (here::fn_007a1710() < 50) {
             s32 modal = is_game_in_progress;
             is_out_of_memory = 1;
@@ -3095,7 +3095,7 @@ void draw_league_selection()
     }
     scroll = screens.get_page_value((s32)zero);
     if ((s16)cell != -1) {
-        ((Area *)(page_displays[current_page].display + (s16)cell * 3057 + 4))->set_scroll_line(scroll);
+        ((Area *)((s32)page_displays[current_page].display + (s16)cell * 3057 + 4))->set_scroll_line(scroll);
     }
     screens.set_page_value(1, (s16)cell, (s32)zero);
 }
@@ -3116,7 +3116,7 @@ s32 click_league_selection(s32 widget)
 {
     char unused[256];
     char unused_2[256];
-    if ((s32)nations == 0) {
+    if (nations == 0) {
         return -2;
     }
     if ((s16)widget != -1) {
@@ -3167,7 +3167,7 @@ s32 click_league_selection(s32 widget)
     s32 clear_command = row_first_or_usual((u32)&screens, (s16)widget);
     if (clear_command == 11) {
         for (s32 i = 0; i < nation_count; i++) {
-            ((Pl *)(s32)nations)[i].f = 0;
+            ((Pl *)nations)[i].f = 0;
         }
         selected_league_count = 0;
         background_league_count = 0;
@@ -4089,50 +4089,35 @@ void draw_manager_status()
         char arguments[400];
     } frame;
     Person *kind;
-    s32 i;
     Person *person;
     s32 shown_count;
-    s32 left;
     Person *person_2;
     Person *person_3;
-    s32 ready_count;
-    s16 table;
-    s32 value;
-    s32 j;
-    s16 list_box;
     Club *club;
     Person *player;
     Person *person_4;
     Person *person_5;
-    s32 row;
     Nation *national_job_nation;
     Club *club_2;
     Nation *national_job_nation_2;
     Club *club_3;
-    s32 nation;
-    s32 top;
-    s32 human_count;
-    s32 left_2;
     Person *manager;
     Person *people;
-    s16 yellow_colour_2;
-    s32 address_count;
-    s32 i_2;
     *(s8 *)frame.row_data = 3;
     *(s8 *)&frame.row_data[1] = 1;
-    value = 1;
+    s32 value = 1;
     show_random_background();
     format_text(title_text, game_title_text);
     screens.draw_title_bar(red_colour, light_grey_colour, title_text);
     draw_menubar(4, 0);
     format_text(text_buffer, g_00a5a47c);
     screens.draw_heading(text_buffer, 0);
-    top = 145;
+    s32 top = 145;
     if (network_connection != 0) {
-        address_count = screens.forward_to_network((u32)frame.arguments);
+        s32 address_count = screens.forward_to_network((u32)frame.arguments);
         top = 145;
         if (address_count != 0) {
-            for (i_2 = 0; i_2 < address_count; i_2++) {
+            for (s32 i_2 = 0; i_2 < address_count; i_2++) {
                 if (i_2 == 0) {
                     format_text(text_buffer, g_00a806c8, frame.arguments);
                 } else {
@@ -4140,12 +4125,12 @@ void draw_manager_status()
                     strcat(text_buffer, (char *)((u32)frame.arguments + i_2 * 20));
                 }
             }
-            yellow_colour_2 = yellow_colour;
+            s16 yellow_colour_2 = yellow_colour;
             screens.draw_label(110, 145, get_text_width(2, text_buffer) + 126, 165, 2, 0, 12, 2, yellow_colour_2, text_buffer, 1);
             top = 170;
         }
     }
-    people = (Person *)*(s32 *)&persons;
+    people = persons;
     if (people == 0) {
         REPORT_ERROR(setup_source, 0x39d8);
         if (is_game_in_progress == 0) {
@@ -4156,8 +4141,8 @@ void draw_manager_status()
         here::fn_005ed070(110, top, 780, 535, 2, 0, 16, 4, light_grey_colour, (u32)text_buffer, 0);
     } else {
         manager = (Person *)&people[person_count - 1].classification;
-        human_count = 0;
-        for (left_2 = 16; left_2 != 0; left_2--) {
+        s32 human_count = 0;
+        for (s32 left_2 = 16; left_2 != 0; left_2--) {
             if (*(s8 *)manager == 1) {
                 human_count++;
             }
@@ -4165,19 +4150,19 @@ void draw_manager_status()
         }
         if (human_count != 0) {
             *(s8 *)&frame.row_data[2] = (-top + 519) / here::fn_005e5cd0(3);
-            list_box = ((Display *)page_displays[current_page].display)->draw_text(110, top, 780, 535, 3, 0, *(s32 *)&frame.row_data[2], 0, 2, 0, -1);
-            row = 0;
-            j = 0;
+            s16 list_box = ((Display *)page_displays[current_page].display)->draw_text(110, top, 780, 535, 3, 0, *(s32 *)&frame.row_data[2], 0, 2, 0, -1);
+            s32 row = 0;
+            s32 j = 0;
             *(s32 *)&frame.row_data[2] = 0;
             while (j < 16) {
-                person_5 = (Person *)*(s32 *)&persons;
+                person_5 = persons;
                 person_4 = &person_5[person_count - j - 1];
                 player = person_4;
                 if (person_4->classification == 1) {
                     format_person_name(player, frame.out, 200, 1);
                     print_to_text(text_buffer, text_format, frame.out);
                     ((SearchEditSession *)&screens)->add_label(list_box, 0, row, 1, 0, 1, 3, yellow_colour, text_buffer);
-                    nation = (s32)player->national_job_nation;
+                    s32 nation = (s32)player->national_job_nation;
                     if (nation != 0 && player->club != 0) {
                         format_team_name((Club *)nation, 0, frame.out_name_2, 200, 1, 1);
                         format_team_name(player->club, 0, frame.out_name, 200, 1, 1);
@@ -4195,14 +4180,14 @@ void draw_manager_status()
                             }
                         }
                     }
-                    if (((HumanManager *)(T *)*(s32 *)&human_managers)->get_holiday_value(player) != 0) {
+                    if (human_managers->get_holiday_value(player) != 0) {
                         if ((s16)screens.find_person_seat(player) == -1) {
                             format_text(text_buffer, g_00a805d4);
                         } else {
                             format_text(text_buffer, g_00a805bc);
                         }
                         ((SearchEditSession *)&screens)->add_label(list_box, 2, row, 1, 0, 1, 3, grey_colour, text_buffer);
-                        switch (strlen(((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_text_buffer(player)) + 1) {
+                        switch (strlen(human_managers->get_manager_text_buffer(player)) + 1) {
                         default:
                             value = 0;
                             break;
@@ -4222,8 +4207,8 @@ void draw_manager_status()
                                 }
                             }
                         }
-                    } else if (((HumanManager *)(T *)*(s32 *)&human_managers)->get_absence_value(player) != 0) {
-                        switch (strlen(((HumanManager *)(T *)*(s32 *)&human_managers)->get_manager_text_buffer(player)) + 1) {
+                    } else if (human_managers->get_absence_value(player) != 0) {
+                        switch (strlen(human_managers->get_manager_text_buffer(player)) + 1) {
                         default:
                             format_text(text_buffer, g_00a805a4);
                             break;
@@ -4267,7 +4252,7 @@ void draw_manager_status()
     }
     kind = 0;
     if (is_game_in_progress == 0) {
-        table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)frame.row_data, 1, 0, 1, 0, -1);
+        s16 table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)frame.row_data, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
         ((SearchEditSession *)&screens)->add_label(table, 0, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
         if (get_current_language() == 10) {
@@ -4276,7 +4261,7 @@ void draw_manager_status()
             format_text(text_buffer, g_00a80558);
         }
         kind = 0;
-        if (*(s32 *)(*(s32 *)&human_managers + 8) == 0 && value != 0) {
+        if (human_managers->absence_count == 0 && value != 0) {
             if (screens.get_person_ready_flag((Person *)page_managers[current_page].field_0) != 0) {
                 format_text(text_buffer, waiting_text_2);
                 ((SearchEditSession *)&screens)->add_button(table, 1, 0, 112, grey_colour, 12, 3, light_grey_colour, text_buffer, 25, 0);
@@ -4287,17 +4272,17 @@ void draw_manager_status()
             ((SearchEditSession *)&screens)->add_label(table, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
         }
     } else {
-        ready_count = screens.is_newest_page();
+        s32 ready_count = screens.is_newest_page();
         add_back_next_buttons(screens.is_first_page(0) == 0, ready_count == 0);
     }
-    person_3 = (Person *)*(s32 *)&persons;
+    person_3 = persons;
     if (person_3 == kind) {
         REPORT_ERROR(setup_source, 0x39d8);
         shown_count = 0;
     } else {
         person_2 = (Person *)&person_3[person_count - 1].classification;
         shown_count = 0;
-        for (left = 16; left != 0; left--) {
+        for (s32 left = 16; left != 0; left--) {
             if (*(s8 *)person_2 == 1) {
                 shown_count++;
             }
@@ -4306,20 +4291,20 @@ void draw_manager_status()
     }
     screens.set_page_value((s32)kind, shown_count, (s32)kind);
     screens.set_page_value(1, ((T *)&screens)->count_ready_seats(), (s32)kind);
-    screens.set_page_value(2, *(s32 *)(*(s32 *)&human_managers + 8), (s32)kind);
-    if (*(s32 *)&persons == (s32)kind) {
+    screens.set_page_value(2, human_managers->absence_count, (s32)kind);
+    if (persons == kind) {
         REPORT_ERROR(setup_source, 0x39d8);
         kind = 0;
     } else {
-        for (i = 0; i < 16; i++) {
-            person = (Person *)(*(s32 *)&persons + person_count * 110 - i * 110 - 110);
+        for (s32 i = 0; i < 16; i++) {
+            person = (Person *)((s32)&persons[person_count] - i * 110 - 110);
             if (person->classification == 1 && screens.get_person_ready_flag(person) != 0) {
                 kind = (Person *)((s32)kind + 1);
             }
         }
     }
     screens.set_page_value(3, (s32)kind, 0);
-    screens.set_page_value(4, *(s32 *)(*(s32 *)&human_managers + 12), 0);
+    screens.set_page_value(4, human_managers->holiday_count, 0);
 }
 
 // fn_00820950 exact
@@ -4454,7 +4439,7 @@ void open_new_manager_name_screen()
         }
         manager = 0;
     go_on:;
-        page_managers[current_page].field_0 = (s32)manager;
+        page_managers[current_page].field_0 = (Row475202 *)manager;
         manager->first_name->name[0] = 0;
         manager->second_name->name[0] = 0;
         manager->common_name->name[0] = 0;
@@ -4639,7 +4624,7 @@ s32 run_manager_name_input(s32 key)
             return -11;
         }
         if (action == 27) {
-            *(s8 *)(page_managers[current_page_2].field_0 + 95) = 0;
+            page_managers[current_page_2].field_0->field_5f = 0;
             s16 current_page_3 = current_page;
             if (((s16 *)seat_page_depths)[current_page_3] > 1) {
                 screens.close_player_seat((Person *)page_managers[current_page_3].field_0, -1);
@@ -4852,7 +4837,7 @@ s32 draw_nation_selection()
     frame.row_data[3] = 1;
     page_value = screens.get_page_value(3);
     *(s32 *)&frame.row_data[4] = page_value;
-    value = page_managers[current_page].field_0;
+    value = (s32)page_managers[current_page].field_0;
     show_random_background();
     format_text(title_text, game_title_text);
     screens.draw_title_bar(red_colour, light_grey_colour, title_text);
@@ -4944,7 +4929,7 @@ s32 draw_nation_selection()
     }
     scroll = screens.get_page_value(0);
     if (list_box != -1) {
-        ((Area *)(page_displays[current_page].display + list_box * 3057 + 4))->set_scroll_line(scroll);
+        ((Area *)((s32)page_displays[current_page].display + list_box * 3057 + 4))->set_scroll_line(scroll);
     }
     screens.set_page_value(1, list_box, 0);
     return add_back_next_buttons(screens.is_first_page(0) == 0, 1);
@@ -5106,7 +5091,7 @@ void draw_team_selection()
     free_memory(club_list);
     s32 scroll = screens.get_page_value(1);
     if (list_box != -1) {
-        ((Area *)(page_displays[current_page].display + list_box * 3057 + 4))->set_scroll_line(scroll);
+        ((Area *)((s32)page_displays[current_page].display + list_box * 3057 + 4))->set_scroll_line(scroll);
     }
     screens.set_page_value(2, list_box, 0);
     add_back_next_buttons(screens.is_first_page(0) == 0, 0);
@@ -5341,7 +5326,7 @@ s32 run_enter_password_input(s32 key)
         human_managers->set_absence_value(0, manager);
         human_managers->set_holiday_value(0, manager);
         if (page_managers[current_page].field_0 == 0) {
-            page_managers[current_page].field_0 = (s32)manager;
+            page_managers[current_page].field_0 = (Row475202 *)manager;
             password_callback = (u32)return_to_manager_screen;
             resume_control_callback = (u32)end_manager_turn;
             return -9;
@@ -5434,7 +5419,7 @@ s32 run_resume_control_input(s32 key)
         human_managers->set_absence_value(0, manager);
         human_managers->set_holiday_value(0, manager);
         if (page_managers[current_page].field_0 == 0) {
-            page_managers[current_page].field_0 = (s32)manager;
+            page_managers[current_page].field_0 = (Row475202 *)manager;
             password_callback = (u32)return_to_manager_screen;
             resume_control_callback = (u32)end_manager_turn;
             return -9;
@@ -6319,7 +6304,7 @@ void draw_hall_of_fame()
     }
     s32 scroll = screens.get_page_value(1);
     if ((s16)list_box != -1) {
-        ((Area *)(page_displays[current_page].display + (s16)list_box * 3057 + 4))->set_scroll_line(scroll);
+        ((Area *)((s32)page_displays[current_page].display + (s16)list_box * 3057 + 4))->set_scroll_line(scroll);
     }
     screens.set_page_value(2, (s16)list_box, 0);
     add_back_next_buttons(screens.is_first_page(0) == 0, screens.is_newest_page() == 0);
@@ -11274,7 +11259,7 @@ go_on:;
                                                                                                     goto go_on_6;
                                                                                                 }
                                                                                                 screens.send_message_packet(frame.out, 2, second, -1);
-                                                                                                human_manager = (HumanManager *)*(s32 *)&human_managers;
+                                                                                                human_manager = human_managers;
                                                                                                 if (human_manager != 0) {
                                                                                                     human_manager->save_managers_to_file(frame.path_2);
                                                                                                 }
@@ -11304,7 +11289,7 @@ go_on:;
                                                                                                             goto go_on_6;
                                                                                                         }
                                                                                                         screens.send_message_packet(frame.out, 4, second, -1);
-                                                                                                        news_object = (NewsObject *)*(s32 *)&news_manager;
+                                                                                                        news_object = news_manager;
                                                                                                         if (news_object != 0) {
                                                                                                             news_object->save_to_file(frame.path_2);
                                                                                                         }
@@ -11319,7 +11304,7 @@ go_on:;
                                                                                                                 goto go_on_6;
                                                                                                             }
                                                                                                             screens.send_message_packet(frame.out, 5, second, -1);
-                                                                                                            friendly = (Friendly *)*(s32 *)&friendly_manager;
+                                                                                                            friendly = friendly_manager;
                                                                                                             if (friendly != 0) {
                                                                                                                 ((V1c_0 *)friendly)->call(count);
                                                                                                             }
@@ -11469,7 +11454,7 @@ go_on:;
                                                                                                                                                         goto go_on_6;
                                                                                                                                                     }
                                                                                                                                                     screens.send_message_packet(frame.out, 15, second, -1);
-                                                                                                                                                    discipline = (Discipline *)*(s32 *)&discipline_manager;
+                                                                                                                                                    discipline = discipline_manager;
                                                                                                                                                     if (discipline != 0) {
                                                                                                                                                         discipline->save_discipline(frame.path_2);
                                                                                                                                                     }
@@ -11510,7 +11495,7 @@ go_on:;
                                                                                                                                                                     goto go_on_6;
                                                                                                                                                                 }
                                                                                                                                                                 screens.send_message_packet(frame.out, 18, second, -1);
-                                                                                                                                                                awol = (Awol *)*(s32 *)&awol_manager;
+                                                                                                                                                                awol = awol_manager;
                                                                                                                                                                 if (awol != 0) {
                                                                                                                                                                     awol->save_awol(frame.path_2);
                                                                                                                                                                 }
@@ -11555,7 +11540,7 @@ go_on:;
                                                                                                                                                                                 goto go_on_6;
                                                                                                                                                                             }
                                                                                                                                                                             screens.send_message_packet(frame.out, 21, second, -1);
-                                                                                                                                                                            injury = (Injury *)*(s32 *)&injury_manager;
+                                                                                                                                                                            injury = injury_manager;
                                                                                                                                                                             if (injury != 0) {
                                                                                                                                                                                 injury->save_injuries(frame.path_2);
                                                                                                                                                                             }
@@ -11646,7 +11631,7 @@ go_on:;
                                                                                                                                                                                                         goto go_on_6;
                                                                                                                                                                                                     }
                                                                                                                                                                                                     screens.send_message_packet(frame.out, 27, second, -1);
-                                                                                                                                                                                                    finance = (Finance *)*(s32 *)&finance_manager;
+                                                                                                                                                                                                    finance = finance_manager;
                                                                                                                                                                                                     if (finance != 0) {
                                                                                                                                                                                                         finance->save_finances(frame.path_2);
                                                                                                                                                                                                     }
@@ -11661,7 +11646,7 @@ go_on:;
                                                                                                                                                                                                             goto go_on_6;
                                                                                                                                                                                                         }
                                                                                                                                                                                                         screens.send_message_packet(frame.out, 28, second, -1);
-                                                                                                                                                                                                        transfer_manager = (TransferManager *)*(s32 *)&all_transfers;
+                                                                                                                                                                                                        transfer_manager = all_transfers;
                                                                                                                                                                                                         if (transfer_manager != 0) {
                                                                                                                                                                                                             transfer_manager->save_transfers(frame.path_2);
                                                                                                                                                                                                         }
@@ -11691,7 +11676,7 @@ go_on:;
                                                                                                                                                                                                                     goto go_on_6;
                                                                                                                                                                                                                 }
                                                                                                                                                                                                                 screens.send_message_packet(frame.out, 30, second, -1);
-                                                                                                                                                                                                                media = (Media *)*(s32 *)&media_manager;
+                                                                                                                                                                                                                media = media_manager;
                                                                                                                                                                                                                 if (media != 0) {
                                                                                                                                                                                                                     media->save_media_file(frame.path_2);
                                                                                                                                                                                                                 }
@@ -11706,7 +11691,7 @@ go_on:;
                                                                                                                                                                                                                         goto go_on_6;
                                                                                                                                                                                                                     }
                                                                                                                                                                                                                     screens.send_message_packet(frame.out, 31, second, -1);
-                                                                                                                                                                                                                    if (*(s32 *)&media_manager != 0) {
+                                                                                                                                                                                                                    if (media_manager != 0) {
                                                                                                                                                                                                                         ((FogOfWar *)*(s32 *)&fog_of_war)->save_fog_of_war(frame.path_2);
                                                                                                                                                                                                                     }
                                                                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
@@ -14706,14 +14691,11 @@ struct T {
 
 u32 resume_all_human_managers()
 {
-    s32 on_holiday;
-    s32 i;
     Person *manager;
     Person *person;
     Person *people;
-    s16 page;
-    on_holiday = 0;
-    for (i = 0; i < 16; i++) {
+    s32 on_holiday = 0;
+    for (s32 i = 0; i < 16; i++) {
         people = persons;
         person = &people[person_count - i - 1];
         manager = person;
@@ -14721,9 +14703,9 @@ u32 resume_all_human_managers()
             switch (strlen(human_managers->get_manager_text_buffer(manager)) + 1) {
             case 1:
                 if (is_network_game_requested == 0) {
-                    page = current_page;
+                    s16 page = current_page;
                     if (page_managers[page].field_0 == 0) {
-                        page_managers[page].field_0 = (s32)manager;
+                        page_managers[page].field_0 = (Row475202 *)manager;
                         password_callback = (u32)return_to_manager_screen;
                         resume_control_callback = (u32)end_manager_turn;
                         continue;
@@ -14927,8 +14909,8 @@ u32 count_human_managers(s32 waiting_only)
 u32 is_new_manager_page()
 {
     u32 index = (u32)(s32)current_page;
-    u32 pointer = page_managers[index].field_0;
-    if (pointer != 0 && *(u8 *)(pointer + 0x5fu) == 5) {
+    Row475202 *pointer = page_managers[index].field_0;
+    if (pointer != 0 && (u8)pointer->field_5f == 5) {
         return 1;
     }
     return 0;

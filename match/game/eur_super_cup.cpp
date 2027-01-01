@@ -51,7 +51,7 @@ s8 BrazilRules::is_transfer_blocked(Person *person, MatchFixture *offer)
         if (club_id_2 == ENGLISH_FA_CUP || club_id_2 == ENGLISH_LEAGUE_CUP) {
             player = person->player;
             if (player != 0) {
-                PlayerCompetitionTally *record = ((CompStats *)*(s32 *)(((s32 *)competition_objects)[club_id_2] + 8))->find_player_record(player);
+                PlayerCompetitionTally *record = ((League *)((s32 *)competition_objects)[club_id_2])->stats->find_player_record(player);
                 if (record != 0) {
                     club = person->club;
                     if (club != 0 && record->club_id != club->id) {
@@ -164,19 +164,19 @@ fn_0057a2f0::~fn_0057a2f0()
 {
     Cup *self = (Cup *)this;
     char *child;
-    u32 entrants_ptr = (u32)self->entrants;
+    CupTie *entrants_ptr = (CupTie *)self->entrants;
     if (entrants_ptr != 0) {
-        free_memory(entrants_ptr);
+        free_memory((s32)entrants_ptr);
     }
-    entrants_ptr = (u32)self->round_table;
+    entrants_ptr = (CupTie *)self->round_table;
     if (entrants_ptr != 0) {
-        free_memory(entrants_ptr);
+        free_memory((s32)entrants_ptr);
     }
     if (self->round_ties != 0) {
         for (s32 index = 0; index < self->round_count; index++) {
-            entrants_ptr = ((u32 *)self->round_ties)[index];
+            entrants_ptr = (CupTie *)((u32 *)self->round_ties)[index];
             if (entrants_ptr != 0) {
-                free_memory(entrants_ptr);
+                free_memory((s32)entrants_ptr);
             }
         }
         free_memory((u32)self->round_ties);

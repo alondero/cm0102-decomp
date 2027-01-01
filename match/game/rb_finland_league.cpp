@@ -14,7 +14,7 @@ void RbFinlandLeague::get_finnish_league_name(char *out, s32 size, s32 form)
 }
 
 // fn_007ddcc0 exact
-RbArgentina *RbArgentina::construct_france_rules(u32 input)
+RbArgentina *RbArgentina::construct_france_rules(League *input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
