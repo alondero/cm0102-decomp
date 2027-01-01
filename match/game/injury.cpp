@@ -1739,17 +1739,17 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, MatchFixture
             if (match != 0) {
                 count_2 = 0;
                 while (1) {
-                    favourite_staff = (s32)((Preferences *)match)->favourite_staff[0];
+                    favourite_staff = (s32)match->home_club;
                     value_13 = count_2 * 4;
                     if (*(s32 *)(favourite_staff + value_13 + 215) != (s32)player) {
-                        if (*(s32 *)((s32)((Preferences *)match)->favourite_staff[1] + value_13 + 215) != (s32)player) {
+                        if (*(s32 *)((s32)match->away_club + value_13 + 215) != (s32)player) {
                             count_2++;
                             if (count_2 >= 50) {
                                 favourite_staff = 0;
                                 break;
                             }
                         } else {
-                            favourite_staff = (s32)((Preferences *)match)->favourite_staff[1];
+                            favourite_staff = (s32)match->away_club;
                             break;
                         }
                     } else {
@@ -1944,12 +1944,12 @@ s8 Injury::send_injury_news(Person *player, s32 injury, s32 extra)
 {
     Club *club[30];
     Club *club_2;
-    Person *contract;
+    StaffContracts *contract;
     Club *club_3;
-    Person *contract_2;
+    StaffContracts *contract_2;
     Club *club_4;
     Club *club_5;
-    Person *contract_3;
+    StaffContracts *contract_3;
     s8 result;
     Player *player_2;
     Club *club_6;
@@ -2042,26 +2042,26 @@ s8 Injury::send_injury_news(Person *player, s32 injury, s32 extra)
                 result_2 = value_2;
                 if (value_2 != 0) {
                     news_manager->send_to_club((char *)&news, player->club);
-                    contract_2 = (Person *)contract_manager_2->find_contract(player);
+                    contract_2 = (StaffContracts *)contract_manager_2->find_contract(player);
                     result_2 = (s32)contract_2;
                     found_contract = (PersonContract *)contract_2;
                     if (contract_2 != 0) {
-                        club_3 = &clubs[(s32)contract_2->first_name];
+                        club_3 = &clubs[(s32)contract_2->club_index];
                         result_2 = (s32)club_3;
                         if (club_3 != 0) {
-                            contract = (Person *)contract_manager_2->find_contract(player);
+                            contract = (StaffContracts *)contract_manager_2->find_contract(player);
                             found_contract = (PersonContract *)contract;
                             if (contract != 0) {
-                                club_2 = &clubs[(s32)contract->first_name];
+                                club_2 = &clubs[(s32)contract->club_index];
                             } else {
                                 club_2 = 0;
                             }
                             result_2 = (s32)club_2;
                             if (club_2 != player->club) {
-                                contract_3 = (Person *)contract_manager_2->find_contract(player);
+                                contract_3 = (StaffContracts *)contract_manager_2->find_contract(player);
                                 found_contract = (PersonContract *)contract_3;
                                 if (contract_3 != 0) {
-                                    club_5 = &clubs[(s32)contract_3->first_name];
+                                    club_5 = &clubs[(s32)contract_3->club_index];
                                 } else {
                                     club_5 = 0;
                                 }

@@ -1893,29 +1893,29 @@ u32 is_match_simulated_quickly(MatchFixture *fixture)
     if (is_game_in_progress == 0) {
         return 1;
     }
-    home_human = (Person *)is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[0], 1, 1, 0, 0);
+    home_human = (Person *)is_managed_by_human((Club *)fixture->home_club, 1, 1, 0, 0);
     if (home_human == 0) {
-        away_human = (Person *)is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[1], 1, 1, home_human, (s32)home_human);
-        if (away_human == 0 && (get_linked_club((Club *)((Preferences *)fixture)->favourite_staff[0], away_human, 1) == 0 || is_managed_by_human(get_linked_club((Club *)((Preferences *)fixture)->favourite_staff[0], 0, 1), 1, 1, 0, 0) == 0) && (get_linked_club((Club *)((Preferences *)fixture)->favourite_staff[1], 0, 1) == 0 || is_managed_by_human(get_linked_club((Club *)((Preferences *)fixture)->favourite_staff[1], 0, 1), 1, 1, 0, 0) == 0) && fixture->fixture_type != FIFA_CLUB_WORLD_CHAMPIONSHIP && fixture->fixture_type != WORLD_CLUB_CUP && (fixture->fixture_type != WELSH_PREMIER_CUP || (s8)(nations[ENGLAND].league_selected & 2) == 0 && (s8)(nations[WALES].league_selected & 2) == 0)) {
+        away_human = (Person *)is_managed_by_human((Club *)fixture->away_club, 1, 1, home_human, (s32)home_human);
+        if (away_human == 0 && (get_linked_club((Club *)fixture->home_club, away_human, 1) == 0 || is_managed_by_human(get_linked_club((Club *)fixture->home_club, 0, 1), 1, 1, 0, 0) == 0) && (get_linked_club((Club *)fixture->away_club, 0, 1) == 0 || is_managed_by_human(get_linked_club((Club *)fixture->away_club, 0, 1), 1, 1, 0, 0) == 0) && fixture->fixture_type != FIFA_CLUB_WORLD_CHAMPIONSHIP && fixture->fixture_type != WORLD_CLUB_CUP && (fixture->fixture_type != WELSH_PREMIER_CUP || (s8)(nations[ENGLAND].league_selected & 2) == 0 && (s8)(nations[WALES].league_selected & 2) == 0)) {
             if (fixture->fixture_type == RESERVE) {
-                cup_human = (Person *)is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[0], 1, 1, 0, 0);
-                if (cup_human == 0 && is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[1], 1, 1, cup_human, (s32)cup_human) == 0) {
+                cup_human = (Person *)is_managed_by_human((Club *)fixture->home_club, 1, 1, 0, 0);
+                if (cup_human == 0 && is_managed_by_human((Club *)fixture->away_club, 1, 1, cup_human, (s32)cup_human) == 0) {
                     return ((ScoutManager *)*(s32 *)&scout_manager)->has_wanted_interest((Preferences *)fixture) == 0;
                 }
             }
             human_index = 0;
             while (human_index < 16) {
-                if ((s32)&persons[person_count] - human_index * 110 - 110 != 0 && persons[person_count - human_index - 1].classification == 1 && persons[person_count - human_index - 1].club != 0 && ((s32)persons[person_count - human_index - 1].club->division == *(s32 *)&((Preferences *)fixture)->favourite_staff[0]->ambition || (s32)persons[person_count - human_index - 1].club->division == *(s32 *)&((Preferences *)fixture)->favourite_staff[1]->ambition)) {
+                if ((s32)&persons[person_count] - human_index * 110 - 110 != 0 && persons[person_count - human_index - 1].classification == 1 && persons[person_count - human_index - 1].club != 0 && ((s32)persons[person_count - human_index - 1].club->division == (s32)fixture->home_club->division || (s32)persons[person_count - human_index - 1].club->division == (s32)fixture->away_club->division)) {
                     return 0;
                 }
                 human_index++;
             }
-            if (is_human_club((Club *)((Preferences *)fixture)->favourite_staff[1]) == 0 && friendly_manager->is_friendly_competition((Competition *)((Preferences *)fixture)->disliked_clubs[1]) != 0 || fixture->fixture_type == INTER_TOTO_CUP) {
-                if (*(s16 *)((s32)((Preferences *)fixture)->favourite_staff[1] + 128) + *(s16 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 128) > 0x2ee0) {
+            if (is_human_club((Club *)fixture->away_club) == 0 && friendly_manager->is_friendly_competition((Competition *)fixture->competition) != 0 || fixture->fixture_type == INTER_TOTO_CUP) {
+                if (*(s16 *)((s32)fixture->away_club + 128) + *(s16 *)((s32)fixture->home_club + 128) > 0x2ee0) {
                     goto done;
                 }
             } else {
-                nation_slot = get_competition_detail_level((Competition *)((Preferences *)fixture)->disliked_clubs[1], (Preferences *)fixture);
+                nation_slot = get_competition_detail_level((Competition *)fixture->competition, (Preferences *)fixture);
                 i_found = 0;
                 nation_index = 0;
                 while (nation_index < 35) {
@@ -1926,7 +1926,7 @@ u32 is_match_simulated_quickly(MatchFixture *fixture)
                     nation_index++;
                     i_found++;
                 }
-                if (nation_slot == 0 || nation_slot == 1 || (nation_slot == 3 || nation_slot == 4 || nation_slot == 5 || nation_slot == 7 || nation_slot == 6) && *(s32 *)((s32)((Preferences *)fixture)->disliked_clubs[1] + 89) != 0 && *(s8 *)((u32)g_00b67a58 + ((Continent *)*(s32 *)((s32)((Preferences *)fixture)->disliked_clubs[1] + 89))->id) != 0 || nation_slot > -1 && nation_season_table[nation_slot].nation != 0 && (s8)(nation_season_table[nation_slot].nation->league_selected & 2) != 0) {
+                if (nation_slot == 0 || nation_slot == 1 || (nation_slot == 3 || nation_slot == 4 || nation_slot == 5 || nation_slot == 7 || nation_slot == 6) && *(s32 *)((s32)fixture->competition + 89) != 0 && *(s8 *)((u32)g_00b67a58 + ((Continent *)*(s32 *)((s32)fixture->competition + 89))->id) != 0 || nation_slot > -1 && nation_season_table[nation_slot].nation != 0 && (s8)(nation_season_table[nation_slot].nation->league_selected & 2) != 0) {
                     return 0;
                 }
             }
@@ -2356,7 +2356,7 @@ void apply_match_incidents(MatchFixture *fixture)
                 break;
             }
             club = &clubs[incident->club_id];
-            if (((s32)club == (s32)((Preferences *)fixture)->favourite_staff[0] || (s32)club == (s32)((Preferences *)fixture)->favourite_staff[1]) && is_human_club(club) == 0) {
+            if (((s32)club == (s32)fixture->home_club || (s32)club == (s32)fixture->away_club) && is_human_club(club) == 0) {
                 incident_type = incident->incident_type;
                 if (incident_type == 130) {
                     media_manager->add_player_clash_news(&persons[incident->person_id], &persons[incident->field_15], fixture);

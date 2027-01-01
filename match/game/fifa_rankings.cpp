@@ -67,8 +67,8 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
     Continent *away_continent;
     Nation *away_nation;
     double weight_factor = 1.0;
-    home = (Club *)((Preferences *)match)->favourite_staff[0];
-    away = (Club *)((Preferences *)match)->favourite_staff[1];
+    home = (Club *)match->home_club;
+    away = (Club *)match->away_club;
     nation = home->nation;
     double number_2 = 0.0;
     if (nation != 0) {
@@ -77,7 +77,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
             away_nation = away->nation;
             if (away_nation != 0) {
                 away_continent = away_nation->continent;
-                if (away_continent != 0 && ((Preferences *)match)->disliked_clubs[1] != 0) {
+                if (away_continent != 0 && match->competition != 0) {
                     if (home_continent == away_continent) {
                         weight_factor = home_continent->field_be;
                     }
@@ -103,16 +103,16 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     } else {
                         away_goals = match->field_48;
                     }
-                    disliked_club_5 = (Competition *)((Preferences *)match)->disliked_clubs[1];
+                    disliked_club_5 = (Competition *)match->competition;
                     if (disliked_club_5->id == FIFA_WORLD_CUP) {
                         match_weight = 1.5;
                     } else {
                         if (get_competition_detail_level(disliked_club_5, 0) == 0) {
                             match_weight = 1.25;
                         } else {
-                            disliked_club_4 = (Competition *)((Preferences *)match)->disliked_clubs[1];
+                            disliked_club_4 = (Competition *)match->competition;
                             if (disliked_club_4->continent != 0 && ((T *)competition_manager)->fn_0076d940((s32)disliked_club_4) != 0) {
-                                s32 disliked_club_3 = ((Preferences *)match)->disliked_clubs[1]->id;
+                                s32 disliked_club_3 = match->competition->id;
                                 match_weight = 1.25;
                                 if (disliked_club_3 != FIFA_WORLD_CUP) {
                                     match_weight = 1.25;
@@ -120,10 +120,10 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                                         match_weight = 1.1;
                                     }
                                 }
-                            } else if (get_competition_detail_level((Competition *)((Preferences *)match)->disliked_clubs[1], 0) != 1) {
-                                disliked_club_2 = (Competition *)((Preferences *)match)->disliked_clubs[1];
+                            } else if (get_competition_detail_level((Competition *)match->competition, 0) != 1) {
+                                disliked_club_2 = (Competition *)match->competition;
                                 if (disliked_club_2->continent != 0 || ((T *)competition_manager)->fn_0076d940((s32)disliked_club_2) == 0) {
-                                    if (friendly_manager->is_friendly_club_valid((Competition *)((Preferences *)match)->disliked_clubs[1]) == 0) {
+                                    if (friendly_manager->is_friendly_club_valid((Competition *)match->competition) == 0) {
                                         REPORT_ERROR(fifa_rankings_source, 222);
                                         return;
                                     }
@@ -218,7 +218,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     if (away_goals > 5) {
                         away_goals = 5;
                     }
-                    disliked_club = (Block150 *)((Preferences *)match)->disliked_clubs[2];
+                    disliked_club = (Block150 *)match->stadium;
                     float home_factor = (number_5 * ((double)home_goals * 0.2)) * 0.3 + number_5;
                     float number = (number_2 * ((double)away_goals * 0.2)) * 0.3 + number_2;
                     if (disliked_club != 0) {

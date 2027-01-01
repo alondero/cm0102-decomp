@@ -285,13 +285,13 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
     city = 0;
     if (this->climates != 0 && this->climate_count != 0) {
         if (match != 0) {
-            venue_record = (Stadium *)((Preferences *)match)->disliked_clubs[2];
+            venue_record = (Stadium *)match->stadium;
             if (venue_record != 0) {
                 city = venue_record->city;
             }
         }
         if (city == 0) {
-            home_record = (Club *)((Preferences *)match)->favourite_staff[0];
+            home_record = (Club *)match->home_club;
             if (home_record != 0) {
                 stadium = home_record->stadium;
                 if (stadium != 0) {
@@ -583,27 +583,27 @@ namespace here {
 u32 Weather::get_postponement_reason(MatchFixture *match)
 {
     s32 result;
-    Preferences *game;
+    MatchFixture *game;
     s8 weather_code;
     Finance *balance;
     s32 roll;
     s8 finance_state;
     s32 home_club;
     s16 days_left;
-    game = (Preferences *)match;
-    result = (s32)game->disliked_clubs[2];
+    game = match;
+    result = (s32)game->stadium;
     if (result != 0 && *(s32 *)(result + 56) != 0 && *(s32 *)(result + 60) != 0) {
-        result = (s32)game->disliked_clubs[1];
+        result = (s32)game->competition;
         if (result != 0) {
-            result = (s32)game->favourite_staff[0];
+            result = (s32)game->home_club;
             if (*(s32 *)(result + 87) != 0) {
                 if (result != 0) {
                     result = here::fn_00669360(result);
                 } else {
                     result = 255;
                 }
-                home_club = (s32)game->favourite_staff[0];
-                if ((s32)game->disliked_clubs[1] == *(s32 *)(home_club + 87) && game->disliked_clubs[2]->short_name[20] == 0) {
+                home_club = (s32)game->home_club;
+                if ((s32)game->competition == *(s32 *)(home_club + 87) && ((Club *)game->stadium)->short_name[20] == 0) {
                     if ((s8)result >= 0 && (s8)result < 35) {
                         result = (s8)result * 72;
                         days_left = *(s16 *)((u32)&nation_season_end_dates + result);
@@ -642,19 +642,19 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                         weather_code = *(s8 *)((u8 *)&match + 2);
                         result = (u8)weather_code;
                         if (weather_code < 14 && weather_code >= 1) {
-                            result = (s32)game->disliked_clubs[2];
+                            result = (s32)game->stadium;
                             if (*(s8 *)(result + 77) == 0) {
                                 result = *(s32 *)(result + 60);
                                 if (result <= 0x4e20) {
                                     if (result > 0x30d4) {
                                         result = random_below(250);
                                     } else if (result > 0x1388) {
-                                        if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                        if (*(s8 *)((s32)game->home_club + 100) == 1) {
                                             result = random_below(150);
                                         } else {
                                             result = random_below(30);
                                         }
-                                    } else if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                    } else if (*(s8 *)((s32)game->home_club + 100) == 1) {
                                         result = random_below(50);
                                     } else {
                                         result = random_below(10);
@@ -667,12 +667,12 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                         }
                     } else {
                         if ((s8)((u32)result >> 8) == 8) {
-                            result = (s32)game->disliked_clubs[2];
+                            result = (s32)game->stadium;
                             if (*(s8 *)(result + 77) == 0) {
                                 result = *(s32 *)(result + 60);
                                 if (result <= 0x3a98) {
                                     if (result > 0x1d4c) {
-                                        if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                        if (*(s8 *)((s32)game->home_club + 100) == 1) {
                                             if (random_below(4) != 0) {
                                                 return 5;
                                             }
@@ -682,7 +682,7 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                                             }
                                             return 6;
                                         }
-                                    } else if (*(s8 *)((s32)game->favourite_staff[0] + 100) != 1) {
+                                    } else if (*(s8 *)((s32)game->home_club + 100) != 1) {
                                         result = random_below(25);
                                         if (result == 0) {
                                             result = random_below(3);
@@ -707,13 +707,13 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                             return 0;
                         }
                         if ((s8)result == 4) {
-                            if (game->disliked_clubs[2]->short_name[21] != 0) {
+                            if (((Club *)game->stadium)->short_name[21] != 0) {
                                 result = random_below(10);
                                 if (result != 0) {
                                     return 0;
                                 }
                             }
-                            if (*(s32 *)&game->disliked_clubs[2]->short_name[4] > 0x2710) {
+                            if (*(s32 *)&((Club *)game->stadium)->short_name[4] > 0x2710) {
                                 result = random_below(20);
                                 if (result == 0) {
                                     result = random_below(10);
@@ -730,13 +730,13 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                             result = random_below(8);
                             return result == 0 ? 0 : 5;
                         }
-                        if (game->disliked_clubs[2]->short_name[21] != 0) {
+                        if (((Club *)game->stadium)->short_name[21] != 0) {
                             result = random_below(20);
                             if (result != 0) {
                                 return 0;
                             }
                         }
-                        if (*(s32 *)&game->disliked_clubs[2]->short_name[4] > 0x2710) {
+                        if (*(s32 *)&((Club *)game->stadium)->short_name[4] > 0x2710) {
                             if (random_below(10) != 0) {
                                 return 5;
                             }

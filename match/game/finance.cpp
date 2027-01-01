@@ -3100,27 +3100,27 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
     if (ticket_price == 0) {
         return 0;
     }
-    if (((Preferences *)fixture)->favourite_staff[0] != 0) {
-        if (is_human_club((Club *)((Preferences *)fixture)->favourite_staff[0]) != 0) {
+    if (fixture->home_club != 0) {
+        if (is_human_club((Club *)fixture->home_club) != 0) {
             return 0;
         }
-        staff_row = row_of((s32)this, (s32)((Preferences *)fixture)->favourite_staff[0]);
+        staff_row = row_of((s32)this, (s32)fixture->home_club);
     }
-    if (fixture->field_3c != 0 && ((Preferences *)fixture)->disliked_clubs[1] != 0) {
-        takings = (*(s16 *)&((Preferences *)fixture)->disliked_clubs[1]->stadium + 8) * ticket_price;
+    if (fixture->field_3c != 0 && fixture->competition != 0) {
+        takings = (*(s16 *)&((Club *)fixture->competition)->stadium + 8) * ticket_price;
     } else {
-        if (((Preferences *)fixture)->disliked_clubs[1] == 0) {
-            favourite_staff = (s32)((Preferences *)fixture)->favourite_staff[0];
+        if (fixture->competition == 0) {
+            favourite_staff = (s32)fixture->home_club;
             attendance_factor = (float)(*(s16 *)(favourite_staff + 128) / 500);
             takings = (s32)((float)ticket_price * (attendance_factor * 0.5));
         } else {
-            s32 is_friendly_club_valid_2 = friendly_manager->is_friendly_club_valid((Competition *)((Preferences *)fixture)->disliked_clubs[1]);
-            favourite_staff = (s32)((Preferences *)fixture)->favourite_staff[0];
+            s32 is_friendly_club_valid_2 = friendly_manager->is_friendly_club_valid((Competition *)fixture->competition);
+            favourite_staff = (s32)fixture->home_club;
             if (is_friendly_club_valid_2 != 0) {
                 attendance_factor = (float)(*(s16 *)(favourite_staff + 128) / 500);
                 takings = (s32)((float)ticket_price * (attendance_factor * 0.5));
             } else {
-                if (*(s8 *)(favourite_staff + 100) != 1 && *(s8 *)((s32)((Preferences *)fixture)->favourite_staff[1] + 100) != 1) {
+                if (*(s8 *)(favourite_staff + 100) != 1 && *(s8 *)((s32)fixture->away_club + 100) != 1) {
                     ticket_units = *(s16 *)(favourite_staff + 128) / 500 + 3;
                 } else {
                     ticket_units = *(s16 *)(favourite_staff + 128) / 500 + 4;
@@ -3128,12 +3128,12 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
                 takings = ticket_units * ticket_price;
             }
         }
-        if (staff_row != 0 && *(s32 *)(favourite_staff + 87) == (s32)((Preferences *)fixture)->disliked_clubs[1]) {
+        if (staff_row != 0 && *(s32 *)(favourite_staff + 87) == (s32)fixture->competition) {
             takings = (s32)((double)takings - *(float *)(staff_row + 352) * (double)takings);
         }
     }
-    if (*(s32 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 83) != 0) {
-        development_level = ((Nation *)*(s32 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 83))->state_of_development;
+    if (*(s32 *)((s32)fixture->home_club + 83) != 0) {
+        development_level = ((Nation *)*(s32 *)((s32)fixture->home_club + 83))->state_of_development;
     } else {
         development_level = 3;
     }
@@ -3147,21 +3147,21 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
     case 1:
         ;
     }
-    if (*(s32 *)&((Preferences *)fixture)->favourite_staff[0]->ambition != 0 && ((Competition *)*(s32 *)&((Preferences *)fixture)->favourite_staff[0]->ambition)->id == ITALIAN_SERIE_A) {
+    if ((s32)fixture->home_club->division != 0 && ((Competition *)(s32)fixture->home_club->division)->id == ITALIAN_SERIE_A) {
         number = (float)takings * 1.25;
         takings = (s32)number;
-    } else if (((Preferences *)fixture)->favourite_staff[0]->id == CHELSEA) {
+    } else if (fixture->home_club->id == CHELSEA) {
         number = (float)takings * 1.5;
         takings = (s32)number;
     } else {
-        if (((Preferences *)fixture)->favourite_staff[0]->id != ARSENAL) {
-            if (((Preferences *)fixture)->favourite_staff[0]->id == EVERTON) {
+        if (fixture->home_club->id != ARSENAL) {
+            if (fixture->home_club->id == EVERTON) {
                 number = (float)takings * 0.75;
                 takings = (s32)number;
-            } else if (((Preferences *)fixture)->favourite_staff[0]->id == LIVERPOOL) {
+            } else if (fixture->home_club->id == LIVERPOOL) {
                 number = (float)takings * 0.9;
                 takings = (s32)number;
-            } else if (((Preferences *)fixture)->favourite_staff[0]->id == TOTTENHAM_HOTSPUR) {
+            } else if (fixture->home_club->id == TOTTENHAM_HOTSPUR) {
                 number = (float)takings * 1.3;
                 takings = (s32)number;
             }
@@ -3171,7 +3171,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
         }
     }
 
-    if (*(s32 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 83) != 0 && ((Nation *)*(s32 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 83))->id == GERMANY) {
+    if (*(s32 *)((s32)fixture->home_club + 83) != 0 && ((Nation *)*(s32 *)((s32)fixture->home_club + 83))->id == GERMANY) {
         takings = (s32)((float)takings * 1.2);
     }
     return takings;

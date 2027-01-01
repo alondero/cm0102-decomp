@@ -723,7 +723,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
     s32 person_id_2;
     s8 change_result;
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     s32 result;
     StaffContracts *contract_2;
     s8 year_of_birth;
@@ -838,10 +838,10 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
     Held6 held6;
     value_13 = 1;
     if (person != 0 && person->player != 0 && person->id < person_count) {
-        contract = (Person *)contract_manager_2->find_contract(person);
+        contract = (StaffContracts *)contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
-            club = &clubs[(s32)contract->first_name];
+            club = &clubs[(s32)contract->club_index];
             club_3 = club;
             if (club != 0) {
                 club_ptr = (s32)club_of(person);

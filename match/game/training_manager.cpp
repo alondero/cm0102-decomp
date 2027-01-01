@@ -1799,16 +1799,16 @@ TrainingManager *TrainingManager::get_player_schedule(Person *person)
 {
     Person *manager;
     Club *club;
-    Person *contract;
-    Person *contract_2;
+    StaffContracts *contract;
+    StaffContracts *contract_2;
     if (person != 0 && person->player != 0) {
-        contract_2 = (Person *)contract_manager_2->find_contract(person);
+        contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract_2;
-        if (contract_2 != 0 && &clubs[(s32)contract_2->first_name] != 0) {
-            contract = (Person *)contract_manager_2->find_contract(person);
+        if (contract_2 != 0 && &clubs[(s32)contract_2->club_index] != 0) {
+            contract = (StaffContracts *)contract_manager_2->find_contract(person);
             found_contract = (PersonContract *)contract;
             if (contract != 0) {
-                club = &clubs[(s32)contract->first_name];
+                club = &clubs[(s32)contract->club_index];
             } else {
                 club = 0;
             }

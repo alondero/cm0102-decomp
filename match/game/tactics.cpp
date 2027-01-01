@@ -546,15 +546,15 @@ u32 Tactics::record_formation_results(MatchFixture *match)
         REPORT_ERROR(tactics_source, 505);
         return 0;
     }
-    Club *home_club = (Club *)((Preferences *)match)->favourite_staff[0];
+    Club *home_club = (Club *)match->home_club;
     if (home_club == 0 || is_managed_by_human(home_club, 0, 1, 0, 0) == 0) {
-        Club *away_club = (Club *)((Preferences *)match)->favourite_staff[1];
+        Club *away_club = (Club *)match->away_club;
         if (away_club == 0 || is_managed_by_human(away_club, 0, 1, 0, 0) == 0) {
             do {
                 if (side == 0) {
-                    club = (Club *)((Preferences *)match)->favourite_staff[0];
+                    club = (Club *)match->home_club;
                 } else {
-                    club = (Club *)((Preferences *)match)->favourite_staff[1];
+                    club = (Club *)match->away_club;
                 }
                 if (club == 0) {
                     REPORT_ERROR(tactics_source, 522);

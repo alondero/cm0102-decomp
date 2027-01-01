@@ -13,9 +13,9 @@ u8 Weather::get_pitch_condition(MatchWeather *weather, MatchFixture *match)
     s8 temperature_two;
     s8 temperature;
     if (match != 0) {
-        ground = (Stadium *)((Preferences *)match)->disliked_clubs[2];
+        ground = (Stadium *)match->stadium;
         if (ground != 0 && ground->is_covered == 0) {
-            roll = ((u16)match->match_day + (s32)((Preferences *)match)->disliked_clubs[0] + (s32)((Preferences *)match)->favourite_clubs[2] + match->fixture_type) % 20;
+            roll = ((u16)match->match_day + (s32)match->field_10 + (s32)match->field_c + match->fixture_type) % 20;
             if (weather->field_1 == 5) {
                 temperature = weather->temperature;
                 if (temperature >= 1 && temperature < 29) {
@@ -179,12 +179,12 @@ void Weather::send_postponement_news(MatchFixture *match, s8 reason)
         *(Words2 *)text = *(Words2 *)&game_start_date;
         if (date_later((u32)text, (u32)&game_date) == 0) {
             Message message(2, 0);
-            ((NewsObject *)&message)->set_value(0, ((Preferences *)match)->favourite_staff[0]->id);
-            ((NewsObject *)&message)->set_value(1, ((Preferences *)match)->favourite_staff[1]->id);
-            ((NewsObject *)&message)->set_value(2, ((Preferences *)match)->disliked_clubs[1]->id);
+            ((NewsObject *)&message)->set_value(0, match->home_club->id);
+            ((NewsObject *)&message)->set_value(1, match->away_club->id);
+            ((NewsObject *)&message)->set_value(2, match->competition->id);
             ((NewsObject *)&message)->set_value(3, reason);
-            news_manager->send_to_club((char *)&message, (Club *)((Preferences *)match)->favourite_staff[0]);
-            news_manager->send_to_club((char *)&message, (Club *)((Preferences *)match)->favourite_staff[1]);
+            news_manager->send_to_club((char *)&message, (Club *)match->home_club);
+            news_manager->send_to_club((char *)&message, (Club *)match->away_club);
         }
     }
 }
@@ -232,12 +232,12 @@ void WelCup::send_postponement_news(Fixture *match, s8 reason)
         *(Words2 *)text = *(Words2 *)&game_start_date;
         if (date_later((u32)text, (u32)&game_date) == 0) {
             Message message(42, 0);
-            ((NewsObject *)&message)->set_value(0, ((Preferences *)match)->favourite_staff[0]->id);
-            ((NewsObject *)&message)->set_value(1, ((Preferences *)match)->favourite_staff[1]->id);
-            ((NewsObject *)&message)->set_value(2, ((Preferences *)match)->disliked_clubs[1]->id);
+            ((NewsObject *)&message)->set_value(0, match->home_club->id);
+            ((NewsObject *)&message)->set_value(1, match->away_club->id);
+            ((NewsObject *)&message)->set_value(2, match->competition->id);
             ((NewsObject *)&message)->set_value(3, reason);
-            news_manager->send_to_club((char *)&message, (Club *)((Preferences *)match)->favourite_staff[0]);
-            news_manager->send_to_club((char *)&message, (Club *)((Preferences *)match)->favourite_staff[1]);
+            news_manager->send_to_club((char *)&message, (Club *)match->home_club);
+            news_manager->send_to_club((char *)&message, (Club *)match->away_club);
         }
     }
 }

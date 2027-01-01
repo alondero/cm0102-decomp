@@ -5132,14 +5132,14 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
     MatchEng *match_eng;
     s8 kit_choice;
     s32 favourite_staff;
-    Preferences *fixture;
+    MatchFixture *fixture;
     Club *club_3;
     s32 favourite_staff_2;
-    Preferences *fixture_2;
+    MatchFixture *fixture_2;
     Club *club_4;
     s32 fixture_address;
     s32 favourite_staff_3;
-    Preferences *fixture_3;
+    MatchFixture *fixture_3;
     s8 kit_index_2;
     GlyphHinter *club_index;
     TacticsScreens2 *buffer;
@@ -5209,9 +5209,9 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
         if (match_eng != 0) {
             memcpy((s32 *)((s32)self + 3474), (s32 *)match_eng->fixture, 79);
             self->field_de1 = 1;
-            fixture_3 = (Preferences *)match_eng->fixture;
+            fixture_3 = match_eng->fixture;
             if (fixture_3 != 0) {
-                favourite_staff_3 = (s32)fixture_3->favourite_staff[0];
+                favourite_staff_3 = (s32)fixture_3->home_club;
             } else {
                 favourite_staff_3 = 0;
             }
@@ -5223,9 +5223,9 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
                 club_4 = *(s32 *)fixture_address != 0 ? (Club *)*(s32 *)(*(s32 *)fixture_address + 28) : 0;
             }
             self->opponent_club = club_4;
-            fixture_2 = (Preferences *)match_eng->fixture;
+            fixture_2 = match_eng->fixture;
             if (fixture_2 != 0) {
-                favourite_staff_2 = (s32)fixture_2->favourite_staff[0];
+                favourite_staff_2 = (s32)fixture_2->home_club;
             } else {
                 favourite_staff_2 = 0;
             }
@@ -5234,9 +5234,9 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
             } else {
                 self->team_side = 1;
             }
-            fixture = (Preferences *)match_eng->fixture;
+            fixture = match_eng->fixture;
             if (fixture != 0) {
-                favourite_staff = (s32)fixture->favourite_staff[0];
+                favourite_staff = (s32)fixture->home_club;
             } else {
                 favourite_staff = 0;
             }

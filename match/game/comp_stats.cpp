@@ -570,9 +570,9 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
     side = 0;
     while (side < 2) {
         if (side == 0) {
-            club_5 = (Club *)((Preferences *)match)->favourite_staff[0];
+            club_5 = (Club *)match->field_1c;
         } else {
-            club_5 = (Club *)((Preferences *)match)->favourite_staff[1];
+            club_5 = (Club *)match->field_20;
         }
         fill_match_record((MatchFixture *)match, club_5, (MatchRecordSummary *)&held0t1f);
         side_offset = side * 1573;
@@ -834,7 +834,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                 }
             }
             division_2 = club_5->division;
-            if (division_2 != 0 && (s32)((Preferences *)match)->disliked_clubs[1] == (s32)division_2) {
+            if (division_2 != 0 && (s32)match->field_14 == (s32)division_2) {
                 nation_2 = club_5->nation;
                 if (nation_2 != 0 && nation_2->league_selected != 0 && club_5->manager != 0) {
                     value_122 = record->field_55;
@@ -893,7 +893,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                 }
             }
             division = club_5->division;
-            if (division != 0 && (s32)((Preferences *)match)->disliked_clubs[1] == (s32)division) {
+            if (division != 0 && (s32)match->field_14 == (s32)division) {
                 nation = club_5->nation;
                 if (nation != 0 && nation->league_selected != 0 && club_5->manager != 0) {
                     value_115 = record->field_41;

@@ -2676,7 +2676,7 @@ void TransferManager::refuse_offer(Person *offer_ref, s32 mark_read, s32 reason)
     s8 status;
     s32 item_3;
     Club *selling_club;
-    Person *contract;
+    StaffContracts *contract;
     Club *clubs_2;
     LinkedList *exchange_list_2;
     Person *person;
@@ -2688,11 +2688,11 @@ void TransferManager::refuse_offer(Person *offer_ref, s32 mark_read, s32 reason)
     person_id_2 = (s32)offer->person_id;
     offer->status = 2;
     person = &persons[person_id_2];
-    contract = (Person *)contract_manager_2->find_contract(person);
+    contract = (StaffContracts *)contract_manager_2->find_contract(person);
     clubs_2 = clubs;
     found_contract = (PersonContract *)contract;
     if (contract != 0) {
-        selling_club = &clubs_2[(s32)contract->first_name];
+        selling_club = &clubs_2[(s32)contract->club_index];
     } else {
         selling_club = 0;
     }
@@ -3095,7 +3095,7 @@ void TransferManager::agree_offer(Person *offer_ref, s32 mark_read)
     s32 item_2;
     s32 *pointer;
     Club *selling_club;
-    Person *contract;
+    StaffContracts *contract;
     Club *clubs_2;
     Person *person;
     s32 blocked;
@@ -3111,11 +3111,11 @@ void TransferManager::agree_offer(Person *offer_ref, s32 mark_read)
         *(s8 *)(offer_ref->id + 46) = 3;
         pointer = (s32 *)offer_ref->id;
         person = &persons[pointer[3]];
-        contract = (Person *)contract_manager_2->find_contract(person);
+        contract = (StaffContracts *)contract_manager_2->find_contract(person);
         clubs_2 = clubs;
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
-            selling_club = &clubs_2[(s32)contract->first_name];
+            selling_club = &clubs_2[(s32)contract->club_index];
         } else {
             selling_club = 0;
         }
@@ -5269,7 +5269,7 @@ void TransferManager::reject_broken_offer(TransferOffer *offer, Club *club, s32 
     s32 linked_entry;
     s32 player_entry;
     Club *selling_club;
-    Person *contract;
+    StaffContracts *contract;
     Club *all_clubs;
     Club *player_index;
     Person *all_people;
@@ -5294,11 +5294,11 @@ void TransferManager::reject_broken_offer(TransferOffer *offer, Club *club, s32 
     ((T *)this)->fn_008c6db0((s32)offer);
     player_index = offer->person_id;
     all_people = persons;
-    contract = (Person *)contract_manager_2->find_contract(&all_people[(s32)player_index]);
+    contract = (StaffContracts *)contract_manager_2->find_contract(&all_people[(s32)player_index]);
     all_clubs = clubs;
     found_contract = (PersonContract *)contract;
     if (contract != 0) {
-        selling_club = &all_clubs[(s32)contract->first_name];
+        selling_club = &all_clubs[(s32)contract->club_index];
     } else {
         selling_club = 0;
     }
@@ -5358,7 +5358,7 @@ void TransferManager::withdraw_offers_by_club(Person *person)
 {
     TransferOffer *offer;
     Club *selling_club;
-    Person *contract;
+    StaffContracts *contract;
     Club *all_clubs;
     Person *all_people;
     List list;
@@ -5376,11 +5376,11 @@ void TransferManager::withdraw_offers_by_club(Person *person)
                 offer->status = 15;
                 offer->refusal_count = 3;
                 all_people = persons;
-                contract = (Person *)contract_manager_2->find_contract(&all_people[(s32)player_index]);
+                contract = (StaffContracts *)contract_manager_2->find_contract(&all_people[(s32)player_index]);
                 all_clubs = clubs;
                 found_contract = (PersonContract *)contract;
                 if (contract != 0) {
-                    selling_club = &all_clubs[(s32)contract->first_name];
+                    selling_club = &all_clubs[(s32)contract->club_index];
                 } else {
                     selling_club = 0;
                 }
@@ -5804,13 +5804,13 @@ u16 __stdcall fn_008c54c0(s32 offer)
 {
     Club *club_contract;
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     Person *person;
     person = &persons[(s32)((ContractOffer *)offer)->field_c];
-    contract = (Person *)contract_manager_2->find_contract(person);
+    contract = (StaffContracts *)contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract;
     if (contract != 0) {
-        club = &clubs[(s32)contract->first_name];
+        club = &clubs[(s32)contract->club_index];
     } else {
         club = 0;
     }
@@ -5888,11 +5888,11 @@ s8 TransferManager::get_status_for_reason(Person *person, s16 reason)
 {
     Club *club_contract;
     Club *club;
-    Person *contract;
-    contract = (Person *)contract_manager_2->find_contract(person);
+    StaffContracts *contract;
+    contract = (StaffContracts *)contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract;
     if (contract != 0) {
-        club = &clubs[(s32)contract->first_name];
+        club = &clubs[(s32)contract->club_index];
     } else {
         club = 0;
     }
@@ -6775,12 +6775,12 @@ u32 __stdcall fn_008c6db0(ContractOffer *offer)
     LinkedList *players_2;
     Club *other_contract;
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     Club *own_contract;
-    contract = (Person *)contract_manager_2->find_contract(&persons[(s32)offer->field_c]);
+    contract = (StaffContracts *)contract_manager_2->find_contract(&persons[(s32)offer->field_c]);
     found_contract = (PersonContract *)contract;
     if (contract != 0) {
-        club = &clubs[(s32)contract->first_name];
+        club = &clubs[(s32)contract->club_index];
     } else {
         club = 0;
     }
@@ -7073,7 +7073,7 @@ u32 TransferManager::prune_work_permits()
 s32 TransferManager::does_offer_need_permit(TransferOffer *offer)
 {
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     LinkedList *exchange_players;
     if (is_work_permit_needed(&persons[(s32)offer->person_id], &clubs[(s32)offer->buying_club_id], 0) != 0) {
         return 1;
@@ -7084,10 +7084,10 @@ s32 TransferManager::does_offer_need_permit(TransferOffer *offer)
         s32 entry = offer->exchange_list->next_item();
         if (entry != 0) {
             while (1) {
-                contract = (Person *)contract_manager_2->find_contract(&persons[(s32)offer->person_id]);
+                contract = (StaffContracts *)contract_manager_2->find_contract(&persons[(s32)offer->person_id]);
                 found_contract = (PersonContract *)contract;
                 if (contract != 0) {
-                    club = &clubs[(s32)contract->first_name];
+                    club = &clubs[(s32)contract->club_index];
                 } else {
                     club = 0;
                 }
@@ -7156,7 +7156,7 @@ struct T {
 u32 TransferManager::check_offer_work_permits(TransferOffer *offer, s32 quiet)
 {
     Club *selling_club;
-    Person *contract;
+    StaffContracts *contract;
     Person *member;
     Club *new_fee;
     char *item_ptr;
@@ -7165,17 +7165,17 @@ u32 TransferManager::check_offer_work_permits(TransferOffer *offer, s32 quiet)
     Club *buying_club;
     Person *person;
     Club *seller;
-    Person *old_contract;
+    StaffContracts *old_contract;
     Club *all_clubs;
     LinkedList *exchange_players;
     Person *player;
     Club *own_contract;
     person = &persons[(s32)offer->person_id];
     buying_club = &clubs[(s32)offer->buying_club_id];
-    contract = (Person *)contract_manager_2->find_contract(person);
+    contract = (StaffContracts *)contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract;
     if (contract != 0) {
-        selling_club = &clubs[(s32)contract->first_name];
+        selling_club = &clubs[(s32)contract->club_index];
     } else {
         selling_club = 0;
     }
@@ -7186,11 +7186,11 @@ u32 TransferManager::check_offer_work_permits(TransferOffer *offer, s32 quiet)
             offer->status = 16;
             ((T *)this)->fn_008c6db0((s32)offer);
             player = &persons[(s32)offer->person_id];
-            old_contract = (Person *)contract_manager_2->find_contract(player);
+            old_contract = (StaffContracts *)contract_manager_2->find_contract(player);
             all_clubs = clubs;
             found_contract = (PersonContract *)old_contract;
             if (old_contract != 0) {
-                seller = &all_clubs[(s32)old_contract->first_name];
+                seller = &all_clubs[(s32)old_contract->club_index];
             } else {
                 seller = 0;
             }
@@ -8414,8 +8414,8 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
     s32 value_39;
     Player *player_3;
     Club *club_3;
-    Person *contract_2;
-    Person *contract_3;
+    StaffContracts *contract_2;
+    StaffContracts *contract_3;
     s32 left;
     Club *linked_club;
     Person **squad;
@@ -8606,10 +8606,10 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
     if (contract_manager_2->find_second_contract(person) != 0) {
         if (club != person->club && get_linked_club(club, 0, 1) != person->club) {
             contract_manager_2->end_loan_spell(person);
-            contract_3 = (Person *)contract_manager_2->find_contract(person);
+            contract_3 = (StaffContracts *)contract_manager_2->find_contract(person);
             found_contract = (PersonContract *)contract_3;
             if (contract_3 != 0) {
-                club_3 = &clubs[(s32)contract_3->first_name];
+                club_3 = &clubs[(s32)contract_3->club_index];
             } else {
                 club_3 = 0;
             }
@@ -8655,10 +8655,10 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
             value_39 = 0;
             goto go_on_4;
         }
-        contract_2 = (Person *)contract_manager_2->find_contract(person);
+        contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract_2;
         if (contract_2 != 0) {
-            club_3 = &clubs[(s32)contract_2->first_name];
+            club_3 = &clubs[(s32)contract_2->club_index];
         } else {
             club_3 = 0;
         }
@@ -10661,7 +10661,7 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
     LinkedList *offers;
     LinkedList *second_contract;
     s8 club_job_2;
-    Person *contract;
+    StaffContracts *contract;
     double limit;
     double number;
     s8 managers;
@@ -10911,9 +10911,9 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
                     for (count_11 = 50; count_11 != 0; squad++, count_11--) {
                         person = *squad;
                         if (person != 0 && person->id < person_count && contract_manager_2->find_second_contract(person) == 0) {
-                            contract = (Person *)contract_manager_2->find_contract(person);
+                            contract = (StaffContracts *)contract_manager_2->find_contract(person);
                             if (contract != 0) {
-                                club_job_2 = contract->club_job;
+                                club_job_2 = contract->happiness;
                                 number = ((double)club_job_2 + 100.0) * (double)person->value;
                                 if (number < limit && club_job_2 <= 0) {
                                     if (club_is_5(person) == 0) {
@@ -12305,12 +12305,12 @@ u32 TransferManager::get_squad_rules(MatchFixture *match, PersonName *out_rules,
     s8 foreign_limit;
     s8 under_limit;
     TransferRules **rule_slot;
-    Preferences *prefs;
+    MatchFixture *prefs;
     s32 i;
     s8 area_kind;
     TransferRules *rule;
     rules = out_rules;
-    prefs = (Preferences *)match;
+    prefs = match;
     memset((s32 *)rules, -1, 42);
     if (prefs != 0) {
         offer_rule_area = ((T *)this)->get_offer_rule_area((s32)prefs, (u32)&out_rules, (u32)&rule_nation, (u32)&match);
@@ -14075,7 +14075,7 @@ s8 T::collect_clubs_for_person(Person *person, s32 mask, s32 out_clubs, s8 max_c
     Person *contract_3;
     Person *own_contract;
     s32 item;
-    Person *contract_4;
+    StaffContracts *contract_4;
     Club *club_3;
     count = 0;
     List list;
@@ -14083,11 +14083,11 @@ s8 T::collect_clubs_for_person(Person *person, s32 mask, s32 out_clubs, s8 max_c
         if (club_of(person) != 0) {
             club_3 = club_of(person);
             if (((T *)news_manager)->fn_007875e0((s32)club_3) != 0) {
-                contract_4 = (Person *)contract_manager_2->find_contract(person);
+                contract_4 = (StaffContracts *)contract_manager_2->find_contract(person);
                 found_contract = (PersonContract *)contract_4;
                 if (contract_4 != 0) {
                     count = 1;
-                    *(s32 *)out_clubs = (s32)&clubs[(s32)contract_4->first_name];
+                    *(s32 *)out_clubs = (s32)&clubs[(s32)contract_4->club_index];
                 } else {
                     count = 1;
                     *(s32 *)out_clubs = 0;
@@ -17483,7 +17483,7 @@ char *TransferManager::compose_transfer_news(NewsObject2 *news, s32 full_text, C
 PersonContract *TransferManager::post_sell_on_fee_news(MatchDay *clause, s32 amount, TransferOffer *offer, s32 has_offer)
 {
     Club *own_club;
-    Person *contract;
+    StaffContracts *contract;
     Person *person;
     person = &persons[clause->field_9];
     Message news(4007, 0);
@@ -17508,10 +17508,10 @@ PersonContract *TransferManager::post_sell_on_fee_news(MatchDay *clause, s32 amo
         if (contract_2 == 0) {
             return contract_2;
         }
-        contract = (Person *)contract_manager_2->find_contract(person);
+        contract = (StaffContracts *)contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
-            own_club = &clubs[(s32)contract->first_name];
+            own_club = &clubs[(s32)contract->club_index];
         } else {
             own_club = 0;
         }
@@ -17606,13 +17606,13 @@ void TransferManager::post_clause_payment_news(BonusClause *input, u32 value_arg
 {
     TransferManager *unused_this = this;
     Person *record;
-    Person *result;
+    StaffContracts *result;
     Club *target;
     if (skip_arg == 0u) {
         u32 index = load_word((u32)input);
         record = &persons[index];
         u32 receiver = (u32)contract_manager_2;
-        result = (Person *)((ContractManager *)receiver)->find_contract(record);
+        result = (StaffContracts *)((ContractManager *)receiver)->find_contract(record);
         found_contract = (PersonContract *)result;
         if (lookup_address((u32)result) != 0u) {
             Message o_message(0xfa6u, 0u);
@@ -19517,7 +19517,7 @@ void TransferManager::post_loan_offer_news(TransferOffer *offer, StaffContracts 
 {
     char clubs_2[120];
     Club **club_slot;
-    Person *contract;
+    StaffContracts *contract;
     Person *person;
     person = &persons[(s32)offer->person_id];
     s8 club_count_2 = collect_interested_clubs(offer, 46, (u32)clubs_2, 30);
@@ -19536,11 +19536,11 @@ void TransferManager::post_loan_offer_news(TransferOffer *offer, StaffContracts 
         ((NewsObject *)&news)->set_value(9, offer->status);
         ((NewsObject *)&news)->set_value(10, loan_terms->expiry_date);
         ((NewsObject *)&news)->set_value(11, loan_terms->expiry_year);
-        contract = (Person *)contract_manager_2->find_contract(person);
+        contract = (StaffContracts *)contract_manager_2->find_contract(person);
         if (contract == 0) {
             REPORT_ERROR(transfer_manager_source, 0x5e4c);
         } else {
-            ((NewsObject *)&news)->set_value(12, (s32)contract->common_name);
+            ((NewsObject *)&news)->set_value(12, (s32)contract->wage);
             if (club_count_2 > 0) {
                 club_slot = (Club **)clubs_2;
                 s32 left = club_count_2;

@@ -2757,12 +2757,12 @@ __forceinline void add(T *self, s32 record, s32 message)
 void StaffRecords::record_contract_expiry(Person *person)
 {
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     Person *manager;
     Held0t38 history_record;
-    contract = (Person *)contract_manager_2->find_contract(person);
+    contract = (StaffContracts *)contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract;
-    club = contract != 0 ? &clubs[(s32)contract->first_name] : 0;
+    club = contract != 0 ? &clubs[(s32)contract->club_index] : 0;
     {
         if (club != 0) {
             manager = club->manager;

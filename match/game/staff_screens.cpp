@@ -2081,7 +2081,7 @@ void draw_player_comparison()
     s8 *player_2;
     s8 v25;
     Club *club_2;
-    Person *contract;
+    StaffContracts *contract;
     char *short_name_2;
     u8 v29;
     u8 v30;
@@ -3683,10 +3683,10 @@ void draw_player_comparison()
                             if (*(s8 *)((u32)comparison_attribute_values + *(s32 *)&frame.text_18[4]) == -5) {
                                 ((Display *)page_displays[current_page].display)->draw_text_box(1, 558, 0, 780, 0, 0, v6, 2, 0, 0, 12, 2, light_grey_colour, 0, 0, 0, 0, v7);
                                 if (contract_manager_2->find_second_contract(person_3) != 0) {
-                                    contract = (Person *)contract_manager_2->find_contract(person_3);
+                                    contract = (StaffContracts *)contract_manager_2->find_contract(person_3);
                                     found_contract = (PersonContract *)contract;
                                     if (contract != 0) {
-                                        club_2 = &clubs[(s32)contract->first_name];
+                                        club_2 = &clubs[(s32)contract->club_index];
                                         if (club_2 != 0) {
                                             short_name_2 = club_2->short_name;
                                             format_text(text_buffer, player_comparison_text_28, club_2->short_name_gender, club_2->short_name_gender, short_name_2);
@@ -3992,7 +3992,7 @@ void draw_profile_tab(s32 top, s32 bottom)
     Player *player_2;
     s8 right_foot;
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     char *short_name;
     u8 visible_rows;
     u8 value_24;
@@ -4298,10 +4298,10 @@ void draw_profile_tab(s32 top, s32 bottom)
                 if (*(s8 *)*(s32 *)(*(u8 (*)[8])(s32)&whole_frame[1] + 4) == -5) {
                     ((Display *)page_displays[current_page].display)->draw_text_box(1, 558, 0, 780, 0, 0, row_4, 2, 0, 0, 12, 2, light_grey_colour, 0, 0, 0, 0, table_5);
                     if (contract_manager_2->find_second_contract(player) != 0) {
-                        contract = (Person *)contract_manager_2->find_contract(player);
+                        contract = (StaffContracts *)contract_manager_2->find_contract(player);
                         found_contract = (PersonContract *)contract;
                         if (contract != 0) {
-                            club = &clubs[(s32)contract->first_name];
+                            club = &clubs[(s32)contract->club_index];
                             if (club != 0) {
                                 short_name = club->short_name;
                                 format_text(text_buffer, player_comparison_text_28, club->short_name_gender, club->short_name_gender, short_name);

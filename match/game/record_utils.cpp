@@ -38,9 +38,9 @@ s32 fill_match_record(MatchFixture *fixture, Club *club, MatchRecordSummary *rec
     record->field_e = fixture->field_30;
     record->venue = get_home_side_choice(club, (Preferences *)fixture);
     record->club_id = club->id;
-    record->field_1b = ((Preferences *)fixture)->favourite_clubs[1];
-    if ((s32)club == (s32)((Preferences *)fixture)->favourite_staff[0]) {
-        record->opponent_club = ((Preferences *)fixture)->disliked_clubs[0];
+    record->field_1b = fixture->field_8;
+    if ((s32)club == (s32)fixture->home_club) {
+        record->opponent_club = fixture->field_10;
         s8 home_goals = fixture->field_47;
         if (home_goals > -1) {
             record->goals_for = home_goals;
@@ -50,7 +50,7 @@ s32 fill_match_record(MatchFixture *fixture, Club *club, MatchRecordSummary *rec
             record->goals_against = fixture->away_goals;
         }
     } else {
-        record->opponent_club = ((Preferences *)fixture)->favourite_clubs[2];
+        record->opponent_club = fixture->field_c;
         s8 away_goals = fixture->field_48;
         if (away_goals > -1) {
             record->goals_for = away_goals;

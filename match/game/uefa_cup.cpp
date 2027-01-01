@@ -28,7 +28,7 @@ void UefaCup::set_registration_limits(s32 club, SquadLimits *limits)
 s32 ItalyRules::check_loan_deadline_uefa_cup(s32 unused_value, Person *person, char *message, s32 reason)
 {
     char out[100];
-    Person *contract;
+    StaffContracts *contract;
     if (is_window_open(&game_date, 0) == 0) {
         if (message != 0) {
             get_nation_adjective(this->nation, out, 100, 2);
@@ -39,7 +39,7 @@ s32 ItalyRules::check_loan_deadline_uefa_cup(s32 unused_value, Person *person, c
         }
         return 0;
     }
-    contract = (Person *)contract_manager_2->find_contract(person);
+    contract = (StaffContracts *)contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract;
     return 1;
 }

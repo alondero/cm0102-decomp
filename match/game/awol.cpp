@@ -639,11 +639,11 @@ void Awol::return_from_awol(Person *person)
 // fn_00419710 exact
 void Awol::end_awol_record(s32 record)
 {
-    Person *contract;
+    StaffContracts *contract;
     if (record != 0 && *(s8 *)((s32)this->person_flags + *(s32 *)record) != 0) {
-        contract = (Person *)contract_manager_2->find_contract(&persons[*(s32 *)record]);
+        contract = (StaffContracts *)contract_manager_2->find_contract(&persons[*(s32 *)record]);
         found_contract = (PersonContract *)contract;
-        if (contract != 0 && &clubs[(s32)contract->first_name] != 0) {
+        if (contract != 0 && &clubs[(s32)contract->club_index] != 0) {
             post_awol_news(&persons[*(s32 *)record], persons[*(s32 *)record].club, 0, -1);
         }
         if ((s8)(*(s8 *)((s32)this->person_flags + *(s32 *)record) | 1) != 0) {

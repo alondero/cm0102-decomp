@@ -3943,21 +3943,21 @@ s32 read_control_value(BytecodeInterpreter *context, s32 entry_index)
 void read_stretched_value(BytecodeInterpreter *context, s32 entry_index)
 {
     TeamAward *ratio;
-    Finance *font;
+    GraphicsState *font;
     s16 y_part = context->projection_vector_y;
-    font = (Finance *)context->field_28;
+    font = context->field_28;
     s16 x_part = context->projection_vector_x;
     if (y_part != 0) {
         if (x_part != 0) {
-            s32 y_square = multiply_by_fraction(font->field_bc, y_part * y_part + 0x2000 >> 14);
-            ratio = (TeamAward *)(multiply_by_fraction(font->field_b8, x_part * x_part + 0x2000 >> 14) + y_square);
+            s32 y_square = multiply_by_fraction(font->y_stretch, y_part * y_part + 0x2000 >> 14);
+            ratio = (TeamAward *)(multiply_by_fraction(font->x_stretch, x_part * x_part + 0x2000 >> 14) + y_square);
         } else {
-            ratio = font->field_bc;
+            ratio = font->y_stretch;
         }
     } else {
-        ratio = font->field_b8;
+        ratio = font->x_stretch;
     }
-    multiply_fixed(((s32 *)((Finance *)context->field_28)->club_id)[entry_index], (s32)ratio);
+    multiply_fixed(((s32 *)context->field_28->control_values)[entry_index], (s32)ratio);
 }
 
 // fn_00937350 exact
@@ -3973,18 +3973,18 @@ namespace here {
 
 s32 get_stretched_pixels_per_em(BytecodeInterpreter *context)
 {
-    Finance *font;
+    GraphicsState *font;
     s16 y_part = context->projection_vector_y;
-    font = (Finance *)context->field_28;
+    font = context->field_28;
     s16 x_part = context->projection_vector_x;
     if (y_part != 0) {
         if (x_part != 0) {
-            s32 y_square = here::fn_009447e0((s32)font->field_bc, (s16)(y_part * y_part + 0x2000 >> 14));
-            return multiply_fixed((s32)((Finance *)context->field_28)->field_60, here::fn_009447e0((s32)font->field_b8, (s16)(x_part * x_part + 0x2000 >> 14)) + y_square);
+            s32 y_square = here::fn_009447e0((s32)font->y_stretch, (s16)(y_part * y_part + 0x2000 >> 14));
+            return multiply_fixed((s32)context->field_28->field_60, here::fn_009447e0((s32)font->x_stretch, (s16)(x_part * x_part + 0x2000 >> 14)) + y_square);
         }
-        return multiply_fixed((s32)((Finance *)context->field_28)->field_60, (s32)font->field_bc);
+        return multiply_fixed((s32)context->field_28->field_60, (s32)font->y_stretch);
     }
-    return multiply_fixed((s32)((Finance *)context->field_28)->field_60, (s32)font->field_b8);
+    return multiply_fixed((s32)context->field_28->field_60, (s32)font->x_stretch);
 }
 
 // fn_00937410 exact
@@ -7777,8 +7777,8 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
             s32 count_6 = frame.count;
             *(s16 *)((s32)metrics + 60) = ((s16 *)club)[frame.count_2 >> 1];
             *(s16 *)((s32)metrics + 84) = ((s16 *)frame.values)[count_6 >> 1];
-            check_guarded_memory((Finance *)((Finance *)font)->field_5c, club);
-            finance = (Finance *)((Finance *)font)->field_5c;
+            check_guarded_memory((Finance *)font->memory_pool, club);
+            finance = (Finance *)font->memory_pool;
             value_4 = 0;
             frame.values_2 = 0;
             check_guarded_memory(finance, (Club *)frame.values);
@@ -7818,10 +7818,10 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
                     s32 y_total = frame.count;
                     first[sample_count] = ((s16 *)x_list)[frame.count_2 >> 1];
                     sample_count++;
-                    memory = (Finance *)((Finance *)font)->field_5c;
+                    memory = (Finance *)font->memory_pool;
                     second[sample_count - 1] = ((s16 *)frame.values)[y_total >> 1];
                     check_guarded_memory(memory, x_list);
-                    other_memory = (Finance *)((Finance *)font)->field_5c;
+                    other_memory = (Finance *)font->memory_pool;
                     frame.values_2 = 0;
                     check_guarded_memory(other_memory, (Club *)frame.values);
                     frame.values = 0;
@@ -14114,7 +14114,7 @@ void get_line_metrics(FontFace *font, LineMetrics *out_horizontal, LineMetrics *
 // fn_00943ec0 exact
 void destroy_character_map(FontFace *font, u32 value)
 {
-    CharacterMap *char_map = (CharacterMap *)((Finance *)font)->field_28;
+    CharacterMap *char_map = (CharacterMap *)font->character_map;
     if (char_map != 0) {
         s32 i = 0;
         if (char_map->field_6 > 0) {
@@ -14126,10 +14126,10 @@ void destroy_character_map(FontFace *font, u32 value)
         check_guarded_memory((Finance *)char_map->field_0, (Club *)char_map->field_8);
         check_guarded_memory((Finance *)char_map->field_0, (Club *)char_map->field_c);
         check_guarded_memory((Finance *)char_map->field_0, (Club *)char_map);
-        ((Finance *)font)->field_28 = 0;
+        font->character_map = 0;
         return;
     }
-    ((Finance *)font)->field_28 = 0;
+    font->character_map = 0;
 }
 
 // fn_00943f30 exact

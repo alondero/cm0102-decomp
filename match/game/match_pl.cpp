@@ -4821,9 +4821,9 @@ u8 MatchPl::attempt_first_touch_action(s16 difficulty, s32 ball_height, float pr
                                     }
                                     if (*(s32 *)(value_19 + 83) != 0) {
                                         if (team_side_14 == 0) {
-                                            favourite_staff = (s32)((Preferences *)match_engine_5->fixture)->favourite_staff[1];
+                                            favourite_staff = (s32)match_engine_5->fixture->away_club;
                                         } else {
-                                            favourite_staff = (s32)((Preferences *)match_engine_5->fixture)->favourite_staff[0];
+                                            favourite_staff = (s32)match_engine_5->fixture->home_club;
                                         }
                                         if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
                                             ((T *)match_engine_5->commentary)->add_match_event(0x20f5, (s32)match_engine_5, 0, 0, -1, -1, 0);
@@ -19115,9 +19115,9 @@ u8 MatchPl::attempt_aerial_challenge(s16 difficulty, float pressure, s8 assist_t
                                     }
                                     if (*(s32 *)(value_9 + 83) != 0) {
                                         if (team_side_8 == 0) {
-                                            favourite_staff = (s32)((Preferences *)match_engine_4->fixture)->favourite_staff[1];
+                                            favourite_staff = (s32)match_engine_4->fixture->away_club;
                                         } else {
-                                            favourite_staff = (s32)((Preferences *)match_engine_4->fixture)->favourite_staff[0];
+                                            favourite_staff = (s32)match_engine_4->fixture->home_club;
                                         }
                                         if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
                                             ((T *)match_engine_4->commentary)->add_match_event(0x20f5, (s32)match_engine_4, 0, 0, -1, -1, 0);
@@ -19591,9 +19591,9 @@ void MatchPl::dribble_ball(s8 is_burst)
                                 }
                                 if (*(s32 *)(value_49 + 83) != 0) {
                                     if (team_side_4 != 0) {
-                                        favourite_staff = (s32)((Preferences *)match_eng_4->fixture)->favourite_staff[1];
+                                        favourite_staff = (s32)match_eng_4->fixture->away_club;
                                     } else {
-                                        favourite_staff = (s32)((Preferences *)match_eng_4->fixture)->favourite_staff[0];
+                                        favourite_staff = (s32)match_eng_4->fixture->home_club;
                                     }
                                     if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
                                         ((T *)match_eng_4->commentary)->add_match_event(0x20f5, (s32)match_eng_4, 0, 0, -1, -1, 0);

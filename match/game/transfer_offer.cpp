@@ -2797,9 +2797,9 @@ struct T {
 s8 BrazilRules::get_signing_block_reason(Person *person, MatchFixture *offer)
 {
     s32 favourite_staff;
-    Person *contract;
+    StaffContracts *contract;
     Person *favourite_staff_2;
-    Person *contract_2;
+    StaffContracts *contract_2;
     s8 *loan;
     Club *disliked_club;
     if (this->field_15 == 0 && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)((Preferences *)offer)->disliked_clubs[1]) == 0 && friendly_manager->is_friendly_club_valid((Competition *)((Preferences *)offer)->disliked_clubs[1]) == 0 && contract_manager_2->find_contract(person) != 0 && ((Bits0_6 *)&((Person *)contract_manager_2->find_contract(person))->nation_contract_expires.leap)->field == 5) {
@@ -2816,18 +2816,18 @@ s8 BrazilRules::get_signing_block_reason(Person *person, MatchFixture *offer)
                 }
             }
             if (loan[29] == 0) {
-                contract_2 = (Person *)contract_manager_2->find_contract(person);
+                contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
                 found_contract = (PersonContract *)contract_2;
                 if (contract_2 != 0) {
-                    favourite_staff_2 = (Person *)&clubs[(s32)contract_2->first_name];
+                    favourite_staff_2 = (Person *)&clubs[(s32)contract_2->club_index];
                 } else {
                     favourite_staff_2 = 0;
                 }
                 if (((Preferences *)offer)->favourite_staff[0] != favourite_staff_2) {
-                    contract = (Person *)contract_manager_2->find_contract(person);
+                    contract = (StaffContracts *)contract_manager_2->find_contract(person);
                     found_contract = (PersonContract *)contract;
                     if (contract != 0) {
-                        favourite_staff = (s32)&clubs[(s32)contract->first_name];
+                        favourite_staff = (s32)&clubs[(s32)contract->club_index];
                     } else {
                         favourite_staff = 0;
                     }

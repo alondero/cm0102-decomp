@@ -62,7 +62,7 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
     s32 period_end_clock_2;
     s32 value_34;
     Club *disliked_club;
-    Preferences *preferences_2;
+    MatchFixture *preferences_2;
     s8 match_period_2;
     if (team >= 0) {
         if (team <= 1) {
@@ -87,9 +87,9 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
                                     event_id = -event_id_2;
                                 }
                             }
-                            preferences_2 = (Preferences *)((MatchEng *)engine)->fixture;
+                            preferences_2 = (MatchFixture *)((MatchEng *)engine)->fixture;
                             if (preferences_2 != 0) {
-                                disliked_club = preferences_2->disliked_clubs[2];
+                                disliked_club = (Club *)preferences_2->stadium;
                                 if (disliked_club == 0 || disliked_club->short_name[20] == 0) {
                                     event_id = ((T *)self)->pick_event_variant((u32)event_record, *(s32 *)&((MatchEng *)engine)->weather_conditions, ((MatchEng *)engine)->pitch_condition);
                                 }

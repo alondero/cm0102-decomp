@@ -1303,17 +1303,17 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
         value_index = flag_slot + 1;
         ((T *)&news)->set_value(flag_slot, 1);
         Held0t20 match_summary;
-        if (is_human_club((Club *)((Preferences *)fixture)->favourite_staff[0]) != 0) {
+        if (is_human_club((Club *)fixture->home_club) != 0) {
             s32 national_job_nation = (s32)person->national_job_nation;
             result = national_job_nation;
-            if (national_job_nation != (s32)((Preferences *)fixture)->favourite_staff[0] && national_job_nation != (s32)((Preferences *)fixture)->favourite_staff[1]) {
+            if (national_job_nation != (s32)fixture->home_club && national_job_nation != (s32)fixture->away_club) {
                 return result;
             }
             fill_match_record(fixture, (Club *)national_job_nation, (MatchRecordSummary *)&match_summary);
         } else {
             Club *club_3 = person->club;
             result = (s32)club_3;
-            if ((s32)club_3 != (s32)((Preferences *)fixture)->favourite_staff[0] && (s32)club_3 != (s32)((Preferences *)fixture)->favourite_staff[1]) {
+            if ((s32)club_3 != (s32)fixture->home_club && (s32)club_3 != (s32)fixture->away_club) {
                 return result;
             }
             fill_match_record(fixture, club_3, (MatchRecordSummary *)&match_summary);
@@ -2685,8 +2685,8 @@ void Discipline::record_match_discipline(MatchFixture *fixture, char *match_reco
             }
         }
     }
-    if (friendly_manager->is_friendly_club_valid((Competition *)((Preferences *)fixture)->disliked_clubs[1]) != 0 || fixture->fixture_type == RESERVE) {
-        Competition *ambition = (Competition *)*(s32 *)&((Preferences *)fixture)->favourite_staff[0]->ambition;
+    if (friendly_manager->is_friendly_club_valid((Competition *)fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
+        Competition *ambition = (Competition *)(s32)fixture->home_club->division;
         if (ambition != 0) {
             s32 competition_record = ((s32 *)competition_objects)[ambition->id];
             if (competition_record != 0) {
@@ -2699,7 +2699,7 @@ void Discipline::record_match_discipline(MatchFixture *fixture, char *match_reco
                 }
             }
         }
-        Competition *ambition_2 = (Competition *)*(s32 *)&((Preferences *)fixture)->favourite_staff[1]->ambition;
+        Competition *ambition_2 = (Competition *)(s32)fixture->away_club->division;
         if (ambition_2 != 0) {
             s32 competition_record_2 = ((s32 *)competition_objects)[ambition_2->id];
             if (competition_record_2 != 0) {

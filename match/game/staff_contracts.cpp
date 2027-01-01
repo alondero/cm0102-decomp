@@ -178,9 +178,9 @@ void StaffContracts::set_loan_contract(Person *person, Club *club, Date *end_dat
     } frame;
     StaffContracts *self = this;
     Nation *nation;
-    Person *current;
+    StaffContracts *current;
     Club *club_2;
-    current = (Person *)contract_manager_2->find_contract(person);
+    current = (StaffContracts *)contract_manager_2->find_contract(person);
     if (current == 0) {
         REPORT_ERROR(staff_contracts_source, 245);
         return;
@@ -189,7 +189,7 @@ void StaffContracts::set_loan_contract(Person *person, Club *club, Date *end_dat
     club_2 = (Club *)club->id;
     self->field_8 = 0;
     self->club_index = club_2;
-    self->wage = (s32)current->common_name * wage_percent / 100;
+    self->wage = (s32)current->wage * wage_percent / 100;
     ((T *)&self->start_date)->copy_date((u32)frame.text, (u32)&game_date);
     ((T *)&self->expiry_date)->copy_date((u32)frame.text, (s32)end_date);
     s32 loaned_person_id = (s32)self->person_id;

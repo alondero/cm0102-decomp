@@ -3724,12 +3724,12 @@ u8 ManagerManager::format_board_player_views(char *out, Club *club, s32 players_
     s16 name;
     Competition *competition_2;
     Club *club_2;
-    Person *contract;
+    StaffContracts *contract;
     Person *person_2;
     s8 j;
     s32 value_23;
     Club *club_3;
-    Person *contract_2;
+    StaffContracts *contract_2;
     Person *person_3;
     Person *person_4;
     s8 club_squad_count;
@@ -3799,10 +3799,10 @@ u8 ManagerManager::format_board_player_views(char *out, Club *club, s32 players_
                     value_23 = (u32)*(u8 (*)[200])(s32)&whole_frame[656] + j * 4;
                     person_4 = (Person *)*(s32 *)((u32)*(u8 (*)[200])(s32)&whole_frame[656] + j * 4);
                     if (person_4 != 0 && person_4->player != 0 && person_4->club_job == 11) {
-                        contract_2 = (Person *)contract_manager_2->find_contract(person_4);
+                        contract_2 = (StaffContracts *)contract_manager_2->find_contract(person_4);
                         found_contract = (PersonContract *)contract_2;
                         if (contract_2 != 0) {
-                            club_3 = &clubs[(s32)contract_2->first_name];
+                            club_3 = &clubs[(s32)contract_2->club_index];
                             if (club_3 != 0 && club_3 == club) {
                                 person_3 = (Person *)*(s32 *)value_23;
                                 if (person_3->player->current_reputation < club->reputation && all_transfers->get_agreed_future_move(person_3, 0) == 0 && has_contract_status_flags((Person *)*(s32 *)value_23, club_3) == 0 && contract_manager_2->find_contract_with_club((Person *)*(s32 *)value_23, club_3) != 0 && contract_manager_2->find_contract_with_club((Person *)*(s32 *)value_23, club_3)->field_49 == 0) {
@@ -3817,10 +3817,10 @@ u8 ManagerManager::format_board_player_views(char *out, Club *club, s32 players_
                     value_22 = (u32)*(u8 (*)[200])(s32)&whole_frame[656] + i * 4;
                     person_2 = (Person *)*(s32 *)((u32)*(u8 (*)[200])(s32)&whole_frame[656] + i * 4);
                     if (person_2 != 0 && person_2->player != 0 && person_2->club_job == 11) {
-                        contract = (Person *)contract_manager_2->find_contract(person_2);
+                        contract = (StaffContracts *)contract_manager_2->find_contract(person_2);
                         found_contract = (PersonContract *)contract;
                         if (contract != 0) {
-                            club_2 = &clubs[(s32)contract->first_name];
+                            club_2 = &clubs[(s32)contract->club_index];
                             if (club_2 != 0 && club_2 == club) {
                                 competition_2 = (Competition *)*(s32 *)value_22;
                                 if (competition_2->name[20] < 36 && *(s16 *)&competition_2->foreground->name[7] > club->reputation - 750) {
@@ -4530,24 +4530,24 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
     City *city_4;
     s16 disliked_staff;
     if (is_away != 0) {
-        favourite_staff = (Club *)((Preferences *)match)->favourite_staff[1];
+        favourite_staff = (Club *)match->field_20;
     } else {
-        favourite_staff = (Club *)((Preferences *)match)->favourite_staff[0];
+        favourite_staff = (Club *)match->field_1c;
     }
     number_3 = 0.5;
-    if (((Preferences *)match)->disliked_clubs[1] == 0) {
+    if (match->field_14 == 0) {
         number_2 = 0.01;
     } else if (((Comp2 *)*(s32 *)((s32)competition_objects + (s32)match->competition_id * 4))->is_club_still_competing(club) == 0) {
         number_2 = 0.2;
-    } else if (friendly_manager->is_friendly_club_valid((Competition *)((Preferences *)match)->disliked_clubs[1]) != 0) {
-        if (is_human_club((Club *)((Preferences *)match)->favourite_staff[0]) != 0) {
+    } else if (friendly_manager->is_friendly_club_valid((Competition *)match->field_14) != 0) {
+        if (is_human_club((Club *)match->field_1c) != 0) {
             number_2 = 0.67;
         } else {
             number_2 = 0.05;
         }
     } else if (match->field_40 != 0) {
-        disliked_club = (Block150 *)((Preferences *)match)->disliked_clubs[1];
-        if ((s32)disliked_club == *(s32 *)&((Preferences *)match)->favourite_staff[0]->ambition) {
+        disliked_club = (Block150 *)match->field_14;
+        if ((s32)disliked_club == (s32)match->field_1c->division) {
             number_2 = 1.0;
             number_3 = (double)disliked_club->reputation * 0.06 + 0.27;
         } else {
@@ -4555,7 +4555,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
             if (match->field_3a == 8) {
                 number_2 = number_2 * 1.25;
             }
-            disliked_staff = *(s16 *)&((Preferences *)match)->disliked_staff[2];
+            disliked_staff = *(s16 *)&match->field_30;
             if (disliked_staff == 120) {
                 number_2 = number_2 * 1.25;
             } else if (disliked_staff == 130) {
@@ -4572,7 +4572,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         number_2 = 0.1;
     }
     number = number_2;
-    value_79 = (s32)&((Preferences *)match)->disliked_clubs[2];
+    value_79 = (s32)&match->field_18;
     if (is_human_club(club) != 0) {
         if (*(s32 *)value_79 != 0) {
             city_4 = ((Stadium *)*(s32 *)value_79)->city;
@@ -4794,7 +4794,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         value_63 = 2048;
         value_4 = value_5 + ((s16)value_6 / 10 + 20) * (goals_for - goals_against);
     } else if (goals_for < goals_against) {
-        disliked_club_3 = (Competition *)((Preferences *)match)->disliked_clubs[1];
+        disliked_club_3 = (Competition *)match->field_14;
         value_4 = value_5 + (-((s16)value_6 / 10) + 20) * (goals_for - goals_against);
         value_76 = value_4;
         value_77 = value_4;
@@ -4858,7 +4858,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
             if (value_74 >= 1055 && value_74 <= 1062 && is_away == 0) {
                 value_5 += 15;
             }
-            value_73 = *(s16 *)&((Preferences *)match)->disliked_staff[2] - 123;
+            value_73 = *(s16 *)&match->field_30 - 123;
             value_63 = 1024;
             value_4 = value_5;
             if (value_73 <= 31) {
@@ -5073,7 +5073,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         date_value = date_value | 2;
     }
     value_68 = match->field_38;
-    if ((s8)(value_68 & 16) == 0 && (s16)(value_68 & 2048) == 0 && (s16)(value_68 & 0x2000) == 0 && write_match_reaction_text(club, favourite_staff, (Competition *)((Preferences *)match)->disliked_clubs[1], date_value, empty_text, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0) != 0 && ((T *)news_manager)->fn_007875e0((s32)club) != 0) {
+    if ((s8)(value_68 & 16) == 0 && (s16)(value_68 & 2048) == 0 && (s16)(value_68 & 0x2000) == 0 && write_match_reaction_text(club, favourite_staff, (Competition *)match->field_14, date_value, empty_text, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0) != 0 && ((T *)news_manager)->fn_007875e0((s32)club) != 0) {
         confidence_rating_2 = this->club_records[club->id].confidence_rating;
         if (confidence_rating_2 > 0x1a5e) {
             if ((s8)(date_value & 1) != 0) {
@@ -5102,7 +5102,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
     competition_id_2 = match->competition_id;
     if (competition_id_2 > -1) {
         euro_flag = club->euro_flag;
-        if (competition_id_2 == euro_flag && competition_id_2 != INTER_TOTO_CUP && match->field_3a == 8 && *(s16 *)&((Preferences *)match)->disliked_staff[2] / 10 * 10 != 150) {
+        if (competition_id_2 == euro_flag && competition_id_2 != INTER_TOTO_CUP && match->field_3a == 8 && *(s16 *)&match->field_30 / 10 * 10 != 150) {
             value_64 = *(s32 *)((s32)competition_objects + euro_flag * 4);
             if (value_64 != 0) {
                 comp_stats = (CompStats *)*(s32 *)(value_64 + 8);
@@ -5158,12 +5158,12 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         *(s16 *)value_54 = 1;
     }
     if (value_2 > 0 && club->manager != 0) {
-        disliked_club_2 = (Competition *)((Preferences *)match)->disliked_clubs[1];
+        disliked_club_2 = (Competition *)match->field_14;
         if (disliked_club_2 != 0) {
             reputation_2 = disliked_club_2->reputation;
             if (reputation_2 > 5) {
                 reputation = club->reputation;
-                value_41 = (s32)&((Preferences *)match)->disliked_staff[2];
+                value_41 = (s32)&match->field_30;
                 if (reputation_2 * 500 > reputation) {
                     if (*(s16 *)value_41 != 130 && *(s16 *)value_41 != 120) {
                         if (*(s16 *)value_41 == 150) {
@@ -5240,7 +5240,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
             goto go_on_15;
         }
     }
-    if (value_2 < 0 && ((Preferences *)match)->disliked_clubs[1] != 0 && *(s16 *)&((Preferences *)match)->disliked_staff[2] == 150 && match->field_3a == 5) {
+    if (value_2 < 0 && match->field_14 != 0 && *(s16 *)&match->field_30 == 150 && match->field_3a == 5) {
         value_32 = (s32)&this->club_records[club->id];
         if ((s8)(*(s8 *)(value_32 + 14) & 4) != 0) {
             if (*(s16 *)(value_32 + 6) > 0x10b3) {
@@ -5262,7 +5262,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         post_manager_names_news(club);
     }
     division = club->division;
-    if ((s32)((Preferences *)match)->disliked_clubs[1] != (s32)division && value_2 >= 0) {
+    if ((s32)match->field_14 != (s32)division && value_2 >= 0) {
         job_offers = this->job_offers;
         if (job_offers->item_count != 0) {
             count = 0;
@@ -5281,7 +5281,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         }
         return (Competition *)job_offers;
     }
-    if (*(s16 *)&((Preferences *)match)->disliked_staff[2] != 160) {
+    if (*(s16 *)&match->field_30 != 160) {
         if (goals_for < goals_against) {
             return (Competition *)((T *)this)->consider_sacking((s32)club, 1);
         }
@@ -14980,7 +14980,7 @@ void T::answer_association_request(Club *club, s8 request)
     s8 club_nation_slot;
     Person *person_2;
     Person **person_3;
-    Person *contract;
+    StaffContracts *contract;
     Person *person_4;
     Person **person_5;
     s16 year_2;
@@ -15090,8 +15090,8 @@ void T::answer_association_request(Club *club, s8 request)
                                             for (s32 left = 50; left != 0; left--) {
                                                 person_2 = *person_3;
                                                 if (person_2 != 0) {
-                                                    contract = (Person *)contract_manager_2->find_contract(person_2);
-                                                    if (contract != 0 && contract->club_job > 20 && injury_manager->get_injury_state(person_2) == 2) {
+                                                    contract = (StaffContracts *)contract_manager_2->find_contract(person_2);
+                                                    if (contract != 0 && contract->happiness > 20 && injury_manager->get_injury_state(person_2) == 2) {
                                                         count++;
                                                     }
                                                 }
@@ -15380,11 +15380,11 @@ void ManagerManager::find_blamed_and_praised_players(Preferences *derby_data, Cl
     } frame;
     Person *person;
     Club *club_2;
-    Person *contract;
+    StaffContracts *contract;
     Person *person_2;
     Person *person_3;
     Club *club_3;
-    Person *contract_2;
+    StaffContracts *contract_2;
     Person *person_4;
     CompStats *comp_stats;
     Competition *division;
@@ -15438,10 +15438,10 @@ void ManagerManager::find_blamed_and_praised_players(Preferences *derby_data, Cl
                             person_4 = (Person *)frame.values[i];
                             s32 value_4 = (s32)&frame.values[i];
                             if (person_4 != 0 && person_4->player != 0 && person_4->club_job == 11) {
-                                contract_2 = (Person *)contract_manager_2->find_contract(person_4);
+                                contract_2 = (StaffContracts *)contract_manager_2->find_contract(person_4);
                                 found_contract = (PersonContract *)contract_2;
                                 if (contract_2 != 0) {
-                                    club_3 = &clubs[(s32)contract_2->first_name];
+                                    club_3 = &clubs[(s32)contract_2->club_index];
                                     if (club_3 != 0 && club_3 == club) {
                                         person_3 = (Person *)*(s32 *)value_4;
                                         if (person_3->player->current_reputation < club->reputation && ((T *)this)->get_player_match_rating_sign((s32)person_3, (s32)other_club) == -1) {
@@ -15460,10 +15460,10 @@ void ManagerManager::find_blamed_and_praised_players(Preferences *derby_data, Cl
                             person_2 = person_5[j];
                             s32 value_5 = (s32)&person_5[j];
                             if (person_2 != 0 && person_2->player != 0 && person_2->club_job == 11) {
-                                contract = (Person *)contract_manager_2->find_contract(person_2);
+                                contract = (StaffContracts *)contract_manager_2->find_contract(person_2);
                                 found_contract = (PersonContract *)contract;
                                 if (contract != 0) {
-                                    club_2 = &clubs[(s32)contract->first_name];
+                                    club_2 = &clubs[(s32)contract->club_index];
                                     if (club_2 != 0 && club_2 == club) {
                                         person = (Person *)*(s32 *)value_5;
                                         if (*(s8 *)&person->year_of_birth < 36 && person->player->current_reputation > club->reputation - 750 && ((T *)this)->get_player_match_rating_sign((s32)person, (s32)other_club) == -1) {

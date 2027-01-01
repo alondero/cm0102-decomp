@@ -2353,7 +2353,7 @@ void PlayerRegen::send_retirement_news(Person *person, s8 reason, s8 is_expected
 {
     char out_clubs[120];
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     Player *player;
     s32 count;
     s8 result;
@@ -2466,10 +2466,10 @@ void PlayerRegen::send_retirement_news(Person *person, s8 reason, s8 is_expected
             if (reason == 8) {
                 player = person->player;
                 if (player != 0 && player->current_reputation > 0x109a) {
-                    contract = (Person *)contract_manager_2->find_contract(person);
+                    contract = (StaffContracts *)contract_manager_2->find_contract(person);
                     found_contract = (PersonContract *)contract;
                     if (contract != 0) {
-                        club = &clubs[(s32)contract->first_name];
+                        club = &clubs[(s32)contract->club_index];
                         if (club != 0) {
                             post_compensation_news((u32 *)club, (u32 *)person, person->value);
                         }

@@ -5745,7 +5745,7 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
     Club *asking_price;
     Club *club_2;
     Club *contract_club;
-    Person *contract;
+    StaffContracts *contract;
     s32 can_afford_to_approach_2;
     s32 budget;
     s16 value_8;
@@ -5792,9 +5792,9 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
             }
         }
         record = (s32)&this->club_budgets[club->id];
-        contract = (Person *)contract_manager_2->find_contract(person);
+        contract = (StaffContracts *)contract_manager_2->find_contract(person);
         if (contract != 0) {
-            contract_club = &clubs[(s32)contract->first_name];
+            contract_club = &clubs[(s32)contract->club_index];
         } else {
             contract_club = 0;
         }
@@ -6089,7 +6089,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
     s32 reputation_squared_2;
     Club *asking_price_2;
     Club *club_2;
-    Person *contract;
+    StaffContracts *contract;
     ContractManager *contract_manager_2_2;
     Club *rival_offer;
     s8 slot_flags;
@@ -6184,10 +6184,10 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
                             rival_offer = (Club *)calculate_transfer_offer(club, rival, slot, (u32)&frame.value, budget, 1);
                             contract_manager_2_2 = contract_manager_2;
                             frame.values[0] = (s32)rival_offer;
-                            contract = (Person *)contract_manager_2_2->find_contract(rival);
+                            contract = (StaffContracts *)contract_manager_2_2->find_contract(rival);
                             found_contract = (PersonContract *)contract;
                             if (contract != 0) {
-                                club_2 = &clubs[(s32)contract->first_name];
+                                club_2 = &clubs[(s32)contract->club_index];
                                 if (club_2 != 0) {
                                     if (is_managed_by_human(club_2, 0, 1, 0, 0) != 0) {
                                         asking_price_2 = (Club *)contract_manager_2->get_asking_price(club_2, club, rival);
@@ -8278,7 +8278,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
     City *city_2;
     Stadium *stadium_2;
     Club *current_club;
-    Person *contract;
+    StaffContracts *contract;
     City *city_3;
     Stadium *stadium_3;
     double number_40;
@@ -8488,10 +8488,10 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
         number_20 = (1.4 - ambition_12 * 0.025) - (double)mood * 0.025;
         number_22 = ambition_12 * 0.02 + 0.8;
         number_23 = ambition_12 * 0.05 + 0.5;
-        contract = (Person *)contract_manager_2->find_contract(person);
+        contract = (StaffContracts *)contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
-            current_club = &clubs[(s32)contract->first_name];
+            current_club = &clubs[(s32)contract->club_index];
             if (current_club != 0) {
                 if (current_club->nation == 0) {
                     return 3.5;

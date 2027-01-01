@@ -1252,19 +1252,19 @@ inline s32 by_name(s32 a, s32 b) {
 
 s32 compare_by_contract_field(s32 left, s32 right)
 {
-    Person *right_contract;
-    Person *left_contract;
+    StaffContracts *right_contract;
+    StaffContracts *left_contract;
     Person *p = (Person *)rec(left);
     Person *q = (Person *)rec(right);
-    left_contract = (Person *)contract_manager_2->find_contract(p);
-    right_contract = (Person *)contract_manager_2->find_contract(q);
+    left_contract = (StaffContracts *)contract_manager_2->find_contract(p);
+    right_contract = (StaffContracts *)contract_manager_2->find_contract(q);
     if (left_contract == 0) {
         return right_contract != 0 ? -1 : 0;
     }
     if (right_contract == 0) {
         return 1;
     }
-    s32 difference = (s32)left_contract->common_name - (s32)right_contract->common_name;
+    s32 difference = (s32)left_contract->wage - (s32)right_contract->wage;
     if (difference != 0) {
         return difference;
     }

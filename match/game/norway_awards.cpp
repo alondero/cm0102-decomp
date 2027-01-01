@@ -29,8 +29,8 @@ void NorwayAwards::get_contract_end_dates(Club *club, u32 unused_value, s32 end_
 // fn_00793900 plays
 s32 NorwayAwards::find_person_contract(s32 first_arg, Person *person, s32 third_arg, s32 fourth_arg)
 {
-    Person *contract;
-    contract = (Person *)contract_manager_2->find_contract(person);
+    StaffContracts *contract;
+    contract = (StaffContracts *)contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract;
     return 1;
 }

@@ -152,8 +152,8 @@ s8 BrazilRules::is_cup_tied(Person *person, Preferences *rules)
 u32 IrelandRules::can_loan_player(Club *club, Person *person, char *reason_text, s32 reason_code)
 {
     Club *owner_club;
-    Person *contract;
-    Person *contract_2;
+    StaffContracts *contract;
+    StaffContracts *contract_2;
     if (*(s8 *)(club->id * 16 + (s32)all_transfers->club_transfer_table) >= 5) {
         if (reason_text != 0) {
             format_text(reason_text, italy_rules_can_loan_player_text_2, club->short_name_gender, club->short_name_gender, club->short_name);
@@ -163,13 +163,13 @@ u32 IrelandRules::can_loan_player(Club *club, Person *person, char *reason_text,
         }
         return 0;
     }
-    contract_2 = (Person *)contract_manager_2->find_contract(person);
+    contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract_2;
-    if (contract_2 != 0 && &clubs[(s32)contract_2->first_name] != 0) {
-        contract = (Person *)contract_manager_2->find_contract(person);
+    if (contract_2 != 0 && &clubs[(s32)contract_2->club_index] != 0) {
+        contract = (StaffContracts *)contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
-            owner_club = &clubs[(s32)contract->first_name];
+            owner_club = &clubs[(s32)contract->club_index];
         } else {
             owner_club = 0;
         }

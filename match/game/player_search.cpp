@@ -8355,9 +8355,9 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                 format_text(frame.out_2, opposition_report_text_35);
             }
         } else {
-            if (unused_flag != 0 && ((s32)((Preferences *)fixture)->disliked_clubs[1] & 0x40000) != 0) {
-                format_name_by_indexes(((Preferences *)fixture)->favourite_clubs[1], ((Preferences *)fixture)->favourite_clubs[2], (char *)((Preferences *)fixture)->disliked_clubs[0], frame.arguments, 200, 1, (s32)((Preferences *)fixture)->favourite_clubs[0]);
-                disliked_club = (s32)((Preferences *)fixture)->disliked_clubs[1];
+            if (unused_flag != 0 && ((s32)fixture->competition & 0x40000) != 0) {
+                format_name_by_indexes(fixture->field_8, fixture->field_c, (char *)fixture->field_10, frame.arguments, 200, 1, (s32)fixture->stadium_id);
+                disliked_club = (s32)fixture->competition;
                 if ((disliked_club & 512) != 0) {
                     format_text(frame.out_2, opposition_report_text_41, frame.arguments);
                 } else if ((disliked_club & 1024) != 0) {
@@ -8368,7 +8368,7 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                     format_text(frame.out_2, opposition_report_text_44, frame.arguments);
                 }
                 *(s8 *)out_flag = 1;
-                favourite_club = ((Preferences *)fixture)->favourite_clubs[0];
+                favourite_club = fixture->stadium_id;
             } else {
                 if (value_14 != 0 && value_2 != 0 && ((Bits0_1 *)(s32)&frame.text[20])->field != 0) {
                     format_name_by_indexes((Club *)*(s32 *)&frame.text[8], (Club *)*(s32 *)&frame.text[12], (char *)*(s32 *)&frame.text[16], frame.arguments, 200, 1, *(s32 *)&frame.text[4]);
@@ -8391,7 +8391,7 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                     *(s32 *)(out_value + 4) = value_20;
                     goto go_on_8;
                 }
-                if (value_14 > 1 && ((s32)((Preferences *)fixture)->disliked_clubs[1] & 256) != 0) {
+                if (value_14 > 1 && ((s32)fixture->competition & 256) != 0) {
                     format_name_by_indexes((Club *)*(s32 *)&frame.text_2[8], (Club *)*(s32 *)&frame.text_2[12], (char *)*(s32 *)&frame.text_2[16], frame.arguments, 200, 1, *(s32 *)&frame.text_2[4]);
                     {
                         char text_7[200];
@@ -8405,7 +8405,7 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                     *(s32 *)(out_value + 4) = value_19;
                     goto go_on_8;
                 }
-                if (value_2 > 1 && ((s32)((Preferences *)fixture)->disliked_clubs[1] & 1024) != 0) {
+                if (value_2 > 1 && ((s32)fixture->competition & 1024) != 0) {
                     format_name_by_indexes((Club *)*(s32 *)&frame.text[8], (Club *)*(s32 *)&frame.text[12], (char *)*(s32 *)&frame.text[16], frame.arguments, 200, 1, *(s32 *)&frame.text[4]);
                     {
                         char arguments_2[200];
@@ -8435,7 +8435,7 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                     *(s32 *)(out_value + 4) = value_16;
                     goto go_on_8;
                 }
-                if (value_4 > 1 && ((s32)((Preferences *)fixture)->disliked_clubs[1] & 512) != 0) {
+                if (value_4 > 1 && ((s32)fixture->competition & 512) != 0) {
                     format_name_by_indexes((Club *)*(s32 *)&frame.text_3[8], (Club *)*(s32 *)&frame.text_3[12], (char *)*(s32 *)&frame.text_3[16], frame.arguments, 200, 1, *(s32 *)&frame.text_3[4]);
                     {
                         char text_8[200];
@@ -8449,7 +8449,7 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                     *(s32 *)(out_value + 4) = value_15;
                     goto go_on_8;
                 }
-                if (value_14 != 0 && ((s32)((Preferences *)fixture)->disliked_clubs[1] & 256) != 0) {
+                if (value_14 != 0 && ((s32)fixture->competition & 256) != 0) {
                     format_name_by_indexes((Club *)*(s32 *)&frame.text_2[8], (Club *)*(s32 *)&frame.text_2[12], (char *)*(s32 *)&frame.text_2[16], frame.arguments, 200, 1, *(s32 *)&frame.text_2[4]);
                     value_8 = *(s32 *)&frame.text_2[20];
                     if ((value_8 & 0x10000) != 0) {
@@ -8535,7 +8535,7 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                 }
                 if (value_2 != 0) {
                     value_5 = *(s32 *)&frame.text[20];
-                    if ((value_5 & 0x1000) != 0 && ((s32)((Preferences *)fixture)->disliked_clubs[1] & 1024) != 0) {
+                    if ((value_5 & 0x1000) != 0 && ((s32)fixture->competition & 1024) != 0) {
                         format_name_by_indexes((Club *)*(s32 *)&frame.text[8], (Club *)*(s32 *)&frame.text[12], (char *)*(s32 *)&frame.text[16], frame.arguments, 200, 1, *(s32 *)&frame.text[4]);
                         if (((Bits0_1 *)(s32)&frame.text[46])->field != 0) {
                             format_text(frame.out_2, opposition_report_text_78, frame.arguments);
@@ -8547,7 +8547,7 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
                         *(s32 *)out_value = (s32)club_2;
                         goto go_on_8;
                     }
-                    disliked_flag = (s32)((Preferences *)fixture)->disliked_clubs[1] & 1024;
+                    disliked_flag = (s32)fixture->competition & 1024;
                     if (disliked_flag != 0 && (s8)(value_5 & 1) != 0) {
                         format_name_by_indexes((Club *)*(s32 *)&frame.text[8], (Club *)*(s32 *)&frame.text[12], (char *)*(s32 *)&frame.text[16], frame.arguments, 200, 1, *(s32 *)&frame.text[4]);
                         format_text(frame.out_2, opposition_report_text_80, frame.arguments);

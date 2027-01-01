@@ -3190,7 +3190,7 @@ u32 is_player_available(Person *person, Fixture *match, Club *club, Date *date)
     if (competition_manager->get_international_duty_team(person, date, club, 0, 0) != 0) {
         return 0;
     }
-    if (discipline_manager->check_player_suspended(person, (Competition *)((Preferences *)match)->disliked_clubs[1], 1, 0) != 0) {
+    if (discipline_manager->check_player_suspended(person, (Competition *)match->competition, 1, 0) != 0) {
         return 0;
     }
     return all_transfers->is_work_permit_needed(person, club, 0) == 0;
@@ -14552,7 +14552,7 @@ void draw_player_signup()
     s32 list_2;
     Display *display_2;
     char *short_name;
-    Person *contract_2;
+    StaffContracts *contract_2;
     Person *person_5;
     s32 page_value_2;
     s16 blue_colour_2;
@@ -14657,10 +14657,10 @@ void draw_player_signup()
     club = &clubs_2[offer[2]];
     person_5 = &persons[offer[3]];
     *(s32 *)((u8 *)&record_314.at_4f + 17) = (s32)person_5;
-    contract_2 = (Person *)contract_manager_2->find_contract(person_5);
+    contract_2 = (StaffContracts *)contract_manager_2->find_contract(person_5);
     found_contract = (PersonContract *)contract_2;
     if (contract_2 != 0) {
-        *(s32 *)&frame.out_foreground[4] = (s32)&clubs[(s32)contract_2->first_name];
+        *(s32 *)&frame.out_foreground[4] = (s32)&clubs[(s32)contract_2->club_index];
     } else {
         *(s32 *)&frame.out_foreground[4] = 0;
     }
@@ -18359,8 +18359,8 @@ s32 compare_by_wage(s32 first, s32 second)
 {
     char second_2[200];
     char first_2[200];
-    Person *contract;
-    Person *contract_2;
+    StaffContracts *contract;
+    StaffContracts *contract_2;
     Person *person;
     Person *person_2;
     Person *person_3;
@@ -18373,13 +18373,13 @@ s32 compare_by_wage(s32 first, s32 second)
     if (person_3 == 0) {
         return -1;
     }
-    contract = (Person *)contract_manager_2->find_contract(person_4);
-    if (contract != 0 && (s32)contract->first_name != sort_contract_club->id && is_human_club(sort_club) == 0) {
-        contract = (Person *)contract_manager_2->find_second_contract(person_4);
+    contract = (StaffContracts *)contract_manager_2->find_contract(person_4);
+    if (contract != 0 && (s32)contract->club_index != sort_contract_club->id && is_human_club(sort_club) == 0) {
+        contract = (StaffContracts *)contract_manager_2->find_second_contract(person_4);
     }
-    contract_2 = (Person *)contract_manager_2->find_contract(person_3);
-    if (contract_2 != 0 && (s32)contract_2->first_name != sort_contract_club->id && is_human_club(sort_club) == 0) {
-        contract_2 = (Person *)contract_manager_2->find_second_contract(person_3);
+    contract_2 = (StaffContracts *)contract_manager_2->find_contract(person_3);
+    if (contract_2 != 0 && (s32)contract_2->club_index != sort_contract_club->id && is_human_club(sort_club) == 0) {
+        contract_2 = (StaffContracts *)contract_manager_2->find_second_contract(person_3);
     }
     if (contract == 0) {
         return 1;
@@ -18387,7 +18387,7 @@ s32 compare_by_wage(s32 first, s32 second)
     if (contract_2 == 0) {
         return -1;
     }
-    s32 result = (s32)contract_2->common_name - (s32)contract->common_name;
+    s32 result = (s32)contract_2->wage - (s32)contract->wage;
     if (result == 0) {
         person_2 = (Person *)*(s32 *)first;
         person = (Person *)*(s32 *)second;

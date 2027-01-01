@@ -271,7 +271,7 @@ char *MatchStats::free_index()
 // fn_007293f0 exact
 u32 MatchStats::store_match_stats(MatchEng *match, char *record)
 {
-    Preferences *fixture;
+    MatchFixture *fixture;
     if (match == 0) {
         {
             char file_type[256];
@@ -299,8 +299,8 @@ u32 MatchStats::store_match_stats(MatchEng *match, char *record)
         return 0;
     }
     build_match_record(match, (MatchReport *)record, 0);
-    fixture = (Preferences *)match->fixture;
-    if (fixture->id != RESERVE || record[76] == 0) {
+    fixture = match->fixture;
+    if (fixture->fixture_type != RESERVE || record[76] == 0) {
         write_match_record_2((MatchFixture *)fixture, record, (s32)match->commentary);
     }
     return 1;
@@ -431,13 +431,13 @@ u32 MatchStats::write_match_record_2(MatchFixture *fixture, char *record, s32 ev
     }
     s32 highlight = (s32)(record + 3433);
     memset((void *)highlight, 0, 13);
-    ((MatchEvents *)events)->save_highlight_events(highlight, is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[0], 1, 1, 0, 0) || is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[1], 1, 1, 0, 0));
+    ((MatchEvents *)events)->save_highlight_events(highlight, is_managed_by_human((Club *)fixture->home_club, 1, 1, 0, 0) || is_managed_by_human((Club *)fixture->away_club, 1, 1, 0, 0));
     file = open_file(build_file_path(data_folder, match_stats_file_name), file_write_mode);
     if (file == 0) {
         REPORT_ERROR(match_stats_source, 370);
         return 0;
     }
-    s32 slot = (s32)((Preferences *)fixture)->favourite_clubs[1];
+    s32 slot = (s32)fixture->field_8;
     if (slot != -1) {
         if (fn_00946a22((s32)file, slot * 3450, 0) != 0) {
             REPORT_ERROR(match_stats_source, 383);
@@ -451,7 +451,7 @@ u32 MatchStats::write_match_record_2(MatchFixture *fixture, char *record, s32 ev
             close_file((s32)file);
             return 0;
         }
-        ((Preferences *)fixture)->favourite_clubs[1] = (Club *)this->next_slots[group];
+        fixture->field_8 = (Club *)this->next_slots[group];
         s32 slot_number = this->next_slots[group] += 1;
         if (slot_number == (group + 1) * this->capacity / 4) {
             this->next_slots[group] = slot_number - this->capacity / 4;
@@ -463,9 +463,9 @@ u32 MatchStats::write_match_record_2(MatchFixture *fixture, char *record, s32 ev
         return 0;
     }
     close_file((s32)file);
-    s32 index_entry = (s32)this->index_entries + (s32)((Preferences *)fixture)->favourite_clubs[1] * 12;
-    *(s32 *)index_entry = (s32)((Preferences *)fixture)->favourite_clubs[2];
-    *(s32 *)(index_entry + 4) = (s32)((Preferences *)fixture)->disliked_clubs[0];
+    s32 index_entry = (s32)this->index_entries + (s32)fixture->field_8 * 12;
+    *(s32 *)index_entry = (s32)fixture->field_c;
+    *(s32 *)(index_entry + 4) = (s32)fixture->field_10;
     *(s16 *)(index_entry + 8) = fixture->match_day;
     *(s16 *)(index_entry + 10) = fixture->match_year;
     return 1;
@@ -483,7 +483,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
     Person *staff_person;
     Person *manager;
     s32 people_total = person_count;
-    home_club = (Club *)((Preferences *)fixture)->favourite_staff[0];
+    home_club = (Club *)fixture->field_1c;
     manager = home_club->manager;
     if (manager != 0) {
         s32 manager_id = manager->id;
@@ -491,7 +491,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
             return 0;
         }
     }
-    staff_person = (Person *)*(s32 *)((s32)((Preferences *)fixture)->favourite_staff[1] + 207);
+    staff_person = (Person *)*(s32 *)((s32)fixture->field_20 + 207);
     if (staff_person != 0) {
         s32 staff_id = staff_person->id;
         if (staff_id >= people_total - 16 && staff_id < people_total && staff_person->classification != 0) {
@@ -507,7 +507,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
         }
         if (is_human_club(home_club) != 0) {
             if (fixture->field_40 != 0) {
-                s16 staff_rating = *(s16 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 128);
+                s16 staff_rating = *(s16 *)((s32)fixture->field_1c + 128);
                 if (staff_rating * 2 >= 0x2710 || staff_rating >= 0x157c) {
                     return 0;
                 }
@@ -567,7 +567,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
             case 142:
             case 143:
             case 144:
-                result = *(s16 *)&((Preferences *)fixture)->disliked_clubs[1]->stadium <= 12;
+                result = *(s16 *)&((Club *)fixture->field_14)->stadium <= 12;
                 return result;
             case 0:
             case 150:
@@ -580,7 +580,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
             }
             break;
         default:
-            stadium = *(s8 *)&((Preferences *)fixture)->disliked_clubs[1]->stadium;
+            stadium = *(s8 *)&((Club *)fixture->field_14)->stadium;
             if (stadium > 13) {
                 return 1;
             }
@@ -713,8 +713,8 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         REPORT_ERROR(match_stats_source, 709);
         return 0;
     }
-    record->home_club_id = ((Preferences *)match->fixture)->favourite_clubs[2];
-    record->away_club_id = ((Preferences *)match->fixture)->disliked_clubs[0];
+    record->home_club_id = match->fixture->field_c;
+    record->away_club_id = match->fixture->field_10;
     record->field_8 = match->fixture->match_day;
     count_9 = 5;
     record->field_a = match->fixture->match_year;

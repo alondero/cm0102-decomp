@@ -254,7 +254,7 @@ void open_offer_review_screen(Person *offer, s32 only_if_open)
     s32 person_id;
     s32 record;
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     if (only_if_open == 0 || screens.open_page((u32)draw_transfer_offer_screen, (char *)(u32)here::fn_008ec420, 1, (char *)(u32)end_if, 0) != 0) {
         screens.set_page_value(0, *(s32 *)(offer->id + 12), 0);
         screens.set_page_value(1, (s32)offer, 0);
@@ -264,10 +264,10 @@ void open_offer_review_screen(Person *offer, s32 only_if_open)
         screens.set_page_value(5, 0, 0);
         screens.set_page_value(6, 0, 0);
         record = offer->id;
-        contract = (Person *)contract_manager_2->find_contract(&persons[*(s32 *)(record + 12)]);
+        contract = (StaffContracts *)contract_manager_2->find_contract(&persons[*(s32 *)(record + 12)]);
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
-            club = &clubs[(s32)contract->first_name];
+            club = &clubs[(s32)contract->club_index];
         } else {
             club = 0;
         }
@@ -2757,7 +2757,7 @@ void draw_offer_confirm_screen()
     Person *person;
     ContractManager *contract_manager_2_2;
     Club *owner_club;
-    Person *contract;
+    StaffContracts *contract;
     Club *club;
     s16 blue_colour_3 = blue_colour;
     *(s16 *)&value = light_grey_colour;
@@ -2804,10 +2804,10 @@ void draw_offer_confirm_screen()
                 if (timing_state == 2) {
                     s32 person_club_4 = (s32)club_of(person);
                     s32 person_club_5 = (s32)club_of(person);
-                    contract = (Person *)contract_manager_2->find_contract(person);
+                    contract = (StaffContracts *)contract_manager_2->find_contract(person);
                     found_contract = (PersonContract *)contract;
                     if (contract != 0) {
-                        owner_club = &clubs[(s32)contract->first_name];
+                        owner_club = &clubs[(s32)contract->club_index];
                     }
                     s32 person_club_6 = (s32)club_of(person);
                     s32 person_club_7 = (s32)club_of(person);
@@ -3783,7 +3783,7 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
     Person *b;
     TransferOffer *obj;
     Person *rec;
-    Person *first;
+    StaffContracts *first;
     Club *base;
     u32 r;
     Message o_local_10(0, 0);
@@ -3798,7 +3798,7 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
             return r;
         }
         r = screens.set_page_value(0, (s32)rec, 0);
-        first = (Person *)contract_manager_2->find_contract(rec);
+        first = (StaffContracts *)contract_manager_2->find_contract(rec);
         u32 other = (u32)contract_manager_2->find_offer((Club *)rec->id, obj->buying_club_id);
         if (!other) {
             {
@@ -3811,9 +3811,9 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
             }
             return r;
         }
-        u32 ratio = (u32)((s32)((u32)((s32)(*(u32 *)(other + 12) * 100u) / (s32)first->common_name) + 5u) / 10) * 10u;
-        r = screens.set_page_value(1, (s32)first->common_name, 0);
-        r = screens.set_page_value(2, (s32)first->common_name, 0);
+        u32 ratio = (u32)((s32)((u32)((s32)(*(u32 *)(other + 12) * 100u) / (s32)first->wage) + 5u) / 10) * 10u;
+        r = screens.set_page_value(1, (s32)first->wage, 0);
+        r = screens.set_page_value(2, (s32)first->wage, 0);
         a = (Person *)contract_manager_2->find_contract(rec);
         base = clubs;
         found_contract = (PersonContract *)a;
@@ -4879,7 +4879,7 @@ s32 click_shortlist_confirm_screen(s32 click)
     Finance3 *balance;
     Club *own_club;
     Person *refused;
-    Person *contract;
+    StaffContracts *contract;
     Club *club_2;
     s32 row_kind;
     s32 row;
@@ -4912,7 +4912,7 @@ s32 click_shortlist_confirm_screen(s32 click)
                 }
                 if (all_transfers->player_search->rate_player_interest(person, club, 0, 0, 1, 0) >= 2.75) {
                     own_club = club_unless_5(person);
-                    contract = (Person *)contract_manager_2->find_contract(person);
+                    contract = (StaffContracts *)contract_manager_2->find_contract(person);
                     *(s32 *)((u8 *)&shortlist_slot + 11) = (s16)random_below(0x4e20);
                     *(s32 *)((u8 *)&shortlist_slot + 3) = (s16)random_below(0x9c40);
                     if (balance->get_transfer_funds(person, 1, 0, 1, 0) <= 0 || balance->balance <= 0) {
@@ -6668,7 +6668,7 @@ u32 open_loan_bid_screen(Person *person)
     char out[400];
     char out_2[400];
     DbFiles *expiry;
-    Person *contract;
+    StaffContracts *contract;
     Club *owner_club;
     ManagerPerson *manager = (ManagerPerson *)page_managers[current_page].field_0;
     if (all_transfers->can_loan_player(manager->club, person, text_buffer) == 0) {
@@ -6683,8 +6683,8 @@ u32 open_loan_bid_screen(Person *person)
         return result;
     }
     screens.set_page_value(0, (s32)person, 0);
-    contract = (Person *)contract_manager_2->find_contract(person);
-    screens.set_page_value(1, (s32)contract->common_name, 0);
+    contract = (StaffContracts *)contract_manager_2->find_contract(person);
+    screens.set_page_value(1, (s32)contract->wage, 0);
     screens.set_page_value(2, ((Finance *)finance_manager->get_club_finances(manager->club))->get_wage_limit_for_person(person, -1), 0);
     owner_club = club_of(person);
     all_transfers->get_loan_period(manager->club, owner_club, person, (u32)&loan_period, (u32)&value_3, (u32)&value_2, (u32)&value_4);
@@ -6701,7 +6701,7 @@ u32 open_loan_bid_screen(Person *person)
     screens.set_page_value(15, 1, 0);
     StaffContracts *club_contract = (StaffContracts *)contract_manager_2->find_offer((Club *)person->id, (Club *)manager->club->id);
     if (club_contract != 0 && ((Bits0_6 *)&club_contract->contract_type)->field == 6) {
-        s32 percentage = (s8)((s8)(club_contract->wage * 100 / (s32)contract->common_name) / 10 * 10);
+        s32 percentage = (s8)((s8)(club_contract->wage * 100 / (s32)contract->wage) / 10 * 10);
         screens.set_page_value(11, percentage, 0);
         expiry = (DbFiles *)&club_contract->expiry_date;
         screens.set_page_value(12, expiry->month_index(), 0);

@@ -3797,7 +3797,7 @@ void Media::add_manager_comment_news(MatchIncident *comment, MatchFixture *fixtu
                         } else {
                             away_penalties_2 = fixture->away_penalties;
                             if (home_penalties_2 > away_penalties_2) {
-                                if ((s32)((Preferences *)fixture)->favourite_staff[0] == (s32)club) {
+                                if ((s32)fixture->home_club == (s32)club) {
                                     field_index = frame.count;
                                     frame.count = field_index + 1;
                                     ((NewsObject *)&news)->set_value(field_index, 1);
@@ -3807,7 +3807,7 @@ void Media::add_manager_comment_news(MatchIncident *comment, MatchFixture *fixtu
                                     ((NewsObject *)&news)->set_value(field_index, 2);
                                 }
                             } else if (home_penalties_2 < away_penalties_2) {
-                                if ((s32)((Preferences *)fixture)->favourite_staff[1] == (s32)club) {
+                                if ((s32)fixture->away_club == (s32)club) {
                                     field_index = frame.count;
                                     frame.count = field_index + 1;
                                     ((NewsObject *)&news)->set_value(field_index, 1);
@@ -14518,13 +14518,13 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, MatchS
                 } else {
                     value_8 = fixture->field_4a;
                     if (value_9 > value_8) {
-                        if ((s32)((Preferences *)fixture)->favourite_staff[0] == (s32)club) {
+                        if ((s32)fixture->field_1c == (s32)club) {
                             ((NewsObject *)&news)->set_value(frame.count++, 1);
                         } else {
                             ((NewsObject *)&news)->set_value(frame.count++, 2);
                         }
                     } else if (value_9 < value_8) {
-                        if ((s32)((Preferences *)fixture)->favourite_staff[1] == (s32)club) {
+                        if ((s32)fixture->field_20 == (s32)club) {
                             ((NewsObject *)&news)->set_value(frame.count++, 1);
                         } else {
                             ((NewsObject *)&news)->set_value(frame.count++, 2);
@@ -17142,7 +17142,7 @@ void Media::update_transfer_interests()
     s32 interest_offset;
     s32 result;
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     Person *person;
     char *interests_2;
     s8 short_name;
@@ -17201,10 +17201,10 @@ void Media::update_transfer_interests()
                 interests_2 = this->interests;
                 person = &persons[*(s32 *)(interest_offset + (s32)interests_2)];
                 bidder = &clubs[*(s32 *)(interest_offset + (s32)interests_2 + 4)];
-                contract = (Person *)contract_manager_2->find_contract(person);
+                contract = (StaffContracts *)contract_manager_2->find_contract(person);
                 found_contract = (PersonContract *)contract;
                 if (contract != 0) {
-                    club = &clubs[(s32)contract->first_name];
+                    club = &clubs[(s32)contract->club_index];
                     if (club != 0) {
                         contract_2 = (Club *)contract_manager_2->find_contract_with_club(person, club);
                         manager = club->manager;
@@ -18145,7 +18145,7 @@ void Media::add_match_incident_news(Person *person, Club *club, MatchFixture *fi
                 away_penalties_2 = fixture->away_penalties;
                 if (home_penalties_2 > away_penalties_2) {
                     count_2 = frame.count;
-                    if ((s32)((Preferences *)fixture)->favourite_staff[0] == (s32)club) {
+                    if ((s32)fixture->home_club == (s32)club) {
                         frame.count = count_2 + 1;
                         ((NewsObject *)&news)->set_value(count_2, 1);
                     } else {
@@ -18154,7 +18154,7 @@ void Media::add_match_incident_news(Person *person, Club *club, MatchFixture *fi
                     }
                 } else if (home_penalties_2 < away_penalties_2) {
                     count_2 = frame.count;
-                    if ((s32)((Preferences *)fixture)->favourite_staff[1] == (s32)club) {
+                    if ((s32)fixture->away_club == (s32)club) {
                         frame.count = count_2 + 1;
                         ((NewsObject *)&news)->set_value(count_2, 1);
                     } else {

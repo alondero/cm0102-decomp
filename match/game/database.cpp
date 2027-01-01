@@ -16765,7 +16765,7 @@ u32 is_foreign_player(Person *person, Nation *nation, s32 apply_exemptions)
 {
     char text[8];
     char unused[8];
-    Person *contract;
+    StaffContracts *contract;
     if (nation == 0) {
         return 1;
     }
@@ -16780,7 +16780,7 @@ u32 is_foreign_player(Person *person, Nation *nation, s32 apply_exemptions)
         }
         if ((person->nation == 0 || nation->id != AUSTRALIA && nation->id != NEW_ZEALAND || person->nation->id != AUSTRALIA && person->nation->id != NEW_ZEALAND) && (nation->id != ITALY || person->nation == 0 || person->nation->id != UKRAINE)) {
             if (nation->id == PORTUGAL && is_eu_person(person, 0) == 0) {
-                contract = (Person *)contract_manager_2->find_contract(person);
+                contract = (StaffContracts *)contract_manager_2->find_contract(person);
                 if (contract != 0) {
                     *(Words2 *)text = *(Words2 *)&Date(1, 0, 1998, -1);
                     if (date_later((u32)text, (s32)contract + 37) != 0) {
@@ -19964,13 +19964,13 @@ u32 has_first_contract_flag(Person *person, Club *input_club)
 u32 has_contract_status_flags(Person *person, Club *club)
 {
     Club *contract;
-    Person *contract_2;
+    StaffContracts *contract_2;
     if (person != 0) {
         if (club == 0) {
-            contract_2 = (Person *)contract_manager_2->find_contract(person);
+            contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
             found_contract = (PersonContract *)contract_2;
             if (contract_2 != 0) {
-                club = &clubs[(s32)contract_2->first_name];
+                club = &clubs[(s32)contract_2->club_index];
                 if (club == 0) {
                     return 0;
                 }
@@ -19992,13 +19992,13 @@ u32 has_contract_status_flags(Person *person, Club *club)
 u32 has_contract_status_flags_database(Person *person, Club *club)
 {
     Club *contract;
-    Person *contract_2;
+    StaffContracts *contract_2;
     if (person != 0) {
         if (club == 0) {
-            contract_2 = (Person *)contract_manager_2->find_contract(person);
+            contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
             found_contract = (PersonContract *)contract_2;
             if (contract_2 != 0) {
-                club = &clubs[(s32)contract_2->first_name];
+                club = &clubs[(s32)contract_2->club_index];
                 if (club == 0) {
                     return 0;
                 }
@@ -20020,13 +20020,13 @@ u32 has_contract_status_flags_database(Person *person, Club *club)
 u32 has_contract_status_flags_2(Person *person, Club *club)
 {
     Club *contract;
-    Person *contract_2;
+    StaffContracts *contract_2;
     if (person != 0) {
         if (club == 0) {
-            contract_2 = (Person *)contract_manager_2->find_contract(person);
+            contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
             found_contract = (PersonContract *)contract_2;
             if (contract_2 != 0) {
-                club = &clubs[(s32)contract_2->first_name];
+                club = &clubs[(s32)contract_2->club_index];
                 if (club == 0) {
                     return 0;
                 }

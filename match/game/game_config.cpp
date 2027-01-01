@@ -23,7 +23,7 @@ void GameConfig::check_players_going_awol()
     Player *player;
     s8 professionalism_2;
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     TrainingManager *player_schedule;
     person_count_2 = person_count;
     left = person_count_2 / 250;
@@ -32,10 +32,10 @@ void GameConfig::check_players_going_awol()
     if (left > 0) {
         for (; left != 0; person++, left--) {
             if (person->player != 0 && person->club_job == 11) {
-                contract = (Person *)contract_manager_2->find_contract(person);
+                contract = (StaffContracts *)contract_manager_2->find_contract(person);
                 found_contract = (PersonContract *)contract;
                 if (contract != 0) {
-                    club = &clubs[(s32)contract->first_name];
+                    club = &clubs[(s32)contract->club_index];
                     if (club != 0 && awol_manager->is_person_awol(person, 0) == 0) {
                         player_schedule = training_manager->get_player_schedule(person);
                         if (player_schedule != 0 && player_schedule->schedule_type != 0 && injury_manager->get_injury_state(person) != 2) {

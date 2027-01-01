@@ -575,15 +575,15 @@ ClubRecords2 *FixMan::record_fixture_change(MatchFixture *fixture, Block227 *pre
     }
     this->news_list->current_node = this->news_list->head_node;
     while ((news_entry = (NewsObject *)this->news_list->next_item()) != 0) {
-        if (news_entry->get_value(0) == (s32)((Preferences *)fixture)->favourite_clubs[2] && news_entry->get_value(1) == (s32)((Preferences *)fixture)->disliked_clubs[0] && news_entry->get_value(2) == fixture->fixture_type && news_entry->get_value(14) == fixture->field_40 && news_entry->get_value(15) == fixture->field_41) {
+        if (news_entry->get_value(0) == (s32)fixture->field_c && news_entry->get_value(1) == (s32)fixture->field_10 && news_entry->get_value(2) == fixture->fixture_type && news_entry->get_value(14) == fixture->field_40 && news_entry->get_value(15) == fixture->field_41) {
             news_entry->set_value(5, (u16)fixture->match_day);
             result = (ClubRecords2 *)news_entry->set_value(6, (u16)fixture->match_year);
             return result;
         }
     }
     Message message(1, 0);
-    ((NewsObject *)&message)->set_value(0, (s32)((Preferences *)fixture)->favourite_clubs[2]);
-    ((NewsObject *)&message)->set_value(1, (s32)((Preferences *)fixture)->disliked_clubs[0]);
+    ((NewsObject *)&message)->set_value(0, (s32)fixture->field_c);
+    ((NewsObject *)&message)->set_value(1, (s32)fixture->field_10);
     ((NewsObject *)&message)->set_value(2, fixture->fixture_type);
     ((NewsObject *)&message)->set_value(3, fixture->field_32);
     ((NewsObject *)&message)->set_value(4, fixture->field_30);
@@ -592,8 +592,8 @@ ClubRecords2 *FixMan::record_fixture_change(MatchFixture *fixture, Block227 *pre
     ((NewsObject *)&message)->set_value(14, fixture->field_40);
     ((NewsObject *)&message)->set_value(15, fixture->field_41);
     if (previous_fixture != 0) {
-        ((NewsObject *)&message)->set_value(7, (s32)((Preferences *)previous_fixture)->favourite_clubs[2]);
-        ((NewsObject *)&message)->set_value(8, (s32)((Preferences *)previous_fixture)->disliked_clubs[0]);
+        ((NewsObject *)&message)->set_value(7, (s32)previous_fixture->field_c);
+        ((NewsObject *)&message)->set_value(8, (s32)previous_fixture->field_10);
         ((NewsObject *)&message)->set_value(9, ((Preferences *)previous_fixture)->id);
         ((NewsObject *)&message)->set_value(10, previous_fixture->field_32);
         ((NewsObject *)&message)->set_value(11, previous_fixture->field_30);

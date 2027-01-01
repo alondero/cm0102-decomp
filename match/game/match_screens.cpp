@@ -270,9 +270,9 @@ void MatchPl::discipline_after_incident()
             }
             if (*(s32 *)(value + 83) != 0) {
                 if (team_side == 0) {
-                    favourite_staff = (s32)((Preferences *)match->fixture)->favourite_staff[1];
+                    favourite_staff = (s32)match->fixture->away_club;
                 } else {
-                    favourite_staff = (s32)((Preferences *)match->fixture)->favourite_staff[0];
+                    favourite_staff = (s32)match->fixture->home_club;
                 }
                 if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
                     match->commentary->add_match_event(0x20f5, match, 0, 0, -1, -1, 0);
@@ -395,9 +395,9 @@ s8 MatchPl::discipline_for_offence(s32 severity)
             }
             if (*(s32 *)(value_3 + 83) != 0) {
                 if (team_side_2 == 0) {
-                    favourite_staff = (s32)((Preferences *)match->fixture)->favourite_staff[1];
+                    favourite_staff = (s32)match->fixture->away_club;
                 } else {
-                    favourite_staff = (s32)((Preferences *)match->fixture)->favourite_staff[0];
+                    favourite_staff = (s32)match->fixture->home_club;
                 }
                 if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
                     ((T *)match->commentary)->add_match_event(0x20f5, (s32)match, 0, 0, -1, -1, 0);
@@ -424,7 +424,7 @@ go_on_2:;
                         if (restart_type != 6 && restart_type != 7) {
                             return (s32)match_engine_2;
                         }
-                        disliked_club = (Block150 *)((Preferences *)match_engine_2->fixture)->disliked_clubs[1];
+                        disliked_club = (Block150 *)match_engine_2->fixture->competition;
                         if (disliked_club != 0) {
                             disliked_nation = disliked_club->nation;
                             if (disliked_nation != 0) {
@@ -1661,25 +1661,25 @@ s32 click_match_screen(s32 row)
     Club *club;
     Club *page_value_6;
     Club *favourite_staff;
-    Preferences *fixture;
+    MatchFixture *fixture;
     MatchEng *match;
     Club *favourite_staff_2;
-    Preferences *fixture_2;
+    MatchFixture *fixture_2;
     Club *favourite_staff_3;
-    Preferences *fixture_3;
+    MatchFixture *fixture_3;
     Club *favourite_staff_4;
-    Preferences *fixture_4;
+    MatchFixture *fixture_4;
     s32 value_19;
     s16 page_value_7;
     Club *favourite_staff_5;
-    Preferences *fixture_5;
+    MatchFixture *fixture_5;
     s16 page_value_8;
     s32 favourite_staff_6;
-    Preferences *fixture_6;
+    MatchFixture *fixture_6;
     s32 view;
     s8 value_20;
     s32 favourite_staff_7;
-    Preferences *fixture_7;
+    MatchFixture *fixture_7;
     s8 match_period;
     s32 value_21;
     s32 first_id;
@@ -1798,9 +1798,9 @@ s32 click_match_screen(s32 row)
                         value_25 = (Block113 *)*(s32 *)(match_flags + 1);
                         value_26 = value_25->field_0;
                         if (value_26 == 0x1ff8 || value_26 == 0x1ff7 || value_26 == 0x1ff5 || value_26 == 0x1ff6 || value_26 == 0x1f56) {
-                            fixture_4 = (Preferences *)match->fixture;
+                            fixture_4 = match->fixture;
                             if (fixture_4 != 0) {
-                                favourite_staff_4 = (Club *)fixture_4->favourite_staff[0];
+                                favourite_staff_4 = (Club *)fixture_4->home_club;
                                 if (favourite_staff_4 != 0 && value_25->field_6 == 0 && is_managed_by_human(favourite_staff_4, 0, 1, 0, 0) != 0) {
                                     if (screens.find_person_seat(get_acting_manager(favourite_staff_4)) == current_page) {
                                         screens.set_page_value(21, (s32)favourite_staff_4, 0);
@@ -1808,9 +1808,9 @@ s32 click_match_screen(s32 row)
                                     }
                                 }
                             }
-                            fixture_3 = (Preferences *)match->fixture;
+                            fixture_3 = match->fixture;
                             if (fixture_3 != 0) {
-                                favourite_staff_3 = (Club *)fixture_3->favourite_staff[1];
+                                favourite_staff_3 = (Club *)fixture_3->away_club;
                                 if (favourite_staff_3 != 0 && ((Block113 *)*(s32 *)(match_flags + 1))->field_6 == 1 && is_managed_by_human(favourite_staff_3, 0, 1, 0, 0) != 0) {
                                     if (screens.find_person_seat(get_acting_manager(favourite_staff_3)) == current_page) {
                                         screens.set_page_value(21, (s32)favourite_staff_3, 0);
@@ -1870,9 +1870,9 @@ s32 click_match_screen(s32 row)
                     if (match_period_2 != 1 && match_period_2 != 4) {
                         goto otherwise_2;
                     }
-                    fixture_2 = (Preferences *)match->fixture;
+                    fixture_2 = match->fixture;
                     if (fixture_2 != 0) {
-                        favourite_staff_2 = (Club *)fixture_2->favourite_staff[0];
+                        favourite_staff_2 = (Club *)fixture_2->home_club;
                         if (favourite_staff_2 != 0) {
                             page_value_10 = (Person *)screens.get_page_value(47);
                             if (page_value_10 == 0 && is_managed_by_human(favourite_staff_2, (s32)page_value_10, forced, page_value_10, (s32)page_value_10) != 0) {
@@ -1883,9 +1883,9 @@ s32 click_match_screen(s32 row)
                             }
                         }
                     }
-                    fixture = (Preferences *)match->fixture;
+                    fixture = match->fixture;
                     if (fixture != 0) {
-                        favourite_staff = (Club *)fixture->favourite_staff[1];
+                        favourite_staff = (Club *)fixture->away_club;
                         if (favourite_staff != 0) {
                             page_value_9 = (Person *)screens.get_page_value(48);
                             if (page_value_9 == 0 && is_managed_by_human(favourite_staff, (s32)page_value_9, 1, page_value_9, (s32)page_value_9) != 0) {
@@ -1945,9 +1945,9 @@ s32 click_match_screen(s32 row)
                 match_period = match->match_period;
                 if ((match_period == 1 || match_period == 4) && is_managed_by_human(club, 0, 1, 0, 0) != 0) {
                     if (screens.find_person_seat(get_acting_manager(club)) == current_page) {
-                        fixture_7 = (Preferences *)match->fixture;
+                        fixture_7 = match->fixture;
                         if (fixture_7 != 0) {
-                            favourite_staff_7 = (s32)fixture_7->favourite_staff[0];
+                            favourite_staff_7 = (s32)fixture_7->home_club;
                         } else {
                             favourite_staff_7 = 0;
                         }
@@ -1970,9 +1970,9 @@ s32 click_match_screen(s32 row)
             }
             if (club != page_value_6) {
                 if (is_match_redraw_needed == 0) {
-                    fixture_6 = (Preferences *)match->fixture;
+                    fixture_6 = match->fixture;
                     if (fixture_6 != 0) {
-                        favourite_staff_6 = (s32)fixture_6->favourite_staff[0];
+                        favourite_staff_6 = (s32)fixture_6->home_club;
                     } else {
                         favourite_staff_6 = 0;
                     }
@@ -1981,9 +1981,9 @@ s32 click_match_screen(s32 row)
                     } else {
                         screens.send_control_integer(page_value_8, 0x1021);
                     }
-                    fixture_5 = (Preferences *)match->fixture;
+                    fixture_5 = match->fixture;
                     if (fixture_5 != 0) {
-                        favourite_staff_5 = (Club *)fixture_5->favourite_staff[1];
+                        favourite_staff_5 = (Club *)fixture_5->away_club;
                     } else {
                         favourite_staff_5 = 0;
                     }
