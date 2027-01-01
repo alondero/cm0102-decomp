@@ -75,7 +75,7 @@ u32 T::load_fog_of_war(s32 file_name)
             result = 0;
             return result;
         }
-        file = (ZipArchive *)open_zip_entry((char *)file_name, g_009cc274, 0, 22, 4);
+        file = (ZipArchive *)open_zip_entry((char *)file_name, load_fog_of_war_text_1, 0, 22, 4);
         if (file == 0) {
             REPORT_ERROR(fog_of_war_source, 161);
             result = 0;
@@ -104,15 +104,15 @@ u32 T::load_fog_of_war(s32 file_name)
                     person_record->fog_table = (char *)new_fog;
                     if (new_fog == 0) {
                         REPORT_ERROR(fog_of_war_source, 196);
-                        for (s32 left_2 = 16; left_2 != 0; left_2--) {
-                            s32 value_3 = *self;
-                            if (value_3 != 0) {
-                                s32 value_4 = *(s32 *)value_3;
-                                if (value_4 != 0) {
-                                    free_memory(value_4);
-                                    *(s32 *)value_3 = 0;
+                        for (s32 count_2 = 16; count_2 != 0; count_2--) {
+                            s32 fog_object = *self;
+                            if (fog_object != 0) {
+                                s32 fog_buffer = *(s32 *)fog_object;
+                                if (fog_buffer != 0) {
+                                    free_memory(fog_buffer);
+                                    *(s32 *)fog_object = 0;
                                 }
-                                delete_object(value_3);
+                                delete_object(fog_object);
                             }
                             self++;
                         }
@@ -161,7 +161,7 @@ void FogOfWar::save_fog_of_war(char *file_name)
         REPORT_ERROR(fog_of_war_source, 245);
         return;
     }
-    BufferedFile *file = (BufferedFile *)open_zip_entry(file_name, g_009cc274, 1, 22, 4);
+    BufferedFile *file = (BufferedFile *)open_zip_entry(file_name, load_fog_of_war_text_1, 1, 22, 4);
     if (file == 0) {
         REPORT_ERROR(fog_of_war_source, 253);
         return;
@@ -185,8 +185,8 @@ void FogOfWar::save_fog_of_war(char *file_name)
             }
             ((FogOfWar *)((s32 *)this)[index])->write_fog_table((char *)file);
         } else {
-            s32 result_2 = write_buffered((char *)&value_2, 4, 1, (BufferedFile *)text);
-            if (result_2 != 1) {
+            s32 written_count = write_buffered((char *)&value_2, 4, 1, (BufferedFile *)text);
+            if (written_count != 1) {
                 REPORT_ERROR(fog_of_war_source, 287);
                 return;
             }
@@ -330,7 +330,7 @@ FogOfWar *FogOfWar::create_fog_table(Person *person)
     *self = (s32)table;
     if (table != 0 && person != 0) {
         self[1] = (s32)person;
-        format_text(out, g_009cc2ac);
+        format_text(out, fog_table_text_1);
         screens.send_message_packet(out, 0, person_count, -1);
         s32 count = person_count;
         person_ptr = persons;
@@ -403,8 +403,8 @@ s32 FogOfWar::write_fog_table(char *file)
         left_button_down = 0;
         return result;
     }
-    s32 result_2 = write_buffered(this->fog_table, 9, person_count, (BufferedFile *)file);
-    if (result_2 != person_count) {
+    s32 written_count = write_buffered(this->fog_table, 9, person_count, (BufferedFile *)file);
+    if (written_count != person_count) {
         {
             char file_name_2[256];
             {
@@ -417,7 +417,7 @@ s32 FogOfWar::write_fog_table(char *file)
         left_button_down = 0;
         return result_3;
     }
-    return result_2;
+    return written_count;
 }
 
 // fn_005b0260 exact
@@ -499,10 +499,10 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
     Nation *nation;
     s32 national_job_nation;
     s8 fog_level;
-    s8 value_2;
-    s32 value_3;
-    s8 value_4;
-    s8 value_5;
+    s8 fog_level_2;
+    s32 fog_level_3;
+    s8 fog_level_4;
+    s8 fog_level_5;
     s32 same_nation;
     s16 years_since_club_2;
     Club *club_2;
@@ -525,7 +525,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
     Nation *national_job_nation_3;
     same_nation = 0;
     player_4 = target->player;
-    value_3 = 0;
+    fog_level_3 = 0;
     fog_level = 0;
     if (player_4 == 0) {
         return 3;
@@ -563,22 +563,22 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
     same_division = 0;
     if (club_3 != 0) {
         if (club_3->nation == nation_2) {
-            value_3 = 1;
+            fog_level_3 = 1;
         }
-        value_2 = value_3;
-        value_4 = value_3;
-        value_5 = value_3;
-        fog_level = value_3;
+        fog_level_2 = fog_level_3;
+        fog_level_4 = fog_level_3;
+        fog_level_5 = fog_level_3;
+        fog_level = fog_level_3;
         same_division = 0;
         if (club_3 != 0) {
             same_division = 0;
-            fog_level = value_5;
+            fog_level = fog_level_5;
             if (club_4 != 0) {
                 same_division = 0;
-                fog_level = value_4;
+                fog_level = fog_level_4;
                 if (club_3->division == club_4->division) {
                     same_division = 1;
-                    fog_level = value_2;
+                    fog_level = fog_level_2;
                 }
             }
         }
@@ -710,7 +710,7 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     Club *club_4;
     Club *club_5;
     s32 value_15;
-    s32 value_16;
+    s32 viewer_2;
     Nation *nation_2;
     Nation *nation_3;
     Club *target_club;
@@ -767,9 +767,9 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     }
     if (target_block != 0 && nation_2 != 0) {
         viewer = nation_2->reputation / 10;
-        value_16 = viewer;
+        viewer_2 = viewer;
         viewer = target_block->field_22;
-        if ((double)value_16 * (double)(s32)viewer <= 8.5) {
+        if ((double)viewer_2 * (double)(s32)viewer <= 8.5) {
             value_15 = target_block->field_61;
             if (value_15 != 0) {
                 if (*(s16 *)(value_15 + 13) > 0x1482) {
@@ -953,7 +953,7 @@ u32 FogOfWar::load_font_2(s32 size)
     char *object;
     u16 value_3;
     char *font_list;
-    char *result_2;
+    char *font_file_path;
     char *font_file_name;
     font_handle = (s32 *)this->fog_table;
     free_font_tables();
@@ -962,20 +962,20 @@ u32 FogOfWar::load_font_2(s32 size)
     switch (size) {
     default:
         if (current_font_2 < 0) {
-            font_file_name = g_009cc30c;
+            font_file_name = load_font_2_text_1;
         }
         break;
     case 3:
-        font_file_name = g_009cc300;
+        font_file_name = load_font_2_text_2;
         break;
     case 2:
         if (current_font_2 < 0) {
-            font_file_name = g_009cc2f4;
+            font_file_name = load_font_2_text_3;
         }
         break;
     case 1:
         if (current_font_2 < 0) {
-            font_file_name = g_009cc2e8;
+            font_file_name = load_font_2_text_4;
         }
         break;
     }
@@ -992,17 +992,17 @@ u32 FogOfWar::load_font_2(s32 size)
             fn_00945b13(frame.text, 0, font_folder, font_file_name, 0);
         }
     } else {
-        result_2 = build_file_path(video_folder, font_file_name);
+        font_file_path = build_file_path(video_folder, font_file_name);
         {
             char font_path[264];
-            fn_009466d0(font_path, result_2, 260);
+            fn_009466d0(font_path, font_file_path, 260);
             font_path[259] = 0;
         }
     }
     {
         char path[264];
         split_path(path, 0, 0, 0, frame.file_type);
-        if ((string_length_checked(frame.file_type, g_009cc2e0) == 0 || string_length_checked(frame.file_type, g_009cc2d8) == 0 || string_length_checked(frame.file_type, g_009cc2d0) == 0) && value_3 <= 0) {
+        if ((string_length_checked(frame.file_type, load_font_2_text_5) == 0 || string_length_checked(frame.file_type, load_font_2_text_6) == 0 || string_length_checked(frame.file_type, load_font_2_text_7) == 0) && value_3 <= 0) {
             result = open_file(path, binary_read_mode);
             if (result != 0) {
                 if (fn_00946a22((s32)result, 0, 2) == 0) {
@@ -1044,9 +1044,9 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *value, s32 value_2, s32 flags
 {
     Formation *self = this;
     s32 *pointer;
-    FileLlist *value_4;
+    FileLlist *served_ban_file_2;
     Discipline *glyph;
-    s16 value_5;
+    s16 text_char;
     s16 value_6;
     u8 value_7;
     u8 value_8;
@@ -1091,9 +1091,9 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *value, s32 value_2, s32 flags
         value_13 = colour >> 7 & 248;
     }
     s16 count = 0;
-    s16 value_29 = *(s16 *)value_3;
-    s32 char_code = (u16)value_29;
-    if (value_29 != 0) {
+    s16 text_char_2 = *(s16 *)value_3;
+    s32 char_code = (u16)text_char_2;
+    if (text_char_2 != 0) {
         do {
             if ((u16)char_code < 32) {
                 glyph = 0;
@@ -1135,7 +1135,7 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *value, s32 value_2, s32 flags
                             s32 value_39 = *(s32 *)bounds + count_2 * *(s32 *)(bounds + 4) * 2 + value_38 * 2;
                             if ((s8)(flags & 32) != 0) {
                                 if (count_2 <= value_34) {
-                                    s32 value_40 = direction;
+                                    s32 direction_2 = direction;
                                     s16 value_41 = value_34;
                                     s16 value_42 = value_33;
                                     do {
@@ -1202,7 +1202,7 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *value, s32 value_2, s32 flags
                                                         value_39 = value_53 + *(s32 *)(bounds + 4) * 2 + 2;
                                                     }
                                                 }
-                                                value_37 += value_40;
+                                                value_37 += direction_2;
                                                 count_3++;
                                                 value_39 += 2;
                                             } while (count_3 <= value_33);
@@ -1211,12 +1211,12 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *value, s32 value_2, s32 flags
                                         }
                                         count_2++;
                                         value_39 = value_39 + value_36 * 2 + *(s32 *)(bounds + 4) * 2 - value_42 * 2 - 2;
-                                        value_37 = value_37 + (s32)glyph->ban_keys - (value_42 - value_36 + 1) * value_40;
+                                        value_37 = value_37 + (s32)glyph->ban_keys - (value_42 - value_36 + 1) * direction_2;
                                     } while (count_2 <= value_41);
                                 }
                             } else if ((s8)(flags & 64) != 0) {
                                 if (count_2 <= value_34) {
-                                    s32 value_59 = direction;
+                                    s32 direction_3 = direction;
                                     s32 count_4 = value_34 - count_2 + 1;
                                     s16 value_60 = value_33;
                                     do {
@@ -1249,18 +1249,18 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *value, s32 value_2, s32 flags
                                                     value_60 = value_33;
                                                 }
                                                 value_39 += 2;
-                                                value_37 += value_59;
+                                                value_37 += direction_3;
                                                 count_5--;
                                             } while (count_5 != 0);
                                         }
                                         value_38 = value_36;
                                         value_39 = value_39 + value_38 * 2 + *(s32 *)(bounds + 4) * 2 - value_60 * 2 - 2;
-                                        value_37 = value_37 + (s32)glyph->ban_keys - (value_60 - value_38 + 1) * value_59;
+                                        value_37 = value_37 + (s32)glyph->ban_keys - (value_60 - value_38 + 1) * direction_3;
                                         count_4--;
                                     } while (count_4 != 0);
                                 }
                             } else if (count_2 <= value_34) {
-                                s32 value_68 = direction;
+                                s32 direction_4 = direction;
                                 s32 count_6 = value_34 - count_2 + 1;
                                 s16 value_69 = value_33;
                                 do {
@@ -1293,13 +1293,13 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *value, s32 value_2, s32 flags
                                                 value_69 = value_33;
                                             }
                                             value_39 += 2;
-                                            value_37 += value_68;
+                                            value_37 += direction_4;
                                             count_7--;
                                         } while (count_7 != 0);
                                     }
                                     value_38 = value_36;
                                     value_39 = value_39 + value_38 * 2 + *(s32 *)(bounds + 4) * 2 - value_69 * 2 - 2;
-                                    value_37 = value_37 + (s32)glyph->ban_keys - (value_69 - value_38 + 1) * value_68;
+                                    value_37 = value_37 + (s32)glyph->ban_keys - (value_69 - value_38 + 1) * direction_4;
                                     count_6--;
                                 } while (count_6 != 0);
                             }
@@ -1309,14 +1309,14 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *value, s32 value_2, s32 flags
             }
             count++;
             if (glyph != 0) {
-                value_4 = glyph->served_ban_file;
+                served_ban_file_2 = glyph->served_ban_file;
             } else {
-                value_4 = 0;
+                served_ban_file_2 = 0;
             }
-            value_28 += (s32)value_4;
-            value_5 = ((s16 *)value_3)[count];
-            char_code = (u16)value_5;
-        } while (value_5 != 0);
+            value_28 += (s32)served_ban_file_2;
+            text_char = ((s16 *)value_3)[count];
+            char_code = (u16)text_char;
+        } while (text_char != 0);
     }
     if (clip_fn != 0) {
         ((void (*)(s32, s32, s32, s32))clip_fn)(value_28 + 0x8000 >> 16, *(s32 *)(pointer[5] + 56) + value_26 + 0x8000 >> 16, value_28 + 0x8000 >> 16, *(s32 *)(pointer[5] + 48) + value_26 + 0x8000 >> 16);

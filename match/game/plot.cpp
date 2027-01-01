@@ -98,8 +98,8 @@ u32 Plot::add_plot_series(s32 point_count, s16 colour, char *name)
     this->series[this->series_count].point_count = 0;
     this->series[this->series_count].colour = colour;
     this->series[this->series_count].name = (s32)fn_00952f5b(name);
-    s32 result_3 = this->series_count += 1;
-    return result_3;
+    s32 new_series_count = this->series_count += 1;
+    return new_series_count;
 }
 
 // fn_007c7240 exact
@@ -152,7 +152,7 @@ void Plot::draw_plot_lines(s32 left, s32 top, s32 right, s32 bottom, char *x_lab
     if (left >= right) {
         value = right;
     }
-    s32 left_2 = value + 20;
+    s32 inner_left = value + 20;
     if (left <= right) {
         left = right;
     }
@@ -165,7 +165,7 @@ void Plot::draw_plot_lines(s32 left, s32 top, s32 right, s32 bottom, char *x_lab
         bottom = top;
     }
     s32 bottom_2 = bottom - 30;
-    draw_plot_axes(left_2, top_2, left, bottom_2, 0, x_label, y_label);
+    draw_plot_axes(inner_left, top_2, left, bottom_2, 0, x_label, y_label);
     for (s32 i = 0; i < this->series_count; i++) {
         s32 series = (s32)&this->series[i];
         s32 j = 0;
@@ -173,9 +173,9 @@ void Plot::draw_plot_lines(s32 left, s32 top, s32 right, s32 bottom, char *x_lab
             do {
                 s32 min_x = this->min_x;
                 point = (s32 *)(*(s32 *)series + j * 8);
-                s32 x_offset = (*point - min_x) * (left - left_2) / abs(this->max_x - min_x);
+                s32 x_offset = (*point - min_x) * (left - inner_left) / abs(this->max_x - min_x);
                 if (this->max_x > min_x) {
-                    screen_x = abs(x_offset) + left_2;
+                    screen_x = abs(x_offset) + inner_left;
                 } else {
                     screen_x = left - abs(x_offset);
                 }
@@ -209,45 +209,45 @@ extern "C" s32 abs(s32);
 void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_chart, char *x_label, char *y_label)
 {
     s32 value;
-    s32 value_2;
+    s32 y_offset;
     s32 min_y;
     s32 y_value;
     s32 max_y;
     s32 y_step;
-    s32 value_3;
+    s32 y_step_2;
     s32 bottom_2;
-    s32 value_4;
+    s32 y_offset_2;
     s32 min_y_2;
     s32 min_y_3;
     s32 max_y_2;
-    s32 value_5;
-    s32 value_6;
+    s32 plot_height;
+    s32 y_offset_3;
     s32 max_y_3;
     s32 max_y_4;
-    s32 value_7;
+    s32 plot_height_2;
     s32 top_2;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
+    s32 y_offset_4;
+    s32 y_range;
+    s32 y_offset_5;
     s32 min_y_4;
     s32 max_y_5;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
+    s32 abs_y_range;
+    s32 y_range_2;
+    s32 y_step_pixels;
     s32 x_value;
     s32 x_step;
-    s32 value_14;
-    s32 value_15;
+    s32 label_centre;
+    s32 x_offset;
     s32 right_2;
-    s32 value_16;
+    s32 x_offset_2;
     s32 min_x;
     s32 min_x_2;
-    s32 value_17;
-    s32 left_2;
-    s32 value_18;
-    s32 value_19;
+    s32 plot_width;
+    s32 label_left;
+    s32 x_offset_3;
+    s32 x_range;
     s32 value_20;
-    s32 value_21;
+    s32 plot_width_2;
     s32 min_y_5;
     s32 max_y_6;
     s32 value_22;
@@ -293,19 +293,19 @@ void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_c
     ((Display *)page_displays[current_page].display)->draw_text_box(1, left - 1, top - 1, right + 1, top - 1, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
     screens.draw_label(left, bottom + 20, right, bottom + 30, 0, light_grey_colour, 12, 1, light_grey_colour, x_label, 1);
     screens.draw_label(left, top - 20, right, top, 0, light_grey_colour, 1, 1, light_grey_colour, y_label, 1);
-    value_19 = this->max_x - this->min_x;
+    x_range = this->max_x - this->min_x;
     x_step = 1;
     x_step = 1;
-    if (value_19 > 1) {
-        value_21 = right - left;
-        value_20 = value_21;
+    if (x_range > 1) {
+        plot_width_2 = right - left;
+        value_20 = plot_width_2;
         do {
-            if (value_20 / abs(value_19) > 15) {
+            if (value_20 / abs(x_range) > 15) {
                 break;
             }
-            value_20 += value_21;
+            value_20 += plot_width_2;
             x_step++;
-        } while (x_step < value_19);
+        } while (x_step < x_range);
     }
     x_value = this->min_x;
     if (x_value <= this->max_x) {
@@ -315,51 +315,51 @@ void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_c
                 print_to_text(out, number_format, x_value);
                 if (is_bar_chart == 1) {
                     min_x_2 = this->max_x + 1;
-                    value_17 = abs(right - left);
-                    value_18 = (x_value - this->min_x) * value_17 / abs(min_x_2 - this->min_x);
+                    plot_width = abs(right - left);
+                    x_offset_3 = (x_value - this->min_x) * plot_width / abs(min_x_2 - this->min_x);
                     min_x = this->min_x;
                     if (min_x_2 > min_x) {
-                        left_2 = abs(value_18) + left;
+                        label_left = abs(x_offset_3) + left;
                     } else {
-                        left_2 = right - abs(value_18);
+                        label_left = right - abs(x_offset_3);
                     }
-                    value_16 = (x_value - min_x + 1) * value_17 / abs(min_x_2 - min_x);
+                    x_offset_2 = (x_value - min_x + 1) * plot_width / abs(min_x_2 - min_x);
                     if (min_x_2 > this->min_x) {
-                        right_2 = abs(value_16) + left;
+                        right_2 = abs(x_offset_2) + left;
                     } else {
-                        right_2 = right - abs(value_16);
+                        right_2 = right - abs(x_offset_2);
                     }
-                    screens.draw_label(left_2, bottom, right_2, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
+                    screens.draw_label(label_left, bottom, right_2, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
                 } else {
-                    value_15 = abs(right - left) * (x_value - this->min_x) / abs(this->max_x - this->min_x);
+                    x_offset = abs(right - left) * (x_value - this->min_x) / abs(this->max_x - this->min_x);
                     if (this->max_x > this->min_x) {
-                        value_14 = abs(value_15) + left;
+                        label_centre = abs(x_offset) + left;
                     } else {
-                        value_14 = right - abs(value_15);
+                        label_centre = right - abs(x_offset);
                     }
-                    screens.draw_label(value_14 - 10, bottom, value_14 + 10, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
+                    screens.draw_label(label_centre - 10, bottom, label_centre + 10, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
                 }
             }
             x_value += x_step;
         } while (x_value <= this->max_x);
     }
-    value_12 = this->max_y - this->min_y;
-    value_11 = abs(value_12);
-    if (value_11 > 1) {
+    y_range_2 = this->max_y - this->min_y;
+    abs_y_range = abs(y_range_2);
+    if (abs_y_range > 1) {
         y_step = 1;
         do {
             if (is_bar_chart == 1) {
-                value_13 = (top - bottom) * y_step / abs(value_12 + 1);
-                value_3 = y_step;
+                y_step_pixels = (top - bottom) * y_step / abs(y_range_2 + 1);
+                y_step_2 = y_step;
             } else {
-                value_13 = (top - bottom) * y_step / value_11;
-                value_3 = y_step;
+                y_step_pixels = (top - bottom) * y_step / abs_y_range;
+                y_step_2 = y_step;
             }
-            if (abs(value_13) > 10) {
+            if (abs(y_step_pixels) > 10) {
                 break;
             }
-            y_step = value_3 + 1;
-        } while (y_step < value_11);
+            y_step = y_step_2 + 1;
+        } while (y_step < abs_y_range);
     } else {
         y_step = 1;
     }
@@ -380,49 +380,49 @@ void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_c
                     if (max_y_4 > min_y_3) {
                         max_y_3 = max_y_4 + 1;
                         this->max_y = max_y_3;
-                        value_7 = abs(bottom - top);
-                        value_10 = (y_value - min_y_3) * value_7 / abs(max_y_3 - min_y_3);
+                        plot_height_2 = abs(bottom - top);
+                        y_offset_5 = (y_value - min_y_3) * plot_height_2 / abs(max_y_3 - min_y_3);
                         if (max_y_3 > min_y_3) {
-                            top_2 = abs(value_10) + top;
+                            top_2 = abs(y_offset_5) + top;
                         } else {
-                            top_2 = bottom - abs(value_10);
+                            top_2 = bottom - abs(y_offset_5);
                         }
-                        value_6 = (y_value - min_y_3 + 1) * value_7 / abs(max_y_3 - min_y_3);
+                        y_offset_3 = (y_value - min_y_3 + 1) * plot_height_2 / abs(max_y_3 - min_y_3);
                         if (max_y_3 > min_y_3) {
-                            bottom_2 = abs(value_6) + top;
+                            bottom_2 = abs(y_offset_3) + top;
                             this->max_y = max_y_4;
                         } else {
-                            bottom_2 = bottom - abs(value_6);
+                            bottom_2 = bottom - abs(y_offset_3);
                             this->max_y = max_y_4;
                         }
                     } else {
                         min_y_2 = min_y_3 + 1;
-                        value_9 = this->max_y - min_y_2;
-                        value_5 = abs(bottom - top);
+                        y_range = this->max_y - min_y_2;
+                        plot_height = abs(bottom - top);
                         this->min_y = min_y_2;
-                        value_8 = (y_value - min_y_2) * value_5 / abs(value_9);
+                        y_offset_4 = (y_value - min_y_2) * plot_height / abs(y_range);
                         max_y_2 = this->max_y;
                         if (max_y_2 > min_y_2) {
-                            top_2 = abs(value_8) + top;
+                            top_2 = abs(y_offset_4) + top;
                         } else {
-                            top_2 = bottom - abs(value_8);
+                            top_2 = bottom - abs(y_offset_4);
                         }
-                        value_4 = (y_value - min_y_2 + 1) * value_5 / abs(max_y_2 - min_y_2);
+                        y_offset_2 = (y_value - min_y_2 + 1) * plot_height / abs(max_y_2 - min_y_2);
                         if (this->max_y > min_y_2) {
-                            bottom_2 = abs(value_4) + top;
+                            bottom_2 = abs(y_offset_2) + top;
                         } else {
-                            bottom_2 = bottom - abs(value_4);
+                            bottom_2 = bottom - abs(y_offset_2);
                         }
                         this->min_y = min_y_3;
                     }
                     screens.draw_label(left - 20, top_2, left, bottom_2, 0, light_grey_colour, 12, 1, light_grey_colour, out_2, 1);
                 } else {
                     min_y = this->min_y;
-                    value_2 = abs(bottom - top) * (y_value - min_y) / abs(this->max_y - min_y);
+                    y_offset = abs(bottom - top) * (y_value - min_y) / abs(this->max_y - min_y);
                     if (this->max_y > min_y) {
-                        value = abs(value_2) + top;
+                        value = abs(y_offset) + top;
                     } else {
-                        value = bottom - abs(value_2);
+                        value = bottom - abs(y_offset);
                     }
                     screens.draw_label(left - 20, value - 10, left, value + 10, 0, light_grey_colour, 12, 1, light_grey_colour, out_2, 1);
                 }

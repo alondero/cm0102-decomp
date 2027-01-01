@@ -145,11 +145,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 50.0;
         currency_unit_scale = 100.0;
-        strcpy(currency_suffix, g_0098b3e8);
-        strcpy(thousand_suffix, g_0098b3e0);
-        strcpy(million_suffix, g_0098b3d8);
-        strcpy(billion_suffix, g_0098b3d0);
-        strcpy(trillion_suffix, g_0098b3c8);
+        strcpy(currency_suffix, set_currency_text_1);
+        strcpy(thousand_suffix, set_currency_text_2);
+        strcpy(million_suffix, set_currency_text_3);
+        strcpy(billion_suffix, set_currency_text_4);
+        strcpy(trillion_suffix, set_currency_text_5);
         thousands_separator = 46;
         decimal_separator = 46;
         g_00ad9ca4 = 0;
@@ -157,10 +157,10 @@ u32 set_currency(s8 currency)
         return 1;
     case 4:
         exchange_rate = 2.73;
-        strcpy(currency_symbol, g_0098b3c4);
+        strcpy(currency_symbol, set_currency_text_6);
         preset_money_multiplier = 3.0;
         currency_unit_scale = 1.0;
-        strcpy(currency_suffix, g_0098b3c0);
+        strcpy(currency_suffix, set_currency_text_7);
         strcpy(thousand_suffix, thousand_letter);
         strcpy(million_suffix, million_letter);
         strcpy(billion_suffix, billion_letter);
@@ -175,9 +175,9 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 10.0;
         currency_unit_scale = 10.0;
-        strcpy(currency_suffix, g_0098b3bc);
+        strcpy(currency_suffix, set_currency_text_8);
         strcpy(thousand_suffix, default_thousand_suffix);
-        strcpy(million_suffix, g_0098b3b0);
+        strcpy(million_suffix, set_currency_text_9);
         strcpy(billion_suffix, spaced_billion_suffix);
         strcpy(trillion_suffix, spaced_trillion_suffix);
         thousands_separator = 46;
@@ -190,11 +190,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 10.0;
         currency_unit_scale = 10.0;
-        strcpy(currency_suffix, g_0098b3a4);
-        strcpy(thousand_suffix, g_0098b39c);
-        strcpy(million_suffix, g_0098b394);
-        strcpy(billion_suffix, g_0098b38c);
-        strcpy(trillion_suffix, g_0098b384);
+        strcpy(currency_suffix, set_currency_text_10);
+        strcpy(thousand_suffix, set_currency_text_11);
+        strcpy(million_suffix, set_currency_text_12);
+        strcpy(billion_suffix, set_currency_text_13);
+        strcpy(trillion_suffix, set_currency_text_14);
         thousands_separator = 46;
         decimal_separator = 44;
         g_00ad9ca4 = 0;
@@ -202,7 +202,7 @@ u32 set_currency(s8 currency)
         return 1;
     case 7:
         exchange_rate = 1.55;
-        strcpy(currency_symbol, g_0098b380);
+        strcpy(currency_symbol, set_currency_text_15);
         preset_money_multiplier = 1.5;
         currency_unit_scale = 1.0;
         strcpy(currency_suffix, empty_text);
@@ -220,7 +220,7 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 10.0;
         currency_unit_scale = 10.0;
-        strcpy(currency_suffix, g_0098b37c);
+        strcpy(currency_suffix, set_currency_text_16);
         strcpy(thousand_suffix, thousand_letter);
         strcpy(million_suffix, million_letter);
         strcpy(billion_suffix, billion_letter);
@@ -235,11 +235,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 10.0;
         currency_unit_scale = 10.0;
-        strcpy(currency_suffix, g_0098b378);
-        strcpy(thousand_suffix, g_0098b374);
-        strcpy(million_suffix, g_0098b370);
-        strcpy(billion_suffix, g_0098b3e8);
-        strcpy(trillion_suffix, g_0098b36c);
+        strcpy(currency_suffix, set_currency_text_17);
+        strcpy(thousand_suffix, set_currency_text_18);
+        strcpy(million_suffix, set_currency_text_19);
+        strcpy(billion_suffix, set_currency_text_1);
+        strcpy(trillion_suffix, set_currency_text_20);
         thousands_separator = 46;
         decimal_separator = 44;
         current_currency = currency;
@@ -250,11 +250,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 3.0;
         currency_unit_scale = 1.0;
-        strcpy(currency_suffix, g_0098b368);
-        strcpy(thousand_suffix, g_0098b360);
-        strcpy(million_suffix, g_0098b358);
-        strcpy(billion_suffix, g_0098b350);
-        strcpy(trillion_suffix, g_0098b348);
+        strcpy(currency_suffix, set_currency_text_21);
+        strcpy(thousand_suffix, set_currency_text_22);
+        strcpy(million_suffix, set_currency_text_23);
+        strcpy(billion_suffix, set_currency_text_24);
+        strcpy(trillion_suffix, set_currency_text_25);
         thousands_separator = 46;
         decimal_separator = 44;
         current_currency = currency;
@@ -262,10 +262,10 @@ u32 set_currency(s8 currency)
         return 1;
     case 11:
         exchange_rate = 3.51;
-        strcpy(currency_symbol, g_0098b344);
+        strcpy(currency_symbol, set_currency_text_26);
         preset_money_multiplier = 3.0;
         currency_unit_scale = 1.0;
-        strcpy(currency_suffix, g_0098b340);
+        strcpy(currency_suffix, set_currency_text_27);
         strcpy(thousand_suffix, thousand_letter);
         strcpy(million_suffix, million_letter);
         strcpy(billion_suffix, billion_letter);
@@ -280,9 +280,9 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 550.0;
         currency_unit_scale = 100.0;
-        strcpy(currency_suffix, g_0098b33c);
-        strcpy(thousand_suffix, g_0098b334);
-        strcpy(million_suffix, g_0098b330);
+        strcpy(currency_suffix, set_currency_text_28);
+        strcpy(thousand_suffix, set_currency_text_29);
+        strcpy(million_suffix, set_currency_text_30);
         strcpy(billion_suffix, billion_letter);
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 44;
@@ -292,11 +292,11 @@ u32 set_currency(s8 currency)
         return 1;
     case 13:
         exchange_rate = 1.25;
-        strcpy(currency_symbol, g_0098b328);
+        strcpy(currency_symbol, set_currency_text_31);
         preset_money_multiplier = 1.0;
         currency_unit_scale = 1.0;
         strcpy(currency_suffix, empty_text);
-        strcpy(thousand_suffix, g_0098b324);
+        strcpy(thousand_suffix, set_currency_text_32);
         strcpy(million_suffix, million_letter);
         strcpy(billion_suffix, billion_letter);
         strcpy(trillion_suffix, trillion_letter);
@@ -307,12 +307,12 @@ u32 set_currency(s8 currency)
         return 1;
     case 14:
         exchange_rate = 3083.93;
-        strcpy(currency_symbol, g_0098b31c);
+        strcpy(currency_symbol, set_currency_text_33);
         preset_money_multiplier = 3000.0;
         currency_unit_scale = 1000.0;
         strcpy(currency_suffix, empty_text);
         strcpy(thousand_suffix, thousand_letter);
-        strcpy(million_suffix, g_0098b318);
+        strcpy(million_suffix, set_currency_text_34);
         strcpy(billion_suffix, million_letter);
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 46;
@@ -325,11 +325,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 2000.0;
         currency_unit_scale = 2000.0;
-        strcpy(currency_suffix, g_0098b310);
-        strcpy(thousand_suffix, g_0098b308);
-        strcpy(million_suffix, g_0098b2f8);
-        strcpy(billion_suffix, g_0098b2e8);
-        strcpy(trillion_suffix, g_0098b2e0);
+        strcpy(currency_suffix, set_currency_text_35);
+        strcpy(thousand_suffix, set_currency_text_36);
+        strcpy(million_suffix, set_currency_text_37);
+        strcpy(billion_suffix, set_currency_text_38);
+        strcpy(trillion_suffix, set_currency_text_39);
         thousands_separator = 44;
         decimal_separator = 46;
         g_00ad9ca4 = 0;
@@ -337,7 +337,7 @@ u32 set_currency(s8 currency)
         return 1;
     case 15:
         exchange_rate = 157.94;
-        strcpy(currency_symbol, g_0098b2dc);
+        strcpy(currency_symbol, set_currency_text_40);
         preset_money_multiplier = 150.0;
         currency_unit_scale = 100.0;
         strcpy(currency_suffix, empty_text);
@@ -352,12 +352,12 @@ u32 set_currency(s8 currency)
         return 1;
     case 16:
         exchange_rate = 13.08;
-        strcpy(currency_symbol, g_0098b2d8);
+        strcpy(currency_symbol, set_currency_text_41);
         preset_money_multiplier = 15.0;
         currency_unit_scale = 10.0;
         strcpy(currency_suffix, empty_text);
         strcpy(thousand_suffix, default_thousand_suffix);
-        strcpy(million_suffix, g_0098b2d4);
+        strcpy(million_suffix, set_currency_text_42);
         strcpy(billion_suffix, spaced_billion_suffix);
         strcpy(trillion_suffix, spaced_trillion_suffix);
         thousands_separator = 44;
@@ -370,9 +370,9 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 5.0;
         currency_unit_scale = 10.0;
-        strcpy(currency_suffix, g_0098b2d0);
-        strcpy(thousand_suffix, g_0098b2c8);
-        strcpy(million_suffix, g_0098b2c0);
+        strcpy(currency_suffix, set_currency_text_43);
+        strcpy(thousand_suffix, set_currency_text_44);
+        strcpy(million_suffix, set_currency_text_45);
         strcpy(billion_suffix, spaced_billion_suffix);
         strcpy(trillion_suffix, spaced_trillion_suffix);
         thousands_separator = 46;
@@ -385,11 +385,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 0.25;
         currency_unit_scale = 1.0;
-        strcpy(currency_suffix, g_0098b2bc);
-        strcpy(thousand_suffix, g_0098b2b8);
-        strcpy(million_suffix, g_0098b2b4);
-        strcpy(billion_suffix, g_0098b2b0);
-        strcpy(trillion_suffix, g_0098b2ac);
+        strcpy(currency_suffix, set_currency_text_46);
+        strcpy(thousand_suffix, set_currency_text_47);
+        strcpy(million_suffix, set_currency_text_48);
+        strcpy(billion_suffix, set_currency_text_49);
+        strcpy(trillion_suffix, set_currency_text_50);
         thousands_separator = 46;
         decimal_separator = 44;
         g_00ad9ca4 = 0;
@@ -400,9 +400,9 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 50.0;
         currency_unit_scale = 10.0;
-        strcpy(currency_suffix, g_0098b2a8);
-        strcpy(thousand_suffix, g_0098b2a0);
-        strcpy(million_suffix, g_0098b294);
+        strcpy(currency_suffix, set_currency_text_51);
+        strcpy(thousand_suffix, set_currency_text_52);
+        strcpy(million_suffix, set_currency_text_53);
         strcpy(billion_suffix, spaced_billion_suffix);
         strcpy(trillion_suffix, spaced_trillion_suffix);
         thousands_separator = 44;
@@ -415,11 +415,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 250.0;
         currency_unit_scale = 100.0;
-        strcpy(currency_suffix, g_0098b28c);
-        strcpy(thousand_suffix, g_0098b284);
-        strcpy(million_suffix, g_0098b27c);
+        strcpy(currency_suffix, set_currency_text_54);
+        strcpy(thousand_suffix, set_currency_text_55);
+        strcpy(million_suffix, set_currency_text_56);
         strcpy(billion_suffix, empty_text);
-        strcpy(trillion_suffix, g_0098b274);
+        strcpy(trillion_suffix, set_currency_text_57);
         thousands_separator = 46;
         decimal_separator = 44;
         g_00ad9ca4 = 0;
@@ -430,11 +430,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 15.0;
         currency_unit_scale = 10.0;
-        strcpy(currency_suffix, g_0098b270);
-        strcpy(thousand_suffix, g_0098b268);
-        strcpy(million_suffix, g_0098b260);
-        strcpy(billion_suffix, g_0098b258);
-        strcpy(trillion_suffix, g_0098b268);
+        strcpy(currency_suffix, set_currency_text_58);
+        strcpy(thousand_suffix, set_currency_text_59);
+        strcpy(million_suffix, set_currency_text_60);
+        strcpy(billion_suffix, set_currency_text_61);
+        strcpy(trillion_suffix, set_currency_text_59);
         thousands_separator = 32;
         decimal_separator = 44;
         g_00ad9ca4 = 0;
@@ -442,7 +442,7 @@ u32 set_currency(s8 currency)
         return 1;
     case 0:
         exchange_rate = 1.0;
-        strcpy(currency_symbol, g_0098b254);
+        strcpy(currency_symbol, set_currency_text_62);
         preset_money_multiplier = 1.0;
         currency_unit_scale = 1.0;
         strcpy(currency_suffix, empty_text);
@@ -460,9 +460,9 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 2.5;
         currency_unit_scale = 1.0;
-        strcpy(currency_suffix, g_0098b24c);
+        strcpy(currency_suffix, set_currency_text_63);
         strcpy(thousand_suffix, default_thousand_suffix);
-        strcpy(million_suffix, g_0098b244);
+        strcpy(million_suffix, set_currency_text_64);
         strcpy(billion_suffix, spaced_billion_suffix);
         strcpy(trillion_suffix, spaced_trillion_suffix);
         thousands_separator = 44;
@@ -475,11 +475,11 @@ u32 set_currency(s8 currency)
         strcpy(currency_symbol, empty_text);
         preset_money_multiplier = 1000000.0;
         currency_unit_scale = 1000000.0;
-        strcpy(currency_suffix, g_0098b240);
+        strcpy(currency_suffix, set_currency_text_65);
         strcpy(thousand_suffix, default_thousand_suffix);
-        strcpy(million_suffix, g_0098b238);
-        strcpy(billion_suffix, g_0098b230);
-        strcpy(trillion_suffix, g_0098b224);
+        strcpy(million_suffix, set_currency_text_66);
+        strcpy(billion_suffix, set_currency_text_67);
+        strcpy(trillion_suffix, set_currency_text_68);
         thousands_separator = 46;
         decimal_separator = 46;
         g_00ad9ca4 = 0;
@@ -523,79 +523,79 @@ u32 get_currency_name(char *out, s16 size, s8 currency)
     }
     switch (currency) {
     case 0:
-        strcpy(out, g_0098b254);
+        strcpy(out, set_currency_text_62);
         return 1;
     case 1:
-        strcpy(out, g_0098b47c);
+        strcpy(out, get_currency_name_text_1);
         return 1;
     case 2:
-        strcpy(out, g_0098b474);
+        strcpy(out, get_currency_name_text_2);
         return 1;
     case 3:
-        strcpy(out, g_0098b470);
+        strcpy(out, get_currency_name_text_3);
         return 1;
     case 4:
-        strcpy(out, g_0098b468);
+        strcpy(out, get_currency_name_text_4);
         return 1;
     case 5:
-        strcpy(out, g_0098b460);
+        strcpy(out, get_currency_name_text_5);
         return 1;
     case 6:
-        strcpy(out, g_0098b3a4);
+        strcpy(out, set_currency_text_10);
         return 1;
     case 7:
-        strcpy(out, g_0098b458);
+        strcpy(out, get_currency_name_text_6);
         return 1;
     case 8:
-        strcpy(out, g_0098b450);
+        strcpy(out, get_currency_name_text_7);
         return 1;
     case 9:
-        strcpy(out, g_0098b44c);
+        strcpy(out, get_currency_name_text_8);
         return 1;
     case 10:
-        strcpy(out, g_0098b448);
+        strcpy(out, get_currency_name_text_9);
         return 1;
     case 11:
-        strcpy(out, g_0098b444);
+        strcpy(out, get_currency_name_text_10);
         return 1;
     case 12:
-        strcpy(out, g_0098b43c);
+        strcpy(out, get_currency_name_text_11);
         return 1;
     case 13:
-        strcpy(out, g_0098b438);
+        strcpy(out, get_currency_name_text_12);
         return 1;
     case 14:
-        strcpy(out, g_0098b430);
+        strcpy(out, get_currency_name_text_13);
         return 1;
     case 25:
-        strcpy(out, g_0098b310);
+        strcpy(out, set_currency_text_35);
         return 1;
     case 15:
-        strcpy(out, g_0098b2dc);
+        strcpy(out, set_currency_text_40);
         return 1;
     case 16:
-        strcpy(out, g_0098b42c);
+        strcpy(out, get_currency_name_text_14);
         return 1;
     case 17:
-        strcpy(out, g_0098b424);
+        strcpy(out, get_currency_name_text_15);
         return 1;
     case 18:
-        strcpy(out, g_0098b41c);
+        strcpy(out, get_currency_name_text_16);
         return 1;
     case 19:
-        strcpy(out, g_0098b414);
+        strcpy(out, get_currency_name_text_17);
         return 1;
     case 20:
-        strcpy(out, g_0098b410);
+        strcpy(out, get_currency_name_text_18);
         return 1;
     case 21:
-        strcpy(out, g_0098b40c);
+        strcpy(out, get_currency_name_text_19);
         return 1;
     case 22:
-        strcpy(out, g_0098b408);
+        strcpy(out, get_currency_name_text_20);
         return 1;
     case 23:
-        strcpy(out, g_0098b400);
+        strcpy(out, get_currency_name_text_21);
         return 1;
     case 24:
         strcpy(out, default_currency_symbol);
@@ -621,24 +621,24 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
     } frame;
     s32 value;
     char *text_2;
-    s8 value_4;
-    s8 value_5;
-    s8 value_7;
-    s8 value_8;
-    s8 value_9;
-    s8 value_10;
-    s8 value_11;
-    s8 value_12;
-    s8 value_15;
-    s8 value_16;
-    s8 value_17;
-    s8 value_18;
-    s8 value_20;
-    s8 value_21;
-    s8 value_22;
-    s8 value_23;
-    s8 value_26;
-    s8 value_27;
+    s8 text_21;
+    s8 text_22;
+    s8 text_24;
+    s8 text_25;
+    s8 text_26;
+    s8 text_3;
+    s8 text_4;
+    s8 text_5;
+    s8 text_8;
+    s8 text_9;
+    s8 text_10;
+    s8 text_11;
+    s8 text_13;
+    s8 text_14;
+    s8 text_15;
+    s8 text_16;
+    s8 text_19;
+    s8 text_20;
     s8 *count_3;
     s64 total = 0;
     if (out == 0 || size < 25) {
@@ -653,9 +653,9 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
         if (total >= amount) {
             break;
         }
-        s32 value_3 = digit_count * 8;
-        s64 value_2 = *(s64 *)((u32)g_0098b148 + value_3);
-        s8 digit = (s8)(amount % *(s64 *)((u32)g_0098b150 + value_3) / value_2);
+        s32 digit_offset = digit_count * 8;
+        s64 value_2 = *(s64 *)((u32)g_0098b148 + digit_offset);
+        s8 digit = (s8)(amount % *(s64 *)((u32)g_0098b150 + digit_offset) / value_2);
         digit_count++;
         if (digit_count > 0) {
             s32 count_2 = digit_count;
@@ -671,37 +671,37 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
         total += digit * value_2;
     }
     if ((s8)(flags & 2) != 0) {
-        u32 value_29 = strlen(frame.text) - 1;
-        switch ((s32)value_29) {
+        u32 last_char_index_2 = strlen(frame.text) - 1;
+        switch ((s32)last_char_index_2) {
         case 14:
-            print_to_text((char *)out, g_0098b600, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], thousands_separator, frame.text[9], frame.text[10], frame.text[11], thousands_separator, frame.text[12], frame.text[13], frame.text[14], currency_suffix);
+            print_to_text((char *)out, money_amount_text_1, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], thousands_separator, frame.text[9], frame.text[10], frame.text[11], thousands_separator, frame.text[12], frame.text[13], frame.text[14], currency_suffix);
             break;
         case 13:
-            print_to_text((char *)out, g_0098b5d4, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], thousands_separator, frame.text[8], frame.text[9], frame.text[10], thousands_separator, frame.text[11], frame.text[12], frame.text[13], currency_suffix);
+            print_to_text((char *)out, money_amount_text_2, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], thousands_separator, frame.text[8], frame.text[9], frame.text[10], thousands_separator, frame.text[11], frame.text[12], frame.text[13], currency_suffix);
             break;
         case 12:
-            print_to_text((char *)out, g_0098b5ac, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], thousands_separator, frame.text[7], frame.text[8], frame.text[9], thousands_separator, frame.text[10], frame.text[11], frame.text[12], currency_suffix);
+            print_to_text((char *)out, money_amount_text_3, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], thousands_separator, frame.text[7], frame.text[8], frame.text[9], thousands_separator, frame.text[10], frame.text[11], frame.text[12], currency_suffix);
             break;
         case 11:
-            print_to_text((char *)out, g_0098b588, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], thousands_separator, frame.text[9], frame.text[10], frame.text[11], currency_suffix);
+            print_to_text((char *)out, money_amount_text_4, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], thousands_separator, frame.text[9], frame.text[10], frame.text[11], currency_suffix);
             break;
         case 10:
-            print_to_text((char *)out, g_0098b564, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], thousands_separator, frame.text[8], frame.text[9], frame.text[10], currency_suffix);
+            print_to_text((char *)out, money_amount_text_5, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], thousands_separator, frame.text[8], frame.text[9], frame.text[10], currency_suffix);
             break;
         case 9:
-            print_to_text((char *)out, g_0098b544, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], thousands_separator, frame.text[7], frame.text[8], frame.text[9], currency_suffix);
+            print_to_text((char *)out, money_amount_text_6, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], thousands_separator, frame.text[7], frame.text[8], frame.text[9], currency_suffix);
             break;
         case 8:
-            print_to_text((char *)out, g_0098b528, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], currency_suffix);
+            print_to_text((char *)out, money_amount_text_7, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], thousands_separator, frame.text[6], frame.text[7], frame.text[8], currency_suffix);
             break;
         case 7:
-            print_to_text((char *)out, g_0098b50c, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], currency_suffix);
+            print_to_text((char *)out, money_amount_text_8, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], thousands_separator, frame.text[5], frame.text[6], frame.text[7], currency_suffix);
             break;
         case 6:
-            print_to_text((char *)out, g_0098b4f4, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], currency_suffix);
+            print_to_text((char *)out, money_amount_text_9, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], thousands_separator, frame.text[4], frame.text[5], frame.text[6], currency_suffix);
             break;
         case 5:
-            print_to_text((char *)out, g_0098b4e0, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], currency_suffix);
+            print_to_text((char *)out, money_amount_text_10, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], currency_suffix);
             break;
         case 4:
             print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], currency_suffix);
@@ -723,78 +723,78 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             print_to_text((char *)out, money_format_5, currency_symbol, digit_char, currency_suffix);
             break;
         default:
-            print_to_text((char *)out, g_0098b484, currency_symbol, currency_suffix);
+            print_to_text((char *)out, money_amount_text_11, currency_symbol, currency_suffix);
             break;
         }
     } else {
-        u32 value_28 = strlen(frame.text) - 1;
-        switch ((s32)value_28) {
+        u32 last_char_index = strlen(frame.text) - 1;
+        switch ((s32)last_char_index) {
         case 14:
-            value_20 = frame.text[4];
-            if (value_20 != 48) {
-                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_20, trillion_suffix);
+            text_13 = frame.text[4];
+            if (text_13 != 48) {
+                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], text_13, trillion_suffix);
                 break;
             }
-            value_16 = frame.text[3];
-            if (value_16 != 48) {
-                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_16, trillion_suffix);
+            text_9 = frame.text[3];
+            if (text_9 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, text_9, trillion_suffix);
                 break;
             }
             print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], trillion_suffix);
             break;
         case 13:
-            value_15 = frame.text[3];
-            if (value_15 != 48) {
-                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_15, trillion_suffix);
+            text_8 = frame.text[3];
+            if (text_8 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], text_8, trillion_suffix);
                 break;
             }
-            value_27 = frame.text[2];
-            if (value_27 != 48) {
-                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_27, trillion_suffix);
+            text_20 = frame.text[2];
+            if (text_20 != 48) {
+                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, text_20, trillion_suffix);
                 break;
             }
             print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], trillion_suffix);
             break;
         case 12:
-            value_26 = frame.text[2];
-            if (value_26 != 48) {
-                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_26, trillion_suffix);
+            text_19 = frame.text[2];
+            if (text_19 != 48) {
+                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], text_19, trillion_suffix);
                 break;
             }
-            value_7 = frame.text[1];
-            if (value_7 == 48) {
+            text_24 = frame.text[1];
+            if (text_24 == 48) {
                 print_to_text((char *)out, money_format_5, currency_symbol, digit_char, trillion_suffix);
                 break;
             }
-            print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_7, trillion_suffix);
+            print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, text_24, trillion_suffix);
             break;
         case 11:
             if (billion_suffix[0] != 0) {
-                s8 value_19 = frame.text[4];
-                if (value_19 != 48) {
-                    print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_19, billion_suffix);
+                s8 text_12 = frame.text[4];
+                if (text_12 != 48) {
+                    print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], text_12, billion_suffix);
                     break;
                 }
-                s8 value_14 = frame.text[3];
-                if (value_14 != 48) {
-                    print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_14, billion_suffix);
+                s8 text_7 = frame.text[3];
+                if (text_7 != 48) {
+                    print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, text_7, billion_suffix);
                     break;
                 }
                 print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], billion_suffix);
                 break;
             }
-            print_to_text((char *)out, g_0098b4e0, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], million_suffix);
+            print_to_text((char *)out, money_amount_text_10, currency_symbol, digit_char, frame.text[1], frame.text[2], thousands_separator, frame.text[3], frame.text[4], frame.text[5], million_suffix);
             break;
         case 10:
             if (billion_suffix[0] != 0) {
-                s8 value_13 = frame.text[3];
-                if (value_13 != 48) {
-                    print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_13, billion_suffix);
+                s8 text_6 = frame.text[3];
+                if (text_6 != 48) {
+                    print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], text_6, billion_suffix);
                     break;
                 }
-                s8 value_25 = frame.text[2];
-                if (value_25 != 48) {
-                    print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_25, billion_suffix);
+                s8 text_18 = frame.text[2];
+                if (text_18 != 48) {
+                    print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, text_18, billion_suffix);
                     break;
                 }
                 print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], billion_suffix);
@@ -804,14 +804,14 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             break;
         case 9:
             if (billion_suffix[0] != 0) {
-                s8 value_24 = frame.text[2];
-                if (value_24 != 48) {
-                    print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_24, billion_suffix);
+                s8 text_17 = frame.text[2];
+                if (text_17 != 48) {
+                    print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], text_17, billion_suffix);
                     break;
                 }
-                s8 value_6 = frame.text[1];
-                if (value_6 != 48) {
-                    print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_6, billion_suffix);
+                s8 text_23 = frame.text[1];
+                if (text_23 != 48) {
+                    print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, text_23, billion_suffix);
                     break;
                 }
                 print_to_text((char *)out, money_format_5, currency_symbol, digit_char, billion_suffix);
@@ -820,79 +820,79 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             print_to_text((char *)out, money_format_3, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], million_suffix);
             break;
         case 8:
-            value_18 = frame.text[4];
-            if (value_18 != 48) {
-                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_18, million_suffix);
+            text_11 = frame.text[4];
+            if (text_11 != 48) {
+                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], text_11, million_suffix);
                 break;
             }
-            value_12 = frame.text[3];
-            if (value_12 != 48) {
-                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_12, million_suffix);
+            text_5 = frame.text[3];
+            if (text_5 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, text_5, million_suffix);
                 break;
             }
             print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], million_suffix);
             break;
         case 7:
-            value_11 = frame.text[3];
-            if (value_11 != 48) {
-                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_11, million_suffix);
+            text_4 = frame.text[3];
+            if (text_4 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], text_4, million_suffix);
                 break;
             }
-            value_23 = frame.text[2];
-            if (value_23 == 48) {
+            text_16 = frame.text[2];
+            if (text_16 == 48) {
                 print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], million_suffix);
                 break;
             }
-            print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_23, million_suffix);
+            print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, text_16, million_suffix);
             break;
         case 6:
-            value_21 = frame.text[2];
-            if (value_21 != 48) {
-                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_21, million_suffix);
+            text_14 = frame.text[2];
+            if (text_14 != 48) {
+                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], text_14, million_suffix);
                 break;
             }
-            value_5 = frame.text[1];
-            if (value_5 != 48) {
-                print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_5, million_suffix);
+            text_22 = frame.text[1];
+            if (text_22 != 48) {
+                print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, text_22, million_suffix);
                 break;
             }
             print_to_text((char *)out, money_format_5, currency_symbol, digit_char, million_suffix);
             break;
         case 5:
-            value_17 = frame.text[4];
-            if (value_17 != 48) {
-                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], value_17, thousand_suffix);
+            text_10 = frame.text[4];
+            if (text_10 != 48) {
+                print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, frame.text[3], text_10, thousand_suffix);
                 break;
             }
-            value_10 = frame.text[3];
-            if (value_10 != 48) {
-                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, value_10, thousand_suffix);
+            text_3 = frame.text[3];
+            if (text_3 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], frame.text[2], decimal_separator, text_3, thousand_suffix);
                 break;
             }
             print_to_text((char *)out, money_format_2, currency_symbol, digit_char, frame.text[1], frame.text[2], thousand_suffix);
             break;
         case 4:
-            value_9 = frame.text[3];
-            if (value_9 != 48) {
-                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], value_9, thousand_suffix);
+            text_26 = frame.text[3];
+            if (text_26 != 48) {
+                print_to_text((char *)out, money_format_3, currency_symbol, digit_char, frame.text[1], decimal_separator, frame.text[2], text_26, thousand_suffix);
                 break;
             }
-            value_22 = frame.text[2];
-            if (value_22 == 48) {
+            text_15 = frame.text[2];
+            if (text_15 == 48) {
                 print_to_text((char *)out, money_format, currency_symbol, digit_char, frame.text[1], thousand_suffix);
                 break;
             }
-            print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, value_22, thousand_suffix);
+            print_to_text((char *)out, money_format_6, currency_symbol, digit_char, frame.text[1], decimal_separator, text_15, thousand_suffix);
             break;
         case 3:
-            value_8 = frame.text[2];
-            if (value_8 != 48) {
-                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], value_8, thousand_suffix);
+            text_25 = frame.text[2];
+            if (text_25 != 48) {
+                print_to_text((char *)out, money_format_6, currency_symbol, digit_char, decimal_separator, frame.text[1], text_25, thousand_suffix);
                 break;
             }
-            value_4 = frame.text[1];
-            if (value_4 != 48) {
-                print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, value_4, thousand_suffix);
+            text_21 = frame.text[1];
+            if (text_21 != 48) {
+                print_to_text((char *)out, money_format_2, currency_symbol, digit_char, decimal_separator, text_21, thousand_suffix);
                 break;
             }
             print_to_text((char *)out, money_format_5, currency_symbol, digit_char, thousand_suffix);
@@ -907,7 +907,7 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             print_to_text((char *)out, money_format_5, currency_symbol, digit_char, currency_suffix);
             break;
         default:
-            print_to_text((char *)out, g_0098b484, currency_symbol, currency_suffix);
+            print_to_text((char *)out, money_amount_text_11, currency_symbol, currency_suffix);
             break;
         }
     }

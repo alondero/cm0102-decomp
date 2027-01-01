@@ -546,7 +546,7 @@ void ArgSecond::write_outcome_news_swe_cup(Club *club, s32 outcome, s32 stage, s
         return;
     }
     if ((s8)stage < 7 && (s8)outcome == 1) {
-        format_text(text_buffer, g_00a8b4d4, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[(s32)club].short_name, this->competition->short_name);
+        format_text(text_buffer, outcome_news_swe_cup_text_1, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[(s32)club].short_name, this->competition->short_name);
         news->set_text(text_buffer);
         news->add_replacement(clubs[(s32)club].short_name, 2005, (s32)&clubs[(s32)club]);
         news->add_replacement(this->competition->short_name, 2000, (s32)this->competition);

@@ -10,7 +10,7 @@ struct T {
 
 s32 T::init_conmebol_seeding()
 {
-    Row10 *self = (Row10 *)this;
+    s32 self = (s32)this;
     char unused[200];
     char unused_2[200];
     char unused_3[200];
@@ -19,38 +19,38 @@ s32 T::init_conmebol_seeding()
     check_disc();
     s32 conmebol_seeding = ((T *)self)->load_conmebol_seeding();
     if (conmebol_seeding == 0) {
-        *(s16 *)((s32)self + 111) = conmebol_seeding;
-        *(s8 *)((s32)self + 110) = conmebol_seeding;
+        *(s16 *)(self + 111) = conmebol_seeding;
+        *(s8 *)(self + 110) = conmebol_seeding;
         Nation *nation = nations;
         for (s16 index = 0; index < nation_count; index = index + 1, nation = nation + 1) {
-            s8 value = *(s8 *)((s32)self + 110);
+            s8 value = *(s8 *)(self + 110);
             if (value >= 11) {
                 break;
             }
-            s32 value_2 = nation->id;
-            if (value_2 != MEXICO) {
-                Continent *value_3 = nation->continent;
-                if (value_3 == 0 || value_3->id != SOUTH_AMERICA) {
+            s32 nation_id = nation->id;
+            if (nation_id != MEXICO) {
+                Continent *continent_2 = nation->continent;
+                if (continent_2 == 0 || continent_2->id != SOUTH_AMERICA) {
                     continue;
                 }
             }
-            *(s32 *)((s32)self + value * 10) = value_2;
-            *(s32 *)((s32)self + *(s8 *)((s32)self + 110) * 10 + 4) = (s32)nation;
-            s32 value_4 = nation->id;
-            if (value_4 != BRAZIL && value_4 != ARGENTINA) {
-                if (value_4 != VENEZUELA && value_4 != MEXICO) {
-                    self[*(s8 *)((s32)self + 110)].field_8 = 3;
+            *(s32 *)(self + value * 10) = nation_id;
+            *(s32 *)(self + *(s8 *)(self + 110) * 10 + 4) = (s32)nation;
+            s32 nation_id_2 = nation->id;
+            if (nation_id_2 != BRAZIL && nation_id_2 != ARGENTINA) {
+                if (nation_id_2 != VENEZUELA && nation_id_2 != MEXICO) {
+                    *(s8 *)(self + *(s8 *)(self + 110) * 10 + 8) = 3;
                 } else {
-                    self[*(s8 *)((s32)self + 110)].field_8 = 1;
+                    *(s8 *)(self + *(s8 *)(self + 110) * 10 + 8) = 1;
                 }
             } else {
-                self[*(s8 *)((s32)self + 110)].field_8 = 4;
+                *(s8 *)(self + *(s8 *)(self + 110) * 10 + 8) = 4;
             }
-            *(s8 *)((s32)self + 110) += 1;
+            *(s8 *)(self + 110) += 1;
         }
-        *(s32 *)((s32)self + 113) = -1;
+        *(s32 *)(self + 113) = -1;
     }
-    return (s32)self;
+    return self;
 }
 
 // fn_004c61b0 exact
@@ -343,7 +343,7 @@ u32 ContractManager2::load_conmebol_seeding()
     char unused_2[256];
     char *file;
     char *text;
-    file = open_file(build_file_path(data_folder, g_009a7f10), binary_read_mode);
+    file = open_file(build_file_path(data_folder, load_conmebol_seeding_text_1), binary_read_mode);
     s32 value = 0;
     if (file != 0) {
         text = (char *)&this->field_6e;
@@ -386,7 +386,7 @@ void ContractManager2::save_conmebol_seeding()
 {
     char *file;
     char *text;
-    file = open_file(build_file_path(data_folder, g_009a7f10), binary_write_mode);
+    file = open_file(build_file_path(data_folder, load_conmebol_seeding_text_1), binary_write_mode);
     if (file == 0) {
         {
             char file_type[256];

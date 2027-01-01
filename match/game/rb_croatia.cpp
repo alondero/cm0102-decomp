@@ -14,11 +14,11 @@ void RbCroatia::get_croatia_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007dcae0 exact
-RbArgentina *RbArgentina::construct_denmark_rules(League *input)
+RbArgentina *RbArgentina::construct_denmark_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096eaf4;
+    self->field_0 = construct_denmark_rules_text_1;
     self->field_4 = 0;
     self->field_5 = 8;
     self->field_6 = 1;

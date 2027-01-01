@@ -72,19 +72,19 @@ void draw_board_request_page()
         get_club_colours(club, 1, (u32)&frame.value_2, (u32)&frame.colour);
         format_person_name(manager, frame.out, 500, 1);
         screens.draw_title_bar(frame.colour, frame.value_2, frame.out);
-        format_text(text_buffer, g_0098a1d8);
+        format_text(text_buffer, board_request_page_text_1);
         screens.draw_heading(text_buffer, 1);
         *(s8 *)&frame.row_data[2] = 405 / here::fn_005e5cd0(3);
         s32 columns = *(s32 *)&frame.row_data[2];
-        s32 result_2 = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.part_c, columns, 0, 2, 0, -1);
-        format_text(text_buffer, g_0098a1a8);
+        s32 list = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.part_c, columns, 0, 2, 0, -1);
+        format_text(text_buffer, board_request_page_text_2);
         ((CompText *)&text)->set_text(text_buffer);
         s16 light_grey_colour_2 = light_grey_colour;
         frame.row = 0;
-        ((T *)&text)->draw_wrapped_text(result_2, 110, 780, (u32)&frame.row, 3, light_grey_colour_2, 0, 0);
+        ((T *)&text)->draw_wrapped_text(list, 110, 780, (u32)&frame.row, 3, light_grey_colour_2, 0, 0);
         display = (Display *)page_displays[current_page].display;
         frame.row += 2;
-        s16 result_3 = ((T *)display)->draw_text(110, 140, 780, 545, 2, (u32)frame.row_data, columns, 0, 1, 0, -1);
+        s16 table_2 = ((T *)display)->draw_text(110, 140, 780, 545, 2, (u32)frame.row_data, columns, 0, 1, 0, -1);
         s8 count = 1;
         *(s8 *)&frame.row_data[2] = 1;
         while (count <= 6) {
@@ -94,13 +94,13 @@ void draw_board_request_page()
                 break;
             }
             if (((T *)manager_manager)->fn_006ae180((s32)club, manager_id) == 0) {
-                result = ((SearchEditSession *)&screens)->add_button(result_3, 1, frame.row, 1, 0, 1, 3, grey_colour, text_buffer, 0, count);
+                result = ((SearchEditSession *)&screens)->add_button(table_2, 1, frame.row, 1, 0, 1, 3, grey_colour, text_buffer, 0, count);
             } else {
                 s16 light_grey_colour_3 = light_grey_colour;
                 if (page_value_2 == count) {
                     light_grey_colour_3 = yellow_colour;
                 }
-                result = ((SearchEditSession *)&screens)->add_button(result_3, 1, frame.row, 1, 0, 1, 3, light_grey_colour_3, text_buffer, 100, count);
+                result = ((SearchEditSession *)&screens)->add_button(table_2, 1, frame.row, 1, 0, 1, 3, light_grey_colour_3, text_buffer, 100, count);
             }
             if (count == 1) {
                 screens.set_page_value(2, result, 0);
@@ -136,19 +136,19 @@ s32 handle_board_request_click(s32 row)
     }
     s32 button_code = row_first_or_usual((u32)&screens, (s16)row);
     if (button_code == 100) {
-        s32 value_2 = row_second((u32)&screens, (s16)row);
-        screens.set_page_value(1, value_2, 0);
+        s32 row_record = row_second((u32)&screens, (s16)row);
+        screens.set_page_value(1, row_record, 0);
         return -11;
     }
-    s32 value_3 = row_first_or_usual((u32)&screens, (s16)row);
-    if (value_3 == 9) {
+    s32 row_2 = row_first_or_usual((u32)&screens, (s16)row);
+    if (row_2 == 9) {
         if (page_value_2 != 0) {
             manager_manager->answer_board_request(club, page_value_2);
         }
         return -9;
     }
-    s32 value_4 = row_first_or_usual((u32)&screens, (s16)row);
-    if (value_4 == 8) {
+    s32 row_3 = row_first_or_usual((u32)&screens, (s16)row);
+    if (row_3 == 8) {
         return -9;
     }
     s32 result = run_menubar_action(row);
@@ -297,12 +297,12 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
             return 0;
         }
         set_round_date((s32)qualifying_rounds, 0, 19, 5, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)qualifying_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)qualifying_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)qualifying_rounds, 1, 26, 5, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)qualifying_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)qualifying_rounds, 1, 0, -1, -1, -1, 0);
         s16 year = this->year;
         set_round_date((s32)qualifying_rounds, 2, 3, 6, 0, 1, 2, year, 0);
-        set_round_draw((Row65_46 *)qualifying_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)qualifying_rounds, 2, 0, -1, -1, -1, 0);
         return qualifying_rounds;
     }
     if (stage < 2) {
@@ -318,12 +318,12 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 9, 6, 0, 0, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 16, 6, 0, 0, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
         s16 year_2 = this->year;
         set_round_date((s32)group_rounds, 2, 20, 6, 0, 4, 2, year_2, 0);
-        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     value = 0;
@@ -780,8 +780,8 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
         }
     } else {
         if (stage < 2) {
-            u32 value_9 = cup_place - 1;
-            switch ((s32)value_9) {
+            u32 cup_place_index = cup_place - 1;
+            switch ((s32)cup_place_index) {
             case 0:
             case 1:
                 cup_place_code = 1;
@@ -796,11 +796,11 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
                 cup_place_code = (s8)cup_place;
                 break;
             }
-            s8 value_3 = cup_place_code;
-            s8 value_6 = cup_place_code;
+            s8 cup_place_code_2 = cup_place_code;
+            s8 cup_place_code_3 = cup_place_code;
             cup_place = cup_place_code;
-            u32 value_8 = final_place - 1;
-            switch ((s32)value_8) {
+            u32 final_place_index = final_place - 1;
+            switch ((s32)final_place_index) {
             case 0:
             case 1:
                 final_place_code = 3;
@@ -816,12 +816,12 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
                 break;
             }
             s8 value = final_place_code;
-            s8 value_5 = final_place_code;
+            s8 final_place_code_2 = final_place_code;
             final_place = final_place_code;
             u32 group_index = group_place - 1;
             if (group_index <= 3) {
-                final_place = value_5;
-                cup_place = value_6;
+                final_place = final_place_code_2;
+                cup_place = cup_place_code_3;
                 switch ((s32)group_index) {
                 case 0:
                 case 1:
@@ -842,7 +842,7 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
                 }
             }
             final_place = value;
-            cup_place = value_3;
+            cup_place = cup_place_code_2;
         }
     }
     stats_entry[116] = cup_place;
@@ -906,34 +906,34 @@ void BraChampCup::pick_qualifying_clubs()
     for (s16 j = 0; j < club_count; j = j + 1, club_2 = club_2 + 1) {
         nation = club_2->nation;
         if (nation != 0 && nation->id == BRAZIL) {
-            if (strcmp(club_2->name, g_0098a398) == 0) {
+            if (strcmp(club_2->name, pick_qualifying_clubs_text_1) == 0) {
                 *(s32 *)this->entrant_clubs = (s32)entrant_clubs_3;
             }
-            if (strcmp(club_2->name, g_0098a380) == 0) {
+            if (strcmp(club_2->name, pick_qualifying_clubs_text_2) == 0) {
                 *(s32 *)this->entrant_clubs = (s32)entrant_clubs_3;
             }
-            if (strcmp(club_2->name, g_0098a364) == 0) {
+            if (strcmp(club_2->name, pick_qualifying_clubs_text_3) == 0) {
                 *(s32 *)(this->entrant_clubs + 6) = (s32)entrant_clubs_3;
             }
-            if (strcmp(club_2->name, g_0098a344) == 0) {
+            if (strcmp(club_2->name, pick_qualifying_clubs_text_4) == 0) {
                 *(s32 *)(this->entrant_clubs + 12) = (s32)entrant_clubs_3;
             }
-            if (strcmp(club_2->name, g_0098a328) == 0) {
+            if (strcmp(club_2->name, pick_qualifying_clubs_text_5) == 0) {
                 *(s32 *)(this->entrant_clubs + 18) = (s32)entrant_clubs_3;
             }
-            if (strcmp(club_2->name, g_0098a304) == 0) {
+            if (strcmp(club_2->name, pick_qualifying_clubs_text_6) == 0) {
                 *(s32 *)(this->entrant_clubs + 24) = (s32)entrant_clubs_3;
             }
             if (strcmp(club_2->name, flamengo_name) == 0) {
                 *(s32 *)(this->entrant_clubs + 30) = (s32)entrant_clubs_3;
             }
-            if (strcmp(club_2->name, g_0098a2c8) == 0) {
+            if (strcmp(club_2->name, pick_qualifying_clubs_text_7) == 0) {
                 *(s32 *)(this->entrant_clubs + 36) = (s32)entrant_clubs_3;
             }
             if (strcmp(club_2->name, corinthians_name) == 0) {
                 *(s32 *)(this->entrant_clubs + 42) = (s32)entrant_clubs_3;
             }
-            if (strcmp(club_2->name, g_0098a294) == 0) {
+            if (strcmp(club_2->name, pick_qualifying_clubs_text_8) == 0) {
                 *(s32 *)(this->entrant_clubs + 48) = (s32)entrant_clubs_3;
             }
         }
@@ -1025,7 +1025,7 @@ SLOT(23, V5c_0, void, ());
 void League::create_first_stage()
 {
     ((V5c_0 *)this)->call();
-    Row475202 *table_entries_bra_champ_cup = (Row475202 *)create_table_entries_bra_champ_cup();
+    s32 table_entries_bra_champ_cup = create_table_entries_bra_champ_cup();
     if (table_entries_bra_champ_cup == 0) {
         {
             char file_type[256];

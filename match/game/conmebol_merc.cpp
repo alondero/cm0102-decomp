@@ -188,17 +188,17 @@ Row65_121 *ConmebolMerc::get_round_schedule(s8 stage_index, u32 out_round_count,
             return 0;
         }
         set_round_date((s32)rounds, 0, 29, 6, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 19, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 2, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 16, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 30, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 14, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage_index == 4) {
@@ -519,7 +519,7 @@ void ConmebolMerc::create_merc_knockout_stage()
     s32 table_offset;
     s32 entry_index;
     Club **club_2;
-    s32 value_5;
+    s32 index;
     s32 team_index;
     s8 round_index;
     s32 group_stage;
@@ -530,8 +530,8 @@ void ConmebolMerc::create_merc_knockout_stage()
     s32 j;
     s32 *club_slot;
     s32 value_10;
-    s32 value_11;
-    s32 value_12;
+    s32 table_entry;
+    s32 table_entry_2;
     s32 club_cursor;
     s32 value_14;
     s32 group_index;
@@ -557,17 +557,17 @@ void ConmebolMerc::create_merc_knockout_stage()
         value_10 = 0;
         club_count_2 = 0;
         if (self->field_be > 0) {
-            value_11 = 0;
+            table_entry = 0;
             club_count_2 = 0;
             club_cursor = clubs_2;
             do {
                 value_14 = club_cursor + 4;
-                value_12 = value_11 + 59;
-                *(s32 *)club_cursor = *(s32 *)(value_11 + self->table);
+                table_entry_2 = table_entry + 59;
+                *(s32 *)club_cursor = *(s32 *)(table_entry + self->table);
                 club_count_2 = club_count_2 + 1;
                 value_10 = value_10 + 1;
                 club_cursor = value_14;
-                value_11 = value_12;
+                table_entry = table_entry_2;
             } while (value_10 < self->field_be);
         }
         do {
@@ -602,11 +602,11 @@ void ConmebolMerc::create_merc_knockout_stage()
             }
             team_index = team_index + 1;
         } while (team_index < 3);
-        value_5 = 3;
+        index = 3;
         do {
-            ((V68_1 *)self)->call((s32)((WcAsiaLeague *)second_places)->get_team_entry(value_5)->club, -1, 3, 3, 3);
-            value_5 = value_5 + 1;
-        } while (value_5 < 5);
+            ((V68_1 *)self)->call((s32)((WcAsiaLeague *)second_places)->get_team_entry(index)->club, -1, 3, 3, 3);
+            index = index + 1;
+        } while (index < 5);
         stage_index = -1;
         do {
             if (stage_index == -1) {
@@ -762,17 +762,17 @@ void ConmebolMerc::rank_entrants()
         s32 count = round_index + 1;
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         do {
-            s32 value_4 = round_index;
+            s32 round_index_2 = round_index;
             if (round_index == *(s16 *)&frame.value - 1) {
                 s16 count_2 = 0;
-                value_4 = round_index;
+                round_index_2 = round_index;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)this->entrant_clubs)[index++], kind_2);
                         position++;
                         count_2++;
                     } while (count_2 < *pointer);
-                    value_4 = round_index;
+                    round_index_2 = round_index;
                     kind_2 = position;
                 } else {
                     kind_2 = position;
@@ -788,11 +788,11 @@ void ConmebolMerc::rank_entrants()
                     position++;
                     count_3++;
                 } while (count_3 < *pointer);
-                value_4 = round_index;
+                round_index_2 = round_index;
             } else {
                 position = kind_2;
             }
-            round_index = value_4 - 1;
+            round_index = round_index_2 - 1;
             pointer -= 52;
             count--;
             placed = index;

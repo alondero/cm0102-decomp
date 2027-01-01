@@ -710,7 +710,7 @@ u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin)
             position = base + *(s32 *)((u32 *)&zip + 1);
             break;
         case 1:
-            position = here::fn_00946aae((s32)handle->file_handle) + *(s32 *)((u32 *)&zip + 1);
+            position = here::fn_00946aae(handle->file_handle) + *(s32 *)((u32 *)&zip + 1);
             break;
         case 0:
             base = handle[handle->current_entry].data_offset;
@@ -723,7 +723,7 @@ u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin)
         if (position < (s32)entry->field_29 + (s32)start && position >= (s32)start) {
             handle->position = position - (s32)start;
             if (handle->field_19 == 4) {
-                fn_00946a22((s32)handle->file_handle, entry->field_25, 0);
+                fn_00946a22(handle->file_handle, entry->field_25, 0);
                 handle->run_length = 0;
                 handle->run_used = 0;
                 if (handle->position > 0) {
@@ -734,7 +734,7 @@ u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin)
                 }
                 return 0;
             }
-            return fn_00946a22((s32)handle->file_handle, position, 0);
+            return fn_00946a22(handle->file_handle, position, 0);
         }
     }
     return -1;
@@ -864,7 +864,7 @@ u32 extract_matching_files(char *zip_path, char *out_folder, char *pattern)
                     do {
                         name = entry;
                         if (i >= header[2]) {
-                            name = g_00ad6ad8;
+                            name = extract_matching_files_text_1;
                         }
                         next_slot = name_slot + 260;
                         strcpy(name_slot, name);
@@ -1031,7 +1031,7 @@ namespace here {
 u32 match_wildcard(char *pattern, char *name)
 {
     s32 name_pos = 0;
-    if (strcmp(name, g_00ad6ad8) != 0) {
+    if (strcmp(name, extract_matching_files_text_1) != 0) {
         if (strcmp(name, pattern) != 0 && *pattern != 0) {
             s32 pattern_pos = 0;
             do {
@@ -3328,7 +3328,7 @@ u32 collect_stem_widths(AutoHinter *hinter, GlyphOutline *outline, s32 x_list, s
 // fn_009364c0 exact
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
-u32 set_blue_zones(AutoHinter *hinter, Block3 *zones, s32 mode)
+u32 set_blue_zones(AutoHinter *hinter, s32 zones, s32 mode)
 {
     if ((hinter != 0 && hinter->start_signature == -0x5a5f0a5b && hinter->end_signature == 0xfa55af0) == 0) {
         return -1;
@@ -3396,7 +3396,7 @@ u32 create_hinter(GlyphHinter *memory, s32 max_points, s16 units_per_em, s32 out
     hinter->field_443 = 0;
     hinter->field_34a = point_total;
     hinter->field_29c = units_per_em;
-    hinter->field_3d0 = (Club *)allocate_guarded_memory((Finance *)memory, point_total);
+    hinter->field_3d0 = allocate_guarded_memory((Finance *)memory, point_total);
     s32 double_longs = point_total * 8;
     GlyphHinter *scaled_block = (GlyphHinter *)allocate_guarded_memory((Finance *)memory, double_longs);
     s32 long_bytes = point_total * 4;
@@ -3428,7 +3428,7 @@ u32 create_hinter(GlyphHinter *memory, s32 max_points, s16 units_per_em, s32 out
     hinter->field_4c = (s32)vector_block + point_total * 12;
     hinter->field_54 = word_bytes;
     GlyphHinter *links = (GlyphHinter *)allocate_guarded_memory((Finance *)memory, word_bytes * 8);
-    flags = hinter->field_3d0;
+    flags = (Club *)hinter->field_3d0;
     hinter->field_58 = links;
     if (flags != 0 && hinter->field_3c8 != 0 && hinter->field_3cc != 0 && hinter->field_1c != 0 && hinter->field_28 != 0 && hinter->field_2c != 0 && hinter->field_34 != 0 && hinter->field_40 != 0 && links != 0) {
         *(s32 *)out_hinter = (s32)hinter;
@@ -3459,7 +3459,7 @@ u32 delete_hinter(GlyphHinter *hinter)
             return -1;
         }
         owner = (Finance *)hinter->memory_manager;
-        check_guarded_memory(owner, hinter->field_3d0);
+        check_guarded_memory(owner, (Club *)hinter->field_3d0);
         check_guarded_memory(owner, (Club *)hinter->field_3c8);
         check_guarded_memory(owner, (Club *)hinter->field_1c);
         check_guarded_memory(owner, (Club *)hinter->field_28);
@@ -5040,13 +5040,13 @@ s32 move_point_to_intersection(Preferences *context)
                 negated_dy = -first_dy;
             }
             if (dx_copy > negated_dy) {
-                s32 result_2 = divide_fixed(first_dy, first_dx);
-                offset_y = other_y - start_y - multiply_fixed(other_x - start_x, result_2);
-                cross_dy = multiply_fixed(other_dx, result_2) - other_dy;
+                s32 right = divide_fixed(first_dy, first_dx);
+                offset_y = other_y - start_y - multiply_fixed(other_x - start_x, right);
+                cross_dy = multiply_fixed(other_dx, right) - other_dy;
             } else {
-                s32 result_3 = divide_fixed(first_dx, first_dy);
-                offset_y = multiply_fixed(other_y - start_y, result_3) + start_x - other_x;
-                cross_dy = other_dx - multiply_fixed(other_dy, result_3);
+                s32 right_2 = divide_fixed(first_dx, first_dy);
+                offset_y = multiply_fixed(other_y - start_y, right_2) + start_x - other_x;
+                cross_dy = other_dx - multiply_fixed(other_dy, right_2);
             }
         }
     }
@@ -5060,13 +5060,13 @@ s32 move_point_to_intersection(Preferences *context)
             negated_cross = -cross_dy;
         }
         if (negated_offset < negated_cross) {
-            s32 result_4 = divide_fixed(offset_y, cross_dy);
-            ((s32 *)target_x)[point] = multiply_fixed(other_dx, result_4) + other_x;
-            result = multiply_fixed(other_dy, result_4);
+            s32 right_3 = divide_fixed(offset_y, cross_dy);
+            ((s32 *)target_x)[point] = multiply_fixed(other_dx, right_3) + other_x;
+            result = multiply_fixed(other_dy, right_3);
         } else if (offset_y != 0) {
-            s32 result_5 = divide_fixed(cross_dy, offset_y);
-            ((s32 *)target_x)[point] = divide_fixed(other_dx, result_5) + other_x;
-            result = divide_fixed(other_dy, result_5);
+            s32 divisor = divide_fixed(cross_dy, offset_y);
+            ((s32 *)target_x)[point] = divide_fixed(other_dx, divisor) + other_x;
+            result = divide_fixed(other_dy, divisor);
         } else {
             ((s32 *)target_x)[point] = other_x;
             ((s32 *)target_y)[point] = other_y;
@@ -5499,9 +5499,9 @@ s8 interpolate_untouched(BytecodeInterpreter *context)
     s32 shift;
     s32 original;
     s8 touch_mask;
-    s8 value_3;
+    s8 touch_bit_2;
     s32 touch_bit;
-    s8 value_4;
+    s8 touch_bit_3;
     zone = context->zone_pointer_two;
     flags = zone->touch_flags;
     if (((Bits0_1 *)&context->current_opcode)->field != 0) {
@@ -5517,8 +5517,8 @@ s8 interpolate_untouched(BytecodeInterpreter *context)
         touch_bit = 2;
         originals = scaled_x;
     }
-    value_3 = touch_bit;
-    value_4 = touch_bit;
+    touch_bit_2 = touch_bit;
+    touch_bit_3 = touch_bit;
     touch_mask = touch_bit;
     contour = 0;
     if (zone->contour_count > 0) {
@@ -5637,11 +5637,11 @@ s8 interpolate_untouched(BytecodeInterpreter *context)
                                         } while (next != next_touched);
                                     }
                                 }
-                                touch_mask = value_4;
+                                touch_mask = touch_bit_3;
                                 if (current == point) {
                                     break;
                                 }
-                                touch_mask = value_3;
+                                touch_mask = touch_bit_2;
                             } else {
                                 break;
                             }
@@ -6210,9 +6210,9 @@ s16 adjust_angle(BytecodeInterpreter *context)
     if (dy > dx) {
         is_steep = 1;
     } else {
-        s32 value_3 = dy;
+        s32 dy_2 = dy;
         dy = dx;
-        dx = value_3;
+        dx = dy_2;
     }
     s32 scaled_major = dy * 1024;
     s32 scaled_minor = -(dx * 1024);
@@ -7606,27 +7606,27 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
     s32 round_index;
     s32 flat_index;
     s16 *overshoot_ptr;
-    metrics->field_0 = measure_reference_height(font, g_00ad6b44, 1);
-    metrics->reference_height = measure_reference_height(font, g_00ad6b40, 1);
-    metrics->field_6 = measure_reference_height(font, g_00ad6b38, 1);
-    metrics->field_8 = measure_reference_height(font, g_00ad6b30, 1);
-    metrics->field_c = measure_reference_height(font, g_00ad6b2c, 1);
-    *(s16 *)((s32)metrics + 14) = measure_reference_height(font, g_00ad6b28, 1);
-    *(s16 *)((s32)metrics + 18) = measure_reference_height(font, g_00ad6b24, 1);
+    metrics->field_0 = measure_reference_height(font, measure_font_metrics_text_1, 1);
+    metrics->reference_height = measure_reference_height(font, measure_font_metrics_text_2, 1);
+    metrics->field_6 = measure_reference_height(font, measure_font_metrics_text_3, 1);
+    metrics->field_8 = measure_reference_height(font, measure_font_metrics_text_4, 1);
+    metrics->field_c = measure_reference_height(font, measure_font_metrics_text_5, 1);
+    *(s16 *)((s32)metrics + 14) = measure_reference_height(font, measure_font_metrics_text_6, 1);
+    *(s16 *)((s32)metrics + 18) = measure_reference_height(font, measure_font_metrics_text_7, 1);
     s32 zero = 0;
-    *(s16 *)((s32)metrics + 20) = measure_reference_height(font, g_00ad6b20, 1);
-    *(s16 *)((s32)metrics + 24) = measure_reference_height(font, g_00ad6b18, 0);
-    *(s16 *)((s32)metrics + 26) = measure_reference_height(font, g_00ad6b10, 0);
+    *(s16 *)((s32)metrics + 20) = measure_reference_height(font, measure_font_metrics_text_8, 1);
+    *(s16 *)((s32)metrics + 24) = measure_reference_height(font, measure_font_metrics_text_9, 0);
+    *(s16 *)((s32)metrics + 26) = measure_reference_height(font, measure_font_metrics_text_10, 0);
     *(s16 *)((s32)metrics + 30) = measure_reference_height(font, text_read_mode, 0);
-    *(s16 *)((s32)metrics + 32) = measure_reference_height(font, g_00ad6b08, 0);
-    *(s16 *)((s32)metrics + 36) = measure_reference_height(font, g_00ad6b00, 0);
-    *(s16 *)((s32)metrics + 38) = measure_reference_height(font, g_00ad6af8, 0);
-    *(s16 *)((s32)metrics + 42) = measure_reference_height(font, g_00ad6af4, 0);
-    *(s16 *)((s32)metrics + 44) = measure_reference_height(font, g_00ad6af0, 0);
-    *(s16 *)((s32)metrics + 48) = measure_reference_height(font, g_00ad6aec, 1);
-    *(s16 *)((s32)metrics + 50) = measure_reference_height(font, g_00ad6ae4, 1);
-    *(s16 *)((s32)metrics + 54) = measure_reference_height(font, g_00ad6aec, 0);
-    *(s16 *)((s32)metrics + 56) = measure_reference_height(font, g_00ad6ae4, 0);
+    *(s16 *)((s32)metrics + 32) = measure_reference_height(font, measure_font_metrics_text_11, 0);
+    *(s16 *)((s32)metrics + 36) = measure_reference_height(font, measure_font_metrics_text_12, 0);
+    *(s16 *)((s32)metrics + 38) = measure_reference_height(font, measure_font_metrics_text_13, 0);
+    *(s16 *)((s32)metrics + 42) = measure_reference_height(font, measure_font_metrics_text_14, 0);
+    *(s16 *)((s32)metrics + 44) = measure_reference_height(font, measure_font_metrics_text_15, 0);
+    *(s16 *)((s32)metrics + 48) = measure_reference_height(font, measure_font_metrics_text_16, 1);
+    *(s16 *)((s32)metrics + 50) = measure_reference_height(font, measure_font_metrics_text_17, 1);
+    *(s16 *)((s32)metrics + 54) = measure_reference_height(font, measure_font_metrics_text_16, 0);
+    *(s16 *)((s32)metrics + 56) = measure_reference_height(font, measure_font_metrics_text_17, 0);
     overshoot_ptr = &metrics->overshoot;
     s32 count_5 = 10;
     do {
@@ -7769,9 +7769,9 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
     s32 value_4 = 1;
     if (value == 0) {
         font_glyph = (s16 *)load_font_glyph(font, here::fn_00942a40((s32)font, 111), 0, (u32)&frame.value_3, (u32)&frame.value_2);
-        s16 value_6 = font_glyph[26];
-        if (value_6 > 0) {
-            *(s16 *)frame.outline = value_6;
+        s16 outline_2 = font_glyph[26];
+        if (outline_2 > 0) {
+            *(s16 *)frame.outline = outline_2;
             *(s16 *)&frame.outline[2] = font_glyph[27];
             *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(font_glyph + 28);
             *(s32 *)&frame.outline[24] = 0;
@@ -7780,9 +7780,9 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
             sort_shorts_ascending(frame.values_2, frame.count_2);
             sort_shorts_ascending(frame.values, frame.count);
             club = (Club *)frame.values_2;
-            s32 value_5 = frame.count;
+            s32 count_6 = frame.count;
             *(s16 *)((s32)metrics + 60) = ((s16 *)club)[frame.count_2 >> 1];
-            *(s16 *)((s32)metrics + 84) = ((s16 *)frame.values)[value_5 >> 1];
+            *(s16 *)((s32)metrics + 84) = ((s16 *)frame.values)[count_6 >> 1];
             check_guarded_memory((Finance *)((Finance *)font)->field_5c, club);
             finance = (Finance *)((Finance *)font)->field_5c;
             value_4 = 0;
@@ -7965,27 +7965,27 @@ u32 decode_point_delta(FontStream *stream, s32 out_x, s32 out_y)
 {
     s32 second;
     s32 position = stream->field_4;
-    Block3 *stream_base = stream->base_address;
-    u8 high_byte = *(u8 *)((s32)stream_base + position);
+    s32 stream_base = stream->base_address;
+    u8 high_byte = *(u8 *)(stream_base + position);
     s32 name = position + 1;
     stream->field_4 = name;
-    u32 word = *(u8 *)((s32)stream_base + name) | high_byte * 256;
+    u32 word = *(u8 *)(stream_base + name) | high_byte * 256;
     s32 name_2 = name + 1;
     u32 code = word & 0x3fff;
     s32 quadrant = word >> 14;
     stream->field_4 = name_2;
     if (code < 2200) {
         if (code == 0 && quadrant <= 1) {
-            u8 x_high = *(u8 *)(name_2 + (s32)stream_base);
+            u8 x_high = *(u8 *)(name_2 + stream_base);
             s32 name_5 = name_2 + 1;
             stream->field_4 = name_5;
-            s16 x_value = *(u8 *)(name_5 + (s32)stream_base) | x_high * 256;
+            s16 x_value = *(u8 *)(name_5 + stream_base) | x_high * 256;
             s32 name_4 = name_5 + 1;
             stream->field_4 = name_4;
-            u8 y_high = *(u8 *)(name_4 + (s32)stream_base);
+            u8 y_high = *(u8 *)(name_4 + stream_base);
             s32 name_6 = name_4 + 1;
             stream->field_4 = name_6;
-            u8 y_low = *(u8 *)(name_6 + (s32)stream_base);
+            u8 y_low = *(u8 *)(name_6 + stream_base);
             stream->field_4 = name_6 + 1;
             s16 y_value = y_low | y_high * 256;
             *(s16 *)out_x = x_value;
@@ -7998,15 +7998,15 @@ u32 decode_point_delta(FontStream *stream, s32 out_x, s32 out_y)
         code = shifted_code / 102 + 1;
         second = shifted_code % 102 + 1;
     } else if (code < 0x393c) {
-        u32 packed_value = *(u8 *)(name_2 + (s32)stream_base) | code * 256 - 0x313c00;
+        u32 packed_value = *(u8 *)(name_2 + stream_base) | code * 256 - 0x313c00;
         stream->field_4 = name_2 + 1;
         code = packed_value / 724 + 1;
         second = packed_value % 724 + 1;
     } else {
-        s32 partial = *(u8 *)(name_2 + (s32)stream_base) | code * 256 - 0x393c00;
+        s32 partial = *(u8 *)(name_2 + stream_base) | code * 256 - 0x393c00;
         s32 name_3 = name_2 + 1;
         stream->field_4 = name_3;
-        u32 long_value = *(u8 *)(name_3 + (s32)stream_base) | partial * 256;
+        u32 long_value = *(u8 *)(name_3 + stream_base) | partial * 256;
         stream->field_4 = name_3 + 1;
         code = long_value / 0x299a;
         second = long_value % 0x299a;
@@ -8121,7 +8121,7 @@ Glyph *load_glyph(GlyphHinter *memory, FontStream *stream, u32 value, s16 side_b
     s16 *y_ptr;
     s32 flag_block;
     s32 value_6;
-    s32 value_7;
+    s32 contour_ends_2;
     s32 value_8;
     s32 extra_block;
     s32 contour_block;
@@ -8225,16 +8225,16 @@ Glyph *load_glyph(GlyphHinter *memory, FontStream *stream, u32 value, s16 side_b
             if (contour_count <= 8) {
                 contour_block = (s32)glyph + 18;
                 glyph->contour_starts = contour_block;
-                value_7 = contour_block + 16;
+                contour_ends_2 = contour_block + 16;
             } else {
                 extra_block = allocate_guarded_memory((Finance *)glyph->memory_context, contour_count * 4);
                 value_8 = (s32)&glyph->contour_count;
                 glyph->contour_starts = extra_block;
-                value_7 = extra_block + *(s16 *)value_8 * 2;
+                contour_ends_2 = extra_block + *(s16 *)value_8 * 2;
             }
             count = 0;
             value_6 = (s32)&glyph->contour_count;
-            glyph->contour_ends = value_7;
+            glyph->contour_ends = contour_ends_2;
             if (*(s16 *)value_6 > 0) {
                 do {
                     ((s16 *)glyph->contour_starts)[count] = contour_start;
@@ -8588,11 +8588,11 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
     s32 count_12;
     s32 value_35;
     s32 link_total;
-    s16 *pointer_3;
+    s16 *name_id;
     Club *name_2;
     s16 value_36;
     GlyphStemLink *value_37;
-    s32 value_38;
+    s32 i_3;
     s32 i;
     GlyphStemLink *value_39;
     s16 *pointer_4;
@@ -8606,7 +8606,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
     GlyphStemLink *value_45;
     GlyphStemLink *value_46;
     s32 count_13;
-    s32 value_47;
+    s32 name_id_3;
     Club *name_4;
     s32 zero;
     s32 value_48;
@@ -8616,7 +8616,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
     s8 extreme_total;
     s32 value_49;
     s16 value_50;
-    s16 *pointer_6;
+    s16 *name_id_2;
     s32 unused_count;
     s32 count_14;
     s16 count_15;
@@ -8895,31 +8895,31 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
             name_4 = link_slots;
             count_13 = count_12;
             do {
-                pointer_6 = (s16 *)name_4->id;
-                value_50 = pointer_6[1];
+                name_id_2 = (s16 *)name_4->id;
+                value_50 = name_id_2[1];
                 if (value_50 >= 0) {
                     value_49 = ((s16 *)unused_count)[value_50];
                 } else {
                     value_49 = -1;
                 }
-                pointer_6[4] = value_49;
-                value_47 = name_4->id;
-                if ((s8)(*(s8 *)(value_47 + 12) & 4) != 0) {
+                name_id_2[4] = value_49;
+                name_id_3 = name_4->id;
+                if ((s8)(*(s8 *)(name_id_3 + 12) & 4) != 0) {
                     if (zero != 0) {
                         *(s16 *)(name_4->id + 4) = 0x270f;
                     } else {
-                        *(s16 *)(name_4->id + 4) = find_blue_zone(hinter, *(s16 *)value_47);
+                        *(s16 *)(name_4->id + 4) = find_blue_zone(hinter, *(s16 *)name_id_3);
                     }
                 } else {
-                    *(s16 *)(value_47 + 4) = -1;
+                    *(s16 *)(name_id_3 + 4) = -1;
                 }
                 name_4 = (Club *)name_4->name;
                 count_13--;
             } while (count_13 != 0);
         }
-        value_38 = 0;
+        i_3 = 0;
         for (i = 1; i < count_12; i++) {
-            pointer_5 = (s16 *)((s32 *)link_slots)[value_38];
+            pointer_5 = (s16 *)((s32 *)link_slots)[i_3];
             pointer_4 = (s16 *)((s32 *)link_slots)[i];
             if (pointer_5[3] == pointer_4[3]) {
                 value_43 = *pointer_4 * 2;
@@ -8932,8 +8932,8 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                             goto otherwise;
                         }
                     } else {
-                        if (value_38 != 0) {
-                            if (value_38 == count_12 - 1) {
+                        if (i_3 != 0) {
+                            if (i_3 == count_12 - 1) {
                                 goto go_on_3;
                             }
                             goto go_on_2;
@@ -8948,16 +8948,16 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                 pointer_4[6] = pointer_4[6] | pointer_5[6];
                 value_46 = (GlyphStemLink *)((s32 *)link_slots)[i];
                 if (value_46->field_4 < 0) {
-                    value_46->field_4 = ((GlyphStemLink *)((s32 *)link_slots)[value_38])->field_4;
+                    value_46->field_4 = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->field_4;
                 }
-                value_44 = ((GlyphStemLink *)((s32 *)link_slots)[value_38])->field_8;
+                value_44 = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->field_8;
                 if (value_44 >= 0) {
                     value_45 = (GlyphStemLink *)((s32 *)link_slots)[i];
                     if (value_45->field_8 < 0) {
                         value_45->field_8 = value_44;
                     }
                 }
-                ((GlyphStemLink *)((s32 *)link_slots)[value_38])->flags = ((GlyphStemLink *)((s32 *)link_slots)[value_38])->flags | 1;
+                ((GlyphStemLink *)((s32 *)link_slots)[i_3])->flags = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->flags | 1;
                 goto go_on_4;
             otherwise:;
                 if (value_42 <= value_40) {
@@ -8965,13 +8965,13 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                 }
             go_on_3:;
                 pointer_5[6] = pointer_5[6] | pointer_4[6];
-                value_39 = (GlyphStemLink *)((s32 *)link_slots)[value_38];
+                value_39 = (GlyphStemLink *)((s32 *)link_slots)[i_3];
                 if (value_39->field_4 < 0) {
                     value_39->field_4 = ((GlyphStemLink *)((s32 *)link_slots)[i])->field_4;
                 }
                 value_36 = ((GlyphStemLink *)((s32 *)link_slots)[i])->field_8;
                 if (value_36 >= 0) {
-                    value_37 = (GlyphStemLink *)((s32 *)link_slots)[value_38];
+                    value_37 = (GlyphStemLink *)((s32 *)link_slots)[i_3];
                     if (value_37->field_8 < 0) {
                         value_37->field_8 = value_36;
                     }
@@ -8980,7 +8980,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                 continue;
             }
         go_on_4:;
-            value_38 = i;
+            i_3 = i;
         }
         count = 0;
         count = 0;
@@ -8988,14 +8988,14 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
             name_2 = link_slots;
             name_3 = link_slots;
             do {
-                pointer_3 = (s16 *)name_2->id;
-                if (((Bits0_1 *)(pointer_3 + 6))->field == 0) {
-                    pointer_3[5] = -1;
+                name_id = (s16 *)name_2->id;
+                if (((Bits0_1 *)(name_id + 6))->field == 0) {
+                    name_id[5] = -1;
                     name_3->id = name_2->id;
                     count++;
                     name_3 = (Club *)name_3->name;
                 } else {
-                    ((s16 *)flag_array)[*pointer_3] = ((s16 *)flag_array)[*pointer_3] | touch_bit;
+                    ((s16 *)flag_array)[*name_id] = ((s16 *)flag_array)[*name_id] | touch_bit;
                 }
                 name_2 = (Club *)name_2->name;
                 count_12--;
@@ -9607,8 +9607,8 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
         s32 height = get_vector_length(matrix[1], matrix[3]);
         s32 wide = multiply_fixed(width, (x_resolution << 16) / 72);
         s32 high = multiply_fixed(height, (y_resolution << 16) / 72);
-        ((Block3 *)scaler)->field_ee = wide;
-        ((Block3 *)scaler)->field_f2 = high;
+        *(s32 *)(scaler + 0xee) = wide;
+        *(s32 *)(scaler + 0xf2) = high;
         ((GlyphScaler *)scaler)->field_f6 = divide_fixed(wide, units << 16);
         ((GlyphScaler *)scaler)->field_fa = divide_fixed(high, units << 16);
         s32 across = (wide + 0x8000) >> 16;
@@ -9663,9 +9663,9 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
         if (down < across) {
             least = down;
         }
-        ((Block3 *)scaler)->field_28 = 0;
-        ((Block3 *)scaler)->field_64 = 0;
-        ((Block3 *)scaler)->field_133 = 0;
+        *(s32 *)(scaler + 0x28) = 0;
+        *(s32 *)(scaler + 0x64) = 0;
+        *(s32 *)(scaler + 0x133) = 0;
         ((GlyphScaler *)scaler)->field_122 = (least << 6) / (units * 2);
         Metrics lines;
         Metrics columns;
@@ -9673,12 +9673,12 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
         s32 turned;
         get_line_metrics(((GlyphScaler *)scaler)->font, (LineMetrics *)&lines, (LineMetrics *)&columns);
         if (lines.known != 0) {
-            ((Block3 *)scaler)->field_28 = 1;
-            ((Block3 *)scaler)->field_4c = lines.run;
-            ((Block3 *)scaler)->field_50 = lines.rise;
+            *(s32 *)(scaler + 0x28) = 1;
+            *(s32 *)(scaler + 0x4c) = lines.run;
+            *(s32 *)(scaler + 0x50) = lines.rise;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
-                ((Block3 *)scaler)->field_4c = multiply_fixed(((GlyphScaler *)scaler)->matrix_xx, lines.run) + multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, lines.rise);
-                ((Block3 *)scaler)->field_50 = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, lines.rise) + multiply_fixed(((GlyphScaler *)scaler)->matrix_yx, lines.run);
+                *(s32 *)(scaler + 0x4c) = multiply_fixed(((GlyphScaler *)scaler)->matrix_xx, lines.run) + multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, lines.rise);
+                *(s32 *)(scaler + 0x50) = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, lines.rise) + multiply_fixed(((GlyphScaler *)scaler)->matrix_yx, lines.run);
             }
             size = multiply_fixed(lines.ascent << 16, ((GlyphScaler *)scaler)->field_fa);
             turned = 0;
@@ -9686,56 +9686,56 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, size);
             }
-            ((Block3 *)scaler)->field_30 = size;
-            ((Block3 *)scaler)->field_2c = turned;
+            *(s32 *)(scaler + 0x30) = size;
+            *(s32 *)(scaler + 0x2c) = turned;
             size = multiply_fixed(lines.descent << 16, ((GlyphScaler *)scaler)->field_fa);
             turned = 0;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, size);
             }
-            ((Block3 *)scaler)->field_38 = size;
-            ((Block3 *)scaler)->field_34 = turned;
+            *(s32 *)(scaler + 0x38) = size;
+            *(s32 *)(scaler + 0x34) = turned;
             size = multiply_fixed(lines.gap << 16, ((GlyphScaler *)scaler)->field_fa);
             turned = 0;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, size);
             }
-            ((Block3 *)scaler)->field_40 = size;
-            ((Block3 *)scaler)->field_3c = turned;
+            *(s32 *)(scaler + 0x40) = size;
+            *(s32 *)(scaler + 0x3c) = turned;
             size = multiply_fixed(lines.advance << 16, ((GlyphScaler *)scaler)->field_f6);
             turned = 0;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_yx, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_xx, size);
             }
-            ((Block3 *)scaler)->field_44 = size;
-            ((Block3 *)scaler)->field_48 = turned;
+            *(s32 *)(scaler + 0x44) = size;
+            *(s32 *)(scaler + 0x48) = turned;
             size = multiply_fixed(lines.caret << 16, ((GlyphScaler *)scaler)->field_fa);
             turned = 0;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, size);
             }
-            ((Block3 *)scaler)->field_58 = size;
-            ((Block3 *)scaler)->field_54 = turned;
+            *(s32 *)(scaler + 0x58) = size;
+            *(s32 *)(scaler + 0x54) = turned;
             size = multiply_fixed(lines.offset << 16, ((GlyphScaler *)scaler)->field_fa);
             turned = 0;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, size);
             }
-            ((Block3 *)scaler)->field_60 = size;
-            ((Block3 *)scaler)->field_5c = turned;
+            *(s32 *)(scaler + 0x60) = size;
+            *(s32 *)(scaler + 0x5c) = turned;
         }
         if (columns.known != 0) {
-            ((Block3 *)scaler)->field_64 = 1;
-            ((Block3 *)scaler)->field_88 = columns.run;
-            ((Block3 *)scaler)->field_8c = columns.rise;
+            *(s32 *)(scaler + 0x64) = 1;
+            *(s32 *)(scaler + 0x88) = columns.run;
+            *(s32 *)(scaler + 0x8c) = columns.rise;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
-                ((Block3 *)scaler)->field_88 = multiply_fixed(((GlyphScaler *)scaler)->matrix_xx, columns.run) + multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, columns.rise);
-                ((Block3 *)scaler)->field_8c = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, columns.rise) + multiply_fixed(((GlyphScaler *)scaler)->matrix_yx, columns.run);
+                *(s32 *)(scaler + 0x88) = multiply_fixed(((GlyphScaler *)scaler)->matrix_xx, columns.run) + multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, columns.rise);
+                *(s32 *)(scaler + 0x8c) = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, columns.rise) + multiply_fixed(((GlyphScaler *)scaler)->matrix_yx, columns.run);
             }
             size = multiply_fixed(columns.ascent << 16, ((GlyphScaler *)scaler)->field_f6);
             turned = 0;
@@ -9743,32 +9743,32 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_yx, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_xx, size);
             }
-            ((Block3 *)scaler)->field_68 = size;
-            ((Block3 *)scaler)->field_6c = turned;
+            *(s32 *)(scaler + 0x68) = size;
+            *(s32 *)(scaler + 0x6c) = turned;
             size = multiply_fixed(columns.descent << 16, ((GlyphScaler *)scaler)->field_f6);
             turned = 0;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_yx, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_xx, size);
             }
-            ((Block3 *)scaler)->field_70 = size;
-            ((Block3 *)scaler)->field_74 = turned;
+            *(s32 *)(scaler + 0x70) = size;
+            *(s32 *)(scaler + 0x74) = turned;
             size = multiply_fixed(columns.gap << 16, ((GlyphScaler *)scaler)->field_f6);
             turned = 0;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_yx, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_xx, size);
             }
-            ((Block3 *)scaler)->field_78 = size;
-            ((Block3 *)scaler)->field_7c = turned;
+            *(s32 *)(scaler + 0x78) = size;
+            *(s32 *)(scaler + 0x7c) = turned;
             size = multiply_fixed(columns.advance << 16, ((GlyphScaler *)scaler)->field_fa);
             turned = 0;
             if (((GlyphScaler *)scaler)->is_identity_matrix == 0) {
                 turned = multiply_fixed(((GlyphScaler *)scaler)->matrix_xy, size);
                 size = multiply_fixed(((GlyphScaler *)scaler)->matrix_yy, size);
             }
-            ((Block3 *)scaler)->field_84 = size;
-            ((Block3 *)scaler)->field_80 = turned;
+            *(s32 *)(scaler + 0x84) = size;
+            *(s32 *)(scaler + 0x80) = turned;
         }
     } else {
         here::fn_00944350((s32)((GlyphScaler *)scaler)->field_4);
@@ -9807,13 +9807,13 @@ u32 prepare_hinter(GlyphScaler *scaler)
         font = (Stadium *)scaler->font;
         scaler->stretch_mode = glyph_total >= 1000 ? 2 : 1;
         if (font->city == 0) {
-            if (font->capacity == 0 && (table_stream = (Club *)open_font_table((FontFace *)font, 0x54324b47)) != 0) {
+            if (font->capacity == 0 && (table_stream = open_font_table((FontFace *)font, 0x54324b47)) != 0) {
                 load_height_records((u32)records, table_stream);
                 close_stream(table_stream, 0);
             } else {
                 measure_font_metrics(scaler->font, (AutoHinter *)*(s32 *)hinter_slot, (FontMetrics *)records, scaler->stretch_mode == 2);
             }
-            scaler->font->field_38 = (Block3 *)allocate_guarded_memory((Finance *)scaler->field_4, 108);
+            scaler->font->field_38 = allocate_guarded_memory((Finance *)scaler->field_4, 108);
             memcpy((s32 *)scaler->font->field_38, (s32 *)records, 108);
         }
         zone_error = set_blue_zones((AutoHinter *)*(s32 *)hinter_slot, scaler->font->field_38, scaler->stretch_mode);
@@ -9953,14 +9953,14 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
     GlyphRasterizer *raster;
     s32 shift_x;
     s32 point_count;
-    s16 value_4;
+    s16 point_count_2;
     Glyph *glyph;
-    s16 value_5;
+    s16 point_count_3;
     s32 *dest;
     s32 shift_y;
     s32 *y_points;
     Block238 *dest_2;
-    u16 value_6;
+    u16 glyph_code_2;
     s8 value_7;
     s8 value_8;
     s8 value_9;
@@ -9968,10 +9968,10 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
     s32 wants_strike;
     s32 right;
     s32 left;
-    s32 left_2;
+    s32 matrix_xy_2;
     s32 right_2;
-    s32 left_3;
-    s32 left_4;
+    s32 matrix_yx_2;
+    s32 matrix_xx_2;
     s32 count;
     s32 result;
     s32 *count_2;
@@ -9986,42 +9986,42 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
     s32 count_5;
     s32 value_13;
     s32 value_14;
-    s32 value_15;
-    s32 value_16;
+    s32 y_point;
+    s32 y_point_2;
     s32 value_17;
     s32 *count_6;
     s32 count_7;
     s32 value_18;
     s32 *count_8;
     s32 count_9;
-    s32 value_19;
+    s32 y_point_3;
     s32 *count_10;
-    s32 value_20;
+    s32 scaled_matrix_yy_2;
     s32 value_21;
     s32 count_11;
     s32 *count_12;
     s32 count_13;
     s32 *count_14;
-    s32 result_3;
+    s32 code_2;
     s32 is_digit;
     s32 hint_mode;
     s32 count_15;
     Block276 *source;
-    Block276 *value_22;
-    s32 value_23;
-    s32 value_24;
+    Block276 *y_units_2;
+    s32 on_curve_flags_2;
+    s32 contour_starts_2;
     s32 use_hints;
-    s32 result_4;
+    s32 code_3;
     s16 mode;
     AutoHinter *hinter;
     s32 value_25;
     s32 count_16;
     s16 result_5;
     s16 result_6;
-    s32 result_7;
+    s32 right_6;
     s32 left_5;
     s32 *count_17;
-    s32 result_8;
+    s32 right_7;
     s32 value_26;
     u16 units;
     s32 all_flags;
@@ -10043,7 +10043,7 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
     s32 first_arg;
     s32 y_size;
     s32 x_size;
-    s32 value_29;
+    s32 is_identity_matrix_2;
     s32 matrix_xx;
     s32 matrix_yy;
     s32 matrix_yx;
@@ -10213,11 +10213,11 @@ go_on_3:;
                 scaler->matrix_yx = matrix_yx;
                 scaler->matrix_yy = matrix_yy;
                 if (matrix_xx == 0x10000 && matrix_xy == 0 && matrix_yx == 0 && matrix_yy == matrix_xx) {
-                    value_29 = 1;
+                    is_identity_matrix_2 = 1;
                 } else {
-                    value_29 = 0;
+                    is_identity_matrix_2 = 0;
                 }
-                scaler->is_identity_matrix = value_29;
+                scaler->is_identity_matrix = is_identity_matrix_2;
                 scaler->x_pixels_per_em = x_size;
                 scaler->y_pixels_per_em = y_size;
             }
@@ -10266,18 +10266,18 @@ go_on_3:;
                 goto go_on_5;
             }
         }
-        result_8 = divide_fixed(units, scaler->x_pixels_per_em * 64);
-        result_7 = divide_fixed(units, scaler->y_pixels_per_em * 64);
-        value_5 = glyph->point_count;
-        point_count = value_5;
+        right_7 = divide_fixed(units, scaler->x_pixels_per_em * 64);
+        right_6 = divide_fixed(units, scaler->y_pixels_per_em * 64);
+        point_count_3 = glyph->point_count;
+        point_count = point_count_3;
         count_16 = 0;
         if (point_count + 4 > 0) {
             value_26 = (s32)dest_2 - (s32)dest;
             count_17 = dest;
             do {
                 left_5 = *count_17;
-                result_6 = multiply_fixed(*(s32 *)(value_26 + (s32)count_17), result_8);
-                result_5 = multiply_fixed(left_5, result_7);
+                result_6 = multiply_fixed(*(s32 *)(value_26 + (s32)count_17), right_7);
+                result_5 = multiply_fixed(left_5, right_6);
                 ((s16 *)glyph->x_units)[count_16] = result_6;
                 ((s16 *)glyph->y_units)[count_16] = result_5;
                 count_17++;
@@ -10297,20 +10297,20 @@ go_on_3:;
             value_25 = (s32)&glyph->contour_starts;
             *(s32 *)&frame.outline[28] = (s32)dest;
             mode = glyph->field_32;
-            *(s16 *)&frame.outline[2] = value_5;
+            *(s16 *)&frame.outline[2] = point_count_3;
             hinter = (AutoHinter *)scaler->auto_hinter;
             *(Words6 *)(s32)&frame.outline[4] = *(Words6 *)value_25;
             y_points = (s32 *)*(s32 *)&frame.outline[24];
-            result_4 = hint_outline(hinter, (GlyphOutline *)(u32)frame.outline, hint_mode, is_digit, mode, (u8)grey_mode > 0, 4);
-            if (result_4 != 0) {
-                raise_font_error((Finance *)scaler->field_4, result_4);
+            code_3 = hint_outline(hinter, (GlyphOutline *)(u32)frame.outline, hint_mode, is_digit, mode, (u8)grey_mode > 0, 4);
+            if (code_3 != 0) {
+                raise_font_error((Finance *)scaler->field_4, code_3);
             }
         }
     } else {
         dest_2 = (Block238 *)glyph->x_points;
         dest = (s32 *)glyph->y_points;
-        value_4 = glyph->point_count;
-        point_count = value_4;
+        point_count_2 = glyph->point_count;
+        point_count = point_count_2;
         if ((wants_strike != 0 || use_hints != 0) && (s8)(glyph_flags & 16) == 0 && point_count > 0) {
             if (wants_strike != 0) {
                 scale_values(glyph->x_units, dest_2, point_count + 4, (s32)scaler + 254);
@@ -10324,16 +10324,16 @@ go_on_3:;
                 if (point_count > 0x7d00) {
                     raise_font_error((Finance *)scaler->field_4, 0x2716);
                 }
-                value_24 = glyph->contour_starts;
-                value_22 = glyph->y_units;
+                contour_starts_2 = glyph->contour_starts;
+                y_units_2 = glyph->y_units;
                 *(s32 *)&frame.outline[8] = glyph->contour_ends;
-                value_23 = glyph->on_curve_flags;
-                *(s32 *)&frame.outline[4] = value_24;
+                on_curve_flags_2 = glyph->on_curve_flags;
+                *(s32 *)&frame.outline[4] = contour_starts_2;
                 source = glyph->x_units;
-                *(s32 *)&frame.outline[20] = value_23;
-                *(s32 *)&frame.outline[16] = (s32)value_22;
+                *(s32 *)&frame.outline[20] = on_curve_flags_2;
+                *(s32 *)&frame.outline[16] = (s32)y_units_2;
                 count_15 = point_count + 4;
-                *(s16 *)&frame.outline[2] = value_4;
+                *(s16 *)&frame.outline[2] = point_count_2;
                 *(s32 *)&frame.outline[12] = (s32)source;
                 *(s32 *)&frame.outline[24] = (s32)dest_2;
                 *(s32 *)&frame.outline[28] = (s32)dest;
@@ -10341,14 +10341,14 @@ go_on_3:;
                 if ((s16)hint_mode != 3) {
                     scale_values(glyph->y_units, (Block238 *)dest, point_count + 4, (s32)scaler + 272);
                 }
-                result_3 = hint_outline((AutoHinter *)scaler->auto_hinter, (GlyphOutline *)(u32)frame.outline, hint_mode, is_digit, glyph->field_32, (u8)grey_mode > 0, 4);
-                if (result_3 == -100) {
+                code_2 = hint_outline((AutoHinter *)scaler->auto_hinter, (GlyphOutline *)(u32)frame.outline, hint_mode, is_digit, glyph->field_32, (u8)grey_mode > 0, 4);
+                if (code_2 == -100) {
                     scale_values(glyph->y_units, (Block238 *)dest, point_count + 4, (s32)scaler + 272);
                     y_points = (s32 *)dest_2;
                 } else {
                     y_points = (s32 *)dest_2;
-                    if (result_3 != 0) {
-                        raise_font_error((Finance *)scaler->field_4, result_3);
+                    if (code_2 != 0) {
+                        raise_font_error((Finance *)scaler->field_4, code_2);
                         y_points = (s32 *)dest_2;
                     }
                 }
@@ -10387,18 +10387,18 @@ go_on_3:;
 go_on_5:;
     value_21 = frame.value_3;
     scaler->scaled_matrix_xx = (u16)frame.value * 0x10000;
-    value_20 = (u16)value_21 * 0x10000;
+    scaled_matrix_yy_2 = (u16)value_21 * 0x10000;
     scaler->scaled_matrix_yx = 0;
     scaler->scaled_matrix_xy = 0;
-    scaler->scaled_matrix_yy = value_20;
+    scaler->scaled_matrix_yy = scaled_matrix_yy_2;
     if (depth == 0) {
-        value_19 = y_points[point_count];
-        if (value_19 != 0) {
+        y_point_3 = y_points[point_count];
+        if (y_point_3 != 0) {
             count_9 = point_count + 4;
             if (count_9 > 0) {
                 count_10 = y_points;
                 do {
-                    *count_10 -= value_19;
+                    *count_10 -= y_point_3;
                     count_10++;
                     count_9--;
                 } while (count_9 != 0);
@@ -10417,14 +10417,14 @@ go_on_5:;
             }
         }
         if ((s8)(glyph_flags & 16) == 0) {
-            value_16 = y_points[point_count + 1];
-            value_15 = y_points[point_count];
-            value_14 = value_15 + 32 & 0xffffffc0u;
-            value_17 = (value_16 - value_15 + 32 & 0xffffffc0u) + value_14;
+            y_point_2 = y_points[point_count + 1];
+            y_point = y_points[point_count];
+            value_14 = y_point + 32 & 0xffffffc0u;
+            value_17 = (y_point_2 - y_point + 32 & 0xffffffc0u) + value_14;
             y_points[point_count] = value_14;
             y_points[point_count + 1] = value_17;
             if ((s16)(glyph_flags & 320) != 0 && point_count > 0) {
-                value_13 = value_17 + value_14 - value_16 - value_15 >> 1;
+                value_13 = value_17 + value_14 - y_point_2 - y_point >> 1;
                 if (value_13 != 0 && point_count > 0) {
                     count_6 = y_points;
                     count_5 = point_count;
@@ -10448,18 +10448,18 @@ go_on_5:;
     y_points[point_count + 3] = y_points[point_count + 3] * 1024;
     dest[point_count + 3] = dest[point_count + 3] * 1024;
     if (scaler->is_identity_matrix == 0) {
-        left_4 = scaler->matrix_xx;
-        left_3 = scaler->matrix_yx;
+        matrix_xx_2 = scaler->matrix_xx;
+        matrix_yx_2 = scaler->matrix_yx;
         left = scaler->matrix_yy;
-        left_2 = scaler->matrix_xy;
-        if (left_2 == 0 && left_3 == 0) {
+        matrix_xy_2 = scaler->matrix_xy;
+        if (matrix_xy_2 == 0 && matrix_yx_2 == 0) {
             count_3 = point_count + 4;
             if (count_3 > 0) {
                 value_12 = (s32)y_points - (s32)dest;
                 count_4 = dest;
                 do {
                     right_5 = *count_4;
-                    *(s32 *)((s32)count_4 + value_12) = multiply_fixed(left_4, *(s32 *)((s32)count_4 + value_12));
+                    *(s32 *)((s32)count_4 + value_12) = multiply_fixed(matrix_xx_2, *(s32 *)((s32)count_4 + value_12));
                     *count_4 = multiply_fixed(left, right_5);
                     count_4++;
                     count_3--;
@@ -10473,10 +10473,10 @@ go_on_5:;
                 do {
                     right_3 = *(s32 *)((s32)count_2 + value_11);
                     right_4 = *count_2;
-                    result_2 = multiply_fixed(left_2, right_4);
-                    *(s32 *)((s32)count_2 + value_11) = result_2 + multiply_fixed(left_4, right_3);
+                    result_2 = multiply_fixed(matrix_xy_2, right_4);
+                    *(s32 *)((s32)count_2 + value_11) = result_2 + multiply_fixed(matrix_xx_2, right_3);
                     result = multiply_fixed(left, right_4);
-                    *count_2 = result + multiply_fixed(left_3, right_3);
+                    *count_2 = result + multiply_fixed(matrix_yx_2, right_3);
                     count_2++;
                     count--;
                 } while (count != 0);
@@ -10484,10 +10484,10 @@ go_on_5:;
             }
         }
         right_2 = scaler->scaled_matrix_xx;
-        scaler->scaled_matrix_xx = multiply_fixed(left_4, right_2);
-        scaler->scaled_matrix_yx = multiply_fixed(left_3, right_2);
+        scaler->scaled_matrix_xx = multiply_fixed(matrix_xx_2, right_2);
+        scaler->scaled_matrix_yx = multiply_fixed(matrix_yx_2, right_2);
         right = scaler->scaled_matrix_yy;
-        scaler->scaled_matrix_xy = multiply_fixed(left_2, right);
+        scaler->scaled_matrix_xy = multiply_fixed(matrix_xy_2, right);
         scaler->scaled_matrix_yy = multiply_fixed(left, right);
     }
     scaler->field_94 = y_points[point_count + 1] - y_points[point_count];
@@ -10532,7 +10532,7 @@ go_on_5:;
         }
         raster = 0;
         if (glyph->field_a <= 0) {
-            value_6 = scaler->glyph_code;
+            glyph_code_2 = scaler->glyph_code;
             value_8 = glyph->field_70;
             value_9 = value_8;
             if ((s8)grey_mode == 0) {
@@ -10540,9 +10540,9 @@ go_on_5:;
                 if (scaler->is_identity_matrix != 0) {
                     value_9 = value_8;
                     if (value_8 != 0) {
-                        if (value_6 < 2048) {
+                        if (glyph_code_2 < 2048) {
                             value_9 = value_8;
-                            if ((s8)(*(s8 *)((value_6 >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (value_6 & 7)) == 0) {
+                            if ((s8)(*(s8 *)((glyph_code_2 >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (glyph_code_2 & 7)) == 0) {
                                 y_points = (s32 *)dest_2;
                                 goto go_on_7;
                             }
@@ -10550,8 +10550,8 @@ go_on_5:;
                         }
                         value_9 = 0;
                     go_on_7:;
-                        if (value_6 < 2048) {
-                            if ((s8)(*(s8 *)((value_6 >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (value_6 & 7)) == 0) {
+                        if (glyph_code_2 < 2048) {
+                            if ((s8)(*(s8 *)((glyph_code_2 >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (glyph_code_2 & 7)) == 0) {
                                 y_points = (s32 *)dest_2;
                                 goto go_on_8;
                             }
@@ -10571,11 +10571,11 @@ go_on_5:;
             scaler->origin_y = raster->field_14;
             scaler->bitmap_pitch = raster->field_18;
             if ((s8)grey_mode == 0 && scaler->is_identity_matrix != 0) {
-                if (raster->has_any_pixel == 0 && value_6 < 2048) {
-                    *(s8 *)(*(s32 *)(scaler->field_18 + 16) + (value_6 >> 3)) = *(s8 *)(*(s32 *)(scaler->field_18 + 16) + (value_6 >> 3)) | 1 << (value_6 & 7);
+                if (raster->has_any_pixel == 0 && glyph_code_2 < 2048) {
+                    *(s8 *)(*(s32 *)(scaler->field_18 + 16) + (glyph_code_2 >> 3)) = *(s8 *)(*(s32 *)(scaler->field_18 + 16) + (glyph_code_2 >> 3)) | 1 << (glyph_code_2 & 7);
                 }
-                if (raster->has_written_pixel == 0 && value_6 < 2048) {
-                    *(s8 *)(*(s32 *)(scaler->field_18 + 20) + (value_6 >> 3)) = *(s8 *)(*(s32 *)(scaler->field_18 + 20) + (value_6 >> 3)) | 1 << (value_6 & 7);
+                if (raster->has_written_pixel == 0 && glyph_code_2 < 2048) {
+                    *(s8 *)(*(s32 *)(scaler->field_18 + 20) + (glyph_code_2 >> 3)) = *(s8 *)(*(s32 *)(scaler->field_18 + 20) + (glyph_code_2 >> 3)) | 1 << (glyph_code_2 & 7);
                 }
             }
         }
@@ -10677,14 +10677,14 @@ namespace here {
 extern "C" void destroy_scaler(s32 scaler, s32 *out_error)
 {
     if ((*out_error = _setjmp((s32 *)&((GlyphScaler *)scaler)->field_4->field_10)) == 0) {
-        if (((Block3 *)scaler)->field_0 != 0x5a1234a5 || ((Block3 *)scaler)->field_5e9 != 0xa5fedc5a) {
+        if (*(u32 *)scaler != 0x5a1234a5 || *(u32 *)(scaler + 0x5e9) != 0xa5fedc5a) {
             raise_font_error((Finance *)((GlyphScaler *)scaler)->field_4, 0x2717);
         }
         release_resources((GlyphScaler *)scaler, 2);
         check_guarded_memory((Finance *)((GlyphScaler *)scaler)->field_4, (Club *)((GlyphScaler *)scaler)->font->field_38);
         ((GlyphScaler *)scaler)->font->field_38 = 0;
-        check_guarded_memory((Finance *)((GlyphScaler *)scaler)->field_4, (Club *)((Block3 *)scaler)->field_20);
-        check_guarded_memory((Finance *)((GlyphScaler *)scaler)->field_4, (Club *)((Block3 *)scaler)->field_24);
+        check_guarded_memory((Finance *)((GlyphScaler *)scaler)->field_4, (Club *)*(s32 *)(scaler + 0x20));
+        check_guarded_memory((Finance *)((GlyphScaler *)scaler)->field_4, (Club *)*(s32 *)(scaler + 0x24));
         s32 *hints = (s32 *)((GlyphScaler *)scaler)->field_18;
         if (hints != 0) {
             check_guarded_memory((Finance *)hints[0], (Club *)hints[4]);
@@ -11459,18 +11459,18 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
     s32 column_again;
     GlyphHinter *cached_block;
     s32 value_2;
-    s32 value_3;
+    s32 output_max_x_2;
     s32 value_4;
     s32 top_edge;
-    s32 value_5;
-    s32 value_6;
+    s32 output_min_y_2;
+    s32 min_y_2;
     s32 middle;
     s32 start;
     s32 end;
     s32 value_7;
-    s32 value_8;
+    s32 output_max_y_2;
     s32 value_9;
-    s32 value_10;
+    s32 max_y_2;
     s32 byte_index;
     s32 value_11;
     s32 any_set;
@@ -11527,7 +11527,7 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
     s32 value_47;
     s32 value_48;
     u8 levels;
-    s32 value_49;
+    s32 last_row_2;
     s32 value_50;
     s32 value_51;
     s32 size;
@@ -11730,24 +11730,24 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
     }
     left_edge = raster->min_x;
     top_edge = raster->max_x;
-    value_6 = raster->min_y;
-    value_10 = raster->max_y;
+    min_y_2 = raster->min_y;
+    max_y_2 = raster->max_y;
     value_15 = top_edge + left_edge;
     value_4 = top_edge + 64;
-    value_11 = value_10 + value_6;
+    value_11 = max_y_2 + min_y_2;
     raster->field_14 = left_edge;
-    value_9 = value_10 + 64;
-    value_3 = value_4 >> 6;
+    value_9 = max_y_2 + 64;
+    output_max_x_2 = value_4 >> 6;
     value = left_edge >> 6;
-    raster->output_max_x = value_3;
+    raster->output_max_x = output_max_x_2;
     raster->field_10 = value_9;
-    value_2 = value_3 - value;
-    value_8 = value_9 >> 6;
-    value_5 = value_6 >> 6;
-    raster->output_max_y = value_8;
-    value_7 = value_8 - value_5;
+    value_2 = output_max_x_2 - value;
+    output_max_y_2 = value_9 >> 6;
+    output_min_y_2 = min_y_2 >> 6;
+    raster->output_max_y = output_max_y_2;
+    value_7 = output_max_y_2 - output_min_y_2;
     raster->output_min_x = value;
-    raster->output_min_y = value_5;
+    raster->output_min_y = output_min_y_2;
     if (levels == 0) {
         value_2 = (value_2 + 7) / 8;
     }
@@ -11768,13 +11768,13 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
             memset((s32 *)((s32)cached_block + value_50), 0, size - value_50);
         }
         count_3 = raster->first_row;
-        value_49 = raster->last_row;
-        if (count_3 <= value_49 && value_49 >= value_8) {
-            raster->last_row = value_8 - 1;
+        last_row_2 = raster->last_row;
+        if (count_3 <= last_row_2 && last_row_2 >= output_max_y_2) {
+            raster->last_row = output_max_y_2 - 1;
         }
         if (levels > 0) {
             value_37 = value_7 - 1;
-            value_43 = (value_37 + value_5 - count_3) * value_2 + (s32)cached_block - value;
+            value_43 = (value_37 + output_min_y_2 - count_3) * value_2 + (s32)cached_block - value;
             if (count_3 <= raster->last_row) {
                 do {
                     pointer_6 = (s32 *)((s32 *)raster->row_table_base)[count_3];
@@ -11848,7 +11848,7 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
                             value_31 = value_32 >> 1;
                             value_39 = value_31 >> 6;
                             value_29 = value_30 >> 1;
-                            value_38 = (value_37 + value_5 - value_39) * value_2 + value_34;
+                            value_38 = (value_37 + output_min_y_2 - value_39) * value_2 + value_34;
                             value_36 = value_29 >> 6;
                             if (value_33 != 0 && value_33 != (s32)cached_block + value_38) {
                                 *(s8 *)value_33 = (*(u8 *)value_33 * (-((-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63)) + 3970) + value_27 * (-((-value_27 + 63) * (-value_27 + 63)) + 3970)) / (-((-value_27 + 63) * (-value_27 + 63)) - (-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63) + 0x1f04);
@@ -11859,7 +11859,7 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
                                 value_33 = value_38 + (s32)cached_block;
                             } else {
                                 value_28 = (value_29 & 63) * 2;
-                                value_35 = (value_37 + value_5 - value_36) * value_2;
+                                value_35 = (value_37 + output_min_y_2 - value_36) * value_2;
                                 *(s8 *)(value_38 + (s32)cached_block) = (*(u8 *)(value_38 + (s32)cached_block) * (-((-*(u8 *)(value_38 + (s32)cached_block) + 63) * (-*(u8 *)(value_38 + (s32)cached_block) + 63)) + 3970) + (u8)(value_27 + (126 - (value_31 & 63) * 2)) * (-((-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) * (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63)) + 3970)) / (-((-*(u8 *)(value_38 + (s32)cached_block) + 63) * (-*(u8 *)(value_38 + (s32)cached_block) + 63)) - (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) * (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) + 0x1f04);
                                 value_33 = value_35 + value_34 + (s32)cached_block;
                                 value_27 = value_28;
@@ -11880,7 +11880,7 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
             }
         } else {
             count = raster->last_row;
-            value_20 = (value_7 + value_5 - count - 1) * value_2 + (s32)cached_block;
+            value_20 = (value_7 + output_min_y_2 - count - 1) * value_2 + (s32)cached_block;
             if (count >= count_3) {
                 do {
                     pointer_2 = (s32 *)((s32 *)raster->row_table_base)[count];
@@ -11937,7 +11937,7 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
                 any_set = 0;
                 any_set = 0;
                 if (row <= raster->last_row) {
-                    row_offset = (value_7 + value_5 - row - 1) * value_2;
+                    row_offset = (value_7 + output_min_y_2 - row - 1) * value_2;
                     do {
                         span_end = (s32 *)((s32 *)raster->row_table_base)[row];
                         if (span_end != 0) {
@@ -11985,14 +11985,14 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
                                     bit_index = column_again - value;
                                     mask = 128 >> (bit_index & 7);
                                     byte_index = bit_index >> 3;
-                                    if ((s8)(*(s8 *)((s32)cached_block + (value_7 + value_5 - (start >> 6) - 1) * value_2 + byte_index) & mask) == 0 && (s8)(*(s8 *)((value_7 + value_5 - (end >> 6) - 1) * value_2 + byte_index + (s32)cached_block) & mask) == 0) {
+                                    if ((s8)(*(s8 *)((s32)cached_block + (value_7 + output_min_y_2 - (start >> 6) - 1) * value_2 + byte_index) & mask) == 0 && (s8)(*(s8 *)((value_7 + output_min_y_2 - (end >> 6) - 1) * value_2 + byte_index + (s32)cached_block) & mask) == 0) {
                                         if (start > value_11 >> 1) {
                                             middle = end + start - 2;
                                         } else {
                                             middle = end + start + 1;
                                         }
                                         wrote = 1;
-                                        *(s8 *)(byte_index + (value_7 + value_5 - (middle >> 1 >> 6) - 1) * value_2 + (s32)cached_block) = *(s8 *)(byte_index + (value_7 + value_5 - (middle >> 1 >> 6) - 1) * value_2 + (s32)cached_block) | mask;
+                                        *(s8 *)(byte_index + (value_7 + output_min_y_2 - (middle >> 1 >> 6) - 1) * value_2 + (s32)cached_block) = *(s8 *)(byte_index + (value_7 + output_min_y_2 - (middle >> 1 >> 6) - 1) * value_2 + (s32)cached_block) | mask;
                                     }
                                 }
                                 span = (s32 *)span_next[1];
@@ -12071,7 +12071,7 @@ u32 read_dword(FontStream *stream)
 {
     u8 *bytes;
     s32 position = stream->field_4;
-    bytes = (u8 *)((s32)stream->base_address + position);
+    bytes = (u8 *)(stream->base_address + position);
     stream->field_4 = position + 4;
     return ((*bytes * 256 | bytes[1]) * 256 | bytes[2]) * 256 | bytes[3];
 }
@@ -12096,7 +12096,7 @@ void copy_stream_bytes(FontStream *stream, s32 out, s32 count)
 {
     if (count > 0) {
         s32 position = stream->field_4;
-        memcpy((s32 *)out, (s32 *)((s32)stream->base_address + position), count);
+        memcpy((s32 *)out, (s32 *)(stream->base_address + position), count);
         stream->field_4 = position + count;
     }
 }
@@ -12213,11 +12213,11 @@ u32 read_variable_integer(FontStream *stream)
     s8 byte;
     s32 result = 0;
     s8 shift = 0;
-    Block3 *base = stream->base_address;
+    s32 base = stream->base_address;
     do {
         s32 position = stream->field_4;
         s8 next_shift = shift + 7;
-        byte = *(s8 *)((s32)base + position);
+        byte = *(s8 *)(base + position);
         stream->field_4 = position + 1;
         result = result | (u8)(byte & 127) << shift;
         shift = next_shift;
@@ -12679,7 +12679,7 @@ u32 find_font_table(FontFace *font, s32 tag)
 {
     s32 *entry;
     s32 i = 0;
-    FontTableDirectory *directory = font->table_directory;
+    FontTableDirectory *directory = (FontTableDirectory *)font->table_directory;
     s32 table_count = directory->table_count;
     if (0 < table_count) {
         GlyphHinter *entries = directory->table_entries;
@@ -12696,11 +12696,11 @@ u32 find_font_table(FontFace *font, s32 tag)
 }
 
 // fn_009422d0 plays
-FontStream *open_font_table(FontFace *font, s32 tag)
+Club *open_font_table(FontFace *font, s32 tag)
 {
     s32 *record;
     s32 *entry;
-    FontTableDirectory *directory = font->table_directory;
+    FontTableDirectory *directory = (FontTableDirectory *)font->table_directory;
     s32 i = 0;
     s32 table_count = directory->table_count;
     if (table_count > 0) {
@@ -12710,7 +12710,7 @@ FontStream *open_font_table(FontFace *font, s32 tag)
             if (*(s32 *)(*entry + 4) == tag) {
                 record = (s32 *)((s32 *)entries)[i];
                 if (record != 0) {
-                    return (FontStream *)create_data_stream((Finance *)font->memory_pool, (s32 *)font->source_stream, record[3], record[4], 0, 0);
+                    return create_data_stream((Finance *)font->memory_pool, (s32 *)font->source_stream, record[3], record[4], 0, 0);
                 }
                 break;
             }
@@ -12752,7 +12752,7 @@ Glyph *load_font_glyph(FontFace *font, s32 entry_index, s32 keep_instructions, s
     *(s16 *)out_advance = 0;
     *(s16 *)out_height = 0;
     s32 i = 0;
-    FontTableDirectory *directory = font->table_directory;
+    FontTableDirectory *directory = (FontTableDirectory *)font->table_directory;
     s32 table_count = directory->table_count;
     if (table_count > 0) {
         GlyphHinter *entries = directory->table_entries;
@@ -12796,12 +12796,12 @@ Glyph *load_font_glyph(FontFace *font, s32 entry_index, s32 keep_instructions, s
                             if (end > start) {
                                 stream = create_data_stream((Finance *)font->memory_pool, (s32 *)font->source_stream, *(s32 *)(glyf_entry + 12) + start, length, 2, 0);
                                 if (*(s16 *)((Club *)font->head_table)->short_name == 2000) {
-                                    glyph = load_glyph(font->memory_pool, (FontStream *)stream, keep_instructions, side_bearing, advance, bearing_y, height, font->field_60);
+                                    glyph = load_glyph(font->memory_pool, (FontStream *)stream, keep_instructions, side_bearing, advance, bearing_y, height, (Club *)font->field_60);
                                 } else {
                                     glyph = load_truetype_glyph(font->memory_pool, (FontStream *)stream, keep_instructions, side_bearing, advance, bearing_y, height);
                                 }
                                 close_stream(stream, 0);
-                                callback = font->field_3c;
+                                callback = (Club *)font->field_3c;
                                 if (callback != 0) {
                                     TacticsScreens2 *header = (TacticsScreens2 *)font->head_table;
                                     s32 units_per_em = 2048;
@@ -12856,7 +12856,7 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
     s16 y_word;
     u8 y_high;
     s32 y_offset;
-    Block3 *y_base;
+    s32 y_base;
     s16 y_byte;
     s32 y_position;
     s16 *y_ptr;
@@ -12868,7 +12868,7 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
     s16 x_word;
     u8 x_high;
     s32 x_offset;
-    Block3 *x_base;
+    s32 x_base;
     s16 x_byte;
     s32 x_position;
     s16 *x_ptr;
@@ -13033,13 +13033,13 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
         if (point_total > 0) {
             do {
                 flag_index++;
-                flag = *(s8 *)(stream->field_4 + (s32)stream->base_address);
+                flag = *(s8 *)(stream->field_4 + stream->base_address);
                 *(s8 *)(flag_index + flag_block - 1) = flag;
                 name = stream->field_4 + 1;
                 value_4 = flag & 8;
                 stream->field_4 = name;
                 if (value_4 != 0) {
-                    value_3 = *(u8 *)(name + (s32)stream->base_address);
+                    value_3 = *(u8 *)(name + stream->base_address);
                     stream->field_4 = name + 1;
                     value = value_3 - 1;
                     if (value_3 > 0) {
@@ -13066,7 +13066,7 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
             point_flags = *(s8 *)(j + flag_block);
             if ((s8)(point_flags & 2) != 0) {
                 x_position = stream->field_4;
-                x_byte = *(u8 *)(x_position + (s32)stream->base_address);
+                x_byte = *(u8 *)(x_position + stream->base_address);
                 if ((s8)(point_flags & 16) != 0) {
                     x_value += x_byte;
                     stream->field_4 = x_position + 1;
@@ -13077,10 +13077,10 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
             } else if ((s8)(point_flags & 16) == 0) {
                 x_offset = stream->field_4;
                 x_base = stream->base_address;
-                x_high = *(u8 *)((s32)x_base + x_offset);
+                x_high = *(u8 *)(x_base + x_offset);
                 x_offset++;
                 stream->field_4 = x_offset;
-                x_word = *(u8 *)((s32)x_base + x_offset) | x_high * 256;
+                x_word = *(u8 *)(x_base + x_offset) | x_high * 256;
                 stream->field_4 = x_offset + 1;
                 x_value += x_word;
             }
@@ -13095,7 +13095,7 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
             *(s8 *)(flag_block + k) = y_flags & 1;
             if (is_short != 0) {
                 y_position = stream->field_4;
-                y_byte = *(u8 *)((s32)stream->base_address + y_position);
+                y_byte = *(u8 *)(stream->base_address + y_position);
                 if ((s8)(y_flags & 32) != 0) {
                     y_value += y_byte;
                     stream->field_4 = y_position + 1;
@@ -13106,10 +13106,10 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
             } else if ((s8)(y_flags & 32) == 0) {
                 y_offset = stream->field_4;
                 y_base = stream->base_address;
-                y_high = *(u8 *)((s32)y_base + y_offset);
+                y_high = *(u8 *)(y_base + y_offset);
                 y_offset++;
                 stream->field_4 = y_offset;
-                y_word = *(u8 *)((s32)y_base + y_offset) | y_high * 256;
+                y_word = *(u8 *)(y_base + y_offset) | y_high * 256;
                 stream->field_4 = y_offset + 1;
                 y_value += y_word;
             }
@@ -13174,7 +13174,7 @@ u32 get_glyph_index(FontFace *font, s32 code)
     s32 table_count;
     s32 *entry;
     if (font->character_map == 0) {
-        directory = font->table_directory;
+        directory = (FontTableDirectory *)font->table_directory;
         i = 0;
         table_count = directory->table_count;
         if (table_count > 0) {
@@ -13561,26 +13561,26 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
     s32 table_length;
     s32 *table_entry;
     s32 j;
-    FontTableDirectory *value_5;
+    FontTableDirectory *table_directory_4;
     s32 count;
     s32 count_2;
     Finance *pool;
-    s32 value_6;
+    s32 table_count_4;
     Club *data_stream_2;
     TacticsScreens2 *guarded_memory_2;
     Finance *pool_2;
-    s32 *pointer_3;
+    s32 *table_record;
     s32 k;
     Club *data_stream_3;
-    s32 *pointer_4;
+    s32 *table_entry_2;
     s32 m;
-    FontTableDirectory *value_8;
-    s32 value_9;
+    FontTableDirectory *table_directory_5;
+    s32 table_count_5;
     Club *data_stream_4;
-    s32 *pointer_5;
+    s32 *table_entry_3;
     s32 n;
-    FontTableDirectory *value_10;
-    s32 value_11;
+    FontTableDirectory *table_directory_3;
+    s32 table_count_3;
     Club *head_stream;
     Block163 *head_table;
     Finance *head_memory;
@@ -13737,13 +13737,13 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
             break;
         }
     }
-    value_10 = (FontTableDirectory *)font->table_directory;
-    value_11 = value_10->table_count;
-    for (n = 0; n < value_11; n++) {
-        if (*(s32 *)(((s32 *)value_10->table_entries)[n] + 4) == 0x68686561) {
-            pointer_5 = (s32 *)((s32 *)value_10->table_entries)[n];
-            if (pointer_5 != 0) {
-                data_stream_4 = create_data_stream((Finance *)font->memory_pool, (s32 *)stream, pointer_5[3], pointer_5[4], 0, 0);
+    table_directory_3 = (FontTableDirectory *)font->table_directory;
+    table_count_3 = table_directory_3->table_count;
+    for (n = 0; n < table_count_3; n++) {
+        if (*(s32 *)(((s32 *)table_directory_3->table_entries)[n] + 4) == 0x68686561) {
+            table_entry_3 = (s32 *)((s32 *)table_directory_3->table_entries)[n];
+            if (table_entry_3 != 0) {
+                data_stream_4 = create_data_stream((Finance *)font->memory_pool, (s32 *)stream, table_entry_3[3], table_entry_3[4], 0, 0);
                 font->horizontal_header = (s32)load_metrics_header(font->memory_pool, (FontStream *)data_stream_4);
                 close_stream(data_stream_4, 0);
                 break;
@@ -13751,13 +13751,13 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
             break;
         }
     }
-    value_8 = (FontTableDirectory *)font->table_directory;
-    value_9 = value_8->table_count;
-    for (m = 0; m < value_9; m++) {
-        if (*(s32 *)(((s32 *)value_8->table_entries)[m] + 4) == 0x76686561) {
-            pointer_4 = (s32 *)((s32 *)value_8->table_entries)[m];
-            if (pointer_4 != 0) {
-                data_stream_3 = create_data_stream((Finance *)font->memory_pool, (s32 *)stream, pointer_4[3], pointer_4[4], 0, 0);
+    table_directory_5 = (FontTableDirectory *)font->table_directory;
+    table_count_5 = table_directory_5->table_count;
+    for (m = 0; m < table_count_5; m++) {
+        if (*(s32 *)(((s32 *)table_directory_5->table_entries)[m] + 4) == 0x76686561) {
+            table_entry_2 = (s32 *)((s32 *)table_directory_5->table_entries)[m];
+            if (table_entry_2 != 0) {
+                data_stream_3 = create_data_stream((Finance *)font->memory_pool, (s32 *)stream, table_entry_2[3], table_entry_2[4], 0, 0);
                 font->vertical_header = (s32)load_metrics_header(font->memory_pool, (FontStream *)data_stream_3);
                 close_stream(data_stream_3, 0);
                 break;
@@ -13765,8 +13765,8 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
             break;
         }
     }
-    pointer_3 = find_table_record(font, 0x6d617870);
-    data_stream_2 = create_data_stream((Finance *)font->memory_pool, (s32 *)stream, pointer_3[3], pointer_3[4], 0, 0);
+    table_record = find_table_record(font, 0x6d617870);
+    data_stream_2 = create_data_stream((Finance *)font->memory_pool, (s32 *)stream, table_record[3], table_record[4], 0, 0);
     pool_2 = (Finance *)font->memory_pool;
     guarded_memory_2 = (TacticsScreens2 *)allocate_guarded_memory(pool_2, 36);
     guarded_memory_2->field_0 = (GlyphHinter *)pool_2;
@@ -13787,11 +13787,11 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
     guarded_memory_2->zone_totals[11] = read_word(data_stream_2);
     font->field_10 = (s32)guarded_memory_2;
     close_stream(data_stream_2, 0);
-    value_5 = (FontTableDirectory *)font->table_directory;
-    value_6 = value_5->table_count;
-    for (j = 0; j < value_6; j++) {
-        if (*(s32 *)(((s32 *)value_5->table_entries)[j] + 4) == 0x6c6f6361) {
-            table_entry = (s32 *)((s32 *)value_5->table_entries)[j];
+    table_directory_4 = (FontTableDirectory *)font->table_directory;
+    table_count_4 = table_directory_4->table_count;
+    for (j = 0; j < table_count_4; j++) {
+        if (*(s32 *)(((s32 *)table_directory_4->table_entries)[j] + 4) == 0x6c6f6361) {
+            table_entry = (s32 *)((s32 *)table_directory_4->table_entries)[j];
             if (table_entry != 0) {
                 data_stream = create_data_stream((Finance *)font->memory_pool, (s32 *)stream, table_entry[3], table_entry[4], 0, 0);
                 table_length = table_entry[4];
@@ -14007,7 +14007,7 @@ TacticsScreens2 *load_metrics_header(GlyphHinter *memory, FontStream *stream)
 }
 
 // fn_00943c80 exact
-Block3 *load_glyph_metrics(GlyphHinter *memory, Club *stream, s32 glyph_count, s32 metric_count)
+Club *load_glyph_metrics(GlyphHinter *memory, Club *stream, s32 glyph_count, s32 metric_count)
 {
     Finance **metrics;
     metrics = (Finance **)allocate_guarded_memory((Finance *)memory, 20);
@@ -14032,7 +14032,7 @@ Block3 *load_glyph_metrics(GlyphHinter *memory, Club *stream, s32 glyph_count, s
             i++;
         } while (i < glyph_count);
     }
-    return (Block3 *)(Club *)metrics;
+    return (Club *)metrics;
 }
 
 // fn_00943d30 exact
@@ -14215,7 +14215,7 @@ extern "C" void close_font(s32 font, s32 *out_error)
         check_guarded_memory((Finance *)table[0], (Club *)table[3]);
         check_guarded_memory((Finance *)table[0], (Club *)table);
     }
-    ListNode *kerning = ((FontFace *)font)->kerning_table;
+    ListNode *kerning = (ListNode *)((FontFace *)font)->kerning_table;
     if (kerning != 0) {
         for (i = 0; i < (s32)kerning->next_node; i++) {
             s32 *part = ((s32 **)kerning->previous_node)[i];

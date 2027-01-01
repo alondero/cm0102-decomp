@@ -29,11 +29,11 @@ s32 RbIreland::is_ireland_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007df960 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_ireland(League *input)
+RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_ireland(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ec74;
+    self->field_0 = construct_finnish_cup_rules_rb_ireland_text_1;
     self->field_4 = 1;
     self->field_5 = 0x12;
     self->field_6 = 0x08;

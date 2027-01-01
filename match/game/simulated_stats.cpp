@@ -307,8 +307,8 @@ u32 SimulatedStats::simulate_weekly_matches()
     s32 value_6;
     s32 result_2;
     s8 value_7;
-    s32 value_8;
-    s32 value_9;
+    s32 group_size;
+    s32 offset_2;
     s32 count;
     s32 count_2;
     s32 value_10;
@@ -331,7 +331,7 @@ u32 SimulatedStats::simulate_weekly_matches()
     s32 end_day;
     s32 *pointer_2;
     s32 start_day;
-    s32 *pointer_3;
+    s32 *date_4;
     s32 value_16;
     s32 value_17;
     s32 value_18;
@@ -351,7 +351,7 @@ u32 SimulatedStats::simulate_weekly_matches()
     value_23 = g_00dd7160;
     if ((s8)(value_23 & 1) == 0) {
         g_00dd7160 = value_23 | 1;
-        fn_009463af((u32)g_00dd7287, 1573, 2, (u32)here::fn_00453c30, (u32)here::fn_00453c10);
+        fn_009463af((u32)simulate_weekly_matches_text_1, 1573, 2, (u32)here::fn_00453c30, (u32)here::fn_00453c10);
         at_exit((u32)destroy_static_screens);
     }
     for (i_2 = 0; i_2 < this->group_count; i_2++) {
@@ -375,19 +375,19 @@ u32 SimulatedStats::simulate_weekly_matches()
             available = 0;
             j = 0;
             available = 0;
-            value_9 = offset;
+            offset_2 = offset;
             if (*(s32 *)((s32)this->groups + offset) > 0) {
                 value_18 = offset + 4;
                 count_5 = &frame.value_2;
                 do {
                     *count_5 = *(s32 *)(value_18 + (s32)this->groups);
                     Date date = ((T *)&game_date)->fn_0054c8e0(2);
-                    pointer_3 = (s32 *)&date;
-                    start_day = *pointer_3;
-                    value_17 = pointer_3[1];
-                    Date date_2 = *(Date *)pointer_3;
-                    Date result_3 = ((T *)&game_date)->add_days_to_date(3);
-                    pointer_2 = (s32 *)&result_3;
+                    date_4 = (s32 *)&date;
+                    start_day = *date_4;
+                    value_17 = date_4[1];
+                    Date date_2 = *(Date *)date_4;
+                    Date three_days_later = ((T *)&game_date)->add_days_to_date(3);
+                    pointer_2 = (s32 *)&three_days_later;
                     end_day = *pointer_2;
                     value_16 = pointer_2[1];
                     Date date_3 = *(Date *)pointer_2;
@@ -422,16 +422,16 @@ u32 SimulatedStats::simulate_weekly_matches()
                     j++;
                     count_5++;
                 } while (j < *(s32 *)((s32)this->groups + offset));
-                value_9 = offset;
+                offset_2 = offset;
             }
-            value_8 = *(s32 *)((s32)this->groups + value_9);
+            group_size = *(s32 *)((s32)this->groups + offset_2);
             count = 0;
-            if (value_8 - 1 > 0) {
+            if (group_size - 1 > 0) {
                 count_3 = &frame.value_2;
                 do {
                     value_10 = (u32)&frame.value + count;
                     count_2 = value_10 - (u32)&frame.value + 1;
-                    if (count_2 < value_8) {
+                    if (count_2 < group_size) {
                         count_4 = count_3 + 1;
                         do {
                             value_13 = *(s8 *)value_10;
@@ -446,11 +446,11 @@ u32 SimulatedStats::simulate_weekly_matches()
                             }
                             count_2++;
                             count_4++;
-                        } while (count_2 < value_8);
+                        } while (count_2 < group_size);
                     }
                     count++;
                     count_3++;
-                } while (count < value_8 - 1);
+                } while (count < group_size - 1);
             }
             for (i = 0; i < available * available; i++) {
                 if (available <= 2) {
@@ -505,12 +505,12 @@ u32 SimulatedStats::simulate_weekly_matches()
                         REPORT_ERROR(simulated_stats_source, 350);
                     } else if (((T *)match)->set_up_match((u32)frame.fixture, 1, 0, 0) != 0) {
                         match->play_match_step(-1);
-                        match_stats->build_match_record(match, (MatchReport *)g_00dd7168, 0);
-                        player_stats->record_match_stats((MatchFixture *)(u32)frame.fixture, g_00dd7168);
-                        contract_manager_2->apply_match_to_contracts((MatchFixture *)(u32)frame.fixture, g_00dd7168);
-                        injury_manager->apply_match_fatigue((MatchFixture *)(u32)frame.fixture, g_00dd7168);
-                        award_manager->record_match_ratings((StaffContracts *)frame.fixture, g_00dd7168);
-                        all_transfers->record_match_appearances((MatchFixture *)(u32)frame.fixture, g_00dd7168);
+                        match_stats->build_match_record(match, (MatchReport *)simulate_weekly_matches_text_2, 0);
+                        player_stats->record_match_stats((MatchFixture *)(u32)frame.fixture, simulate_weekly_matches_text_2);
+                        contract_manager_2->apply_match_to_contracts((MatchFixture *)(u32)frame.fixture, simulate_weekly_matches_text_2);
+                        injury_manager->apply_match_fatigue((MatchFixture *)(u32)frame.fixture, simulate_weekly_matches_text_2);
+                        award_manager->record_match_ratings((StaffContracts *)frame.fixture, simulate_weekly_matches_text_2);
+                        all_transfers->record_match_appearances((MatchFixture *)(u32)frame.fixture, simulate_weekly_matches_text_2);
                         ((T *)match)->fn_006b97a0();
                         delete_object((s32)match);
                         virtual_staff->remove_fixture_squads((MatchFixture *)(Preferences *)frame.fixture);
@@ -527,7 +527,7 @@ u32 SimulatedStats::simulate_weekly_matches()
 // fn_0084c500 exact
 void destroy_static_screens()
 {
-    ((ClubScreens *)g_00dd7168)->destroy_pages();
+    ((ClubScreens *)simulate_weekly_matches_text_2)->destroy_pages();
 }
 
 // fn_0084c510 exact
@@ -538,7 +538,7 @@ u32 SimulatedStats::load(char *path)
     char *groups;
     char *file;
     if (path != 0) {
-        file = open_zip_entry(path, g_00a827c0, 0, 22, 4);
+        file = open_zip_entry(path, simulated_stats_load_text_1, 0, 22, 4);
         ZipArchive *value = (ZipArchive *)file;
         if (file == 0) {
             REPORT_ERROR(simulated_stats_source, 477);
@@ -564,7 +564,7 @@ u32 SimulatedStats::load(char *path)
 void SimulatedStats::save(char *path)
 {
     char *file;
-    file = open_zip_entry(path, g_00a827c0, 1, 22, 4);
+    file = open_zip_entry(path, simulated_stats_load_text_1, 1, 22, 4);
     BufferedFile *file_handle = (BufferedFile *)file;
     if (file == 0) {
         {

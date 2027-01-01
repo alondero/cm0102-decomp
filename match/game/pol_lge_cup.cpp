@@ -137,20 +137,20 @@ fn_007ca6d0::~fn_007ca6d0()
 {
     void *self = (void *)this;
     char *edi_val;
-    CupTie *entrants_ptr = (CupTie *)((Cup *)self)->entrants;
+    u32 entrants_ptr = (u32)((Cup *)self)->entrants;
     if (entrants_ptr != 0) {
-        free_memory((s32)entrants_ptr);
+        free_memory(entrants_ptr);
     }
-    entrants_ptr = (CupTie *)((Cup *)self)->round_table;
+    entrants_ptr = (u32)((Cup *)self)->round_table;
     if (entrants_ptr != 0) {
-        free_memory((s32)entrants_ptr);
+        free_memory(entrants_ptr);
     }
-    entrants_ptr = (CupTie *)((Cup *)self)->round_ties;
+    entrants_ptr = (u32)((Cup *)self)->round_ties;
     if (entrants_ptr != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            entrants_ptr = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            entrants_ptr = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (entrants_ptr != 0) {
-                free_memory((s32)entrants_ptr);
+                free_memory(entrants_ptr);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -234,10 +234,10 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
                 *(s16 *)((s32)rounds + 132) = 9;
                 *(s16 *)((s32)rounds + 134) = 18;
             } else {
-                s32 value_2 = (s32)&rounds[next_index];
-                *(s16 *)(value_2 + 7) = 30;
-                *(s16 *)(value_2 + 28) = 9;
-                *(s16 *)(value_2 + 30) = 20;
+                s32 round = (s32)&rounds[next_index];
+                *(s16 *)(round + 7) = 30;
+                *(s16 *)(round + 28) = 9;
+                *(s16 *)(round + 30) = 20;
             }
             s8 third_round = first_round + 2;
             ScheduledRound2 *next_round_entry = &rounds[next_index];
@@ -254,22 +254,22 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             next_round_entry->field_5c = 0;
             next_round_entry->field_60 = 0x2710;
             next_round_entry->field_64 = 0x1388;
-            s16 value_5 = third_round;
-            set_round_day((s32)rounds, value_5, 6, 7, 0, 6, this->year);
-            set_round_dates_with_time((s32)rounds, value_5, 30, 7, 0, 2, 2, this->year, 0);
+            s16 third_round_2 = third_round;
+            set_round_day((s32)rounds, third_round_2, 6, 7, 0, 6, this->year);
+            set_round_dates_with_time((s32)rounds, third_round_2, 30, 7, 0, 2, 2, this->year, 0);
             if (third_round == 2) {
                 *(s16 *)((s32)rounds + 215) = 30;
                 *(s16 *)((s32)rounds + 236) = 7;
                 *(s16 *)((s32)rounds + 238) = 27;
             } else {
-                s32 value_6 = (s32)&rounds[third_round];
-                *(s16 *)(value_6 + 7) = 40;
-                *(s16 *)(value_6 + 28) = 7;
-                *(s16 *)(value_6 + 30) = 29;
+                s32 round_2 = (s32)&rounds[third_round];
+                *(s16 *)(round_2 + 7) = 40;
+                *(s16 *)(round_2 + 28) = 7;
+                *(s16 *)(round_2 + 30) = 29;
             }
             s8 fourth_round = first_round + 3;
             ScheduledRound2 *third_round_entry = &rounds[third_round];
-            third_round_entry->field_9 = value_5;
+            third_round_entry->field_9 = third_round_2;
             third_round_entry->field_b = 0;
             third_round_entry->field_d = 0;
             third_round_entry->field_17 = 4;
@@ -282,13 +282,13 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             third_round_entry->field_5c = 0;
             third_round_entry->field_60 = 0xafc8;
             third_round_entry->field_64 = 0x61a8;
-            s16 value_9 = fourth_round;
-            set_round_day((s32)rounds, value_9, 10, 8, 0, 6, this->year);
-            set_round_dates_with_time((s32)rounds, value_9, 21, 1, 1, 2, 2, this->year, 0);
+            s16 fourth_round_2 = fourth_round;
+            set_round_day((s32)rounds, fourth_round_2, 10, 8, 0, 6, this->year);
+            set_round_dates_with_time((s32)rounds, fourth_round_2, 21, 1, 1, 2, 2, this->year, 0);
             s8 fifth_round = first_round + 4;
             ScheduledRound2 *fourth_round_entry = &rounds[fourth_round];
             fourth_round_entry->field_7 = 120;
-            fourth_round_entry->field_9 = value_9;
+            fourth_round_entry->field_9 = fourth_round_2;
             fourth_round_entry->field_b = 0;
             fourth_round_entry->field_d = 0;
             fourth_round_entry->field_17 = 6;
@@ -303,13 +303,13 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             fourth_round_entry->field_5c = 0;
             fourth_round_entry->field_60 = 0xd6d8;
             fourth_round_entry->field_64 = 0x7530;
-            s16 value_12 = fifth_round;
-            set_round_day((s32)rounds, value_12, 4, 2, 1, 6, this->year);
-            set_round_dates_with_time((s32)rounds, value_12, 21, 2, 1, 2, 2, this->year, 0);
+            s16 fifth_round_2 = fifth_round;
+            set_round_day((s32)rounds, fifth_round_2, 4, 2, 1, 6, this->year);
+            set_round_dates_with_time((s32)rounds, fifth_round_2, 21, 2, 1, 2, 2, this->year, 0);
             s8 sixth_round = first_round + 5;
             ScheduledRound2 *fifth_round_entry = &rounds[fifth_round];
             fifth_round_entry->field_7 = 130;
-            fifth_round_entry->field_9 = value_12;
+            fifth_round_entry->field_9 = fifth_round_2;
             fifth_round_entry->field_b = 0;
             fifth_round_entry->field_d = 0;
             fifth_round_entry->field_17 = 6;
@@ -324,12 +324,12 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             fifth_round_entry->field_5c = 0;
             fifth_round_entry->field_60 = 0xfde8;
             fifth_round_entry->field_64 = 0x88b8;
-            s16 value_15 = sixth_round;
-            set_round_day((s32)rounds, value_15, 5, 3, 1, 3, this->year);
-            set_round_dates_with_time((s32)rounds, value_15, 9, 4, 1, 2, 2, this->year, 0);
+            s16 sixth_round_2 = sixth_round;
+            set_round_day((s32)rounds, sixth_round_2, 5, 3, 1, 3, this->year);
+            set_round_dates_with_time((s32)rounds, sixth_round_2, 9, 4, 1, 2, 2, this->year, 0);
             ScheduledRound2 *sixth_round_entry = &rounds[sixth_round];
             sixth_round_entry->field_7 = 150;
-            sixth_round_entry->field_9 = value_15;
+            sixth_round_entry->field_9 = sixth_round_2;
             sixth_round_entry->field_b = 0;
             sixth_round_entry->field_d = 0;
             sixth_round_entry->field_17 = 6;

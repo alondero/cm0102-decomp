@@ -120,20 +120,20 @@ fn_007ed500::~fn_007ed500()
 {
     void *self = (void *)this;
     char *edi_val;
-    CupTie *round_tie_entry = (CupTie *)((Cup *)self)->entrants;
+    u32 round_tie_entry = (u32)((Cup *)self)->entrants;
     if (round_tie_entry != 0) {
-        free_memory((s32)round_tie_entry);
+        free_memory(round_tie_entry);
     }
-    round_tie_entry = (CupTie *)((Cup *)self)->round_table;
+    round_tie_entry = (u32)((Cup *)self)->round_table;
     if (round_tie_entry != 0) {
-        free_memory((s32)round_tie_entry);
+        free_memory(round_tie_entry);
     }
-    round_tie_entry = (CupTie *)((Cup *)self)->round_ties;
+    round_tie_entry = (u32)((Cup *)self)->round_ties;
     if (round_tie_entry != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            round_tie_entry = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            round_tie_entry = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (round_tie_entry != 0) {
-                free_memory((s32)round_tie_entry);
+                free_memory(round_tie_entry);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -381,7 +381,7 @@ u32 ScoFaCup::pick_scottish_cup_clubs()
             source = source_cursor;
         } while (left != 0);
     }
-    s8 value_3 = placed;
+    s8 placed_2 = placed;
     clubs_3 = clubs;
     s16 count_2 = 0;
     if (club_count > 0) {
@@ -401,12 +401,12 @@ u32 ScoFaCup::pick_scottish_cup_clubs()
             count_2++;
             clubs_3++;
         } while (count_2 < club_count);
-        value_3 = placed;
+        placed_2 = placed;
     }
-    s8 value_5 = placed;
+    s8 placed_3 = placed;
     s32 swaps = 20;
     while (1) {
-        s8 first = value_3 - random_below(10) - 1;
+        s8 first = placed_2 - random_below(10) - 1;
         s8 second = random_below(10);
         s32 entry_records = this->entry_records;
         s32 first_entry = first * 6 + entry_records;
@@ -418,20 +418,20 @@ u32 ScoFaCup::pick_scottish_cup_clubs()
         if (swaps == 0) {
             break;
         }
-        value_3 = value_5;
+        placed_2 = placed_3;
     }
     clubs_2 = clubs;
     s16 count_3 = 0;
     if (club_count > 0) {
-        s32 value_8 = placed * 6;
+        s32 entrant_offset = placed * 6;
         do {
             division = clubs_2->division;
             if (division != 0 && division->id == SCOTTISH_PREMIER_DIVISION && placed < this->team_count) {
                 placed++;
-                *(s32 *)(value_8 + this->entry_records) = (s32)clubs_2;
-                *(s8 *)(value_8 + this->entry_records + 4) = 0;
-                *(s8 *)(value_8 + this->entry_records + 5) = 0;
-                value_8 += 6;
+                *(s32 *)(entrant_offset + this->entry_records) = (s32)clubs_2;
+                *(s8 *)(entrant_offset + this->entry_records + 4) = 0;
+                *(s8 *)(entrant_offset + this->entry_records + 5) = 0;
+                entrant_offset += 6;
                 if (placed == this->team_count) {
                     break;
                 }

@@ -62,7 +62,7 @@ void RbScotlandLeague::get_scottish_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_scotland_league_source, 309);
         return;
     }
-    format_text(out, g_00a79dbc);
+    format_text(out, get_scottish_league_name_text_1);
 }
 
 // fn_007e2930 exact
@@ -106,11 +106,11 @@ void T::shift_point_history()
 }
 
 // fn_007e29e0 exact
-RbArgentina *RbArgentina::construct_south_america_rules(League *input)
+RbArgentina *RbArgentina::construct_south_america_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ee34;
+    self->field_0 = construct_south_america_rules_text_1;
     self->field_4 = 2;
     self->field_5 = 2;
     self->field_6 = 10;

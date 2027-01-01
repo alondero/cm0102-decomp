@@ -150,38 +150,38 @@ Row65_140 *WorldClubChamp::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 29, 6, 0, 6, 1, this->year, 1);
-        set_round_draw((Row65_46 *)group_rounds, 0, 2, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 0, 2, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 2, 7, 0, 3, 1, this->year, 1);
-        set_round_draw((Row65_46 *)group_rounds, 1, 2, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 1, 2, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 5, 7, 0, 6, 1, this->year, 1);
-        set_round_draw((Row65_46 *)group_rounds, 2, 2, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 2, 2, -1, -1, -1, 0);
         if (stage != -1) {
             if (stage != 0) {
                 if (stage == 1) {
-                    set_round_draw((Row65_46 *)group_rounds, 0, 0, 1, 1, 3, 64);
-                    set_round_draw((Row65_46 *)group_rounds, 0, 1, 1, 2, 3, 4);
-                    set_round_draw((Row65_46 *)group_rounds, 1, 0, 4, 1, 3, 64);
-                    set_round_draw((Row65_46 *)group_rounds, 1, 1, 4, 2, 3, 4);
-                    set_round_draw((Row65_46 *)group_rounds, 2, 0, 0, 1, 3, 4);
-                    set_round_draw((Row65_46 *)group_rounds, 2, 1, 0, 2, 3, 64);
+                    set_round_draw((s32)group_rounds, 0, 0, 1, 1, 3, 64);
+                    set_round_draw((s32)group_rounds, 0, 1, 1, 2, 3, 4);
+                    set_round_draw((s32)group_rounds, 1, 0, 4, 1, 3, 64);
+                    set_round_draw((s32)group_rounds, 1, 1, 4, 2, 3, 4);
+                    set_round_draw((s32)group_rounds, 2, 0, 0, 1, 3, 4);
+                    set_round_draw((s32)group_rounds, 2, 1, 0, 2, 3, 64);
                     return group_rounds;
                 }
             } else {
-                set_round_draw((Row65_46 *)group_rounds, 0, 0, 6, 1, 3, 4);
-                set_round_draw((Row65_46 *)group_rounds, 0, 1, 0, 2, 3, 4);
-                set_round_draw((Row65_46 *)group_rounds, 1, 0, 3, 1, 3, 64);
-                set_round_draw((Row65_46 *)group_rounds, 1, 1, 3, 2, 3, 4);
-                set_round_draw((Row65_46 *)group_rounds, 2, 0, 6, 1, 3, 4);
-                set_round_draw((Row65_46 *)group_rounds, 2, 1, 6, 2, 3, 64);
+                set_round_draw((s32)group_rounds, 0, 0, 6, 1, 3, 4);
+                set_round_draw((s32)group_rounds, 0, 1, 0, 2, 3, 4);
+                set_round_draw((s32)group_rounds, 1, 0, 3, 1, 3, 64);
+                set_round_draw((s32)group_rounds, 1, 1, 3, 2, 3, 4);
+                set_round_draw((s32)group_rounds, 2, 0, 6, 1, 3, 4);
+                set_round_draw((s32)group_rounds, 2, 1, 6, 2, 3, 64);
                 return group_rounds;
             }
         } else {
-            set_round_draw((Row65_46 *)group_rounds, 0, 0, 5, 1, 3, 4);
-            set_round_draw((Row65_46 *)group_rounds, 0, 1, 6, 2, 3, 64);
-            set_round_draw((Row65_46 *)group_rounds, 1, 0, 2, 1, 3, 4);
-            set_round_draw((Row65_46 *)group_rounds, 1, 1, 2, 2, 3, 64);
-            set_round_draw((Row65_46 *)group_rounds, 2, 0, 5, 1, 3, 4);
-            set_round_draw((Row65_46 *)group_rounds, 2, 1, 5, 2, 3, 64);
+            set_round_draw((s32)group_rounds, 0, 0, 5, 1, 3, 4);
+            set_round_draw((s32)group_rounds, 0, 1, 6, 2, 3, 64);
+            set_round_draw((s32)group_rounds, 1, 0, 2, 1, 3, 4);
+            set_round_draw((s32)group_rounds, 1, 1, 2, 2, 3, 64);
+            set_round_draw((s32)group_rounds, 2, 0, 5, 1, 3, 4);
+            set_round_draw((s32)group_rounds, 2, 1, 5, 2, 3, 64);
         }
         return group_rounds;
     }
@@ -267,7 +267,7 @@ s8 WorldClubChamp::write_outcome_news(Club *club_index, s32 outcome, s8 stage, s
             if (is_history != 0) {
                 result = format_qualification_news((s32)club_index, name_id, this->competition, 6, is_history, news);
             } else {
-                format_text(text_buffer, g_00ad580c, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
+                format_text(text_buffer, world_club_champ_write_outcome_news_text_1, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
                 news->set_text(text_buffer);
                 result = (s32)news->add_replacement(clubs[(s32)club_index].short_name, 2005, (s32)&clubs[(s32)club_index]);
             }
@@ -289,7 +289,7 @@ s8 WorldClubChamp::write_outcome_news(Club *club_index, s32 outcome, s8 stage, s
                 format_text(text_buffer, outcome_news_format_5, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[(s32)club_index].short_name, this->competition->short_name);
             } else {
                 if (!((s8)outcome != 3)) {
-                    format_text(text_buffer, g_00ad57a8, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[(s32)club_index].short_name, this->competition->short_name);
+                    format_text(text_buffer, world_club_champ_write_outcome_news_text_2, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[(s32)club_index].short_name, this->competition->short_name);
                 }
             }
         }
@@ -846,8 +846,8 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
     s16 count_3;
     Club *club;
     Club **club_2;
-    s16 value_2;
-    s32 value_3;
+    s16 chosen_count_2;
+    s32 count_9;
     s16 i;
     Competition *competition;
     s16 count_4;
@@ -855,7 +855,7 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
     s32 count_5;
     s16 j;
     s16 k;
-    s32 value_5;
+    s32 count_10;
     s32 value_6;
     s32 count_6;
     Club *clubs_2;
@@ -865,12 +865,12 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
     s32 value_7;
     s32 result_2;
     s32 count_7;
-    s32 value_8;
+    s32 found_2;
     s32 found;
     s16 count_8;
     Club *club_3;
     Club **club_4;
-    s32 value_9;
+    s32 found_3;
     s32 club_total;
     s32 n;
     Club *club_5;
@@ -972,14 +972,14 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
             }
             min_reputation -= 1500;
         }
-        value_9 = 4;
+        found_3 = 4;
         if ((s16)found <= 4) {
-            value_9 = (s16)found;
+            found_3 = (s16)found;
         }
-        here::fn_004afbd0((u32)frame.values, found, value_9);
-        value_8 = (s16)found;
+        here::fn_004afbd0((u32)frame.values, found, found_3);
+        found_2 = (s16)found;
         count_7 = 0;
-        if (value_8 > 0) {
+        if (found_2 > 0) {
             club_4 = (Club **)frame.values;
             while (1) {
                 count_8 = 0;
@@ -997,7 +997,7 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
                     }
                     count_7++;
                     club_4++;
-                    if (count_7 >= value_8) {
+                    if (count_7 >= found_2) {
                         break;
                     }
                 } else {
@@ -1017,9 +1017,9 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
             nation_offset = count_5 * 72;
             count_4 = 0;
             if (*(s32 *)((u32)nation_competition_counts + nation_offset) > 0) {
-                value_5 = 0;
+                count_10 = 0;
                 do {
-                    if (has_club_league_table(*(s32 *)*(s32 *)(((s32 *)*(s32 *)((u32)nation_competition_lists + nation_offset))[value_5] + 4)) != 0) {
+                    if (has_club_league_table(*(s32 *)*(s32 *)(((s32 *)*(s32 *)((u32)nation_competition_lists + nation_offset))[count_10] + 4)) != 0) {
                         competition = (Competition *)*(s32 *)(((s32 *)*(s32 *)((u32)nation_competition_lists + nation_offset))[count_4] + 4);
                         if (competition != 0 && (competition->nation->league_selected != 0 || this->year == 2001)) {
                             latest_placed_club = get_latest_placed_club(competition, 0);
@@ -1045,8 +1045,8 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
                         goto loop_done;
                     }
                     count_4++;
-                    value_5 = count_4;
-                } while (value_5 < *(s32 *)((u32)nation_competition_counts + nation_offset));
+                    count_10 = count_4;
+                } while (count_10 < *(s32 *)((u32)nation_competition_counts + nation_offset));
                 break;
             }
             break;
@@ -1057,7 +1057,7 @@ Club *League::pick_continent_club(s32 continent, s32 nation, char *chosen, s16 c
 loop_done:;
     value_6 = club_count - nation_count * 2;
     reputation = 0x1388;
-    value_2 = chosen_count;
+    chosen_count_2 = chosen_count;
     do {
         clubs_2 = clubs;
         count_6 = 0;
@@ -1069,11 +1069,11 @@ loop_done:;
                     if (nation_2->id == nation && clubs_2->reputation >= (s16)reputation) {
                         frame.values[(s16)count_2++] = (s32)clubs_2;
                         if ((s16)count_2 >= 1000) {
-                            value_2 = chosen_count;
+                            chosen_count_2 = chosen_count;
                             break;
                         }
                     }
-                    value_2 = chosen_count;
+                    chosen_count_2 = chosen_count;
                 }
                 count_6++;
                 clubs_2++;
@@ -1083,18 +1083,18 @@ loop_done:;
         }
         reputation -= 1500;
     } while ((s16)count_2 < 6);
-    value_3 = 4;
+    count_9 = 4;
     if ((s16)count_2 <= 4) {
-        value_3 = (s16)count_2;
+        count_9 = (s16)count_2;
     }
-    here::fn_004afbd0((u32)frame.values, count_2, value_3);
+    here::fn_004afbd0((u32)frame.values, count_2, count_9);
     value = (s16)count_2;
     count = 0;
     if (value > 0) {
         club_2 = (Club **)frame.values;
         while (1) {
             count_3 = 0;
-            if (value_2 > 0) {
+            if (chosen_count_2 > 0) {
                 club = *club_2;
                 while (1) {
                     if (((s32 *)chosen)[count_3] != (s32)club) {
@@ -1109,7 +1109,7 @@ loop_done:;
                 count++;
                 club_2++;
                 if (count < value) {
-                    value_2 = chosen_count;
+                    chosen_count_2 = chosen_count;
                 } else {
                     break;
                 }

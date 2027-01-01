@@ -57,7 +57,7 @@ u32 on_history_tab_click(s16 click)
     }
     if (click != -1) {
         current_page_2 = current_page;
-        row_code = page_displays[current_page].display[click + 1929].field_17a;
+        row_code = *(s32 *)(page_displays[current_page].display + click * 396 + 0xba966);
     } else {
         current_page_2 = current_page;
         row_code = 0;
@@ -84,17 +84,17 @@ u32 on_history_tab_click(s16 click)
         }
     }
     if (click != -1) {
-        value_13 = page_displays[current_page_2].display[click + 1929].field_17a;
+        value_13 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
     } else {
         value_13 = 0;
     }
-    s16 value_12 = value_13;
+    s16 widget_id_5 = value_13;
     if ((s16)value_13 == 0) {
-        value_12 = fallback_widget_id;
+        widget_id_5 = fallback_widget_id;
     }
-    if (value_12 == 32) {
+    if (widget_id_5 == 32) {
         if (click != -1) {
-            sort_value = page_displays[current_page_2].display[click + 1930].field_2e;
+            sort_value = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba9a6);
         } else {
             sort_value = 0;
         }
@@ -105,41 +105,41 @@ u32 on_history_tab_click(s16 click)
         return -11;
     }
     if (click != -1) {
-        value_11 = page_displays[current_page_2].display[click + 1929].field_17a;
+        value_11 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
     } else {
         value_11 = 0;
     }
-    s16 value_10 = value_11;
+    s16 widget_id_4 = value_11;
     if ((s16)value_11 == 0) {
-        value_10 = fallback_widget_id;
+        widget_id_4 = fallback_widget_id;
     }
-    if (value_10 == 62) {
+    if (widget_id_4 == 62) {
         screens.set_page_value(21, 1, 0);
         return -11;
     }
     if (click != -1) {
-        value_9 = page_displays[current_page_2].display[click + 1929].field_17a;
+        value_9 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
     } else {
         value_9 = 0;
     }
-    s16 value_8 = value_9;
+    s16 widget_id_3 = value_9;
     if ((s16)value_9 == 0) {
-        value_8 = fallback_widget_id;
+        widget_id_3 = fallback_widget_id;
     }
-    if (value_8 == 63) {
+    if (widget_id_3 == 63) {
         screens.set_page_value(21, 0, 0);
         return -11;
     }
     if (click != -1) {
-        value_7 = page_displays[current_page_2].display[click + 1929].field_17a;
+        value_7 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
     } else {
         value_7 = 0;
     }
-    s16 value_6 = value_7;
+    s16 widget_id_2 = value_7;
     if ((s16)value_7 == 0) {
-        value_6 = fallback_widget_id;
+        widget_id_2 = fallback_widget_id;
     }
-    if (value_6 == 33) {
+    if (widget_id_2 == 33) {
         s32 previous_page = page - 1;
         if (previous_page < 1) {
             previous_page = 1;
@@ -148,25 +148,25 @@ u32 on_history_tab_click(s16 click)
         return -11;
     }
     if (click != -1) {
-        value_5 = page_displays[current_page_2].display[click + 1929].field_17a;
+        value_5 = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
     } else {
         value_5 = 0;
     }
-    s16 value_4 = value_5;
+    s16 widget_id = value_5;
     if ((s16)value_5 == 0) {
-        value_4 = fallback_widget_id;
+        widget_id = fallback_widget_id;
     }
-    if (value_4 == 34) {
-        s32 value_3 = page_count;
+    if (widget_id == 34) {
+        s32 page_count_2 = page_count;
         s32 next_page = page + 1;
-        if (value_3 < next_page) {
-            next_page = value_3;
+        if (page_count_2 < next_page) {
+            next_page = page_count_2;
         }
         screens.set_page_value(15, next_page, 0);
         return -11;
     }
     if (click != -1) {
-        button_value = page_displays[current_page_2].display[click + 1929].field_17a;
+        button_value = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba966);
     } else {
         button_value = 0;
     }
@@ -176,7 +176,7 @@ u32 on_history_tab_click(s16 click)
     }
     if (event_code == 21) {
         if (click != -1) {
-            scroll_value = page_displays[current_page_2].display[click + 1930].field_2e;
+            scroll_value = *(s32 *)(page_displays[current_page_2].display + click * 396 + 0xba9a6);
         } else {
             scroll_value = 0;
         }
@@ -294,13 +294,13 @@ void draw_nickname_dialog()
     format_person_name(person, text_buffer, 2000, 1);
     screens.draw_title_bar(here::fn_00839590(0), here::fn_00839590(1), text_buffer);
     draw_menubar(4, 0);
-    format_text(text_buffer, g_00a8b35c);
+    format_text(text_buffer, nickname_dialog_text_1);
     screens.draw_heading(text_buffer, 0);
     ((T *)page_displays[current_page].display)->draw_text_box(0x80018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, (s32)nickname, 24, 50, 0, -1);
     s32 button_bar = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (u32)&value, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
     ((T *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 52, 0);
-    format_text(text_buffer, g_00a8b354);
+    format_text(text_buffer, nickname_dialog_text_2);
     if (strlen(nickname) != 0) {
         ((T *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 53, 0);
     } else {
@@ -401,9 +401,9 @@ void draw_scout_confirm_dialog()
     strcpy(text_buffer, arguments);
     screens.draw_heading(text_buffer, 1);
     if (assign_mode != 0) {
-        format_text(text_buffer, g_00a8b3c4, arguments);
+        format_text(text_buffer, scout_confirm_dialog_text_1, arguments);
     } else {
-        format_text(text_buffer, g_00a8b36c, arguments);
+        format_text(text_buffer, scout_confirm_dialog_text_2, arguments);
     }
     s32 w = 405 / here::fn_005e5cd0(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)w, 3, light_grey_colour, text_buffer, arguments, 2007, player, 0);
@@ -455,17 +455,17 @@ namespace here {
 void draw_compare_error_dialog()
 {
     s16 value;
-    s32 value_2;
-    s32 value_3;
+    s32 front_colour_2;
+    s32 blue_colour_2;
     char out[200];
     char out_2[200];
     Person *second_player;
     Person *first_player;
     Person *manager;
     s16 front_colour = light_grey_colour;
-    *(s16 *)&value_3 = blue_colour;
+    *(s16 *)&blue_colour_2 = blue_colour;
     s16 page = current_page;
-    *(s16 *)&value_2 = front_colour;
+    *(s16 *)&front_colour_2 = front_colour;
     *(s8 *)&value = 1;
     *(s8 *)((u8 *)&value + 1) = 0;
     manager = (Person *)page_managers[page].field_0;
@@ -475,17 +475,17 @@ void draw_compare_error_dialog()
     }
     set_club_background(team, 0, 0);
     if (team != 0) {
-        get_club_colours(team, 1, (u32)&value_3, (u32)&value_2);
+        get_club_colours(team, 1, (u32)&blue_colour_2, (u32)&front_colour_2);
     }
     if (manager != 0 && get_current_language() != 0) {
         format_person_name(manager, text_buffer, 2000, 1);
-        s32 value_4 = value_3;
-        s32 value_5 = value_2;
-        screens.draw_title_bar(value_5, value_4, text_buffer);
+        s32 blue_colour_3 = blue_colour_2;
+        s32 front_colour_3 = front_colour_2;
+        screens.draw_title_bar(front_colour_3, blue_colour_3, text_buffer);
     } else {
-        s32 value_6 = value_3;
-        s32 value_7 = value_2;
-        screens.draw_title_bar(value_7, value_6, g_00a8b44c);
+        s32 blue_colour_4 = blue_colour_2;
+        s32 front_colour_4 = front_colour_2;
+        screens.draw_title_bar(front_colour_4, blue_colour_4, compare_error_dialog_text_1);
     }
     first_player = ((ScoutManager *)*(s32 *)&scout_manager)->get_compared_person(1);
     second_player = ((ScoutManager *)*(s32 *)&scout_manager)->get_compared_person(2);
@@ -496,13 +496,13 @@ void draw_compare_error_dialog()
         format_person_name(second_player, out_2, 200, 1);
     }
     if (first_player == 0 || second_player == 0) {
-        format_text(text_buffer, g_00a8b410);
+        format_text(text_buffer, compare_error_dialog_text_2);
     }
     s32 rows = 405 / here::fn_005e5cd0(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)rows, 3, light_grey_colour, text_buffer, 0);
     draw_menubar(4, 0);
     s32 button_bar = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 1, (u32)&value, 1, 0, 1, 0, -1);
-    format_text(text_buffer, g_00a8b408);
+    format_text(text_buffer, compare_error_dialog_text_3);
     ((T *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 56, 0);
 }
 

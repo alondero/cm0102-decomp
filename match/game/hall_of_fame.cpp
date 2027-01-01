@@ -309,7 +309,7 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
             } else if (value != 0) {
                 strcpy(frame.out, frame.text_cc);
             } else {
-                format_text(frame.out, g_009ce438);
+                format_text(frame.out, category_entry_text_1);
             }
             fn_009466d0((char *)(u32)category_record.other, frame.out, 50);
             category_record.other[49] = 0;
@@ -387,7 +387,7 @@ u32 HallOfFame::load_hall_of_fame()
     char unused[256];
     char unused_2[256];
     char *file;
-    file = open_file(g_009ce450, binary_read_mode);
+    file = open_file(load_hall_of_fame_text_1, binary_read_mode);
     if (file == 0) {
         return 0;
     }
@@ -562,11 +562,11 @@ u32 HallOfFame::save_hall_of_fame()
         char out_2[100];
     } frame;
     char *file;
-    file = open_file(g_009ce450, binary_write_mode);
+    file = open_file(load_hall_of_fame_text_1, binary_write_mode);
     if (file == 0) {
-        format_text(frame.out_2, g_009ce4e4);
+        format_text(frame.out_2, save_hall_of_fame_text_1);
         {
-            format_text(frame.out, g_009ce464);
+            format_text(frame.out, save_hall_of_fame_text_2);
             show_message(frame.out_2, frame.out, 0);
         }
         return 0;
@@ -663,11 +663,11 @@ u32 HallOfFame::export_hall_of_fame(char *path)
         result = 0;
     } else {
         format_text(frame.text_c, hall_of_fame_title);
-        print_to_file((s32)file, g_009ce50c, frame.text_c);
+        print_to_file((s32)file, export_hall_of_fame_text_1, frame.text_c);
         s32 value_2 = (s32)&this->field_68;
         for (s8 category = 0; category < 28; category++) {
             here::fn_005f07c0(category, (u32)frame.text_c, 200, 0);
-            print_to_file((s32)file, g_009ce50c, frame.text_c);
+            print_to_file((s32)file, export_hall_of_fame_text_1, frame.text_c);
             s32 count = 1;
             s32 count_2 = 100;
             do {
@@ -677,7 +677,7 @@ u32 HallOfFame::export_hall_of_fame(char *path)
                     ((T *)&date)->set_day_month_year(*(s16 *)(value_3 + 12), *(s8 *)(value_3 + 16), (s16)(*(s16 *)(value_3 + 20) + 1900), -1);
                     date.format_short_weekday_date(frame.text_c, 200, 255);
                     s32 value_4 = *(s32 *)value_2;
-                    print_to_file((s32)file, g_009ce4fc, format_ordinal(count, -1), value_2 - 104, value_2 - 54, frame.text_c, value_4);
+                    print_to_file((s32)file, export_hall_of_fame_text_2, format_ordinal(count, -1), value_2 - 104, value_2 - 54, frame.text_c, value_4);
                 }
                 value_2 += 120;
                 count++;
@@ -760,199 +760,199 @@ u32 get_fame_category_name(s8 category, char *out, s32 size, s32 short_name)
         switch (category) {
         case 0:
             if (short_name != 0) {
-                format_text(out, g_009cebbc);
+                format_text(out, get_fame_category_name_text_1);
                 return 1;
             }
-            format_text(out, g_009ceba8);
+            format_text(out, get_fame_category_name_text_2);
             return 1;
         case 1:
             if (short_name != 0) {
-                format_text(out, g_009ceb7c, empty_text);
+                format_text(out, get_fame_category_name_text_3, empty_text);
                 return 1;
             }
-            format_text(out, g_009ceb68);
+            format_text(out, get_fame_category_name_text_4);
             return 1;
         case 2:
             if (short_name != 0) {
-                format_text(out, g_009ceb3c, empty_text);
+                format_text(out, get_fame_category_name_text_5, empty_text);
                 return 1;
             }
-            format_text(out, g_009ceb28);
+            format_text(out, get_fame_category_name_text_6);
             return 1;
         case 3:
             if (short_name != 0) {
-                format_text(out, g_009ceafc, empty_text);
+                format_text(out, get_fame_category_name_text_7, empty_text);
                 return 1;
             }
-            format_text(out, g_009ceaec);
+            format_text(out, get_fame_category_name_text_8);
             return 1;
         case 4:
             if (short_name != 0) {
-                format_text(out, g_009ceac0, empty_text);
+                format_text(out, get_fame_category_name_text_9, empty_text);
                 return 1;
             }
-            format_text(out, g_009ceaac);
+            format_text(out, get_fame_category_name_text_10);
             return 1;
         case 5:
             if (short_name != 0) {
-                format_text(out, g_009cea80, empty_text);
+                format_text(out, get_fame_category_name_text_11, empty_text);
                 return 1;
             }
-            format_text(out, g_009cea70);
+            format_text(out, get_fame_category_name_text_12);
             return 1;
         case 6:
             if (short_name != 0) {
-                format_text(out, g_009cea44, empty_text);
+                format_text(out, get_fame_category_name_text_13, empty_text);
                 return 1;
             }
-            format_text(out, g_009cea34);
+            format_text(out, get_fame_category_name_text_14);
             return 1;
         case 7:
             if (short_name != 0) {
-                format_text(out, g_009cea08, empty_text);
+                format_text(out, get_fame_category_name_text_15, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce9f8);
+            format_text(out, get_fame_category_name_text_16);
             return 1;
         case 8:
             if (short_name != 0) {
-                format_text(out, g_009ce9cc, empty_text);
+                format_text(out, get_fame_category_name_text_17, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce9bc);
+            format_text(out, get_fame_category_name_text_18);
             return 1;
         case 9:
             if (short_name != 0) {
-                format_text(out, g_009ce990, empty_text);
+                format_text(out, get_fame_category_name_text_19, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce980);
+            format_text(out, get_fame_category_name_text_20);
             return 1;
         case 10:
             if (short_name != 0) {
-                format_text(out, g_009ce954, empty_text);
+                format_text(out, get_fame_category_name_text_21, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce944);
+            format_text(out, get_fame_category_name_text_22);
             return 1;
         case 11:
             if (short_name != 0) {
-                format_text(out, g_009ce918, empty_text);
+                format_text(out, get_fame_category_name_text_23, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce908);
+            format_text(out, get_fame_category_name_text_24);
             return 1;
         case 12:
             if (short_name != 0) {
-                format_text(out, g_009ce8dc, empty_text);
+                format_text(out, get_fame_category_name_text_25, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce8cc);
+            format_text(out, get_fame_category_name_text_26);
             return 1;
         case 13:
             if (short_name != 0) {
-                format_text(out, g_009ce894, empty_text);
+                format_text(out, get_fame_category_name_text_27, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce884);
+            format_text(out, get_fame_category_name_text_28);
             return 1;
         case 14:
             if (short_name != 0) {
-                format_text(out, g_009ce85c, empty_text);
+                format_text(out, get_fame_category_name_text_29, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce84c);
+            format_text(out, get_fame_category_name_text_30);
             return 1;
         case 15:
             if (short_name != 0) {
-                format_text(out, g_009ce824, empty_text);
+                format_text(out, get_fame_category_name_text_31, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce814);
+            format_text(out, get_fame_category_name_text_32);
             return 1;
         case 16:
             if (short_name != 0) {
-                format_text(out, g_009ce7e0, empty_text);
+                format_text(out, get_fame_category_name_text_33, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce7c8);
+            format_text(out, get_fame_category_name_text_34);
             return 1;
         case 17:
             if (short_name != 0) {
-                format_text(out, g_009ce79c, empty_text);
+                format_text(out, get_fame_category_name_text_35, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce788);
+            format_text(out, get_fame_category_name_text_36);
             return 1;
         case 18:
             if (short_name != 0) {
-                format_text(out, g_009ce75c, empty_text);
+                format_text(out, get_fame_category_name_text_37, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce74c);
+            format_text(out, get_fame_category_name_text_38);
             return 1;
         case 19:
             if (short_name != 0) {
-                format_text(out, g_009ce720, empty_text);
+                format_text(out, get_fame_category_name_text_39, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce70c);
+            format_text(out, get_fame_category_name_text_40);
             return 1;
         case 20:
             if (short_name != 0) {
-                format_text(out, g_009ce6e0, empty_text);
+                format_text(out, get_fame_category_name_text_41, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce6d0);
+            format_text(out, get_fame_category_name_text_42);
             return 1;
         case 21:
             if (short_name != 0) {
-                format_text(out, g_009ce6a4, empty_text);
+                format_text(out, get_fame_category_name_text_43, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce694);
+            format_text(out, get_fame_category_name_text_44);
             return 1;
         case 22:
             if (short_name != 0) {
-                format_text(out, g_009ce66c, empty_text);
+                format_text(out, get_fame_category_name_text_45, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce65c);
+            format_text(out, get_fame_category_name_text_46);
             return 1;
         case 23:
             if (short_name != 0) {
-                format_text(out, g_009ce630, empty_text);
+                format_text(out, get_fame_category_name_text_47, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce620);
+            format_text(out, get_fame_category_name_text_48);
             return 1;
         case 24:
             if (short_name != 0) {
-                format_text(out, g_009ce5f4, empty_text);
+                format_text(out, get_fame_category_name_text_49, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce5e4);
+            format_text(out, get_fame_category_name_text_50);
             return 1;
         case 25:
             if (short_name != 0) {
-                format_text(out, g_009ce5b4, empty_text);
+                format_text(out, get_fame_category_name_text_51, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce59c);
+            format_text(out, get_fame_category_name_text_52);
             return 1;
         case 26:
             if (short_name != 0) {
-                format_text(out, g_009ce574, empty_text);
+                format_text(out, get_fame_category_name_text_53, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce564);
+            format_text(out, get_fame_category_name_text_54);
             return 1;
         case 27:
             if (short_name != 0) {
-                format_text(out, g_009ce534, empty_text);
+                format_text(out, get_fame_category_name_text_55, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce524);
+            format_text(out, get_fame_category_name_text_56);
             return 1;
         default:
             {

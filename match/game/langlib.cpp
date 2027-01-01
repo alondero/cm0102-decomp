@@ -124,7 +124,7 @@ u32 load_language(s32 language, s32 show_progress)
     s32 count_6;
     s32 whole_frame_2;
     s32 language_count_2;
-    s32 value_11;
+    s32 string_size;
     char *text_6;
     s32 whole_frame_3;
     s32 fallback_size;
@@ -148,7 +148,7 @@ u32 load_language(s32 language, s32 show_progress)
     } else {
         available_language_count_2 = 0;
         if (show_progress != 0) {
-            format_text((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[135], g_009ed8fc);
+            format_text((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[135], load_language_text_1);
         } else {
             *(s8 *)(u8 (*)[200])(s32)&whole_frame[135] = 0;
         }
@@ -186,8 +186,8 @@ u32 load_language(s32 language, s32 show_progress)
                     split_path(source_file_path_3, 0, 0, file_name_3, file_type_4);
                     print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 495);
                     show_message(error_title, message_text, 0);
-                    value_11 = strlen(g_009ed8c0) + 1;
-                    text_6 = g_009ed8c0;
+                    string_size = strlen(load_language_text_2) + 1;
+                    text_6 = load_language_text_2;
                     left_button_down = 0;
                 }
                 strcpy(language_name, text_6);
@@ -240,8 +240,8 @@ u32 load_language(s32 language, s32 show_progress)
                                         split_path(source_file_path_3, 0, 0, file_name_5, file_type_6);
                                         print_to_text(message_text, error_format, version_text(), file_name_5, file_type_6, 565);
                                         show_message(error_title, message_text, 0);
-                                        name_size = strlen(g_009ed86c) + 1;
-                                        text_5 = g_009ed86c;
+                                        name_size = strlen(load_language_text_3) + 1;
+                                        text_5 = load_language_text_3;
                                         left_button_down = 0;
                                     }
                                     strcpy(language_name, text_5);
@@ -373,7 +373,7 @@ u32 load_language(s32 language, s32 show_progress)
                         return language_2;
                     }
                 }
-                strcpy(language_name, g_009ed894);
+                strcpy(language_name, load_language_text_4);
                 close_file((s32)result);
                 if (available_language_count != available_language_count_2) {
                     current_language_2_2 = *(s32 *)available_languages;
@@ -461,10 +461,10 @@ char *format_text(char *out, char *format, s32 arguments)
     s8 value_9;
     s8 value_10;
     s8 value_11;
-    s32 value_12;
+    s32 arguments_2;
     s32 value_13;
     s32 count_14;
-    s32 value_14;
+    s32 count_28;
     s32 count_15;
     s32 key_text;
     s8 value_15;
@@ -503,7 +503,7 @@ char *format_text(char *out, char *format, s32 arguments)
     s32 count_24;
     s8 *whole_frame_2;
     s32 count_25;
-    s32 left_2;
+    s32 count_27;
     s8 *pointer;
     s32 current_language_2_2;
     char *count_26;
@@ -533,7 +533,7 @@ char *format_text(char *out, char *format, s32 arguments)
             value_30 = 0;
         }
         pointer = (s8 *)(u32)*(u8 (*)[19])(s32)&whole_frame[1];
-        for (left_2 = 10; left_2 != 0; left_2--) {
+        for (count_27 = 10; count_27 != 0; count_27--) {
             pointer[-1] = -1;
             *pointer = -1;
             pointer += 2;
@@ -688,9 +688,9 @@ char *format_text(char *out, char *format, s32 arguments)
         *(s8 *)((s32)result + count_16) = 0;
     } else {
         value_13 = g_00b679f4;
-        value_12 = 0;
+        arguments_2 = 0;
         if (value_13 == 0) {
-            value_12 = (u32)&arguments;
+            arguments_2 = (u32)&arguments;
         }
         count_15 = 0;
         if (*(s8 *)key_text != 0) {
@@ -699,21 +699,21 @@ char *format_text(char *out, char *format, s32 arguments)
                 value_19 = *(s8 *)(key_text + count_15);
                 if (value_19 == 123 || value_19 == 91) {
                     if (value_13 == 0) {
-                        value_12 += 4;
+                        arguments_2 += 4;
                     }
                     value_21 = *(s8 *)(key_text + count_15 + 1);
-                    value_14 = count_15;
+                    count_28 = count_15;
                     if (value_21 == 125 || value_21 == 93) {
                         goto go_on_3;
                     }
                 }
                 if (value_19 == 125 || value_19 == 93) {
-                    value_14 = count_15;
+                    count_28 = count_15;
                     if (count_15 == 0) {
                         goto go_on_3;
                     }
                     value_20 = *(s8 *)(key_text + count_15 - 1);
-                    value_14 = count_15;
+                    count_28 = count_15;
                     if (value_20 == 123 || value_20 == 91) {
                         goto go_on_3;
                     }
@@ -742,21 +742,21 @@ char *format_text(char *out, char *format, s32 arguments)
                     count_15++;
                     if (value_15 == 123 || value_15 == 91) {
                         if (value_13 == 0) {
-                            value_12 += 4;
+                            arguments_2 += 4;
                         }
                         value_17 = *(s8 *)(key_text + count_15 + 1);
-                        value_14 = count_15;
+                        count_28 = count_15;
                         if (value_17 == 125 || value_17 == 93) {
                             goto go_on_3;
                         }
                     }
                     if (value_15 == 125 || value_15 == 93) {
-                        value_14 = count_15;
+                        count_28 = count_15;
                         if (count_15 == 0) {
                             goto go_on_3;
                         }
                         value_16 = *(s8 *)(key_text + count_15 - 1);
-                        value_14 = count_15;
+                        count_28 = count_15;
                         if (value_16 == 123 || value_16 == 91) {
                             goto go_on_3;
                         }
@@ -764,20 +764,20 @@ char *format_text(char *out, char *format, s32 arguments)
                 }
                 *(s8 *)((u32)translation_buffer + count_14) = value_15;
                 count_14++;
-                value_14 = count_15;
+                count_28 = count_15;
                 if (*(s8 *)(key_text + count_15) == 0) {
                     break;
                 }
             go_on_3:;
-                count_15 = value_14 + 1;
-            } while (*(s8 *)(key_text + value_14 + 1) != 0);
+                count_15 = count_28 + 1;
+            } while (*(s8 *)(key_text + count_28 + 1) != 0);
         } else {
             count_14 = 0;
         }
         *(s8 *)((u32)translation_buffer + count_14) = 0;
         if (value_13 == 0) {
-            fn_009470ce(result, translation_buffer, value_12);
-            if ((here::fn_00945a60((s32)result, (u32)g_009ed914) != 0 || here::fn_00945a60((s32)result, (u32)g_009ed910) != 0) && strlen(result) < 1000) {
+            fn_009470ce(result, translation_buffer, arguments_2);
+            if ((here::fn_00945a60((s32)result, (u32)format_text_text_1) != 0 || here::fn_00945a60((s32)result, (u32)format_text_text_2) != 0) && strlen(result) < 1000) {
                 strcpy((char *)&whole_frame[372], result);
                 count_3 = 0;
                 if (*(s8 *)&whole_frame[372] != 0) {
@@ -971,7 +971,7 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
     u8 whole_frame[4112];
     char *frame[2];
     s32 result;
-    char *result_2;
+    char *database_file_2;
     char *text;
     char *object;
     char *text_2;
@@ -1106,8 +1106,8 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
             delete_object(0);
         }
     } else {
-        result_2 = open_file(database_file_path, binary_read_mode);
-        if (result_2 == 0) {
+        database_file_2 = open_file(database_file_path, binary_read_mode);
+        if (database_file_2 == 0) {
             {
                 char file_name[256];
                 char file_type[256];
@@ -1122,7 +1122,7 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
             strcpy(language_name, fallback_language_name_2);
             return result;
         }
-        fn_00946a22((s32)result_2, language_count * 4 + 12, 0);
+        fn_00946a22((s32)database_file_2, language_count * 4 + 12, 0);
         result = 0;
         if (translation_count > 0) {
             result = 0;
@@ -1131,7 +1131,7 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
                 if (result != 0) {
                     break;
                 }
-                read_file((u32)translation_buffer, 1, 2048, result_2);
+                read_file((u32)translation_buffer, 1, 2048, database_file_2);
                 text_5 = (char *)entry_out->field_0;
                 if (text_5 != 0) {
                     delete_object((s32)text_5);
@@ -1163,7 +1163,7 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
                 }
                 *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[2052] + count) = 0;
                 if (strcmp((char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[2052], (char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[4]) == 0) {
-                    read_file((u32)translation_buffer, 1, 30, result_2);
+                    read_file((u32)translation_buffer, 1, 30, database_file_2);
                     text_3 = (char *)entry_out->field_4;
                     if (text_3 != 0) {
                         delete_object((s32)text_3);
@@ -1172,10 +1172,10 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
                     entry_out->field_4 = (s32)object_2;
                     strcpy(object_2, translation_buffer);
                     for (s32 i = 1; i < loaded_translation_count; i++) {
-                        read_file((u32)translation_buffer, 1, 2048, result_2);
-                        read_file((u32)translation_buffer, 4, 10, result_2);
+                        read_file((u32)translation_buffer, 1, 2048, database_file_2);
+                        read_file((u32)translation_buffer, 4, 10, database_file_2);
                     }
-                    read_file((u32)translation_buffer, 1, 2048, result_2);
+                    read_file((u32)translation_buffer, 1, 2048, database_file_2);
                     text_2 = (char *)entry_out->field_8;
                     if (text_2 != 0) {
                         delete_object((s32)text_2);
@@ -1184,26 +1184,26 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
                     entry_out->field_8 = (s32)object;
                     strcpy(object, translation_buffer);
                     text = (char *)(entry_out + 1);
-                    for (s32 left_2 = 10; left_2 != 0; left_2--) {
-                        read_file((s32)text, 4, 1, result_2);
+                    for (s32 count_7 = 10; count_7 != 0; count_7--) {
+                        read_file((s32)text, 4, 1, database_file_2);
                         text += 4;
                     }
                     s32 count_6 = loaded_translation_count + 1;
                     if (count_6 < language_count) {
                         do {
-                            read_file((u32)translation_buffer, 1, 2048, result_2);
-                            read_file((u32)translation_buffer, 4, 10, result_2);
+                            read_file((u32)translation_buffer, 1, 2048, database_file_2);
+                            read_file((u32)translation_buffer, 4, 10, database_file_2);
                             count_6++;
                         } while (count_6 < language_count);
                     }
                     result = 1;
                 } else {
-                    fn_00946a22((s32)result_2, language_count * 2088 - 2058, 1);
+                    fn_00946a22((s32)database_file_2, language_count * 2088 - 2058, 1);
                 }
                 count_4++;
             } while (count_4 < translation_count);
         }
-        close_file((s32)result_2);
+        close_file((s32)database_file_2);
     }
     return result;
 }
@@ -1226,33 +1226,33 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
         char out_3[2048];
         char out_4[2048];
     } frame;
-    u32 value_2;
+    u32 string_size;
     char *empty_text_2;
     char *text;
     s32 value_3;
     s32 value_4;
     s32 value_5;
-    s32 value_6;
+    s32 out_9;
     s32 value_7;
     char *empty_text_3;
     char *text_2;
-    u32 value_8;
+    u32 string_size_2;
     char *empty_text_4;
     s32 value_9;
     s32 value_10;
-    s32 value_11;
+    s32 out_5;
     s8 value_12;
     s8 *count;
     s32 current_language_2_2;
-    u32 value_13;
+    u32 string_size_3;
     char *empty_text_5;
     s32 value_14;
     s32 value_15;
-    s32 value_16;
+    s32 out_6;
     s8 value_17;
     s8 *count_2;
     s32 value_18;
-    u32 value_19;
+    u32 string_size_4;
     char *empty_text_6;
     s32 value_20;
     char *text_3;
@@ -1268,18 +1268,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
     s8 value_25;
     s8 value_26;
     s8 *count_3;
-    u32 value_27;
+    u32 string_size_5;
     char *empty_text_8;
     s32 value_28;
     s32 value_29;
-    s32 value_30;
+    s32 out_7;
     s8 value_31;
     s8 *count_4;
-    u32 value_32;
+    u32 string_size_6;
     char *empty_text_9;
     s32 value_33;
     s32 value_34;
-    s32 value_35;
+    s32 out_8;
     char *text_7;
     char *text_8;
     u32 value_36;
@@ -1398,16 +1398,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             if (value_81 != 0) {
                 value_80 = *(s8 *)((u32)&frame.part_fff + value_81);
                 if (value_80 != 83 && value_80 != 115) {
-                    print_to_text(frame.out, g_009f15e4);
+                    print_to_text(frame.out, apply_word_grammar_text_1);
                 } else {
-                    print_to_text(frame.out, g_009f15e0);
+                    print_to_text(frame.out, apply_word_grammar_text_2);
                 }
                 goto otherwise;
             }
         }
         return 0;
     otherwise:;
-        if (strcmp((char *)prefix_form, g_009f15dc) == 0) {
+        if (strcmp((char *)prefix_form, apply_word_grammar_text_3) == 0) {
             value_79 = frame.word_2[0] - 65;
             switch ((s32)value_79) {
             case 0:
@@ -1420,14 +1420,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             case 40:
             case 46:
             case 52:
-                print_to_text(frame.out_2, g_009f15d8);
+                print_to_text(frame.out_2, apply_word_grammar_text_4);
                 goto otherwise_60;
             default:
-                print_to_text(frame.out_2, g_009f15d4);
+                print_to_text(frame.out_2, apply_word_grammar_text_5);
                 goto otherwise_60;
             }
         }
-        if (strcmp((char *)prefix_form, g_009f15d0) == 0) {
+        if (strcmp((char *)prefix_form, apply_word_grammar_text_6) == 0) {
             value_78 = frame.word_2[0] - 65;
             switch ((s32)value_78) {
             case 0:
@@ -1440,10 +1440,10 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             case 40:
             case 46:
             case 52:
-                print_to_text(frame.out_2, g_009f15cc);
+                print_to_text(frame.out_2, apply_word_grammar_text_7);
                 break;
             default:
-                print_to_text(frame.out_2, g_009f15c8);
+                print_to_text(frame.out_2, apply_word_grammar_text_8);
                 break;
             }
         }
@@ -1497,11 +1497,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                 }
             }
-            if (strcmp((char *)prefix_form, g_009f15a0) == 0) {
-                text_23 = (char *)*(s32 *)g_009eb5bc;
+            if (strcmp((char *)prefix_form, apply_word_grammar_text_9) == 0) {
+                text_23 = (char *)*(s32 *)apply_word_grammar_text_10;
                 value_73 = 0;
                 if (*text_23 != 0) {
-                    pointer_7 = (s32 *)g_009eb5bc;
+                    pointer_7 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_23, frame.word_2) == 0) {
                             strcpy(frame.word_2, (char *)((s32 *)g_009eb5c0)[value_73]);
@@ -1514,11 +1514,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 goto otherwise_54;
             }
-            if (strcmp((char *)prefix_form, g_009f1594) == 0) {
-                text_22 = (char *)*(s32 *)g_009eb5bc;
+            if (strcmp((char *)prefix_form, apply_word_grammar_text_11) == 0) {
+                text_22 = (char *)*(s32 *)apply_word_grammar_text_10;
                 value_72 = 0;
                 if (*text_22 != 0) {
-                    pointer_6 = (s32 *)g_009eb5bc;
+                    pointer_6 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_22, frame.word_2) == 0) {
                             strcpy(frame.word_2, (char *)((s32 *)g_009eb5c4)[value_72]);
@@ -1531,11 +1531,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 goto otherwise_54;
             }
-            if (strcmp((char *)prefix_form, g_009f158c) == 0) {
-                text_21 = (char *)*(s32 *)g_009eb5bc;
+            if (strcmp((char *)prefix_form, apply_word_grammar_text_12) == 0) {
+                text_21 = (char *)*(s32 *)apply_word_grammar_text_10;
                 value_71 = 0;
                 if (*text_21 != 0) {
-                    pointer_5 = (s32 *)g_009eb5bc;
+                    pointer_5 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_21, frame.word_2) == 0) {
                             text_19 = (char *)((s32 *)g_009eb5c0)[value_71];
@@ -1549,11 +1549,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 goto otherwise_59;
             }
-            if (strcmp((char *)prefix_form, g_009f155c) == 0) {
-                text_17 = (char *)*(s32 *)g_009eb5bc;
+            if (strcmp((char *)prefix_form, apply_word_grammar_text_13) == 0) {
+                text_17 = (char *)*(s32 *)apply_word_grammar_text_10;
                 value_70 = 0;
                 if (*text_17 != 0) {
-                    pointer_4 = (s32 *)g_009eb5bc;
+                    pointer_4 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_17, frame.word_2) == 0) {
                             text_19 = (char *)((s32 *)g_009eb5c4)[value_70];
@@ -1579,8 +1579,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         goto otherwise_59;
                     }
                 }
-                if (strcmp((char *)*(s32 *)g_009eb2e0, asterisk_text) != 0) {
-                    pointer_3 = (char **)g_009eb2e0;
+                if (strcmp((char *)*(s32 *)apply_word_grammar_text_14, asterisk_text) != 0) {
+                    pointer_3 = (char **)apply_word_grammar_text_14;
                     while (1) {
                         if (text_11 == 0) {
                             text_14 = *pointer_3;
@@ -1680,13 +1680,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                 }
-                if (strcmp((char *)prefix_form, g_009f1554) == 0) {
+                if (strcmp((char *)prefix_form, apply_word_grammar_text_15) == 0) {
                     if (gender == 0) {
-                        text_19 = g_009f1550;
+                        text_19 = apply_word_grammar_text_16;
                         text_20 = frame.out_2;
                         goto go_on_55;
                     }
-                    text_19 = g_009f154c;
+                    text_19 = apply_word_grammar_text_17;
                     text_20 = frame.out_2;
                     goto go_on_55;
                 }
@@ -1696,14 +1696,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         text_20 = frame.out_2;
                         goto go_on_55;
                     }
-                    text_19 = g_009f1544;
+                    text_19 = apply_word_grammar_text_18;
                     text_20 = frame.out_2;
                     goto go_on_55;
                 }
-                if (strcmp((char *)prefix_form, g_009f1538) == 0) {
-                    text_16 = g_009f1550;
+                if (strcmp((char *)prefix_form, apply_word_grammar_text_19) == 0) {
+                    text_16 = apply_word_grammar_text_16;
                     if (gender != 0) {
-                        text_16 = g_009f154c;
+                        text_16 = apply_word_grammar_text_17;
                     }
                     strcpy(frame.out_2, text_16);
                     value_61 = frame.word_2[0];
@@ -1718,10 +1718,10 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                     goto otherwise_59;
                 }
-                if (strcmp((char *)prefix_form, g_009f152c) == 0) {
+                if (strcmp((char *)prefix_form, apply_word_grammar_text_20) == 0) {
                     text_15 = preposition_en_padded;
                     if (gender != 0) {
-                        text_15 = g_009f1544;
+                        text_15 = apply_word_grammar_text_18;
                     }
                     strcpy(frame.out_2, text_15);
                     value_60 = frame.word_2[0];
@@ -1736,7 +1736,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                     goto otherwise_59;
                 }
-                if (strcmp((char *)prefix_form, g_009f15a0) == 0) {
+                if (strcmp((char *)prefix_form, apply_word_grammar_text_9) == 0) {
                     word_form_table_6 = (char *)*(s32 *)word_form_table;
                     value_59 = 0;
                     if (*word_form_table_6 != 0) {
@@ -1753,7 +1753,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                     goto otherwise_54;
                 }
-                if (strcmp((char *)prefix_form, g_009f1594) == 0) {
+                if (strcmp((char *)prefix_form, apply_word_grammar_text_11) == 0) {
                     word_form_table_4 = (char *)*(s32 *)word_form_table;
                     value_58 = 0;
                     if (*word_form_table_4 != 0) {
@@ -1770,7 +1770,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                     goto otherwise_54;
                 }
-                if (strcmp((char *)prefix_form, g_009f1520) == 0) {
+                if (strcmp((char *)prefix_form, apply_word_grammar_text_21) == 0) {
                     word_form_table_2 = (char *)*(s32 *)word_form_table;
                     value_57 = 0;
                     if (*word_form_table_2 != 0) {
@@ -1787,23 +1787,23 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                     goto otherwise_54;
                 }
-                if (strcmp((char *)prefix_form, g_009f158c) == 0) {
+                if (strcmp((char *)prefix_form, apply_word_grammar_text_12) == 0) {
                     replace_word_form(frame.word_2, 1);
-                } else if (strcmp((char *)prefix_form, g_009f155c) == 0) {
+                } else if (strcmp((char *)prefix_form, apply_word_grammar_text_13) == 0) {
                     replace_word_form(frame.word_2, 2);
                 } else {
-                    if (strcmp((char *)prefix_form, g_009f1518) == 0) {
+                    if (strcmp((char *)prefix_form, apply_word_grammar_text_22) == 0) {
                         replace_word_form(frame.word_2, 3);
                         goto otherwise_60;
                     }
-                    if (strcmp((char *)suffix_form, g_009f1514) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_23) == 0) {
                         if (strlen(frame.word_2) > 4) {
-                            if (strcmp((char *)(strlen(frame.word_2) + (u32)&frame.out_2[2044]), g_009f150c) != 0) {
-                                if (strcmp((char *)(strlen(frame.word_2) + (u32)&frame.out_2[2044]), g_009f1504) != 0) {
+                            if (strcmp((char *)(strlen(frame.word_2) + (u32)&frame.out_2[2044]), apply_word_grammar_text_24) != 0) {
+                                if (strcmp((char *)(strlen(frame.word_2) + (u32)&frame.out_2[2044]), apply_word_grammar_text_25) != 0) {
                                     goto otherwise_59;
                                 }
                             }
-                            print_to_text(frame.out_3, g_009f14fc, frame.word_2);
+                            print_to_text(frame.out_3, apply_word_grammar_text_26, frame.word_2);
                             empty_text_2 = frame.out_3;
                             value_5 = (u32)frame.word_2;
                             goto otherwise_53;
@@ -1815,8 +1815,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             goto otherwise_59;
                         }
                     }
-                    if (strcmp((char *)*(s32 *)g_009eb2f8, asterisk_text) != 0) {
-                        pointer_2 = (char **)g_009eb2f8;
+                    if (strcmp((char *)*(s32 *)apply_word_grammar_text_27, asterisk_text) != 0) {
+                        pointer_2 = (char **)apply_word_grammar_text_27;
                         while (1) {
                             if (text_11 == 0) {
                                 text_13 = *pointer_2;
@@ -1928,8 +1928,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_59;
                 }
             }
-            if (strcmp((char *)*(s32 *)g_009eb310, asterisk_text) != 0) {
-                pointer = (char **)g_009eb310;
+            if (strcmp((char *)*(s32 *)apply_word_grammar_text_28, asterisk_text) != 0) {
+                pointer = (char **)apply_word_grammar_text_28;
                 while (1) {
                     if (text_11 == 0) {
                         text_12 = *pointer;
@@ -2019,7 +2019,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         count_5++;
                     } while (value_42 != 0);
                 }
-            } else if (strcmp((char *)prefix_form, g_009f14f0) == 0) {
+            } else if (strcmp((char *)prefix_form, apply_word_grammar_text_29) == 0) {
                 value_41 = frame.word_2[0] - 97;
                 switch ((s32)value_41) {
                 case 0:
@@ -2032,7 +2032,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 default:
                     print_to_text(frame.out_2, article_le_capital_padded);
                 }
-            } else if (strcmp((char *)prefix_form, g_009f14dc) == 0) {
+            } else if (strcmp((char *)prefix_form, apply_word_grammar_text_30) == 0) {
                 value_40 = frame.word_2[0] - 97;
                 switch ((s32)value_40) {
                 case 0:
@@ -2045,7 +2045,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 default:
                     print_to_text(frame.out_2, article_le_padded);
                 }
-            } else if (strcmp((char *)prefix_form, g_009f14c8) == 0) {
+            } else if (strcmp((char *)prefix_form, apply_word_grammar_text_31) == 0) {
                 frame.word_2[0] = fn_009465fc(frame.word_2[0]);
                 value_39 = frame.word_2[0] - 97;
                 switch ((s32)value_39) {
@@ -2054,32 +2054,32 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 8:
                 case 14:
                 case 20:
-                    print_to_text(frame.out_2, g_009f14c4);
+                    print_to_text(frame.out_2, apply_word_grammar_text_32);
                     break;
                 default:
                     print_to_text(frame.out_2, preposition_de_padded);
                 }
             } else {
                 if (strcmp((char *)prefix_form, article_la_bare) != 0) {
-                    if (strcmp((char *)prefix_form, g_009f14b8) != 0) {
-                        if (strcmp((char *)prefix_form, g_009f14b4) == 0) {
+                    if (strcmp((char *)prefix_form, apply_word_grammar_text_33) != 0) {
+                        if (strcmp((char *)prefix_form, apply_word_grammar_text_34) == 0) {
                             switch (gender) {
                             case 1:
                                 empty_text_9 = article_la_capital_padded;
-                                value_35 = (u32)frame.out_2;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             case 2:
                                 empty_text_9 = article_le_capital_padded;
-                                value_35 = (u32)frame.out_2;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             case 3:
-                                empty_text_9 = g_009f14a8;
-                                value_35 = (u32)frame.out_2;
+                                empty_text_9 = apply_word_grammar_text_35;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             case 4:
                             case 5:
                                 empty_text_9 = article_l_elided_capital;
-                                value_35 = (u32)frame.out_2;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             case 0:
                                 goto go_on_7;
@@ -2087,19 +2087,19 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 goto otherwise_14;
                             }
                         }
-                        if (strcmp((char *)prefix_form, g_009f149c) == 0) {
-                            if (here::fn_00945a60(word, (u32)g_009f1494) != word && here::fn_00945a60(word, (u32)g_009f148c) != word) {
-                                empty_text_9 = g_009f1480;
-                                value_35 = (u32)frame.out_2;
+                        if (strcmp((char *)prefix_form, apply_word_grammar_text_36) == 0) {
+                            if (here::fn_00945a60(word, (u32)apply_word_grammar_text_37) != word && here::fn_00945a60(word, (u32)apply_word_grammar_text_38) != word) {
+                                empty_text_9 = apply_word_grammar_text_39;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             }
-                            empty_text_9 = g_009f1478;
-                            value_35 = (u32)frame.out_2;
+                            empty_text_9 = apply_word_grammar_text_40;
+                            out_8 = (u32)frame.out_2;
                             goto go_on_8;
                         }
-                        if (strcmp((char *)prefix_form, g_009f1470) != 0) {
-                            if (strcmp((char *)prefix_form, g_009f1464) != 0) {
-                                if (strcmp((char *)prefix_form, g_009f145c) == 0) {
+                        if (strcmp((char *)prefix_form, apply_word_grammar_text_41) != 0) {
+                            if (strcmp((char *)prefix_form, apply_word_grammar_text_42) != 0) {
+                                if (strcmp((char *)prefix_form, apply_word_grammar_text_43) == 0) {
                                     switch (gender) {
                                     case 0:
                                         value_38 = *(s8 *)word - 65;
@@ -2122,13 +2122,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         }
                                         break;
                                     case 1:
-                                        empty_text_9 = g_009f1454;
-                                        value_35 = (u32)frame.out_2;
+                                        empty_text_9 = apply_word_grammar_text_44;
+                                        out_8 = (u32)frame.out_2;
                                         goto go_on_8;
                                     case 4:
                                     case 5:
-                                        empty_text_9 = g_009f144c;
-                                        value_35 = (u32)frame.out_2;
+                                        empty_text_9 = apply_word_grammar_text_45;
+                                        out_8 = (u32)frame.out_2;
                                         goto go_on_8;
                                     case 2:
                                         goto otherwise_6;
@@ -2138,10 +2138,10 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         goto otherwise_14;
                                     }
                                 } else {
-                                    if (strcmp((char *)prefix_form, g_009f1444) != 0) {
-                                        if (strcmp((char *)prefix_form, g_009f1440) != 0) {
-                                            if (strcmp((char *)prefix_form, g_009f1434) != 0) {
-                                                if (strcmp((char *)prefix_form, g_009f1428) != 0) {
+                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_46) != 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_47) != 0) {
+                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_48) != 0) {
+                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_49) != 0) {
                                                     if (strcmp((char *)prefix_form, en_suffix_keyword) == 0) {
                                                         switch (gender) {
                                                         case 2:
@@ -2157,9 +2157,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                             goto otherwise_14;
                                                         }
                                                     } else {
-                                                        if (strcmp((char *)prefix_form, g_009f1410) != 0) {
-                                                            if (strcmp((char *)prefix_form, g_009f1404) != 0) {
-                                                                if (strcmp((char *)prefix_form, g_009f13fc) == 0) {
+                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_50) != 0) {
+                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_51) != 0) {
+                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_52) == 0) {
                                                                     switch (gender) {
                                                                     case 0:
                                                                         goto otherwise_2;
@@ -2176,14 +2176,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         goto otherwise_14;
                                                                     }
                                                                 }
-                                                                if (strcmp((char *)prefix_form, g_009f13f4) == 0) {
+                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_53) == 0) {
                                                                     switch (gender) {
                                                                     case 0:
                                                                     case 1:
                                                                         goto otherwise_2;
                                                                     case 3:
-                                                                        empty_text_9 = g_009f13e8;
-                                                                        value_35 = (u32)frame.out_2;
+                                                                        empty_text_9 = apply_word_grammar_text_54;
+                                                                        out_8 = (u32)frame.out_2;
                                                                         goto go_on_8;
                                                                     case 4:
                                                                     case 5:
@@ -2194,7 +2194,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         goto otherwise_14;
                                                                     }
                                                                 }
-                                                                if (strcmp((char *)prefix_form, g_009f13dc) == 0) {
+                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_55) == 0) {
                                                                     switch (value) {
                                                                     case 0:
                                                                         value_37 = *(s8 *)word - 65;
@@ -2211,11 +2211,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         case 46:
                                                                         case 52:
                                                                         case 56:
-                                                                            text_9 = g_009f13d0;
+                                                                            text_9 = apply_word_grammar_text_56;
                                                                             text_10 = frame.out_2;
                                                                             break;
                                                                         default:
-                                                                            text_9 = g_009f13c4;
+                                                                            text_9 = apply_word_grammar_text_57;
                                                                             text_10 = frame.out_2;
                                                                             break;
                                                                         }
@@ -2224,26 +2224,26 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     case 1:
                                                                         break;
                                                                     case 2:
-                                                                        empty_text_9 = g_009f13b8;
-                                                                        value_35 = (u32)frame.out_2;
+                                                                        empty_text_9 = apply_word_grammar_text_58;
+                                                                        out_8 = (u32)frame.out_2;
                                                                         goto go_on_8;
                                                                     case 4:
                                                                     case 5:
-                                                                        empty_text_9 = g_009f13d0;
-                                                                        value_35 = (u32)frame.out_2;
+                                                                        empty_text_9 = apply_word_grammar_text_56;
+                                                                        out_8 = (u32)frame.out_2;
                                                                         goto go_on_8;
                                                                     case 3:
-                                                                        empty_text_9 = g_009f13ac;
-                                                                        value_35 = (u32)frame.out_2;
+                                                                        empty_text_9 = apply_word_grammar_text_59;
+                                                                        out_8 = (u32)frame.out_2;
                                                                         goto go_on_8;
                                                                     default:
                                                                         goto otherwise_14;
                                                                     }
-                                                                    empty_text_9 = g_009f13c4;
-                                                                    value_35 = (u32)frame.out_2;
+                                                                    empty_text_9 = apply_word_grammar_text_57;
+                                                                    out_8 = (u32)frame.out_2;
                                                                     goto go_on_8;
                                                                 }
-                                                                if (strcmp((char *)prefix_form, g_009f13a0) == 0) {
+                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_60) == 0) {
                                                                     switch (value) {
                                                                     case 0:
                                                                         value_36 = *(s8 *)word - 65;
@@ -2260,11 +2260,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         case 46:
                                                                         case 52:
                                                                         case 56:
-                                                                            text_7 = g_009f1394;
+                                                                            text_7 = apply_word_grammar_text_61;
                                                                             text_8 = frame.out_2;
                                                                             break;
                                                                         default:
-                                                                            text_7 = g_009f1388;
+                                                                            text_7 = apply_word_grammar_text_62;
                                                                             text_8 = frame.out_2;
                                                                             break;
                                                                         }
@@ -2273,30 +2273,30 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     case 1:
                                                                         break;
                                                                     case 2:
-                                                                        empty_text_9 = g_009f137c;
-                                                                        value_35 = (u32)frame.out_2;
+                                                                        empty_text_9 = apply_word_grammar_text_63;
+                                                                        out_8 = (u32)frame.out_2;
                                                                         goto go_on_8;
                                                                     case 4:
                                                                     case 5:
-                                                                        empty_text_9 = g_009f1394;
-                                                                        value_35 = (u32)frame.out_2;
+                                                                        empty_text_9 = apply_word_grammar_text_61;
+                                                                        out_8 = (u32)frame.out_2;
                                                                         goto go_on_8;
                                                                     case 3:
-                                                                        empty_text_9 = g_009f1370;
-                                                                        value_35 = (u32)frame.out_2;
+                                                                        empty_text_9 = apply_word_grammar_text_64;
+                                                                        out_8 = (u32)frame.out_2;
                                                                         goto go_on_8;
                                                                     default:
                                                                         goto otherwise_14;
                                                                     }
-                                                                    empty_text_9 = g_009f1388;
-                                                                    value_35 = (u32)frame.out_2;
+                                                                    empty_text_9 = apply_word_grammar_text_62;
+                                                                    out_8 = (u32)frame.out_2;
                                                                     goto go_on_8;
                                                                 }
                                                                 if (*(s8 *)prefix_form != 0) {
-                                                                    value_32 = strlen(empty_text) + 1;
-                                                                    memcpy((s32 *)prefix_form, (s32 *)empty_text, (value_32 >> 2) * 4);
-                                                                    value_33 = (u32)empty_text + (value_32 >> 2) * 4;
-                                                                    value_34 = prefix_form + (value_32 >> 2) * 4;
+                                                                    string_size_6 = strlen(empty_text) + 1;
+                                                                    memcpy((s32 *)prefix_form, (s32 *)empty_text, (string_size_6 >> 2) * 4);
+                                                                    value_33 = (u32)empty_text + (string_size_6 >> 2) * 4;
+                                                                    value_34 = prefix_form + (string_size_6 >> 2) * 4;
                                                                     goto go_on_9;
                                                                 }
                                                                 goto go_on_10;
@@ -2317,11 +2317,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                             goto otherwise_14;
                                                         }
                                                     }
-                                                    strcpy(frame.out_2, g_009f1424);
+                                                    strcpy(frame.out_2, apply_word_grammar_text_65);
                                                     goto otherwise_3;
                                                 otherwise_2:;
                                                     empty_text_9 = preposition_en_padded;
-                                                    value_35 = (u32)frame.out_2;
+                                                    out_8 = (u32)frame.out_2;
                                                     goto go_on_8;
                                                 }
                                             }
@@ -2343,8 +2343,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                     }
                                     goto otherwise_4;
                                 otherwise_3:;
-                                    empty_text_9 = g_009f141c;
-                                    value_35 = (u32)frame.out_2;
+                                    empty_text_9 = apply_word_grammar_text_66;
+                                    out_8 = (u32)frame.out_2;
                                     goto go_on_8;
                                 otherwise_4:;
                                     switch (gender) {
@@ -2353,8 +2353,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                     case 0:
                                         goto otherwise_8;
                                     case 1:
-                                        empty_text_9 = g_009f1358;
-                                        value_35 = (u32)frame.out_2;
+                                        empty_text_9 = apply_word_grammar_text_67;
+                                        out_8 = (u32)frame.out_2;
                                         goto go_on_8;
                                     case 4:
                                     case 5:
@@ -2365,56 +2365,56 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         goto otherwise_14;
                                     }
                                 go_on_4:;
-                                    empty_text_9 = g_009f1350;
-                                    value_35 = (u32)frame.out_2;
+                                    empty_text_9 = apply_word_grammar_text_68;
+                                    out_8 = (u32)frame.out_2;
                                     goto go_on_8;
                                 }
                             go_on_5:;
-                                empty_text_9 = g_009f14c4;
-                                value_35 = (u32)frame.out_2;
+                                empty_text_9 = apply_word_grammar_text_32;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             otherwise_5:;
                                 empty_text_9 = preposition_de_padded;
-                                value_35 = (u32)frame.out_2;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             otherwise_6:;
-                                empty_text_9 = g_009f136c;
-                                value_35 = (u32)frame.out_2;
+                                empty_text_9 = apply_word_grammar_text_69;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             otherwise_7:;
-                                empty_text_9 = g_009f1364;
-                                value_35 = (u32)frame.out_2;
+                                empty_text_9 = apply_word_grammar_text_70;
+                                out_8 = (u32)frame.out_2;
                                 goto go_on_8;
                             }
                         }
                         goto otherwise_9;
                     otherwise_8:;
-                        empty_text_9 = g_009f1360;
-                        value_35 = (u32)frame.out_2;
+                        empty_text_9 = apply_word_grammar_text_71;
+                        out_8 = (u32)frame.out_2;
                         goto go_on_8;
                     otherwise_9:;
-                        if (here::fn_00945a60(word, (u32)g_009f1348) != word && here::fn_00945a60(word, (u32)g_009f1340) != word && here::fn_00945a60(word, (u32)g_009f1338) != word) {
-                            if (here::fn_00945a60(word, (u32)g_009f1330) == word) {
-                                print_to_text(grammar_text, g_009f1328, word + 4);
+                        if (here::fn_00945a60(word, (u32)apply_word_grammar_text_72) != word && here::fn_00945a60(word, (u32)apply_word_grammar_text_73) != word && here::fn_00945a60(word, (u32)apply_word_grammar_text_74) != word) {
+                            if (here::fn_00945a60(word, (u32)apply_word_grammar_text_75) == word) {
+                                print_to_text(grammar_text, apply_word_grammar_text_76, word + 4);
                                 goto go_on_10;
                             }
-                            if (here::fn_00945a60(word, (u32)g_009f14a8) == word) {
-                                print_to_text(grammar_text, g_009f1320, word + 4);
+                            if (here::fn_00945a60(word, (u32)apply_word_grammar_text_35) == word) {
+                                print_to_text(grammar_text, apply_word_grammar_text_77, word + 4);
                                 goto go_on_10;
                             }
                             if (here::fn_00945a60(word, (u32)article_le_padded) == word) {
-                                print_to_text(grammar_text, g_009f1318, word + 3);
+                                print_to_text(grammar_text, apply_word_grammar_text_78, word + 3);
                                 goto go_on_10;
                             }
                             if (here::fn_00945a60(word, (u32)article_le_capital_padded) == word) {
-                                print_to_text(grammar_text, g_009f1310, word + 3);
+                                print_to_text(grammar_text, apply_word_grammar_text_79, word + 3);
                                 goto go_on_10;
                             }
                             goto otherwise_8;
                         }
                     go_on_6:;
-                        empty_text_9 = g_009f1424;
-                        value_35 = (u32)frame.out_2;
+                        empty_text_9 = apply_word_grammar_text_65;
+                        out_8 = (u32)frame.out_2;
                         goto go_on_8;
                     }
                 }
@@ -2435,34 +2435,34 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
             go_on_7:;
                 empty_text_9 = empty_text;
-                value_35 = (u32)frame.out_2;
+                out_8 = (u32)frame.out_2;
                 goto go_on_8;
             otherwise_10:;
                 empty_text_9 = article_le_padded;
-                value_35 = (u32)frame.out_2;
+                out_8 = (u32)frame.out_2;
                 goto go_on_8;
             otherwise_11:;
                 empty_text_9 = article_la_padded;
-                value_35 = (u32)frame.out_2;
+                out_8 = (u32)frame.out_2;
                 goto go_on_8;
             otherwise_12:;
-                empty_text_9 = g_009f1330;
-                value_35 = (u32)frame.out_2;
+                empty_text_9 = apply_word_grammar_text_75;
+                out_8 = (u32)frame.out_2;
                 goto go_on_8;
             otherwise_13:;
                 empty_text_9 = article_l_elided;
-                value_35 = (u32)frame.out_2;
+                out_8 = (u32)frame.out_2;
                 goto go_on_8;
             otherwise_14:;
                 empty_text_9 = single_space_text;
-                value_35 = (u32)frame.out_2;
+                out_8 = (u32)frame.out_2;
             go_on_8:;
-                value_32 = strlen(empty_text_9) + 1;
-                memcpy((s32 *)value_35, (s32 *)empty_text_9, (value_32 >> 2) * 4);
-                value_33 = (s32)empty_text_9 + (value_32 >> 2) * 4;
-                value_34 = value_35 + (value_32 >> 2) * 4;
+                string_size_6 = strlen(empty_text_9) + 1;
+                memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
+                value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                value_34 = out_8 + (string_size_6 >> 2) * 4;
             go_on_9:;
-                memcpy((s32 *)value_34, (s32 *)value_33, value_32 & 3);
+                memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
             }
         go_on_10:;
             if (strcmp((char *)suffix_form, letter_s_suffix) == 0) {
@@ -2470,40 +2470,40 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 value_5 = (u32)frame.out;
                 goto otherwise_53;
             }
-            if (strcmp((char *)suffix_form, g_009f12f8) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_80) == 0) {
                 switch (value) {
                 case 0:
                 case 2:
                 case 5:
-                    empty_text_2 = g_009f12e8;
+                    empty_text_2 = apply_word_grammar_text_81;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 1:
                 case 4:
-                    empty_text_2 = g_009f12d4;
+                    empty_text_2 = apply_word_grammar_text_82;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f12c0;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_83;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f12b8) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_84) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f12ac;
+                    empty_text_2 = apply_word_grammar_text_85;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f12a0;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_86;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
@@ -2516,540 +2516,540 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f129c;
+                    empty_text_2 = apply_word_grammar_text_87;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1294;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_88;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f128c) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_89) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1284;
+                    empty_text_2 = apply_word_grammar_text_90;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1278;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_91;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f1268) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_92) == 0) {
                 switch (value) {
                 case 0:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1258;
+                    empty_text_2 = apply_word_grammar_text_93;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 1:
-                    empty_text_2 = g_009f1248;
+                    empty_text_2 = apply_word_grammar_text_94;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1234;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_95;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f122c) == 0) {
-                switch (value) {
-                case 0:
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    empty_text_2 = g_009f1220;
-                    value_5 = (u32)frame.out;
-                    goto otherwise_53;
-                case 3:
-                    text = g_009f1214;
-                    value_6 = (u32)frame.out;
-                    goto otherwise_50;
-                default:
-                    goto otherwise_51;
-                }
-            }
-            if (strcmp((char *)suffix_form, g_009f1210) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_96) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1208;
+                    empty_text_2 = apply_word_grammar_text_97;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1200;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_98;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f11fc) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_99) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f11f8;
+                    empty_text_2 = apply_word_grammar_text_100;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f11f0;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_101;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f11e8) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_102) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f11e0;
+                    empty_text_2 = apply_word_grammar_text_103;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f11d4;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_104;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f11cc) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_105) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f11c0;
+                    empty_text_2 = apply_word_grammar_text_106;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f11b4;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_107;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f11a8) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_108) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1198;
+                    empty_text_2 = apply_word_grammar_text_109;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1188;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_110;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f117c) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_111) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1170;
+                    empty_text_2 = apply_word_grammar_text_112;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1164;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_113;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f115c) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_114) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1154;
+                    empty_text_2 = apply_word_grammar_text_115;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1148;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_116;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f1140) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_117) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1134;
+                    empty_text_2 = apply_word_grammar_text_118;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1128;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_119;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f1120) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_120) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1118;
+                    empty_text_2 = apply_word_grammar_text_121;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f110c;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_122;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f10fc) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_123) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f10ec;
+                    empty_text_2 = apply_word_grammar_text_124;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f10dc;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_125;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f10d0) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_126) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f10c4;
+                    empty_text_2 = apply_word_grammar_text_127;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f10b4;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_128;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f10a8) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_129) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f109c;
+                    empty_text_2 = apply_word_grammar_text_130;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1090;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_131;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f1084) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_132) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1078;
+                    empty_text_2 = apply_word_grammar_text_133;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f1068;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_134;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f1060) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_135) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f1058;
+                    empty_text_2 = apply_word_grammar_text_136;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f104c;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_137;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f1040) == 0) {
-                switch (value) {
-                case 0:
-                case 2:
-                case 5:
-                    empty_text_2 = g_009f1030;
-                    value_5 = (u32)frame.out;
-                    goto otherwise_53;
-                case 1:
-                case 4:
-                    empty_text_2 = g_009f1020;
-                    value_5 = (u32)frame.out;
-                    goto otherwise_53;
-                case 3:
-                    text = g_009f1010;
-                    value_6 = (u32)frame.out;
-                    goto otherwise_50;
-                default:
-                    goto otherwise_51;
-                }
-            }
-            if (strcmp((char *)suffix_form, g_009f1004) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_138) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0ff8;
+                    empty_text_2 = apply_word_grammar_text_139;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0fec;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_140;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0fe4) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_141) == 0) {
+                switch (value) {
+                case 0:
+                case 2:
+                case 5:
+                    empty_text_2 = apply_word_grammar_text_142;
+                    value_5 = (u32)frame.out;
+                    goto otherwise_53;
+                case 1:
+                case 4:
+                    empty_text_2 = apply_word_grammar_text_143;
+                    value_5 = (u32)frame.out;
+                    goto otherwise_53;
+                case 3:
+                    text = apply_word_grammar_text_144;
+                    out_9 = (u32)frame.out;
+                    goto otherwise_50;
+                default:
+                    goto otherwise_51;
+                }
+            }
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_145) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0fdc;
+                    empty_text_2 = apply_word_grammar_text_146;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0fd0;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_147;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0fc8) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_148) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0fbc;
+                    empty_text_2 = apply_word_grammar_text_149;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0fb0;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_150;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0fa8) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_151) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0fa0;
+                    empty_text_2 = apply_word_grammar_text_152;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0f94;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_153;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0f90) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_154) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0f88;
+                    empty_text_2 = apply_word_grammar_text_155;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0f80;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_156;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0f6c) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_157) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0f58;
+                    empty_text_2 = apply_word_grammar_text_158;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0f44;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_159;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0f3c) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_160) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0f34;
+                    empty_text_2 = apply_word_grammar_text_161;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0f28;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_162;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0f20) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_163) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0f18;
+                    empty_text_2 = apply_word_grammar_text_164;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0f0c;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_165;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0f04) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_166) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0ef8;
+                    empty_text_2 = apply_word_grammar_text_167;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0eec;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_168;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0ee0) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_169) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0ed0;
+                    empty_text_2 = apply_word_grammar_text_170;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0ec0;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_171;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
                 }
             }
-            if (strcmp((char *)suffix_form, g_009f0eb4) == 0) {
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_172) == 0) {
                 switch (value) {
                 case 0:
                 case 1:
                 case 2:
                 case 4:
                 case 5:
-                    empty_text_2 = g_009f0ea8;
+                    empty_text_2 = apply_word_grammar_text_173;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
-                    text = g_009f0e9c;
-                    value_6 = (u32)frame.out;
+                    text = apply_word_grammar_text_174;
+                    out_9 = (u32)frame.out;
+                    goto otherwise_50;
+                default:
+                    goto otherwise_51;
+                }
+            }
+            if (strcmp((char *)suffix_form, apply_word_grammar_text_175) == 0) {
+                switch (value) {
+                case 0:
+                case 1:
+                case 2:
+                case 4:
+                case 5:
+                    empty_text_2 = apply_word_grammar_text_176;
+                    value_5 = (u32)frame.out;
+                    goto otherwise_53;
+                case 3:
+                    text = apply_word_grammar_text_177;
+                    out_9 = (u32)frame.out;
                     goto otherwise_50;
                 default:
                     goto otherwise_51;
@@ -3073,231 +3073,231 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (strcmp((char *)prefix_form, article_la_bare) == 0) {
                         switch (gender) {
                         case 1:
-                            empty_text_8 = g_009f0e98;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_178;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 2:
-                            empty_text_8 = g_009f0e94;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_179;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 3:
                             empty_text_8 = article_la_padded;
-                            value_30 = (u32)frame.out_2;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 5:
-                            empty_text_8 = g_009f0e90;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_180;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 6:
-                            empty_text_8 = g_009f0e88;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_181;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 7:
                             empty_text_8 = article_le_padded;
-                            value_30 = (u32)frame.out_2;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 4:
                         case 8:
                             empty_text_8 = article_l_elided;
-                            value_30 = (u32)frame.out_2;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 0:
                             break;
                         default:
                             goto otherwise_15;
                         }
-                    } else if (strcmp((char *)prefix_form, g_009f14b4) == 0) {
+                    } else if (strcmp((char *)prefix_form, apply_word_grammar_text_34) == 0) {
                         switch (gender) {
                         case 0:
                             break;
                         case 1:
-                            empty_text_8 = g_009f0e84;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_182;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 2:
-                            empty_text_8 = g_009f0e80;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_183;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 3:
                             empty_text_8 = article_la_capital_padded;
-                            value_30 = (u32)frame.out_2;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 5:
-                            empty_text_8 = g_009f0e7c;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_184;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 6:
-                            empty_text_8 = g_009f0e74;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_185;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 7:
                             empty_text_8 = article_le_capital_padded;
-                            value_30 = (u32)frame.out_2;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 4:
                         case 8:
                             empty_text_8 = article_l_elided_capital;
-                            value_30 = (u32)frame.out_2;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         default:
                             goto otherwise_15;
                         }
                     } else {
-                        if (strcmp((char *)prefix_form, g_009f0e6c) != 0) {
-                            if (strcmp((char *)prefix_form, g_009f0e64) != 0) {
-                                if (strcmp((char *)prefix_form, g_009f0e5c) == 0) {
+                        if (strcmp((char *)prefix_form, apply_word_grammar_text_186) != 0) {
+                            if (strcmp((char *)prefix_form, apply_word_grammar_text_187) != 0) {
+                                if (strcmp((char *)prefix_form, apply_word_grammar_text_188) == 0) {
                                     switch (gender) {
                                     case 0:
-                                        empty_text_8 = g_009f0e58;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_189;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 1:
-                                        empty_text_8 = g_009f0e50;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_190;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 2:
-                                        empty_text_8 = g_009f0e48;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_191;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 3:
-                                        empty_text_8 = g_009f0e40;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_192;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 5:
-                                        empty_text_8 = g_009f0e38;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_193;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 6:
-                                        empty_text_8 = g_009f0e30;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_194;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 7:
-                                        empty_text_8 = g_009f0e28;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_195;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 4:
                                     case 8:
-                                        empty_text_8 = g_009f0e20;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_196;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     default:
                                         goto otherwise_15;
                                     }
                                 }
-                                if (strcmp((char *)prefix_form, g_009f0e18) == 0) {
+                                if (strcmp((char *)prefix_form, apply_word_grammar_text_197) == 0) {
                                     switch (gender) {
                                     case 0:
-                                        empty_text_8 = g_009f0e14;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_198;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 1:
-                                        empty_text_8 = g_009f0e0c;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_199;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 2:
-                                        empty_text_8 = g_009f0e04;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_200;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 3:
-                                        empty_text_8 = g_009f0dfc;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_201;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 5:
-                                        empty_text_8 = g_009f0df4;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_202;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 6:
-                                        empty_text_8 = g_009f0dec;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_203;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 7:
-                                        empty_text_8 = g_009f0de4;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_204;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 4:
                                     case 8:
-                                        empty_text_8 = g_009f0ddc;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_205;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     default:
                                         goto otherwise_15;
                                     }
                                 }
-                                if (strcmp((char *)prefix_form, g_009f0dd4) == 0) {
+                                if (strcmp((char *)prefix_form, apply_word_grammar_text_206) == 0) {
                                     switch (gender) {
                                     case 0:
-                                        empty_text_8 = g_009f0dd0;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_207;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 1:
-                                        empty_text_8 = g_009f0dc8;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_208;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 2:
-                                        empty_text_8 = g_009f0dc0;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_209;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 3:
-                                        empty_text_8 = g_009f0db8;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_210;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 5:
-                                        empty_text_8 = g_009f0db0;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_211;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 6:
-                                        empty_text_8 = g_009f0da8;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_212;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 7:
-                                        empty_text_8 = g_009f0da0;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_213;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     case 4:
                                     case 8:
-                                        empty_text_8 = g_009f0d98;
-                                        value_30 = (u32)frame.out_2;
+                                        empty_text_8 = apply_word_grammar_text_214;
+                                        out_7 = (u32)frame.out_2;
                                         goto go_on_12;
                                     default:
                                         goto otherwise_15;
                                     }
                                 }
-                                if (strcmp((char *)prefix_form, g_009f0d90) != 0) {
+                                if (strcmp((char *)prefix_form, apply_word_grammar_text_215) != 0) {
                                     if (strcmp((char *)prefix_form, letter_a_suffix) != 0) {
-                                        if (strcmp((char *)prefix_form, g_009f0d88) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_216) == 0) {
                                             switch (gender) {
                                             case 0:
-                                                empty_text_8 = g_009f15c8;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_8;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 1:
-                                                empty_text_8 = g_009f0d84;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_217;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 2:
-                                                empty_text_8 = g_009f0d7c;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_218;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 3:
-                                                empty_text_8 = g_009f0d74;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_219;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 5:
-                                                empty_text_8 = g_009f0d70;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_220;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 6:
-                                                empty_text_8 = g_009f0d68;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_221;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 7:
-                                                empty_text_8 = g_009f0d60;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_222;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 4:
                                             case 8:
-                                                empty_text_8 = g_009f0d58;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_223;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             default:
                                                 goto otherwise_15;
@@ -3309,28 +3309,28 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                             case 1:
                                             case 2:
                                             case 8:
-                                                empty_text_8 = g_009f0d40;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_224;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 3:
                                             case 4:
                                                 empty_text_8 = italian_qualified_word;
-                                                value_30 = (u32)frame.out_2;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 5:
                                             case 6:
-                                                empty_text_8 = g_009f0d34;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_225;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 7:
-                                                empty_text_8 = g_009f0d28;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_226;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             default:
                                                 goto otherwise_15;
                                             }
                                         }
-                                        if (strcmp((char *)prefix_form, g_009f0d24) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_227) == 0) {
                                             switch (gender) {
                                             case 5:
                                             case 6:
@@ -3339,26 +3339,26 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 goto go_on_11;
                                             case 0:
                                             case 1:
-                                                empty_text_8 = g_009f0d20;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_228;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 2:
-                                                empty_text_8 = g_009f0d18;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_229;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 3:
-                                                empty_text_8 = g_009f0d10;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_230;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 4:
-                                                empty_text_8 = g_009f0d0c;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_231;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             default:
                                                 goto otherwise_15;
                                             }
                                         }
-                                        if (strcmp((char *)prefix_form, g_009f0d08) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_232) == 0) {
                                             switch (gender) {
                                             case 5:
                                             case 6:
@@ -3367,30 +3367,30 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 goto go_on_11;
                                             case 0:
                                             case 1:
-                                                empty_text_8 = g_009f0d04;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_233;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 2:
-                                                empty_text_8 = g_009f0cfc;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_234;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 3:
-                                                empty_text_8 = g_009f0cf4;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_235;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             case 4:
-                                                empty_text_8 = g_009f0cf0;
-                                                value_30 = (u32)frame.out_2;
+                                                empty_text_8 = apply_word_grammar_text_236;
+                                                out_7 = (u32)frame.out_2;
                                                 goto go_on_12;
                                             default:
                                                 goto otherwise_15;
                                             }
                                         }
                                         if (*(s8 *)prefix_form != 0) {
-                                            value_27 = strlen(empty_text) + 1;
-                                            memcpy((s32 *)prefix_form, (s32 *)empty_text, (value_27 >> 2) * 4);
-                                            value_28 = (u32)empty_text + (value_27 >> 2) * 4;
-                                            value_29 = prefix_form + (value_27 >> 2) * 4;
+                                            string_size_5 = strlen(empty_text) + 1;
+                                            memcpy((s32 *)prefix_form, (s32 *)empty_text, (string_size_5 >> 2) * 4);
+                                            value_28 = (u32)empty_text + (string_size_5 >> 2) * 4;
+                                            value_29 = prefix_form + (string_size_5 >> 2) * 4;
                                             goto go_on_13;
                                         }
                                         goto go_on_14;
@@ -3398,37 +3398,37 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 }
                                 switch (gender) {
                                 case 0:
-                                    empty_text_8 = g_009f15d4;
-                                    value_30 = (u32)frame.out_2;
+                                    empty_text_8 = apply_word_grammar_text_5;
+                                    out_7 = (u32)frame.out_2;
                                     goto go_on_12;
                                 case 1:
-                                    empty_text_8 = g_009f0cec;
-                                    value_30 = (u32)frame.out_2;
+                                    empty_text_8 = apply_word_grammar_text_237;
+                                    out_7 = (u32)frame.out_2;
                                     goto go_on_12;
                                 case 2:
-                                    empty_text_8 = g_009f0ce4;
-                                    value_30 = (u32)frame.out_2;
+                                    empty_text_8 = apply_word_grammar_text_238;
+                                    out_7 = (u32)frame.out_2;
                                     goto go_on_12;
                                 case 3:
-                                    empty_text_8 = g_009f0cdc;
-                                    value_30 = (u32)frame.out_2;
+                                    empty_text_8 = apply_word_grammar_text_239;
+                                    out_7 = (u32)frame.out_2;
                                     goto go_on_12;
                                 case 5:
-                                    empty_text_8 = g_009f0cd8;
-                                    value_30 = (u32)frame.out_2;
+                                    empty_text_8 = apply_word_grammar_text_240;
+                                    out_7 = (u32)frame.out_2;
                                     goto go_on_12;
                                 case 6:
-                                    empty_text_8 = g_009f0cd0;
-                                    value_30 = (u32)frame.out_2;
+                                    empty_text_8 = apply_word_grammar_text_241;
+                                    out_7 = (u32)frame.out_2;
                                     goto go_on_12;
                                 case 7:
-                                    empty_text_8 = g_009f0cc8;
-                                    value_30 = (u32)frame.out_2;
+                                    empty_text_8 = apply_word_grammar_text_242;
+                                    out_7 = (u32)frame.out_2;
                                     goto go_on_12;
                                 case 4:
                                 case 8:
-                                    empty_text_8 = g_009f0cc0;
-                                    value_30 = (u32)frame.out_2;
+                                    empty_text_8 = apply_word_grammar_text_243;
+                                    out_7 = (u32)frame.out_2;
                                     goto go_on_12;
                                 default:
                                     goto otherwise_15;
@@ -3437,37 +3437,37 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                         switch (gender) {
                         case 0:
-                            empty_text_8 = g_009f0cbc;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_244;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 1:
-                            empty_text_8 = g_009f0cb4;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_245;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 2:
-                            empty_text_8 = g_009f0cac;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_246;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 3:
-                            empty_text_8 = g_009f0ca4;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_247;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 5:
-                            empty_text_8 = g_009f0c9c;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_248;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 6:
-                            empty_text_8 = g_009f0c94;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_249;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 7:
-                            empty_text_8 = g_009f0c8c;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_250;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         case 4:
                         case 8:
-                            empty_text_8 = g_009f0c84;
-                            value_30 = (u32)frame.out_2;
+                            empty_text_8 = apply_word_grammar_text_251;
+                            out_7 = (u32)frame.out_2;
                             goto go_on_12;
                         default:
                             goto otherwise_15;
@@ -3475,18 +3475,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                 go_on_11:;
                     empty_text_8 = empty_text;
-                    value_30 = (u32)frame.out_2;
+                    out_7 = (u32)frame.out_2;
                     goto go_on_12;
                 otherwise_15:;
                     empty_text_8 = single_space_text;
-                    value_30 = (u32)frame.out_2;
+                    out_7 = (u32)frame.out_2;
                 go_on_12:;
-                    value_27 = strlen(empty_text_8) + 1;
-                    memcpy((s32 *)value_30, (s32 *)empty_text_8, (value_27 >> 2) * 4);
-                    value_28 = (s32)empty_text_8 + (value_27 >> 2) * 4;
-                    value_29 = value_30 + (value_27 >> 2) * 4;
+                    string_size_5 = strlen(empty_text_8) + 1;
+                    memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
+                    value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                    value_29 = out_7 + (string_size_5 >> 2) * 4;
                 go_on_13:;
-                    memcpy((s32 *)value_29, (s32 *)value_28, value_27 & 3);
+                    memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
                 }
             go_on_14:;
                 if (strcmp((char *)suffix_form, letter_s_suffix) == 0) {
@@ -3494,91 +3494,91 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009f0c78) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_252) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0c6c;
+                        empty_text_2 = apply_word_grammar_text_253;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0c60;
+                        empty_text_2 = apply_word_grammar_text_254;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f0c54;
+                        empty_text_2 = apply_word_grammar_text_255;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f0c48;
+                        empty_text_2 = apply_word_grammar_text_256;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0c6c;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_253;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009f0c3c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_257) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0c30;
+                        empty_text_2 = apply_word_grammar_text_258;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0c24;
+                        empty_text_2 = apply_word_grammar_text_259;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f0c18;
+                        empty_text_2 = apply_word_grammar_text_260;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f0c0c;
+                        empty_text_2 = apply_word_grammar_text_261;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0c30;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_258;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009f0c00) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_262) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0bf0;
+                        empty_text_2 = apply_word_grammar_text_263;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0be0;
+                        empty_text_2 = apply_word_grammar_text_264;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f0bd0;
+                        empty_text_2 = apply_word_grammar_text_265;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f0bc0;
+                        empty_text_2 = apply_word_grammar_text_266;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0bf0;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_263;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
@@ -3589,182 +3589,182 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0bb0;
+                        empty_text_2 = apply_word_grammar_text_267;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0ba0;
+                        empty_text_2 = apply_word_grammar_text_268;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f0b90;
+                        empty_text_2 = apply_word_grammar_text_269;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f0b80;
+                        empty_text_2 = apply_word_grammar_text_270;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0bb0;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_267;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009f0b74) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_271) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0b68;
+                        empty_text_2 = apply_word_grammar_text_272;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0b5c;
+                        empty_text_2 = apply_word_grammar_text_273;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f0b50;
+                        empty_text_2 = apply_word_grammar_text_274;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f0b44;
+                        empty_text_2 = apply_word_grammar_text_275;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0b68;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_272;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009f0b30) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_276) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0b1c;
+                        empty_text_2 = apply_word_grammar_text_277;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0b08;
+                        empty_text_2 = apply_word_grammar_text_278;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f0af0;
+                        empty_text_2 = apply_word_grammar_text_279;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f0ad8;
+                        empty_text_2 = apply_word_grammar_text_280;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0b08;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_278;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009f0acc) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_281) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0ac0;
+                        empty_text_2 = apply_word_grammar_text_282;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0ab4;
+                        empty_text_2 = apply_word_grammar_text_283;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f0aa8;
+                        empty_text_2 = apply_word_grammar_text_284;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f0a9c;
+                        empty_text_2 = apply_word_grammar_text_285;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0ac0;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_282;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009f0a8c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_286) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0a7c;
+                        empty_text_2 = apply_word_grammar_text_287;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0a6c;
+                        empty_text_2 = apply_word_grammar_text_288;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f0a58;
+                        empty_text_2 = apply_word_grammar_text_289;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f0a44;
+                        empty_text_2 = apply_word_grammar_text_290;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0a7c;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_287;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009f0a34) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_291) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
-                        empty_text_2 = g_009f0a20;
+                        empty_text_2 = apply_word_grammar_text_292;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009f0a0c;
+                        empty_text_2 = apply_word_grammar_text_293;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
-                        empty_text_2 = g_009f09f8;
+                        empty_text_2 = apply_word_grammar_text_294;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
-                        empty_text_2 = g_009f09e4;
+                        empty_text_2 = apply_word_grammar_text_295;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f0a20;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_292;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009f09dc) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_296) == 0) {
                     switch (value) {
                     case 0: case 1: case 2: case 3:
                         value_5 = (u32)frame.out;
@@ -3786,13 +3786,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
-                        text = g_009f09d0;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_297;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
-                } else if (strcmp((char *)suffix_form, g_009f09b4) == 0) {
+                } else if (strcmp((char *)suffix_form, apply_word_grammar_text_298) == 0) {
                     value_5 = (u32)frame.out;
                     if (value > 1) {
                         empty_text_2 = italian_matches_word;
@@ -3800,157 +3800,157 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         goto otherwise_53;
                     }
                 } else {
-                    if (strcmp((char *)suffix_form, g_009f09a8) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_299) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
-                            empty_text_2 = g_009f099c;
+                            empty_text_2 = apply_word_grammar_text_300;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
-                            empty_text_2 = g_009f0990;
+                            empty_text_2 = apply_word_grammar_text_301;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
-                            empty_text_2 = g_009f0984;
+                            empty_text_2 = apply_word_grammar_text_302;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
-                            empty_text_2 = g_009f0978;
+                            empty_text_2 = apply_word_grammar_text_303;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
-                            text = g_009f099c;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_300;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         default:
                             goto otherwise_51;
                         }
                     }
-                    if (strcmp((char *)suffix_form, g_009f096c) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_304) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
-                            empty_text_2 = g_009f0960;
+                            empty_text_2 = apply_word_grammar_text_305;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
-                            empty_text_2 = g_009f0954;
+                            empty_text_2 = apply_word_grammar_text_306;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
-                            empty_text_2 = g_009f0948;
+                            empty_text_2 = apply_word_grammar_text_307;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
-                            empty_text_2 = g_009f093c;
+                            empty_text_2 = apply_word_grammar_text_308;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
-                            text = g_009f0960;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_305;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         default:
                             goto otherwise_51;
                         }
                     }
-                    if (strcmp((char *)suffix_form, g_009f0928) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_309) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
-                            empty_text_2 = g_009f0914;
+                            empty_text_2 = apply_word_grammar_text_310;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
-                            empty_text_2 = g_009f0900;
+                            empty_text_2 = apply_word_grammar_text_311;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
-                            empty_text_2 = g_009f08e8;
+                            empty_text_2 = apply_word_grammar_text_312;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
-                            empty_text_2 = g_009f08d0;
+                            empty_text_2 = apply_word_grammar_text_313;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
-                            text = g_009f0914;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_310;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         default:
                             goto otherwise_51;
                         }
                     }
-                    if (strcmp((char *)suffix_form, g_009f08c0) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_314) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
-                            empty_text_2 = g_009f08b0;
+                            empty_text_2 = apply_word_grammar_text_315;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
-                            empty_text_2 = g_009f08a0;
+                            empty_text_2 = apply_word_grammar_text_316;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
-                            empty_text_2 = g_009f088c;
+                            empty_text_2 = apply_word_grammar_text_317;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
-                            empty_text_2 = g_009f0878;
+                            empty_text_2 = apply_word_grammar_text_318;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
-                            text = g_009f08b0;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_315;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         default:
                             goto otherwise_51;
                         }
                     }
-                    if (strcmp((char *)suffix_form, g_009f086c) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_319) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
-                            empty_text_2 = g_009f0860;
+                            empty_text_2 = apply_word_grammar_text_320;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
-                            empty_text_2 = g_009f0854;
+                            empty_text_2 = apply_word_grammar_text_321;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
-                            empty_text_2 = g_009f0848;
+                            empty_text_2 = apply_word_grammar_text_322;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
-                            empty_text_2 = g_009f083c;
+                            empty_text_2 = apply_word_grammar_text_323;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
-                            text = g_009f0860;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_320;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         default:
                             goto otherwise_51;
                         }
                     }
-                    if (strcmp((char *)suffix_form, g_009f0834) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_324) == 0) {
                         switch (value) {
                         case 0: case 1: case 2: case 3: case 4:
                             empty_text_2 = italian_day_word;
@@ -3970,13 +3970,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             goto otherwise_53;
                         case 8:
                             text = italian_day_word;
-                            value_6 = (u32)frame.out;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         default:
                             goto otherwise_51;
                         }
                     }
-                    if (strcmp((char *)suffix_form, g_009f09dc) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_296) == 0) {
                         if (value != 0) {
                             value_5 = (u32)frame.out;
                             if (value != 1) {
@@ -3991,12 +3991,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         goto go_on_53;
                     }
                 }
-                empty_text_2 = g_009f09d0;
+                empty_text_2 = apply_word_grammar_text_297;
                 goto otherwise_53;
             }
             if (current_language_2_2 == 3) {
                 if (strcmp((char *)prefix_form, upper_case_keyword) != 0) {
-                    if (strcmp((char *)prefix_form, g_009f081c) != 0) {
+                    if (strcmp((char *)prefix_form, apply_word_grammar_text_325) != 0) {
                         if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
                             value_26 = frame.word_2[0];
                             if (value_26 != 0) {
@@ -4009,24 +4009,24 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             }
                             goto go_on_29;
                         }
-                        if (strcmp((char *)prefix_form, g_009f0810) == 0) {
+                        if (strcmp((char *)prefix_form, apply_word_grammar_text_326) == 0) {
                             replace_word_form_league(frame.word_2, 1);
                             value_25 = fn_009471cd(frame.word_2[0]);
-                        } else if (strcmp((char *)prefix_form, g_009f0804) == 0) {
+                        } else if (strcmp((char *)prefix_form, apply_word_grammar_text_327) == 0) {
                             replace_word_form_league(frame.word_2, 2);
                             value_25 = fn_009471cd(frame.word_2[0]);
-                        } else if (strcmp((char *)prefix_form, g_009f07f8) == 0) {
+                        } else if (strcmp((char *)prefix_form, apply_word_grammar_text_328) == 0) {
                             replace_word_form_league(frame.word_2, 3);
                             value_25 = fn_009471cd(frame.word_2[0]);
                         } else {
-                            if (strcmp((char *)prefix_form, g_009f07f0) == 0) {
+                            if (strcmp((char *)prefix_form, apply_word_grammar_text_329) == 0) {
                                 replace_word_form_league(frame.word_2, 1);
-                            } else if (strcmp((char *)prefix_form, g_009f07e8) == 0) {
+                            } else if (strcmp((char *)prefix_form, apply_word_grammar_text_330) == 0) {
                                 replace_word_form_league(frame.word_2, 2);
-                            } else if (strcmp((char *)prefix_form, g_009f07e0) == 0) {
+                            } else if (strcmp((char *)prefix_form, apply_word_grammar_text_331) == 0) {
                                 replace_word_form_league(frame.word_2, 3);
                             } else {
-                                if (strcmp((char *)prefix_form, g_009f07dc) == 0) {
+                                if (strcmp((char *)prefix_form, apply_word_grammar_text_332) == 0) {
                                     switch (gender) {
                                     case 1:
                                         break;
@@ -4041,7 +4041,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         goto otherwise_34;
                                     }
                                 } else {
-                                    if (strcmp((char *)prefix_form, g_009f07c0) == 0) {
+                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_333) == 0) {
                                         switch (gender) {
                                         case 1:
                                             break;
@@ -4058,9 +4058,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                             goto otherwise_34;
                                         }
                                     } else {
-                                        if (strcmp((char *)prefix_form, g_009f07a4) != 0) {
-                                            if (strcmp((char *)prefix_form, g_009f07a0) != 0) {
-                                                if (strcmp((char *)prefix_form, g_009f079c) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_334) != 0) {
+                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_335) != 0) {
+                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_336) == 0) {
                                                     switch (gender) {
                                                     case 3:
                                                         goto otherwise_31;
@@ -4075,7 +4075,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                         goto otherwise_34;
                                                     }
                                                 } else {
-                                                    if (strcmp((char *)prefix_form, g_009f078c) == 0) {
+                                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_337) == 0) {
                                                         switch (gender) {
                                                         case 2:
                                                             break;
@@ -4090,7 +4090,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                             goto otherwise_33;
                                                         }
                                                     } else {
-                                                        if (strcmp((char *)prefix_form, g_009f0774) == 0) {
+                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_338) == 0) {
                                                             switch (gender) {
                                                             case 0:
                                                             case 1:
@@ -4104,13 +4104,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 goto otherwise_33;
                                                             }
                                                         } else {
-                                                            if (strcmp((char *)prefix_form, g_009f0750) == 0) {
+                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_339) == 0) {
                                                                 switch (gender) {
                                                                 case 2:
                                                                     goto go_on_24;
                                                                 case 1:
                                                                 case 3:
-                                                                    empty_text_7 = g_009f0748;
+                                                                    empty_text_7 = apply_word_grammar_text_340;
                                                                     text_6 = frame.out_2;
                                                                     goto go_on_26;
                                                                 case 4:
@@ -4121,25 +4121,25 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     goto otherwise_34;
                                                                 }
                                                             } else {
-                                                                if (strcmp((char *)prefix_form, g_009f0744) == 0) {
+                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_341) == 0) {
                                                                     switch (gender) {
                                                                     case 2:
                                                                     case 4:
                                                                         goto go_on_24;
                                                                     case 0:
-                                                                        empty_text_7 = g_009f073c;
+                                                                        empty_text_7 = apply_word_grammar_text_342;
                                                                         text_6 = frame.out_2;
                                                                         goto go_on_26;
                                                                     case 1:
                                                                     case 3:
-                                                                        empty_text_7 = g_009f1364;
+                                                                        empty_text_7 = apply_word_grammar_text_70;
                                                                         text_6 = frame.out_2;
                                                                         goto go_on_26;
                                                                     default:
                                                                         goto otherwise_33;
                                                                     }
                                                                 }
-                                                                if (strcmp((char *)prefix_form, g_009f0738) == 0) {
+                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_343) == 0) {
                                                                     switch (gender) {
                                                                     case 2:
                                                                         goto go_on_21;
@@ -4153,32 +4153,32 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         goto otherwise_33;
                                                                     }
                                                                 }
-                                                                if (strcmp((char *)prefix_form, g_009f0730) != 0) {
-                                                                    if (strcmp((char *)prefix_form, g_009f072c) != 0) {
-                                                                        if (strcmp((char *)prefix_form, g_009f0728) == 0) {
+                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_344) != 0) {
+                                                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_345) != 0) {
+                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_346) == 0) {
                                                                             switch (gender) {
                                                                             case 0:
-                                                                                empty_text_7 = g_009f0720;
+                                                                                empty_text_7 = apply_word_grammar_text_347;
                                                                                 text_6 = frame.out_2;
                                                                                 goto go_on_26;
                                                                             case 2:
-                                                                                empty_text_7 = g_009f0714;
+                                                                                empty_text_7 = apply_word_grammar_text_348;
                                                                                 text_6 = frame.out_2;
                                                                                 goto go_on_26;
                                                                             case 1:
                                                                             case 3:
-                                                                                empty_text_7 = g_009f070c;
+                                                                                empty_text_7 = apply_word_grammar_text_349;
                                                                                 text_6 = frame.out_2;
                                                                                 goto go_on_26;
                                                                             case 4:
-                                                                                empty_text_7 = g_009f0700;
+                                                                                empty_text_7 = apply_word_grammar_text_350;
                                                                                 text_6 = frame.out_2;
                                                                                 goto go_on_26;
                                                                             default:
                                                                                 goto otherwise_33;
                                                                             }
                                                                         }
-                                                                        if (strcmp((char *)prefix_form, g_009f06fc) == 0) {
+                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_351) == 0) {
                                                                             switch (gender) {
                                                                             case 0:
                                                                                 break;
@@ -4193,17 +4193,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                 goto otherwise_33;
                                                                             }
                                                                         } else {
-                                                                            if (strcmp((char *)prefix_form, g_009f06dc) == 0) {
+                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_352) == 0) {
                                                                                 switch (gender) {
                                                                                 case 2:
                                                                                     goto go_on_21;
                                                                                 case 1:
                                                                                 case 3:
-                                                                                    empty_text_7 = g_009f06d4;
+                                                                                    empty_text_7 = apply_word_grammar_text_353;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 4:
-                                                                                    empty_text_7 = g_009f06c8;
+                                                                                    empty_text_7 = apply_word_grammar_text_354;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 0:
@@ -4212,7 +4212,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                     goto otherwise_33;
                                                                                 }
                                                                             }
-                                                                            if (strcmp((char *)prefix_form, g_009f06c4) == 0) {
+                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_355) == 0) {
                                                                                 switch (gender) {
                                                                                 case 1:
                                                                                 case 3:
@@ -4222,69 +4222,69 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                 case 4:
                                                                                     goto otherwise_26;
                                                                                 case 0:
-                                                                                    empty_text_7 = g_009f06bc;
+                                                                                    empty_text_7 = apply_word_grammar_text_356;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 default:
                                                                                     goto otherwise_33;
                                                                                 }
                                                                             }
-                                                                            if (strcmp((char *)prefix_form, g_009f06b8) == 0) {
+                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_357) == 0) {
                                                                                 switch (gender) {
                                                                                 case 0:
-                                                                                    empty_text_7 = g_009f06b0;
+                                                                                    empty_text_7 = apply_word_grammar_text_358;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 2:
-                                                                                    empty_text_7 = g_009f06a4;
+                                                                                    empty_text_7 = apply_word_grammar_text_359;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 1:
                                                                                 case 3:
-                                                                                    empty_text_7 = g_009f0698;
+                                                                                    empty_text_7 = apply_word_grammar_text_360;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 4:
-                                                                                    empty_text_7 = g_009f068c;
+                                                                                    empty_text_7 = apply_word_grammar_text_361;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 default:
                                                                                     goto otherwise_33;
                                                                                 }
                                                                             }
-                                                                            if (strcmp((char *)prefix_form, g_009f0688) == 0) {
+                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_362) == 0) {
                                                                                 switch (gender) {
                                                                                 case 0:
-                                                                                    empty_text_7 = g_009f0680;
+                                                                                    empty_text_7 = apply_word_grammar_text_363;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 2:
-                                                                                    empty_text_7 = g_009f0674;
+                                                                                    empty_text_7 = apply_word_grammar_text_364;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 1:
                                                                                 case 3:
-                                                                                    empty_text_7 = g_009f0668;
+                                                                                    empty_text_7 = apply_word_grammar_text_365;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 4:
-                                                                                    empty_text_7 = g_009f065c;
+                                                                                    empty_text_7 = apply_word_grammar_text_366;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 default:
                                                                                     goto otherwise_33;
                                                                                 }
                                                                             }
-                                                                            if (strcmp((char *)prefix_form, g_009f064c) == 0) {
+                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_367) == 0) {
                                                                                 switch (gender) {
                                                                                 case 1:
                                                                                 case 3:
-                                                                                    empty_text_7 = g_009f063c;
+                                                                                    empty_text_7 = apply_word_grammar_text_368;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 2:
                                                                                 case 4:
-                                                                                    empty_text_7 = g_009f062c;
+                                                                                    empty_text_7 = apply_word_grammar_text_369;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 0:
@@ -4293,24 +4293,24 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                     goto otherwise_33;
                                                                                 }
                                                                             }
-                                                                            if (strcmp((char *)prefix_form, g_009f0624) == 0) {
+                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_370) == 0) {
                                                                                 switch (gender) {
                                                                                 case 0:
                                                                                 case 1:
                                                                                 case 3:
-                                                                                    empty_text_7 = g_009f061c;
+                                                                                    empty_text_7 = apply_word_grammar_text_371;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 case 2:
                                                                                 case 4:
-                                                                                    empty_text_7 = g_009f0614;
+                                                                                    empty_text_7 = apply_word_grammar_text_372;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 default:
                                                                                     goto otherwise_33;
                                                                                 }
                                                                             }
-                                                                            if (strcmp((char *)prefix_form, g_009f0610) == 0) {
+                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_373) == 0) {
                                                                                 switch (gender) {
                                                                                 case 1:
                                                                                     goto otherwise_27;
@@ -4326,7 +4326,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                     goto otherwise_33;
                                                                                 }
                                                                             } else {
-                                                                                if (strcmp((char *)prefix_form, g_009f060c) == 0) {
+                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_374) == 0) {
                                                                                     switch (gender) {
                                                                                     case 2:
                                                                                         goto go_on_25;
@@ -4334,7 +4334,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                         goto go_on_22;
                                                                                     case 1:
                                                                                     case 3:
-                                                                                        empty_text_7 = g_009f0604;
+                                                                                        empty_text_7 = apply_word_grammar_text_375;
                                                                                         text_6 = frame.out_2;
                                                                                         goto go_on_26;
                                                                                     default:
@@ -4343,15 +4343,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                         goto otherwise_34;
                                                                                     }
                                                                                 }
-                                                                                if (strcmp((char *)prefix_form, g_009f0600) == 0) {
+                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_376) == 0) {
                                                                                     switch (gender) {
                                                                                     case 2:
-                                                                                        empty_text_7 = g_009f05f8;
+                                                                                        empty_text_7 = apply_word_grammar_text_377;
                                                                                         text_6 = frame.out_2;
                                                                                         goto go_on_26;
                                                                                     case 1:
                                                                                     case 3:
-                                                                                        empty_text_7 = g_009f05f4;
+                                                                                        empty_text_7 = apply_word_grammar_text_378;
                                                                                         text_6 = frame.out_2;
                                                                                         goto go_on_26;
                                                                                     case 4:
@@ -4361,17 +4361,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                     default:
                                                                                         goto otherwise_33;
                                                                                     }
-                                                                                } else if (strcmp((char *)prefix_form, g_009f15dc) == 0) {
+                                                                                } else if (strcmp((char *)prefix_form, apply_word_grammar_text_3) == 0) {
                                                                                     switch (gender) {
                                                                                     case 1:
                                                                                         break;
                                                                                     case 3:
-                                                                                        empty_text_7 = g_009f05e4;
+                                                                                        empty_text_7 = apply_word_grammar_text_379;
                                                                                         text_6 = frame.out_2;
                                                                                         goto go_on_26;
                                                                                     case 2:
                                                                                     case 4:
-                                                                                        empty_text_7 = g_009f05dc;
+                                                                                        empty_text_7 = apply_word_grammar_text_380;
                                                                                         text_6 = frame.out_2;
                                                                                         goto go_on_26;
                                                                                     case 0:
@@ -4380,7 +4380,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                         goto otherwise_33;
                                                                                     }
                                                                                 } else {
-                                                                                    if (strcmp((char *)prefix_form, g_009f05d4) == 0) {
+                                                                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_381) == 0) {
                                                                                         switch (gender) {
                                                                                         case 1:
                                                                                             goto otherwise_27;
@@ -4388,7 +4388,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                         case 4:
                                                                                             goto otherwise_22;
                                                                                         case 0:
-                                                                                            empty_text_7 = g_009f05cc;
+                                                                                            empty_text_7 = apply_word_grammar_text_382;
                                                                                             text_6 = frame.out_2;
                                                                                             goto go_on_26;
                                                                                         case 3:
@@ -4397,7 +4397,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                             goto otherwise_33;
                                                                                         }
                                                                                     }
-                                                                                    if (strcmp((char *)prefix_form, g_009f05c0) == 0) {
+                                                                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_383) == 0) {
                                                                                         switch (gender) {
                                                                                         case 0:
                                                                                         case 1:
@@ -4411,7 +4411,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                             goto otherwise_34;
                                                                                         }
                                                                                     } else {
-                                                                                        if (strcmp((char *)prefix_form, g_009f05ac) == 0) {
+                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_384) == 0) {
                                                                                             switch (gender) {
                                                                                             case 0:
                                                                                             case 1:
@@ -4426,13 +4426,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                 goto otherwise_33;
                                                                                             }
                                                                                         } else {
-                                                                                            if (strcmp((char *)prefix_form, g_009f0588) == 0) {
+                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_385) == 0) {
                                                                                                 switch (gender) {
                                                                                                 case 2:
                                                                                                 case 4:
                                                                                                     goto otherwise_30;
                                                                                                 case 0:
-                                                                                                    empty_text_7 = g_009f0580;
+                                                                                                    empty_text_7 = apply_word_grammar_text_386;
                                                                                                     text_6 = frame.out_2;
                                                                                                     goto go_on_26;
                                                                                                 case 1:
@@ -4442,7 +4442,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                     goto otherwise_33;
                                                                                                 }
                                                                                             }
-                                                                                            if (strcmp((char *)prefix_form, g_009f0574) == 0) {
+                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_387) == 0) {
                                                                                                 switch (gender) {
                                                                                                 case 2:
                                                                                                 case 4:
@@ -4451,14 +4451,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                 case 3:
                                                                                                     goto go_on_22;
                                                                                                 case 0:
-                                                                                                    empty_text_7 = g_009f056c;
+                                                                                                    empty_text_7 = apply_word_grammar_text_388;
                                                                                                     text_6 = frame.out_2;
                                                                                                     goto go_on_26;
                                                                                                 default:
                                                                                                     goto otherwise_33;
                                                                                                 }
                                                                                             }
-                                                                                            if (strcmp((char *)prefix_form, g_009f0568) == 0) {
+                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_389) == 0) {
                                                                                                 switch (gender) {
                                                                                                 case 2:
                                                                                                     goto go_on_21;
@@ -4472,7 +4472,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                     goto otherwise_33;
                                                                                                 }
                                                                                             }
-                                                                                            if (strcmp((char *)prefix_form, g_009f0564) == 0) {
+                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_390) == 0) {
                                                                                                 switch (gender) {
                                                                                                 case 0:
                                                                                                     goto go_on_18;
@@ -4482,14 +4482,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                 case 4:
                                                                                                     goto otherwise_24;
                                                                                                 case 2:
-                                                                                                    empty_text_7 = g_009f055c;
+                                                                                                    empty_text_7 = apply_word_grammar_text_391;
                                                                                                     text_6 = frame.out_2;
                                                                                                     goto go_on_26;
                                                                                                 default:
                                                                                                     goto otherwise_33;
                                                                                                 }
                                                                                             }
-                                                                                            if (strcmp((char *)prefix_form, g_009f0554) == 0) {
+                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_392) == 0) {
                                                                                                 switch (gender) {
                                                                                                 case 0:
                                                                                                     break;
@@ -4499,47 +4499,47 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                 case 3:
                                                                                                     goto otherwise_18;
                                                                                                 case 4:
-                                                                                                    empty_text_7 = g_009f053c;
+                                                                                                    empty_text_7 = apply_word_grammar_text_393;
                                                                                                     text_6 = frame.out_2;
                                                                                                     goto go_on_26;
                                                                                                 default:
                                                                                                     goto otherwise_33;
                                                                                                 }
                                                                                             } else {
-                                                                                                if (strcmp((char *)prefix_form, g_009f052c) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_394) == 0) {
                                                                                                     switch (gender) {
                                                                                                     case 0:
                                                                                                         goto otherwise_21;
                                                                                                     case 2:
-                                                                                                        empty_text_7 = g_009f0518;
+                                                                                                        empty_text_7 = apply_word_grammar_text_395;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 1:
                                                                                                     case 3:
-                                                                                                        empty_text_7 = g_009f0508;
+                                                                                                        empty_text_7 = apply_word_grammar_text_396;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 4:
-                                                                                                        empty_text_7 = g_009f04f4;
+                                                                                                        empty_text_7 = apply_word_grammar_text_397;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     default:
                                                                                                         goto otherwise_33;
                                                                                                     }
                                                                                                 }
-                                                                                                if (strcmp((char *)prefix_form, g_009f04e4) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_398) == 0) {
                                                                                                     switch (gender) {
                                                                                                     case 1:
                                                                                                     case 3:
-                                                                                                        empty_text_7 = g_009f04d4;
+                                                                                                        empty_text_7 = apply_word_grammar_text_399;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 2:
-                                                                                                        empty_text_7 = g_009f04c4;
+                                                                                                        empty_text_7 = apply_word_grammar_text_400;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 4:
-                                                                                                        empty_text_7 = g_009f04b4;
+                                                                                                        empty_text_7 = apply_word_grammar_text_401;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     default:
@@ -4548,85 +4548,85 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                         goto otherwise_34;
                                                                                                     }
                                                                                                 }
-                                                                                                if (strcmp((char *)prefix_form, g_009f04ac) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_402) == 0) {
                                                                                                     switch (gender) {
                                                                                                     case 0:
                                                                                                     case 1:
                                                                                                     case 2:
                                                                                                     case 3:
-                                                                                                        empty_text_7 = g_009f04a4;
+                                                                                                        empty_text_7 = apply_word_grammar_text_403;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 4:
-                                                                                                        empty_text_7 = g_009f049c;
+                                                                                                        empty_text_7 = apply_word_grammar_text_404;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     default:
                                                                                                         goto otherwise_33;
                                                                                                     }
                                                                                                 }
-                                                                                                if (strcmp((char *)prefix_form, g_009f0494) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_405) == 0) {
                                                                                                     switch (gender) {
                                                                                                     case 0:
-                                                                                                        empty_text_7 = g_009f048c;
+                                                                                                        empty_text_7 = apply_word_grammar_text_406;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 1:
-                                                                                                        empty_text_7 = g_009f0480;
+                                                                                                        empty_text_7 = apply_word_grammar_text_407;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 3:
-                                                                                                        empty_text_7 = g_009f0474;
+                                                                                                        empty_text_7 = apply_word_grammar_text_408;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 2:
-                                                                                                        empty_text_7 = g_009f0468;
+                                                                                                        empty_text_7 = apply_word_grammar_text_409;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 4:
-                                                                                                        empty_text_7 = g_009f045c;
+                                                                                                        empty_text_7 = apply_word_grammar_text_410;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     default:
                                                                                                         goto otherwise_33;
                                                                                                     }
                                                                                                 }
-                                                                                                if (strcmp((char *)prefix_form, g_009f044c) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_411) == 0) {
                                                                                                     switch (gender) {
                                                                                                     case 0:
-                                                                                                        empty_text_7 = g_009f0440;
+                                                                                                        empty_text_7 = apply_word_grammar_text_412;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 1:
-                                                                                                        empty_text_7 = g_009f0430;
+                                                                                                        empty_text_7 = apply_word_grammar_text_413;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 3:
-                                                                                                        empty_text_7 = g_009f0420;
+                                                                                                        empty_text_7 = apply_word_grammar_text_414;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 2:
-                                                                                                        empty_text_7 = g_009f0410;
+                                                                                                        empty_text_7 = apply_word_grammar_text_415;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 4:
-                                                                                                        empty_text_7 = g_009f0400;
+                                                                                                        empty_text_7 = apply_word_grammar_text_416;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     default:
                                                                                                         goto otherwise_33;
                                                                                                     }
                                                                                                 }
-                                                                                                if (strcmp((char *)prefix_form, g_009f03f4) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_417) == 0) {
                                                                                                     if (gender >= 0) {
                                                                                                         if (gender > 3) {
                                                                                                             if (gender == 4) {
-                                                                                                                empty_text_7 = g_009f03e8;
+                                                                                                                empty_text_7 = apply_word_grammar_text_418;
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
                                                                                                         } else {
-                                                                                                            empty_text_7 = g_009f03dc;
+                                                                                                            empty_text_7 = apply_word_grammar_text_419;
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
@@ -4635,16 +4635,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                     text_6 = frame.out_2;
                                                                                                     goto go_on_26;
                                                                                                 }
-                                                                                                if (strcmp((char *)prefix_form, g_009f03d0) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_420) == 0) {
                                                                                                     if (gender >= 0) {
                                                                                                         if (gender > 3) {
                                                                                                             if (gender == 4) {
-                                                                                                                empty_text_7 = g_009f03c4;
+                                                                                                                empty_text_7 = apply_word_grammar_text_421;
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
                                                                                                         } else {
-                                                                                                            empty_text_7 = g_009f03b8;
+                                                                                                            empty_text_7 = apply_word_grammar_text_422;
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
@@ -4660,16 +4660,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 1:
-                                                                                                        empty_text_7 = g_009f038c;
+                                                                                                        empty_text_7 = apply_word_grammar_text_423;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 3:
-                                                                                                        empty_text_7 = g_009f037c;
+                                                                                                        empty_text_7 = apply_word_grammar_text_424;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     case 2:
                                                                                                     case 4:
-                                                                                                        empty_text_7 = g_009f036c;
+                                                                                                        empty_text_7 = apply_word_grammar_text_425;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     default:
@@ -4680,12 +4680,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                     if (gender >= 0) {
                                                                                                         if (gender > 3) {
                                                                                                             if (gender == 4) {
-                                                                                                                empty_text_7 = g_009f035c;
+                                                                                                                empty_text_7 = apply_word_grammar_text_426;
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
                                                                                                         } else {
-                                                                                                            empty_text_7 = g_009f0354;
+                                                                                                            empty_text_7 = apply_word_grammar_text_427;
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
@@ -4694,7 +4694,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                     text_6 = frame.out_2;
                                                                                                     goto go_on_26;
                                                                                                 }
-                                                                                                if (strcmp((char *)prefix_form, g_009f0350) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_428) == 0) {
                                                                                                     switch (gender) {
                                                                                                     case 2:
                                                                                                         goto go_on_21;
@@ -4709,7 +4709,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                         goto otherwise_33;
                                                                                                     }
                                                                                                 }
-                                                                                                if (strcmp((char *)prefix_form, g_009f034c) == 0) {
+                                                                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_429) == 0) {
                                                                                                     switch (gender) {
                                                                                                     case 0:
                                                                                                         break;
@@ -4719,14 +4719,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                     case 3:
                                                                                                         goto otherwise_18;
                                                                                                     case 4:
-                                                                                                        empty_text_7 = g_009f0340;
+                                                                                                        empty_text_7 = apply_word_grammar_text_430;
                                                                                                         text_6 = frame.out_2;
                                                                                                         goto go_on_26;
                                                                                                     default:
                                                                                                         goto otherwise_33;
                                                                                                     }
                                                                                                 } else {
-                                                                                                    if (strcmp((char *)prefix_form, g_009f0338) == 0) {
+                                                                                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_431) == 0) {
                                                                                                         switch (gender) {
                                                                                                         case 0:
                                                                                                         case 3:
@@ -4734,7 +4734,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                         case 2:
                                                                                                             goto otherwise_19;
                                                                                                         case 1:
-                                                                                                            empty_text_7 = g_009f0330;
+                                                                                                            empty_text_7 = apply_word_grammar_text_432;
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         default:
@@ -4743,7 +4743,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             goto otherwise_34;
                                                                                                         }
                                                                                                     }
-                                                                                                    if (strcmp((char *)prefix_form, g_009f0328) == 0) {
+                                                                                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_433) == 0) {
                                                                                                         switch (gender) {
                                                                                                         case 0:
                                                                                                         case 3:
@@ -4751,7 +4751,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                         case 2:
                                                                                                             goto otherwise_20;
                                                                                                         case 1:
-                                                                                                            empty_text_7 = g_009f0320;
+                                                                                                            empty_text_7 = apply_word_grammar_text_434;
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         default:
@@ -4760,7 +4760,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             goto otherwise_34;
                                                                                                         }
                                                                                                     }
-                                                                                                    if (strcmp((char *)prefix_form, g_009f0318) == 0) {
+                                                                                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_435) == 0) {
                                                                                                         switch (gender) {
                                                                                                         case 1:
                                                                                                         case 3:
@@ -4773,7 +4773,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                         case 4:
                                                                                                             goto otherwise_34;
                                                                                                         }
-                                                                                                    } else if (strcmp((char *)prefix_form, g_009f0300) == 0) {
+                                                                                                    } else if (strcmp((char *)prefix_form, apply_word_grammar_text_436) == 0) {
                                                                                                         switch (gender) {
                                                                                                         case 1:
                                                                                                             break;
@@ -4787,16 +4787,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             goto otherwise_34;
                                                                                                         }
                                                                                                     } else {
-                                                                                                        if (strcmp((char *)prefix_form, g_009f02f8) == 0) {
+                                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_437) == 0) {
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f02f0;
+                                                                                                                        text_4 = apply_word_grammar_text_438;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f02e8;
+                                                                                                                    text_4 = apply_word_grammar_text_439;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4805,16 +4805,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
-                                                                                                        if (strcmp((char *)prefix_form, g_009f02dc) == 0) {
+                                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_440) == 0) {
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f02d0;
+                                                                                                                        text_4 = apply_word_grammar_text_441;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f02c4;
+                                                                                                                    text_4 = apply_word_grammar_text_442;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4823,16 +4823,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
-                                                                                                        if (strcmp((char *)prefix_form, g_009f02bc) == 0) {
+                                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_443) == 0) {
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f02b0;
+                                                                                                                        text_4 = apply_word_grammar_text_444;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f02a4;
+                                                                                                                    text_4 = apply_word_grammar_text_445;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4841,16 +4841,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
-                                                                                                        if (strcmp((char *)prefix_form, g_009f029c) == 0) {
+                                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_446) == 0) {
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f0290;
+                                                                                                                        text_4 = apply_word_grammar_text_447;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f0288;
+                                                                                                                    text_4 = apply_word_grammar_text_448;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4859,16 +4859,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
-                                                                                                        if (strcmp((char *)prefix_form, g_009f027c) == 0) {
+                                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_449) == 0) {
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f0270;
+                                                                                                                        text_4 = apply_word_grammar_text_450;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f0264;
+                                                                                                                    text_4 = apply_word_grammar_text_451;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4877,16 +4877,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
-                                                                                                        if (strcmp((char *)prefix_form, g_009f0258) == 0) {
+                                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_452) == 0) {
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f024c;
+                                                                                                                        text_4 = apply_word_grammar_text_453;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f0240;
+                                                                                                                    text_4 = apply_word_grammar_text_454;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4899,12 +4899,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f022c;
+                                                                                                                        text_4 = apply_word_grammar_text_455;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f0220;
+                                                                                                                    text_4 = apply_word_grammar_text_456;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4917,12 +4917,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f020c;
+                                                                                                                        text_4 = apply_word_grammar_text_457;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f0204;
+                                                                                                                    text_4 = apply_word_grammar_text_458;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4935,12 +4935,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f01f0;
+                                                                                                                        text_4 = apply_word_grammar_text_459;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f01e8;
+                                                                                                                    text_4 = apply_word_grammar_text_460;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4949,16 +4949,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
-                                                                                                        if (strcmp((char *)prefix_form, g_009f01e0) == 0) {
+                                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_461) == 0) {
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f01d4;
+                                                                                                                        text_4 = apply_word_grammar_text_462;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f01c8;
+                                                                                                                    text_4 = apply_word_grammar_text_463;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4967,16 +4967,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             text_6 = frame.out_2;
                                                                                                             goto go_on_26;
                                                                                                         }
-                                                                                                        if (strcmp((char *)prefix_form, g_009f01bc) == 0) {
+                                                                                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_464) == 0) {
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f01b0;
+                                                                                                                        text_4 = apply_word_grammar_text_465;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f01a4;
+                                                                                                                    text_4 = apply_word_grammar_text_466;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -4989,12 +4989,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f0194;
+                                                                                                                        text_4 = apply_word_grammar_text_467;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f018c;
+                                                                                                                    text_4 = apply_word_grammar_text_468;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -5007,12 +5007,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f0174;
+                                                                                                                        text_4 = apply_word_grammar_text_469;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f0168;
+                                                                                                                    text_4 = apply_word_grammar_text_470;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -5025,12 +5025,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f0154;
+                                                                                                                        text_4 = apply_word_grammar_text_471;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f0148;
+                                                                                                                    text_4 = apply_word_grammar_text_472;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -5043,12 +5043,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f0130;
+                                                                                                                        text_4 = apply_word_grammar_text_473;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
                                                                                                                 } else {
-                                                                                                                    text_4 = g_009f0440;
+                                                                                                                    text_4 = apply_word_grammar_text_412;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 }
@@ -5061,7 +5061,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                             if (gender >= 0) {
                                                                                                                 if (gender > 3) {
                                                                                                                     if (gender == 4) {
-                                                                                                                        text_4 = g_009f0124;
+                                                                                                                        text_4 = apply_word_grammar_text_474;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5079,12 +5079,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f0114;
+                                                                                                                            text_4 = apply_word_grammar_text_475;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f010c;
+                                                                                                                        text_4 = apply_word_grammar_text_476;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5097,12 +5097,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f00fc;
+                                                                                                                            text_4 = apply_word_grammar_text_477;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f00f4;
+                                                                                                                        text_4 = apply_word_grammar_text_478;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5115,12 +5115,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f00e8;
+                                                                                                                            text_4 = apply_word_grammar_text_479;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f00e0;
+                                                                                                                        text_4 = apply_word_grammar_text_480;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5133,12 +5133,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f00cc;
+                                                                                                                            text_4 = apply_word_grammar_text_481;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f00c4;
+                                                                                                                        text_4 = apply_word_grammar_text_482;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5151,12 +5151,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f00b0;
+                                                                                                                            text_4 = apply_word_grammar_text_483;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f00a8;
+                                                                                                                        text_4 = apply_word_grammar_text_484;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5169,12 +5169,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f0098;
+                                                                                                                            text_4 = apply_word_grammar_text_485;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f0090;
+                                                                                                                        text_4 = apply_word_grammar_text_486;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5187,12 +5187,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f007c;
+                                                                                                                            text_4 = apply_word_grammar_text_487;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f0070;
+                                                                                                                        text_4 = apply_word_grammar_text_488;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5201,16 +5201,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009f0068) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_489) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f005c;
+                                                                                                                            text_4 = apply_word_grammar_text_490;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f0054;
+                                                                                                                        text_4 = apply_word_grammar_text_491;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5219,16 +5219,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009f004c) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_492) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f0040;
+                                                                                                                            text_4 = apply_word_grammar_text_493;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f0038;
+                                                                                                                        text_4 = apply_word_grammar_text_494;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5237,16 +5237,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009f0030) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_495) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f0028;
+                                                                                                                            text_4 = apply_word_grammar_text_496;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f0020;
+                                                                                                                        text_4 = apply_word_grammar_text_497;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5255,16 +5255,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009f0018) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_498) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009f000c;
+                                                                                                                            text_4 = apply_word_grammar_text_499;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009f0000;
+                                                                                                                        text_4 = apply_word_grammar_text_500;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5277,12 +5277,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009efff0;
+                                                                                                                            text_4 = apply_word_grammar_text_501;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009effe8;
+                                                                                                                        text_4 = apply_word_grammar_text_502;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5295,12 +5295,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009effd4;
+                                                                                                                            text_4 = apply_word_grammar_text_503;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009effcc;
+                                                                                                                        text_4 = apply_word_grammar_text_504;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5309,16 +5309,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009effc0) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_505) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009effb4;
+                                                                                                                            text_4 = apply_word_grammar_text_506;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009effa8;
+                                                                                                                        text_4 = apply_word_grammar_text_507;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5331,12 +5331,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009eff94;
+                                                                                                                            text_4 = apply_word_grammar_text_508;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009eff88;
+                                                                                                                        text_4 = apply_word_grammar_text_509;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5349,12 +5349,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009eff6c;
+                                                                                                                            text_4 = apply_word_grammar_text_510;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009eff60;
+                                                                                                                        text_4 = apply_word_grammar_text_511;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5367,12 +5367,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009eff44;
+                                                                                                                            text_4 = apply_word_grammar_text_512;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009eff38;
+                                                                                                                        text_4 = apply_word_grammar_text_513;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5385,12 +5385,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009eff24;
+                                                                                                                            text_4 = apply_word_grammar_text_514;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009eff1c;
+                                                                                                                        text_4 = apply_word_grammar_text_515;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5399,16 +5399,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009eff14) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_516) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009eff08;
+                                                                                                                            text_4 = apply_word_grammar_text_517;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009eff00;
+                                                                                                                        text_4 = apply_word_grammar_text_518;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5417,16 +5417,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009efef8) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_519) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009eff08;
+                                                                                                                            text_4 = apply_word_grammar_text_517;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009efef0;
+                                                                                                                        text_4 = apply_word_grammar_text_520;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5435,16 +5435,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009efee4) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_521) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009efed4;
+                                                                                                                            text_4 = apply_word_grammar_text_522;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009efec8;
+                                                                                                                        text_4 = apply_word_grammar_text_523;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5453,16 +5453,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 text_6 = frame.out_2;
                                                                                                                 goto go_on_26;
                                                                                                             }
-                                                                                                            if (strcmp((char *)prefix_form, g_009efebc) == 0) {
+                                                                                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_524) == 0) {
                                                                                                                 if (gender >= 0) {
                                                                                                                     if (gender > 3) {
                                                                                                                         if (gender == 4) {
-                                                                                                                            text_4 = g_009efeac;
+                                                                                                                            text_4 = apply_word_grammar_text_525;
                                                                                                                             text_5 = frame.out_2;
                                                                                                                             goto go_on_23;
                                                                                                                         }
                                                                                                                     } else {
-                                                                                                                        text_4 = g_009efea0;
+                                                                                                                        text_4 = apply_word_grammar_text_526;
                                                                                                                         text_5 = frame.out_2;
                                                                                                                         goto go_on_23;
                                                                                                                     }
@@ -5476,19 +5476,19 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 case 0:
                                                                                                                     break;
                                                                                                                 case 1:
-                                                                                                                    text_4 = g_009f038c;
+                                                                                                                    text_4 = apply_word_grammar_text_423;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 case 2:
-                                                                                                                    text_4 = g_009f036c;
+                                                                                                                    text_4 = apply_word_grammar_text_425;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 case 3:
-                                                                                                                    text_4 = g_009f037c;
+                                                                                                                    text_4 = apply_word_grammar_text_424;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 case 4:
-                                                                                                                    text_4 = g_009efe84;
+                                                                                                                    text_4 = apply_word_grammar_text_527;
                                                                                                                     text_5 = frame.out_2;
                                                                                                                     goto go_on_23;
                                                                                                                 default:
@@ -5501,76 +5501,76 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                                                 goto go_on_29;
                                                                                                             }
                                                                                                         }
-                                                                                                        text_4 = g_009efe94;
+                                                                                                        text_4 = apply_word_grammar_text_528;
                                                                                                         text_5 = frame.out_2;
                                                                                                         goto go_on_23;
                                                                                                     }
-                                                                                                    empty_text_7 = g_009f0310;
+                                                                                                    empty_text_7 = apply_word_grammar_text_529;
                                                                                                     text_6 = frame.out_2;
                                                                                                     goto go_on_26;
                                                                                                 otherwise_16:;
-                                                                                                    empty_text_7 = g_009f0308;
+                                                                                                    empty_text_7 = apply_word_grammar_text_530;
                                                                                                     text_6 = frame.out_2;
                                                                                                     goto go_on_26;
                                                                                                 }
                                                                                             }
-                                                                                            empty_text_7 = g_009f0550;
+                                                                                            empty_text_7 = apply_word_grammar_text_531;
                                                                                             text_6 = frame.out_2;
                                                                                             goto go_on_26;
                                                                                         otherwise_17:;
-                                                                                            empty_text_7 = g_009f0548;
+                                                                                            empty_text_7 = apply_word_grammar_text_532;
                                                                                             text_6 = frame.out_2;
                                                                                             goto go_on_26;
                                                                                         otherwise_18:;
-                                                                                            empty_text_7 = g_009f0544;
+                                                                                            empty_text_7 = apply_word_grammar_text_533;
                                                                                             text_6 = frame.out_2;
                                                                                             goto go_on_26;
                                                                                         }
                                                                                     go_on_15:;
-                                                                                        empty_text_7 = g_009f05a4;
+                                                                                        empty_text_7 = apply_word_grammar_text_534;
                                                                                         text_6 = frame.out_2;
                                                                                         goto go_on_26;
                                                                                     otherwise_19:;
-                                                                                        empty_text_7 = g_009f059c;
+                                                                                        empty_text_7 = apply_word_grammar_text_535;
                                                                                         text_6 = frame.out_2;
                                                                                         goto go_on_26;
                                                                                     }
                                                                                 go_on_16:;
-                                                                                    empty_text_7 = g_009f05b8;
+                                                                                    empty_text_7 = apply_word_grammar_text_536;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 otherwise_20:;
-                                                                                    empty_text_7 = g_009f05b0;
+                                                                                    empty_text_7 = apply_word_grammar_text_537;
                                                                                     text_6 = frame.out_2;
                                                                                     goto go_on_26;
                                                                                 }
-                                                                                empty_text_7 = g_009f05ec;
+                                                                                empty_text_7 = apply_word_grammar_text_538;
                                                                                 text_6 = frame.out_2;
                                                                                 goto go_on_26;
                                                                             otherwise_21:;
-                                                                                empty_text_7 = g_009f15d8;
+                                                                                empty_text_7 = apply_word_grammar_text_4;
                                                                                 text_6 = frame.out_2;
                                                                                 goto go_on_26;
                                                                             }
                                                                         go_on_17:;
-                                                                            empty_text_7 = g_009f05c4;
+                                                                            empty_text_7 = apply_word_grammar_text_539;
                                                                             text_6 = frame.out_2;
                                                                             goto go_on_26;
                                                                         }
                                                                     go_on_18:;
-                                                                        empty_text_7 = g_009f06f8;
+                                                                        empty_text_7 = apply_word_grammar_text_540;
                                                                         text_6 = frame.out_2;
                                                                         goto go_on_26;
                                                                     otherwise_22:;
-                                                                        empty_text_7 = g_009f06f0;
+                                                                        empty_text_7 = apply_word_grammar_text_541;
                                                                         text_6 = frame.out_2;
                                                                         goto go_on_26;
                                                                     otherwise_23:;
-                                                                        empty_text_7 = g_009f06e8;
+                                                                        empty_text_7 = apply_word_grammar_text_542;
                                                                         text_6 = frame.out_2;
                                                                         goto go_on_26;
                                                                     otherwise_24:;
-                                                                        empty_text_7 = g_009f06e0;
+                                                                        empty_text_7 = apply_word_grammar_text_543;
                                                                         text_6 = frame.out_2;
                                                                         goto go_on_26;
                                                                     }
@@ -5579,61 +5579,61 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 default:
                                                                     goto otherwise_33;
                                                                 case 0:
-                                                                    text_4 = g_009f073c;
+                                                                    text_4 = apply_word_grammar_text_342;
                                                                     text_5 = frame.out_2;
                                                                     goto go_on_23;
                                                                 case 2:
-                                                                    text_4 = g_009efe78;
+                                                                    text_4 = apply_word_grammar_text_544;
                                                                     text_5 = frame.out_2;
                                                                     goto go_on_23;
                                                                 case 1:
                                                                 case 3:
-                                                                    text_4 = g_009efe70;
+                                                                    text_4 = apply_word_grammar_text_545;
                                                                     text_5 = frame.out_2;
                                                                     goto go_on_23;
                                                                 case 4:
-                                                                    text_4 = g_009f065c;
+                                                                    text_4 = apply_word_grammar_text_366;
                                                                     text_5 = frame.out_2;
                                                                     goto go_on_23;
                                                                 }
                                                             }
                                                         go_on_19:;
-                                                            empty_text_7 = g_009f0578;
+                                                            empty_text_7 = apply_word_grammar_text_546;
                                                             text_6 = frame.out_2;
                                                             goto go_on_26;
                                                         }
                                                     go_on_20:;
-                                                        empty_text_7 = g_009f076c;
+                                                        empty_text_7 = apply_word_grammar_text_547;
                                                         text_6 = frame.out_2;
                                                         goto go_on_26;
                                                     otherwise_25:;
-                                                        empty_text_7 = g_009f0760;
+                                                        empty_text_7 = apply_word_grammar_text_548;
                                                         text_6 = frame.out_2;
                                                         goto go_on_26;
                                                     otherwise_26:;
-                                                        empty_text_7 = g_009f0754;
+                                                        empty_text_7 = apply_word_grammar_text_549;
                                                         text_6 = frame.out_2;
                                                         goto go_on_26;
                                                     }
                                                 go_on_21:;
-                                                    empty_text_7 = g_009f0784;
+                                                    empty_text_7 = apply_word_grammar_text_550;
                                                     text_6 = frame.out_2;
                                                     goto go_on_26;
                                                 otherwise_27:;
-                                                    empty_text_7 = g_009f077c;
+                                                    empty_text_7 = apply_word_grammar_text_551;
                                                     text_6 = frame.out_2;
                                                     goto go_on_26;
                                                 otherwise_28:;
-                                                    empty_text_7 = g_009f0734;
+                                                    empty_text_7 = apply_word_grammar_text_552;
                                                     text_6 = frame.out_2;
                                                     goto go_on_26;
                                                 otherwise_29:;
-                                                    empty_text_7 = g_009f0e14;
+                                                    empty_text_7 = apply_word_grammar_text_198;
                                                     text_6 = frame.out_2;
                                                     goto go_on_26;
                                                 }
                                             go_on_22:;
-                                                empty_text_7 = g_009f0794;
+                                                empty_text_7 = apply_word_grammar_text_553;
                                                 text_6 = frame.out_2;
                                                 goto go_on_26;
                                             }
@@ -5644,11 +5644,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         case 0:
                                             goto otherwise_34;
                                         case 1:
-                                            strcpy(frame.out_2, g_009f0578);
+                                            strcpy(frame.out_2, apply_word_grammar_text_546);
                                             goto go_on_29;
                                         case 2:
                                         case 4:
-                                            text_4 = g_009f07a8;
+                                            text_4 = apply_word_grammar_text_554;
                                             text_5 = frame.out_2;
                                             break;
                                         case 3:
@@ -5660,24 +5660,24 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         goto go_on_29;
                                     }
                                 go_on_24:;
-                                    empty_text_7 = g_009f07b8;
+                                    empty_text_7 = apply_word_grammar_text_555;
                                     text_6 = frame.out_2;
                                     goto go_on_26;
                                 otherwise_30:;
-                                    empty_text_7 = g_009f07a8;
+                                    empty_text_7 = apply_word_grammar_text_554;
                                     text_6 = frame.out_2;
                                     goto go_on_26;
                                 }
                             go_on_25:;
-                                empty_text_7 = g_009f07d4;
+                                empty_text_7 = apply_word_grammar_text_556;
                                 text_6 = frame.out_2;
                                 goto go_on_26;
                             otherwise_31:;
-                                empty_text_7 = g_009f07cc;
+                                empty_text_7 = apply_word_grammar_text_557;
                                 text_6 = frame.out_2;
                                 goto go_on_26;
                             otherwise_32:;
-                                empty_text_7 = g_009f07c4;
+                                empty_text_7 = apply_word_grammar_text_558;
                                 text_6 = frame.out_2;
                                 goto go_on_26;
                             otherwise_33:;
@@ -5700,63 +5700,63 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             go_on_28:;
                 frame.word_2[0] = value_25;
             go_on_29:;
-                if (strcmp((char *)suffix_form, g_009f058c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_559) == 0) {
                     value_18 = 1;
                     switch (value) {
                     case 0:
-                        value_19 = strlen(g_009efe64) + 1;
-                        text_3 = g_009efe64;
+                        string_size_4 = strlen(apply_word_grammar_text_560) + 1;
+                        text_3 = apply_word_grammar_text_560;
                         grammar_text_2 = grammar_text;
                         break;
                     case 1:
-                        value_19 = strlen(international_adjective) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)international_adjective, (value_19 >> 2) * 4);
-                        value_20 = (u32)international_adjective + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(international_adjective) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)international_adjective, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)international_adjective + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
-                        value_19 = strlen(g_009efe48) + 1;
-                        text_3 = g_009efe48;
+                        string_size_4 = strlen(apply_word_grammar_text_561) + 1;
+                        text_3 = apply_word_grammar_text_561;
                         grammar_text_2 = grammar_text;
                         break;
                     case 3:
-                        value_19 = strlen(asia_adjective) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)asia_adjective, (value_19 >> 2) * 4);
-                        value_20 = (u32)asia_adjective + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(asia_adjective) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)asia_adjective, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)asia_adjective + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
-                        value_19 = strlen(g_009efe2c) + 1;
-                        text_3 = g_009efe2c;
+                        string_size_4 = strlen(apply_word_grammar_text_562) + 1;
+                        text_3 = apply_word_grammar_text_562;
                         grammar_text_2 = grammar_text;
                         break;
                     case 5:
-                        value_19 = strlen(north_america_adjective) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)north_america_adjective, (value_19 >> 2) * 4);
-                        value_20 = (u32)north_america_adjective + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(north_america_adjective) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)north_america_adjective, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)north_america_adjective + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
-                        value_19 = strlen(g_009efe04) + 1;
-                        text_3 = g_009efe04;
+                        string_size_4 = strlen(apply_word_grammar_text_563) + 1;
+                        text_3 = apply_word_grammar_text_563;
                         grammar_text_2 = grammar_text;
                         break;
                     case 7:
-                        value_19 = strlen(oceania_adjective) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)oceania_adjective, (value_19 >> 2) * 4);
-                        value_20 = (u32)oceania_adjective + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(oceania_adjective) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)oceania_adjective, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)oceania_adjective + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
-                        value_19 = strlen(g_009efdf0) + 1;
-                        text_3 = g_009efdf0;
+                        string_size_4 = strlen(apply_word_grammar_text_564) + 1;
+                        text_3 = apply_word_grammar_text_564;
                         grammar_text_2 = grammar_text;
                         break;
                     case 9:
-                        value_19 = strlen(cup_word) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)cup_word, (value_19 >> 2) * 4);
-                        value_20 = (u32)cup_word + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(cup_word) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)cup_word, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)cup_word + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
@@ -5765,120 +5765,120 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_18 = 1;
                     switch (value) {
                     case 0:
-                        value_19 = strlen(g_009efdd4) + 1;
-                        text_3 = g_009efdd4;
+                        string_size_4 = strlen(apply_word_grammar_text_565) + 1;
+                        text_3 = apply_word_grammar_text_565;
                         grammar_text_2 = grammar_text;
                         break;
                     case 1:
-                        value_19 = strlen(international_matches) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)international_matches, (value_19 >> 2) * 4);
-                        value_20 = (u32)international_matches + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(international_matches) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)international_matches, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)international_matches + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
-                        value_19 = strlen(g_009efda8) + 1;
-                        text_3 = g_009efda8;
+                        string_size_4 = strlen(apply_word_grammar_text_566) + 1;
+                        text_3 = apply_word_grammar_text_566;
                         grammar_text_2 = grammar_text;
                         break;
                     case 3:
-                        value_19 = strlen(asia_matches) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)asia_matches, (value_19 >> 2) * 4);
-                        value_20 = (u32)asia_matches + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(asia_matches) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)asia_matches, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)asia_matches + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
-                        value_19 = strlen(g_009efd80) + 1;
-                        text_3 = g_009efd80;
+                        string_size_4 = strlen(apply_word_grammar_text_567) + 1;
+                        text_3 = apply_word_grammar_text_567;
                         grammar_text_2 = grammar_text;
                         break;
                     case 5:
-                        value_19 = strlen(north_america_matches) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)north_america_matches, (value_19 >> 2) * 4);
-                        value_20 = (u32)north_america_matches + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(north_america_matches) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)north_america_matches, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)north_america_matches + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
-                        value_19 = strlen(g_009efd4c) + 1;
-                        text_3 = g_009efd4c;
+                        string_size_4 = strlen(apply_word_grammar_text_568) + 1;
+                        text_3 = apply_word_grammar_text_568;
                         grammar_text_2 = grammar_text;
                         break;
                     case 7:
-                        value_19 = strlen(oceania_matches) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)oceania_matches, (value_19 >> 2) * 4);
-                        value_20 = (u32)oceania_matches + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(oceania_matches) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)oceania_matches, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)oceania_matches + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
-                        value_19 = strlen(g_009efd2c) + 1;
-                        text_3 = g_009efd2c;
+                        string_size_4 = strlen(apply_word_grammar_text_569) + 1;
+                        text_3 = apply_word_grammar_text_569;
                         grammar_text_2 = grammar_text;
                         break;
                     case 9:
-                        value_19 = strlen(cup_matches) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)cup_matches, (value_19 >> 2) * 4);
-                        value_20 = (u32)cup_matches + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(cup_matches) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)cup_matches, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)cup_matches + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
                     }
-                } else if (strcmp((char *)suffix_form, g_009efd1c) == 0) {
+                } else if (strcmp((char *)suffix_form, apply_word_grammar_text_570) == 0) {
                     value_18 = 1;
                     switch (value) {
                     case 0:
-                        value_19 = strlen(g_009efd08) + 1;
-                        text_3 = g_009efd08;
+                        string_size_4 = strlen(apply_word_grammar_text_571) + 1;
+                        text_3 = apply_word_grammar_text_571;
                         grammar_text_2 = grammar_text;
                         break;
                     case 1:
-                        value_19 = strlen(international_match) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)international_match, (value_19 >> 2) * 4);
-                        value_20 = (u32)international_match + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(international_match) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)international_match, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)international_match + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
-                        value_19 = strlen(g_009efcdc) + 1;
-                        text_3 = g_009efcdc;
+                        string_size_4 = strlen(apply_word_grammar_text_572) + 1;
+                        text_3 = apply_word_grammar_text_572;
                         grammar_text_2 = grammar_text;
                         break;
                     case 3:
-                        value_19 = strlen(asia_match) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)asia_match, (value_19 >> 2) * 4);
-                        value_20 = (u32)asia_match + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(asia_match) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)asia_match, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)asia_match + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
-                        value_19 = strlen(g_009efcb4) + 1;
-                        text_3 = g_009efcb4;
+                        string_size_4 = strlen(apply_word_grammar_text_573) + 1;
+                        text_3 = apply_word_grammar_text_573;
                         grammar_text_2 = grammar_text;
                         break;
                     case 5:
-                        value_19 = strlen(north_america_match) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)north_america_match, (value_19 >> 2) * 4);
-                        value_20 = (u32)north_america_match + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(north_america_match) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)north_america_match, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)north_america_match + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
-                        value_19 = strlen(g_009efc80) + 1;
-                        text_3 = g_009efc80;
+                        string_size_4 = strlen(apply_word_grammar_text_574) + 1;
+                        text_3 = apply_word_grammar_text_574;
                         grammar_text_2 = grammar_text;
                         break;
                     case 7:
-                        value_19 = strlen(oceania_match) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)oceania_match, (value_19 >> 2) * 4);
-                        value_20 = (u32)oceania_match + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(oceania_match) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)oceania_match, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)oceania_match + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
-                        value_19 = strlen(g_009efc60) + 1;
-                        text_3 = g_009efc60;
+                        string_size_4 = strlen(apply_word_grammar_text_575) + 1;
+                        text_3 = apply_word_grammar_text_575;
                         grammar_text_2 = grammar_text;
                         break;
                     case 9:
-                        value_19 = strlen(cup_match) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)cup_match, (value_19 >> 2) * 4);
-                        value_20 = (u32)cup_match + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(cup_match) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)cup_match, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)cup_match + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
@@ -5887,187 +5887,187 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_18 = 1;
                     switch (value) {
                     case 0:
-                        value_19 = strlen(g_009efc3c) + 1;
-                        text_3 = g_009efc3c;
+                        string_size_4 = strlen(apply_word_grammar_text_576) + 1;
+                        text_3 = apply_word_grammar_text_576;
                         grammar_text_2 = grammar_text;
                         break;
                     case 1:
-                        value_19 = strlen(international_competition) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)international_competition, (value_19 >> 2) * 4);
-                        value_20 = (u32)international_competition + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(international_competition) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)international_competition, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)international_competition + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
-                        value_19 = strlen(g_009efc08) + 1;
-                        text_3 = g_009efc08;
+                        string_size_4 = strlen(apply_word_grammar_text_577) + 1;
+                        text_3 = apply_word_grammar_text_577;
                         grammar_text_2 = grammar_text;
                         break;
                     case 3:
-                        value_19 = strlen(asia_competition) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)asia_competition, (value_19 >> 2) * 4);
-                        value_20 = (u32)asia_competition + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(asia_competition) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)asia_competition, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)asia_competition + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
-                        value_19 = strlen(g_009efbd4) + 1;
-                        text_3 = g_009efbd4;
+                        string_size_4 = strlen(apply_word_grammar_text_578) + 1;
+                        text_3 = apply_word_grammar_text_578;
                         grammar_text_2 = grammar_text;
                         break;
                     case 5:
-                        value_19 = strlen(north_america_competition) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)north_america_competition, (value_19 >> 2) * 4);
-                        value_20 = (u32)north_america_competition + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(north_america_competition) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)north_america_competition, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)north_america_competition + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
-                        value_19 = strlen(g_009efb94) + 1;
-                        text_3 = g_009efb94;
+                        string_size_4 = strlen(apply_word_grammar_text_579) + 1;
+                        text_3 = apply_word_grammar_text_579;
                         grammar_text_2 = grammar_text;
                         break;
                     case 7:
-                        value_19 = strlen(oceania_competition) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)oceania_competition, (value_19 >> 2) * 4);
-                        value_20 = (u32)oceania_competition + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(oceania_competition) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)oceania_competition, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)oceania_competition + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
-                        value_19 = strlen(g_009efb6c) + 1;
-                        text_3 = g_009efb6c;
+                        string_size_4 = strlen(apply_word_grammar_text_580) + 1;
+                        text_3 = apply_word_grammar_text_580;
                         grammar_text_2 = grammar_text;
                         break;
                     case 9:
-                        value_19 = strlen(cup_competition) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)cup_competition, (value_19 >> 2) * 4);
-                        value_20 = (u32)cup_competition + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(cup_competition) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)cup_competition, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)cup_competition + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
                     }
-                } else if (strcmp((char *)suffix_form, g_009efb58) == 0) {
+                } else if (strcmp((char *)suffix_form, apply_word_grammar_text_581) == 0) {
                     value_18 = 1;
                     switch (value) {
                     case 0:
-                        value_19 = strlen(g_009efb44) + 1;
-                        text_3 = g_009efb44;
+                        string_size_4 = strlen(apply_word_grammar_text_582) + 1;
+                        text_3 = apply_word_grammar_text_582;
                         grammar_text_2 = grammar_text;
                         break;
                     case 1:
-                        value_19 = strlen(international_games_dative) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)international_games_dative, (value_19 >> 2) * 4);
-                        value_20 = (u32)international_games_dative + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(international_games_dative) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)international_games_dative, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)international_games_dative + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
-                        value_19 = strlen(g_009efb14) + 1;
-                        text_3 = g_009efb14;
+                        string_size_4 = strlen(apply_word_grammar_text_583) + 1;
+                        text_3 = apply_word_grammar_text_583;
                         grammar_text_2 = grammar_text;
                         break;
                     case 3:
-                        value_19 = strlen(asia_games_dative) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)asia_games_dative, (value_19 >> 2) * 4);
-                        value_20 = (u32)asia_games_dative + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(asia_games_dative) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)asia_games_dative, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)asia_games_dative + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
-                        value_19 = strlen(g_009efae8) + 1;
-                        text_3 = g_009efae8;
+                        string_size_4 = strlen(apply_word_grammar_text_584) + 1;
+                        text_3 = apply_word_grammar_text_584;
                         grammar_text_2 = grammar_text;
                         break;
                     case 5:
-                        value_19 = strlen(north_america_games_dative) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)north_america_games_dative, (value_19 >> 2) * 4);
-                        value_20 = (u32)north_america_games_dative + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(north_america_games_dative) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)north_america_games_dative, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)north_america_games_dative + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
-                        value_19 = strlen(g_009efab0) + 1;
-                        text_3 = g_009efab0;
+                        string_size_4 = strlen(apply_word_grammar_text_585) + 1;
+                        text_3 = apply_word_grammar_text_585;
                         grammar_text_2 = grammar_text;
                         break;
                     case 7:
-                        value_19 = strlen(oceania_games_dative) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)oceania_games_dative, (value_19 >> 2) * 4);
-                        value_20 = (u32)oceania_games_dative + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(oceania_games_dative) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)oceania_games_dative, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)oceania_games_dative + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
-                        value_19 = strlen(g_009efa90) + 1;
-                        text_3 = g_009efa90;
+                        string_size_4 = strlen(apply_word_grammar_text_586) + 1;
+                        text_3 = apply_word_grammar_text_586;
                         grammar_text_2 = grammar_text;
                         break;
                     case 9:
-                        value_19 = strlen(cup_games_dative) + 1;
-                        memcpy((s32 *)grammar_text, (s32 *)cup_games_dative, (value_19 >> 2) * 4);
-                        value_20 = (u32)cup_games_dative + (value_19 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (value_19 >> 2) * 4;
+                        string_size_4 = strlen(cup_games_dative) + 1;
+                        memcpy((s32 *)grammar_text, (s32 *)cup_games_dative, (string_size_4 >> 2) * 4);
+                        value_20 = (u32)cup_games_dative + (string_size_4 >> 2) * 4;
+                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
                     }
                 } else {
-                    if (strcmp((char *)suffix_form, g_009f03f4) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_417) == 0) {
                         if (value >= 0) {
                             if (value > 3) {
                                 if (value == 4) {
-                                    empty_text_6 = g_009efa74;
+                                    empty_text_6 = apply_word_grammar_text_587;
                                     grammar_text_2 = frame.out;
                                     goto go_on_36;
                                 }
                             } else {
-                                empty_text_6 = g_009efa68;
+                                empty_text_6 = apply_word_grammar_text_588;
                                 grammar_text_2 = frame.out;
                                 goto go_on_36;
                             }
                         }
-                    } else if (strcmp((char *)suffix_form, g_009efa60) == 0) {
+                    } else if (strcmp((char *)suffix_form, apply_word_grammar_text_589) == 0) {
                         if (value >= 0) {
                             if (value > 3) {
                                 if (value == 4) {
-                                    empty_text_6 = g_009efa58;
+                                    empty_text_6 = apply_word_grammar_text_590;
                                     grammar_text_2 = frame.out;
                                     goto go_on_36;
                                 }
                             } else {
-                                empty_text_6 = g_009efa50;
+                                empty_text_6 = apply_word_grammar_text_591;
                                 grammar_text_2 = frame.out;
                                 goto go_on_36;
                             }
                         }
-                    } else if (strcmp((char *)suffix_form, g_009efa4c) == 0) {
+                    } else if (strcmp((char *)suffix_form, apply_word_grammar_text_592) == 0) {
                         if (value >= 0) {
                             if (value > 3) {
                                 if (value == 4) {
-                                    empty_text_6 = g_009efa44;
+                                    empty_text_6 = apply_word_grammar_text_593;
                                     grammar_text_2 = frame.out;
                                     goto go_on_36;
                                 }
                             } else {
-                                empty_text_6 = g_009efa3c;
+                                empty_text_6 = apply_word_grammar_text_594;
                                 grammar_text_2 = frame.out;
                                 goto go_on_36;
                             }
                         }
-                    } else if (strcmp((char *)suffix_form, g_009efa38) == 0) {
+                    } else if (strcmp((char *)suffix_form, apply_word_grammar_text_595) == 0) {
                         if (value >= 0) {
                             if (value > 3) {
                                 if (value == 4) {
-                                    empty_text_6 = g_009efa30;
+                                    empty_text_6 = apply_word_grammar_text_596;
                                     grammar_text_2 = frame.out;
                                     goto go_on_36;
                                 }
                             } else {
-                                empty_text_6 = g_009efa28;
+                                empty_text_6 = apply_word_grammar_text_597;
                                 grammar_text_2 = frame.out;
                                 goto go_on_36;
                             }
                         }
                     } else {
-                        if (strcmp((char *)suffix_form, g_009efa20) == 0) {
+                        if (strcmp((char *)suffix_form, apply_word_grammar_text_598) == 0) {
                             if (value >= 0) {
                                 if (value > 3) {
                                     if (value == 4) {
-                                        empty_text_6 = g_009efa18;
+                                        empty_text_6 = apply_word_grammar_text_599;
                                         grammar_text_2 = frame.out;
                                         goto go_on_36;
                                     }
@@ -6077,114 +6077,114 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 goto go_on_35;
                             }
                         } else {
-                            if (strcmp((char *)suffix_form, g_009efa10) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_600) == 0) {
                                 if (value >= 0) {
                                     if (value > 3) {
                                         if (value == 4) {
-                                            empty_text_6 = g_009efa08;
+                                            empty_text_6 = apply_word_grammar_text_601;
                                             grammar_text_2 = frame.out;
                                             goto go_on_36;
                                         }
                                     } else {
-                                        empty_text_6 = g_009efa00;
+                                        empty_text_6 = apply_word_grammar_text_602;
                                         grammar_text_2 = frame.out;
                                         goto go_on_36;
                                     }
                                 }
                                 goto go_on_35;
                             }
-                            if (strcmp((char *)suffix_form, g_009ef9f8) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_603) == 0) {
                                 if (value >= 0) {
                                     if (value > 3) {
                                         if (value == 4) {
-                                            empty_text_6 = g_009ef9ec;
+                                            empty_text_6 = apply_word_grammar_text_604;
                                             grammar_text_2 = frame.out;
                                             goto go_on_36;
                                         }
                                     } else {
-                                        empty_text_6 = g_009ef9e0;
+                                        empty_text_6 = apply_word_grammar_text_605;
                                         grammar_text_2 = frame.out;
                                         goto go_on_36;
                                     }
                                 }
                                 goto go_on_35;
                             }
-                            if (strcmp((char *)suffix_form, g_009ef9d8) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_606) == 0) {
                                 if (value >= 0) {
                                     if (value > 3) {
                                         if (value == 4) {
-                                            empty_text_6 = g_009ef9cc;
+                                            empty_text_6 = apply_word_grammar_text_607;
                                             grammar_text_2 = frame.out;
                                             goto go_on_36;
                                         }
                                     } else {
-                                        empty_text_6 = g_009ef9c4;
+                                        empty_text_6 = apply_word_grammar_text_608;
                                         grammar_text_2 = frame.out;
                                         goto go_on_36;
                                     }
                                 }
                                 goto go_on_35;
                             }
-                            if (strcmp((char *)suffix_form, g_009ef9b8) != 0) {
-                                if (strcmp((char *)suffix_form, g_009ef9ac) != 0) {
-                                    if (strcmp((char *)suffix_form, g_009ef9a0) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_609) != 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_610) != 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_611) == 0) {
                                         if (value >= 0) {
                                             if (value > 3) {
                                                 if (value == 4) {
-                                                    empty_text_6 = g_009ef994;
+                                                    empty_text_6 = apply_word_grammar_text_612;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 }
                                             } else {
-                                                empty_text_6 = g_009ef988;
+                                                empty_text_6 = apply_word_grammar_text_613;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             }
                                         }
                                         goto go_on_35;
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ef980) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_614) == 0) {
                                         if (value >= 0) {
                                             if (value > 3) {
                                                 if (value == 4) {
-                                                    empty_text_6 = g_009ef974;
+                                                    empty_text_6 = apply_word_grammar_text_615;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 }
                                             } else {
-                                                empty_text_6 = g_009ef96c;
+                                                empty_text_6 = apply_word_grammar_text_616;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             }
                                         }
                                         goto go_on_35;
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ef964) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_617) == 0) {
                                         if (value >= 0) {
                                             if (value > 3) {
                                                 if (value == 4) {
-                                                    empty_text_6 = g_009ef95c;
+                                                    empty_text_6 = apply_word_grammar_text_618;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 }
                                             } else {
-                                                empty_text_6 = g_009ef954;
+                                                empty_text_6 = apply_word_grammar_text_619;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             }
                                         }
                                         goto go_on_35;
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ef948) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_620) == 0) {
                                         if (value >= 0) {
                                             if (value > 3) {
                                                 if (value == 4) {
-                                                    empty_text_6 = g_009ef93c;
+                                                    empty_text_6 = apply_word_grammar_text_621;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 }
                                             } else {
-                                                empty_text_6 = g_009ef930;
+                                                empty_text_6 = apply_word_grammar_text_622;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             }
@@ -6231,24 +6231,24 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                             goto go_on_35;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ef920) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_623) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 3:
-                                            empty_text_6 = g_009ef910;
+                                            empty_text_6 = apply_word_grammar_text_624;
                                             grammar_text_2 = frame.out;
                                             goto go_on_36;
                                         case 2:
                                         case 4:
-                                            empty_text_6 = g_009ef900;
+                                            empty_text_6 = apply_word_grammar_text_625;
                                             grammar_text_2 = frame.out;
                                             goto go_on_36;
                                         default:
                                             goto go_on_35;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ef8f8) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_626) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
@@ -6261,194 +6261,194 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                             goto go_on_35;
                                         }
                                     } else {
-                                        if (strcmp((char *)suffix_form, g_009ef8e4) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_627) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef8d8;
+                                                empty_text_6 = apply_word_grammar_text_628;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef8cc;
+                                                empty_text_6 = apply_word_grammar_text_629;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef8c4) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_630) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef8bc;
+                                                empty_text_6 = apply_word_grammar_text_631;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef8b0;
+                                                empty_text_6 = apply_word_grammar_text_632;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef8a4) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_633) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef898;
+                                                empty_text_6 = apply_word_grammar_text_634;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef888;
+                                                empty_text_6 = apply_word_grammar_text_635;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef878) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_636) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef868;
+                                                empty_text_6 = apply_word_grammar_text_637;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef858;
+                                                empty_text_6 = apply_word_grammar_text_638;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef84c) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_639) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef840;
+                                                empty_text_6 = apply_word_grammar_text_640;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef834;
+                                                empty_text_6 = apply_word_grammar_text_641;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef828) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_642) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef81c;
+                                                empty_text_6 = apply_word_grammar_text_643;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef80c;
+                                                empty_text_6 = apply_word_grammar_text_644;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef804) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_645) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef7fc;
+                                                empty_text_6 = apply_word_grammar_text_646;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef7f4;
+                                                empty_text_6 = apply_word_grammar_text_647;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef7ec) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_648) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef7e4;
+                                                empty_text_6 = apply_word_grammar_text_649;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef7dc;
+                                                empty_text_6 = apply_word_grammar_text_650;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef7d8) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_651) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef7d0;
+                                                empty_text_6 = apply_word_grammar_text_652;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef7c8;
+                                                empty_text_6 = apply_word_grammar_text_653;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef7c0) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_654) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef7b8;
+                                                empty_text_6 = apply_word_grammar_text_655;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef7b0;
+                                                empty_text_6 = apply_word_grammar_text_656;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef7a8) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_657) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
                                             case 3:
-                                                empty_text_6 = g_009ef7a0;
+                                                empty_text_6 = apply_word_grammar_text_658;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             case 2:
                                             case 4:
-                                                empty_text_6 = g_009ef798;
+                                                empty_text_6 = apply_word_grammar_text_659;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             default:
                                                 goto go_on_35;
                                             }
                                         }
-                                        if (strcmp((char *)suffix_form, g_009ef790) == 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_660) == 0) {
                                             switch (value) {
                                             case 0:
                                             case 1:
@@ -6461,147 +6461,147 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 goto go_on_35;
                                             }
                                         } else {
-                                            if (strcmp((char *)suffix_form, g_009ef77c) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_661) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 3:
-                                                    empty_text_6 = g_009ef774;
+                                                    empty_text_6 = apply_word_grammar_text_662;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 2:
                                                 case 4:
-                                                    empty_text_6 = g_009ef76c;
+                                                    empty_text_6 = apply_word_grammar_text_663;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 default:
                                                     goto go_on_35;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ef768) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_664) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 3:
                                                 case 4:
-                                                    empty_text_6 = g_009ef768;
+                                                    empty_text_6 = apply_word_grammar_text_664;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 default:
                                                     goto go_on_35;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ef760) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_665) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 3:
-                                                    empty_text_6 = g_009ef758;
+                                                    empty_text_6 = apply_word_grammar_text_666;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 4:
-                                                    empty_text_6 = g_009ef74c;
+                                                    empty_text_6 = apply_word_grammar_text_667;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 default:
                                                     goto go_on_35;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ef740) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_668) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 3:
-                                                    empty_text_6 = g_009ef734;
+                                                    empty_text_6 = apply_word_grammar_text_669;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 4:
-                                                    empty_text_6 = g_009ef728;
+                                                    empty_text_6 = apply_word_grammar_text_670;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 default:
                                                     goto go_on_35;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ef720) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_671) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 3:
-                                                    empty_text_6 = g_009ef718;
+                                                    empty_text_6 = apply_word_grammar_text_672;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 4:
-                                                    empty_text_6 = g_009ef710;
+                                                    empty_text_6 = apply_word_grammar_text_673;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 default:
                                                     goto go_on_35;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ef704) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_674) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                     goto go_on_34;
                                                 case 1:
-                                                    empty_text_6 = g_009ef6f0;
+                                                    empty_text_6 = apply_word_grammar_text_675;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 3:
-                                                    empty_text_6 = g_009ef6e4;
+                                                    empty_text_6 = apply_word_grammar_text_676;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 2:
-                                                    empty_text_6 = g_009ef6d8;
+                                                    empty_text_6 = apply_word_grammar_text_677;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 4:
-                                                    empty_text_6 = g_009ef6cc;
+                                                    empty_text_6 = apply_word_grammar_text_678;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 default:
                                                     goto go_on_35;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ef6c4) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_679) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 3:
-                                                    empty_text_6 = g_009ef6bc;
+                                                    empty_text_6 = apply_word_grammar_text_680;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 4:
-                                                    empty_text_6 = g_009ef6b0;
+                                                    empty_text_6 = apply_word_grammar_text_681;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 default:
                                                     goto go_on_35;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ef6a8) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_682) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 3:
-                                                    empty_text_6 = g_009ef6a0;
+                                                    empty_text_6 = apply_word_grammar_text_683;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 case 4:
-                                                    empty_text_6 = g_009ef694;
+                                                    empty_text_6 = apply_word_grammar_text_684;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 default:
                                                     goto go_on_35;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ef68c) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_685) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
@@ -6614,58 +6614,58 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                     goto go_on_35;
                                                 }
                                             } else {
-                                                if (strcmp((char *)suffix_form, g_009ef67c) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_686) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 3:
-                                                        empty_text_6 = g_009ef674;
+                                                        empty_text_6 = apply_word_grammar_text_687;
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     case 4:
-                                                        empty_text_6 = g_009ef66c;
+                                                        empty_text_6 = apply_word_grammar_text_688;
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     default:
                                                         goto go_on_35;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ef664) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_689) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 3:
-                                                        empty_text_6 = g_009ef65c;
+                                                        empty_text_6 = apply_word_grammar_text_690;
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     case 4:
-                                                        empty_text_6 = g_009ef654;
+                                                        empty_text_6 = apply_word_grammar_text_691;
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     default:
                                                         goto go_on_35;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ef648) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_692) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 3:
-                                                        empty_text_6 = g_009ef63c;
+                                                        empty_text_6 = apply_word_grammar_text_693;
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     case 4:
-                                                        empty_text_6 = g_009ef62c;
+                                                        empty_text_6 = apply_word_grammar_text_694;
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     default:
                                                         goto go_on_35;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ef624) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_695) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
@@ -6678,92 +6678,92 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                         goto go_on_35;
                                                     }
                                                 } else {
-                                                    if (strcmp((char *)suffix_form, g_009ef614) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_696) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 3:
-                                                            empty_text_6 = g_009ef60c;
+                                                            empty_text_6 = apply_word_grammar_text_697;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         case 4:
-                                                            empty_text_6 = g_009ef604;
+                                                            empty_text_6 = apply_word_grammar_text_698;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         default:
                                                             goto go_on_35;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ef5f8) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_699) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 3:
-                                                            empty_text_6 = g_009ef5e8;
+                                                            empty_text_6 = apply_word_grammar_text_700;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         case 4:
-                                                            empty_text_6 = g_009ef5d8;
+                                                            empty_text_6 = apply_word_grammar_text_701;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         default:
                                                             goto go_on_35;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ef5d0) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_702) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 3:
-                                                            empty_text_6 = g_009ef5c8;
+                                                            empty_text_6 = apply_word_grammar_text_703;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         case 4:
-                                                            empty_text_6 = g_009ef5c0;
+                                                            empty_text_6 = apply_word_grammar_text_704;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         default:
                                                             goto go_on_35;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ef5b4) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_705) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 3:
-                                                            empty_text_6 = g_009ef5a8;
+                                                            empty_text_6 = apply_word_grammar_text_706;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         case 4:
-                                                            empty_text_6 = g_009ef59c;
+                                                            empty_text_6 = apply_word_grammar_text_707;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         default:
                                                             goto go_on_35;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ef58c) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_708) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 3:
-                                                            empty_text_6 = g_009ef57c;
+                                                            empty_text_6 = apply_word_grammar_text_709;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         case 4:
-                                                            empty_text_6 = g_009ef56c;
+                                                            empty_text_6 = apply_word_grammar_text_710;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         default:
                                                             goto go_on_35;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ef560) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_711) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
@@ -6776,58 +6776,58 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                             goto go_on_35;
                                                         }
                                                     } else {
-                                                        if (strcmp((char *)suffix_form, g_009ef548) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_712) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 3:
-                                                                empty_text_6 = g_009ef53c;
+                                                                empty_text_6 = apply_word_grammar_text_713;
                                                                 grammar_text_2 = frame.out;
                                                                 goto go_on_36;
                                                             case 4:
-                                                                empty_text_6 = g_009ef530;
+                                                                empty_text_6 = apply_word_grammar_text_714;
                                                                 grammar_text_2 = frame.out;
                                                                 goto go_on_36;
                                                             default:
                                                                 goto go_on_35;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ef528) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_715) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 3:
-                                                                empty_text_6 = g_009ef520;
+                                                                empty_text_6 = apply_word_grammar_text_716;
                                                                 grammar_text_2 = frame.out;
                                                                 goto go_on_36;
                                                             case 4:
-                                                                empty_text_6 = g_009ef518;
+                                                                empty_text_6 = apply_word_grammar_text_717;
                                                                 grammar_text_2 = frame.out;
                                                                 goto go_on_36;
                                                             default:
                                                                 goto go_on_35;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ef510) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_718) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 3:
-                                                                empty_text_6 = g_009ef504;
+                                                                empty_text_6 = apply_word_grammar_text_719;
                                                                 grammar_text_2 = frame.out;
                                                                 goto go_on_36;
                                                             case 4:
-                                                                empty_text_6 = g_009ef4f8;
+                                                                empty_text_6 = apply_word_grammar_text_720;
                                                                 grammar_text_2 = frame.out;
                                                                 goto go_on_36;
                                                             default:
                                                                 goto go_on_35;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ef4f0) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_721) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
@@ -6840,187 +6840,187 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 goto go_on_35;
                                                             }
                                                         } else {
-                                                            if (strcmp((char *)suffix_form, g_009ef4e0) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_722) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef4d8;
+                                                                    empty_text_6 = apply_word_grammar_text_723;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef4d0;
+                                                                    empty_text_6 = apply_word_grammar_text_724;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef4c4) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_725) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef4b8;
+                                                                    empty_text_6 = apply_word_grammar_text_726;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef4ac;
+                                                                    empty_text_6 = apply_word_grammar_text_727;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef4a4) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_728) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef49c;
+                                                                    empty_text_6 = apply_word_grammar_text_729;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef494;
+                                                                    empty_text_6 = apply_word_grammar_text_730;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef48c) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_731) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef484;
+                                                                    empty_text_6 = apply_word_grammar_text_732;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef47c;
+                                                                    empty_text_6 = apply_word_grammar_text_733;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef474) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_734) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef46c;
+                                                                    empty_text_6 = apply_word_grammar_text_735;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef460;
+                                                                    empty_text_6 = apply_word_grammar_text_736;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef458) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_737) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef450;
+                                                                    empty_text_6 = apply_word_grammar_text_738;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef444;
+                                                                    empty_text_6 = apply_word_grammar_text_739;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef43c) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_740) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef434;
+                                                                    empty_text_6 = apply_word_grammar_text_741;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef42c;
+                                                                    empty_text_6 = apply_word_grammar_text_742;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef424) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_743) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef41c;
+                                                                    empty_text_6 = apply_word_grammar_text_744;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef414;
+                                                                    empty_text_6 = apply_word_grammar_text_745;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef408) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_746) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef3fc;
+                                                                    empty_text_6 = apply_word_grammar_text_747;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef3f0;
+                                                                    empty_text_6 = apply_word_grammar_text_748;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef3d8) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_749) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef3bc;
+                                                                    empty_text_6 = apply_word_grammar_text_750;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef3a0;
+                                                                    empty_text_6 = apply_word_grammar_text_751;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
                                                                     goto go_on_35;
                                                                 }
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef38c) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_752) == 0) {
                                                                 switch (value) {
                                                                 case 0:
                                                                 case 1:
                                                                 case 2:
                                                                 case 3:
-                                                                    empty_text_6 = g_009ef378;
+                                                                    empty_text_6 = apply_word_grammar_text_753;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 case 4:
-                                                                    empty_text_6 = g_009ef360;
+                                                                    empty_text_6 = apply_word_grammar_text_754;
                                                                     grammar_text_2 = frame.out;
                                                                     goto go_on_36;
                                                                 default:
@@ -7031,28 +7031,28 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef358;
+                                                                            empty_text_6 = apply_word_grammar_text_755;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef350;
+                                                                        empty_text_6 = apply_word_grammar_text_756;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
                                                                 }
                                                                 goto go_on_35;
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef560) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_711) == 0) {
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef344;
+                                                                            empty_text_6 = apply_word_grammar_text_757;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef554;
+                                                                        empty_text_6 = apply_word_grammar_text_758;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
@@ -7063,28 +7063,28 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009f0174;
+                                                                            empty_text_6 = apply_word_grammar_text_469;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef338;
+                                                                        empty_text_6 = apply_word_grammar_text_759;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
                                                                 }
                                                                 goto go_on_35;
                                                             }
-                                                            if (strcmp((char *)suffix_form, g_009ef68c) == 0) {
+                                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_685) == 0) {
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef32c;
+                                                                            empty_text_6 = apply_word_grammar_text_760;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef684;
+                                                                        empty_text_6 = apply_word_grammar_text_761;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
@@ -7095,12 +7095,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef320;
+                                                                            empty_text_6 = apply_word_grammar_text_762;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef314;
+                                                                        empty_text_6 = apply_word_grammar_text_763;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
@@ -7111,12 +7111,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef308;
+                                                                            empty_text_6 = apply_word_grammar_text_764;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef2fc;
+                                                                        empty_text_6 = apply_word_grammar_text_765;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
@@ -7127,7 +7127,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef2f0;
+                                                                            empty_text_6 = apply_word_grammar_text_766;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
@@ -7143,12 +7143,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef2dc;
+                                                                            empty_text_6 = apply_word_grammar_text_767;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef2d4;
+                                                                        empty_text_6 = apply_word_grammar_text_768;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
@@ -7159,12 +7159,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef2cc;
+                                                                            empty_text_6 = apply_word_grammar_text_769;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef2c4;
+                                                                        empty_text_6 = apply_word_grammar_text_770;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
@@ -7175,12 +7175,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef2bc;
+                                                                            empty_text_6 = apply_word_grammar_text_771;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                     } else {
-                                                                        empty_text_6 = g_009ef2b4;
+                                                                        empty_text_6 = apply_word_grammar_text_772;
                                                                         grammar_text_2 = frame.out;
                                                                         goto go_on_36;
                                                                     }
@@ -7191,7 +7191,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (value >= 0) {
                                                                     if (value > 3) {
                                                                         if (value == 4) {
-                                                                            empty_text_6 = g_009ef2ac;
+                                                                            empty_text_6 = apply_word_grammar_text_773;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
@@ -7205,12 +7205,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     if (value >= 0) {
                                                                         if (value > 3) {
                                                                             if (value == 4) {
-                                                                                empty_text_6 = g_009ef2a0;
+                                                                                empty_text_6 = apply_word_grammar_text_774;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         } else {
-                                                                            empty_text_6 = g_009ef298;
+                                                                            empty_text_6 = apply_word_grammar_text_775;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
@@ -7221,12 +7221,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     if (value >= 0) {
                                                                         if (value > 3) {
                                                                             if (value == 4) {
-                                                                                empty_text_6 = g_009ef28c;
+                                                                                empty_text_6 = apply_word_grammar_text_776;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         } else {
-                                                                            empty_text_6 = g_009ef280;
+                                                                            empty_text_6 = apply_word_grammar_text_777;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
@@ -7237,12 +7237,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     if (value >= 0) {
                                                                         if (value > 3) {
                                                                             if (value == 4) {
-                                                                                empty_text_6 = g_009ef274;
+                                                                                empty_text_6 = apply_word_grammar_text_778;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         } else {
-                                                                            empty_text_6 = g_009ef26c;
+                                                                            empty_text_6 = apply_word_grammar_text_779;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
@@ -7253,12 +7253,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     if (value >= 0) {
                                                                         if (value > 3) {
                                                                             if (value == 4) {
-                                                                                empty_text_6 = g_009ef260;
+                                                                                empty_text_6 = apply_word_grammar_text_780;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         } else {
-                                                                            empty_text_6 = g_009ef258;
+                                                                            empty_text_6 = apply_word_grammar_text_781;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
@@ -7269,12 +7269,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     if (value >= 0) {
                                                                         if (value > 3) {
                                                                             if (value == 4) {
-                                                                                empty_text_6 = g_009ef250;
+                                                                                empty_text_6 = apply_word_grammar_text_782;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         } else {
-                                                                            empty_text_6 = g_009ef248;
+                                                                            empty_text_6 = apply_word_grammar_text_783;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
@@ -7285,7 +7285,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     if (value >= 0) {
                                                                         if (value > 3) {
                                                                             if (value == 4) {
-                                                                                empty_text_6 = g_009ef2ac;
+                                                                                empty_text_6 = apply_word_grammar_text_773;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7295,48 +7295,48 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         goto go_on_35;
                                                                     }
                                                                 } else {
-                                                                    if (strcmp((char *)suffix_form, g_009ef238) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_784) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef22c;
+                                                                                    empty_text_6 = apply_word_grammar_text_785;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef224;
+                                                                                empty_text_6 = apply_word_grammar_text_786;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009f03d0) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_420) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef218;
+                                                                                    empty_text_6 = apply_word_grammar_text_787;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef20c;
+                                                                                empty_text_6 = apply_word_grammar_text_788;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef624) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_695) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef204;
+                                                                                    empty_text_6 = apply_word_grammar_text_789;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef61c;
+                                                                                empty_text_6 = apply_word_grammar_text_790;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7347,28 +7347,28 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef1f8;
+                                                                                    empty_text_6 = apply_word_grammar_text_791;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef1f0;
+                                                                                empty_text_6 = apply_word_grammar_text_792;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef4f0) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_721) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef1e4;
+                                                                                    empty_text_6 = apply_word_grammar_text_793;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef4e8;
+                                                                                empty_text_6 = apply_word_grammar_text_794;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7379,12 +7379,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef1d8;
+                                                                                    empty_text_6 = apply_word_grammar_text_795;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef1cc;
+                                                                                empty_text_6 = apply_word_grammar_text_796;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7395,12 +7395,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef1c0;
+                                                                                    empty_text_6 = apply_word_grammar_text_797;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef1b8;
+                                                                                empty_text_6 = apply_word_grammar_text_798;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7411,39 +7411,39 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef1b0;
+                                                                                    empty_text_6 = apply_word_grammar_text_799;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef1a8;
+                                                                                empty_text_6 = apply_word_grammar_text_800;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef1a0) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_801) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef194;
+                                                                                    empty_text_6 = apply_word_grammar_text_802;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef18c;
+                                                                                empty_text_6 = apply_word_grammar_text_803;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef790) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_660) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef180;
+                                                                                    empty_text_6 = apply_word_grammar_text_804;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
@@ -7453,16 +7453,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef174) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_805) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef168;
+                                                                                    empty_text_6 = apply_word_grammar_text_806;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef15c;
+                                                                                empty_text_6 = apply_word_grammar_text_807;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7473,23 +7473,23 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef150;
+                                                                                    empty_text_6 = apply_word_grammar_text_808;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef144;
+                                                                                empty_text_6 = apply_word_grammar_text_809;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef8f8) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_626) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef13c;
+                                                                                    empty_text_6 = apply_word_grammar_text_810;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
@@ -7503,44 +7503,44 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef130;
+                                                                                    empty_text_6 = apply_word_grammar_text_811;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef128;
+                                                                                empty_text_6 = apply_word_grammar_text_812;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef110) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_813) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef0f0;
+                                                                                    empty_text_6 = apply_word_grammar_text_814;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef0d4;
+                                                                                empty_text_6 = apply_word_grammar_text_815;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef0ac) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_816) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef080;
+                                                                                    empty_text_6 = apply_word_grammar_text_817;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef058;
+                                                                                empty_text_6 = apply_word_grammar_text_818;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7551,12 +7551,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef048;
+                                                                                    empty_text_6 = apply_word_grammar_text_819;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009ef03c;
+                                                                                empty_text_6 = apply_word_grammar_text_820;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7565,74 +7565,74 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     }
                                                                     if (strcmp((char *)suffix_form, german_verb_undertook) == 0) {
                                                                         if (value >= 0 && (value <= 3 || value == 4)) {
-                                                                            empty_text_6 = g_009ef030;
+                                                                            empty_text_6 = apply_word_grammar_text_821;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009ef024) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_822) == 0) {
                                                                         switch (value) {
                                                                         case 0:
                                                                         case 3:
-                                                                            empty_text_6 = g_009ef018;
+                                                                            empty_text_6 = apply_word_grammar_text_823;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         case 2:
                                                                         case 4:
-                                                                            empty_text_6 = g_009ef024;
+                                                                            empty_text_6 = apply_word_grammar_text_822;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         case 1:
-                                                                            empty_text_6 = g_009ef00c;
+                                                                            empty_text_6 = apply_word_grammar_text_824;
                                                                             grammar_text_2 = frame.out;
                                                                             goto go_on_36;
                                                                         default:
                                                                             goto go_on_35;
                                                                         }
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009f02f8) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_437) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009ef004;
+                                                                                    empty_text_6 = apply_word_grammar_text_825;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009eeffc;
+                                                                                empty_text_6 = apply_word_grammar_text_826;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009f02dc) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_440) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009eeff0;
+                                                                                    empty_text_6 = apply_word_grammar_text_827;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009eefe4;
+                                                                                empty_text_6 = apply_word_grammar_text_828;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
                                                                         }
                                                                         goto go_on_35;
                                                                     }
-                                                                    if (strcmp((char *)suffix_form, g_009f02bc) == 0) {
+                                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_443) == 0) {
                                                                         if (value >= 0) {
                                                                             if (value > 3) {
                                                                                 if (value == 4) {
-                                                                                    empty_text_6 = g_009eefd8;
+                                                                                    empty_text_6 = apply_word_grammar_text_829;
                                                                                     grammar_text_2 = frame.out;
                                                                                     goto go_on_36;
                                                                                 }
                                                                             } else {
-                                                                                empty_text_6 = g_009eefcc;
+                                                                                empty_text_6 = apply_word_grammar_text_830;
                                                                                 grammar_text_2 = frame.out;
                                                                                 goto go_on_36;
                                                                             }
@@ -7643,59 +7643,59 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     goto go_on_38;
                                                                 }
                                                             }
-                                                            empty_text_6 = g_009ef240;
+                                                            empty_text_6 = apply_word_grammar_text_831;
                                                             grammar_text_2 = frame.out;
                                                             goto go_on_36;
                                                         }
                                                         ;
-                                                        empty_text_6 = g_009ef4e8;
+                                                        empty_text_6 = apply_word_grammar_text_794;
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     otherwise_35:;
-                                                        empty_text_6 = g_009ef1e4;
+                                                        empty_text_6 = apply_word_grammar_text_793;
                                                         grammar_text_2 = frame.out;
                                                         goto go_on_36;
                                                     }
-                                                    empty_text_6 = g_009ef554;
+                                                    empty_text_6 = apply_word_grammar_text_758;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 otherwise_36:;
-                                                    empty_text_6 = g_009ef344;
+                                                    empty_text_6 = apply_word_grammar_text_757;
                                                     grammar_text_2 = frame.out;
                                                     goto go_on_36;
                                                 }
                                                 ;
-                                                empty_text_6 = g_009ef61c;
+                                                empty_text_6 = apply_word_grammar_text_790;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             otherwise_37:;
-                                                empty_text_6 = g_009ef204;
+                                                empty_text_6 = apply_word_grammar_text_789;
                                                 grammar_text_2 = frame.out;
                                                 goto go_on_36;
                                             }
-                                            empty_text_6 = g_009ef684;
+                                            empty_text_6 = apply_word_grammar_text_761;
                                             grammar_text_2 = frame.out;
                                             goto go_on_36;
                                         otherwise_38:;
-                                            empty_text_6 = g_009ef32c;
+                                            empty_text_6 = apply_word_grammar_text_760;
                                             grammar_text_2 = frame.out;
                                             goto go_on_36;
                                         }
                                     go_on_32:;
-                                        empty_text_6 = g_009ef784;
+                                        empty_text_6 = apply_word_grammar_text_832;
                                         grammar_text_2 = frame.out;
                                         goto go_on_36;
                                     otherwise_39:;
-                                        empty_text_6 = g_009ef180;
+                                        empty_text_6 = apply_word_grammar_text_804;
                                         grammar_text_2 = frame.out;
                                         goto go_on_36;
                                     }
                                 go_on_33:;
-                                    empty_text_6 = g_009ef8f0;
+                                    empty_text_6 = apply_word_grammar_text_833;
                                     grammar_text_2 = frame.out;
                                     goto go_on_36;
                                 otherwise_40:;
-                                    empty_text_6 = g_009ef13c;
+                                    empty_text_6 = apply_word_grammar_text_810;
                                     grammar_text_2 = frame.out;
                                     goto go_on_36;
                                 }
@@ -7703,12 +7703,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             if (value >= 0) {
                                 if (value > 3) {
                                     if (value == 4) {
-                                        empty_text_6 = g_009eefc0;
+                                        empty_text_6 = apply_word_grammar_text_834;
                                         grammar_text_2 = frame.out;
                                         goto go_on_36;
                                     }
                                 } else {
-                                    empty_text_6 = g_009eefb4;
+                                    empty_text_6 = apply_word_grammar_text_835;
                                     grammar_text_2 = frame.out;
                                     goto go_on_36;
                                 }
@@ -7716,7 +7716,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             goto go_on_35;
                         }
                     go_on_34:;
-                        empty_text_6 = g_009ef6fc;
+                        empty_text_6 = apply_word_grammar_text_836;
                         grammar_text_2 = frame.out;
                         goto go_on_36;
                     }
@@ -7724,43 +7724,43 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     empty_text_6 = single_space_text;
                     grammar_text_2 = frame.out;
                 go_on_36:;
-                    value_19 = strlen(empty_text_6) + 1;
+                    string_size_4 = strlen(empty_text_6) + 1;
                     text_3 = empty_text_6;
                 }
-                memcpy((s32 *)grammar_text_2, (s32 *)text_3, (value_19 >> 2) * 4);
-                value_20 = (s32)text_3 + (value_19 >> 2) * 4;
-                value_21 = (s32)grammar_text_2 + (value_19 >> 2) * 4;
+                memcpy((s32 *)grammar_text_2, (s32 *)text_3, (string_size_4 >> 2) * 4);
+                value_20 = (s32)text_3 + (string_size_4 >> 2) * 4;
+                value_21 = (s32)grammar_text_2 + (string_size_4 >> 2) * 4;
             go_on_37:;
-                memcpy((s32 *)value_21, (s32 *)value_20, value_19 & 3);
+                memcpy((s32 *)value_21, (s32 *)value_20, string_size_4 & 3);
                 value_18 = 1;
             go_on_38:;
-                if (strcmp((char *)suffix_form, g_009f029c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_446) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eefa8;
+                                empty_text_2 = apply_word_grammar_text_837;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eefa0;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_838;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
                     goto otherwise_51;
                 }
-                if (strcmp((char *)suffix_form, g_009f027c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_449) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eef94;
+                                empty_text_2 = apply_word_grammar_text_839;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eef88;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_840;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7768,17 +7768,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009f0258) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_452) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eef7c;
+                                empty_text_2 = apply_word_grammar_text_841;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eef70;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_842;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7790,13 +7790,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef28c;
+                                empty_text_2 = apply_word_grammar_text_776;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef280;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_777;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7808,13 +7808,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef274;
+                                empty_text_2 = apply_word_grammar_text_778;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef26c;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_779;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7826,13 +7826,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef1f8;
+                                empty_text_2 = apply_word_grammar_text_791;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eef68;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_843;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7840,17 +7840,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009f01e0) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_461) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eef5c;
+                                empty_text_2 = apply_word_grammar_text_844;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eef50;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_845;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7858,17 +7858,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009f01bc) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_464) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eef44;
+                                empty_text_2 = apply_word_grammar_text_846;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eef38;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_847;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7880,13 +7880,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef358;
+                                empty_text_2 = apply_word_grammar_text_755;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef350;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_756;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7898,13 +7898,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eef2c;
+                                empty_text_2 = apply_word_grammar_text_848;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef338;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_759;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7916,13 +7916,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef308;
+                                empty_text_2 = apply_word_grammar_text_764;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef2fc;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_765;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7934,13 +7934,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef320;
+                                empty_text_2 = apply_word_grammar_text_762;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef314;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_763;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7952,13 +7952,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef2f0;
+                                empty_text_2 = apply_word_grammar_text_766;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
                             text = german_verb_tried_padded;
-                            value_6 = (u32)frame.out;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7970,13 +7970,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef2dc;
+                                empty_text_2 = apply_word_grammar_text_767;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef2d4;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_768;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -7988,13 +7988,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef2cc;
+                                empty_text_2 = apply_word_grammar_text_769;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef2c4;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_770;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8006,13 +8006,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef2bc;
+                                empty_text_2 = apply_word_grammar_text_771;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef2b4;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_772;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8024,13 +8024,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef2a0;
+                                empty_text_2 = apply_word_grammar_text_774;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef298;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_775;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8042,13 +8042,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eef20;
+                                empty_text_2 = apply_word_grammar_text_849;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef258;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_781;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8060,13 +8060,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef250;
+                                empty_text_2 = apply_word_grammar_text_782;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef248;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_783;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8078,13 +8078,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef1d8;
+                                empty_text_2 = apply_word_grammar_text_795;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef1cc;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_796;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8092,17 +8092,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009f0068) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_489) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eef14;
+                                empty_text_2 = apply_word_grammar_text_850;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eef0c;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_851;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8110,17 +8110,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009f004c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_492) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eef00;
+                                empty_text_2 = apply_word_grammar_text_852;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eeef8;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_853;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8128,17 +8128,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009f0030) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_495) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eeef0;
+                                empty_text_2 = apply_word_grammar_text_854;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eeee8;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_855;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8146,17 +8146,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009f0018) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_498) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eeedc;
+                                empty_text_2 = apply_word_grammar_text_856;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eeed0;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_857;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8168,13 +8168,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef1b0;
+                                empty_text_2 = apply_word_grammar_text_799;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef1a8;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_800;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8186,29 +8186,29 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef1c0;
+                                empty_text_2 = apply_word_grammar_text_797;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef1b8;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_798;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
                     goto otherwise_51;
                 }
-                if (strcmp((char *)suffix_form, g_009effc0) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_505) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eeec4;
+                                empty_text_2 = apply_word_grammar_text_858;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009eeeb8;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_859;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8218,13 +8218,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef150;
+                                empty_text_2 = apply_word_grammar_text_808;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef144;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_809;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8236,13 +8236,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef048;
+                                empty_text_2 = apply_word_grammar_text_819;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef03c;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_820;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8254,13 +8254,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009eeea8;
+                                empty_text_2 = apply_word_grammar_text_860;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef030;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_821;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8272,13 +8272,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
-                                empty_text_2 = g_009ef130;
+                                empty_text_2 = apply_word_grammar_text_811;
                                 value_5 = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
-                            text = g_009ef128;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_812;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     }
@@ -8286,11 +8286,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009eff14) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_516) == 0) {
                     if (value >= 0) {
                         if (value <= 3) {
-                            text = g_009eee94;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_861;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     } else {
@@ -8298,11 +8298,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     }
-                } else if (strcmp((char *)suffix_form, g_009efef8) == 0) {
+                } else if (strcmp((char *)suffix_form, apply_word_grammar_text_519) == 0) {
                     if (value >= 0) {
                         if (value <= 3) {
-                            text = g_009eee8c;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_862;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         }
                     } else {
@@ -8311,33 +8311,33 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         goto otherwise_53;
                     }
                 } else {
-                    if (strcmp((char *)suffix_form, g_009efee4) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_521) == 0) {
                         if (value >= 0) {
                             if (value > 3) {
                                 if (value == 4) {
-                                    empty_text_2 = g_009eee7c;
+                                    empty_text_2 = apply_word_grammar_text_863;
                                     value_5 = (u32)frame.out;
                                     goto otherwise_53;
                                 }
                             } else {
-                                text = g_009eee70;
-                                value_6 = (u32)frame.out;
+                                text = apply_word_grammar_text_864;
+                                out_9 = (u32)frame.out;
                                 goto otherwise_50;
                             }
                         }
                         goto otherwise_51;
                     }
-                    if (strcmp((char *)suffix_form, g_009efebc) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_524) == 0) {
                         if (value >= 0) {
                             if (value > 3) {
                                 if (value == 4) {
-                                    empty_text_2 = g_009eee60;
+                                    empty_text_2 = apply_word_grammar_text_865;
                                     value_5 = (u32)frame.out;
                                     goto otherwise_53;
                                 }
                             } else {
-                                text = g_009eee54;
-                                value_6 = (u32)frame.out;
+                                text = apply_word_grammar_text_866;
+                                out_9 = (u32)frame.out;
                                 goto otherwise_50;
                             }
                         }
@@ -8350,20 +8350,20 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 1:
-                            empty_text_2 = g_009eee44;
+                            empty_text_2 = apply_word_grammar_text_867;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 2:
-                            empty_text_2 = g_009eee34;
+                            empty_text_2 = apply_word_grammar_text_868;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
-                            empty_text_2 = g_009eee24;
+                            empty_text_2 = apply_word_grammar_text_869;
                             value_5 = (u32)frame.out;
                             goto otherwise_53;
                         case 4:
-                            text = g_009eee14;
-                            value_6 = (u32)frame.out;
+                            text = apply_word_grammar_text_870;
+                            out_9 = (u32)frame.out;
                             goto otherwise_50;
                         default:
                             goto otherwise_51;
@@ -8375,7 +8375,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_60;
                 }
                 if (value == 4) {
-                    empty_text_2 = g_009eee9c;
+                    empty_text_2 = apply_word_grammar_text_871;
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
@@ -8395,72 +8395,72 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         } while (value_17 != 0);
                     }
                 } else {
-                    if (strcmp((char *)prefix_form, g_009eee10) == 0) {
+                    if (strcmp((char *)prefix_form, apply_word_grammar_text_872) == 0) {
                         switch (gender) {
                         case 4:
-                            empty_text_5 = g_009eee0c;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_873;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 0:
-                            empty_text_5 = g_009eee08;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_874;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 1:
-                            empty_text_5 = g_009eee04;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_875;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 2:
-                            empty_text_5 = g_009eedfc;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_876;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 3:
-                            empty_text_5 = g_009eedf4;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_877;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         }
                     } else if (strcmp((char *)prefix_form, no_label) == 0) {
                         switch (gender) {
                         case 4:
-                            empty_text_5 = g_009eedf0;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_878;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 0:
-                            empty_text_5 = g_009eedec;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_879;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 1:
-                            empty_text_5 = g_009eede8;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_880;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 2:
-                            empty_text_5 = g_009eede0;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_881;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 3:
-                            empty_text_5 = g_009eedd8;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_882;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         }
                     } else {
-                        if (strcmp((char *)prefix_form, g_009eedd4) != 0) {
+                        if (strcmp((char *)prefix_form, apply_word_grammar_text_883) != 0) {
                             if (strcmp((char *)prefix_form, letter_a_suffix) != 0) {
-                                if (strcmp((char *)prefix_form, g_009eedd0) == 0) {
+                                if (strcmp((char *)prefix_form, apply_word_grammar_text_884) == 0) {
                                     switch (gender) {
                                     case 0:
-                                        empty_text_5 = g_009eedcc;
-                                        value_16 = (u32)frame.out_2;
+                                        empty_text_5 = apply_word_grammar_text_885;
+                                        out_6 = (u32)frame.out_2;
                                         goto go_on_41;
                                     case 1:
-                                        empty_text_5 = g_009f15c8;
-                                        value_16 = (u32)frame.out_2;
+                                        empty_text_5 = apply_word_grammar_text_8;
+                                        out_6 = (u32)frame.out_2;
                                         goto go_on_41;
                                     case 2:
-                                        empty_text_5 = g_009eedc8;
-                                        value_16 = (u32)frame.out_2;
+                                        empty_text_5 = apply_word_grammar_text_886;
+                                        out_6 = (u32)frame.out_2;
                                         goto go_on_41;
                                     case 3:
-                                        empty_text_5 = g_009eedc4;
-                                        value_16 = (u32)frame.out_2;
+                                        empty_text_5 = apply_word_grammar_text_887;
+                                        out_6 = (u32)frame.out_2;
                                         goto go_on_41;
                                     case 4:
                                         goto go_on_39;
@@ -8468,127 +8468,127 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         goto go_on_40;
                                     }
                                 }
-                                if (strcmp((char *)prefix_form, g_009eedc0) != 0) {
-                                    if (strcmp((char *)prefix_form, g_009eedbc) != 0) {
-                                        if (strcmp((char *)prefix_form, g_009eedb8) == 0) {
+                                if (strcmp((char *)prefix_form, apply_word_grammar_text_888) != 0) {
+                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_889) != 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_890) == 0) {
                                             switch (gender) {
                                             case 4:
-                                                empty_text_5 = g_009eedb4;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_891;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 0:
-                                                empty_text_5 = g_009eedb0;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_892;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 1:
-                                                empty_text_5 = g_009eedac;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_893;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 2:
-                                                empty_text_5 = g_009eeda4;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_894;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 3:
-                                                empty_text_5 = g_009f07cc;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_557;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             default:
                                                 goto go_on_40;
                                             }
                                         }
-                                        if (strcmp((char *)prefix_form, g_009eeda0) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_895) == 0) {
                                             switch (gender) {
                                             case 4:
-                                                empty_text_5 = g_009eed9c;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_896;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 0:
-                                                empty_text_5 = g_009eed98;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_897;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 1:
-                                                empty_text_5 = g_009eed94;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_898;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 2:
-                                                empty_text_5 = g_009eed8c;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_899;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 3:
-                                                empty_text_5 = g_009eed84;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_900;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             default:
                                                 goto go_on_40;
                                             }
                                         }
-                                        if (strcmp((char *)prefix_form, g_009eed80) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_901) == 0) {
                                             switch (gender) {
                                             case 4:
                                                 goto otherwise_41;
                                             case 0:
-                                                empty_text_5 = g_009eed7c;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_902;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 1:
-                                                empty_text_5 = g_009f1360;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_71;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 2:
-                                                empty_text_5 = g_009eed74;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_903;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 3:
-                                                empty_text_5 = g_009eed70;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_904;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             default:
                                                 goto go_on_40;
                                             }
                                         }
-                                        if (strcmp((char *)prefix_form, g_009eed68) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_905) == 0) {
                                             switch (gender) {
                                             case 4:
-                                                empty_text_5 = g_009eed60;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_906;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 0:
-                                                empty_text_5 = g_009eed58;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_907;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 1:
-                                                empty_text_5 = g_009eed50;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_908;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 2:
-                                                empty_text_5 = g_009eed48;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_909;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 3:
-                                                empty_text_5 = g_009eed40;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_910;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             default:
                                                 goto go_on_40;
                                             }
                                         }
-                                        if (strcmp((char *)prefix_form, g_009eed3c) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_911) == 0) {
                                             switch (gender) {
                                             case 0:
-                                                empty_text_5 = g_009eed38;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_912;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 1:
-                                                empty_text_5 = g_009eed30;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_913;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 2:
-                                                empty_text_5 = g_009eed28;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_914;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 3:
-                                                empty_text_5 = g_009eed20;
-                                                value_16 = (u32)frame.out_2;
+                                                empty_text_5 = apply_word_grammar_text_915;
+                                                out_6 = (u32)frame.out_2;
                                                 goto go_on_41;
                                             case 4:
                                                 goto go_on_39;
@@ -8596,36 +8596,36 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 goto go_on_40;
                                             }
                                         }
-                                        if (strcmp((char *)prefix_form, g_009eed1c) != 0) {
-                                            if (strcmp((char *)prefix_form, g_009eed18) != 0) {
-                                                if (strcmp((char *)prefix_form, g_009eed10) == 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_916) != 0) {
+                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_917) != 0) {
+                                                if (strcmp((char *)prefix_form, apply_word_grammar_text_918) == 0) {
                                                     switch (gender) {
                                                     case 3:
                                                     case 4:
-                                                        empty_text_5 = g_009eed08;
-                                                        value_16 = (u32)frame.out_2;
+                                                        empty_text_5 = apply_word_grammar_text_919;
+                                                        out_6 = (u32)frame.out_2;
                                                         goto go_on_41;
                                                     case 0:
-                                                        empty_text_5 = g_009eed00;
-                                                        value_16 = (u32)frame.out_2;
+                                                        empty_text_5 = apply_word_grammar_text_920;
+                                                        out_6 = (u32)frame.out_2;
                                                         goto go_on_41;
                                                     case 1:
-                                                        empty_text_5 = g_009eecf8;
-                                                        value_16 = (u32)frame.out_2;
+                                                        empty_text_5 = apply_word_grammar_text_921;
+                                                        out_6 = (u32)frame.out_2;
                                                         goto go_on_41;
                                                     case 2:
-                                                        empty_text_5 = g_009eecf0;
-                                                        value_16 = (u32)frame.out_2;
+                                                        empty_text_5 = apply_word_grammar_text_922;
+                                                        out_6 = (u32)frame.out_2;
                                                         goto go_on_41;
                                                     default:
                                                         goto go_on_40;
                                                     }
                                                 }
                                                 if (*(s8 *)prefix_form != 0) {
-                                                    value_13 = strlen(empty_text) + 1;
-                                                    memcpy((s32 *)prefix_form, (s32 *)empty_text, (value_13 >> 2) * 4);
-                                                    value_14 = (u32)empty_text + (value_13 >> 2) * 4;
-                                                    value_15 = prefix_form + (value_13 >> 2) * 4;
+                                                    string_size_3 = strlen(empty_text) + 1;
+                                                    memcpy((s32 *)prefix_form, (s32 *)empty_text, (string_size_3 >> 2) * 4);
+                                                    value_14 = (u32)empty_text + (string_size_3 >> 2) * 4;
+                                                    value_15 = prefix_form + (string_size_3 >> 2) * 4;
                                                     goto go_on_42;
                                                 }
                                                 goto go_on_43;
@@ -8633,20 +8633,20 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         }
                                         switch (gender) {
                                         case 0:
-                                            empty_text_5 = g_009eecec;
-                                            value_16 = (u32)frame.out_2;
+                                            empty_text_5 = apply_word_grammar_text_923;
+                                            out_6 = (u32)frame.out_2;
                                             goto go_on_41;
                                         case 1:
-                                            empty_text_5 = g_009eece4;
-                                            value_16 = (u32)frame.out_2;
+                                            empty_text_5 = apply_word_grammar_text_924;
+                                            out_6 = (u32)frame.out_2;
                                             goto go_on_41;
                                         case 2:
-                                            empty_text_5 = g_009eecdc;
-                                            value_16 = (u32)frame.out_2;
+                                            empty_text_5 = apply_word_grammar_text_925;
+                                            out_6 = (u32)frame.out_2;
                                             goto go_on_41;
                                         case 3:
-                                            empty_text_5 = g_009eecd4;
-                                            value_16 = (u32)frame.out_2;
+                                            empty_text_5 = apply_word_grammar_text_926;
+                                            out_6 = (u32)frame.out_2;
                                             goto go_on_41;
                                         case 4:
                                             goto go_on_39;
@@ -8658,23 +8658,23 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 switch (gender) {
                                 case 4:
                                     empty_text_5 = preposition_de_padded;
-                                    value_16 = (u32)frame.out_2;
+                                    out_6 = (u32)frame.out_2;
                                     goto go_on_41;
                                 case 0:
-                                    empty_text_5 = g_009eecd0;
-                                    value_16 = (u32)frame.out_2;
+                                    empty_text_5 = apply_word_grammar_text_927;
+                                    out_6 = (u32)frame.out_2;
                                     goto go_on_41;
                                 case 1:
-                                    empty_text_5 = g_009f0e58;
-                                    value_16 = (u32)frame.out_2;
+                                    empty_text_5 = apply_word_grammar_text_189;
+                                    out_6 = (u32)frame.out_2;
                                     goto go_on_41;
                                 case 2:
-                                    empty_text_5 = g_009eecc8;
-                                    value_16 = (u32)frame.out_2;
+                                    empty_text_5 = apply_word_grammar_text_928;
+                                    out_6 = (u32)frame.out_2;
                                     goto go_on_41;
                                 case 3:
                                     empty_text_5 = german_article;
-                                    value_16 = (u32)frame.out_2;
+                                    out_6 = (u32)frame.out_2;
                                     goto go_on_41;
                                 case 100:
                                     frame.out_2[0] = 0;
@@ -8686,8 +8686,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                         goto otherwise_42;
                     otherwise_41:;
-                        empty_text_5 = g_009f15d4;
-                        value_16 = (u32)frame.out_2;
+                        empty_text_5 = apply_word_grammar_text_5;
+                        out_6 = (u32)frame.out_2;
                         goto go_on_41;
                     otherwise_42:;
                         switch (gender) {
@@ -8696,35 +8696,35 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         case 4:
                             break;
                         case 0:
-                            empty_text_5 = g_009eecc4;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_929;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 2:
-                            empty_text_5 = g_009eecc0;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_930;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         case 3:
-                            empty_text_5 = g_009eecbc;
-                            value_16 = (u32)frame.out_2;
+                            empty_text_5 = apply_word_grammar_text_931;
+                            out_6 = (u32)frame.out_2;
                             goto go_on_41;
                         default:
                             goto go_on_40;
                         }
                     go_on_39:;
                         empty_text_5 = empty_text;
-                        value_16 = (u32)frame.out_2;
+                        out_6 = (u32)frame.out_2;
                         goto go_on_41;
                     }
                 go_on_40:;
                     empty_text_5 = single_space_text;
-                    value_16 = (u32)frame.out_2;
+                    out_6 = (u32)frame.out_2;
                 go_on_41:;
-                    value_13 = strlen(empty_text_5) + 1;
-                    memcpy((s32 *)value_16, (s32 *)empty_text_5, (value_13 >> 2) * 4);
-                    value_14 = (s32)empty_text_5 + (value_13 >> 2) * 4;
-                    value_15 = value_16 + (value_13 >> 2) * 4;
+                    string_size_3 = strlen(empty_text_5) + 1;
+                    memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
+                    value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                    value_15 = out_6 + (string_size_3 >> 2) * 4;
                 go_on_42:;
-                    memcpy((s32 *)value_15, (s32 *)value_14, value_13 & 3);
+                    memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
                 }
             go_on_43:;
                 if (strcmp((char *)suffix_form, letter_s_suffix) == 0) {
@@ -8732,185 +8732,185 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     value_5 = (u32)frame.out;
                     goto otherwise_53;
                 }
-                if (strcmp((char *)suffix_form, g_009eecb0) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_932) == 0) {
                     switch (value) {
                     case 0:
                     case 4:
-                        empty_text_2 = g_009eeca4;
+                        empty_text_2 = apply_word_grammar_text_933;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
-                        empty_text_2 = g_009eec98;
+                        empty_text_2 = apply_word_grammar_text_934;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eec8c;
+                        empty_text_2 = apply_word_grammar_text_935;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        text = g_009eec80;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_936;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eec74) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_937) == 0) {
                     switch (value) {
                     case 0:
                     case 4:
-                        empty_text_2 = g_009eec68;
+                        empty_text_2 = apply_word_grammar_text_938;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
-                        empty_text_2 = g_009eec5c;
+                        empty_text_2 = apply_word_grammar_text_939;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eec50;
+                        empty_text_2 = apply_word_grammar_text_940;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        text = g_009eec44;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_941;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eec34) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_942) == 0) {
                     switch (value) {
                     case 0:
                     case 4:
-                        empty_text_2 = g_009eec24;
+                        empty_text_2 = apply_word_grammar_text_943;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
-                        empty_text_2 = g_009eec14;
+                        empty_text_2 = apply_word_grammar_text_944;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eec00;
+                        empty_text_2 = apply_word_grammar_text_945;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        text = g_009eebec;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_946;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eebdc) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_947) == 0) {
                     switch (value) {
                     case 0:
                     case 4:
-                        empty_text_2 = g_009eebcc;
+                        empty_text_2 = apply_word_grammar_text_948;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
-                        empty_text_2 = g_009eebbc;
+                        empty_text_2 = apply_word_grammar_text_949;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eebac;
+                        empty_text_2 = apply_word_grammar_text_950;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        text = g_009eeb9c;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_951;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eeb90) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_952) == 0) {
                     switch (value) {
                     case 0:
                     case 4:
-                        empty_text_2 = g_009eeb84;
+                        empty_text_2 = apply_word_grammar_text_953;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
-                        empty_text_2 = g_009eeb78;
+                        empty_text_2 = apply_word_grammar_text_954;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eeb6c;
+                        empty_text_2 = apply_word_grammar_text_955;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        text = g_009eeb60;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_956;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eeb4c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_957) == 0) {
                     switch (value) {
                     case 0:
                     case 4:
-                        empty_text_2 = g_009eeb38;
+                        empty_text_2 = apply_word_grammar_text_958;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
-                        empty_text_2 = g_009eeb24;
+                        empty_text_2 = apply_word_grammar_text_959;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eeb0c;
+                        empty_text_2 = apply_word_grammar_text_960;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        text = g_009eeaf4;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_961;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eeae4) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_962) == 0) {
                     switch (value) {
                     case 0:
                     case 4:
-                        empty_text_2 = g_009eead4;
+                        empty_text_2 = apply_word_grammar_text_963;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
-                        empty_text_2 = g_009eeac4;
+                        empty_text_2 = apply_word_grammar_text_964;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eeab0;
+                        empty_text_2 = apply_word_grammar_text_965;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        text = g_009eea9c;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_966;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eea88) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_967) == 0) {
                     switch (value) {
                     case 0:
                     case 4:
-                        empty_text_2 = g_009eea74;
+                        empty_text_2 = apply_word_grammar_text_968;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
-                        empty_text_2 = g_009eea60;
+                        empty_text_2 = apply_word_grammar_text_969;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eea4c;
+                        empty_text_2 = apply_word_grammar_text_970;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        text = g_009eea38;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_971;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
@@ -8933,119 +8933,119 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         } while (value_12 != 0);
                     }
                 } else {
-                    if (strcmp((char *)prefix_form, g_009eea34) != 0) {
-                        if (strcmp((char *)prefix_form, g_009eea30) != 0) {
-                            if (strcmp((char *)prefix_form, g_009eea2c) != 0) {
+                    if (strcmp((char *)prefix_form, apply_word_grammar_text_972) != 0) {
+                        if (strcmp((char *)prefix_form, apply_word_grammar_text_973) != 0) {
+                            if (strcmp((char *)prefix_form, apply_word_grammar_text_974) != 0) {
                                 if (strcmp((char *)prefix_form, article_la_bare) != 0) {
-                                    if (strcmp((char *)prefix_form, g_009eea28) != 0) {
-                                        if (strcmp((char *)prefix_form, g_009f145c) != 0) {
-                                            if (strcmp((char *)prefix_form, g_009eea24) == 0) {
+                                    if (strcmp((char *)prefix_form, apply_word_grammar_text_975) != 0) {
+                                        if (strcmp((char *)prefix_form, apply_word_grammar_text_43) != 0) {
+                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_976) == 0) {
                                                 switch (gender) {
                                                 case 0:
                                                 case 5:
-                                                    empty_text_4 = g_009eed9c;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_896;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 1:
-                                                    empty_text_4 = g_009eea1c;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_977;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 2:
-                                                    empty_text_4 = g_009eea14;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_978;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 3:
-                                                    empty_text_4 = g_009eea0c;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_979;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 4:
-                                                    empty_text_4 = g_009eea04;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_980;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 default:
                                                     goto otherwise_43;
                                                 }
                                             }
-                                            if (strcmp((char *)prefix_form, g_009eea00) == 0) {
+                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_981) == 0) {
                                                 switch (gender) {
                                                 case 0:
                                                 case 5:
-                                                    empty_text_4 = g_009f15d4;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_5;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 1:
-                                                    empty_text_4 = g_009f0cec;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_237;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 2:
-                                                    empty_text_4 = g_009ee9f8;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_982;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 3:
-                                                    empty_text_4 = g_009ee9f0;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_983;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 4:
-                                                    empty_text_4 = g_009ee9e8;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_984;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 default:
                                                     goto otherwise_43;
                                                 }
                                             }
-                                            if (strcmp((char *)prefix_form, g_009ee9e4) == 0) {
+                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_985) == 0) {
                                                 switch (gender) {
                                                 case 0:
                                                 case 1:
                                                 case 5:
-                                                    empty_text_4 = g_009f0d20;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_228;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 2:
-                                                    empty_text_4 = g_009f0d10;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_230;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 3:
-                                                    empty_text_4 = g_009ee9dc;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_986;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 4:
-                                                    empty_text_4 = g_009ee9d4;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_987;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 default:
                                                     goto otherwise_43;
                                                 }
                                             }
-                                            if (strcmp((char *)prefix_form, g_009ee9d0) == 0) {
+                                            if (strcmp((char *)prefix_form, apply_word_grammar_text_988) == 0) {
                                                 switch (gender) {
                                                 case 0:
                                                 case 1:
                                                 case 5:
-                                                    empty_text_4 = g_009f0d04;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_233;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 2:
-                                                    empty_text_4 = g_009f0cf4;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_235;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 3:
-                                                    empty_text_4 = g_009ee9c8;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_989;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 case 4:
-                                                    empty_text_4 = g_009ee9c0;
-                                                    value_11 = (u32)frame.out_2;
+                                                    empty_text_4 = apply_word_grammar_text_990;
+                                                    out_5 = (u32)frame.out_2;
                                                     goto go_on_45;
                                                 default:
                                                     goto otherwise_43;
                                                 }
                                             }
                                             if (*(s8 *)prefix_form != 0) {
-                                                value_8 = strlen(empty_text) + 1;
-                                                memcpy((s32 *)prefix_form, (s32 *)empty_text, (value_8 >> 2) * 4);
-                                                value_9 = (u32)empty_text + (value_8 >> 2) * 4;
-                                                value_10 = prefix_form + (value_8 >> 2) * 4;
+                                                string_size_2 = strlen(empty_text) + 1;
+                                                memcpy((s32 *)prefix_form, (s32 *)empty_text, (string_size_2 >> 2) * 4);
+                                                value_9 = (u32)empty_text + (string_size_2 >> 2) * 4;
+                                                value_10 = prefix_form + (string_size_2 >> 2) * 4;
                                                 goto go_on_46;
                                             }
                                             goto go_on_47;
@@ -9055,23 +9055,23 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                     case 0:
                                     case 5:
                                         empty_text_4 = preposition_de_padded;
-                                        value_11 = (u32)frame.out_2;
+                                        out_5 = (u32)frame.out_2;
                                         goto go_on_45;
                                     case 1:
-                                        empty_text_4 = g_009f0cb4;
-                                        value_11 = (u32)frame.out_2;
+                                        empty_text_4 = apply_word_grammar_text_245;
+                                        out_5 = (u32)frame.out_2;
                                         goto go_on_45;
                                     case 2:
-                                        empty_text_4 = g_009f1454;
-                                        value_11 = (u32)frame.out_2;
+                                        empty_text_4 = apply_word_grammar_text_44;
+                                        out_5 = (u32)frame.out_2;
                                         goto go_on_45;
                                     case 3:
-                                        empty_text_4 = g_009ee9b8;
-                                        value_11 = (u32)frame.out_2;
+                                        empty_text_4 = apply_word_grammar_text_991;
+                                        out_5 = (u32)frame.out_2;
                                         goto go_on_45;
                                     case 4:
-                                        empty_text_4 = g_009ee9b0;
-                                        value_11 = (u32)frame.out_2;
+                                        empty_text_4 = apply_word_grammar_text_992;
+                                        out_5 = (u32)frame.out_2;
                                         goto go_on_45;
                                     case 100:
                                         goto go_on_44;
@@ -9082,20 +9082,20 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             }
                             switch (gender) {
                             case 1:
-                                empty_text_4 = g_009ee9ac;
-                                value_11 = (u32)frame.out_2;
+                                empty_text_4 = apply_word_grammar_text_993;
+                                out_5 = (u32)frame.out_2;
                                 goto go_on_45;
                             case 2:
                                 empty_text_4 = article_la_padded;
-                                value_11 = (u32)frame.out_2;
+                                out_5 = (u32)frame.out_2;
                                 goto go_on_45;
                             case 3:
-                                empty_text_4 = g_009ee9a4;
-                                value_11 = (u32)frame.out_2;
+                                empty_text_4 = apply_word_grammar_text_994;
+                                out_5 = (u32)frame.out_2;
                                 goto go_on_45;
                             case 4:
-                                empty_text_4 = g_009ee99c;
-                                value_11 = (u32)frame.out_2;
+                                empty_text_4 = apply_word_grammar_text_995;
+                                out_5 = (u32)frame.out_2;
                                 goto go_on_45;
                             case 0:
                             case 5:
@@ -9110,121 +9110,121 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 5:
                         break;
                     case 1:
-                        empty_text_4 = g_009ee998;
-                        value_11 = (u32)frame.out_2;
+                        empty_text_4 = apply_word_grammar_text_996;
+                        out_5 = (u32)frame.out_2;
                         goto go_on_45;
                     case 2:
                         empty_text_4 = article_la_capital_padded;
-                        value_11 = (u32)frame.out_2;
+                        out_5 = (u32)frame.out_2;
                         goto go_on_45;
                     case 3:
-                        empty_text_4 = g_009ee990;
-                        value_11 = (u32)frame.out_2;
+                        empty_text_4 = apply_word_grammar_text_997;
+                        out_5 = (u32)frame.out_2;
                         goto go_on_45;
                     case 4:
-                        empty_text_4 = g_009ee988;
-                        value_11 = (u32)frame.out_2;
+                        empty_text_4 = apply_word_grammar_text_998;
+                        out_5 = (u32)frame.out_2;
                         goto go_on_45;
                     default:
                         goto otherwise_43;
                     }
                 go_on_44:;
                     empty_text_4 = empty_text;
-                    value_11 = (u32)frame.out_2;
+                    out_5 = (u32)frame.out_2;
                     goto go_on_45;
                 otherwise_43:;
                     empty_text_4 = single_space_text;
-                    value_11 = (u32)frame.out_2;
+                    out_5 = (u32)frame.out_2;
                 go_on_45:;
-                    value_8 = strlen(empty_text_4) + 1;
-                    memcpy((s32 *)value_11, (s32 *)empty_text_4, (value_8 >> 2) * 4);
-                    value_9 = (s32)empty_text_4 + (value_8 >> 2) * 4;
-                    value_10 = value_11 + (value_8 >> 2) * 4;
+                    string_size_2 = strlen(empty_text_4) + 1;
+                    memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
+                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                    value_10 = out_5 + (string_size_2 >> 2) * 4;
                 go_on_46:;
-                    memcpy((s32 *)value_10, (s32 *)value_9, value_8 & 3);
+                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
                 }
             go_on_47:;
                 if (strcmp((char *)suffix_form, letter_s_suffix) == 0) {
                     empty_text_3 = empty_text;
                     text_2 = frame.out;
                 } else {
-                    if (strcmp((char *)suffix_form, g_009ee974) == 0) {
+                    if (strcmp((char *)suffix_form, apply_word_grammar_text_999) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
                         case 5:
-                            empty_text_3 = g_009ee960;
+                            empty_text_3 = apply_word_grammar_text_1000;
                             text_2 = frame.out;
                             goto go_on_51;
                         case 3:
                         case 4:
-                            empty_text_3 = g_009ee94c;
+                            empty_text_3 = apply_word_grammar_text_1001;
                             text_2 = frame.out;
                             goto go_on_51;
                         }
-                    } else if (strcmp((char *)suffix_form, g_009ee93c) == 0) {
+                    } else if (strcmp((char *)suffix_form, apply_word_grammar_text_1002) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
                         case 5:
-                            empty_text_3 = g_009ee92c;
+                            empty_text_3 = apply_word_grammar_text_1003;
                             text_2 = frame.out;
                             goto go_on_51;
                         case 3:
                         case 4:
-                            empty_text_3 = g_009ee91c;
+                            empty_text_3 = apply_word_grammar_text_1004;
                             text_2 = frame.out;
                             goto go_on_51;
                         }
-                    } else if (strcmp((char *)suffix_form, g_009ee914) == 0) {
+                    } else if (strcmp((char *)suffix_form, apply_word_grammar_text_1005) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
                         case 5:
-                            empty_text_3 = g_009ee90c;
+                            empty_text_3 = apply_word_grammar_text_1006;
                             text_2 = frame.out;
                             goto go_on_51;
                         case 3:
                         case 4:
-                            empty_text_3 = g_009ee904;
+                            empty_text_3 = apply_word_grammar_text_1007;
                             text_2 = frame.out;
                             goto go_on_51;
                         }
-                    } else if (strcmp((char *)suffix_form, g_009ee8fc) == 0) {
+                    } else if (strcmp((char *)suffix_form, apply_word_grammar_text_1008) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
                         case 5:
-                            empty_text_3 = g_009ee8f4;
+                            empty_text_3 = apply_word_grammar_text_1009;
                             text_2 = frame.out;
                             goto go_on_51;
                         case 3:
                         case 4:
-                            empty_text_3 = g_009ee8e8;
+                            empty_text_3 = apply_word_grammar_text_1010;
                             text_2 = frame.out;
                             goto go_on_51;
                         }
-                    } else if (strcmp((char *)suffix_form, g_009ee8e0) == 0) {
+                    } else if (strcmp((char *)suffix_form, apply_word_grammar_text_1011) == 0) {
                         switch (value) {
                         case 0:
                         case 1:
                         case 2:
                         case 5:
-                            empty_text_3 = g_009ee8d8;
+                            empty_text_3 = apply_word_grammar_text_1012;
                             text_2 = frame.out;
                             goto go_on_51;
                         case 3:
                         case 4:
-                            empty_text_3 = g_009ee8d0;
+                            empty_text_3 = apply_word_grammar_text_1013;
                             text_2 = frame.out;
                             goto go_on_51;
                         }
                     } else {
-                        if (strcmp((char *)suffix_form, g_009ee8c8) == 0) {
+                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1014) == 0) {
                             switch (value) {
                             case 0:
                             case 1:
@@ -9238,205 +9238,205 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 goto go_on_50;
                             }
                         } else {
-                            if (strcmp((char *)suffix_form, g_009efd1c) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_570) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee8c4;
+                                    empty_text_3 = apply_word_grammar_text_1015;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee8bc;
+                                    empty_text_3 = apply_word_grammar_text_1016;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee8b0) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1017) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee8a4;
+                                    empty_text_3 = apply_word_grammar_text_1018;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee898;
+                                    empty_text_3 = apply_word_grammar_text_1019;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee88c) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1020) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee880;
+                                    empty_text_3 = apply_word_grammar_text_1021;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee874;
+                                    empty_text_3 = apply_word_grammar_text_1022;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee868) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1023) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee85c;
+                                    empty_text_3 = apply_word_grammar_text_1024;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee850;
+                                    empty_text_3 = apply_word_grammar_text_1025;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee844) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1026) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee838;
+                                    empty_text_3 = apply_word_grammar_text_1027;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee82c;
+                                    empty_text_3 = apply_word_grammar_text_1028;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee820) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1029) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee814;
+                                    empty_text_3 = apply_word_grammar_text_1030;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee808;
+                                    empty_text_3 = apply_word_grammar_text_1031;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee800) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1032) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee7f8;
+                                    empty_text_3 = apply_word_grammar_text_1033;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee7ec;
+                                    empty_text_3 = apply_word_grammar_text_1034;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee7e4) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1035) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee7dc;
+                                    empty_text_3 = apply_word_grammar_text_1036;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee7d0;
+                                    empty_text_3 = apply_word_grammar_text_1037;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee7c8) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1038) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee7c0;
+                                    empty_text_3 = apply_word_grammar_text_1039;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee7b8;
+                                    empty_text_3 = apply_word_grammar_text_1040;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee7b0) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1041) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee7a8;
+                                    empty_text_3 = apply_word_grammar_text_1042;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee7a0;
+                                    empty_text_3 = apply_word_grammar_text_1043;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee798) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1044) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
                                 case 2:
                                 case 5:
-                                    empty_text_3 = g_009ee790;
+                                    empty_text_3 = apply_word_grammar_text_1045;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 case 3:
                                 case 4:
-                                    empty_text_3 = g_009ee788;
+                                    empty_text_3 = apply_word_grammar_text_1046;
                                     text_2 = frame.out;
                                     goto go_on_51;
                                 default:
                                     goto go_on_50;
                                 }
                             }
-                            if (strcmp((char *)suffix_form, g_009ee8c8) == 0) {
+                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1014) == 0) {
                                 switch (value) {
                                 case 0:
                                 case 1:
@@ -9450,169 +9450,169 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                     goto go_on_50;
                                 }
                             } else {
-                                if (strcmp((char *)suffix_form, g_009ee76c) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1047) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee75c;
+                                        empty_text_3 = apply_word_grammar_text_1048;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee74c;
+                                        empty_text_3 = apply_word_grammar_text_1049;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee740) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1050) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee734;
+                                        empty_text_3 = apply_word_grammar_text_1051;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee728;
+                                        empty_text_3 = apply_word_grammar_text_1052;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee720) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1053) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee714;
+                                        empty_text_3 = apply_word_grammar_text_1054;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee708;
+                                        empty_text_3 = apply_word_grammar_text_1055;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee700) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1056) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee6f8;
+                                        empty_text_3 = apply_word_grammar_text_1057;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee6ec;
+                                        empty_text_3 = apply_word_grammar_text_1058;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee6e0) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1059) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee6d4;
+                                        empty_text_3 = apply_word_grammar_text_1060;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee6c8;
+                                        empty_text_3 = apply_word_grammar_text_1061;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee6bc) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1062) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee6b0;
+                                        empty_text_3 = apply_word_grammar_text_1063;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee6a0;
+                                        empty_text_3 = apply_word_grammar_text_1064;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee698) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1065) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee68c;
+                                        empty_text_3 = apply_word_grammar_text_1066;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee680;
+                                        empty_text_3 = apply_word_grammar_text_1067;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee678) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1068) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee66c;
+                                        empty_text_3 = apply_word_grammar_text_1069;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee660;
+                                        empty_text_3 = apply_word_grammar_text_1070;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee658) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1071) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009ee650;
+                                        empty_text_3 = apply_word_grammar_text_1072;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009ee648;
+                                        empty_text_3 = apply_word_grammar_text_1073;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
                                         goto go_on_50;
                                     }
                                 }
-                                if (strcmp((char *)suffix_form, g_009ee63c) == 0) {
+                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1074) == 0) {
                                     switch (value) {
                                     case 0:
                                     case 1:
@@ -9626,339 +9626,339 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         goto go_on_50;
                                     }
                                 } else {
-                                    if (strcmp((char *)suffix_form, g_009ee634) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1075) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee62c;
+                                            empty_text_3 = apply_word_grammar_text_1076;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee624;
+                                            empty_text_3 = apply_word_grammar_text_1077;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee61c) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1078) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee614;
+                                            empty_text_3 = apply_word_grammar_text_1079;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee608;
+                                            empty_text_3 = apply_word_grammar_text_1080;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee5fc) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1081) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee5f0;
+                                            empty_text_3 = apply_word_grammar_text_1082;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee5e0;
+                                            empty_text_3 = apply_word_grammar_text_1083;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee5d4) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1084) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee5c8;
+                                            empty_text_3 = apply_word_grammar_text_1085;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee5bc;
+                                            empty_text_3 = apply_word_grammar_text_1086;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee5b4) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1087) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee5ac;
+                                            empty_text_3 = apply_word_grammar_text_1088;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee5a4;
+                                            empty_text_3 = apply_word_grammar_text_1089;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee598) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1090) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee58c;
+                                            empty_text_3 = apply_word_grammar_text_1091;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee57c;
+                                            empty_text_3 = apply_word_grammar_text_1092;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee568) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1093) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
-                                            empty_text_3 = g_009ee554;
+                                            empty_text_3 = apply_word_grammar_text_1094;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee540;
+                                            empty_text_3 = apply_word_grammar_text_1095;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
-                                            empty_text_3 = g_009ee528;
+                                            empty_text_3 = apply_word_grammar_text_1096;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 4:
-                                            empty_text_3 = g_009ee510;
+                                            empty_text_3 = apply_word_grammar_text_1097;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee504) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1098) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee4f8;
+                                            empty_text_3 = apply_word_grammar_text_1099;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee4ec;
+                                            empty_text_3 = apply_word_grammar_text_1100;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee4e8) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1101) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee4e4;
+                                            empty_text_3 = apply_word_grammar_text_1102;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee4dc;
+                                            empty_text_3 = apply_word_grammar_text_1103;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee4d0) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1104) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee4c4;
+                                            empty_text_3 = apply_word_grammar_text_1105;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee4b8;
+                                            empty_text_3 = apply_word_grammar_text_1106;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee4b0) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1107) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee4a4;
+                                            empty_text_3 = apply_word_grammar_text_1108;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee498;
+                                            empty_text_3 = apply_word_grammar_text_1109;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee490) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1110) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee484;
+                                            empty_text_3 = apply_word_grammar_text_1111;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee478;
+                                            empty_text_3 = apply_word_grammar_text_1112;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee470) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1113) == 0) {
                                         switch (value) {
                                         case 0:
                                         case 1:
                                         case 2:
                                         case 5:
-                                            empty_text_3 = g_009ee468;
+                                            empty_text_3 = apply_word_grammar_text_1114;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         case 3:
                                         case 4:
-                                            empty_text_3 = g_009ee45c;
+                                            empty_text_3 = apply_word_grammar_text_1115;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         default:
                                             goto go_on_50;
                                         }
                                     }
-                                    if (strcmp((char *)suffix_form, g_009ee454) != 0) {
-                                        if (strcmp((char *)suffix_form, g_009ee44c) != 0) {
-                                            if (strcmp((char *)suffix_form, g_009ee444) == 0) {
+                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1116) != 0) {
+                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1117) != 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1118) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 5:
-                                                    empty_text_3 = g_009ee43c;
+                                                    empty_text_3 = apply_word_grammar_text_1119;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 case 3:
                                                 case 4:
-                                                    empty_text_3 = g_009ee434;
+                                                    empty_text_3 = apply_word_grammar_text_1120;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 default:
                                                     goto go_on_50;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ee428) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1121) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 5:
-                                                    empty_text_3 = g_009ee41c;
+                                                    empty_text_3 = apply_word_grammar_text_1122;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 case 3:
                                                 case 4:
-                                                    empty_text_3 = g_009ee410;
+                                                    empty_text_3 = apply_word_grammar_text_1123;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 default:
                                                     goto go_on_50;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ee408) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1124) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 5:
-                                                    empty_text_3 = g_009ee400;
+                                                    empty_text_3 = apply_word_grammar_text_1125;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 case 3:
                                                 case 4:
-                                                    empty_text_3 = g_009ee3f8;
+                                                    empty_text_3 = apply_word_grammar_text_1126;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 default:
                                                     goto go_on_50;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ee3ec) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1127) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 5:
-                                                    empty_text_3 = g_009ee3e0;
+                                                    empty_text_3 = apply_word_grammar_text_1128;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 case 3:
                                                 case 4:
-                                                    empty_text_3 = g_009ee3d4;
+                                                    empty_text_3 = apply_word_grammar_text_1129;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 default:
                                                     goto go_on_50;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ee3cc) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1130) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
                                                 case 2:
                                                 case 5:
-                                                    empty_text_3 = g_009ee3c4;
+                                                    empty_text_3 = apply_word_grammar_text_1131;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 case 3:
                                                 case 4:
-                                                    empty_text_3 = g_009ee3bc;
+                                                    empty_text_3 = apply_word_grammar_text_1132;
                                                     text_2 = frame.out;
                                                     goto go_on_51;
                                                 default:
                                                     goto go_on_50;
                                                 }
                                             }
-                                            if (strcmp((char *)suffix_form, g_009ee3b4) == 0) {
+                                            if (strcmp((char *)suffix_form, apply_word_grammar_text_1133) == 0) {
                                                 switch (value) {
                                                 case 0:
                                                 case 1:
@@ -9972,211 +9972,211 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                     goto go_on_50;
                                                 }
                                             } else {
-                                                if (strcmp((char *)suffix_form, g_009ee3ac) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1134) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee3a4;
+                                                        empty_text_3 = apply_word_grammar_text_1135;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
                                                     case 4:
-                                                        empty_text_3 = g_009ee39c;
+                                                        empty_text_3 = apply_word_grammar_text_1136;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee390) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1137) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
-                                                        empty_text_3 = g_009ee380;
+                                                        empty_text_3 = apply_word_grammar_text_1138;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee370;
+                                                        empty_text_3 = apply_word_grammar_text_1139;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
-                                                        empty_text_3 = g_009ee360;
+                                                        empty_text_3 = apply_word_grammar_text_1140;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 4:
-                                                        empty_text_3 = g_009ee350;
+                                                        empty_text_3 = apply_word_grammar_text_1141;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee344) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1142) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee338;
+                                                        empty_text_3 = apply_word_grammar_text_1143;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
                                                     case 4:
-                                                        empty_text_3 = g_009ee32c;
+                                                        empty_text_3 = apply_word_grammar_text_1144;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee320) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1145) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee314;
+                                                        empty_text_3 = apply_word_grammar_text_1146;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
                                                     case 4:
-                                                        empty_text_3 = g_009ee308;
+                                                        empty_text_3 = apply_word_grammar_text_1147;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee2f4) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1148) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
-                                                        empty_text_3 = g_009ee2e0;
+                                                        empty_text_3 = apply_word_grammar_text_1149;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee2cc;
+                                                        empty_text_3 = apply_word_grammar_text_1150;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
-                                                        empty_text_3 = g_009ee2b4;
+                                                        empty_text_3 = apply_word_grammar_text_1151;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 4:
-                                                        empty_text_3 = g_009ee29c;
+                                                        empty_text_3 = apply_word_grammar_text_1152;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009eeb90) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_952) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
-                                                        empty_text_3 = g_009eeb84;
+                                                        empty_text_3 = apply_word_grammar_text_953;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009eeb78;
+                                                        empty_text_3 = apply_word_grammar_text_954;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
-                                                        empty_text_3 = g_009eeb6c;
+                                                        empty_text_3 = apply_word_grammar_text_955;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 4:
-                                                        empty_text_3 = g_009eeb60;
+                                                        empty_text_3 = apply_word_grammar_text_956;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee294) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1153) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee28c;
+                                                        empty_text_3 = apply_word_grammar_text_1154;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
                                                     case 4:
-                                                        empty_text_3 = g_009ee284;
+                                                        empty_text_3 = apply_word_grammar_text_1155;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee27c) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1156) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee270;
+                                                        empty_text_3 = apply_word_grammar_text_1157;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
                                                     case 4:
-                                                        empty_text_3 = g_009ee264;
+                                                        empty_text_3 = apply_word_grammar_text_1158;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee258) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1159) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee24c;
+                                                        empty_text_3 = apply_word_grammar_text_1160;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
                                                     case 4:
-                                                        empty_text_3 = g_009ee240;
+                                                        empty_text_3 = apply_word_grammar_text_1161;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee234) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1162) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
-                                                        empty_text_3 = g_009ee228;
+                                                        empty_text_3 = apply_word_grammar_text_1163;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 2:
                                                     case 5:
-                                                        empty_text_3 = g_009ee21c;
+                                                        empty_text_3 = apply_word_grammar_text_1164;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 3:
-                                                        empty_text_3 = g_009ee20c;
+                                                        empty_text_3 = apply_word_grammar_text_1165;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     case 4:
-                                                        empty_text_3 = g_009ee1fc;
+                                                        empty_text_3 = apply_word_grammar_text_1166;
                                                         text_2 = frame.out;
                                                         goto go_on_51;
                                                     default:
                                                         goto go_on_50;
                                                     }
                                                 }
-                                                if (strcmp((char *)suffix_form, g_009ee1f0) == 0) {
+                                                if (strcmp((char *)suffix_form, apply_word_grammar_text_1167) == 0) {
                                                     switch (value) {
                                                     case 0:
                                                     case 1:
@@ -10192,115 +10192,115 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                         goto go_on_50;
                                                     }
                                                 } else {
-                                                    if (strcmp((char *)suffix_form, g_009ee1e8) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1168) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 5:
-                                                            empty_text_3 = g_009ee1e0;
+                                                            empty_text_3 = apply_word_grammar_text_1169;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         case 3:
                                                         case 4:
-                                                            empty_text_3 = g_009ee1d8;
+                                                            empty_text_3 = apply_word_grammar_text_1170;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         default:
                                                             goto go_on_50;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ee1d0) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1171) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 5:
-                                                            empty_text_3 = g_009ee1c8;
+                                                            empty_text_3 = apply_word_grammar_text_1172;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         case 3:
                                                         case 4:
-                                                            empty_text_3 = g_009ee1c0;
+                                                            empty_text_3 = apply_word_grammar_text_1173;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         default:
                                                             goto go_on_50;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ee1b4) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1174) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 5:
-                                                            empty_text_3 = g_009ee1a8;
+                                                            empty_text_3 = apply_word_grammar_text_1175;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         case 3:
                                                         case 4:
-                                                            empty_text_3 = g_009ee19c;
+                                                            empty_text_3 = apply_word_grammar_text_1176;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         default:
                                                             goto go_on_50;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ee194) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1177) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 5:
-                                                            empty_text_3 = g_009ee18c;
+                                                            empty_text_3 = apply_word_grammar_text_1178;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         case 3:
                                                         case 4:
-                                                            empty_text_3 = g_009ee180;
+                                                            empty_text_3 = apply_word_grammar_text_1179;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         default:
                                                             goto go_on_50;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ee178) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1180) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 5:
-                                                            empty_text_3 = g_009ee170;
+                                                            empty_text_3 = apply_word_grammar_text_1181;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         case 3:
                                                         case 4:
-                                                            empty_text_3 = g_009ee164;
+                                                            empty_text_3 = apply_word_grammar_text_1182;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         default:
                                                             goto go_on_50;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ee15c) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1183) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 5:
-                                                            empty_text_3 = g_009ee154;
+                                                            empty_text_3 = apply_word_grammar_text_1184;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         case 3:
                                                         case 4:
-                                                            empty_text_3 = g_009ee148;
+                                                            empty_text_3 = apply_word_grammar_text_1185;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         default:
                                                             goto go_on_50;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ee3b4) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1133) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
@@ -10314,25 +10314,25 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                             goto go_on_50;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ee128) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1186) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
                                                         case 2:
                                                         case 5:
-                                                            empty_text_3 = g_009ee11c;
+                                                            empty_text_3 = apply_word_grammar_text_1187;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         case 3:
                                                         case 4:
-                                                            empty_text_3 = g_009ee10c;
+                                                            empty_text_3 = apply_word_grammar_text_1188;
                                                             text_2 = frame.out;
                                                             goto go_on_51;
                                                         default:
                                                             goto go_on_50;
                                                         }
                                                     }
-                                                    if (strcmp((char *)suffix_form, g_009ee1f0) == 0) {
+                                                    if (strcmp((char *)suffix_form, apply_word_grammar_text_1167) == 0) {
                                                         switch (value) {
                                                         case 0:
                                                         case 1:
@@ -10348,595 +10348,595 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                             goto go_on_50;
                                                         }
                                                     } else {
-                                                        if (strcmp((char *)suffix_form, g_009ee0d0) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1189) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ee0c4;
+                                                                empty_text_3 = apply_word_grammar_text_1190;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ee0b8;
+                                                                empty_text_3 = apply_word_grammar_text_1191;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ee0b0) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1192) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ee0a8;
+                                                                empty_text_3 = apply_word_grammar_text_1193;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ee09c;
+                                                                empty_text_3 = apply_word_grammar_text_1194;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ee094) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1195) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ee08c;
+                                                                empty_text_3 = apply_word_grammar_text_1196;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ee080;
+                                                                empty_text_3 = apply_word_grammar_text_1197;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ee078) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1198) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ee070;
+                                                                empty_text_3 = apply_word_grammar_text_1199;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ee068;
+                                                                empty_text_3 = apply_word_grammar_text_1200;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ee05c) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1201) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ee050;
+                                                                empty_text_3 = apply_word_grammar_text_1202;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ee044;
+                                                                empty_text_3 = apply_word_grammar_text_1203;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ee03c) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1204) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ee034;
+                                                                empty_text_3 = apply_word_grammar_text_1205;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ee028;
+                                                                empty_text_3 = apply_word_grammar_text_1206;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ee020) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1207) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ee018;
+                                                                empty_text_3 = apply_word_grammar_text_1208;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ee010;
+                                                                empty_text_3 = apply_word_grammar_text_1209;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ee008) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1210) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ee000;
+                                                                empty_text_3 = apply_word_grammar_text_1211;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edff4;
+                                                                empty_text_3 = apply_word_grammar_text_1212;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edfec) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1213) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edfe4;
+                                                                empty_text_3 = apply_word_grammar_text_1214;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edfd8;
+                                                                empty_text_3 = apply_word_grammar_text_1215;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edfd0) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1216) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edfc8;
+                                                                empty_text_3 = apply_word_grammar_text_1217;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edfc0;
+                                                                empty_text_3 = apply_word_grammar_text_1218;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edfb8) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1219) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edfb0;
+                                                                empty_text_3 = apply_word_grammar_text_1220;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edfa4;
+                                                                empty_text_3 = apply_word_grammar_text_1221;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edf98) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1222) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edf8c;
+                                                                empty_text_3 = apply_word_grammar_text_1223;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edf80;
+                                                                empty_text_3 = apply_word_grammar_text_1224;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edf78) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1225) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edf6c;
+                                                                empty_text_3 = apply_word_grammar_text_1226;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edf60;
+                                                                empty_text_3 = apply_word_grammar_text_1227;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edf50) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1228) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 5:
-                                                                empty_text_3 = g_009edf40;
+                                                                empty_text_3 = apply_word_grammar_text_1229;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 2:
-                                                                empty_text_3 = g_009edf30;
+                                                                empty_text_3 = apply_word_grammar_text_1230;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
-                                                                empty_text_3 = g_009edf1c;
+                                                                empty_text_3 = apply_word_grammar_text_1231;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 4:
-                                                                empty_text_3 = g_009edf08;
+                                                                empty_text_3 = apply_word_grammar_text_1232;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edf00) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1233) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edef8;
+                                                                empty_text_3 = apply_word_grammar_text_1234;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edef0;
+                                                                empty_text_3 = apply_word_grammar_text_1235;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edee8) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1236) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edee0;
+                                                                empty_text_3 = apply_word_grammar_text_1237;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009eded4;
+                                                                empty_text_3 = apply_word_grammar_text_1238;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009f11fc) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_102) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009f11f8;
+                                                                empty_text_3 = apply_word_grammar_text_103;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edecc;
+                                                                empty_text_3 = apply_word_grammar_text_1239;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edec8) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1240) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edec0;
+                                                                empty_text_3 = apply_word_grammar_text_1241;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edeb8;
+                                                                empty_text_3 = apply_word_grammar_text_1242;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edeac) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1243) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edea0;
+                                                                empty_text_3 = apply_word_grammar_text_1244;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ede90;
+                                                                empty_text_3 = apply_word_grammar_text_1245;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ede88) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1246) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ede7c;
+                                                                empty_text_3 = apply_word_grammar_text_1247;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ede70;
+                                                                empty_text_3 = apply_word_grammar_text_1248;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ede68) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1249) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ede5c;
+                                                                empty_text_3 = apply_word_grammar_text_1250;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ede50;
+                                                                empty_text_3 = apply_word_grammar_text_1251;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ede48) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1252) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ede40;
+                                                                empty_text_3 = apply_word_grammar_text_1253;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ede34;
+                                                                empty_text_3 = apply_word_grammar_text_1254;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ede2c) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1255) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ede24;
+                                                                empty_text_3 = apply_word_grammar_text_1256;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009ede18;
+                                                                empty_text_3 = apply_word_grammar_text_1257;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ede10) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1258) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009ede08;
+                                                                empty_text_3 = apply_word_grammar_text_1259;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009eddfc;
+                                                                empty_text_3 = apply_word_grammar_text_1260;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009eddf0) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1261) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
-                                                                empty_text_3 = g_009edde4;
+                                                                empty_text_3 = apply_word_grammar_text_1262;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009eddd8;
+                                                                empty_text_3 = apply_word_grammar_text_1263;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
-                                                                empty_text_3 = g_009eddcc;
+                                                                empty_text_3 = apply_word_grammar_text_1264;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 4:
-                                                                empty_text_3 = g_009eddc0;
+                                                                empty_text_3 = apply_word_grammar_text_1265;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009eddb8) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1266) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009eddb0;
+                                                                empty_text_3 = apply_word_grammar_text_1267;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edda4;
+                                                                empty_text_3 = apply_word_grammar_text_1268;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edd9c) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1269) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edd94;
+                                                                empty_text_3 = apply_word_grammar_text_1270;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edd88;
+                                                                empty_text_3 = apply_word_grammar_text_1271;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edd80) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1272) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edd78;
+                                                                empty_text_3 = apply_word_grammar_text_1273;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edd70;
+                                                                empty_text_3 = apply_word_grammar_text_1274;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edd68) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1275) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edd60;
+                                                                empty_text_3 = apply_word_grammar_text_1276;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edd54;
+                                                                empty_text_3 = apply_word_grammar_text_1277;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edd4c) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1278) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edd44;
+                                                                empty_text_3 = apply_word_grammar_text_1279;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edd38;
+                                                                empty_text_3 = apply_word_grammar_text_1280;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edd30) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1281) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edd28;
+                                                                empty_text_3 = apply_word_grammar_text_1282;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edd20;
+                                                                empty_text_3 = apply_word_grammar_text_1283;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edd18) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1284) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edd10;
+                                                                empty_text_3 = apply_word_grammar_text_1285;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edd08;
+                                                                empty_text_3 = apply_word_grammar_text_1286;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009ee63c) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1074) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
@@ -10950,162 +10950,162 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edce8) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1287) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edce0;
+                                                                empty_text_3 = apply_word_grammar_text_1288;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edcd4;
+                                                                empty_text_3 = apply_word_grammar_text_1289;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edccc) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1290) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edcc4;
+                                                                empty_text_3 = apply_word_grammar_text_1291;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edcb8;
+                                                                empty_text_3 = apply_word_grammar_text_1292;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edcb0) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1293) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edca8;
+                                                                empty_text_3 = apply_word_grammar_text_1294;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edc9c;
+                                                                empty_text_3 = apply_word_grammar_text_1295;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edc94) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1296) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edc8c;
+                                                                empty_text_3 = apply_word_grammar_text_1297;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edc80;
+                                                                empty_text_3 = apply_word_grammar_text_1298;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edc78) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1299) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edc70;
+                                                                empty_text_3 = apply_word_grammar_text_1300;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edc64;
+                                                                empty_text_3 = apply_word_grammar_text_1301;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edc5c) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1302) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edc50;
+                                                                empty_text_3 = apply_word_grammar_text_1303;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edc44;
+                                                                empty_text_3 = apply_word_grammar_text_1304;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edc38) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1305) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edc2c;
+                                                                empty_text_3 = apply_word_grammar_text_1306;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edc20;
+                                                                empty_text_3 = apply_word_grammar_text_1307;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edc18) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1308) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edc10;
+                                                                empty_text_3 = apply_word_grammar_text_1309;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edc04;
+                                                                empty_text_3 = apply_word_grammar_text_1310;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        if (strcmp((char *)suffix_form, g_009edbfc) == 0) {
+                                                        if (strcmp((char *)suffix_form, apply_word_grammar_text_1311) == 0) {
                                                             switch (value) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
                                                             case 5:
-                                                                empty_text_3 = g_009edbf4;
+                                                                empty_text_3 = apply_word_grammar_text_1312;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             case 3:
                                                             case 4:
-                                                                empty_text_3 = g_009edbec;
+                                                                empty_text_3 = apply_word_grammar_text_1313;
                                                                 text_2 = frame.out;
                                                                 goto go_on_51;
                                                             default:
@@ -11116,28 +11116,28 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                         goto go_on_52;
                                                     }
                                                 }
-                                                empty_text_3 = g_009ee100;
+                                                empty_text_3 = apply_word_grammar_text_1314;
                                                 text_2 = frame.out;
                                                 goto go_on_51;
                                             otherwise_44:;
-                                                empty_text_3 = g_009ee0f4;
+                                                empty_text_3 = apply_word_grammar_text_1315;
                                                 text_2 = frame.out;
                                                 goto go_on_51;
                                             otherwise_45:;
-                                                empty_text_3 = g_009ee0e8;
+                                                empty_text_3 = apply_word_grammar_text_1316;
                                                 text_2 = frame.out;
                                                 goto go_on_51;
                                             otherwise_46:;
-                                                empty_text_3 = g_009ee0dc;
+                                                empty_text_3 = apply_word_grammar_text_1317;
                                                 text_2 = frame.out;
                                                 goto go_on_51;
                                             }
                                         go_on_48:;
-                                            empty_text_3 = g_009ee140;
+                                            empty_text_3 = apply_word_grammar_text_1318;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         otherwise_47:;
-                                            empty_text_3 = g_009ee134;
+                                            empty_text_3 = apply_word_grammar_text_1319;
                                             text_2 = frame.out;
                                             goto go_on_51;
                                         }
@@ -11147,12 +11147,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                     case 1:
                                     case 2:
                                     case 5:
-                                        empty_text_3 = g_009edbe4;
+                                        empty_text_3 = apply_word_grammar_text_1320;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     case 3:
                                     case 4:
-                                        empty_text_3 = g_009edbdc;
+                                        empty_text_3 = apply_word_grammar_text_1321;
                                         text_2 = frame.out;
                                         goto go_on_51;
                                     default:
@@ -11160,20 +11160,20 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                     }
                                 }
                             go_on_49:;
-                                empty_text_3 = g_009edcfc;
+                                empty_text_3 = apply_word_grammar_text_1322;
                                 text_2 = frame.out;
                                 goto go_on_51;
                             otherwise_48:;
-                                empty_text_3 = g_009edcf0;
+                                empty_text_3 = apply_word_grammar_text_1323;
                                 text_2 = frame.out;
                                 goto go_on_51;
                             }
                         }
-                        empty_text_3 = g_009ee780;
+                        empty_text_3 = apply_word_grammar_text_1324;
                         text_2 = frame.out;
                         goto go_on_51;
                     otherwise_49:;
-                        empty_text_3 = g_009ee778;
+                        empty_text_3 = apply_word_grammar_text_1325;
                         text_2 = frame.out;
                         goto go_on_51;
                     }
@@ -11185,387 +11185,387 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 strcpy(text_2, empty_text_3);
                 value_7 = 1;
             go_on_52:;
-                if (strcmp((char *)suffix_form, g_009edbd0) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1326) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edbc0;
+                        empty_text_2 = apply_word_grammar_text_1327;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edbb0;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1328;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edba8) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1329) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edb9c;
+                        empty_text_2 = apply_word_grammar_text_1330;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edb90;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1331;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edb88) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1332) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edb80;
+                        empty_text_2 = apply_word_grammar_text_1333;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edb74;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1334;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edb6c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1335) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edb60;
+                        empty_text_2 = apply_word_grammar_text_1336;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edb54;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1337;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edb4c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1338) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edb44;
+                        empty_text_2 = apply_word_grammar_text_1339;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edb3c;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1340;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edb34) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1341) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edb2c;
+                        empty_text_2 = apply_word_grammar_text_1342;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edb20;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1343;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edb18) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1344) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edb0c;
+                        empty_text_2 = apply_word_grammar_text_1345;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edb00;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1346;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edaf8) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1347) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edaec;
+                        empty_text_2 = apply_word_grammar_text_1348;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edae0;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1349;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edad4) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1350) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edac8;
+                        empty_text_2 = apply_word_grammar_text_1351;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edabc;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1352;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009edab4) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1353) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009edaac;
+                        empty_text_2 = apply_word_grammar_text_1354;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009edaa4;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1355;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eda9c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1356) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009eda90;
+                        empty_text_2 = apply_word_grammar_text_1357;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009eda84;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1358;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eda80) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1359) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009eda78;
+                        empty_text_2 = apply_word_grammar_text_1360;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009eda70;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1361;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eda68) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1362) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009eda60;
+                        empty_text_2 = apply_word_grammar_text_1363;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009eda58;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1364;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eda4c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1365) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 5:
-                        empty_text_2 = g_009eda40;
+                        empty_text_2 = apply_word_grammar_text_1366;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
-                        empty_text_2 = g_009eda34;
+                        empty_text_2 = apply_word_grammar_text_1367;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
-                        empty_text_2 = g_009eda28;
+                        empty_text_2 = apply_word_grammar_text_1368;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 4:
-                        text = g_009eda1c;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1369;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009eda14) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1370) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009eda0c;
+                        empty_text_2 = apply_word_grammar_text_1371;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009eda04;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1372;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009ed9fc) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1373) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009ed9f4;
+                        empty_text_2 = apply_word_grammar_text_1374;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009ed9e8;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1375;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009ed9e0) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1376) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009ed9d8;
+                        empty_text_2 = apply_word_grammar_text_1377;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009ed9cc;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1378;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009ed9c0) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1379) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009ed9b4;
+                        empty_text_2 = apply_word_grammar_text_1380;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009ed9a8;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1381;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009ed9a0) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1382) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009ed998;
+                        empty_text_2 = apply_word_grammar_text_1383;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        text = g_009ed990;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1384;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009ed97c) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1385) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        empty_text_2 = g_009ed968;
+                        empty_text_2 = apply_word_grammar_text_1386;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
-                        empty_text_2 = g_009ed954;
+                        empty_text_2 = apply_word_grammar_text_1387;
                         value_5 = (u32)frame.out;
                         goto otherwise_53;
                     default:
                         goto otherwise_51;
                     }
                 }
-                if (strcmp((char *)suffix_form, g_009ed944) == 0) {
+                if (strcmp((char *)suffix_form, apply_word_grammar_text_1388) == 0) {
                     switch (value) {
                     case 0:
                     case 1:
                     case 2:
                     case 5:
-                        value_2 = strlen(spanish_phrase_increase) + 1;
-                        memcpy((s32 *)frame.out, (s32 *)spanish_phrase_increase, (value_2 >> 2) * 4);
-                        value_3 = (u32)spanish_phrase_increase + (value_2 >> 2) * 4;
-                        value_4 = (u32)frame.out + (value_2 >> 2) * 4;
+                        string_size = strlen(spanish_phrase_increase) + 1;
+                        memcpy((s32 *)frame.out, (s32 *)spanish_phrase_increase, (string_size >> 2) * 4);
+                        value_3 = (u32)spanish_phrase_increase + (string_size >> 2) * 4;
+                        value_4 = (u32)frame.out + (string_size >> 2) * 4;
                         goto go_on_54;
                     case 3:
                     case 4:
-                        text = g_009ed91c;
-                        value_6 = (u32)frame.out;
+                        text = apply_word_grammar_text_1389;
+                        out_9 = (u32)frame.out;
                         goto otherwise_50;
                     default:
                         goto otherwise_51;
@@ -11583,28 +11583,28 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
         }
         goto otherwise_60;
     otherwise_50:;
-        value_2 = strlen(text) + 1;
-        memcpy((s32 *)value_6, (s32 *)text, (value_2 >> 2) * 4);
-        value_3 = (s32)text + (value_2 >> 2) * 4;
-        value_4 = value_6 + (value_2 >> 2) * 4;
+        string_size = strlen(text) + 1;
+        memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
+        value_3 = (s32)text + (string_size >> 2) * 4;
+        value_4 = out_9 + (string_size >> 2) * 4;
         goto go_on_54;
     otherwise_51:;
         empty_text_2 = single_space_text;
         value_5 = (u32)frame.out;
         goto otherwise_53;
     otherwise_52:;
-        value_2 = strlen(empty_text) + 1;
-        memcpy((s32 *)suffix_form, (s32 *)empty_text, (value_2 >> 2) * 4);
-        value_3 = (u32)empty_text + (value_2 >> 2) * 4;
-        value_4 = suffix_form + (value_2 >> 2) * 4;
+        string_size = strlen(empty_text) + 1;
+        memcpy((s32 *)suffix_form, (s32 *)empty_text, (string_size >> 2) * 4);
+        value_3 = (u32)empty_text + (string_size >> 2) * 4;
+        value_4 = suffix_form + (string_size >> 2) * 4;
         goto go_on_54;
     otherwise_53:;
-        value_2 = strlen(empty_text_2) + 1;
-        memcpy((s32 *)value_5, (s32 *)empty_text_2, (value_2 >> 2) * 4);
-        value_3 = (s32)empty_text_2 + (value_2 >> 2) * 4;
-        value_4 = value_5 + (value_2 >> 2) * 4;
+        string_size = strlen(empty_text_2) + 1;
+        memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
+        value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
+        value_4 = value_5 + (string_size >> 2) * 4;
     go_on_54:;
-        memcpy((s32 *)value_4, (s32 *)value_3, value_2 & 3);
+        memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
         goto otherwise_60;
     }
 go_on_55:;
@@ -11630,14 +11630,14 @@ otherwise_59:;
 again:;
     if (current_language_2 == 2) {
         value_69 = 3;
-        text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)g_009f157c);
+        text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1390);
         if (text_18 == 0) {
-            text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)g_009f1574);
+            text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1391);
             value_69 = 3;
             if (text_18 == 0) {
-                text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)g_009f156c);
+                text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1392);
                 if (text_18 == 0) {
-                    text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)g_009f1564);
+                    text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1393);
                     if (text_18 == 0) {
                         return (u32)grammar_text;
                     }

@@ -217,9 +217,9 @@ u32 T::get_pundit_name(s8 type, s16 pundit_id, s32 out, s32 out_gender)
                         }
                     } else {
                         print_to_text((char *)out, string_format, (s32)pundit + 2);
-                        s8 result_3 = pundit->field_d3;
-                        *(s8 *)out_gender = result_3;
-                        return (u8)result_3;
+                        s8 pundit_gender = pundit->field_d3;
+                        *(s8 *)out_gender = pundit_gender;
+                        return (u8)pundit_gender;
                     }
                 } else {
                     break;
@@ -355,11 +355,11 @@ void fn_007daf50(Club_ *person, void *club, Item_ *offence)
 }
 
 // fn_007db100 exact
-RbArgentina *RbArgentina::construct_argentina_rules(League *input)
+RbArgentina *RbArgentina::construct_argentina_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096e9f4;
+    self->field_0 = construct_argentina_rules_text_1;
     self->field_4 = 0;
     self->field_5 = 3;
     self->field_6 = 0x0a;
@@ -442,11 +442,11 @@ void RbArgentina::get_argentina_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007db360 exact
-RbArgentina *RbArgentina::construct_asia_rules(League *input)
+RbArgentina *RbArgentina::construct_asia_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ea14;
+    self->field_0 = construct_asia_rules_text_1;
     self->field_4 = 2;
     self->field_5 = 0x29;
     self->field_6 = 0x0a;

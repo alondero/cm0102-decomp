@@ -356,15 +356,15 @@ u32 FraLgeCup::select_fra_lge_cup_clubs()
     clubs_3 = clubs;
     s16 club_count_2 = 0;
     if (club_count > 0) {
-        s32 value_3 = selected_count * 6;
+        s32 entrant_offset = selected_count * 6;
         while (1) {
             division_2 = clubs_3->division;
             if (division_2 != competition && division_2->id == FRENCH_SECOND_DIVISION && selected_count < this->team_count) {
                 selected_count++;
-                *(s32 *)(value_3 + this->entry_records) = (s32)clubs_3;
-                *(s8 *)(value_3 + this->entry_records + 4) = (s32)competition;
-                *(s8 *)(value_3 + this->entry_records + 5) = (s32)competition;
-                value_3 += 6;
+                *(s32 *)(entrant_offset + this->entry_records) = (s32)clubs_3;
+                *(s8 *)(entrant_offset + this->entry_records + 4) = (s32)competition;
+                *(s8 *)(entrant_offset + this->entry_records + 5) = (s32)competition;
+                entrant_offset += 6;
                 if (selected_count == this->team_count) {
                     break;
                 }
@@ -381,15 +381,15 @@ u32 FraLgeCup::select_fra_lge_cup_clubs()
     clubs_2 = clubs;
     s16 club_count_3 = 0;
     if (club_count > (s32)competition) {
-        s32 value_4 = selected_count * 6;
+        s32 entrant_offset_2 = selected_count * 6;
         while (1) {
             division = clubs_2->division;
             if (division != competition && division->id == FRENCH_FIRST_DIVISION && selected_count < this->team_count) {
                 selected_count++;
-                *(s32 *)(value_4 + this->entry_records) = (s32)clubs_2;
-                *(s8 *)(value_4 + this->entry_records + 4) = (s32)competition;
-                *(s8 *)(value_4 + this->entry_records + 5) = (s32)competition;
-                value_4 += 6;
+                *(s32 *)(entrant_offset_2 + this->entry_records) = (s32)clubs_2;
+                *(s8 *)(entrant_offset_2 + this->entry_records + 4) = (s32)competition;
+                *(s8 *)(entrant_offset_2 + this->entry_records + 5) = (s32)competition;
+                entrant_offset_2 += 6;
                 if (selected_count == this->team_count) {
                     break;
                 }

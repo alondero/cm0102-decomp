@@ -405,7 +405,7 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
                     value_10 = 1;
                     frame.text[0] = 0;
                 } else if (arguments == 35 && index < length - 4 && *(s8 *)(*self + index + 4) == 35) {
-                    print_to_text(frame.out, g_0099ec0c, arguments, *(s8 *)(*self + index), *(s8 *)(*self + index + 1), *(s8 *)(*self + index + 2), *(s8 *)(*self + index + 3), *(s8 *)(*self + index + 4));
+                    print_to_text(frame.out, wrapped_text_text_1, arguments, *(s8 *)(*self + index), *(s8 *)(*self + index + 1), *(s8 *)(*self + index + 2), *(s8 *)(*self + index + 3), *(s8 *)(*self + index + 4));
                     index += 5;
                 } else {
                     print_to_text(frame.out, character_format, arguments);

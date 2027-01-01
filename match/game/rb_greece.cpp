@@ -26,11 +26,11 @@ s32 RbGreece::is_greece_near_ban(s32 record, s32 out_count, s32 out_extra, s32 v
 }
 
 // fn_007ded90 exact
-RbArgentina *RbArgentina::construct_holland_rules(League *input)
+RbArgentina *RbArgentina::construct_holland_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ec14;
+    self->field_0 = construct_holland_rules_text_1;
     self->field_4 = 0;
     self->field_5 = 0xf;
     self->field_6 = 0x11;

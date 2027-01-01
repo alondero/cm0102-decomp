@@ -118,20 +118,20 @@ fn_0078f210::~fn_0078f210()
 {
     void *self = (void *)this;
     char *edi_val;
-    CupTie *block_pointer = (CupTie *)((Cup *)self)->entrants;
+    u32 block_pointer = (u32)((Cup *)self)->entrants;
     if (block_pointer != 0) {
-        free_memory((s32)block_pointer);
+        free_memory(block_pointer);
     }
-    block_pointer = (CupTie *)((Cup *)self)->round_table;
+    block_pointer = (u32)((Cup *)self)->round_table;
     if (block_pointer != 0) {
-        free_memory((s32)block_pointer);
+        free_memory(block_pointer);
     }
-    block_pointer = (CupTie *)((Cup *)self)->round_ties;
+    block_pointer = (u32)((Cup *)self)->round_ties;
     if (block_pointer != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            block_pointer = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            block_pointer = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (block_pointer != 0) {
-                free_memory((s32)block_pointer);
+                free_memory(block_pointer);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -357,7 +357,7 @@ u32 NorCup::choose_nor_cup_entrants()
             division_2 = club->division;
             if (division_2 != 0) {
                 s32 division_id = division_2->id;
-                if ((division_id == NORWEGIAN_SECOND_DIVISION_GROUP_1 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_2 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_3 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_4 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_5 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_6 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_7 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_8 || division_id == NORWEGIAN_FIRST_DIVISION || division_id == NORWEGIAN_PREMIER_DIVISION) && entry_count < this->team_count && club->nation != 0 && here::fn_00945a60((s32)club->short_name, (u32)g_00a6973c) == 0) {
+                if ((division_id == NORWEGIAN_SECOND_DIVISION_GROUP_1 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_2 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_3 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_4 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_5 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_6 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_7 || division_id == NORWEGIAN_SECOND_DIVISION_GROUP_8 || division_id == NORWEGIAN_FIRST_DIVISION || division_id == NORWEGIAN_PREMIER_DIVISION) && entry_count < this->team_count && club->nation != 0 && here::fn_00945a60((s32)club->short_name, (u32)choose_nor_cup_entrants_text_1) == 0) {
                     *(s32 *)(entry_offset + this->entry_records) = (s32)club;
                     if (club->division->id == NORWEGIAN_PREMIER_DIVISION) {
                         *(s8 *)(entry_offset + this->entry_records + 4) = 1;
@@ -385,7 +385,7 @@ u32 NorCup::choose_nor_cup_entrants()
             }
             if (other_club->nation != 0) {
                 division = other_club->division;
-                if (division != 0 && division->id == NORWEGIAN_THIRD_DIVISION && here::fn_00945a60((s32)other_club->short_name, (u32)g_00a6973c) == 0) {
+                if (division != 0 && division->id == NORWEGIAN_THIRD_DIVISION && here::fn_00945a60((s32)other_club->short_name, (u32)choose_nor_cup_entrants_text_1) == 0) {
                     *(s32 *)(offset + this->entry_records) = (s32)other_club;
                     *(s8 *)(offset + this->entry_records + 4) = 0;
                     *(s8 *)(offset + this->entry_records + 5) = 0;
@@ -407,7 +407,7 @@ u32 NorCup::choose_nor_cup_entrants()
             }
             nation = last_club->nation;
             if (nation != 0 && nation->id == NORWAY && last_club->division == 0) {
-                text = (char *)here::fn_00945a60((s32)last_club->short_name, (u32)g_00a6973c);
+                text = (char *)here::fn_00945a60((s32)last_club->short_name, (u32)choose_nor_cup_entrants_text_1);
                 if (text == 0) {
                     *(s32 *)(last_offset + this->entry_records) = (s32)last_club;
                     *(s8 *)(last_offset + this->entry_records + 4) = (s32)text;

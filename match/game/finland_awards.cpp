@@ -13,7 +13,7 @@ void __stdcall fn_005a73a0(s8 reason, s32 out, s16 width, s8 capitalised)
             u32 reason_index = reason - 1;
             switch ((s32)reason_index) {
             case 0:
-                format_text((char *)out, g_009c3480);
+                format_text((char *)out, ban_reason_text_10);
                 return;
             case 1:
                 format_text((char *)out, g_009ca2a8);
@@ -29,8 +29,8 @@ void __stdcall fn_005a73a0(s8 reason, s32 out, s16 width, s8 capitalised)
                 return;
             }
         } else {
-            u32 value_2 = reason - 1;
-            switch ((s32)value_2) {
+            u32 reason_index_2 = reason - 1;
+            switch ((s32)reason_index_2) {
             case 0:
                 format_text((char *)out, g_009ca258);
                 return;
@@ -130,18 +130,18 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
         char arguments[400];
     } frame;
     char *name_key;
-    Club *value_4;
-    Club *value_5;
-    char *value_9;
-    Club *value_10;
-    Club *value_11;
-    u32 value_12;
-    u32 value_13;
+    Club *second_index_2;
+    Club *first_index_2;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    u32 reason_index;
+    u32 reason_index_2;
     if (is_done != 0) {
         s32 person_index = message->get_value(0);
-        value_11 = (Club *)message->get_value(1);
-        value_10 = (Club *)message->get_value(2);
-        value_9 = (char *)message->get_value(3);
+        first_index = (Club *)message->get_value(1);
+        second_index = (Club *)message->get_value(2);
+        common_index = (char *)message->get_value(3);
         s32 reason = message->get_value(4);
         s32 kind = message->get_value(5);
         s32 flag_a = message->get_value(6);
@@ -152,7 +152,7 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
         s32 flag_f = message->get_value(11);
         s32 flag_g = message->get_value(12);
         {
-            format_name_by_indexes(value_11, value_10, value_9, frame.arguments, 400, 1, person_index);
+            format_name_by_indexes(first_index, second_index, common_index, frame.arguments, 400, 1, person_index);
             ((T *)this)->fn_005a73a0(reason, (u32)frame.text, 100, 1);
             if (flag_c != 0) {
                 switch (kind) {
@@ -160,44 +160,44 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
                     format_text(text_buffer, warning_accepted_news_format, frame.arguments);
                     break;
                 case 2:
-                    value_13 = reason - 1;
-                    switch ((s32)value_13) {
+                    reason_index_2 = reason - 1;
+                    switch ((s32)reason_index_2) {
                     case 0:
                         if (flag_f != 0) {
-                            format_text(text_buffer, g_009cb930, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_1, frame.arguments);
                         } else if (flag_b != 0) {
                             if (flag_g != 0) {
-                                format_text(text_buffer, g_009cb858, frame.arguments);
+                                format_text(text_buffer, penalty_news_text_text_2, frame.arguments);
                             } else {
-                                format_text(text_buffer, g_009cb7d8, frame.arguments);
+                                format_text(text_buffer, penalty_news_text_text_3, frame.arguments);
                             }
                         } else {
-                            format_text(text_buffer, g_009cb760, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_4, frame.arguments);
                         }
                         break;
                     case 1:
                         if (flag_b != 0) {
-                            format_text(text_buffer, g_009cb6e8, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_5, frame.arguments);
                         } else {
-                            format_text(text_buffer, g_009cb678, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_6, frame.arguments);
                         }
                         break;
                     case 2:
                         if (flag_f != 0) {
-                            format_text(text_buffer, g_009cb4dc, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_7, frame.arguments);
                         } else if (flag_b != 0) {
-                            format_text(text_buffer, g_009cb598, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_8, frame.arguments);
                         } else {
                             format_text(text_buffer, warning_accepted_news_format, frame.arguments);
                         }
                         break;
                     case 3:
                         if (flag_f != 0) {
-                            format_text(text_buffer, g_009cb3f8, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_9, frame.arguments);
                         } else if (flag_b != 0) {
-                            format_text(text_buffer, g_009cb310, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_10, frame.arguments);
                         } else {
-                            format_text(text_buffer, g_009cb2a0, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_11, frame.arguments);
                         }
                         break;
                     case 4:
@@ -208,56 +208,56 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
                     break;
                 case 1:
                     if (flag_a != 0) {
-                        format_text(text_buffer, g_009cb1dc, 100, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_12, 100, frame.arguments, frame.text);
                         break;
                     }
-                    format_text(text_buffer, g_009cb120, frame.arguments, frame.text);
+                    format_text(text_buffer, penalty_news_text_text_13, frame.arguments, frame.text);
                     break;
                 case 0:
                     if (flag_e != 0) {
-                        format_text(text_buffer, g_009cb03c, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_14, frame.arguments, frame.text);
                     } else if (flag_d != 0) {
-                        format_text(text_buffer, g_009caf64, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_15, frame.arguments, frame.text);
                     } else if (flag_b != 0) {
-                        format_text(text_buffer, g_009cae94, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_16, frame.arguments, frame.text);
                     } else {
-                        format_text(text_buffer, g_009cae0c, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_17, frame.arguments, frame.text);
                     }
                     break;
                 }
             } else {
                 switch (kind) {
                 case 2:
-                    value_12 = reason - 1;
-                    switch ((s32)value_12) {
+                    reason_index = reason - 1;
+                    switch ((s32)reason_index) {
                     case 0:
                         if (flag_f != 0) {
-                            format_text(text_buffer, g_009cacec, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_18, frame.arguments);
                         } else {
                             format_text(text_buffer, fine_accepted_news_format, frame.arguments);
                         }
                         break;
                     case 1:
-                        format_text(text_buffer, g_009cac88, frame.arguments);
+                        format_text(text_buffer, penalty_news_text_text_19, frame.arguments);
                         break;
                     case 2:
                         if (flag_b != 0) {
                             if (flag_f == 0) {
-                                format_text(text_buffer, g_009cabb4, frame.arguments);
+                                format_text(text_buffer, penalty_news_text_text_20, frame.arguments);
                             } else {
-                                format_text(text_buffer, g_009caa98, frame.arguments);
+                                format_text(text_buffer, penalty_news_text_text_21, frame.arguments);
                             }
                         } else if (flag_f == 0) {
-                            format_text(text_buffer, g_009cab50, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_22, frame.arguments);
                         } else {
-                            format_text(text_buffer, g_009caa98, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_21, frame.arguments);
                         }
                         break;
                     case 3:
                         if (flag_f != 0) {
-                            format_text(text_buffer, g_009ca9c0, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_23, frame.arguments);
                         } else {
-                            format_text(text_buffer, g_009ca958, frame.arguments);
+                            format_text(text_buffer, penalty_news_text_text_24, frame.arguments);
                         }
                         break;
                     case 4:
@@ -268,20 +268,20 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
                     break;
                 case 1:
                     if (flag_a != 0) {
-                        format_text(text_buffer, g_009ca8a0, 100, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_25, 100, frame.arguments, frame.text);
                     } else {
-                        format_text(text_buffer, g_009ca7e8, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_26, frame.arguments, frame.text);
                     }
                     break;
                 case 0:
                     if (flag_e != 0) {
-                        format_text(text_buffer, g_009ca6d8, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_27, frame.arguments, frame.text);
                     } else if (flag_d != 0) {
-                        format_text(text_buffer, g_009ca5ec, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_28, frame.arguments, frame.text);
                     } else if (flag_b != 0) {
-                        format_text(text_buffer, g_009ca4cc, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_29, frame.arguments, frame.text);
                     } else {
-                        format_text(text_buffer, g_009ca44c, frame.arguments, frame.text);
+                        format_text(text_buffer, penalty_news_text_text_30, frame.arguments, frame.text);
                     }
                     break;
                 default:
@@ -290,51 +290,51 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
                 }
             }
             comp_text->set_text(text_buffer);
-            s32 value_8 = person_index * 110;
-            if (matches_person_identity((Person *)(value_8 + (s32)persons), value_11, value_10, value_9, 0) != 0) {
-                comp_text->add_replacement(frame.arguments, 2010, value_8 + (s32)persons);
+            s32 person_offset_2 = person_index * 110;
+            if (matches_person_identity((Person *)(person_offset_2 + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+                comp_text->add_replacement(frame.arguments, 2010, person_offset_2 + (s32)persons);
                 return;
             }
         }
     } else {
         s32 person_id = message->get_value(0);
-        value_5 = (Club *)message->get_value(1);
-        value_4 = (Club *)message->get_value(2);
+        first_index_2 = (Club *)message->get_value(1);
+        second_index_2 = (Club *)message->get_value(2);
         name_key = (char *)message->get_value(3);
         message->get_value(4);
         s32 penalty_kind = message->get_value(5);
         s32 value_7 = message->get_value(8);
         {
             char arguments_2[400];
-            format_name_by_indexes(value_5, value_4, name_key, arguments_2, 400, 5, person_id);
+            format_name_by_indexes(first_index_2, second_index_2, name_key, arguments_2, 400, 5, person_id);
             if (value_7 != 0) {
                 switch (penalty_kind) {
                 default:
-                    format_text(text_buffer, g_009ca410, arguments_2);
+                    format_text(text_buffer, penalty_news_text_text_31, arguments_2);
                     break;
                 case 1:
-                    format_text(text_buffer, g_009ca3c8, 100, arguments_2);
+                    format_text(text_buffer, penalty_news_text_text_32, 100, arguments_2);
                     break;
                 case 0:
-                    format_text(text_buffer, g_009ca388, arguments_2);
+                    format_text(text_buffer, penalty_news_text_text_33, arguments_2);
                     break;
                 }
             } else {
                 switch (penalty_kind) {
                 default:
-                    format_text(text_buffer, g_009ca34c, arguments_2);
+                    format_text(text_buffer, penalty_news_text_text_34, arguments_2);
                     break;
                 case 1:
-                    format_text(text_buffer, g_009ca304, 100, arguments_2);
+                    format_text(text_buffer, penalty_news_text_text_35, 100, arguments_2);
                     break;
                 case 0:
-                    format_text(text_buffer, g_009ca2c4, arguments_2);
+                    format_text(text_buffer, penalty_news_text_text_36, arguments_2);
                     break;
                 }
             }
             comp_text->set_text(text_buffer);
             s32 person_offset = person_id * 110;
-            if (matches_person_identity((Person *)(person_offset + (s32)persons), value_5, value_4, name_key, 0) != 0) {
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), first_index_2, second_index_2, name_key, 0) != 0) {
                 comp_text->add_replacement(arguments_2, 2010, person_offset + (s32)persons);
             }
         }
@@ -422,22 +422,22 @@ void FinlandAwards::fill_coach_news_text(NewsObject *message, s32 is_done, CompT
     char arguments[400];
     char out[5000];
     char *name_gender;
-    Club *value_2;
-    Club *value_3;
+    Club *second_index;
+    Club *first_index;
     char *value_4;
     Club *value_5;
     Club *flag_b;
-    char *value_6;
-    Club *value_7;
-    Club *value_8;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     char *value_9;
     Club *value_10;
     Club *value_11;
     if (is_done != 0) {
         s32 person_index = message->get_value(0);
-        value_8 = (Club *)message->get_value(1);
-        value_7 = (Club *)message->get_value(2);
-        value_6 = (char *)message->get_value(3);
+        first_index_2 = (Club *)message->get_value(1);
+        second_index_2 = (Club *)message->get_value(2);
+        common_index = (char *)message->get_value(3);
         s32 second_person_index = message->get_value(4);
         value_11 = (Club *)message->get_value(5);
         value_10 = (Club *)message->get_value(6);
@@ -445,7 +445,7 @@ void FinlandAwards::fill_coach_news_text(NewsObject *message, s32 is_done, CompT
         s32 flag = message->get_value(8);
         s32 kind = message->get_value(9);
         {
-            format_name_by_indexes(value_8, value_7, value_6, arguments, 400, 1, person_index);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, arguments, 400, 1, person_index);
             {
                 char text[400];
                 format_name_by_indexes(value_11, value_10, value_9, text, 400, 1, second_person_index);
@@ -453,33 +453,33 @@ void FinlandAwards::fill_coach_news_text(NewsObject *message, s32 is_done, CompT
                     switch (kind) {
                     default:
                         {
-                            format_text(out, g_009cbedc, arguments, text);
+                            format_text(out, coach_news_text_text_1_2, arguments, text);
                             break;
                         case 1:
-                            format_text(out, g_009cbdf8, arguments, text);
+                            format_text(out, coach_news_text_text_2_2, arguments, text);
                             break;
                         case 0:
-                            format_text(out, g_009cbd54, arguments, text);
+                            format_text(out, coach_news_text_text_3_2, arguments, text);
                         }
                         break;
                     }
                 } else {
                     {
-                        format_text(out, g_009cbc9c, arguments, text);
+                        format_text(out, coach_news_text_text_4_2, arguments, text);
                     }
                 }
             }
             {
                 comp_text->set_text(out);
             }
-            if (matches_person_identity(&persons[person_index], value_8, value_7, value_6, 0) != 0) {
+            if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index, 0) != 0) {
                 comp_text->add_replacement(arguments, 2010, (s32)&persons[person_index]);
             }
         }
     } else {
         s32 person_index_b = message->get_value(0);
-        value_3 = (Club *)message->get_value(1);
-        value_2 = (Club *)message->get_value(2);
+        first_index = (Club *)message->get_value(1);
+        second_index = (Club *)message->get_value(2);
         name_gender = (char *)message->get_value(3);
         message->get_value(10);
         flag_b = (Club *)message->get_value(11);
@@ -487,24 +487,24 @@ void FinlandAwards::fill_coach_news_text(NewsObject *message, s32 is_done, CompT
         value_4 = (char *)message->get_value(13);
         s32 kind_b = message->get_value(14);
         {
-            format_name_by_indexes(value_3, value_2, name_gender, arguments, 400, 5, person_index_b);
+            format_name_by_indexes(first_index, second_index, name_gender, arguments, 400, 5, person_index_b);
             {
                 char second_name_text[400];
                 format_name_by_indexes(flag_b, value_5, value_4, second_name_text, 400, 5, person_index_b);
                 if (kind_b == 1) {
                     {
-                        format_text(out, g_009cbc44, 100, arguments, second_name_text);
+                        format_text(out, coach_news_text_text_5_2, 100, arguments, second_name_text);
                     }
                 } else {
                     {
-                        format_text(out, g_009cbbe4, arguments, second_name_text);
+                        format_text(out, coach_news_text_text_6_2, arguments, second_name_text);
                     }
                 }
             }
             {
                 comp_text->set_text(out);
             }
-            if (matches_person_identity(&persons[person_index_b], value_3, value_2, name_gender, 0) != 0) {
+            if (matches_person_identity(&persons[person_index_b], first_index, second_index, name_gender, 0) != 0) {
                 comp_text->add_replacement(arguments, 2010, (s32)&persons[person_index_b]);
             }
         }
@@ -579,18 +579,18 @@ void draw_discipline_page()
         get_club_colours(club, 1, (u32)&title_colour, (u32)&colour);
         format_person_name(person, out, 500, 1);
         screens.draw_title_bar(colour, title_colour, out);
-        format_text(text_buffer, g_009cc0e8);
+        format_text(text_buffer, discipline_page_text_1);
         screens.draw_heading(text_buffer, 1);
         s8 columns = 405 / here::fn_005e5cd0(3);
         s32 list_id = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)row_data, columns, 0, 2, 0, -1);
-        format_text(text_buffer, g_009cc08c, 100, out);
+        format_text(text_buffer, discipline_page_text_2, 100, out);
         ((CompText *)&text)->set_text(text_buffer);
         ((CompText *)&text)->add_replacement(out, 2007, (s32)person);
         row = 0;
         ((CompText *)&text)->draw_wrapped_text(list_id, 110, 780, (u32)&row, 3, light_grey_colour, 0, 0);
         s32 rows = 2;
         row += 2;
-        format_text(text_buffer, g_009cc074);
+        format_text(text_buffer, discipline_page_text_3);
         ((T *)&screens)->add_button(list_id, 1, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer, 0, 0);
         if (level <= 1) {
             result = ((T *)&screens)->add_label(list_id, 2, row, 48, navy_colour, 12, 3, grey_colour, (u32)dash_text);
@@ -603,11 +603,11 @@ void draw_discipline_page()
         } else {
             if (get_current_language() == 10) {
                 if (level == 2) {
-                    strcpy(text_buffer, g_009cc050);
+                    strcpy(text_buffer, discipline_page_text_4);
                     colour_2 = 0;
                     rows = 2;
                 } else {
-                    print_to_text(text_buffer, g_009cc03c, level - 1);
+                    print_to_text(text_buffer, discipline_page_text_5, level - 1);
                 }
             } else {
                 format_text(text_buffer, weekly_fine_format, level - 1);
@@ -620,7 +620,7 @@ void draw_discipline_page()
             ((T *)&screens)->add_button(list_id, 4, row, 48, navy_colour, 12, 3, light_grey_colour, (u32)plus_sign_text, 1, (s32)colour_2);
         }
         row += rows;
-        format_text(text_buffer, g_009cbffc);
+        format_text(text_buffer, discipline_page_text_6);
         ((T *)&screens)->add_button(list_id, 1, row, 1, (s32)colour_2, 1, 3, light_grey_colour, (u32)text_buffer, (s32)colour_2, (s32)colour_2);
         row += rows;
         s32 list_b = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, rows, (u32)&list_style, columns, (s32)colour_2, 1, (s32)colour_2, -1);
@@ -670,8 +670,8 @@ s32 handle_discipline_pick(s32 row)
         command_argument = 0;
         return -9;
     }
-    s32 value_6 = row_first_or_usual((u32)&screens, (s16)row);
-    if (value_6 == 2) {
+    s32 row_5 = row_first_or_usual((u32)&screens, (s16)row);
+    if (row_5 == 2) {
         if (level > 1) {
             level--;
         }
@@ -694,8 +694,8 @@ s32 handle_discipline_pick(s32 row)
         ((T *)&screens)->send_control_state(control_6, light_grey_colour);
         screens.send_control_dword(control_6, 1);
     } else {
-        s32 value_5 = row_first_or_usual((u32)&screens, (s16)row);
-        if (value_5 == 1) {
+        s32 row_4 = row_first_or_usual((u32)&screens, (s16)row);
+        if (row_4 == 1) {
             if (level < 3) {
                 level++;
             }
@@ -718,8 +718,8 @@ s32 handle_discipline_pick(s32 row)
                 ((T *)&screens)->send_control_value(control_3, 0);
             }
         } else {
-            s32 value_4 = row_first_or_usual((u32)&screens, (s16)row);
-            if (value_4 == 3) {
+            s32 row_3 = row_first_or_usual((u32)&screens, (s16)row);
+            if (row_3 == 3) {
                 u32 row_choice = row_second((u32)&screens, (s16)row);
                 s16 page_value = screens.get_page_value(2);
                 switch ((s32)row_choice) {
@@ -769,8 +769,8 @@ s32 handle_discipline_pick(s32 row)
                 }
                 screens.set_page_value(3, row_choice, 0);
             } else {
-                s32 value_2 = row_first_or_usual((u32)&screens, (s16)row);
-                if (value_2 == 5) {
+                s32 row_2 = row_first_or_usual((u32)&screens, (s16)row);
+                if (row_2 == 5) {
                     ((FinlandAwards *)fine_manager)->process_contract_change(person, level, action);
                     return -9;
                 }
@@ -827,7 +827,7 @@ fn_005a8f70::fn_005a8f70(u32 input)
     result = (MonthRatings *)new fn_00767af0(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
-        split_path(g_009cc0fc, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
+        split_path(finland_awards_text_1, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
         print_to_text(message_text, error_format, version_text(), (u8 *)&scratch__108, (u8 *)&scratch__8, 0x51);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
@@ -856,7 +856,7 @@ TeamAward *FinlandAwards2::create_finland_awards(char *file_name_2)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009cc0fc, 0, 0, file_name, file_type);
+            split_path(finland_awards_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 121);
             result = (TeamAward *)show_message(error_title, message_text, 0);
             left_button_down = 0;

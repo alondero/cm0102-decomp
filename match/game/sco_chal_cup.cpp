@@ -132,20 +132,20 @@ fn_007ecb70::~fn_007ecb70()
 {
     void *self = (void *)this;
     char *edi_val;
-    CupTie *value = (CupTie *)((Cup *)self)->entrants;
+    u32 value = (u32)((Cup *)self)->entrants;
     if (value != 0) {
-        free_memory((s32)value);
+        free_memory(value);
     }
-    value = (CupTie *)((Cup *)self)->round_table;
+    value = (u32)((Cup *)self)->round_table;
     if (value != 0) {
-        free_memory((s32)value);
+        free_memory(value);
     }
-    value = (CupTie *)((Cup *)self)->round_ties;
+    value = (u32)((Cup *)self)->round_ties;
     if (value != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            value = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            value = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (value != 0) {
-                free_memory((s32)value);
+                free_memory(value);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);

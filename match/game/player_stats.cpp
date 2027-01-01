@@ -807,19 +807,19 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
     s32 pass_index;
     s32 minutes_on_pitch;
     s8 minute_came_on;
-    s32 value_6;
+    s32 minute_went_off_3;
     s8 minute_went_off;
     s8 minutes_played_2;
     s8 minute_went_off_2;
     SeasonAreaStats *area_stats;
-    s8 value_8;
+    s8 minutes_played_3;
     s32 value_9;
     s8 area;
     Player *player_data;
     s32 player_index;
     s32 competition_id_2;
     s8 value_10;
-    League *competition_object;
+    s32 competition_object;
     Club *team_id;
     s32 fixture_competition;
     side = 0;
@@ -857,7 +857,7 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                 fixture_competition = fixture->competition->id;
                 if (fixture_competition != RESERVE && fixture_competition != UNDER_21_INTERNATIONAL && fixture_competition != _B_INTERNATIONAL && (team_id != fixture->home_club || fixture->field_40 != 0) && (team_id != fixture->away_club || fixture->field_41 != 0)) {
                     competition_id_2 = fixture->fixture_type;
-                    competition_object = (League *)*(s32 *)((s32)competition_objects + competition_id_2 * 4);
+                    competition_object = *(s32 *)((s32)competition_objects + competition_id_2 * 4);
                     if (competition_object == 0) {
                         {
                             char file_name_2[256];
@@ -871,7 +871,7 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                         left_button_down = 0;
                         stats_type = 2;
                     } else {
-                        value_10 = competition_object->field_42;
+                        value_10 = *(s8 *)(competition_object + 66);
                         if (value_10 == 4) {
                             stats_type = 5;
                         } else if (value_10 == 2) {
@@ -957,9 +957,9 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                                 area_stats->field_18 += (u8)entry->field_25;
                                 area_stats->field_1a += (u8)entry->field_26;
                                 if (i < 11) {
-                                    value_8 = entry->minutes_played;
-                                    if (value_8 > -1) {
-                                        area_stats->field_1c += value_8;
+                                    minutes_played_3 = entry->minutes_played;
+                                    if (minutes_played_3 > -1) {
+                                        area_stats->field_1c += minutes_played_3;
                                     } else {
                                         minute_went_off_2 = entry->minute_went_off;
                                         if (minute_went_off_2 > -1) {
@@ -973,15 +973,15 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                                     if (minute_came_on != -1) {
                                         minutes_played_2 = entry->minutes_played;
                                         if (minutes_played_2 > -1) {
-                                            value_6 = minutes_played_2;
+                                            minute_went_off_3 = minutes_played_2;
                                         } else {
                                             minute_went_off = entry->minute_went_off;
-                                            value_6 = minute_went_off;
+                                            minute_went_off_3 = minute_went_off;
                                             if (minute_went_off <= -1) {
-                                                value_6 = *(s16 *)(match_sheet + 77);
+                                                minute_went_off_3 = *(s16 *)(match_sheet + 77);
                                             }
                                         }
-                                        minutes_on_pitch = value_6 - minute_came_on;
+                                        minutes_on_pitch = minute_went_off_3 - minute_came_on;
                                         area_stats->field_1c += minutes_on_pitch;
                                     }
                                 }
@@ -1057,22 +1057,22 @@ u32 T::get_stats_area_name(s8 area, s32 out_text, s32 size)
         *(s8 *)out_text = 0;
         switch ((s32)area_index) {
         case 0:
-            format_text((char *)out_text, g_00a783dc, empty_text);
+            format_text((char *)out_text, get_stats_area_name_text_1, empty_text);
             return 1;
         case 1:
             format_text((char *)out_text, league_label);
             return 1;
         case 2:
-            format_text((char *)out_text, g_00990f48);
+            format_text((char *)out_text, tournament_setup_text_3);
             return 1;
         case 3:
-            format_text((char *)out_text, g_00a783a4, empty_text);
+            format_text((char *)out_text, get_stats_area_name_text_2, empty_text);
             return 1;
         case 4:
-            format_text((char *)out_text, g_00a78368, empty_text);
+            format_text((char *)out_text, get_stats_area_name_text_3, empty_text);
             return 1;
         case 5:
-            format_text((char *)out_text, g_00a7835c);
+            format_text((char *)out_text, get_stats_area_name_text_4);
             return 1;
         default:
             {
@@ -1262,7 +1262,7 @@ u32 T::get_stat_column_name(s8 column, s32 out_text, s32 size)
         *(s8 *)out_text = 0;
         switch ((s32)column_index) {
         case 0:
-            format_text((char *)out_text, g_00a78494);
+            format_text((char *)out_text, get_stat_column_name_text_1);
             return 1;
         case 1:
             format_text((char *)out_text, goals_column_heading);
@@ -1277,40 +1277,40 @@ u32 T::get_stat_column_name(s8 column, s32 out_text, s32 size)
             format_text((char *)out_text, assists_label);
             return 1;
         case 5:
-            format_text((char *)out_text, g_00a78454);
+            format_text((char *)out_text, get_stat_column_name_text_2);
             return 1;
         case 6:
-            format_text((char *)out_text, g_00a7844c);
+            format_text((char *)out_text, get_stat_column_name_text_3);
             return 1;
         case 7:
             format_text((char *)out_text, games_won_label, empty_text);
             return 1;
         case 8:
-            format_text((char *)out_text, g_00a78444);
+            format_text((char *)out_text, get_stat_column_name_text_4);
             return 1;
         case 9:
             format_text((char *)out_text, yellow_card_tag);
             return 1;
         case 10:
-            format_text((char *)out_text, g_00a78440);
+            format_text((char *)out_text, get_stat_column_name_text_5);
             return 1;
         case 11:
-            format_text((char *)out_text, g_00a7843c);
+            format_text((char *)out_text, get_stat_column_name_text_6);
             return 1;
         case 16:
             format_text((char *)out_text, average_rating_label);
             return 1;
         case 12:
-            format_text((char *)out_text, g_00a7842c);
+            format_text((char *)out_text, get_stat_column_name_text_7);
             return 1;
         case 13:
-            format_text((char *)out_text, g_00a161c8);
+            format_text((char *)out_text, get_stat_column_name_text_8);
             return 1;
         case 14:
-            format_text((char *)out_text, g_00a78428);
+            format_text((char *)out_text, get_stat_column_name_text_9);
             return 1;
         case 15:
-            format_text((char *)out_text, g_00a78420);
+            format_text((char *)out_text, get_stat_column_name_text_10);
             return 1;
         default:
             {
@@ -1592,23 +1592,23 @@ u32 PlayerStats2::format_stat_value(PlayerStatTotals *stats, s8 column, char *ou
     u8 whole_frame[520];
     s16 stat_total;
     u8 appearances_2;
-    u8 value_3;
+    u8 appearances_10;
     s16 other_total;
-    u8 value_5;
+    u8 appearances_11;
     s32 arguments;
     u8 arguments_2;
     u8 apps;
-    u8 value_6;
-    u8 value_7;
-    u8 value_8;
-    u8 value_9;
-    u8 value_10;
-    u8 value_11;
-    u8 value_12;
-    u8 value_13;
-    u8 value_14;
-    u8 value_15;
-    u8 value_16;
+    u8 appearances_12;
+    u8 appearances_13;
+    u8 appearances_14;
+    u8 appearances_15;
+    u8 appearances_3;
+    u8 appearances_4;
+    u8 appearances_5;
+    u8 appearances_6;
+    u8 appearances_7;
+    u8 appearances_8;
+    u8 appearances_9;
     u8 substitute_apps;
     char *empty_text_2;
     if (out_text != 0 && size >= 51) {
@@ -1638,23 +1638,23 @@ u32 PlayerStats2::format_stat_value(PlayerStatTotals *stats, s8 column, char *ou
             print_to_text(out_text, number_format, apps);
             return 1;
         case 1:
-            value_16 = stats->appearances;
-            if (value_16 == 0 && show_zero == 0) {
+            appearances_9 = stats->appearances;
+            if (appearances_9 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_2, value_16);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_2, appearances_9);
                 return 1;
             }
             arguments = stats->field_2;
             break;
         case 2:
-            value_15 = stats->appearances;
-            if (value_15 == 0 && show_zero == 0) {
+            appearances_8 = stats->appearances;
+            if (appearances_8 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_3, value_15);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_3, appearances_8);
                 return 1;
             }
             arguments = stats->field_3;
@@ -1663,118 +1663,118 @@ u32 PlayerStats2::format_stat_value(PlayerStatTotals *stats, s8 column, char *ou
             arguments_2 = stats->field_4;
             if (arguments_2 != 0 && show_substitutes != 0) {
                 if (show_total != 0) {
-                    print_to_text(out_text, g_00a784c0, arguments_2, stats->field_5, stats->appearances);
+                    print_to_text(out_text, stat_value_text_1, arguments_2, stats->field_5, stats->appearances);
                     return 1;
                 }
                 print_to_text(out_text, appearances_format, arguments_2, stats->field_5);
                 return 1;
             }
-            value_14 = stats->appearances;
-            if (value_14 == 0 && show_zero == 0) {
+            appearances_7 = stats->appearances;
+            if (appearances_7 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, arguments_2, value_14);
+                print_to_text(out_text, pair_of_numbers_format, arguments_2, appearances_7);
                 return 1;
             }
             print_to_text(out_text, number_format, arguments_2);
             return 1;
         case 4:
-            value_13 = stats->appearances;
-            if (value_13 == 0 && show_zero == 0) {
+            appearances_6 = stats->appearances;
+            if (appearances_6 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_6, value_13);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_6, appearances_6);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_6);
             return 1;
         case 5:
-            value_12 = stats->appearances;
-            if (value_12 == 0 && show_zero == 0) {
+            appearances_5 = stats->appearances;
+            if (appearances_5 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_7, value_12);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_7, appearances_5);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_7);
             return 1;
         case 6:
-            value_11 = stats->appearances;
-            if (value_11 == 0 && show_zero == 0) {
+            appearances_4 = stats->appearances;
+            if (appearances_4 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_8, value_11);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_8, appearances_4);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_8);
             return 1;
         case 7:
-            value_10 = stats->appearances;
-            if (value_10 == 0 && show_zero == 0) {
+            appearances_3 = stats->appearances;
+            if (appearances_3 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_9, value_10);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_9, appearances_3);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_9);
             return 1;
         case 8:
-            value_9 = stats->appearances;
-            if (value_9 == 0 && show_zero == 0) {
+            appearances_15 = stats->appearances;
+            if (appearances_15 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_a, value_9);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_a, appearances_15);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_a);
             return 1;
         case 9:
-            value_8 = stats->appearances;
-            if (value_8 == 0 && show_zero == 0) {
+            appearances_14 = stats->appearances;
+            if (appearances_14 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_b, value_8);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_b, appearances_14);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_b);
             return 1;
         case 10:
-            value_7 = stats->appearances;
-            if (value_7 == 0 && show_zero == 0) {
+            appearances_13 = stats->appearances;
+            if (appearances_13 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_c, value_7);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_c, appearances_13);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_c);
             return 1;
         case 11:
-            value_6 = stats->appearances;
-            if (value_6 == 0 && show_zero == 0) {
+            appearances_12 = stats->appearances;
+            if (appearances_12 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_d, value_6);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_d, appearances_12);
                 return 1;
             }
             arguments = stats->field_d;
             break;
         case 16:
-            value_5 = stats->appearances;
-            if (value_5 != 0) {
+            appearances_11 = stats->appearances;
+            if (appearances_11 != 0) {
                 if (show_total != 0) {
-                    print_to_text(out_text, g_00a784b4, (double)stats->field_e / (double)value_5, value_5);
+                    print_to_text(out_text, stat_value_text_2, (double)stats->field_e / (double)appearances_11, appearances_11);
                     return 1;
                 }
-                print_to_text(out_text, decimal_format, (double)stats->field_e / (double)value_5);
+                print_to_text(out_text, decimal_format, (double)stats->field_e / (double)appearances_11);
                 return 1;
             }
             strcpy(out_text, empty_stat_text);
@@ -1791,13 +1791,13 @@ u32 PlayerStats2::format_stat_value(PlayerStatTotals *stats, s8 column, char *ou
             }
             return 1;
         case 13:
-            value_3 = stats->appearances;
-            if (value_3 > 0) {
+            appearances_10 = stats->appearances;
+            if (appearances_10 > 0) {
                 if (show_total != 0) {
-                    print_to_text(out_text, average_format, (double)stats->field_14 / (double)value_3, value_3);
+                    print_to_text(out_text, average_format, (double)stats->field_14 / (double)appearances_10, appearances_10);
                     return 1;
                 }
-                print_to_text(out_text, one_decimal_format, (double)stats->field_14 / (double)value_3);
+                print_to_text(out_text, one_decimal_format, (double)stats->field_14 / (double)appearances_10);
                 return 1;
             }
             return 1;
@@ -1856,18 +1856,18 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
     double amount;
     s16 passes;
     s32 appearances;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
+    s32 appearance_count_8;
+    s32 appearance_count_9;
+    s32 appearance_count_10;
+    s32 appearance_count_11;
+    s32 appearance_count_12;
+    s32 appearance_count_2;
+    s32 appearance_count_3;
+    s32 appearance_count_4;
+    s32 appearance_count_5;
     s32 arguments;
-    s32 value_14;
-    s32 value_15;
+    s32 appearance_count_6;
+    s32 appearance_count_7;
     s32 apps;
     s32 substitute_apps;
     char *empty_text_2;
@@ -1884,8 +1884,8 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
                 return 0;
             }
         }
-        u32 value_16 = column - 1;
-        switch ((s32)value_16) {
+        u32 column_index = column - 1;
+        switch ((s32)column_index) {
         case 0:
             substitute_apps = stats->field_4;
             if (substitute_apps != 0 && show_substitutes != 0) {
@@ -1899,23 +1899,23 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
             print_to_text(out_text, number_format, apps);
             return 1;
         case 1:
-            value_15 = stats->appearance_count;
-            if (value_15 == 0 && show_zero == 0) {
+            appearance_count_7 = stats->appearance_count;
+            if (appearance_count_7 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_8, value_15);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_8, appearance_count_7);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_8);
             return 1;
         case 2:
-            value_14 = stats->appearance_count;
-            if (value_14 == 0 && show_zero == 0) {
+            appearance_count_6 = stats->appearance_count;
+            if (appearance_count_6 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_c, value_14);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_c, appearance_count_6);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_c);
@@ -1924,106 +1924,106 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
             arguments = stats->field_10;
             if (arguments != 0 && show_substitutes != 0) {
                 if (show_total != 0) {
-                    print_to_text(out_text, g_00a784c0, arguments, stats->field_14, stats->appearance_count);
+                    print_to_text(out_text, stat_value_text_1, arguments, stats->field_14, stats->appearance_count);
                     return 1;
                 }
                 print_to_text(out_text, appearances_format, arguments, stats->field_14);
                 return 1;
             }
-            value_13 = stats->appearance_count;
-            if (value_13 == 0 && show_zero == 0) {
+            appearance_count_5 = stats->appearance_count;
+            if (appearance_count_5 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_14, value_13);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_14, appearance_count_5);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_14);
             return 1;
         case 4:
-            value_12 = stats->appearance_count;
-            if (value_12 == 0 && show_zero == 0) {
+            appearance_count_4 = stats->appearance_count;
+            if (appearance_count_4 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_18, value_12);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_18, appearance_count_4);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_18);
             return 1;
         case 5:
-            value_11 = stats->appearance_count;
-            if (value_11 == 0 && show_zero == 0) {
+            appearance_count_3 = stats->appearance_count;
+            if (appearance_count_3 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_1c, value_11);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_1c, appearance_count_3);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_1c);
             return 1;
         case 6:
-            value_10 = stats->appearance_count;
-            if (value_10 == 0 && show_zero == 0) {
+            appearance_count_2 = stats->appearance_count;
+            if (appearance_count_2 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_20, value_10);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_20, appearance_count_2);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_20);
             return 1;
         case 7:
-            value_9 = stats->appearance_count;
-            if (value_9 == 0 && show_zero == 0) {
+            appearance_count_12 = stats->appearance_count;
+            if (appearance_count_12 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_24, value_9);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_24, appearance_count_12);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_24);
             return 1;
         case 8:
-            value_8 = stats->appearance_count;
-            if (value_8 == 0 && show_zero == 0) {
+            appearance_count_11 = stats->appearance_count;
+            if (appearance_count_11 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_28, value_8);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_28, appearance_count_11);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_28);
             return 1;
         case 9:
-            value_7 = stats->appearance_count;
-            if (value_7 == 0 && show_zero == 0) {
+            appearance_count_10 = stats->appearance_count;
+            if (appearance_count_10 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_2c, value_7);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_2c, appearance_count_10);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_2c);
             return 1;
         case 10:
-            value_6 = stats->appearance_count;
-            if (value_6 == 0 && show_zero == 0) {
+            appearance_count_9 = stats->appearance_count;
+            if (appearance_count_9 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_30, value_6);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_30, appearance_count_9);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_30);
             return 1;
         case 11:
-            value_5 = stats->appearance_count;
-            if (value_5 == 0 && show_zero == 0) {
+            appearance_count_8 = stats->appearance_count;
+            if (appearance_count_8 == 0 && show_zero == 0) {
                 return 1;
             }
             if (show_total != 0) {
-                print_to_text(out_text, pair_of_numbers_format, stats->field_34, value_5);
+                print_to_text(out_text, pair_of_numbers_format, stats->field_34, appearance_count_8);
                 return 1;
             }
             print_to_text(out_text, number_format, stats->field_34);
@@ -2032,14 +2032,14 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
             appearances = stats->appearance_count;
             if (appearances != 0) {
                 if (show_total != 0) {
-                    s32 value_4 = stats->field_38;
+                    s32 stat_total_2 = stats->field_38;
                     frame.values[0] = 0;
-                    print_to_text(out_text, g_00a784b4, (double)value_4 / (double)appearances, appearances);
+                    print_to_text(out_text, stat_value_text_2, (double)stat_total_2 / (double)appearances, appearances);
                     return 1;
                 }
-                s32 value_3 = stats->field_38;
+                s32 stat_total = stats->field_38;
                 frame.values[0] = 0;
-                print_to_text(out_text, decimal_format, (double)value_3 / (double)appearances);
+                print_to_text(out_text, decimal_format, (double)stat_total / (double)appearances);
                 return 1;
             }
             strcpy(out_text, empty_stat_text);
@@ -2322,19 +2322,19 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
     s32 value_4;
     s32 value_5;
     s16 *pointer;
-    s32 value_6;
+    s32 record_index;
     s32 left;
-    s32 value_7;
-    s32 left_2;
+    s32 history_record;
+    s32 count_3;
     s32 value_8;
     s32 value_9;
     s32 value_10;
-    s16 *pointer_2;
+    s16 *history_2;
     s32 count;
     s32 value_11;
     Block192 *value_12;
     s32 value_13;
-    s32 value_14;
+    s32 count_4;
     s32 value_15;
     s32 value_16;
     s32 value_17;
@@ -2348,21 +2348,21 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
     u8 value_21;
     s32 value_22;
     s32 value_23;
-    s32 value_24;
+    s32 history_size;
     s32 value_25;
-    s32 value_26;
+    s32 club_id_2;
     u16 gap_year;
     s16 season;
-    s16 value_27;
+    s16 season_2;
     s32 value_28;
     s32 value_29;
     s32 value_30;
-    s32 value_31;
+    s32 history_size_2;
     s32 value_32;
     s32 value_33;
     s32 club_id;
     Player *player_data;
-    s32 value_34;
+    s32 next_area;
     s32 area;
     s32 stats;
     Club *club;
@@ -2401,14 +2401,14 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
             if (stats != 0) {
                 memcpy((s32 *)frame.text_2, (s32 *)stats, 32);
             }
-            value_34 = area + 1;
+            next_area = area + 1;
             memcpy((s32 *)(history + *(s32 *)out_count * 43 + area * 43 - 43), (s32 *)frame.text, 43);
-            if (value_34 > 6) {
+            if (next_area > 6) {
                 break;
             }
-            area = value_34;
+            area = next_area;
         }
-        value_27 = *(s32 *)frame.text;
+        season_2 = *(s32 *)frame.text;
         season = *(s32 *)frame.text;
         club_id = *(s32 *)&frame.text[2];
         file_list = (s32)this->field_0->read_file_records((Club *)*(s32 *)(this->season_records + player_data->id * 39 + 24), (Club *)*(s32 *)(this->season_records + player_data->id * 39 + 28));
@@ -2418,13 +2418,13 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
             if (record != 0) {
                 while (1) {
                     if (record->season == season && record->club_id == club_id && (s8)((value_21 = record->field_2a) & 7) == (s8)value_33) {
-                        season = value_27;
+                        season = season_2;
                     } else {
                         gap_year = season - 1;
                         *(s32 *)out_count += 6;
                         if (gap_year > (u16)record->season) {
                             do {
-                                value_31 = capacity * 43;
+                                history_size_2 = capacity * 43;
                                 value_30 = 1;
                                 do {
                                     memset((s32 *)frame.text, 0, 43);
@@ -2435,9 +2435,9 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
                                     *(s32 *)&frame.text[2] = -1;
                                     *(s32 *)&frame.text_2[32] = -1;
                                     if (value_32 + value_30 - 1 >= capacity) {
-                                        value_31 += 0x53fc;
+                                        history_size_2 += 0x53fc;
                                         capacity += 500;
-                                        history = fn_00945667(history, value_31);
+                                        history = fn_00945667(history, history_size_2);
                                         if (history == 0) {
                                             REPORT_ERROR(player_stats_source, 3072);
                                             return 0;
@@ -2454,21 +2454,21 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
                                 gap_year--;
                             } while (gap_year > (u16)record->season);
                         }
-                        value_24 = capacity * 43;
+                        history_size = capacity * 43;
                         value_23 = 1;
                         do {
                             memset((s32 *)frame.text, 0, 43);
                             value_25 = *(s32 *)out_count;
-                            value_26 = record->club_id;
+                            club_id_2 = record->club_id;
                             *(s16 *)frame.text = record->season;
-                            *(s32 *)&frame.text[2] = value_26;
+                            *(s32 *)&frame.text[2] = club_id_2;
                             ((Bits3_5 *)(s32)&frame.text_2[36])->field = value_23;
                             *(s32 *)&frame.text_2[32] = record->field_26;
                             ((Bits0_3 *)(s32)&frame.text_2[36])->field = ((Bits0_3 *)&record->field_2a)->field;
                             if (value_25 + value_23 - 1 >= capacity) {
-                                value_24 += 0x53fc;
+                                history_size += 0x53fc;
                                 capacity += 500;
-                                history = fn_00945667(history, value_24);
+                                history = fn_00945667(history, history_size);
                                 if (history == 0) {
                                     REPORT_ERROR(player_stats_source, 3110);
                                     return 0;
@@ -2496,7 +2496,7 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
                     if (record == 0) {
                         break;
                     }
-                    value_27 = season;
+                    season_2 = season;
                 }
             }
             ((CompScreens *)file_list)->delete_all_items();
@@ -2525,11 +2525,11 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
                 if (count < *(s32 *)out_count) {
                     value_18 = *(s16 *)(value_11 - 2);
                     value_17 = value_11 + 294;
-                    value_14 = count;
+                    count_4 = count;
                     do {
                         if (value_18 == *(s16 *)(value_17 - 38) && ((Bits0_3 *)(value_17 + 4))->field != 1 && *(s32 *)value_17 == -1 && ((Block154 *)value_11)->field_24 == -1 && ((Block154 *)value_11)->field_0 == *(s32 *)(value_17 - 36) && ((Block154 *)value_11)->field_12 != -1 && *(s16 *)(value_17 - 18) != -1) {
-                            value_15 = history + value_14;
-                            value_13 = value_14 * 21;
+                            value_15 = history + count_4;
+                            value_13 = count_4 * 21;
                             value_12 = (Block192 *)(value_15 + value_13 * 2);
                             value_12->field_6 += ((Block154 *)value_11)->field_4;
                             value_12->field_7 += ((Block154 *)value_11)->field_5;
@@ -2554,46 +2554,46 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
                             *(s16 *)(value_11 - 2) = 0;
                             break;
                         }
-                        value_14 += 6;
+                        count_4 += 6;
                         value_17 += 258;
-                    } while (value_14 < *(s32 *)out_count);
+                    } while (count_4 < *(s32 *)out_count);
                 }
                 count++;
                 value_11 += 43;
             } while (count - 6 < *(s32 *)out_count);
         }
-        value_6 = 0;
+        record_index = 0;
         if (*(s32 *)out_count > 0) {
             do {
                 value_8 = *(s32 *)out_count;
-                value_7 = history + value_6 * 43;
-                if (((Block270 *)value_7)->field_6 == 0 && ((Block270 *)value_7)->field_7 == 0 && ((Block270 *)value_7)->field_dd == 0 && ((Block270 *)value_7)->field_de == 0 && ((Block270 *)value_7)->field_0 != 0 && ((Block270 *)value_7)->field_26 == -1 && ((Bits0_3 *)(value_7 + 42))->field == 0) {
+                history_record = history + record_index * 43;
+                if (((Block270 *)history_record)->field_6 == 0 && ((Block270 *)history_record)->field_7 == 0 && ((Block270 *)history_record)->field_dd == 0 && ((Block270 *)history_record)->field_de == 0 && ((Block270 *)history_record)->field_0 != 0 && ((Block270 *)history_record)->field_26 == -1 && ((Bits0_3 *)(history_record + 42))->field == 0) {
                     value_9 = 0;
-                    pointer_2 = (s16 *)history;
+                    history_2 = (s16 *)history;
                     if (value_8 > 0) {
                         do {
-                            if (value_6 != value_9) {
-                                value_10 = ((Block270 *)value_7)->field_2;
-                                if (value_10 == -1 || *pointer_2 == ((Block270 *)value_7)->field_0 && value_6 + 6 < value_8 && ((Block270 *)value_7)->field_104 == value_10) {
-                                    for (left_2 = 6; left_2 != 0; left_2--) {
-                                        ((Block270 *)value_7)->field_0 = 0;
-                                        value_7 += 43;
+                            if (record_index != value_9) {
+                                value_10 = ((Block270 *)history_record)->field_2;
+                                if (value_10 == -1 || *history_2 == ((Block270 *)history_record)->field_0 && record_index + 6 < value_8 && ((Block270 *)history_record)->field_104 == value_10) {
+                                    for (count_3 = 6; count_3 != 0; count_3--) {
+                                        ((Block270 *)history_record)->field_0 = 0;
+                                        history_record += 43;
                                     }
                                     break;
                                 }
                             }
                             value_9 += 6;
-                            pointer_2 += 129;
+                            history_2 += 129;
                         } while (value_9 < value_8);
                     }
-                } else if (((Block270 *)value_7)->field_d9 == -1) {
+                } else if (((Block270 *)history_record)->field_d9 == -1) {
                     for (left = 6; left != 0; left--) {
-                        ((Block270 *)value_7)->field_0 = 0;
-                        value_7 += 43;
+                        ((Block270 *)history_record)->field_0 = 0;
+                        history_record += 43;
                     }
                 }
-                value_6 += 6;
-            } while (value_6 < *(s32 *)out_count);
+                record_index += 6;
+            } while (record_index < *(s32 *)out_count);
         }
         value = 0;
         if (*(s32 *)out_count > 0) {
@@ -3091,7 +3091,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         left_button_down = 0;
         return 0;
     }
-    BufferedFile *file = (BufferedFile *)open_zip_entry(save_path, g_00a784e8, 1, 22, 4);
+    BufferedFile *file = (BufferedFile *)open_zip_entry(save_path, load_player_stats_text_1, 1, 22, 4);
     BufferedFile *value = file;
     if (file == 0) {
         {
@@ -3389,7 +3389,7 @@ SeasonAreaStats *PlayerStats2::create_area_stats(Player *player, s8 area)
                     {
                         char file_type[256];
                         split_path(player_stats_source, 0, 0, file_name, file_type);
-                        print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 3828, g_00a784fc);
+                        print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 3828, area_stats_text_1);
                     }
                 }
                 format_text(message_title, error_title_2);
@@ -3675,49 +3675,49 @@ u32 T::clear_player_stats(s32 person)
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    Block220 *record = (Block220 *)(player_data->id * 39 + (s32)((PlayerStats *)this)->season_records);
-    s32 value = record->field_0;
+    s32 record = player_data->id * 39 + (s32)((PlayerStats *)this)->season_records;
+    s32 value = *(s32 *)record;
     if (value != -1) {
         *(s16 *)(value * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        record->field_0 = -1;
+        *(s32 *)record = -1;
     }
-    s32 value_2 = record->field_4;
+    s32 value_2 = *(s32 *)(record + 4);
     if (value_2 != -1) {
         *(s16 *)(value_2 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        record->field_4 = -1;
+        *(s32 *)(record + 4) = -1;
     }
-    s32 value_3 = record->field_8;
+    s32 value_3 = *(s32 *)(record + 8);
     if (value_3 != -1) {
         *(s16 *)(value_3 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        record->field_8 = -1;
+        *(s32 *)(record + 8) = -1;
     }
-    s32 value_4 = record->field_c;
+    s32 value_4 = *(s32 *)(record + 12);
     if (value_4 != -1) {
         *(s16 *)(value_4 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        record->field_c = -1;
+        *(s32 *)(record + 12) = -1;
     }
-    s32 value_5 = record->field_10;
+    s32 value_5 = *(s32 *)(record + 16);
     if (value_5 != -1) {
         *(s16 *)(value_5 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        record->field_10 = -1;
+        *(s32 *)(record + 16) = -1;
     }
-    s32 value_6 = record->field_14;
+    s32 value_6 = *(s32 *)(record + 20);
     if (value_6 != -1) {
         *(s16 *)(value_6 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->field_38 += 1;
-        record->field_14 = -1;
+        *(s32 *)(record + 20) = -1;
     }
-    record->field_20 = 0;
-    record->field_22 = 0;
-    record->field_26 = 0;
-    record->field_25 = 0;
-    record->field_24 = 0;
-    return ((T *)((PlayerStats *)this)->season_history_file)->fn_0058f110((s32)&record->field_18, (s32)&record->field_1c);
+    *(s16 *)(record + 32) = 0;
+    *(s16 *)(record + 34) = 0;
+    *(s8 *)(record + 38) = 0;
+    *(s8 *)(record + 37) = 0;
+    *(s8 *)(record + 36) = 0;
+    return ((T *)((PlayerStats *)this)->season_history_file)->fn_0058f110(record + 24, record + 28);
 }
 
 // fn_007c6830 exact

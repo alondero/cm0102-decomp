@@ -31,7 +31,7 @@ u32 MonthRatings::load_from_disk(char *file)
             {
                 char file_name[256];
                 split_path(month_ratings_source, 0, 0, file_name, file_type);
-                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 86, g_00a5b1f4);
+                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 86, month_ratings_load_from_disk_text_1);
             }
         }
     } else {
@@ -46,7 +46,7 @@ u32 MonthRatings::load_from_disk(char *file)
                     {
                         char file_type_2[256];
                         split_path(month_ratings_source, 0, 0, file_name_2, file_type_2);
-                        print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 98, g_00a5b1b4);
+                        print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 98, month_ratings_load_from_disk_text_2);
                     }
                 }
                 format_text(message_title, error_title_2);
@@ -60,7 +60,7 @@ u32 MonthRatings::load_from_disk(char *file)
                     {
                         char file_type_3[256];
                         split_path(month_ratings_source, 0, 0, file_name_3, file_type_3);
-                        print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 105, g_00a5b17c);
+                        print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 105, month_ratings_load_from_disk_text_3);
                     }
                 }
                 format_text(message_title, load_error_title);
@@ -75,7 +75,7 @@ u32 MonthRatings::load_from_disk(char *file)
                 {
                     char file_type_4[256];
                     split_path(month_ratings_source, 0, 0, file_name_4, file_type_4);
-                    print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_4, 113, g_00a5b140);
+                    print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_4, 113, month_ratings_load_from_disk_text_4);
                 }
             }
         } else {
@@ -84,7 +84,7 @@ u32 MonthRatings::load_from_disk(char *file)
                 {
                     char file_type_5[256];
                     split_path(month_ratings_source, 0, 0, file_name_5, file_type_5);
-                    print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 120, g_00a5b104);
+                    print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 120, month_ratings_load_from_disk_text_5);
                 }
             } else {
                 return 1;

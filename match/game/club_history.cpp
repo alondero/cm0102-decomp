@@ -9,87 +9,87 @@ s64 get_money_rounding_step(s64 amount, s32 flags)
 {
     double number;
     double result;
-    double result_2;
-    double result_3;
-    double result_4;
-    double result_5;
-    double result_6;
-    double result_7;
+    double rounding_step;
+    double rounding_step_2;
+    double rounding_step_3;
+    double rounding_step_4;
+    double rounding_step_5;
+    double rounding_step_6;
     double amount_value;
-    double result_8;
-    double result_9;
-    double result_10;
+    double rounding_step_7;
+    double rounding_step_8;
+    double rounding_step_9;
     if ((s8)(flags & 4) != 0) {
         amount_value = (double)amount;
-        result_10 = currency_unit_scale * 10000.0;
-        if (amount_value <= result_10) {
+        rounding_step_9 = currency_unit_scale * 10000.0;
+        if (amount_value <= rounding_step_9) {
             return (s64)(currency_unit_scale * 1000.0);
         }
         if (amount_value <= currency_unit_scale * 30000.0) {
             return (s64)(currency_unit_scale * 2000.0);
         }
-        result_9 = currency_unit_scale * 100000.0;
-        if (amount_value <= result_9) {
+        rounding_step_8 = currency_unit_scale * 100000.0;
+        if (amount_value <= rounding_step_8) {
             return (s64)(currency_unit_scale * 5000.0);
         }
-        result_8 = currency_unit_scale * 250000.0;
-        if (amount_value <= result_8) {
-            return (s64)result_10;
+        rounding_step_7 = currency_unit_scale * 250000.0;
+        if (amount_value <= rounding_step_7) {
+            return (s64)rounding_step_9;
         }
-        result_3 = currency_unit_scale * 1000000.0;
-        if (amount_value <= result_3) {
+        rounding_step_2 = currency_unit_scale * 1000000.0;
+        if (amount_value <= rounding_step_2) {
             return (s64)(currency_unit_scale * 25000.0);
         }
         if (amount_value <= currency_unit_scale * 5000000.0) {
-            return (s64)result_9;
+            return (s64)rounding_step_8;
         }
         if (amount_value <= currency_unit_scale * 20000000.0) {
-            return (s64)result_8;
+            return (s64)rounding_step_7;
         }
         if (amount_value <= currency_unit_scale * 50000000.0) {
             return (s64)(currency_unit_scale * 500000.0);
         }
     } else if ((s8)(flags & 8) != 0) {
         number = (double)amount;
-        result_7 = currency_unit_scale * 10.0;
-        if (number <= result_7) {
+        rounding_step_6 = currency_unit_scale * 10.0;
+        if (number <= rounding_step_6) {
             return (s64)currency_unit_scale;
         }
-        result_6 = currency_unit_scale * 100.0;
-        if (number <= result_6) {
+        rounding_step_5 = currency_unit_scale * 100.0;
+        if (number <= rounding_step_5) {
             return (s64)(currency_unit_scale * 5.0);
         }
-        result_5 = currency_unit_scale * 250.0;
-        if (number <= result_5) {
-            return (s64)result_7;
+        rounding_step_4 = currency_unit_scale * 250.0;
+        if (number <= rounding_step_4) {
+            return (s64)rounding_step_6;
         }
         if (number <= currency_unit_scale * 1000.0) {
             return (s64)(currency_unit_scale * 25.0);
         }
-        result_4 = currency_unit_scale * 5000.0;
-        if (number <= result_4) {
-            return (s64)result_6;
+        rounding_step_3 = currency_unit_scale * 5000.0;
+        if (number <= rounding_step_3) {
+            return (s64)rounding_step_5;
         }
         if (number <= currency_unit_scale * 20000.0) {
-            return (s64)result_5;
+            return (s64)rounding_step_4;
         }
         if (number <= currency_unit_scale * 50000.0) {
             return (s64)(currency_unit_scale * 500.0);
         }
-        result_2 = currency_unit_scale * 100000.0;
-        if (number <= result_2) {
-            return (s64)result_4;
+        rounding_step = currency_unit_scale * 100000.0;
+        if (number <= rounding_step) {
+            return (s64)rounding_step_3;
         }
         result = currency_unit_scale * 250000.0;
         if (number <= result) {
             return (s64)(currency_unit_scale * 10000.0);
         }
-        result_3 = currency_unit_scale * 1000000.0;
-        if (number <= result_3) {
+        rounding_step_2 = currency_unit_scale * 1000000.0;
+        if (number <= rounding_step_2) {
             return (s64)(currency_unit_scale * 25000.0);
         }
         if (number <= currency_unit_scale * 5000000.0) {
-            return (s64)result_2;
+            return (s64)rounding_step;
         }
         if (number <= currency_unit_scale * 20000000.0) {
             return (s64)result;
@@ -100,7 +100,7 @@ s64 get_money_rounding_step(s64 amount, s32 flags)
     } else {
         return 1000;
     }
-    return (s64)result_3;
+    return (s64)rounding_step_2;
 }
 
 // fn_00442ab0 exact alone
@@ -273,21 +273,21 @@ u32 ClubHistory::record_season(League *competition)
                 *(s16 *)&frame.record_2[4] = competition->year;
                 *(s32 *)frame.record_2 = competition_id;
                 if (stage_2->team_count > (s16)(s32)news_object2) {
-                    s32 value_2 = 0;
+                    s32 row_offset = 0;
                     do {
                         text = (char *)stage_2->table_entries;
-                        s32 first_offset = *(s32 *)*(s32 *)(value_2 + (s32)text) * 16 + (s32)this->club_index_table;
-                        frame.record_2[6] = *(s8 *)(value_2 + (s32)text + 4);
+                        s32 first_offset = *(s32 *)*(s32 *)(row_offset + (s32)text) * 16 + (s32)this->club_index_table;
+                        frame.record_2[6] = *(s8 *)(row_offset + (s32)text + 4);
                         table_entries_2 = (char *)stage_2->table_entries;
-                        s32 value_3 = value_2 + (s32)table_entries_2 + 13;
-                        *(s32 *)&frame.record_2[7] = *(s32 *)(value_2 + (s32)table_entries_2 + 13);
+                        s32 value_3 = row_offset + (s32)table_entries_2 + 13;
+                        *(s32 *)&frame.record_2[7] = *(s32 *)(row_offset + (s32)table_entries_2 + 13);
                         *(Words2 *)(s32)&frame.record_2[11] = *(Words2 *)(value_3 + 4);
                         *(s16 *)&frame.record_2[19] = *(s16 *)(value_3 + 12);
                         if (stage_2->competition->id == POLISH_FIRST_DIVISION) {
                             frame.record_2[11] += 14;
                         }
                         ((FileLlist *)this->field_0)->append_file_record(first_offset, first_offset + 4, frame.record_2);
-                        value_2 += 59;
+                        row_offset += 59;
                         news_object2 = (NewsObject2 *)((s32)news_object2 + 1);
                     } while ((s32)news_object2 < stage_2->team_count);
                     news_object2 = 0;
@@ -312,9 +312,9 @@ u32 ClubHistory::record_season(League *competition)
             REPORT_ERROR(club_history_source, 253);
             return 0;
         }
-        s32 value_5 = competition->competition->id;
+        s32 competition_id_2 = competition->competition->id;
         *(s16 *)&frame.record[4] = competition->year;
-        *(s32 *)frame.record = value_5;
+        *(s32 *)frame.record = competition_id_2;
         s32 count = (s32)competition->current_stage;
         if (count >= -1) {
             do {
@@ -324,12 +324,12 @@ u32 ClubHistory::record_season(League *competition)
                         s32 table_row = i * 59 + stage->table;
                         s32 club_id = *(s32 *)*(s32 *)table_row;
                         if (((s32 *)result)[club_id] == 0) {
-                            s32 value_8 = club_id * 16 + (s32)this->club_index_table;
+                            s32 club_index_entry = club_id * 16 + (s32)this->club_index_table;
                             frame.record[6] = *(s8 *)(table_row + 55);
                             *(s16 *)&frame.record[7] = stage->competition_name_id;
-                            s32 last_offset = value_8 + 12;
+                            s32 last_offset = club_index_entry + 12;
                             file_llist = this->history_file;
-                            s32 first_offset_2 = value_8 + 8;
+                            s32 first_offset_2 = club_index_entry + 8;
                             *(s16 *)&frame.record[9] = -1;
                             file_llist->append_file_record(first_offset_2, last_offset, frame.record);
                             ((s32 *)result)[((Club *)*(s32 *)(i * 59 + stage->table))->id] = 1;
@@ -338,49 +338,49 @@ u32 ClubHistory::record_season(League *competition)
                 } else {
                     s32 count_2 = stage->field_3c - 1;
                     if (count_2 >= 0) {
-                        s32 value_9 = count_2 * 104;
+                        s32 round_offset = count_2 * 104;
                         do {
-                            if (*(s16 *)(value_9 + (s32)stage->rounds + 26) > 0) {
+                            if (*(s16 *)(round_offset + (s32)stage->rounds + 26) > 0) {
                                 s32 count_3 = 0;
-                                s32 value_10 = value_9;
-                                s32 value_11 = count_2;
+                                s32 round_offset_2 = round_offset;
+                                s32 count_4 = count_2;
                                 do {
-                                    pointer = (s16 *)(((s32 *)stage->split_phase)[value_11] + count_3 * 53);
+                                    pointer = (s16 *)(((s32 *)stage->split_phase)[count_4] + count_3 * 53);
                                     s16 team_index = *pointer;
                                     if (team_index != -1) {
                                         s32 team_entry = stage->matches_per_team + team_index * 6;
-                                        s32 value_14 = *(s32 *)*(s32 *)team_entry;
-                                        if (((s32 *)result)[value_14] == 0) {
+                                        s32 club_id_2 = *(s32 *)*(s32 *)team_entry;
+                                        if (((s32 *)result)[club_id_2] == 0) {
                                             frame.record[6] = *(s8 *)(team_entry + 5);
                                             *(s16 *)&frame.record[7] = stage->competition_name_id;
-                                            s32 value_15 = value_14 * 16 + (s32)this->club_index_table;
-                                            *(s16 *)&frame.record[9] = *(s16 *)(value_10 + (s32)stage->rounds + 7);
-                                            this->history_file->append_file_record(value_15 + 8, value_15 + 12, frame.record);
-                                            ((s32 *)result)[value_14] = 1;
-                                            value_10 = value_9;
+                                            s32 club_index_entry_2 = club_id_2 * 16 + (s32)this->club_index_table;
+                                            *(s16 *)&frame.record[9] = *(s16 *)(round_offset_2 + (s32)stage->rounds + 7);
+                                            this->history_file->append_file_record(club_index_entry_2 + 8, club_index_entry_2 + 12, frame.record);
+                                            ((s32 *)result)[club_id_2] = 1;
+                                            round_offset_2 = round_offset;
                                         }
                                     }
-                                    s16 value_16 = pointer[1];
-                                    if (value_16 != -1) {
-                                        s32 value_17 = stage->matches_per_team + value_16 * 6;
-                                        s32 value_18 = *(s32 *)*(s32 *)value_17;
-                                        if (((s32 *)result)[value_18] == 0) {
-                                            frame.record[6] = *(s8 *)(value_17 + 5);
+                                    s16 team_index_2 = pointer[1];
+                                    if (team_index_2 != -1) {
+                                        s32 team_entry_2 = stage->matches_per_team + team_index_2 * 6;
+                                        s32 club_id_3 = *(s32 *)*(s32 *)team_entry_2;
+                                        if (((s32 *)result)[club_id_3] == 0) {
+                                            frame.record[6] = *(s8 *)(team_entry_2 + 5);
                                             *(s16 *)&frame.record[7] = stage->competition_name_id;
-                                            s32 value_19 = value_18 * 16 + (s32)this->club_index_table;
-                                            *(s16 *)&frame.record[9] = *(s16 *)(value_10 + (s32)stage->rounds + 7);
-                                            this->history_file->append_file_record(value_19 + 8, value_19 + 12, frame.record);
-                                            ((s32 *)result)[value_18] = 1;
-                                            value_10 = value_9;
+                                            s32 club_index_entry_3 = club_id_3 * 16 + (s32)this->club_index_table;
+                                            *(s16 *)&frame.record[9] = *(s16 *)(round_offset_2 + (s32)stage->rounds + 7);
+                                            this->history_file->append_file_record(club_index_entry_3 + 8, club_index_entry_3 + 12, frame.record);
+                                            ((s32 *)result)[club_id_3] = 1;
+                                            round_offset_2 = round_offset;
                                         }
                                     }
                                     count_3++;
-                                    value_11 = count_2;
-                                } while (count_3 < *(s16 *)(value_10 + (s32)stage->rounds + 26));
-                                value_9 = value_10;
+                                    count_4 = count_2;
+                                } while (count_3 < *(s16 *)(round_offset_2 + (s32)stage->rounds + 26));
+                                round_offset = round_offset_2;
                             }
                             count_2--;
-                            value_9 -= 104;
+                            round_offset -= 104;
                         } while (count_2 >= 0);
                     }
                 }

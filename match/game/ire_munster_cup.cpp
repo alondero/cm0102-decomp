@@ -329,7 +329,7 @@ u32 IreMunsterCup::draw_cup_entrants()
     s32 value_slot;
     s32 value_2;
     s32 pool_count;
-    s32 value_3;
+    s32 pool_count_2;
     s32 count;
     s32 seeded_offset;
     Club *club;
@@ -348,25 +348,25 @@ u32 IreMunsterCup::draw_cup_entrants()
     club = clubs;
     if (club_count - nation_count * 2 > 0) {
         seeded_offset = 0;
-        value_3 = 0;
+        pool_count_2 = 0;
         count = 0;
         do {
             division = club->division;
             if (division != 0 && (s16)pool_count < 40 && division->id == IRISH_MUNSTER_SENIOR_LEAGUE) {
                 frame.values[(s16)pool_count++] = (s32)club;
-                value_3 = pool_count;
+                pool_count_2 = pool_count;
             } else if (division != 0) {
                 division_id = division->id;
                 if (division_id == IRISH_PREMIER_DIVISION || division_id == IRISH_FIRST_DIVISION) {
                     club_name = get_club_name(club);
-                    if (strcmp(club_name, g_009e9ff4) == 0 || strcmp(club_name, g_009e9fe4) == 0 || strcmp(club_name, g_009e9fd0) == 0 || strcmp(club_name, g_009e9fc0) == 0) {
+                    if (strcmp(club_name, ire_munster_cup_draw_cup_entrants_text_1) == 0 || strcmp(club_name, ire_munster_cup_draw_cup_entrants_text_2) == 0 || strcmp(club_name, ire_munster_cup_draw_cup_entrants_text_3) == 0 || strcmp(club_name, ire_munster_cup_draw_cup_entrants_text_4) == 0) {
                         if (seeded_offset < 24) {
                             *(s32 *)(seeded_offset + self->entrant_records + 96) = (s32)club;
                             *(s8 *)(seeded_offset + self->entrant_records + 101) = 0;
                             seeded_offset += 6;
                         }
                     }
-                    pool_count = value_3;
+                    pool_count = pool_count_2;
                 }
             }
             count++;

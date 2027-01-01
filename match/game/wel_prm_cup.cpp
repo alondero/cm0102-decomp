@@ -238,17 +238,17 @@ Row65_133 *WelPrmCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 5, 8, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 3, 9, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 10, 9, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 3, 14, 10, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 12, 11, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 5, 9, 0, 1, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 5, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage == 1) {
@@ -794,17 +794,17 @@ void WelPrmCup::rank_entrants()
         pointer = (s16 *)(buffer + last_index * 104 + 26);
         s32 count_3 = last_index + 1;
         do {
-            s32 value_6 = last_index;
+            s32 last_index_2 = last_index;
             if (last_index == *(s16 *)&frame.value - 1) {
                 s16 count_4 = 0;
-                value_6 = last_index;
+                last_index_2 = last_index;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)ranked_clubs)[next_club++], kind);
                         position++;
                         count_4++;
                     } while (count_4 < *pointer);
-                    value_6 = last_index;
+                    last_index_2 = last_index;
                     kind = position;
                 } else {
                     kind = position;
@@ -820,11 +820,11 @@ void WelPrmCup::rank_entrants()
                     position++;
                     count_5++;
                 } while (count_5 < *pointer);
-                value_6 = last_index;
+                last_index_2 = last_index;
             } else {
                 position = kind;
             }
-            last_index = value_6 - 1;
+            last_index = last_index_2 - 1;
             pointer -= 52;
             count_3--;
         } while (count_3 != 0);

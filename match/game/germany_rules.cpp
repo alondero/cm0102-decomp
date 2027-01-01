@@ -86,7 +86,7 @@ s32 GermanyRules::set_transfer_windows()
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009cd538, 0, 0, file_name, file_type);
+            split_path(germany_rules_set_transfer_windows_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 77);
             result = show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -165,10 +165,10 @@ s32 GermanyRules::describe_loan_restriction(Club *club, Person *person, char *ou
         if (out != 0) {
             get_nation_adjective(&nations[germany_id], out_2, 100, 2);
             if (club == person->club) {
-                format_text(out, g_009cd5cc, 100, 100, out_2);
+                format_text(out, loan_restriction_text_1, 100, 100, out_2);
                 return 0;
             }
-            format_text(out, g_009cd574, 100, 100, out_2);
+            format_text(out, loan_restriction_text_2, 100, 100, out_2);
         }
         return 0;
     }

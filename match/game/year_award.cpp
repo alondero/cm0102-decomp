@@ -83,17 +83,17 @@ u32 YearAward::load_from_disk(s32 database, char *file)
     AwardShortlist2 *shortlist;
     if (read_buffered((char *)&this->field_23, 4, 1, (ZipArchive *)file) != 1) {
         split_path(year_award_source, 0, 0, (char *)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[260]);
-        print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[260], 112, g_00ad5978);
+        print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[260], 112, year_award_load_from_disk_text_1);
     } else if (read_buffered((char *)&this->field_27, 4, 1, (ZipArchive *)file) != 1) {
         split_path(year_award_source, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[260], (char *)((u8 *)(u8 (*)[260])(s32)whole_frame + 4));
-        print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[260], (u32)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), 119, g_00ad5940);
+        print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[260], (u32)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), 119, year_award_load_from_disk_text_2);
     } else {
         if (database != 0) {
             shortlist = (AwardShortlist2 *)new fn_00417440(database, (s32)file);
             this->shortlist = (s32)shortlist;
             if (shortlist == 0) {
                 split_path(year_award_source, (char *)shortlist, (char *)shortlist, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[772], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[516]);
-                print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[772], (u32)*(u8 (*)[256])(s32)&whole_frame[516], 129, g_00ad5900);
+                print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[772], (u32)*(u8 (*)[256])(s32)&whole_frame[516], 129, year_award_load_from_disk_text_3);
                 format_text(message_title, error_title_2);
                 format_text(message_body, error_message_format, message_text);
                 show_message(message_title, message_body, 0);
@@ -388,26 +388,26 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                 switch (variant) {
                 default:
                     if (winner_club > -1) {
-                        format_text(text_buffer, g_00ad68e8, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, text, name);
+                        format_text(text_buffer, year_award_format_award_news_text_1, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, text, name);
                         break;
                     }
-                    format_text(text_buffer, g_00ad67dc, comp->name_gender, comp->name_gender, award_text, comp->name, text, name);
+                    format_text(text_buffer, year_award_format_award_news_text_2, comp->name_gender, comp->name_gender, award_text, comp->name, text, name);
                     break;
                 case 1:
                     if (winner_club > -1) {
-                        format_text(text_buffer, g_00ad6658, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, arguments, text, name);
+                        format_text(text_buffer, year_award_format_award_news_text_3, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, arguments, text, name);
                         break;
                     }
                     second_position = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
-                    format_text(text_buffer, g_00ad6508, this->competition->name_gender, this->competition->name_gender, second_position, second_position, award_text, this->competition->name, out_text, text, name);
+                    format_text(text_buffer, year_award_format_award_news_text_4, this->competition->name_gender, this->competition->name_gender, second_position, second_position, award_text, this->competition->name, out_text, text, name);
                     break;
                 case 0:
                     if (winner_club > -1) {
-                        format_text(text_buffer, g_00ad63c8, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, award_text, comp->name, out, text, name);
+                        format_text(text_buffer, year_award_format_award_news_text_5, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, award_text, comp->name, out, text, name);
                         break;
                     }
                     first_position = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
-                    format_text(text_buffer, g_00ad627c, first_position, first_position, this->competition->name_gender, this->competition->name_gender, out_text, award_text, this->competition->name, out, text, name);
+                    format_text(text_buffer, year_award_format_award_news_text_6, first_position, first_position, this->competition->name_gender, this->competition->name_gender, out_text, award_text, this->competition->name, out, text, name);
                     break;
                 }
             } else {
@@ -415,56 +415,56 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                 default:
                     if (winner_club > -1) {
                         s8 value_2 = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
-                        format_text(text_buffer, g_00ad6170, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, value_2, value_2, this->competition->name_gender, this->competition->name_gender, clubs[winner_club].short_name, out_text, award_text, this->competition->name, text);
+                        format_text(text_buffer, year_award_format_award_news_text_7, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, value_2, value_2, this->competition->name_gender, this->competition->name_gender, clubs[winner_club].short_name, out_text, award_text, this->competition->name, text);
                         break;
                     }
-                    format_text(text_buffer, g_00ad60a8, comp->name_gender, comp->name_gender, award_text, comp->name, text);
+                    format_text(text_buffer, year_award_format_award_news_text_8, comp->name_gender, comp->name_gender, award_text, comp->name, text);
                     break;
                 case 1:
                     if (winner_club > -1) {
-                        format_text(text_buffer, g_00ad5f6c, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, arguments, text);
+                        format_text(text_buffer, year_award_format_award_news_text_9, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, arguments, text);
                         break;
                     }
                     value = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
-                    format_text(text_buffer, g_00ad5e60, this->competition->name_gender, this->competition->name_gender, value, value, award_text, this->competition->name, out_text, text);
+                    format_text(text_buffer, year_award_format_award_news_text_10, this->competition->name_gender, this->competition->name_gender, value, value, award_text, this->competition->name, out_text, text);
                     break;
                 case 0:
                     if (winner_club > -1) {
-                        format_text(text_buffer, g_00ad5d5c, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, award_text, comp->name, out, text);
+                        format_text(text_buffer, year_award_format_award_news_text_11, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, award_text, comp->name, out, text);
                         break;
                     }
                     arguments_2 = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
-                    format_text(text_buffer, g_00ad5c4c, arguments_2, arguments_2, this->competition->name_gender, this->competition->name_gender, out_text, award_text, this->competition->name, out, text);
+                    format_text(text_buffer, year_award_format_award_news_text_12, arguments_2, arguments_2, this->competition->name_gender, this->competition->name_gender, out_text, award_text, this->competition->name, out, text);
                     break;
                 }
             }
         } else {
-            format_text(text_buffer, g_00ad5b68, this->competition->name_gender, this->competition->name_gender, award_text, this->competition->name, out, text);
+            format_text(text_buffer, year_award_format_award_news_text_13, this->competition->name_gender, this->competition->name_gender, award_text, this->competition->name, out, text);
         }
     } else {
         if (this->competition->id != FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR) {
             switch ((runner_index / (variant < 1 ? 1 : variant) + winner_index) % 6) {
             case 0:
-                format_text(text_buffer, g_00ad5b38, arguments);
+                format_text(text_buffer, year_award_format_award_news_text_14, arguments);
                 break;
             case 1:
-                { Club *w = this->competition; s8 c = w->short_name_gender; format_text(text_buffer, g_00ad5adc, c, c, arguments, (s32)w->short_name); }
+                { Club *w = this->competition; s8 c = w->short_name_gender; format_text(text_buffer, year_award_format_award_news_text_15, c, c, arguments, (s32)w->short_name); }
                 break;
             case 2:
-                format_text(text_buffer, g_00ad5aac, arguments);
+                format_text(text_buffer, year_award_format_award_news_text_16, arguments);
                 break;
             case 3:
-                format_text(text_buffer, g_00ad5a7c, arguments);
+                format_text(text_buffer, year_award_format_award_news_text_17, arguments);
                 break;
             case 4:
-                format_text(text_buffer, g_00ad5a28, arguments, out);
+                format_text(text_buffer, year_award_format_award_news_text_18, arguments, out);
                 break;
             default:
-                format_text(text_buffer, g_00ad59e4, this->competition->short_name_gender, this->competition->short_name_gender, this->competition->short_name);
+                format_text(text_buffer, year_award_format_award_news_text_19, this->competition->short_name_gender, this->competition->short_name_gender, this->competition->short_name);
                 break;
             }
         } else {
-            format_text(text_buffer, g_00ad59e4, this->competition->short_name_gender, this->competition->short_name_gender, this->competition->short_name);
+            format_text(text_buffer, year_award_format_award_news_text_19, this->competition->short_name_gender, this->competition->short_name_gender, this->competition->short_name);
         }
     }
     comp_text->set_text(text_buffer);

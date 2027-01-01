@@ -45,12 +45,12 @@ s32 get_text_width(s16 font, s32 text_pointer)
             return 0;
         }
         if (out != 0) {
-            s32 value_4 = out[0];
-            u16 char_code = value_4;
+            s32 char_code_2 = out[0];
+            u16 char_code = char_code_2;
             s32 result = 0;
             s32 count_2 = 1;
             result = 0;
-            if ((s16)value_4 != 0) {
+            if ((s16)char_code_2 != 0) {
                 count = (s16 *)out;
                 do {
                     if (char_code == 124) {
@@ -148,7 +148,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s16 colour_2;
     s32 value;
     s32 value_2;
-    s32 value_3;
+    s32 colour_channel_mask_3;
     u16 navy_colour_2;
     char *result;
     s16 value_4;
@@ -159,7 +159,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s32 value_8;
     s32 display_blue_mask_2;
     s32 y1;
-    Block42 *value_9;
+    Block42 *x2;
     s16 colour_3;
     s32 value_10;
     s16 value_11;
@@ -174,14 +174,14 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s32 display_green_mask_3;
     s32 value_17;
     s32 count;
-    s32 value_18;
+    s32 border_width;
     s16 colour_5;
     s16 colour_6;
     s32 value_19;
     s32 value_20;
     s8 value_21;
     s32 value_22;
-    s32 value_23;
+    s32 colour_channel_mask_2;
     u16 navy_colour_4;
     s16 value_24;
     s32 value_25;
@@ -195,9 +195,9 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s32 value_31;
     s32 y2;
     s32 y1_3;
-    s32 value_32;
+    s32 inner_top;
     s32 count_2;
-    s32 value_33;
+    s32 inner_right;
     s32 y2_2;
     s32 value_34;
     Block42 *value_35;
@@ -221,7 +221,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s32 value_47;
     s16 value_48;
     s32 screen_surface_2;
-    s16 value_49;
+    s16 colour_9;
     is_display_disabled_2 = is_display_disabled;
     if (is_display_disabled_2 == 0) {
         if ((style & 0x20000) != 0) {
@@ -346,25 +346,25 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 }
             } else {
                 if (right - left >= 50 && bottom - top >= 50 && bottom < 100 && (s8)(style & 16) != 0) {
-                    value_18 = 4;
+                    border_width = 4;
                 } else {
-                    value_18 = 2;
+                    border_width = 2;
                 }
-                value_32 = value_18 + top;
-                value_33 = right - value_18;
-                if (value_18 >= 1) {
-                    y1_3 = value_32 - 1;
+                inner_top = border_width + top;
+                inner_right = right - border_width;
+                if (border_width >= 1) {
+                    y1_3 = inner_top - 1;
                     value_22 = 66;
-                    count_2 = value_33 + 1;
-                    value_34 = value_18 + left - value_32;
-                    count = value_18;
+                    count_2 = inner_right + 1;
+                    value_34 = border_width + left - inner_top;
+                    count = border_width;
                     do {
                         navy_colour_4 = colour;
                         if (colour == 0) {
                             navy_colour_4 = *(s32 *)&navy_colour;
                         }
-                        value_23 = colour_channel_mask;
-                        value_21 = value_22 / value_18;
+                        colour_channel_mask_2 = colour_channel_mask;
+                        value_21 = value_22 / border_width;
                         display_green_mask_4 = display_green_mask;
                         display_blue_mask_3 = display_blue_mask;
                         if (is_display_disabled != 0) {
@@ -373,7 +373,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                             value_20 = (u8)(value_21 + 100);
                             value_26 = (u8)((u32)((navy_colour_4 & display_blue_mask_3) * 256) / (u32)(display_blue_mask_3 + 1)) * value_20 / 100;
                             value_25 = (u8)((u32)((navy_colour_4 & display_green_mask_4) * 256) / (u32)(display_green_mask_4 + 1)) * value_20 / 100;
-                            value_19 = (u8)((u32)((navy_colour_4 & value_23) * 256) / (u32)(value_23 + 1)) * value_20 / 100;
+                            value_19 = (u8)((u32)((navy_colour_4 & colour_channel_mask_2) * 256) / (u32)(colour_channel_mask_2 + 1)) * value_20 / 100;
                             if (value_19 >= 255) {
                                 value_19 = 255;
                             }
@@ -396,7 +396,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                             value_28 = (u8)(100 - value_21);
                             value_31 = (u8)((u32)((colour & display_blue_mask_3) * 256) / (u32)(display_blue_mask_3 + 1)) * value_28 / 100;
                             value_30 = (u8)((u32)((colour & display_green_mask_4) * 256) / (u32)(display_green_mask_4 + 1)) * value_28 / 100;
-                            value_27 = (u8)((u32)((colour & value_23) * 256) / (u32)(value_23 + 1)) * value_28 / 100;
+                            value_27 = (u8)((u32)((colour & colour_channel_mask_2) * 256) / (u32)(colour_channel_mask_2 + 1)) * value_28 / 100;
                             if (value_27 >= 255) {
                                 value_27 = 255;
                             }
@@ -414,13 +414,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                             colour_5 = value_29 | (u8)((u8)value_27 >> 3);
                         }
                         if ((style & 64) != 0) {
-                            value_49 = colour_6;
+                            colour_9 = colour_6;
                             colour_6 = colour_5;
-                            colour_5 = value_49;
+                            colour_5 = colour_9;
                         }
                         value_35 = (Block42 *)(value_34 + y1_3);
                         draw_line((s32)value_35, y1_3, (Block42 *)count_2, y1_3, 2, colour_6);
-                        y2_2 = bottom + count_2 - value_18 - value_33;
+                        y2_2 = bottom + count_2 - border_width - inner_right;
                         draw_line((s32)value_35, y1_3, value_35, y2_2, 2, colour_6);
                         y2 = y1_3 + 1;
                         draw_line(count_2, y2_2, (Block42 *)(value_34 + y2), y2_2, 2, colour_5);
@@ -496,11 +496,11 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 value_8 = display_blue_mask_2 + 1;
                 display_green_mask_2 = display_green_mask;
                 value_6 = display_green_mask_2 + 1;
-                value_3 = colour_channel_mask;
-                value_2 = value_3 + 1;
+                colour_channel_mask_3 = colour_channel_mask;
+                value_2 = colour_channel_mask_3 + 1;
                 value_7 = (u8)((u32)((navy_colour_2 & display_blue_mask_2) * 256) / (u32)value_8) * 133 / 100;
                 value_5 = (u8)((u32)((navy_colour_2 & display_green_mask_2) * 256) / (u32)value_6) * 133 / 100;
-                value = (u8)((u32)((navy_colour_2 & value_3) * 256) / (u32)value_2) * 133 / 100;
+                value = (u8)((u32)((navy_colour_2 & colour_channel_mask_3) * 256) / (u32)value_2) * 133 / 100;
                 if (value >= 255) {
                     value = 255;
                 }
@@ -536,9 +536,9 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 colour_3 = value_11 | (u8)((u8)value_10 >> 3);
             }
             y1 = (bottom - top) / 2 + top;
-            value_9 = (Block42 *)(right - 2);
-            draw_line(left + 2, y1, value_9, y1, 2, colour_3);
-            draw_line(left + 2, y1 + 1, value_9, y1 + 1, 2, colour_2);
+            x2 = (Block42 *)(right - 2);
+            draw_line(left + 2, y1, x2, y1, 2, colour_3);
+            draw_line(left + 2, y1 + 1, x2, y1 + 1, 2, colour_2);
         }
         if ((style & 2048) != 0) {
             return here::fn_005e3b50(left - 1, top - 1, right + 1, bottom + 1, 2, yellow_colour);
@@ -564,10 +564,10 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
     u8 frame[4];
     LinkedList *lines;
     char *line;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    Block42 *value_6;
+    s32 line_top;
+    s32 line_advance;
+    s32 line_height;
+    Block42 *x;
     s32 colour_2;
     u16 value_8;
     s32 value_9;
@@ -581,19 +581,19 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
         s32 width = right - left + 1;
         s32 height = bottom - top + 1;
         lines = (LinkedList *)new fn_0068d020();
-        u32 value_20 = strlen(empty_text) + 1;
+        u32 empty_text_size = strlen(empty_text) + 1;
         empty_text_2 = empty_text;
-        s32 value_21 = (value_20 >> 2) * 4;
+        s32 value_21 = (empty_text_size >> 2) * 4;
         memcpy((s32 *)&whole_frame[24], (s32 *)empty_text_2, value_21);
-        memcpy((s32 *)((u32)&whole_frame[24] + value_21), (s32 *)((s32)empty_text_2 + value_21), value_20 & 3);
-        s32 value_18 = strlen(text);
+        memcpy((s32 *)((u32)&whole_frame[24] + value_21), (s32 *)((s32)empty_text_2 + value_21), empty_text_size & 3);
+        s32 text_length = strlen(text);
         s32 value_19 = 0;
         text_2 = (char *)(*(u8 (*)[16])(s32)&whole_frame[8] + 11);
-        for (s32 j = 1; j <= value_18; j = j + 1, text_2 = text_2 + 1) {
+        for (s32 j = 1; j <= text_length; j = j + 1, text_2 = text_2 + 1) {
             u8 arguments = *(u8 *)((s32)text + j - 1);
             if (arguments >= 32 && value_19 == 0) {
-                if (arguments == 35 && j < value_18 - 4 && *(s8 *)((s32)text + j + 4) == 35) {
-                    print_to_text((char *)whole_frame, g_0099ec0c, 35, *(s8 *)((s32)text + j), *(s8 *)((s32)text + j + 1), *(s8 *)((s32)text + j + 2), *(s8 *)((s32)text + j + 3), 35);
+                if (arguments == 35 && j < text_length - 4 && *(s8 *)((s32)text + j + 4) == 35) {
+                    print_to_text((char *)whole_frame, wrapped_text_text_1, 35, *(s8 *)((s32)text + j), *(s8 *)((s32)text + j + 1), *(s8 *)((s32)text + j + 2), *(s8 *)((s32)text + j + 3), 35);
                     j += 5;
                     text_2 += 5;
                 } else {
@@ -640,41 +640,41 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
             ((T *)lines)->append_item((u32)empty_text, 1);
         }
         if ((s8)(style & 2) != 0) {
-            value_2 = top;
+            line_top = top;
         } else {
-            u32 value_5 = (s16)font;
+            u32 font_2 = (s16)font;
             if (current_font != -1) {
-                switch ((s32)value_5) {
+                switch ((s32)font_2) {
                 case 0:
                 case 1:
-                    value_4 = 15;
+                    line_height = 15;
                     break;
                 case 2:
-                    value_4 = 18;
+                    line_height = 18;
                     break;
                 case 3:
-                    value_4 = 21;
+                    line_height = 21;
                     break;
                 case 4:
-                    value_4 = 24;
+                    line_height = 24;
                     break;
                 case 5:
-                    value_4 = 27;
+                    line_height = 27;
                     break;
                 case 6:
-                    value_4 = 39;
+                    line_height = 39;
                     break;
                 case 7:
-                    value_4 = 45;
+                    line_height = 45;
                     break;
                 default:
-                    value_4 = 0;
+                    line_height = 0;
                     break;
                 }
             } else {
-                value_4 = *(s32 *)((u32)font_table + value_5 * 0x1404);
+                line_height = *(s32 *)((u32)font_table + font_2 * 0x1404);
             }
-            value_2 = (height - lines->item_count * value_4) / 2 + top;
+            line_top = (height - lines->item_count * line_height) / 2 + top;
         }
         lines->current_node = lines->head_node;
         line = (char *)lines->next_item();
@@ -686,12 +686,12 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     }
                 }
                 if ((s8)(style & 1) != 0) {
-                    value_6 = (Block42 *)left;
+                    x = (Block42 *)left;
                 } else {
                     if ((s8)(style & 64) != 0) {
-                        value_6 = (Block42 *)(right - get_text_width(font, line) + 1);
+                        x = (Block42 *)(right - get_text_width(font, line) + 1);
                     } else {
-                        value_6 = (Block42 *)((width - get_text_width(font, line)) / 2 + left);
+                        x = (Block42 *)((width - get_text_width(font, line)) / 2 + left);
                     }
                 }
                 if ((s8)(style & 32) != 0) {
@@ -736,7 +736,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     } else {
                         colour_3 = 0;
                     }
-                    draw_glyph_text((Block42 *)((s32)value_6 + 1), value_2 + 1, font, colour_3, line, marked_index);
+                    draw_glyph_text((Block42 *)((s32)x + 1), line_top + 1, font, colour_3, line, marked_index);
                     if (is_display_disabled != 0) {
                         colour_2 = 0;
                     } else {
@@ -760,43 +760,43 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                         }
                         colour_2 = value_9 | (u8)((u8)value_7 >> 3);
                     }
-                    draw_glyph_text(value_6, value_2, font, colour_2, line, marked_index);
+                    draw_glyph_text(x, line_top, font, colour_2, line, marked_index);
                 } else {
-                    draw_glyph_text(value_6, value_2, font, colour, line, marked_index);
+                    draw_glyph_text(x, line_top, font, colour, line, marked_index);
                 }
                 u32 value = (s16)font;
                 if (current_font != -1) {
                     switch ((s32)value) {
                     case 0:
                     case 1:
-                        value_3 = 15;
+                        line_advance = 15;
                         break;
                     case 2:
-                        value_3 = 18;
+                        line_advance = 18;
                         break;
                     case 3:
-                        value_3 = 21;
+                        line_advance = 21;
                         break;
                     case 4:
-                        value_3 = 24;
+                        line_advance = 24;
                         break;
                     case 5:
-                        value_3 = 27;
+                        line_advance = 27;
                         break;
                     case 6:
-                        value_3 = 39;
+                        line_advance = 39;
                         break;
                     case 7:
-                        value_3 = 45;
+                        line_advance = 45;
                         break;
                     default:
-                        value_3 = 0;
+                        line_advance = 0;
                         break;
                     }
                 } else {
-                    value_3 = *(s32 *)((u32)font_table + value * 0x1404);
+                    line_advance = *(s32 *)((u32)font_table + value * 0x1404);
                 }
-                value_2 += value_3;
+                line_top += line_advance;
                 line = (char *)lines->next_item();
             } while (line != 0);
         }
@@ -912,9 +912,9 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
         if (object != 0) {
             pointer = (s32 *)object;
             for (s32 i = 0; i < span_height + 3; i = i + 1, pointer = pointer + 2) {
-                Block42 *value_9 = (Block42 *)pointer[1];
-                if (value_9 != 0) {
-                    draw_line(*pointer, i + inner_top - 1, value_9, i + inner_top - 1, 2, colour);
+                Block42 *x2 = (Block42 *)pointer[1];
+                if (x2 != 0) {
+                    draw_line(*pointer, i + inner_top - 1, x2, i + inner_top - 1, 2, colour);
                 }
             }
             delete_object((s32)object);
@@ -963,12 +963,12 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
                 }
                 if (upper_row <= bottom + 1 && count_2 >= left - 1 && count_2 <= right + 1) {
                     if (spans != 0) {
-                        s32 value_9 = upper_row - top;
-                        if (count_2 < *(s32 *)((s32)spans + value_9 * 8 + 8)) {
-                            *(s32 *)((s32)spans + value_9 * 8 + 8) = count_2;
+                        s32 upper_span_2 = upper_row - top;
+                        if (count_2 < *(s32 *)((s32)spans + upper_span_2 * 8 + 8)) {
+                            *(s32 *)((s32)spans + upper_span_2 * 8 + 8) = count_2;
                         }
-                        if (count_2 > *(s32 *)((s32)spans + value_9 * 8 + 12)) {
-                            *(s32 *)((s32)spans + value_9 * 8 + 12) = count_2;
+                        if (count_2 > *(s32 *)((s32)spans + upper_span_2 * 8 + 12)) {
+                            *(s32 *)((s32)spans + upper_span_2 * 8 + 12) = count_2;
                         }
                     }
                     *(s16 *)((s32)pixels + upper_row * 1600 + centre_x * 2 - count_3 * 2) = colour;
@@ -976,12 +976,12 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
             }
             if (lower_row >= top - 1 && lower_row <= bottom + 1 && count_2 >= left - 1 && count_2 <= right + 1) {
                 if (spans != 0) {
-                    s32 value_10 = y_offset + centre_y - top;
-                    if (count_2 < *(s32 *)((s32)spans + value_10 * 8 + 8)) {
-                        *(s32 *)((s32)spans + value_10 * 8 + 8) = count_2;
+                    s32 lower_span_2 = y_offset + centre_y - top;
+                    if (count_2 < *(s32 *)((s32)spans + lower_span_2 * 8 + 8)) {
+                        *(s32 *)((s32)spans + lower_span_2 * 8 + 8) = count_2;
                     }
-                    if (count_2 > *(s32 *)((s32)spans + value_10 * 8 + 12)) {
-                        *(s32 *)((s32)spans + value_10 * 8 + 12) = count_2;
+                    if (count_2 > *(s32 *)((s32)spans + lower_span_2 * 8 + 12)) {
+                        *(s32 *)((s32)spans + lower_span_2 * 8 + 12) = count_2;
                     }
                 }
                 *(s16 *)((s32)pixels + lower_row * 1600 + centre_x * 2 - count_3 * 2) = colour;
@@ -1012,12 +1012,12 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
             if (minus_x_row >= top - 1) {
                 if (minus_x_row <= bottom + 1 && count_5 >= left - 1 && count_5 <= right + 1) {
                     if (spans != 0) {
-                        s32 value_14 = minus_x_row - top;
-                        if (count_5 < *(s32 *)((s32)spans + value_14 * 8 + 8)) {
-                            *(s32 *)((s32)spans + value_14 * 8 + 8) = count_5;
+                        s32 minus_x_span_2 = minus_x_row - top;
+                        if (count_5 < *(s32 *)((s32)spans + minus_x_span_2 * 8 + 8)) {
+                            *(s32 *)((s32)spans + minus_x_span_2 * 8 + 8) = count_5;
                         }
-                        if (count_5 > *(s32 *)((s32)spans + value_14 * 8 + 12)) {
-                            *(s32 *)((s32)spans + value_14 * 8 + 12) = count_5;
+                        if (count_5 > *(s32 *)((s32)spans + minus_x_span_2 * 8 + 12)) {
+                            *(s32 *)((s32)spans + minus_x_span_2 * 8 + 12) = count_5;
                         }
                     }
                     *(s16 *)((s32)pixels + minus_x_row * 1600 + y_offset * 2 + centre_x * 2) = colour;
@@ -1037,12 +1037,12 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
             }
             if (plus_x_row >= top - 1 && plus_x_row <= bottom + 1 && count_4 >= left - 1 && count_4 <= right + 1) {
                 if (spans != 0) {
-                    s32 value_16 = centre_y + x_offset - top;
-                    if (count_4 < *(s32 *)((s32)spans + value_16 * 8 + 8)) {
-                        *(s32 *)((s32)spans + value_16 * 8 + 8) = count_4;
+                    s32 plus_x_span_2 = centre_y + x_offset - top;
+                    if (count_4 < *(s32 *)((s32)spans + plus_x_span_2 * 8 + 8)) {
+                        *(s32 *)((s32)spans + plus_x_span_2 * 8 + 8) = count_4;
                     }
-                    if (count_4 > *(s32 *)((s32)spans + value_16 * 8 + 12)) {
-                        *(s32 *)((s32)spans + value_16 * 8 + 12) = count_4;
+                    if (count_4 > *(s32 *)((s32)spans + plus_x_span_2 * 8 + 12)) {
+                        *(s32 *)((s32)spans + plus_x_span_2 * 8 + 12) = count_4;
                     }
                 }
                 *(s16 *)((s32)pixels + plus_x_row * 1600 + centre_x * 2 - y_offset * 2) = colour;
@@ -1078,7 +1078,7 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
         s32 values[27];
     } frame;
     char *result;
-    char *result_2;
+    char *clip_visible;
     char *screen_surface_2;
     char *is_display_disabled_2;
     s16 dimmed_pixel;
@@ -1089,8 +1089,8 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
     if (is_display_disabled_2 == 0) {
         screen_surface_2 = (char *)screen_surface;
         if (screen_surface_2 != 0) {
-            result_2 = clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, (s32 *)(u32)frame.rect);
-            if (result_2 != 0) {
+            clip_visible = clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, (s32 *)(u32)frame.rect);
+            if (clip_visible != 0) {
                 s32 screen_surface_3 = screen_surface;
                 frame.values[0] = 108;
                 result = (char *)((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_3 + 100))(screen_surface_3, (u32)frame.rect, (u32)frame.values, 33, 0);
@@ -1135,7 +1135,7 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
                 }
                 return result;
             }
-            return result_2;
+            return clip_visible;
         }
         return screen_surface_2;
     }
@@ -1180,7 +1180,7 @@ u32 set_cursor_kind(s32 mode)
 void refresh_cursor()
 {
     s32 cursor_handle;
-    s32 value_2;
+    s32 current_cursor;
     s32 arrow_cursor_2;
     s32 cursor_kind = current_cursor_kind;
     switch (cursor_kind) {
@@ -1195,15 +1195,15 @@ void refresh_cursor()
         }
         break;
     case 1:
-        value_2 = (*(s32 (**)())get_cursor)();
-        if (value_2 != wait_cursor) {
+        current_cursor = (*(s32 (**)())get_cursor)();
+        if (current_cursor != wait_cursor) {
             s32 show_cursor_import_3 = show_cursor_import;
             ((void (__stdcall *)(s32))show_cursor_import_3)(0);
             (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(wait_cursor);
             ((s32 (__stdcall *)(s32))show_cursor_import_3)(1);
             return;
         }
-        value_2;
+        current_cursor;
         return;
     case 0:
         cursor_handle = (*(s32 (**)())get_cursor)();
@@ -1211,8 +1211,8 @@ void refresh_cursor()
             s32 show_cursor_import_4 = show_cursor_import;
             ((void (__stdcall *)(s32))show_cursor_import_4)(0);
             (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(normal_cursor);
-            s32 value_4 = ((s32 (__stdcall *)(s32))show_cursor_import_4)(1);
-            value_4;
+            s32 cursor_count = ((s32 (__stdcall *)(s32))show_cursor_import_4)(1);
+            cursor_count;
             return;
         }
         cursor_handle;
@@ -1579,17 +1579,17 @@ Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, 
             return 0;
         }
         set_round_date((s32)rounds, 0, 11, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 18, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 22, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 25, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 29, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 8, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage == 10) {
@@ -2234,17 +2234,17 @@ void GreCup::rank_entrants()
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         s32 count_4 = round_index + 1;
         do {
-            s32 value_5 = round_index;
+            s32 round_index_2 = round_index;
             if (round_index == *(s16 *)&frame.value - 1) {
                 s16 count_5 = 0;
-                value_5 = round_index;
+                round_index_2 = round_index;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)teams)[count++], position);
                         next_position++;
                         count_5++;
                     } while (count_5 < *pointer);
-                    value_5 = round_index;
+                    round_index_2 = round_index;
                     position = next_position;
                 } else {
                     position = next_position;
@@ -2260,11 +2260,11 @@ void GreCup::rank_entrants()
                     next_position++;
                     count_6++;
                 } while (count_6 < *pointer);
-                value_5 = round_index;
+                round_index_2 = round_index;
             } else {
                 next_position = position;
             }
-            round_index = value_5 - 1;
+            round_index = round_index_2 - 1;
             pointer -= 52;
             count_4--;
         } while (count_4 != 0);

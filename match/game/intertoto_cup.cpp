@@ -140,19 +140,19 @@ fn_006331c0::~fn_006331c0()
 {
     Cup *self = (Cup *)this;
     char *child;
-    CupTie *pointer = (CupTie *)self->entrants;
+    u32 pointer = (u32)self->entrants;
     if (pointer != 0) {
-        free_memory((s32)pointer);
+        free_memory(pointer);
     }
-    pointer = (CupTie *)self->round_table;
+    pointer = (u32)self->round_table;
     if (pointer != 0) {
-        free_memory((s32)pointer);
+        free_memory(pointer);
     }
     if (self->round_ties != 0) {
         for (s32 index = 0; index < self->round_count; ++index) {
-            pointer = (CupTie *)((u32 *)self->round_ties)[index];
+            pointer = ((u32 *)self->round_ties)[index];
             if (pointer != 0) {
-                free_memory((s32)pointer);
+                free_memory(pointer);
             }
         }
         free_memory((u32)self->round_ties);
@@ -456,7 +456,7 @@ void ArgSecond::write_outcome_news_intertoto_cup(Club *club_index, s32 outcome, 
             format_cup_result_news(club_index, group, match, 1, extra, text_out);
             return;
         }
-        format_text(text_buffer, g_009e9e54, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, clubs[(s32)club_index].short_name, competitions[UEFA_CUP].short_name);
+        format_text(text_buffer, outcome_news_intertoto_cup_text_1, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, clubs[(s32)club_index].short_name, competitions[UEFA_CUP].short_name);
         text_out->set_text(text_buffer);
         text_out->add_replacement(clubs[(s32)club_index].short_name, 2005, (s32)&clubs[(s32)club_index]);
         text_out->add_replacement(competitions[UEFA_CUP].short_name, 2000, (s32)&competitions[UEFA_CUP]);

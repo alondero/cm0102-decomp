@@ -448,46 +448,46 @@ s32 format_time_length(s32 days, char *out, s32 size, s32 approximate)
             return 1;
         }
         if (days == 1) {
-            format_text(out, g_00a7a1d0);
+            format_text(out, time_length_text_1);
             return 1;
         }
         if (days < 6) {
-            format_text(out, g_00a7a1c4);
+            format_text(out, time_length_text_2);
             return 1;
         }
         if (days < 9) {
-            format_text(out, g_00a7a1b4);
+            format_text(out, time_length_text_3);
             return 1;
         }
         if (days < 14) {
-            format_text(out, g_00a7a1a4);
+            format_text(out, time_length_text_4);
             return 1;
         }
         if (days < 28) {
-            format_text(out, g_00a7a188, days / 7);
+            format_text(out, time_length_text_5, days / 7);
             return 1;
         }
         if (days < 40) {
-            format_text(out, g_00a7a178);
+            format_text(out, time_length_text_6);
             return 1;
         }
         if (days < 365) {
-            format_text(out, g_00a7a15c, days / 30 + 1);
+            format_text(out, time_length_text_7, days / 30 + 1);
             return 1;
         }
         if (days < 450) {
-            format_text(out, g_00a7a14c);
+            format_text(out, time_length_text_8);
             return 1;
         }
         if (days < 630) {
-            format_text(out, g_00a7a13c);
+            format_text(out, time_length_text_9);
             return 1;
         }
         if (days < 910) {
-            format_text(out, g_00a7a12c);
+            format_text(out, time_length_text_10);
             return 1;
         }
-        format_text(out, g_00a7a110, days / 365);
+        format_text(out, time_length_text_11, days / 365);
         return 1;
     }
     if (days < 1) {
@@ -496,10 +496,10 @@ s32 format_time_length(s32 days, char *out, s32 size, s32 approximate)
     }
     if (days < 14) {
         if (days == 1) {
-            format_text(out, g_00a7a108);
+            format_text(out, time_length_text_12);
             return 1;
         }
-        format_text(out, g_00a7a0f4, days);
+        format_text(out, time_length_text_13, days);
         return 1;
     }
     if (days < 43) {
@@ -508,15 +508,15 @@ s32 format_time_length(s32 days, char *out, s32 size, s32 approximate)
             format_text(out, one_week_text);
             return 1;
         }
-        format_text(out, g_00a7a0d8, weeks);
+        format_text(out, time_length_text_14, weeks);
         return 1;
     }
     s32 months = (days - 15) / 30 + 1;
     if (months == 1) {
-        format_text(out, g_00a7a0d0);
+        format_text(out, time_length_text_15);
         return 1;
     }
-    format_text(out, g_00a7a0b8, months);
+    format_text(out, time_length_text_16, months);
     return 1;
 }
 
@@ -597,16 +597,16 @@ void draw_send_player_screen()
     u32 option = choice - 77;
     switch ((s32)option) {
     case 4:
-        format_text(text_buffer, g_00a7a3cc, arguments);
+        format_text(text_buffer, send_player_screen_text_1, arguments);
         break;
     case 0:
-        format_text(text_buffer, g_00a7a318, arguments);
+        format_text(text_buffer, send_player_screen_text_2, arguments);
         break;
     case 1:
-        format_text(text_buffer, g_00a7a27c, arguments);
+        format_text(text_buffer, send_player_screen_text_3, arguments);
         break;
     case 2:
-        format_text(text_buffer, g_00a7a1d8, arguments);
+        format_text(text_buffer, send_player_screen_text_4, arguments);
         break;
     default:
         ;
@@ -810,7 +810,7 @@ FraFirst *FraFirst::delete_this_record_utils(s8 flags)
 s32 FraFirst::destroy_french_first_division()
 {
     FraFirst *self = this;
-    self->field_0 = g_0096efe4;
+    self->field_0 = destroy_french_first_division_text_1;
     return self->free_competition_buffers();
 }
 
@@ -828,7 +828,7 @@ FraFirst *FraFirst::delete_this_4(s8 flags)
 s32 FraFirst::destroy_french_division()
 {
     FraFirst *self = this;
-    self->field_0 = g_0096f074;
+    self->field_0 = destroy_french_division_text_1;
     return self->free_competition_buffers();
 }
 
@@ -987,10 +987,10 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
     Stadium *ground;
     s16 fixture_flags;
     s32 competition_kind;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
+    s32 competition_kind_scaled;
+    s32 b_international;
+    s32 b_international_scaled;
+    s32 b_international_scaled_2;
     s16 value_8;
     Club *home;
     Friendly *friendlies;
@@ -1018,15 +1018,15 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
                 if (existing != 0) {
                     fixture = existing;
                 }
-                value_5 = _B_INTERNATIONAL;
-                *(s32 *)fixture_2 = value_5;
-                value_7 = value_5 * 3;
+                b_international = _B_INTERNATIONAL;
+                *(s32 *)fixture_2 = b_international;
+                b_international_scaled_2 = b_international * 3;
                 value_8 = *(s32 *)&fixture_2[77] & 0xfdff | 256;
                 *(s8 *)&fixture_2[64] = 0;
                 *(s8 *)&fixture_2[65] = 0;
-                value_6 = value_7 * 9;
+                b_international_scaled = b_international_scaled_2 * 9;
                 *(s16 *)&fixture_2[77] = value_8;
-                *(s32 *)&fixture_2[20] = value_6 * 4 + (s32)competitions - value_5;
+                *(s32 *)&fixture_2[20] = b_international_scaled * 4 + (s32)competitions - b_international;
                 fixture_flags = fixture->field_4d & 0xfdff | 256;
                 goto go_on;
             }
@@ -1042,9 +1042,9 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
             *(s32 *)&fixture_2[16] = *(s32 *)*(s32 *)&fixture_2[32];
             competition_kind = UNDER_21_INTERNATIONAL;
             *(s32 *)fixture_2 = competition_kind;
-            value_4 = competition_kind * 27;
+            competition_kind_scaled = competition_kind * 27;
             *(s16 *)&fixture_2[77] = *(s32 *)&fixture_2[77] & 0xfeff | 512;
-            *(s32 *)&fixture_2[20] = value_4 * 4 + (s32)competitions - competition_kind;
+            *(s32 *)&fixture_2[20] = competition_kind_scaled * 4 + (s32)competitions - competition_kind;
             fixture_flags = fixture->field_4d & 0xfeff | 512;
         } else {
             return;

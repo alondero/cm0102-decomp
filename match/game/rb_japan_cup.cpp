@@ -10,7 +10,7 @@ void RbJapanCup::get_japan_cup_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_japan_cup_source, 181);
         return;
     }
-    format_text(out, g_00a79acc);
+    format_text(out, get_japan_cup_name_text_1);
 }
 
 // fn_007e0450 exact
@@ -26,11 +26,11 @@ s32 RbJapanCup::is_greece_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007e0490 exact
-RbArgentina *RbArgentina::construct_japan_league_rules(League *input)
+RbArgentina *RbArgentina::construct_japan_league_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ecd4;
+    self->field_0 = construct_japan_league_rules_text_1;
     self->field_4 = 0;
     self->field_5 = 0x13;
     self->field_6 = 0xa;

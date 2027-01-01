@@ -67,7 +67,7 @@ fn_00793940::fn_00793940(u32 input)
     result = (MonthRatings *)new fn_00767af0(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
-        split_path(g_00a69838, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
+        split_path(norway_awards_text_1, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
         print_to_text(message_text, error_format, version_text(), (u8 *)&scratch__108, (u8 *)&scratch__8, 0x50);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
@@ -127,7 +127,7 @@ void NorwayAwards::create_norway_awards(char *save_file)
     award_list = (s32 *)allocate(44);
     this->awards = award_list;
     if (award_list == 0) {
-        REPORT_ERROR(g_00a69838, 122);
+        REPORT_ERROR(norway_awards_text_1, 122);
     } else {
         old_save = save_file;
         if (abs(save_version) < 0x3e007) {

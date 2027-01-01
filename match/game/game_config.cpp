@@ -713,7 +713,7 @@ u32 T::set_option(u32 flag)
                     s32 sound_manager_4 = (u32)new fn_0084ca80();
                     sound_manager = (SpaCup *)sound_manager_4;
                     if (sound_manager_4 != 0 && *(s32 *)(sound_manager_4 + 44) != 0) {
-                        sound_manager->play_sound_file(2, build_file_path(media_folder, g_009cd25c), 0);
+                        sound_manager->play_sound_file(2, build_file_path(media_folder, play_intro_screens_text_6), 0);
                         return 1;
                     }
                     show_message(error_title, sound_init_error_text, 0);

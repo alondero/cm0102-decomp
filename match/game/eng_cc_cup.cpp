@@ -372,14 +372,14 @@ u32 Cup::select_cup_entrants()
     }
     club = clubs;
     if (club_count > 0) {
-        s32 value_3 = 0;
+        s32 entrant_offset_2 = 0;
         do {
             if (club->division != 0 && count != self->team_count && club->division->id == ENGLISH_THIRD_DIVISION && club->euro_flag == -1) {
                 count++;
-                *(s32 *)((s32)self->entrants + value_3) = (s32)club;
-                *(s8 *)((s32)self->entrants + value_3 + 4) = 0;
-                *(s8 *)((s32)self->entrants + value_3 + 5) = 0;
-                value_3 += 6;
+                *(s32 *)((s32)self->entrants + entrant_offset_2) = (s32)club;
+                *(s8 *)((s32)self->entrants + entrant_offset_2 + 4) = 0;
+                *(s8 *)((s32)self->entrants + entrant_offset_2 + 5) = 0;
+                entrant_offset_2 += 6;
                 if (count == self->team_count) {
                     break;
                 }

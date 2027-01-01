@@ -30,11 +30,11 @@ s32 RbKorea::is_korea_near_ban(s32 record, s32 out_count, s32 out_extra, s32 val
 }
 
 // fn_007e0af0 exact
-RbArgentina *RbArgentina::construct_argentina_rules_rb_korea(League *input)
+RbArgentina *RbArgentina::construct_argentina_rules_rb_korea(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ed14;
+    self->field_0 = construct_argentina_rules_rb_korea_text_1;
     self->field_4 = 0;
     self->field_5 = 0x24;
     self->field_6 = 5;

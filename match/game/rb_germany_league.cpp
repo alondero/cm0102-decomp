@@ -10,15 +10,15 @@ void RbGermanyLeague::get_german_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_germany_league_source, 186);
         return;
     }
-    format_text(out, g_00a798e4);
+    format_text(out, get_german_league_name_text_1);
 }
 
 // fn_007de960 exact
-RbArgentina *RbArgentina::construct_croatia_rules_rb_germany_league(League *input)
+RbArgentina *RbArgentina::construct_croatia_rules_rb_germany_league(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ebf4;
+    self->field_0 = construct_croatia_rules_rb_germany_league_text_1;
     self->field_4 = 0;
     self->field_5 = 0x20;
     self->field_6 = 0xa;

@@ -207,17 +207,17 @@ Row65_135 *WelLgeCup::get_round_setup(s8 stage, s32 out_rounds, s32 out_name_id,
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 23, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 30, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 6, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 3, 13, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 20, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 5, 27, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 5, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage == 5) {
@@ -784,17 +784,17 @@ void WelLgeCup::record_group_final_positions()
         pointer = (s16 *)(rounds + last_round * 104 + 26);
         s32 count_4 = last_round + 1;
         do {
-            s32 value_5 = last_round;
+            s32 last_round_2 = last_round;
             if (last_round == *(s16 *)&frame.value - 1) {
                 s16 count_5 = 0;
-                value_5 = last_round;
+                last_round_2 = last_round;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)teams)[count++], position);
                         next_position++;
                         count_5++;
                     } while (count_5 < *pointer);
-                    value_5 = last_round;
+                    last_round_2 = last_round;
                     position = next_position;
                 } else {
                     position = next_position;
@@ -810,28 +810,28 @@ void WelLgeCup::record_group_final_positions()
                     next_position++;
                     count_6++;
                 } while (count_6 < *pointer);
-                value_5 = last_round;
+                last_round_2 = last_round;
             } else {
                 next_position = position;
             }
-            last_round = value_5 - 1;
+            last_round = last_round_2 - 1;
             pointer -= 52;
             count_4--;
         } while (count_4 != 0);
         count_2 = count;
     }
-    s32 value_6 = count_2;
-    if (value_6 < this->entrant_count) {
+    s32 count_8 = count_2;
+    if (count_8 < this->entrant_count) {
         u8 count_7 = next_position;
         do {
-            this->statistics->add_club_result((Club *)((s32 *)teams)[value_6], next_position);
+            this->statistics->add_club_result((Club *)((s32 *)teams)[count_8], next_position);
             count_7++;
             if (count_7 == next_position + 6) {
                 next_position = count_7;
             }
             count_2++;
-            value_6 = count_2;
-        } while (value_6 < this->entrant_count);
+            count_8 = count_2;
+        } while (count_8 < this->entrant_count);
     }
     free_memory(rounds);
     free_memory(teams);

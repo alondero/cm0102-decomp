@@ -35,11 +35,11 @@ s32 RbPortugal::is_portugal_near_ban(s32 record, s32 out_count, s32 out_extra, C
 }
 
 // fn_007e1e00 exact
-RbArgentina *RbArgentina::construct_argentina_rules_rb_portugal(League *input)
+RbArgentina *RbArgentina::construct_argentina_rules_rb_portugal(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096edd4;
+    self->field_0 = construct_argentina_rules_rb_portugal_text_1;
     self->field_4 = 0;
     self->field_5 = 0x27;
     self->field_6 = 8;

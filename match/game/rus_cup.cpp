@@ -441,23 +441,23 @@ u32 RusCup::pick_russian_cup_clubs()
             break;
         }
         entered++;
-        s32 value_4 = entered;
+        s32 entered_2 = entered;
         s32 next_pick = pick + 4;
-        *(s32 *)((s32)self->entrant_list - value_4 * 6 + 192) = *(s32 *)pick;
-        s32 value_6 = value_4 * 6;
-        *(s8 *)((s32)self->entrant_list - value_6 + 197) = 0;
+        *(s32 *)((s32)self->entrant_list - entered_2 * 6 + 192) = *(s32 *)pick;
+        s32 entrant_offset = entered_2 * 6;
+        *(s8 *)((s32)self->entrant_list - entrant_offset + 197) = 0;
         j++;
-        *(s8 *)((s32)self->entrant_list - value_6 + 196) = 2;
+        *(s8 *)((s32)self->entrant_list - entrant_offset + 196) = 2;
         pick = next_pick;
     }
     bottom_club = clubs;
     for (s32 k = 0; k < club_count - nation_count * 2; k = k + 1, bottom_club = bottom_club + 1) {
         if (bottom_club->division == competition) {
-            s32 value_7 = entered * 6;
+            s32 entrant_offset_2 = entered * 6;
             entered++;
-            *(s32 *)(value_7 + (s32)self->entrant_list) = (s32)bottom_club;
-            *(s8 *)(value_7 + (s32)self->entrant_list + 5) = 0;
-            *(s8 *)(value_7 + (s32)self->entrant_list + 4) = 1;
+            *(s32 *)(entrant_offset_2 + (s32)self->entrant_list) = (s32)bottom_club;
+            *(s8 *)(entrant_offset_2 + (s32)self->entrant_list + 5) = 0;
+            *(s8 *)(entrant_offset_2 + (s32)self->entrant_list + 4) = 1;
         }
     }
     return entered >= self->team_count;

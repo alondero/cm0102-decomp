@@ -13,9 +13,9 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
     language = get_current_language();
     if ((s8)(position_flags & 1) == 1) {
         if (is_capitalised == 0) {
-            format_text(out_text, g_009b841c, empty_text);
+            format_text(out_text, position_name_text_1, empty_text);
         } else {
-            format_text(out_text, g_009b83f0, empty_text);
+            format_text(out_text, position_name_text_2, empty_text);
         }
         if (language == 2) {
             return 2;
@@ -27,9 +27,9 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
         if ((position_flags & 608) != 608 && (position_flags & 352) != 352 && (position_flags & 1120) != 1120) {
             if ((s8)(position_flags & 64) == 64 && (position_flags & 1792) == 1792) {
                 if (is_capitalised == 0) {
-                    format_text(out_text, g_009b83c4, empty_text);
+                    format_text(out_text, position_name_text_3, empty_text);
                 } else {
-                    format_text(out_text, g_009b8398, empty_text);
+                    format_text(out_text, position_name_text_4, empty_text);
                 }
                 if (language == 2) {
                     return 5;
@@ -41,35 +41,35 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
                             value = position_flags & 512;
                             if ((value == 512 || (position_flags & 256) == 256 || (position_flags & 1024) == 1024) && ((s8)(position_flags & 16) == 16 || (s8)(position_flags & 8) == 8)) {
                                 if (is_capitalised == 0) {
-                                    format_text(out_text, g_009b80dc, empty_text);
+                                    format_text(out_text, position_name_text_5, empty_text);
                                 } else {
-                                    format_text(out_text, g_009b80a8, empty_text);
+                                    format_text(out_text, position_name_text_6, empty_text);
                                 }
                             } else if ((value == 512 || (position_flags & 256) == 256 || (position_flags & 1024) == 1024) && (s8)(position_flags & 32) == 32) {
                                 if (is_capitalised == 0) {
-                                    format_text(out_text, g_009b8360, empty_text);
+                                    format_text(out_text, position_name_text_7, empty_text);
                                 } else {
-                                    format_text(out_text, g_009b8328, empty_text);
+                                    format_text(out_text, position_name_text_8, empty_text);
                                 }
                             } else if ((position_flags & 516) != 516 && (position_flags & 260) != 260 && (position_flags & 1028) != 1028) {
                                 if ((s8)(position_flags & 132) == -124) {
                                     if (is_capitalised == 0) {
-                                        format_text(out_text, g_009b82fc, empty_text);
+                                        format_text(out_text, position_name_text_9, empty_text);
                                     } else {
-                                        format_text(out_text, g_009b82d0, empty_text);
+                                        format_text(out_text, position_name_text_10, empty_text);
                                     }
                                 } else if ((position_flags & 2052) == 2052) {
                                     if (is_capitalised == 0) {
-                                        format_text(out_text, g_009b82a4, empty_text);
+                                        format_text(out_text, position_name_text_11, empty_text);
                                     } else {
-                                        format_text(out_text, g_009b8278, empty_text);
+                                        format_text(out_text, position_name_text_12, empty_text);
                                     }
                                 } else {
                                     if ((s8)(position_flags & 2) == 2) {
                                         if (is_capitalised == 0) {
-                                            format_text(out_text, g_009b824c, empty_text);
+                                            format_text(out_text, position_name_text_13, empty_text);
                                         } else {
-                                            format_text(out_text, g_009b8220, empty_text);
+                                            format_text(out_text, position_name_text_14, empty_text);
                                         }
                                         if (language == 2) {
                                             return 2;
@@ -85,16 +85,16 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
                                     }
                                     if (position_flags == 0) {
                                         if (is_capitalised == 0) {
-                                            format_text(out_text, g_009b81f4, empty_text);
+                                            format_text(out_text, position_name_text_15, empty_text);
                                             return 0;
                                         }
-                                        format_text(out_text, g_009b81c8, empty_text);
+                                        format_text(out_text, position_name_text_16, empty_text);
                                         return 0;
                                     }
                                     if (is_capitalised == 0) {
-                                        format_text(out_text, g_009b819c, empty_text);
+                                        format_text(out_text, position_name_text_17, empty_text);
                                     } else {
-                                        format_text(out_text, g_009b8170, empty_text);
+                                        format_text(out_text, position_name_text_18, empty_text);
                                     }
                                     if (language == 2) {
                                         return 2;
@@ -109,18 +109,18 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
                                     return gender;
                                 }
                             } else if (is_capitalised == 0) {
-                                format_text(out_text, g_009b8140, empty_text);
+                                format_text(out_text, position_name_text_19, empty_text);
                             } else {
-                                format_text(out_text, g_009b8110, empty_text);
+                                format_text(out_text, position_name_text_20, empty_text);
                             }
                             if (language == 2) {
                                 return 2;
                             }
                         } else {
                             if (is_capitalised == 0) {
-                                format_text(out_text, g_009b8078, empty_text);
+                                format_text(out_text, position_name_text_21, empty_text);
                             } else {
-                                format_text(out_text, g_009b8048, empty_text);
+                                format_text(out_text, position_name_text_22, empty_text);
                             }
                             if (language == 2) {
                                 return 5;
@@ -136,9 +136,9 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
                         }
                     } else {
                         if (is_capitalised == 0) {
-                            format_text(out_text, g_009b8018, empty_text);
+                            format_text(out_text, position_name_text_23, empty_text);
                         } else {
-                            format_text(out_text, g_009b7fe8, empty_text);
+                            format_text(out_text, position_name_text_24, empty_text);
                         }
                         if (language == 2) {
                             return 5;
@@ -154,9 +154,9 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
                     }
                 } else {
                     if (is_capitalised == 0) {
-                        format_text(out_text, g_009b7fbc, empty_text);
+                        format_text(out_text, position_name_text_25, empty_text);
                     } else {
-                        format_text(out_text, g_009b7f90, empty_text);
+                        format_text(out_text, position_name_text_26, empty_text);
                     }
                     if (language == 2) {
                         return 5;
@@ -181,9 +181,9 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
             return gender;
         }
         if (is_capitalised == 0) {
-            format_text(out_text, g_009b7f60, empty_text);
+            format_text(out_text, position_name_text_27, empty_text);
         } else {
-            format_text(out_text, g_009b7f30, empty_text);
+            format_text(out_text, position_name_text_28, empty_text);
         }
         if (language == 2) {
             return 5;
@@ -579,8 +579,8 @@ u8 has_enough_defenders(Club *club)
     if (club == 0) {
         return 0;
     }
-    if (club->division != 0 && ((s32 *)competition_objects)[club->division->id] != 0 && ((League *)((s32 *)competition_objects)[club->division->id])->stats != 0) {
-        club_record = ((League *)((s32 *)competition_objects)[club->division->id])->stats->find_club_record(club);
+    if (club->division != 0 && ((s32 *)competition_objects)[club->division->id] != 0 && *(s32 *)(((s32 *)competition_objects)[club->division->id] + 8) != 0) {
+        club_record = ((CompStats *)*(s32 *)(((s32 *)competition_objects)[club->division->id] + 8))->find_club_record(club);
         if (club_record != 0 && *(u8 *)(club_record + 4) != 0 && (double)(*(u8 *)(club_record + 106) / *(u8 *)(club_record + 4)) > 1.35) {
             return 0;
         }
@@ -648,8 +648,8 @@ u8 has_enough_attackers(Club *club)
     if (club == 0) {
         return 0;
     }
-    if (club->division != 0 && ((s32 *)competition_objects)[club->division->id] != 0 && ((League *)((s32 *)competition_objects)[club->division->id])->stats != 0) {
-        club_record = ((League *)((s32 *)competition_objects)[club->division->id])->stats->find_club_record(club);
+    if (club->division != 0 && ((s32 *)competition_objects)[club->division->id] != 0 && *(s32 *)(((s32 *)competition_objects)[club->division->id] + 8) != 0) {
+        club_record = ((CompStats *)*(s32 *)(((s32 *)competition_objects)[club->division->id] + 8))->find_club_record(club);
         if (club_record != 0 && *(u8 *)(club_record + 4) != 0 && (double)(*(u8 *)(club_record + 105) / *(u8 *)(club_record + 4)) < 1.5) {
             return 0;
         }
@@ -1097,7 +1097,7 @@ Person *get_linked_person(Person *person, s32 reason)
             }
             if (links->field_4b == reason) {
                 if (links->most_titles_club_id != -1) {
-                    return &persons[(s32)links->field_3b];
+                    return &persons[links->field_3b];
                 }
             }
             return 0;

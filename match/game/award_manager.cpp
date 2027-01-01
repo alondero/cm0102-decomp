@@ -9,18 +9,18 @@ inline s16 year_day(const Date &d) { return d.day; }
 u32 AwardManager2::load_awards(char *save_file)
 {
     s32 result;
-    char *result_2;
+    char *file_stream_2;
     if (save_file == 0) {
         REPORT_ERROR(award_manager_source, 541);
         return 0;
     } else {
-        result_2 = open_zip_entry(save_file, g_00987e18, 0, 22, 4);
-        s32 file_stream = (s32)result_2;
-        if (result_2 == 0) {
+        file_stream_2 = open_zip_entry(save_file, load_awards_text_1, 0, 22, 4);
+        s32 file_stream = (s32)file_stream_2;
+        if (file_stream_2 == 0) {
             REPORT_ERROR(award_manager_source, 549);
             return 0;
         } else {
-            create_nation_awards(result_2);
+            create_nation_awards(file_stream_2);
             this->field_10 = (char *)new fn_00931360(day_of(&Date(20, 5, 2001, -1)), file_stream);
             this->field_c = (char *)new fn_00931360(364, file_stream);
             flush_buffered((u32)&file_stream);
@@ -50,7 +50,7 @@ void AwardManager::save_awards(char *save_file)
         left_button_down = 0;
         return;
     }
-    result = open_zip_entry(save_file, g_00987e18, 1, 22, 4);
+    result = open_zip_entry(save_file, load_awards_text_1, 1, 22, 4);
     s32 value = (s32)result;
     if (result == 0) {
         {
@@ -176,23 +176,23 @@ void AwardManager::describe_shortlist_news(NewsObject2 *news, CompText *comp_tex
     s32 vote_table;
     s32 shortlist;
     s32 award_entry;
-    s32 value_7;
+    s32 award_index;
     s32 nation_index;
     Person *person;
     s32 value_9;
     s32 award_holder;
     Held10 person_ref;
     nation_index = ((NewsObject *)news)->get_value(0);
-    value_7 = ((NewsObject *)news)->get_value(1);
+    award_index = ((NewsObject *)news)->get_value(1);
     news_date = ((NewsObject *)news)->get_value(2);
     value_2 = ((NewsObject *)news)->get_value(3);
     value_9 = ((NewsObject *)news)->get_value(4);
-    award_entry = ((s32 *)((TransferRules *)((s32 *)this->nation_awards)[nation_index])->field_4)[value_7];
+    award_entry = ((s32 *)((TransferRules *)((s32 *)this->nation_awards)[nation_index])->field_4)[award_index];
     award_holder = award_entry + 5;
     if (is_voting == 0) {
-        format_text(text_buffer, g_00987f64, *(s8 *)(*(s32 *)award_holder + 82), *(s8 *)(*(s32 *)award_holder + 82), *(s32 *)award_holder + 56);
+        format_text(text_buffer, shortlist_news_text_1, *(s8 *)(*(s32 *)award_holder + 82), *(s8 *)(*(s32 *)award_holder + 82), *(s32 *)award_holder + 56);
     } else {
-        format_text(text_buffer, g_00987ef4, *(s8 *)(*(s32 *)award_holder + 55), *(s8 *)(*(s32 *)award_holder + 55), *(s32 *)award_holder + 4);
+        format_text(text_buffer, shortlist_news_text_2, *(s8 *)(*(s32 *)award_holder + 55), *(s8 *)(*(s32 *)award_holder + 55), *(s32 *)award_holder + 4);
     }
     comp_text->set_text(text_buffer);
     if (value_9 == 0) {
@@ -234,9 +234,9 @@ go_on:;
     if (is_voting != 0) {
         format_name_by_indexes((Club *)*(s32 *)&person_ref, (Club *)*(s32 *)((u8 *)&person_ref + 4), (char *)*(s32 *)((u8 *)&person_ref + 8), arguments, 300, 1, *(s32 *)((u8 *)&person_ref + 12));
         if (club_index != -1) {
-            format_text(text_buffer, g_00987e94, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, arguments);
+            format_text(text_buffer, shortlist_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, arguments);
         } else {
-            format_text(text_buffer, g_00987e5c, arguments);
+            format_text(text_buffer, shortlist_news_text_4, arguments);
         }
         comp_text->append_text(text_buffer);
         if (matches_person_identity(&persons[*(s32 *)((u8 *)&person_ref + 12)], (Club *)*(s32 *)&person_ref, (Club *)*(s32 *)((u8 *)&person_ref + 4), (char *)*(s32 *)((u8 *)&person_ref + 8), 0) != 0) {
@@ -317,7 +317,7 @@ u32 AwardManager::find_manager_vote(Person *manager, Person *nominee)
 }
 
 // fn_00414a60 exact
-u32 AwardManager::find_award_by_name(Row475202 *key)
+u32 AwardManager::find_award_by_name(s32 key)
 {
     AwardManager *self = this;
     s32 i = 0;
@@ -330,7 +330,7 @@ u32 AwardManager::find_award_by_name(Row475202 *key)
                 u32 list = *(u32 *)(row + 4);
                 do {
                     u32 q = ((u32 *)list)[(u32)j];
-                    if (*(u32 *)(q + 5) == (s32)key) {
+                    if (*(u32 *)(q + 5) == key) {
                         TransferRules *row2 = (TransferRules *)((u32 *)self->nation_awards)[i];
                         u32 list2 = row2->field_4;
                         return ((u32 *)list2)[(u32)j];

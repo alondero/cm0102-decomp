@@ -171,10 +171,10 @@ Row65_127 *TurSecondB::get_round_schedule(s8 stage, s32 round_count, s32 type, s
         s32 offset = 0;
         for (s16 i = 0; i < (s16)rounds; i = i + 1, offset = offset + 1) {
             if ((i != 1 && i != 5 && i != 9 && i != 15 || (s16)rounds != 22) && (stage + offset + 1) % 5 == 0) {
-                set_round_draw((Row65_46 *)list, i, 0, 5, 1, 1, 0);
-                set_round_draw((Row65_46 *)list, i, 1, -1, -1, -1, 0);
+                set_round_draw((s32)list, i, 0, 5, 1, 1, 0);
+                set_round_draw((s32)list, i, 1, -1, -1, -1, 0);
             } else {
-                set_round_draw((Row65_46 *)list, i, 0, -1, -1, -1, 0);
+                set_round_draw((s32)list, i, 0, -1, -1, -1, 0);
             }
         }
         return list;
@@ -213,8 +213,8 @@ Row65_127 *TurSecondB::get_round_schedule(s8 stage, s32 round_count, s32 type, s
         s8 count = 0;
         s16 round_2 = 0;
         do {
-            set_round_draw((Row65_46 *)final_list, round_2, 0, 5, 1, 1, 0);
-            set_round_draw((Row65_46 *)final_list, round_2, 1, -1, -1, -1, 0);
+            set_round_draw((s32)final_list, round_2, 0, 5, 1, 1, 0);
+            set_round_draw((s32)final_list, round_2, 1, -1, -1, -1, 0);
             count++;
             round_2 = count;
         } while (round_2 < 18);
@@ -250,7 +250,7 @@ Row65_127 *TurSecondB::get_round_schedule(s8 stage, s32 round_count, s32 type, s
         s8 count_2 = 0;
         s16 round_3 = 0;
         do {
-            set_round_draw((Row65_46 *)allocate_2, round_3, 0, -1, -1, -1, 0);
+            set_round_draw((s32)allocate_2, round_3, 0, -1, -1, -1, 0);
             count_2++;
             round_3 = count_2;
         } while (round_3 < 14);
@@ -625,10 +625,10 @@ void TurSecondB::create_promotion_league()
         s8 group_index = group;
         if (league->team_count > 0) {
             do {
-                Block40 *row_address = (Block40 *)(i * 59 + league->table);
-                if (row_address->field_37 == 1) {
+                s32 row_address = i * 59 + league->table;
+                if (*(s8 *)(row_address + 55) == 1) {
                     if (team_count < 10) {
-                        teams[team_count++] = (s32)row_address->field_0;
+                        teams[team_count++] = *(s32 *)row_address;
                     } else {
                         REPORT_ERROR(tur_second_b_source, 754);
                         group_index = group;
@@ -833,17 +833,17 @@ s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, 
             if (stage < 10) {
                 reserve_division_2 = club->reserve_division;
                 if (reserve_division_2 != 0) {
-                    s32 value_5 = reserve_division_2->id;
-                    if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
+                    s32 reserve_division_id = reserve_division_2->id;
+                    if (reserve_division_id == TURKISH_2_DIVISION_CATEGORY_B_G1) {
                         stages_2 = (s32)this;
-                    } else if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G2) {
+                    } else if (reserve_division_id == TURKISH_2_DIVISION_CATEGORY_B_G2) {
                         stages_2 = this->stages[0];
-                    } else if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G3) {
+                    } else if (reserve_division_id == TURKISH_2_DIVISION_CATEGORY_B_G3) {
                         stages_2 = this->stages[1];
-                    } else if (value_5 == TURKISH_2_DIVISION_CATEGORY_B_G4) {
+                    } else if (reserve_division_id == TURKISH_2_DIVISION_CATEGORY_B_G4) {
                         stages_2 = this->stages[2];
                     } else {
-                        if (value_5 != TURKISH_2_DIVISION_CATEGORY_B_G5) {
+                        if (reserve_division_id != TURKISH_2_DIVISION_CATEGORY_B_G5) {
                             REPORT_ERROR(tur_second_b_source, 1024);
                             return -1;
                         }
@@ -868,17 +868,17 @@ s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, 
             if (reserve_division == 0) {
                 return 0;
             }
-            s32 value_6 = reserve_division->id;
-            if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
+            s32 reserve_division_id_2 = reserve_division->id;
+            if (reserve_division_id_2 == TURKISH_2_DIVISION_CATEGORY_B_G1) {
                 stages = (s32)this;
-            } else if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G2) {
+            } else if (reserve_division_id_2 == TURKISH_2_DIVISION_CATEGORY_B_G2) {
                 stages = this->stages[0];
-            } else if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G3) {
+            } else if (reserve_division_id_2 == TURKISH_2_DIVISION_CATEGORY_B_G3) {
                 stages = this->stages[1];
-            } else if (value_6 == TURKISH_2_DIVISION_CATEGORY_B_G4) {
+            } else if (reserve_division_id_2 == TURKISH_2_DIVISION_CATEGORY_B_G4) {
                 stages = this->stages[2];
             } else {
-                if (value_6 != TURKISH_2_DIVISION_CATEGORY_B_G5) {
+                if (reserve_division_id_2 != TURKISH_2_DIVISION_CATEGORY_B_G5) {
                     REPORT_ERROR(tur_second_b_source, 1066);
                     return -1;
                 }
@@ -919,9 +919,9 @@ s8 ArgSecond::write_outcome_news_tur_second_b(s32 club_id, char *outcome, char *
         if ((s8)(s32)stage < 10) {
             if ((s8)(s32)outcome == 1) {
                 if (full_text != 0) {
-                    format_text(text_buffer, g_00aa191c, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_id].short_name, this->competition->short_name);
+                    format_text(text_buffer, outcome_news_tur_second_b_text_1, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_id].short_name, this->competition->short_name);
                 } else {
-                    format_text(text_buffer, g_00aa18f4, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[club_id].short_name);
+                    format_text(text_buffer, outcome_news_tur_second_b_text_2, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[club_id].short_name);
                 }
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(clubs[club_id].short_name, 2005, (s32)&clubs[club_id]);

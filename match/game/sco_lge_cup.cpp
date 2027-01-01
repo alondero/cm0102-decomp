@@ -9,7 +9,7 @@ char *ArgSecond::write_outcome_news_sco_lge_cup(s32 club_id, s32 outcome, s32 st
     if ((s8)outcome == 0) {
         if ((s8)stage == 0) {
             if (champions != 0) {
-                format_text(text_buffer, g_00a7aea4, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club_id].short_name, this->competition->name);
+                format_text(text_buffer, outcome_news_sco_lge_cup_text_1, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club_id].short_name, this->competition->name);
             } else {
                 other_offset = club_id * 9;
                 if (division_id == SCOTTISH_PREMIER_DIVISION) {
@@ -26,7 +26,7 @@ char *ArgSecond::write_outcome_news_sco_lge_cup(s32 club_id, s32 outcome, s32 st
         }
     } else if ((s8)stage == 0) {
         if (champions != 0) {
-            format_text(text_buffer, g_00a7ae20, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club_id].short_name, this->competition->name);
+            format_text(text_buffer, outcome_news_sco_lge_cup_text_2, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club_id].short_name, this->competition->name);
         } else {
             record_offset = club_id * 9;
             if (division_id == SCOTTISH_PREMIER_DIVISION) {
@@ -34,7 +34,7 @@ char *ArgSecond::write_outcome_news_sco_lge_cup(s32 club_id, s32 outcome, s32 st
                 comp_text->set_text(text_buffer);
                 return comp_text->add_replacement(clubs[club_id].short_name, 2005, (s32)&clubs[club_id]);
             }
-            format_text(text_buffer, g_00989d40, *(s8 *)(club_id * 5 + record_offset * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + record_offset * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + record_offset * 64]);
+            format_text(text_buffer, placing_news_bel_third_text_2, *(s8 *)(club_id * 5 + record_offset * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + record_offset * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + record_offset * 64]);
             comp_text->set_text(text_buffer);
             return comp_text->add_replacement(clubs[club_id].short_name, 2005, (s32)&clubs[club_id]);
         }
@@ -150,20 +150,20 @@ fn_007efbe0::~fn_007efbe0()
 {
     void *self = (void *)this;
     char *edi_val;
-    CupTie *entrants_ptr = (CupTie *)((Cup *)self)->entrants;
+    u32 entrants_ptr = (u32)((Cup *)self)->entrants;
     if (entrants_ptr != 0) {
-        free_memory((s32)entrants_ptr);
+        free_memory(entrants_ptr);
     }
-    entrants_ptr = (CupTie *)((Cup *)self)->round_table;
+    entrants_ptr = (u32)((Cup *)self)->round_table;
     if (entrants_ptr != 0) {
-        free_memory((s32)entrants_ptr);
+        free_memory(entrants_ptr);
     }
-    entrants_ptr = (CupTie *)((Cup *)self)->round_ties;
+    entrants_ptr = (u32)((Cup *)self)->round_ties;
     if (entrants_ptr != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            entrants_ptr = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            entrants_ptr = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (entrants_ptr != 0) {
-                free_memory((s32)entrants_ptr);
+                free_memory(entrants_ptr);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -388,7 +388,7 @@ u32 Cup::pick_league_cup_clubs()
     s32 lowest_offset;
     s32 lowest_index;
     s32 index;
-    s32 value_3;
+    s32 index_2;
     s16 lowest;
     s16 reputation;
     s16 count_2;
@@ -398,17 +398,17 @@ u32 Cup::pick_league_cup_clubs()
     s32 division_id;
     Competition *division;
     s16 count_3;
-    s32 value_6;
+    s32 entrant_offset_2;
     Club *clubs_3;
     s32 euro_flag_2;
     Competition *division_2;
     s16 count_4;
-    s32 value_7;
+    s32 entrant_offset_3;
     Club *clubs_4;
     s32 euro_flag_3;
     Competition *division_3;
     s16 j;
-    s32 value_8;
+    s32 entrant_offset_4;
     Club *second_club;
     s32 euro_flag_4;
     Competition *division_4;
@@ -456,17 +456,17 @@ u32 Cup::pick_league_cup_clubs()
     second_club = clubs;
     j = 0;
     if (club_count > 0) {
-        value_8 = count * 6;
+        entrant_offset_4 = count * 6;
         do {
             division_4 = second_club->division;
             if (division_4 != 0 && division_4->id == SCOTTISH_SECOND_DIVISION) {
                 euro_flag_4 = second_club->euro_flag;
                 if (euro_flag_4 != EUROPEAN_CHAMPIONS_CUP && euro_flag_4 != UEFA_CUP) {
-                    *(s32 *)((s32)this->entrants + value_8) = (s32)second_club;
+                    *(s32 *)((s32)this->entrants + entrant_offset_4) = (s32)second_club;
                     count++;
-                    *(s8 *)((s32)this->entrants + value_8 + 4) = second_club->last_position + 60;
-                    *(s8 *)((s32)this->entrants + value_8 + 5) = 0;
-                    value_8 += 6;
+                    *(s8 *)((s32)this->entrants + entrant_offset_4 + 4) = second_club->last_position + 60;
+                    *(s8 *)((s32)this->entrants + entrant_offset_4 + 5) = 0;
+                    entrant_offset_4 += 6;
                 }
             }
             second_club++;
@@ -476,20 +476,20 @@ u32 Cup::pick_league_cup_clubs()
     clubs_4 = clubs;
     count_4 = 0;
     if (club_count > 0) {
-        value_7 = count * 6;
+        entrant_offset_3 = count * 6;
         do {
             division_3 = clubs_4->division;
             if (division_3 != 0 && division_3->id == SCOTTISH_FIRST_DIVISION) {
                 euro_flag_3 = clubs_4->euro_flag;
                 if (euro_flag_3 != EUROPEAN_CHAMPIONS_CUP && euro_flag_3 != UEFA_CUP) {
-                    *(s32 *)((s32)this->entrants + value_7) = (s32)clubs_4;
-                    *(s8 *)((s32)this->entrants + value_7 + 4) = clubs_4->last_position + 40;
+                    *(s32 *)((s32)this->entrants + entrant_offset_3) = (s32)clubs_4;
+                    *(s8 *)((s32)this->entrants + entrant_offset_3 + 4) = clubs_4->last_position + 40;
                     if (clubs_4->last_division->id == SCOTTISH_PREMIER_DIVISION) {
-                        *(s8 *)((s32)this->entrants + value_7 + 4) = 40;
+                        *(s8 *)((s32)this->entrants + entrant_offset_3 + 4) = 40;
                     }
                     count++;
-                    *(s8 *)((s32)this->entrants + value_7 + 5) = 0;
-                    value_7 += 6;
+                    *(s8 *)((s32)this->entrants + entrant_offset_3 + 5) = 0;
+                    entrant_offset_3 += 6;
                 }
             }
             clubs_4++;
@@ -499,7 +499,7 @@ u32 Cup::pick_league_cup_clubs()
     clubs_3 = clubs;
     count_3 = 0;
     if (club_count > 0) {
-        value_6 = count * 6;
+        entrant_offset_2 = count * 6;
         do {
             if (count >= this->team_count) {
                 break;
@@ -508,11 +508,11 @@ u32 Cup::pick_league_cup_clubs()
             if (division_2 != 0 && division_2->id == SCOTTISH_PREMIER_DIVISION) {
                 euro_flag_2 = clubs_3->euro_flag;
                 if (euro_flag_2 != EUROPEAN_CHAMPIONS_CUP && euro_flag_2 != UEFA_CUP) {
-                    *(s32 *)(value_6 + (s32)this->entrants) = (s32)clubs_3;
+                    *(s32 *)(entrant_offset_2 + (s32)this->entrants) = (s32)clubs_3;
                     count++;
-                    *(s8 *)(value_6 + (s32)this->entrants + 4) = clubs_3->last_position + 20;
-                    *(s8 *)(value_6 + (s32)this->entrants + 5) = 0;
-                    value_6 += 6;
+                    *(s8 *)(entrant_offset_2 + (s32)this->entrants + 4) = clubs_3->last_position + 20;
+                    *(s8 *)(entrant_offset_2 + (s32)this->entrants + 5) = 0;
+                    entrant_offset_2 += 6;
                 }
             }
             clubs_3++;
@@ -551,20 +551,20 @@ u32 Cup::pick_league_cup_clubs()
         while (1) {
             byes = *(s8 *)((s32)this + 178);
             index = count - (u16)byes;
-            value_3 = (s16)index;
+            index_2 = (s16)index;
             lowest = 0x4e20;
             lowest_index = -1;
-            if (value_3 < count) {
+            if (index_2 < count) {
                 entrants = (char *)this->entrants;
                 do {
-                    reputation = competitions[*(s32 *)(*(s32 *)((s32)entrants + value_3 * 6) + 475)].reputation;
+                    reputation = competitions[*(s32 *)(*(s32 *)((s32)entrants + index_2 * 6) + 475)].reputation;
                     if (reputation < lowest) {
                         lowest = reputation;
                         lowest_index = index;
                     }
                     index++;
-                    value_3 = (s16)index;
-                } while (value_3 < count);
+                    index_2 = (s16)index;
+                } while (index_2 < count);
                 if ((s16)lowest_index != -1) {
                     swap_offset = (s32)entrants + count * 6 - byes * 6;
                     sorted = *(s32 *)swap_offset;

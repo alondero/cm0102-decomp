@@ -375,18 +375,18 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
     Club *person_club;
     s32 division;
     Club *value;
-    s32 value_3;
-    s32 value_6;
-    s32 value_11;
-    Nation *value_12;
-    s32 value_18;
-    s8 value_22;
+    s32 club_4;
+    s32 second_nation_2;
+    s32 continent_2;
+    Nation *nation_2;
+    s32 nation_3;
+    s8 classification_2;
     s32 j;
-    Block28 *contract;
+    s32 contract;
     Club *club;
     s8 first_letter;
     s32 k;
-    Block28 *contract_2;
+    s32 contract_2;
     Club *club_2;
     s32 i6;
     PersonContract *contract_3;
@@ -445,7 +445,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7df2c) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_1) == 0) {
         for (j_2 = 0; j_2 < person_count; j_2++) {
             if (person->player != 0 && injury_manager->get_recurring_level(person) != 0) {
                 *out = (s32)person;
@@ -456,7 +456,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7df24) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_2) == 0) {
         for (k_2 = 0; k_2 < person_count; person++, k_2++) {
             school_kind = person->classification;
             if (school_kind != 3) {
@@ -477,7 +477,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7df1c) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_3) == 0) {
         for (m = 0; m < person_count; person++, m++) {
             retired_kind = person->classification;
             if (retired_kind != 3) {
@@ -489,7 +489,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                     continue;
                 }
             }
-            if ((s8)(((PersonContractIndex *)person_contract_index)[m].retirement_flags & 48) == 32) {
+            if ((s8)(*(s8 *)(m * 79 + (s32)person_contract_index + 11) & 48) == 32) {
                 *out = (s32)person;
                 out++;
                 self[14]++;
@@ -498,7 +498,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7df10) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_4) == 0) {
         for (n = 0; n < person_count; person++, n++) {
             retiring_kind = person->classification;
             if (retiring_kind != 3) {
@@ -510,7 +510,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                     continue;
                 }
             }
-            if ((s8)(((PersonContractIndex *)person_contract_index)[n].retirement_flags & 48) == 16) {
+            if ((s8)(*(s8 *)(n * 79 + (s32)person_contract_index + 11) & 48) == 16) {
                 *out = (s32)person;
                 out++;
                 self[14]++;
@@ -519,7 +519,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7df04) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_5) == 0) {
         for (i2 = 0; i2 < person_count; i2++) {
             free_kind = person->classification;
             if (free_kind == 3 || wants_players == 0 && free_kind == 2) {
@@ -534,7 +534,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7defc) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_6) == 0) {
         for (i3 = 0; i3 < person_count; i3++) {
             if (awol_manager->is_person_awol(person, 0) != 0) {
                 *out = (s32)person;
@@ -545,7 +545,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7def4) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_7) == 0) {
         for (i4 = 0; i4 < person_count; i4++) {
             if (awol_manager->is_person_unfit(person) != 0) {
                 *out = (s32)person;
@@ -556,7 +556,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7dee8) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_8) == 0) {
         for (i5 = 0; i5 < person_count; i5++) {
             club_3 = person->club;
             if (club_3 != 0) {
@@ -571,7 +571,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7dedc) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_9) == 0) {
         for (i6 = 0; i6 < person_count; i6++) {
             contract_club = person->club;
             if (contract_club != 0) {
@@ -586,12 +586,12 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
         return;
     }
-    if (first_letter != 0 && strcmp(pattern, g_00a7ded0) == 0) {
+    if (first_letter != 0 && strcmp(pattern, find_matching_people_text_10) == 0) {
         for (k = 0; k < person_count; k++) {
             club_2 = person->club;
             if (club_2 != 0) {
-                contract_2 = (Block28 *)((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club_2);
-                if (contract_2 != 0 && (contract_2->field_45 & 0x3800) != 0) {
+                contract_2 = ((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club_2);
+                if (contract_2 != 0 && (*(s32 *)(contract_2 + 69) & 0x3800) != 0) {
                     *out = (s32)person;
                     out++;
                     self[14]++;
@@ -602,12 +602,12 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         return;
     }
     if (first_letter != 0) {
-        if (strcmp(pattern, g_00a7dec4) == 0) {
+        if (strcmp(pattern, find_matching_people_text_11) == 0) {
             for (j = 0; j < person_count; j++) {
                 club = person->club;
                 if (club != 0) {
-                    contract = (Block28 *)((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club);
-                    if (contract != 0 && (contract->field_45 & 0x20000) != 0) {
+                    contract = ((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club);
+                    if (contract != 0 && (*(s32 *)(contract + 69) & 0x20000) != 0) {
                         *out = (s32)person;
                         out++;
                         self[14]++;
@@ -619,41 +619,41 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         }
     }
     for (i = 0; i < person_count; person++, i++) {
-        value_22 = person->classification;
-        if (value_22 != 3) {
+        classification_2 = person->classification;
+        if (classification_2 != 3) {
             if (wants_players != 0) {
-                if (value_22 != 1) {
+                if (classification_2 != 1) {
                     continue;
                 }
-            } else if (value_22 != 2) {
+            } else if (classification_2 != 2) {
                 continue;
             }
         }
         if (*pattern != 0 && person_matches_text(person, pattern) == 0) {
-            value_18 = (s32)person->nation;
-            if (value_18 != 0) {
-                if ((value_18 != -4 && contains_text((char *)(value_18 + 4), pattern, 0) != 0) || (value_18 + 56 != 0 && contains_text((char *)(value_18 + 56), pattern, 0) != 0) || (value_18 + 83 != 0 && contains_text((char *)(value_18 + 83), pattern, 0) != 0) || (value_18 + 87 != 0 && contains_text((char *)(value_18 + 87), pattern, 0) != 0)) {
+            nation_3 = (s32)person->nation;
+            if (nation_3 != 0) {
+                if ((nation_3 != -4 && contains_text((char *)(nation_3 + 4), pattern, 0) != 0) || (nation_3 + 56 != 0 && contains_text((char *)(nation_3 + 56), pattern, 0) != 0) || (nation_3 + 83 != 0 && contains_text((char *)(nation_3 + 83), pattern, 0) != 0) || (nation_3 + 87 != 0 && contains_text((char *)(nation_3 + 87), pattern, 0) != 0)) {
                     goto go_on;
                 }
             }
-            value_12 = person->nation;
-            if (value_12 != 0) {
-                value_11 = (s32)value_12->continent;
-                if (value_11 != 0) {
-                    if ((value_11 != -4 && contains_text((char *)(value_11 + 4), pattern, 0) != 0) || (value_11 + 31 != 0 && contains_text((char *)(value_11 + 31), pattern, 0) != 0) || (value_11 + 35 != 0 && contains_text((char *)(value_11 + 35), pattern, 0) != 0) || (value_11 + 61 != 0 && contains_text((char *)(value_11 + 61), pattern, 0) != 0) || (value_11 + 163 != 0 && contains_text((char *)(value_11 + 163), pattern, 0) != 0)) {
+            nation_2 = person->nation;
+            if (nation_2 != 0) {
+                continent_2 = (s32)nation_2->continent;
+                if (continent_2 != 0) {
+                    if ((continent_2 != -4 && contains_text((char *)(continent_2 + 4), pattern, 0) != 0) || (continent_2 + 31 != 0 && contains_text((char *)(continent_2 + 31), pattern, 0) != 0) || (continent_2 + 35 != 0 && contains_text((char *)(continent_2 + 35), pattern, 0) != 0) || (continent_2 + 61 != 0 && contains_text((char *)(continent_2 + 61), pattern, 0) != 0) || (continent_2 + 163 != 0 && contains_text((char *)(continent_2 + 163), pattern, 0) != 0)) {
                         goto go_on;
                     }
                 }
             }
-            value_6 = (s32)person->second_nation;
-            if (value_6 != 0) {
-                if ((value_6 != -4 && contains_text((char *)(value_6 + 4), pattern, 0) != 0) || (value_6 + 56 != 0 && contains_text((char *)(value_6 + 56), pattern, 0) != 0) || (value_6 + 83 != 0 && contains_text((char *)(value_6 + 83), pattern, 0) != 0) || (value_6 + 87 != 0 && contains_text((char *)(value_6 + 87), pattern, 0) != 0)) {
+            second_nation_2 = (s32)person->second_nation;
+            if (second_nation_2 != 0) {
+                if ((second_nation_2 != -4 && contains_text((char *)(second_nation_2 + 4), pattern, 0) != 0) || (second_nation_2 + 56 != 0 && contains_text((char *)(second_nation_2 + 56), pattern, 0) != 0) || (second_nation_2 + 83 != 0 && contains_text((char *)(second_nation_2 + 83), pattern, 0) != 0) || (second_nation_2 + 87 != 0 && contains_text((char *)(second_nation_2 + 87), pattern, 0) != 0)) {
                     goto go_on;
                 }
             }
-            value_3 = (s32)person->club;
-            if (value_3 != 0) {
-                if ((value_3 != -4 && contains_text((char *)(value_3 + 4), pattern, 0) != 0) || (value_3 + 56 != 0 && contains_text((char *)(value_3 + 56), pattern, 0) != 0)) {
+            club_4 = (s32)person->club;
+            if (club_4 != 0) {
+                if ((club_4 != -4 && contains_text((char *)(club_4 + 4), pattern, 0) != 0) || (club_4 + 56 != 0 && contains_text((char *)(club_4 + 56), pattern, 0) != 0)) {
                     goto go_on;
                 }
             }

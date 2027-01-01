@@ -5,32 +5,32 @@
 char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, u8 final_place)
 {
     char *stats_entry;
-    s32 value_2;
-    s8 value_3;
-    s32 value_5;
-    s32 value_8;
-    s8 value_10;
-    s8 value_15;
+    s32 final_place_3;
+    s8 cup_place_4;
+    s32 cup_place_6;
+    s32 cup_place_9;
+    s8 cup_place_2;
+    s8 cup_place_3;
     stats_entry = this->history->find_club_record(club);
     if (stage < 1) {
         switch ((u8)cup_place) {
         case 3:
-            value_8 = 17;
+            cup_place_9 = 17;
             break;
         case 2:
-            value_8 = 9;
+            cup_place_9 = 9;
             break;
         case 1:
-            value_8 = 1;
+            cup_place_9 = 1;
             break;
         default:
-            value_8 = cup_place;
+            cup_place_9 = cup_place;
             break;
         }
-        cup_place = value_8;
-        value_10 = value_8;
-        value_15 = value_8;
-        value_3 = value_8;
+        cup_place = cup_place_9;
+        cup_place_2 = cup_place_9;
+        cup_place_3 = cup_place_9;
+        cup_place_4 = cup_place_9;
         switch (final_place) {
         case 3:
             final_place = 17;
@@ -46,17 +46,17 @@ char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, 
         }
         switch (group_place) {
         case 3:
-            stats_entry[116] = value_3;
+            stats_entry[116] = cup_place_4;
             stats_entry[115] = 17;
             stats_entry[117] = final_place;
             return stats_entry;
         case 2:
-            stats_entry[116] = value_15;
+            stats_entry[116] = cup_place_3;
             stats_entry[115] = 9;
             stats_entry[117] = final_place;
             return stats_entry;
         case 1:
-            stats_entry[116] = value_10;
+            stats_entry[116] = cup_place_2;
             stats_entry[115] = 1;
             stats_entry[117] = final_place;
             return stats_entry;
@@ -67,82 +67,82 @@ char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, 
             return stats_entry;
         }
     } else if (stage < 3) {
-        u32 value_13 = (u8)cup_place - 1;
-        switch ((s32)value_13) {
+        u32 cup_place_index = (u8)cup_place - 1;
+        switch ((s32)cup_place_index) {
         case 0:
         case 1:
-            value_5 = 1;
+            cup_place_6 = 1;
             break;
         case 2:
-            value_5 = 5;
+            cup_place_6 = 5;
             break;
         case 3:
-            value_5 = 7;
+            cup_place_6 = 7;
             break;
         default:
-            value_5 = cup_place;
+            cup_place_6 = cup_place;
             break;
         }
-        s8 value_4 = value_5;
-        s8 value_6 = value_5;
-        s8 value_7 = value_5;
-        value_3 = value_5;
-        u32 value_12 = final_place - 1;
-        switch ((s32)value_12) {
+        s8 cup_place_5 = cup_place_6;
+        s8 cup_place_7 = cup_place_6;
+        s8 cup_place_8 = cup_place_6;
+        cup_place_4 = cup_place_6;
+        u32 final_place_index = final_place - 1;
+        switch ((s32)final_place_index) {
         case 0:
-            value_2 = 4;
+            final_place_3 = 4;
             break;
         case 1:
-            value_2 = 9;
+            final_place_3 = 9;
             break;
         case 2:
-            value_2 = 17;
+            final_place_3 = 17;
             break;
         case 3:
-            value_3 = 7;
-            value_2 = final_place;
+            cup_place_4 = 7;
+            final_place_3 = final_place;
             break;
         default:
-            value_2 = final_place;
+            final_place_3 = final_place;
             break;
         }
-        s8 value = value_2;
-        s8 value_9 = value_2;
-        s8 value_14 = value_2;
-        final_place = value_2;
-        u32 value_11 = group_place - 1;
-        cup_place = value_3;
-        if (value_11 > 3) {
+        s8 value = final_place_3;
+        s8 final_place_4 = final_place_3;
+        s8 final_place_2 = final_place_3;
+        final_place = final_place_3;
+        u32 group_place_index = group_place - 1;
+        cup_place = cup_place_4;
+        if (group_place_index > 3) {
             final_place = value;
             stats_entry[116] = cup_place;
             stats_entry[115] = group_place;
             stats_entry[117] = final_place;
             return stats_entry;
         }
-        value_10 = value_3;
-        value_15 = value_3;
-        switch ((s32)value_11) {
+        cup_place_2 = cup_place_4;
+        cup_place_3 = cup_place_4;
+        switch ((s32)group_place_index) {
         case 2:
-            stats_entry[116] = value_3;
+            stats_entry[116] = cup_place_4;
             stats_entry[115] = 17;
             stats_entry[117] = final_place;
             return stats_entry;
         case 0:
-            final_place = value_9;
-            stats_entry[116] = value_10;
+            final_place = final_place_4;
+            stats_entry[116] = cup_place_2;
             stats_entry[115] = 1;
             stats_entry[117] = final_place;
             return stats_entry;
         case 1:
-            final_place = value_14;
-            stats_entry[116] = value_15;
+            final_place = final_place_2;
+            stats_entry[116] = cup_place_3;
             stats_entry[115] = 9;
             stats_entry[117] = final_place;
             return stats_entry;
         default:
             stats_entry[116] = 7;
             stats_entry[115] = group_place;
-            stats_entry[117] = value_2;
+            stats_entry[117] = final_place_3;
             return stats_entry;
         }
     } else {
@@ -631,13 +631,13 @@ u32 AsiaCupWinner::pick_qualifiers()
     s8 count_3;
     Club **qualifiers;
     s32 value_2;
-    s8 value_3;
+    s8 club_slot;
     s32 value_4;
-    s8 value_5;
+    s8 club_slot_2;
     s32 count_4;
     Club *clubs_2;
     Club **qualifiers_2;
-    s32 value_6;
+    s32 asia_continent_id;
     Continent *continent;
     Nation *nation;
     Club *latest_placed_club;
@@ -648,100 +648,100 @@ u32 AsiaCupWinner::pick_qualifiers()
     Club **qualifiers_6;
     Club *latest_placed_club_3;
     char *result;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
-    s32 value_18;
-    s32 value_19;
-    s32 value_20;
-    s32 value_21;
-    s32 value_22;
-    s32 value_23;
-    s32 value_24;
-    s32 value_25;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    s32 value_29;
-    s32 value_30;
-    s32 value_31;
-    s32 value_32;
-    s32 value_33;
-    s32 value_34;
-    s32 value_35;
-    s32 value_36;
+    s32 yemen_nation;
+    s32 tajikistan_nation;
+    s32 syria_nation;
+    s32 saudi_arabia_nation;
+    s32 qatar_nation;
+    s32 palestine_nation;
+    s32 oman_nation;
+    s32 lebanon_nation;
+    s32 kazakhstan_nation;
+    s32 jordan_nation;
+    s32 bahrain_nation;
+    s32 afghanistan_nation;
+    s32 vietnam_nation;
+    s32 philippines_nation;
+    s32 thailand_nation;
+    s32 taiwan_nation;
+    s32 sri_lanka_nation;
+    s32 south_korea_nation;
+    s32 singapore_nation;
+    s32 north_korea_nation;
+    s32 nepal_nation;
+    s32 myanmar_nation;
+    s32 macau_nation;
+    s32 pakistan_nation;
+    s32 laos_nation;
+    s32 kampuchea_nation;
+    s32 japan_nation;
+    s32 hong_kong_nation;
+    s32 china_nation;
+    s32 brunei_darussalam_nation;
     this->field_b6 = 32;
-    value_36 = BRUNEI_DARUSSALAM;
-    value_35 = CHINA;
+    brunei_darussalam_nation = BRUNEI_DARUSSALAM;
+    china_nation = CHINA;
     frame.values[0] = BANGLADESH;
-    value_34 = HONG_KONG;
-    frame.values[1] = value_36;
-    frame.values[2] = value_35;
-    frame.values[3] = value_34;
-    value_33 = JAPAN;
-    value_32 = KAMPUCHEA;
+    hong_kong_nation = HONG_KONG;
+    frame.values[1] = brunei_darussalam_nation;
+    frame.values[2] = china_nation;
+    frame.values[3] = hong_kong_nation;
+    japan_nation = JAPAN;
+    kampuchea_nation = KAMPUCHEA;
     *(Words2 *)(s32)&frame.values[4] = *(Words2 *)&INDIA;
-    value_31 = LAOS;
-    frame.values[6] = value_33;
-    value_30 = PAKISTAN;
-    frame.values[7] = value_32;
-    value_29 = MACAU;
-    frame.values[8] = value_31;
-    frame.values[9] = value_30;
-    frame.values[10] = value_29;
-    value_28 = MYANMAR;
-    value_27 = NEPAL;
+    laos_nation = LAOS;
+    frame.values[6] = japan_nation;
+    pakistan_nation = PAKISTAN;
+    frame.values[7] = kampuchea_nation;
+    macau_nation = MACAU;
+    frame.values[8] = laos_nation;
+    frame.values[9] = pakistan_nation;
+    frame.values[10] = macau_nation;
+    myanmar_nation = MYANMAR;
+    nepal_nation = NEPAL;
     *(Words2 *)(s32)frame.text_3 = *(Words2 *)&MALAYSIA;
-    value_26 = NORTH_KOREA;
-    frame.values_2[0] = value_28;
-    value_25 = SINGAPORE;
-    frame.values_2[1] = value_27;
-    value_24 = SOUTH_KOREA;
-    frame.values_2[2] = value_26;
-    value_23 = SRI_LANKA;
-    frame.values_2[3] = value_25;
-    value_22 = TAIWAN;
-    frame.values_2[4] = value_24;
-    value_21 = THAILAND;
-    frame.values_2[5] = value_23;
-    value_20 = THE_PHILIPPINES;
-    frame.values_2[6] = value_22;
-    value_19 = VIETNAM;
-    frame.values_2[7] = value_21;
-    value_18 = AFGHANISTAN;
-    frame.values_2[8] = value_20;
-    value_17 = BAHRAIN;
-    frame.values_2[9] = value_19;
-    frame.values_2[10] = value_18;
-    frame.values_2[11] = value_17;
-    value_16 = JORDAN;
-    value_15 = KAZAKHSTAN;
+    north_korea_nation = NORTH_KOREA;
+    frame.values_2[0] = myanmar_nation;
+    singapore_nation = SINGAPORE;
+    frame.values_2[1] = nepal_nation;
+    south_korea_nation = SOUTH_KOREA;
+    frame.values_2[2] = north_korea_nation;
+    sri_lanka_nation = SRI_LANKA;
+    frame.values_2[3] = singapore_nation;
+    taiwan_nation = TAIWAN;
+    frame.values_2[4] = south_korea_nation;
+    thailand_nation = THAILAND;
+    frame.values_2[5] = sri_lanka_nation;
+    philippines_nation = THE_PHILIPPINES;
+    frame.values_2[6] = taiwan_nation;
+    vietnam_nation = VIETNAM;
+    frame.values_2[7] = thailand_nation;
+    afghanistan_nation = AFGHANISTAN;
+    frame.values_2[8] = philippines_nation;
+    bahrain_nation = BAHRAIN;
+    frame.values_2[9] = vietnam_nation;
+    frame.values_2[10] = afghanistan_nation;
+    frame.values_2[11] = bahrain_nation;
+    jordan_nation = JORDAN;
+    kazakhstan_nation = KAZAKHSTAN;
     *(Words2 *)(s32)&frame.values_2[12] = *(Words2 *)&IRAN;
-    frame.values_2[14] = value_16;
-    frame.values_2[15] = value_15;
-    value_14 = LEBANON;
-    value_13 = OMAN;
+    frame.values_2[14] = jordan_nation;
+    frame.values_2[15] = kazakhstan_nation;
+    lebanon_nation = LEBANON;
+    oman_nation = OMAN;
     *(Words2 *)(s32)&frame.values_2[16] = *(Words2 *)&KUWAIT;
-    value_12 = PALESTINE;
-    frame.values_2[18] = value_14;
-    value_11 = QATAR;
-    frame.values_2[19] = value_13;
-    value_10 = SAUDI_ARABIA;
-    frame.values_2[20] = value_12;
-    value_9 = SYRIA;
-    frame.values_2[21] = value_11;
-    value_8 = TAJIKISTAN;
-    frame.values_2[22] = value_10;
-    frame.values_2[23] = value_9;
-    frame.values_2[24] = value_8;
+    palestine_nation = PALESTINE;
+    frame.values_2[18] = lebanon_nation;
+    qatar_nation = QATAR;
+    frame.values_2[19] = oman_nation;
+    saudi_arabia_nation = SAUDI_ARABIA;
+    frame.values_2[20] = palestine_nation;
+    syria_nation = SYRIA;
+    frame.values_2[21] = qatar_nation;
+    tajikistan_nation = TAJIKISTAN;
+    frame.values_2[22] = saudi_arabia_nation;
+    frame.values_2[23] = syria_nation;
+    frame.values_2[24] = tajikistan_nation;
     frame.values_3[0] = UZBEKISTAN;
     *(s32 *)frame.text_2 = 0;
     *(s32 *)&frame.text_2[4] = 0;
@@ -753,10 +753,10 @@ u32 AsiaCupWinner::pick_qualifiers()
     *(s32 *)&frame.text_2[16] = 0;
     *(s32 *)&frame.text[12] = 0;
     *(Words2 *)(s32)frame.text_4 = *(Words2 *)&TURKMENISTAN;
-    value_7 = YEMEN;
+    yemen_nation = YEMEN;
     *(s16 *)&frame.text_2[20] = 0;
     *(s16 *)&frame.text[16] = 0;
-    frame.values_3[1] = value_7;
+    frame.values_3[1] = yemen_nation;
     frame.text_2[22] = 0;
     frame.text[18] = 0;
     result = (char *)allocate_zeroed(32, 4);
@@ -806,12 +806,12 @@ u32 AsiaCupWinner::pick_qualifiers()
     clubs_2 = clubs;
     count_4 = club_count - nation_count * 2;
     if (count_4 > 0) {
-        value_6 = ASIA;
+        asia_continent_id = ASIA;
         do {
             nation = clubs_2->nation;
             if (nation != 0) {
                 continent = nation->continent;
-                if (continent != 0 && continent->id == value_6 && (s16)count_2 < 1200) {
+                if (continent != 0 && continent->id == asia_continent_id && (s16)count_2 < 1200) {
                     qualifiers_2 = (Club **)this->qualifiers;
                     if (clubs_2 != *qualifiers_2 && clubs_2 != qualifiers_2[16]) {
                         (&frame.value)[(s16)count_2++] = (s32)clubs_2;
@@ -828,10 +828,10 @@ u32 AsiaCupWinner::pick_qualifiers()
         club_2 = (Club **)&frame.value;
         do {
             club = *club_2;
-            value_5 = here::fn_0040cba0((s32)club, (u32)frame.values, 23);
-            if (value_5 > -1) {
-                value_4 = (u32)frame.text_2 + value_5;
-                if (*(s8 *)((u32)frame.text_2 + value_5) == 0 && is_club_in_main_table(club) == 0) {
+            club_slot_2 = here::fn_0040cba0((s32)club, (u32)frame.values, 23);
+            if (club_slot_2 > -1) {
+                value_4 = (u32)frame.text_2 + club_slot_2;
+                if (*(s8 *)((u32)frame.text_2 + club_slot_2) == 0 && is_club_in_main_table(club) == 0) {
                     qualifiers = (Club **)this->qualifiers;
                     *(s8 *)value_4 = 1;
                     if (qualifiers[15] == 0) {
@@ -843,10 +843,10 @@ u32 AsiaCupWinner::pick_qualifiers()
                     }
                 }
             } else {
-                value_3 = here::fn_0040cba0((s32)club, (u32)&frame.values_2[10], 19);
-                if (value_3 > -1) {
-                    value_2 = (u32)frame.text + value_3;
-                    if (*(s8 *)((u32)frame.text + value_3) == 0 && is_club_in_main_table(club) == 0) {
+                club_slot = here::fn_0040cba0((s32)club, (u32)&frame.values_2[10], 19);
+                if (club_slot > -1) {
+                    value_2 = (u32)frame.text + club_slot;
+                    if (*(s8 *)((u32)frame.text + club_slot) == 0 && is_club_in_main_table(club) == 0) {
                         qualifiers = (Club **)this->qualifiers;
                         *(s8 *)value_2 = 1;
                         if (qualifiers[31] == 0) {

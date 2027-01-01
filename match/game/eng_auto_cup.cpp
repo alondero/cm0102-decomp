@@ -61,16 +61,16 @@ char *Dispute::write_dispute_news(NewsObject *news, s32 full, CompText *comp_tex
     char *result_2;
     char *result_3;
     char *name_key;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     if (full != 0) {
         s32 person_id = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
-        value_4 = (char *)news->get_value(3);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         s32 club_id = news->get_value(4);
         news->get_value(5);
         s32 cause = news->get_value(6);
@@ -79,36 +79,36 @@ char *Dispute::write_dispute_news(NewsObject *news, s32 full, CompText *comp_tex
         s32 outcome = news->get_value(9);
         {
             char text[400];
-            format_name_by_indexes(value_6, value_5, value_4, text, 400, 1, person_id);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, text, 400, 1, person_id);
             switch (outcome) {
             default:
-                format_text(text_buffer, g_009c40a0, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[club_id].short_name, text);
+                format_text(text_buffer, dispute_news_text_1, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[club_id].short_name, text);
                 break;
             case 3:
-                format_text(text_buffer, g_009c3fa8, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
+                format_text(text_buffer, dispute_news_text_2, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
                 break;
             case 1:
-                format_text(text_buffer, g_009c3ec4, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[club_id].short_name, text);
+                format_text(text_buffer, dispute_news_text_3, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[club_id].short_name, text);
                 break;
             case 0:
                 switch (cause) {
                 default:
-                    format_text(text_buffer, g_009c3d84, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
+                    format_text(text_buffer, dispute_news_text_4, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
                     break;
                 case 3:
-                    format_text(text_buffer, g_009c3c5c, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
+                    format_text(text_buffer, dispute_news_text_5, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
                     break;
                 case 2:
-                    format_text(text_buffer, g_009c3b18, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
+                    format_text(text_buffer, dispute_news_text_6, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
                     break;
                 case 1:
-                    format_text(text_buffer, g_009c39e0, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
+                    format_text(text_buffer, dispute_news_text_7, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, text, clubs[club_id].short_name);
                     break;
                 }
                 break;
             }
             comp_text->set_text(text_buffer);
-            result_3 = (char *)matches_person_identity(&persons[person_id], value_6, value_5, value_4, 0);
+            result_3 = (char *)matches_person_identity(&persons[person_id], first_index_2, second_index_2, common_index, 0);
             if (result_3 != 0) {
                 result_3 = comp_text->add_replacement(text, 2010, (s32)&persons[person_id]);
             }
@@ -121,8 +121,8 @@ char *Dispute::write_dispute_news(NewsObject *news, s32 full, CompText *comp_tex
         return result_3;
     }
     s32 person_id_short = news->get_value(0);
-    value_3 = (Club *)news->get_value(1);
-    value_2 = (Club *)news->get_value(2);
+    first_index = (Club *)news->get_value(1);
+    second_index = (Club *)news->get_value(2);
     name_key = (char *)news->get_value(3);
     s32 club_id_short = news->get_value(4);
     news->get_value(5);
@@ -131,23 +131,23 @@ char *Dispute::write_dispute_news(NewsObject *news, s32 full, CompText *comp_tex
     s32 outcome_short = news->get_value(9);
     {
         char arguments[400];
-        format_name_by_indexes(value_3, value_2, name_key, arguments, 400, 5, person_id_short);
+        format_name_by_indexes(first_index, second_index, name_key, arguments, 400, 5, person_id_short);
         switch (outcome_short) {
         default:
-            format_text(text_buffer, g_009c3988, clubs[club_id_short].short_name_gender, clubs[club_id_short].short_name_gender, arguments, clubs[club_id_short].short_name);
+            format_text(text_buffer, dispute_news_text_8, clubs[club_id_short].short_name_gender, clubs[club_id_short].short_name_gender, arguments, clubs[club_id_short].short_name);
             break;
         case 3:
-            format_text(text_buffer, g_009c3924, clubs[club_id_short].short_name_gender, clubs[club_id_short].short_name_gender, arguments, clubs[club_id_short].short_name);
+            format_text(text_buffer, dispute_news_text_9, clubs[club_id_short].short_name_gender, clubs[club_id_short].short_name_gender, arguments, clubs[club_id_short].short_name);
             break;
         case 1:
-            format_text(text_buffer, g_009c38c8, clubs[club_id_short].short_name_gender, clubs[club_id_short].short_name_gender, arguments, clubs[club_id_short].short_name);
+            format_text(text_buffer, dispute_news_text_10, clubs[club_id_short].short_name_gender, clubs[club_id_short].short_name_gender, arguments, clubs[club_id_short].short_name);
             break;
         case 0:
-            format_text(text_buffer, g_009c3884, arguments);
+            format_text(text_buffer, dispute_news_text_11, arguments);
             break;
         }
         comp_text->set_text(text_buffer);
-        result_2 = (char *)matches_person_identity(&persons[person_id_short], value_3, value_2, name_key, 0);
+        result_2 = (char *)matches_person_identity(&persons[person_id_short], first_index, second_index, name_key, 0);
         if (result_2 != 0) {
             result_2 = comp_text->add_replacement(arguments, 2010, (s32)&persons[person_id_short]);
         }
@@ -448,7 +448,7 @@ void ArgSecond::write_outcome_news_eng_auto_cup(Club *club, s32 round, s32 stage
         return;
     }
     if (((s8)stage == -1 || (s8)stage == 0) && (s8)round == 1) {
-        format_text(text_buffer, g_009c41bc, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[(s32)club].short_name, this->competition->short_name);
+        format_text(text_buffer, outcome_news_eng_auto_cup_text_1, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[(s32)club].short_name, this->competition->short_name);
         text_out->set_text(text_buffer);
         text_out->add_replacement(clubs[(s32)club].short_name, 2005, (s32)&clubs[(s32)club]);
         text_out->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
@@ -655,10 +655,10 @@ u32 EngAutoCup::select_cup_entrants()
                     }
                     last_division = clubs_4->last_division;
                     if (last_division != 0) {
-                        s32 value_2 = ENGLISH_CONFERENCE;
-                        if (last_division->id == value_2) {
+                        s32 conference_id = ENGLISH_CONFERENCE;
+                        if (last_division->id == conference_id) {
                             division_3 = clubs_4->division;
-                            if (division_3 != 0 && division_3->id == value_2 && ((s8)target_position == 6 && clubs_4->last_position <= (s8)target_position || clubs_4->last_position == (s8)target_position) && clubs_4 != 0 && clubs_4 != holder) {
+                            if (division_3 != 0 && division_3->id == conference_id && ((s8)target_position == 6 && clubs_4->last_position <= (s8)target_position || clubs_4->last_position == (s8)target_position) && clubs_4 != 0 && clubs_4 != holder) {
                                 count_2++;
                                 ((s32 *)this->entrants)[count_2 - 1] = (s32)clubs_4;
                             }
@@ -936,18 +936,18 @@ void EngAutoCup::rank_entrants()
         s16 round = self->field_3c - 1;
         s32 kind = 3;
         if (round >= 0) {
-            s32 value_4 = round;
-            s32 round_offset = value_4 * 104;
-            s32 remaining = value_4 + 1;
+            s32 round_2 = round;
+            s32 round_offset = round_2 * 104;
+            s32 remaining = round_2 + 1;
             do {
-                u8 value_7 = kind;
+                u8 kind_2 = kind;
                 s16 team_index = 0;
                 if (*(s16 *)(round_offset + self->field_a3 + 26) > 0) {
                     do {
                         self->statistics->add_club_result((Club *)((s32 *)clubs_list)[index++], (s8)kind);
-                        value_7 = value_7 + 2;
+                        kind_2 = kind_2 + 2;
                         team_index = team_index + 1;
-                        value = value_7;
+                        value = kind_2;
                     } while (team_index < *(s16 *)(round_offset + self->field_a3 + 26));
                     kind = value;
                 }

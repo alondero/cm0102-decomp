@@ -266,25 +266,25 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 2, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 6, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 7, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 3, 11, 9, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 24, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 5, 28, 2, 1, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 5, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 6, 6, 5, 1, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 6, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 6, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 7, 2, 8, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 7, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 8, 6, 8, 1, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 8, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 8, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 9, 7, 9, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)group_rounds, 9, 0, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 9, 0, -1, -1, -1, 0);
         return group_rounds;
     }
     if (stage == this->runners_up_index || stage != this->playoff_index) {
@@ -389,9 +389,9 @@ s8 WcEuropeLeague::write_outcome_news(s32 club_index, s32 outcome, s32 stage, s1
                 comp = this->competition;
                 offset = club_index * 9;
                 if (this->host_count == 1) {
-                    format_text(text_buffer, g_009c4800, *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), comp->short_name_gender, comp->short_name_gender, &clubs->short_name[club_index * 5 + offset * 64], comp->name);
+                    format_text(text_buffer, euro_champ_qual_write_outcome_news_text_1, *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), comp->short_name_gender, comp->short_name_gender, &clubs->short_name[club_index * 5 + offset * 64], comp->name);
                 } else {
-                    format_text(text_buffer, g_009c4764, *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), comp->short_name_gender, comp->short_name_gender, &clubs->short_name[club_index * 5 + offset * 64], comp->name);
+                    format_text(text_buffer, euro_champ_qual_write_outcome_news_text_2, *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), comp->short_name_gender, comp->short_name_gender, &clubs->short_name[club_index * 5 + offset * 64], comp->name);
                 }
                 news->set_text(text_buffer);
                 news->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
@@ -403,7 +403,7 @@ s8 WcEuropeLeague::write_outcome_news(s32 club_index, s32 outcome, s32 stage, s1
                     return (s32)format_cup_result_news((Club *)club_index, match, leg, outcome, tie, news);
                 }
                 if ((s8)outcome != 1) {
-                    format_text(text_buffer, g_009c46b8, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, clubs[club_index].short_name, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name);
+                    format_text(text_buffer, euro_champ_qual_write_outcome_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, clubs[club_index].short_name, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name);
                     news->set_text(text_buffer);
                     news->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
                     return (s32)news->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
@@ -414,7 +414,7 @@ s8 WcEuropeLeague::write_outcome_news(s32 club_index, s32 outcome, s32 stage, s1
         } else {
             return (s32)match;
         }
-        format_text(text_buffer, g_00ad4ab0, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
+        format_text(text_buffer, wc_europe_league_write_outcome_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
     }
     news->set_text(text_buffer);
     news->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
@@ -806,7 +806,7 @@ void WcEuropeLeague::build_playoffs()
     s32 offset;
     Club *club;
     s32 entry_base;
-    Block51 *entry_address;
+    s32 entry_address;
     Competition *competition;
     Club *bye_club;
     s32 pick;
@@ -819,7 +819,7 @@ void WcEuropeLeague::build_playoffs()
     s32 *count_3;
     s8 host_count;
     s32 entry_index;
-    s32 value_5;
+    s32 entry_index_2;
     KnockoutStage *stage;
     s32 count_4;
     s32 stage_entry;
@@ -827,11 +827,11 @@ void WcEuropeLeague::build_playoffs()
     s8 last_group;
     s8 playoff_index;
     s32 group;
-    s32 value_8;
+    s32 group_2;
     s32 table;
     s32 i_2;
-    Block40 *row_address;
-    s32 value_10;
+    s32 row_address;
+    s32 table_entries;
     if (this->runners_up_index == -1) {
         group = -1;
         if (this->last_group >= -1) {
@@ -843,18 +843,18 @@ void WcEuropeLeague::build_playoffs()
                 }
                 i_2 = 0;
                 if (*(s16 *)(table + 62) > 0) {
-                    value_8 = group;
+                    group_2 = group;
                     do {
-                        value_10 = *(s32 *)(table + 177);
-                        row_address = (Block40 *)(value_10 + i_2 * 59);
-                        if (*(s8 *)(value_10 + i_2 * 59 + 55) != 7) {
-                            staff_records->record_yearly_award(row_address->field_0, this->competition, 1052, 100);
+                        table_entries = *(s32 *)(table + 177);
+                        row_address = table_entries + i_2 * 59;
+                        if (*(s8 *)(table_entries + i_2 * 59 + 55) != 7) {
+                            staff_records->record_yearly_award((Club *)*(s32 *)row_address, this->competition, 1052, 100);
                             competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(*(s32 *)(table + 177) + i_2 * 59) + 83));
-                            value_8 = group;
+                            group_2 = group;
                         }
                         i_2++;
                     } while (i_2 < *(s16 *)(table + 62));
-                    group = value_8;
+                    group = group_2;
                 }
                 group++;
             } while (group <= this->last_group);
@@ -874,18 +874,18 @@ void WcEuropeLeague::build_playoffs()
                     }
                     count_4 = 0;
                     if (stage->team_count > 0) {
-                        value_5 = entry_index;
+                        entry_index_2 = entry_index;
                         do {
                             stage_rows = stage->field_b1;
                             stage_entry = (s32)&stage_rows[count_4];
                             if (stage_rows[count_4].field_37 != 7) {
                                 staff_records->record_yearly_award((Club *)*(s32 *)stage_entry, this->competition, 1052, 100);
                                 competition_manager->activate_next_competition(stage->field_b1[count_4].field_0->nation);
-                                value_5 = entry_index;
+                                entry_index_2 = entry_index;
                             }
                             count_4++;
                         } while (count_4 < stage->team_count);
-                        entry_index = value_5;
+                        entry_index = entry_index_2;
                     }
                     entry_index++;
                 } while (entry_index <= this->last_group);
@@ -925,8 +925,8 @@ void WcEuropeLeague::build_playoffs()
                             m = 0;
                             m = 0;
                             if ((s16)runner_count > 0) {
-                                entry_address = (Block51 *)(*(s32 *)(source + 177) + offset);
-                                value_4 = entry_address->field_0;
+                                entry_address = *(s32 *)(source + 177) + offset;
+                                value_4 = *(s32 *)entry_address;
                                 count = (s32 *)teams;
                                 do {
                                     if (*count == value_4) {
@@ -937,17 +937,17 @@ void WcEuropeLeague::build_playoffs()
                                 } while (m < (s16)runner_count);
                             }
                             entry_base = *(s32 *)(source + 177);
-                            entry_address = (Block51 *)(entry_base + offset);
+                            entry_address = entry_base + offset;
                             club = (Club *)*(s32 *)(entry_base + offset);
                             if (club != bye_club) {
-                                if (entry_address->field_37 != 7) {
+                                if (*(s8 *)(entry_address + 55) != 7) {
                                     staff_records->record_yearly_award(club, this->competition, 1052, 100);
                                     competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(*(s32 *)(source + 177) + offset) + 83));
                                 }
                                 continue;
                             }
                         go_on_2:;
-                            entry_address->field_37 = 1;
+                            *(s8 *)(entry_address + 55) = 1;
                             if (((s32 *)teams)[m] == (s32)bye_club) {
                                 competition = &competitions[(s32)WORLD_CUP_ASIAN_QUALIFYING_SECTION];
                             } else {
@@ -1762,36 +1762,36 @@ char *WcEuropeLeague::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 
     s8 extra_setting;
     s32 extra_limit;
     s32 used_limit;
-    s32 value_4;
+    s32 used_subs_2;
     s8 used_setting;
     rules = this->statistics->find_club_record(club);
     if (stage <= this->last_group) {
         u32 used_case = (u8)used_subs - 1;
         switch ((s32)used_case) {
         case 0:
-            value_4 = 1;
+            used_subs_2 = 1;
             break;
         case 1:
-            value_4 = 10;
+            used_subs_2 = 10;
             break;
         case 2:
-            value_4 = 19;
+            used_subs_2 = 19;
             break;
         case 3:
-            value_4 = 28;
+            used_subs_2 = 28;
             break;
         case 4:
-            value_4 = 37;
+            used_subs_2 = 37;
             break;
         case 5:
-            value_4 = 46;
+            used_subs_2 = 46;
             break;
         default:
-            value_4 = used_subs;
+            used_subs_2 = used_subs;
             break;
         }
-        used_subs = value_4;
-        used_setting = value_4;
+        used_subs = used_subs_2;
+        used_setting = used_subs_2;
         u32 extra_case = extra_subs - 1;
         switch ((s32)extra_case) {
         case 0:
@@ -1821,27 +1821,27 @@ char *WcEuropeLeague::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 
         u32 named_case = named_subs - 1;
         switch ((s32)named_case) {
         case 0:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 1;
             rules[117] = extra_limit;
             return rules;
         case 2:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 19;
             rules[117] = extra_limit;
             return rules;
         case 3:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 28;
             rules[117] = extra_limit;
             return rules;
         case 4:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 37;
             rules[117] = extra_limit;
             return rules;
         case 5:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 46;
             rules[117] = extra_limit;
             return rules;
@@ -1945,108 +1945,108 @@ u32 League::add_preset_fixtures()
     char *allocate_3;
     char *entry_list;
     s32 value = FAROE_ISLANDS;
-    s32 value_2 = RUSSIA;
+    s32 russia_nation = RUSSIA;
     club_ids[0] = SWITZERLAND;
-    s32 value_3 = SLOVENIA;
-    club_ids[1] = value_2;
-    s32 value_4 = LUXEMBOURG;
+    s32 slovenia_nation = SLOVENIA;
+    club_ids[1] = russia_nation;
+    s32 luxembourg_nation = LUXEMBOURG;
     club_ids[2] = value;
-    s32 value_5 = YUGOSLAVIA;
-    club_ids[3] = value_3;
-    s32 value_6 = ANDORRA;
-    club_ids[4] = value_4;
-    s32 value_7 = CYPRUS;
-    club_ids[5] = value_5;
-    s32 value_8 = HOLLAND;
-    club_ids[6] = value_6;
-    s32 value_9 = REPUBLIC_OF_IRELAND;
-    club_ids[7] = value_7;
-    s32 value_10 = ESTONIA;
-    club_ids[8] = value_8;
-    s32 value_11 = PORTUGAL;
-    club_ids[9] = value_9;
-    s32 value_12 = ICELAND;
-    club_ids[10] = value_10;
-    s32 value_13 = DENMARK;
-    club_ids[11] = value_11;
-    s32 value_14 = BULGARIA;
-    club_ids[12] = value_12;
-    s32 value_15 = CZECH_REPUBLIC;
-    club_ids[13] = value_13;
-    s32 value_16 = NORTHERN_IRELAND;
-    club_ids[14] = value_14;
-    s32 value_17 = MALTA;
-    club_ids[15] = value_15;
-    s32 value_18 = TURKEY;
-    club_ids[16] = value_16;
-    s32 value_19 = MOLDOVA;
-    club_ids[17] = value_17;
-    s32 value_20 = AZERBAIJAN;
-    club_ids[18] = value_18;
-    s32 value_21 = SWEDEN;
-    club_ids[19] = value_19;
-    s32 value_22 = SLOVAKIA;
-    club_ids[20] = value_20;
-    s32 value_23 = FYR_OF_MACEDONIA;
-    club_ids[21] = value_21;
-    s32 value_24 = BELARUS;
-    club_ids[22] = value_22;
-    s32 value_25 = WALES;
-    club_ids[23] = value_23;
-    s32 value_26 = NORWAY;
-    club_ids[24] = value_24;
-    s32 value_27 = ARMENIA;
-    club_ids[25] = value_25;
-    s32 value_28 = UKRAINE;
-    club_ids[26] = value_26;
-    s32 value_29 = POLAND;
-    club_ids[27] = value_27;
-    s32 value_30 = LATVIA;
-    club_ids[28] = value_28;
-    s32 value_31 = SCOTLAND;
-    club_ids[29] = value_29;
-    s32 value_32 = BELGIUM;
-    club_ids[30] = value_30;
-    s32 value_33 = CROATIA;
-    club_ids[31] = value_31;
-    s32 value_34 = SAN_MARINO;
-    club_ids[32] = value_32;
-    s32 value_35 = BOSNIA_HERZEGOVINA;
-    club_ids[33] = value_33;
-    club_ids[34] = value_34;
-    s32 value_36 = SPAIN;
+    s32 yugoslavia_nation = YUGOSLAVIA;
+    club_ids[3] = slovenia_nation;
+    s32 andorra_nation = ANDORRA;
+    club_ids[4] = luxembourg_nation;
+    s32 cyprus_nation = CYPRUS;
+    club_ids[5] = yugoslavia_nation;
+    s32 holland_nation = HOLLAND;
+    club_ids[6] = andorra_nation;
+    s32 republic_ireland_nation = REPUBLIC_OF_IRELAND;
+    club_ids[7] = cyprus_nation;
+    s32 estonia_nation = ESTONIA;
+    club_ids[8] = holland_nation;
+    s32 portugal_nation = PORTUGAL;
+    club_ids[9] = republic_ireland_nation;
+    s32 iceland_nation = ICELAND;
+    club_ids[10] = estonia_nation;
+    s32 denmark_nation = DENMARK;
+    club_ids[11] = portugal_nation;
+    s32 bulgaria_nation = BULGARIA;
+    club_ids[12] = iceland_nation;
+    s32 czech_republic_nation = CZECH_REPUBLIC;
+    club_ids[13] = denmark_nation;
+    s32 northern_ireland_nation = NORTHERN_IRELAND;
+    club_ids[14] = bulgaria_nation;
+    s32 malta_nation = MALTA;
+    club_ids[15] = czech_republic_nation;
+    s32 turkey_nation = TURKEY;
+    club_ids[16] = northern_ireland_nation;
+    s32 moldova_nation = MOLDOVA;
+    club_ids[17] = malta_nation;
+    s32 azerbaijan_nation = AZERBAIJAN;
+    club_ids[18] = turkey_nation;
+    s32 sweden_nation = SWEDEN;
+    club_ids[19] = moldova_nation;
+    s32 slovakia_nation = SLOVAKIA;
+    club_ids[20] = azerbaijan_nation;
+    s32 fyr_macedonia_nation = FYR_OF_MACEDONIA;
+    club_ids[21] = sweden_nation;
+    s32 belarus_nation = BELARUS;
+    club_ids[22] = slovakia_nation;
+    s32 wales_nation = WALES;
+    club_ids[23] = fyr_macedonia_nation;
+    s32 norway_nation = NORWAY;
+    club_ids[24] = belarus_nation;
+    s32 armenia_nation = ARMENIA;
+    club_ids[25] = wales_nation;
+    s32 ukraine_nation = UKRAINE;
+    club_ids[26] = norway_nation;
+    s32 poland_nation = POLAND;
+    club_ids[27] = armenia_nation;
+    s32 latvia_nation = LATVIA;
+    club_ids[28] = ukraine_nation;
+    s32 scotland_nation = SCOTLAND;
+    club_ids[29] = poland_nation;
+    s32 belgium_nation = BELGIUM;
+    club_ids[30] = latvia_nation;
+    s32 croatia_nation = CROATIA;
+    club_ids[31] = scotland_nation;
+    s32 san_marino_nation = SAN_MARINO;
+    club_ids[32] = belgium_nation;
+    s32 bosnia_herzegovina_nation = BOSNIA_HERZEGOVINA;
+    club_ids[33] = croatia_nation;
+    club_ids[34] = san_marino_nation;
+    s32 spain_nation = SPAIN;
     club_ids[35] = -1;
-    club_ids[36] = value_35;
-    club_ids[37] = value_36;
-    s32 value_37 = LIECHTENSTEIN;
+    club_ids[36] = bosnia_herzegovina_nation;
+    club_ids[37] = spain_nation;
+    s32 liechtenstein_nation = LIECHTENSTEIN;
     club_ids[38] = ISRAEL;
-    s32 value_38 = AUSTRIA;
-    club_ids[39] = value_37;
-    s32 value_39 = ITALY;
-    club_ids[40] = value_38;
-    s32 value_40 = HUNGARY;
-    club_ids[42] = value_39;
-    s32 value_41 = ROMANIA;
-    club_ids[43] = value_40;
-    s32 value_42 = GEORGIA;
-    club_ids[44] = value_41;
-    s32 value_43 = LITHUANIA;
-    club_ids[45] = value_42;
-    s32 value_44 = FINLAND;
-    club_ids[46] = value_43;
-    s32 value_45 = ALBANIA;
-    club_ids[48] = value_44;
-    s32 value_46 = GERMANY;
+    s32 austria_nation = AUSTRIA;
+    club_ids[39] = liechtenstein_nation;
+    s32 italy_nation = ITALY;
+    club_ids[40] = austria_nation;
+    s32 hungary_nation = HUNGARY;
+    club_ids[42] = italy_nation;
+    s32 romania_nation = ROMANIA;
+    club_ids[43] = hungary_nation;
+    s32 georgia_nation = GEORGIA;
+    club_ids[44] = romania_nation;
+    s32 lithuania_nation = LITHUANIA;
+    club_ids[45] = georgia_nation;
+    s32 finland_nation = FINLAND;
+    club_ids[46] = lithuania_nation;
+    s32 albania_nation = ALBANIA;
+    club_ids[48] = finland_nation;
+    s32 germany_nation = GERMANY;
     club_ids[41] = -1;
     club_ids[47] = -1;
     club_ids[53] = -1;
     entry_list = (char *)this->entry_list;
-    club_ids[49] = value_45;
-    s32 value_47 = GREECE;
-    club_ids[50] = value_46;
-    s32 value_48 = ENGLAND;
-    club_ids[51] = value_47;
-    club_ids[52] = value_48;
+    club_ids[49] = albania_nation;
+    s32 greece_nation = GREECE;
+    club_ids[50] = germany_nation;
+    s32 england_nation = ENGLAND;
+    club_ids[51] = greece_nation;
+    club_ids[52] = england_nation;
     this->host_count = 1;
     if (entry_list != 0) {
         here::fn_009452ca((s32)entry_list);
@@ -2071,10 +2071,10 @@ u32 League::add_preset_fixtures()
         count = (s32 *)((u32)club_ids + count_2 * 24);
         s8 team_count = 0;
         for (s32 left = 6; left != 0; left--) {
-            s32 value_49 = *count;
-            if (value_49 != -1) {
-                club[team_count++] = get_national_team(&nations[value_49]);
-                ((s32 *)this->entry_list)[(s32)this->entrant_count] = (s32)get_national_team(&nations[value_49]);
+            s32 nation_index = *count;
+            if (nation_index != -1) {
+                club[team_count++] = get_national_team(&nations[nation_index]);
+                ((s32 *)this->entry_list)[(s32)this->entrant_count] = (s32)get_national_team(&nations[nation_index]);
                 this->entrant_count++;
             }
             count++;

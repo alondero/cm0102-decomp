@@ -77,27 +77,27 @@ char *AsiaClubChamp::format_window_news(NewsObject *news, s32 part, CompText *ou
     } else {
         if (news_kind == 0) {
             if (news_count < 2) {
-                format_text(text_buffer, g_009cce90, 100, 100, out);
+                format_text(text_buffer, transfer_restriction_text_text_3, 100, 100, out);
             } else {
-                format_text(text_buffer, g_009eab38, 100, 100, out);
+                format_text(text_buffer, window_news_text_1_2, 100, 100, out);
             }
             out_text->set_text(text_buffer);
             return out_text->add_replacement(out, 2005, (s32)get_national_team((Nation *)(nation_offset + (s32)nations)));
         }
         if (news_kind == 1) {
             if (news_count < 2) {
-                format_text(text_buffer, g_009eaae8, 100, 100, out);
+                format_text(text_buffer, window_news_text_2_2, 100, 100, out);
             } else {
-                format_text(text_buffer, g_009eaa94, 100, 100, out);
+                format_text(text_buffer, window_news_text_3_2, 100, 100, out);
             }
             out_text->set_text(text_buffer);
             return out_text->add_replacement(out, 2005, (s32)get_national_team((Nation *)(nation_offset + (s32)nations)));
         }
         if (news_kind == 2) {
             if (news_count < news_kind) {
-                format_text(text_buffer, g_009ccd2c, 100, 100, out);
+                format_text(text_buffer, transfer_restriction_text_text_7, 100, 100, out);
             } else {
-                format_text(text_buffer, g_009eaa3c, 100, 100, out);
+                format_text(text_buffer, window_news_text_4_2, 100, 100, out);
             }
         } else {
             return nation_adjective;

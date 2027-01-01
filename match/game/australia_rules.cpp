@@ -115,7 +115,7 @@ s32 ItalyRules::check_loan_deadline(s32 first, s32 second, char *message, s32 re
 TeamAward *TeamAward::construct_team_award(s32 first_value, s32 second_value, s32 name_index, s16 value_a, s16 value_b, s32 competition_id, char *text, s32 award_value)
 {
     TeamAward *self = this;
-    self->field_0 = g_00967864;
+    self->field_0 = construct_team_award_text_1;
     self->field_5 = (s32)&((Row101 *)all_awards)[name_index];
     if (competition_id != -1) {
         self->division = &competitions[competition_id];
@@ -139,7 +139,7 @@ void AwardManager2::ignore_call(s32 first, s32 second, s32 third)
 AwardManager2 *AwardManager2::scalar_delete(s8 flags)
 {
     AwardManager2 *self = this;
-    self->field_0 = g_00967864;
+    self->field_0 = construct_team_award_text_1;
     if ((s8)(flags & 1) != 0) {
         delete_object((s32)self);
     }
@@ -150,7 +150,7 @@ AwardManager2 *AwardManager2::scalar_delete(s8 flags)
 void AwardManager2::reset_vtable()
 {
     u32 *dst = (u32 *)this;
-    *dst = (u32)g_00967864;
+    *dst = (u32)construct_team_award_text_1;
 }
 
 // fn_00412f00 plays
@@ -181,8 +181,8 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
     Player *player_8;
     Player *player_9;
     s16 current_reputation = reputation;
-    s16 value_3 = reputation;
-    s16 value_4 = reputation;
+    s16 reputation_2 = reputation;
+    s16 reputation_3 = reputation;
     player_9 = ((Person *)person)->player;
     if (player_9 != 0 && is_player != 0) {
         player_9->world_reputation += (s32)((double)world_floor * 0.05);
@@ -207,7 +207,7 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
             player_5 = ((Person *)person)->player;
             s16 home_reputation_2 = player_5->home_reputation;
             if (home_reputation_2 <= (s16)reputation) {
-                home_reputation_2 = value_4;
+                home_reputation_2 = reputation_3;
             }
             player_5->home_reputation = home_reputation_2;
         } else {
@@ -235,7 +235,7 @@ u32 raise_person_reputation(s32 person, s32 club, s32 reputation, s16 world_floo
         player = ((Person *)person)->player;
         s16 current_reputation_3 = player->current_reputation;
         if (current_reputation_3 <= (s16)reputation) {
-            current_reputation_3 = value_3;
+            current_reputation_3 = reputation_2;
         }
         player->current_reputation = current_reputation_3;
         shortlist_manager = all_transfers->player_search;
@@ -365,20 +365,20 @@ void AwardManager2::destroy_award_manager()
         value->destroy_file_list();
         delete_object((s32)value);
     }
-    FileLlist *value_2 = (FileLlist *)self[1];
-    if (value_2 != 0) {
-        value_2->destroy_file_list();
-        delete_object((s32)value_2);
+    FileLlist *file_list = (FileLlist *)self[1];
+    if (file_list != 0) {
+        file_list->destroy_file_list();
+        delete_object((s32)file_list);
     }
-    FileLlist *value_3 = (FileLlist *)self[4];
-    if (value_3 != 0) {
-        value_3->destroy_file_list();
-        delete_object((s32)value_3);
+    FileLlist *file_list_2 = (FileLlist *)self[4];
+    if (file_list_2 != 0) {
+        file_list_2->destroy_file_list();
+        delete_object((s32)file_list_2);
     }
-    FileLlist *value_4 = (FileLlist *)self[3];
-    if (value_4 != 0) {
-        value_4->destroy_file_list();
-        delete_object((s32)value_4);
+    FileLlist *file_list_3 = (FileLlist *)self[3];
+    if (file_list_3 != 0) {
+        file_list_3->destroy_file_list();
+        delete_object((s32)file_list_3);
     }
     s32 award_memory = self[5];
     if (award_memory != 0) {

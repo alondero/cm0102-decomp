@@ -72,7 +72,7 @@ u32 JapanRules::set_up_transfer_windows()
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009eafbc, 0, 0, file_name, file_type);
+            split_path(japan_rules_set_up_transfer_windows_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 77);
             result_2 = show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -134,7 +134,7 @@ s32 ItalyRules::can_complete_transfer_japan_rules(ContractOffer *deal, Club *clu
     Club *club_2;
     LinkedList *club_list;
     person_2 = &persons[(s32)deal->field_c];
-    Club *person_club = (Club *)(s32)club_of(person_2);
+    s32 person_club = (s32)club_of(person_2);
     s8 count_3 = 0;
     club_2 = &clubs[(s32)deal->field_8];
     club_list = (LinkedList *)deal->club_id;
@@ -185,7 +185,7 @@ s32 ItalyRules::can_complete_transfer_japan_rules(ContractOffer *deal, Club *clu
             if (count_2 > 0) {
                 s8 count = 0;
                 while (count < 50) {
-                    person = person_club->squad[count];
+                    person = (Person *)*(s32 *)(person_club + count * 4 + 215);
                     if (person != 0 && person->id < person_count) {
                         if (is_foreign_player(person, this->nation, 1) != 0) {
                             count_2++;

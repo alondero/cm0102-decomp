@@ -570,7 +570,7 @@ void open_transfer_rules_screen(Person *first, u32 second)
     saved = first;
     if (saved != 0) {
         if (news_manager->find_news(saved, second, (NewsObject2 *)&o_work) == 0) {
-            split_path(g_00a649e8, 0, 0, (char *)&work__1e0, (char *)&work__e0);
+            split_path(open_transfer_rules_screen_text_1, 0, 0, (char *)&work__1e0, (char *)&work__e0);
             print_to_text(message_text, error_format, version_text(), (u8 *)&work__1e0, (u8 *)&work__e0, 0x4au);
             show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -597,59 +597,59 @@ void draw_transfer_rules_screen()
     s8 tab;
     s32 is_current;
     Club *team;
-    Row475202 *human;
+    s32 human;
     fn_004568f0_005a53c0 tabs[4];
     tab = screens.get_page_value(0);
     is_current = screens.get_page_value(1);
     human = page_managers[current_page].field_0;
-    team = (Club *)(human->field_39 != 0 ? (s32)human->field_39 : (s32)&clubs[BRIGHTON_AND_HOVE_ALBION]);
+    team = (Club *)(*(s32 *)(human + 57) != 0 ? *(s32 *)(human + 57) : (s32)&clubs[BRIGHTON_AND_HOVE_ALBION]);
     draw_menubar(4, 0);
     get_club_colours(team, 1, (u32)&second_colour, (u32)&first_colour);
-    if (human->field_39 != 0) {
+    if (*(s32 *)(human + 57) != 0) {
         screens.draw_title_bar(first_colour, second_colour, team->name);
     } else {
-        screens.draw_title_bar(first_colour, second_colour, g_00a6543c);
+        screens.draw_title_bar(first_colour, second_colour, transfer_rules_screen_text_1);
     }
     if (is_current == 0) {
-        format_text(text_buffer, g_00a6541c);
+        format_text(text_buffer, transfer_rules_screen_text_2);
     } else {
-        format_text(text_buffer, g_00a653fc);
+        format_text(text_buffer, transfer_rules_screen_text_3);
     }
     screens.draw_heading(text_buffer, 1);
     top = 140;
     bottom = 545;
-    format_text((char *)((u8 *)&tabs + 4), g_00a653bc, empty_text);
+    format_text((char *)((u8 *)&tabs + 4), transfer_rules_screen_text_4, empty_text);
     *(s32 *)((u8 *)&tabs + 204) = 1;
     *(s32 *)((u8 *)&tabs + 208) = 1;
-    format_text((char *)((u8 *)&tabs + 216), g_00a653a8);
+    format_text((char *)((u8 *)&tabs + 216), transfer_rules_screen_text_5);
     *(s32 *)((u8 *)&tabs + 416) = 1;
     *(s32 *)((u8 *)&tabs + 420) = 2;
-    format_text((char *)((u8 *)&tabs + 428), g_00a65398);
+    format_text((char *)((u8 *)&tabs + 428), transfer_rules_screen_text_6);
     *(s32 *)((u8 *)&tabs + 628) = 1;
     *(s32 *)((u8 *)&tabs + 632) = 3;
-    format_text((char *)((u8 *)&tabs + 640), g_00a65384);
+    format_text((char *)((u8 *)&tabs + 640), transfer_rules_screen_text_7);
     *(s32 *)((u8 *)&tabs + 840) = 1;
     *(s32 *)((u8 *)&tabs + 844) = 4;
     here::fn_005ed780((u32)&tabs, 4, tab, (u32)&top, (u32)&bottom, 1);
     if (tab == 1) {
         if (is_current != 0) {
-            format_text(text_buffer, g_00a65188);
+            format_text(text_buffer, transfer_rules_screen_text_8);
         } else {
-            format_text(text_buffer, g_00a65020);
+            format_text(text_buffer, transfer_rules_screen_text_9);
         }
         draw_formatted_cell(110, top, 780, bottom, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
     } else {
         if (tab == 3) {
-            format_text(text_buffer, g_00a64e30);
+            format_text(text_buffer, transfer_rules_screen_text_10);
             draw_formatted_cell(110, top, 780, bottom, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
         } else if (tab == 4) {
-            format_text(text_buffer, g_00a64c24);
+            format_text(text_buffer, transfer_rules_screen_text_11);
             draw_formatted_cell(110, top, 780, bottom, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
         } else if (tab == 2) {
             if (get_current_language() == 0) {
-                print_to_text(text_buffer, g_00a64b24);
+                print_to_text(text_buffer, transfer_rules_screen_text_12);
             } else {
-                format_text(text_buffer, g_00a64a24);
+                format_text(text_buffer, transfer_rules_screen_text_13);
             }
             draw_formatted_cell(110, top, 780, bottom, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
         }

@@ -301,12 +301,12 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
     s32 second_club_cursor = (u32)club_2;
     do {
         s32 value_5 = second_club_cursor + 4;
-        s32 value_6 = entrant_count * 6;
+        s32 entrant_offset_2 = entrant_count * 6;
         entrant_count++;
         count_2--;
-        *(s32 *)(value_6 + (s32)self->entrants) = *(s32 *)second_club_cursor;
-        *(s8 *)(value_6 + (s32)self->entrants + 4) = 2;
-        *(s8 *)(value_6 + (s32)self->entrants + 5) = 0;
+        *(s32 *)(entrant_offset_2 + (s32)self->entrants) = *(s32 *)second_club_cursor;
+        *(s8 *)(entrant_offset_2 + (s32)self->entrants + 4) = 2;
+        *(s8 *)(entrant_offset_2 + (s32)self->entrants + 5) = 0;
         second_club_cursor = value_5;
     } while (count_2 != 0);
     spare_club = clubs;

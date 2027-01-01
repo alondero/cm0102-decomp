@@ -264,8 +264,8 @@ u32 JapSuper::pick_super_cup_teams()
     if (entry_records_2->club == second_club_2) {
         this->entry_records->second_club = get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 1);
         entry_records_2 = this->entry_records;
-        Club *value_2 = entry_records_2->second_club;
-        if (value_2 == 0) {
+        Club *second_club_3 = entry_records_2->second_club;
+        if (second_club_3 == 0) {
             {
                 char file_name_6[256];
                 {
@@ -278,7 +278,7 @@ u32 JapSuper::pick_super_cup_teams()
             left_button_down = 0;
             return 0;
         }
-        if (entry_records_2->club == value_2) {
+        if (entry_records_2->club == second_club_3) {
             this->entry_records->club = get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 1);
             entry_records_2 = this->entry_records;
             if (entry_records_2->club == 0) {

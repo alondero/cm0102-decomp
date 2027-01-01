@@ -327,17 +327,17 @@ u32 GerCup::select_cup_entrants()
     Club *clubs_2;
     Competition *division;
     s16 count_2;
-    s32 value_2;
+    s32 entry_offset_2;
     Club *clubs_3;
     Competition *last_division;
     Competition *division_2;
     s32 pool;
     s32 pool_count;
     s16 count_3;
-    s32 value_4;
+    s32 entry_offset_3;
     s16 count_4;
     s32 pool_slot;
-    s32 value_6;
+    s32 entry_offset_4;
     s32 count_5;
     s16 club_index;
     Club *club;
@@ -389,58 +389,58 @@ u32 GerCup::select_cup_entrants()
     here::fn_004afbd0(pool, pool_count, 24);
     count_4 = 0;
     if ((s16)pool_count > 0) {
-        value_6 = entrant_count * 6;
+        entry_offset_4 = entrant_count * 6;
         do {
-            if (value_6 >= 168) {
+            if (entry_offset_4 >= 168) {
                 break;
             }
             count_5 = 4;
-            if (value_6 > 24) {
+            if (entry_offset_4 > 24) {
                 do {
                     count_5++;
                 } while ((s16)count_5 < entrant_count);
             }
             entrant_count++;
-            value_6 += 6;
+            entry_offset_4 += 6;
             pool_slot = pool + count_4 * 4;
-            *(s32 *)(value_6 + this->entry_records - 6) = ((s32 *)pool)[count_4++];
-            *(s8 *)(value_6 + this->entry_records - 1) = 0;
-            *(s8 *)(value_6 + this->entry_records - 2) = 2;
+            *(s32 *)(entry_offset_4 + this->entry_records - 6) = ((s32 *)pool)[count_4++];
+            *(s8 *)(entry_offset_4 + this->entry_records - 1) = 0;
+            *(s8 *)(entry_offset_4 + this->entry_records - 2) = 2;
             *(s32 *)pool_slot = 0;
         } while (count_4 < (s16)pool_count);
     }
     count_3 = 0;
     if ((s16)pool_count > 0) {
-        value_4 = entrant_count * 6;
+        entry_offset_3 = entrant_count * 6;
         do {
-            if (value_4 >= 168) {
+            if (entry_offset_3 >= 168) {
                 break;
             }
             entrant_count++;
-            value_4 += 6;
-            *(s32 *)(value_4 + this->entry_records - 6) = ((s32 *)pool)[count_3++];
-            *(s8 *)(value_4 + this->entry_records - 1) = 0;
-            *(s8 *)(value_4 + this->entry_records - 2) = 2;
+            entry_offset_3 += 6;
+            *(s32 *)(entry_offset_3 + this->entry_records - 6) = ((s32 *)pool)[count_3++];
+            *(s8 *)(entry_offset_3 + this->entry_records - 1) = 0;
+            *(s8 *)(entry_offset_3 + this->entry_records - 2) = 2;
         } while (count_3 < (s16)pool_count);
     }
     free_memory(pool);
     clubs_3 = clubs;
     count_2 = 0;
     if (club_count > 0) {
-        value_2 = entrant_count * 6;
+        entry_offset_2 = entrant_count * 6;
         do {
             division_2 = clubs_3->division;
             if (division_2 != 0 && division_2->id == GERMAN_SECOND_DIVISION && entrant_count < this->team_count) {
                 last_division = clubs_3->last_division;
                 if (last_division != 0 && last_division->id != GERMAN_SECOND_DIVISION && last_division->id != GERMAN_FIRST_DIVISION) {
-                    *(s8 *)(value_2 + this->entry_records + 4) = 2;
+                    *(s8 *)(entry_offset_2 + this->entry_records + 4) = 2;
                 } else {
-                    *(s8 *)(value_2 + this->entry_records + 4) = 1;
+                    *(s8 *)(entry_offset_2 + this->entry_records + 4) = 1;
                 }
                 entrant_count++;
-                *(s32 *)(value_2 + this->entry_records) = (s32)clubs_3;
-                *(s8 *)(value_2 + this->entry_records + 5) = 0;
-                value_2 += 6;
+                *(s32 *)(entry_offset_2 + this->entry_records) = (s32)clubs_3;
+                *(s8 *)(entry_offset_2 + this->entry_records + 5) = 0;
+                entry_offset_2 += 6;
                 if (entrant_count == this->team_count) {
                     break;
                 }

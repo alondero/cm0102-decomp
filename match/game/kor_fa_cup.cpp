@@ -8,8 +8,8 @@ s8 KorFaCup2::is_in_second_group(Nation *nation)
         s8 result = nation->short_name[0] > this->field_0;
         return result;
     }
-    s8 result_2 = nation->name[0] > this->field_0;
-    return result_2;
+    s8 in_second_group = nation->name[0] > this->field_0;
+    return in_second_group;
 }
 
 // fn_0066a460 exact
@@ -307,16 +307,16 @@ u32 KorFaCup::pick_cup_entrants()
     s16 count_2 = 0;
     s32 added = 22;
     if (club_count > 0) {
-        s32 value_6 = 132;
+        s32 entry_offset_2 = 132;
         added = 22;
         do {
             division = clubs_2->division;
             if (division != 0 && division->id == SOUTH_KOREA_LEAGUE && added < this->team_count) {
                 added++;
-                *(s32 *)(value_6 + this->entrant_records) = (s32)clubs_2;
-                *(s8 *)(value_6 + this->entrant_records + 4) = 0;
-                *(s8 *)(value_6 + this->entrant_records + 5) = 0;
-                value_6 += 6;
+                *(s32 *)(entry_offset_2 + this->entrant_records) = (s32)clubs_2;
+                *(s8 *)(entry_offset_2 + this->entrant_records + 4) = 0;
+                *(s8 *)(entry_offset_2 + this->entrant_records + 5) = 0;
+                entry_offset_2 += 6;
             }
             count_2++;
             clubs_2++;

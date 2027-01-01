@@ -10,7 +10,7 @@ void RbUsa::get_usa_rules_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_usa_source, 204);
         return;
     }
-    format_text(out, g_009d9684);
+    format_text(out, set_nation_index_text_166);
 }
 
 // fn_007e4390 exact
@@ -26,11 +26,11 @@ s32 RbUsa::is_usa_near_ban(s32 record, s32 out_count, s32 out_extra, s32 value)
 }
 
 // fn_007e43c0 exact
-RbArgentina *RbArgentina::construct_argentina_rules_rb_usa(League *input)
+RbArgentina *RbArgentina::construct_argentina_rules_rb_usa(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ef34;
+    self->field_0 = construct_argentina_rules_rb_usa_text_1;
     self->field_4 = 0;
     self->field_5 = 0x28;
     self->field_6 = 8;

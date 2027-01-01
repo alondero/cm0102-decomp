@@ -181,7 +181,7 @@ RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             set_round_date((s32)rounds, 29, 12, 10, 0, 6, 1, this->year, 0);
         }
         for (i = 0; (s16)i < 30; i++) {
-            set_round_draw((Row65_46 *)rounds, i, 0, -1, -1, -1, 0);
+            set_round_draw((s32)rounds, i, 0, -1, -1, -1, 0);
         }
         if ((s16)i != 30) {
             REPORT_ERROR(rus_prm_source, 252);

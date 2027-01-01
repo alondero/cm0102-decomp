@@ -3503,10 +3503,10 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
     TransferOffer *transfer_offer;
     Person *offer_slot_2;
     Club *club_2;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
+    s32 person_club;
+    s32 person_offset;
+    s32 person_index;
+    s32 offer_slot_id_2;
     Person *person;
     s32 value_9;
     s8 value_10;
@@ -3523,7 +3523,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
     Person *person_2;
     Person *person_3;
     s8 value_13;
-    s32 value_14;
+    s32 person_record;
     TransferOffer *offer_slot_4;
     Club *club_7;
     Person *person_4;
@@ -3541,7 +3541,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
     Club *club_9;
     TransferOffer *transfer_offer_3;
     s8 status_3;
-    s32 value_19;
+    s32 offer_slot_id;
     Person *person_6;
     s8 value_20;
     TransferManager *transfer_manager;
@@ -3551,12 +3551,12 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
     s32 disliked_staff;
     Preferences *preferences_2;
     Person *person_8;
-    Club *value_21;
+    Club *club_index;
     s32 value_22;
     TransferOffer *offer_slot_8;
     s8 value_23;
     Person *person_9;
-    s32 value_24;
+    s32 club_index_2;
     Club *game_date_2;
     s8 is_foreign_nation_club_2;
     s8 value_25;
@@ -3564,9 +3564,9 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
     s16 value_27;
     Person *person_10;
     Competition *competition;
-    s32 value_28;
-    s32 value_29;
-    s32 value_30;
+    s32 competition_index;
+    s32 club_index_3;
+    s32 person_index_2;
     Person *value_31;
     s16 value_32;
     s16 value_33;
@@ -3578,7 +3578,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
     Club *offer_4;
     Person *person_11;
     Block158 *offer_slot_9;
-    s32 value_36;
+    s32 person_record_2;
     Club *club_13;
     s32 value_37;
     Club *club_14;
@@ -3590,12 +3590,12 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
     s32 value_40;
     s32 transfer_type;
     s16 value_41;
-    s16 value_42;
-    Comp *value_43;
-    s8 value_44;
+    s16 round_index;
+    Comp *competition_object;
+    s8 stage_index;
     s16 i;
-    s16 value_45;
-    s32 value_46;
+    s16 competition_name_id_2;
+    s32 club_offset;
     Club *game_date_3;
     s16 year;
     Person *person_12;
@@ -3647,7 +3647,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
             value_48 = self->field_d;
             value_47 = *(s8 *)((s32)self + 25);
             if (*(s8 *)((s32)self + 9) != 5 && value_48 != 0 && value_48 != 6 && value_47 == 0) {
-                format_text(label, g_00a69454, empty_text);
+                format_text(label, get_news_action_text_1, empty_text);
                 *(s32 *)action = (u32)show_ultimatum_confirm;
                 result = 1;
                 return result;
@@ -3755,8 +3755,8 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                 Date game_date_4 = *&game_date;
                 year = self->field_cf;
                 if (game_date_4.year == year && (s16)(s32)game_date_3 == self->field_cd) {
-                    value_46 = (s32)self->field_15 * 581;
-                    if (competition_manager->is_squad_confirmed(*(s32 *)(value_46 + (s32)clubs + 83), ((T *)competition_manager)->get_squad_type(value_46 + (s32)clubs, (s32)self->field_19)) != 0) {
+                    club_offset = (s32)self->field_15 * 581;
+                    if (competition_manager->is_squad_confirmed(*(s32 *)(club_offset + (s32)clubs + 83), ((T *)competition_manager)->get_squad_type(club_offset + (s32)clubs, (s32)self->field_19)) != 0) {
                         format_text(label, respond_action_label);
                         *(s32 *)action = (u32)open_squad_update_screen;
                         result = 2;
@@ -3770,15 +3770,15 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
             return result;
         }
         if (transfer_type == 39) {
-            value_45 = *(s16 *)((s32)self + 9);
-            value_44 = *(s8 *)((s32)self + 21);
-            value_42 = *(s16 *)((s32)self + 25);
+            competition_name_id_2 = *(s16 *)((s32)self + 9);
+            stage_index = *(s8 *)((s32)self + 21);
+            round_index = *(s16 *)((s32)self + 25);
             if (self->field_1d == 0) {
-                value_43 = (Comp *)*(s32 *)((s32)competition_objects + (s32)self->field_5 * 4);
-                if (value_43 != 0 && value_44 <= value_43->last_stage_index) {
-                    if (value_44 == -1) {
-                        if (value_43->stage_kind == 1) {
-                            if (value_43->competition_name_id != value_45) {
+                competition_object = (Comp *)*(s32 *)((s32)competition_objects + (s32)self->field_5 * 4);
+                if (competition_object != 0 && stage_index <= competition_object->last_stage_index) {
+                    if (stage_index == -1) {
+                        if (competition_object->stage_kind == 1) {
+                            if (competition_object->competition_name_id != competition_name_id_2) {
                                 result = 0;
                                 return result;
                             }
@@ -3787,17 +3787,17 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                             return result;
                         }
                     } else {
-                        value_43 = (Comp *)((s32 *)value_43->stages)[value_44];
-                        if (value_43->stage_kind != 1 || value_43->competition_name_id != value_45) {
+                        competition_object = (Comp *)((s32 *)competition_object->stages)[stage_index];
+                        if (competition_object->stage_kind != 1 || competition_object->competition_name_id != competition_name_id_2) {
                             result = 0;
                             return result;
                         }
                     }
-                    if (!(value_43->field_ab < value_42 && *(s8 *)(value_43->rounds[value_42 - 1].field_1a * 53 + ((s32 *)value_43->split_phase)[value_42 - 1] - 1) != 3)) {
-                        value_41 = value_43->rounds[value_42].field_1a;
+                    if (!(competition_object->field_ab < round_index && *(s8 *)(competition_object->rounds[round_index - 1].field_1a * 53 + ((s32 *)competition_object->split_phase)[round_index - 1] - 1) != 3)) {
+                        value_41 = competition_object->rounds[round_index].field_1a;
                         for (i = 0; i < value_41; i++) {
-                            if (*(s8 *)(i * 53 + ((s32 *)value_43->split_phase)[value_42] + 52) != 3) {
-                                format_text(label, g_00a69448);
+                            if (*(s8 *)(i * 53 + ((s32 *)competition_object->split_phase)[round_index] + 52) != 3) {
+                                format_text(label, get_news_action_text_2);
                                 *(s32 *)action = (u32)open_competition_from_news;
                                 result = 1;
                                 return result;
@@ -3929,13 +3929,13 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                     if (value_37 == 3000) {
                         club_12 = self->field_5;
                         club_11 = self->field_15;
-                        value_36 = (s32)self->field_25;
+                        person_record_2 = (s32)self->field_25;
                         club_13 = reader->club;
                         person_11 = (Person *)*(s32 *)((s32)self + 41);
                         value_35 = self->field_2d;
                         if (club_13 != 0 && club_13->id == (s32)club_11) {
-                            if (value_36 != -1) {
-                                offer_slot_9 = (Block158 *)all_transfers->get_offer_slot((Person *)value_36)->id;
+                            if (person_record_2 != -1) {
+                                offer_slot_9 = (Block158 *)all_transfers->get_offer_slot((Person *)person_record_2)->id;
                                 if (offer_slot_9 != 0 && offer_slot_9->person == person_11) {
                                     offer_4 = contract_manager_2->find_offer(club_12, club_11);
                                     if (offer_4 != 0 && offer_4->short_name[24] == 3) {
@@ -3991,18 +3991,18 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
             Held10 held10;
             value_2 = 17;
             read_person_record((NewsObject *)self, (u32)&value_2, (s32 *)&held10);
-            value_30 = *(s32 *)((u8 *)&held10 + 12);
-            if (value_30 >= 0 && value_30 <= person_count - 1) {
+            person_index_2 = *(s32 *)((u8 *)&held10 + 12);
+            if (person_index_2 >= 0 && person_index_2 <= person_count - 1) {
                 if (self->field_61 != 0) {
                     value_2 = 24;
                     read_match_record((NewsObject *)self, (u32)&value_2, (MatchRecordNews *)&o_frame_3c);
-                    value_29 = *(s32 *)((u8 *)&o_frame_3c + 17);
-                    if (value_29 >= 0 && value_29 <= club_count - 1) {
-                        value_28 = *(s32 *)((u8 *)&o_frame_3c + 8);
-                        if (value_28 >= 0 && value_28 <= competition_count_2 - 1) {
-                            competition = &competitions[value_28];
+                    club_index_3 = *(s32 *)((u8 *)&o_frame_3c + 17);
+                    if (club_index_3 >= 0 && club_index_3 <= club_count - 1) {
+                        competition_index = *(s32 *)((u8 *)&o_frame_3c + 8);
+                        if (competition_index >= 0 && competition_index <= competition_count_2 - 1) {
+                            competition = &competitions[competition_index];
                             person_10 = &persons[*(s32 *)((u8 *)&held10 + 12)];
-                            if (is_human_club(&clubs[value_29]) != 0 || competition->nation == 0 || reader->club != person_10->club) {
+                            if (is_human_club(&clubs[club_index_3]) != 0 || competition->nation == 0 || reader->club != person_10->club) {
                                 result = 0;
                                 return result;
                             }
@@ -4024,7 +4024,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                 if (value_25 == 0 && is_foreign_nation_club_2 != 0 && values_2[0] == 0) {
                     game_date_2 = (Club *)*(s32 *)&game_date;
                     if (!((o_frame_1c.year != game_year || o_frame_1c.day != (s16)(s32)game_date_2) && date_later((u32)&date_2, (u32)&game_date) == 0)) {
-                        format_text(label, g_00a69434);
+                        format_text(label, get_news_action_text_3);
                         result = 1;
                         *(s32 *)action = (u32)open_ban_news_page;
                         return result;
@@ -4037,19 +4037,19 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
         if (((NewsObject2 *)self)->get_category() == 5) {
             value_22 = self->field_0;
             if (value_22 == 4000) {
-                value_24 = (s32)self->field_19;
+                club_index_2 = (s32)self->field_19;
                 person_9 = self->field_21;
                 value_23 = self->field_29;
                 offer_slot_8 = (TransferOffer *)all_transfers->get_offer_slot(self->field_1d)->id;
-                if (offer_slot_8 != 0 && value_24 != -1 && clubs[value_24].manager == reader && offer_slot_8->field_24 == person_9 && value_23 != 1 && value_23 != 5 && value_23 != 2 && value_23 != 17 && offer_slot_8->status == 0) {
+                if (offer_slot_8 != 0 && club_index_2 != -1 && clubs[club_index_2].manager == reader && offer_slot_8->field_24 == person_9 && value_23 != 1 && value_23 != 5 && value_23 != 2 && value_23 != 17 && offer_slot_8->status == 0) {
                     format_text(label, respond_action_label);
                     *(s32 *)action = (u32)open_news_offer_review;
                     result = 2;
                     return result;
                 }
             } else if (value_22 == 4028) {
-                value_21 = self->field_15;
-                if ((s32)value_21 > -1 && clubs[(s32)value_21].manager == reader && *(s8 *)((s32)self + 33) == 0) {
+                club_index = self->field_15;
+                if ((s32)club_index > -1 && clubs[(s32)club_index].manager == reader && *(s8 *)((s32)self + 33) == 0) {
                     format_text(label, respond_action_label);
                     *(s32 *)action = (u32)open_media_response_screen;
                     result = 2;
@@ -4063,7 +4063,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                 preferences_2 = (Preferences *)offer_slot_7->id;
                 if (preferences_2 != 0 && preferences_2->favourite_staff[2] == person_8) {
                     disliked_staff = (s32)preferences_2->disliked_staff[0];
-                    if (disliked_staff != -1 && person_7 == all_transfers->get_shortlist_slot(disliked_staff)->offer->field_24 && *(s8 *)(offer_slot_7->id + 44) == 1) {
+                    if (disliked_staff != -1 && person_7 == ((TransferOffer *)all_transfers->get_shortlist_slot(disliked_staff)->offer)->field_24 && *(s8 *)(offer_slot_7->id + 44) == 1) {
                         format_text(label, respond_action_label);
                         result = 2;
                         *(s32 *)action = (u32)open_news_offer;
@@ -4080,8 +4080,8 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                 club[0] = club_10;
                 offer_slot_6 = transfer_manager->get_offer_slot(self->field_21);
                 if (value_20 != 1 && value_20 != 4) {
-                    value_19 = offer_slot_6->id;
-                    if (value_19 != 0 && *(s32 *)(value_19 + 36) == (s32)person_6 && ((T *)all_transfers)->fn_008d0d90(value_19) == 0) {
+                    offer_slot_id = offer_slot_6->id;
+                    if (offer_slot_id != 0 && *(s32 *)(offer_slot_id + 36) == (s32)person_6 && ((T *)all_transfers)->fn_008d0d90(offer_slot_id) == 0) {
                         transfer_offer_3 = (TransferOffer *)offer_slot_6->id;
                         status_3 = transfer_offer_3->status;
                         if (status_3 != 1) {
@@ -4124,12 +4124,12 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
             }
             if (self->field_0 == 4004) {
                 value_16 = *(s8 *)((s32)self + 29);
-                value_14 = (s32)self->field_21;
+                person_record = (s32)self->field_21;
                 value_15 = self->field_29;
                 if (value_16 == 3) {
-                    if (value_14 != -1) {
+                    if (person_record != -1) {
                         person_5 = self->field_25;
-                        offer_slot_5 = (TransferOffer *)all_transfers->get_offer_slot((Person *)value_14)->id;
+                        offer_slot_5 = (TransferOffer *)all_transfers->get_offer_slot((Person *)person_record)->id;
                         if (offer_slot_5 != 0 && offer_slot_5->field_24 == person_5) {
                             status_2 = offer_slot_5->status;
                             if (status_2 == 7 || status_2 == 8) {
@@ -4146,10 +4146,10 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                         goto go_on;
                     }
                 } else if (value_16 == 4) {
-                    if (value_14 != -1) {
+                    if (person_record != -1) {
                         if (value_15 == 0) {
                             person_4 = self->field_25;
-                            offer_slot_4 = (TransferOffer *)all_transfers->get_offer_slot((Person *)value_14)->id;
+                            offer_slot_4 = (TransferOffer *)all_transfers->get_offer_slot((Person *)person_record)->id;
                             if (offer_slot_4 != 0 && offer_slot_4->field_24 == person_4) {
                                 club_7 = reader->club;
                                 if (club_7 != 0 && club_7->id == (s32)self->field_19 && offer_slot_4->status == 15 && (u8)offer_slot_4->refusal_count < 3) {
@@ -4164,7 +4164,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                         goto go_on;
                     }
                 }
-                if (value_14 != -1) {
+                if (person_record != -1) {
                     news_manager->set_news_value(reader, self->field_d6, 7, -1, (NewsObject2 *)self);
                 }
             }
@@ -4235,21 +4235,21 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
             if (value_9 == 4020) {
                 value_3 = self->field_2d;
                 value_4 = self->field_39;
-                value_7 = (s32)self->field_5;
+                person_index = (s32)self->field_5;
                 club_2 = self->field_19;
                 person = self->field_31;
                 value = self->field_35;
                 offer_slot_2 = all_transfers->get_offer_slot(person);
                 if (offer_slot_2 != 0) {
-                    value_8 = offer_slot_2->id;
-                    if (value_8 != 0 && &clubs[*(s32 *)(value_8 + 8)] == reader->club) {
-                        value_6 = value_7 * 110;
-                        if (club_of((Person *)(value_6 + (s32)persons)) != 0) {
-                            value_5 = (s32)club_of((Person *)(value_6 + (s32)persons));
-                            if (*(s32 *)value_5 == (s32)club_2) {
+                    offer_slot_id_2 = offer_slot_2->id;
+                    if (offer_slot_id_2 != 0 && &clubs[*(s32 *)(offer_slot_id_2 + 8)] == reader->club) {
+                        person_offset = person_index * 110;
+                        if (club_of((Person *)(person_offset + (s32)persons)) != 0) {
+                            person_club = (s32)club_of((Person *)(person_offset + (s32)persons));
+                            if (*(s32 *)person_club == (s32)club_2) {
                                 transfer_offer = (TransferOffer *)offer_slot_2->id;
                                 if (transfer_offer->field_24 == value && transfer_offer->field_2f == 0 && transfer_offer->status == 1 && value_4 == 0 && value_3 == 1) {
-                                    format_text(label, g_00a69424);
+                                    format_text(label, get_news_action_text_4);
                                     result = 2;
                                     *(s32 *)action = (u32)open_news_new_offer;
                                     return result;
@@ -4293,7 +4293,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                 offer_record = (Preferences *)offer_slot->id;
                 if (offer_record != 0 && offer_record->favourite_staff[2] == bid_value) {
                     target_id = (s32)offer_record->disliked_staff[0];
-                    if (target_id != -1 && player_value == all_transfers->get_shortlist_slot(target_id)->offer->field_24 && *(s8 *)(offer_slot->id + 44) == 1) {
+                    if (target_id != -1 && player_value == ((TransferOffer *)all_transfers->get_shortlist_slot(target_id)->offer)->field_24 && *(s8 *)(offer_slot->id + 44) == 1) {
                         format_text(label, respond_action_label);
                         result = 2;
                         *(s32 *)action = (u32)open_news_loan_reply;
@@ -4302,7 +4302,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                 }
             }
             if (self->field_0 == 4033) {
-                format_text(label, g_00a6941c);
+                format_text(label, get_news_action_text_5);
                 result = 1;
                 *(s32 *)action = (u32)open_transfer_rules_screen;
                 return result;
@@ -4311,7 +4311,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
             return result;
         }
         if (((NewsObject2 *)self)->get_category() == 1 && self->field_0 == 0x1388) {
-            format_text(label, g_00a69414);
+            format_text(label, get_news_action_text_6);
             *(s32 *)action = (u32)open_reply_page;
             result = 1;
             return result;
@@ -4363,7 +4363,7 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
     s32 year[2];
     double values[1];
     u8 text[8];
-    s32 value_3;
+    s32 asking_price_2;
     s32 player_value;
     Person *offer_pointer;
     s32 market_type;
@@ -4373,35 +4373,35 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
     Person *offer;
     TransferManager *transfers;
     Person *offer_slot;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
+    s32 news_type_3;
+    s32 club_offset;
+    s32 club_index_2;
     Person *offer_slot_2;
-    Club *value_7;
-    s32 value_8;
+    Club *person_index;
+    s32 club_index_3;
     Person *offer_slot_3;
     Person *offer_ref;
     Club *club;
-    s32 value_9;
+    s32 offer_ref_id;
     Person *person;
     Club *club_2;
-    Club *value_10;
+    Club *person_index_2;
     FriendlyTournament *tournament;
-    Club *value_11;
+    Club *club_index_4;
     s8 value_12;
-    s32 value_13;
-    s32 value_14;
+    s32 person_record;
+    s32 news_type_2;
     StaffContracts *contract;
     StaffContracts *contract_2;
     s32 result;
     Person *person_2;
     Person *person_3;
     Person *person_4;
-    s8 value_15;
-    s32 value_16;
-    s8 value_17;
-    s32 value_18;
-    s32 value_19;
+    s8 mood_change;
+    s32 new_mood;
+    s8 contract_flags;
+    s32 club_index_5;
+    s32 club_index_scaled;
     s32 value_20;
     Club *clubs_2;
     Club *asking_price;
@@ -4538,8 +4538,8 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
                 }
             }
         } else if (self->get_category() == 4) {
-            value_14 = self->news_type;
-            if (value_14 == 3007 && is_human_team == 0) {
+            news_type_2 = self->news_type;
+            if (news_type_2 == 3007 && is_human_team == 0) {
                 person_4 = persons;
                 person_3 = &person_4[self->field_d];
                 person_2 = person_3;
@@ -4548,17 +4548,17 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
                     if (contract_2 != 0) {
                         asking_price = contract_manager_2->calculate_asking_price(&clubs[(s32)contract_2->club_index], 0, person_2, 0, 1, 1);
                         clubs_2 = clubs;
-                        value_3 = (s32)asking_price;
-                        value_18 = (s32)contract_2->club_index;
-                        value_20 = (s32)clubs_2 + value_18;
-                        value_19 = value_18 * 144;
-                        values[0] = (double)value_3;
-                        player_value = contract_manager_2->calculate_player_value(person_2, (Club *)(value_20 + value_19 * 4 + value_18 * 4), 0, -1, 0);
+                        asking_price_2 = (s32)asking_price;
+                        club_index_5 = (s32)contract_2->club_index;
+                        value_20 = (s32)clubs_2 + club_index_5;
+                        club_index_scaled = club_index_5 * 144;
+                        values[0] = (double)asking_price_2;
+                        player_value = contract_manager_2->calculate_player_value(person_2, (Club *)(value_20 + club_index_scaled * 4 + club_index_5 * 4), 0, -1, 0);
                         if ((double)player_value * 1.5 > values[0]) {
                             news_manager->set_news_value(reader, self->news_id, 8, 1, self);
-                            value_17 = contract_2->flags;
-                            if ((s8)(value_17 & 2) != 0) {
-                                contract_2->flags = value_17 & 253;
+                            contract_flags = contract_2->flags;
+                            if ((s8)(contract_flags & 2) != 0) {
+                                contract_2->flags = contract_flags & 253;
                             }
                             contract_2->flags = contract_2->flags | 8;
                             adjust_player_morale(person_2, 12, 0);
@@ -4566,14 +4566,14 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
                             contract_manager_2->post_transfer_interest_news(person_2, &clubs[(s32)contract_2->club_index]);
                         } else {
                             news_manager->set_news_value(reader, self->news_id, 8, 0, self);
-                            value_15 = person_2->loyalty * 5 + 56;
-                            value_16 = contract_2->mood + value_15;
-                            if (value_16 > 100) {
+                            mood_change = person_2->loyalty * 5 + 56;
+                            new_mood = contract_2->mood + mood_change;
+                            if (new_mood > 100) {
                                 contract_2->mood = 100;
-                            } else if (value_16 < -100) {
+                            } else if (new_mood < -100) {
                                 contract_2->mood = -100;
                             } else {
-                                contract_2->mood = value_15 + contract_2->mood;
+                                contract_2->mood = mood_change + contract_2->mood;
                             }
                             adjust_player_morale(person_2, -12, 0);
                             result = random_below(contract_2->mood + reader->loyalty * 20 + 200);
@@ -4585,40 +4585,40 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
                     is_human_team = (Person *)frame.fixture;
                 }
                 news_manager->set_news_value(reader, self->news_id, 7, 1, self);
-            } else if (value_14 == 3009 && is_human_team == 0) {
+            } else if (news_type_2 == 3009 && is_human_team == 0) {
                 contract = contract_manager_2->find_contract(&persons[self->field_d]);
                 if (contract != 0) {
                     contract->squad_status = ((Bits0_4 *)&contract->squad_status)->field | 48;
                 }
                 news_manager->set_news_value(reader, self->news_id, 6, 1, self);
                 news_manager->set_news_value(reader, self->news_id, 9, -1, self);
-            } else if (value_14 == 3010 && is_human_team == 0) {
+            } else if (news_type_2 == 3010 && is_human_team == 0) {
                 news_manager->set_news_value(reader, self->news_id, 7, 1, self);
             }
             if (self->news_type == 3000 && is_human_team == 0) {
-                value_13 = self->field_25;
-                value_10 = self->field_5;
-                value_11 = self->field_15;
+                person_record = self->field_25;
+                person_index_2 = self->field_5;
+                club_index_4 = self->field_15;
                 value_12 = self->field_2d;
-                if (value_13 != -1) {
-                    all_transfers->offer_contract_to_player(&clubs[(s32)value_11], &persons[(s32)value_10], (TransferOffer *)all_transfers->get_offer_slot((Person *)value_13)->id);
+                if (person_record != -1) {
+                    all_transfers->offer_contract_to_player(&clubs[(s32)club_index_4], &persons[(s32)person_index_2], (TransferOffer *)all_transfers->get_offer_slot((Person *)person_record)->id);
                     return;
                 }
                 if (value_12 == 5) {
-                    squad_numbers->give_free_squad_number(&clubs[(s32)value_11], 0);
+                    squad_numbers->give_free_squad_number(&clubs[(s32)club_index_4], 0);
                     news_manager->set_news_value(reader, self->news_id, 11, 1, self);
                 } else {
-                    contract_manager_2->offer_new_contract(&persons[(s32)value_10], 0, 0, -1, 1.05, 2);
+                    contract_manager_2->offer_new_contract(&persons[(s32)person_index_2], 0, 0, -1, 1.05, 2);
                 }
             }
         } else if (self->get_category() == 5) {
-            value_4 = self->news_type;
-            if (value_4 == 4000 && is_human_team == 0) {
+            news_type_3 = self->news_type;
+            if (news_type_3 == 4000 && is_human_team == 0) {
                 offer_ref = all_transfers->get_offer_slot(self->field_1d);
-                value_9 = offer_ref->id;
-                if (*(s8 *)(value_9 + 31) == 1) {
-                    club = &clubs[*(s32 *)(value_9 + 8)];
-                    person = &persons[*(s32 *)(value_9 + 12)];
+                offer_ref_id = offer_ref->id;
+                if (*(s8 *)(offer_ref_id + 31) == 1) {
+                    club = &clubs[*(s32 *)(offer_ref_id + 8)];
+                    person = &persons[*(s32 *)(offer_ref_id + 12)];
                     club_2 = club_of(person);
                     if (((T *)all_transfers->player_search)->judge_transfer_bid((s32)club_2, (s32)person, 0, 0, (s32)club, -1, -1, 1) == 0) {
                         all_transfers->agree_offer(offer_ref, 0);
@@ -4630,33 +4630,33 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
                 all_transfers->player_decides_on_offers(offer_ref, 0);
                 return;
             }
-            if (value_4 == 4002 && is_human_team == 0) {
+            if (news_type_3 == 4002 && is_human_team == 0) {
                 offer_slot_3 = all_transfers->get_offer_slot(self->field_1d);
                 all_transfers->complete_offer(offer_slot_3, (s32)is_human_team);
                 return;
             }
-            if (value_4 == 4012 && is_human_team == 0) {
-                value_7 = self->field_5;
-                value_8 = *(s32 *)&self->field_19;
-                all_transfers->offer_contract_to_player(&clubs[value_8], &persons[(s32)value_7], (TransferOffer *)all_transfers->get_offer_slot(self->field_21)->id);
+            if (news_type_3 == 4012 && is_human_team == 0) {
+                person_index = self->field_5;
+                club_index_3 = *(s32 *)&self->field_19;
+                all_transfers->offer_contract_to_player(&clubs[club_index_3], &persons[(s32)person_index], (TransferOffer *)all_transfers->get_offer_slot(self->field_21)->id);
                 return;
             }
-            if (value_4 == 4004 && is_human_team == 0) {
+            if (news_type_3 == 4004 && is_human_team == 0) {
                 *(s8 *)(all_transfers->get_offer_slot(self->field_21)->id + 46) = 3;
                 return;
             }
-            if (value_4 == 4005 && is_human_team == 0) {
-                value_6 = self->field_45;
+            if (news_type_3 == 4005 && is_human_team == 0) {
+                club_index_2 = self->field_45;
                 offer_slot_2 = all_transfers->get_offer_slot(self->field_1d);
-                value_5 = value_6 * 581;
-                if (all_transfers->check_offer_progress((TransferOffer *)offer_slot_2->id, (Club *)(value_5 + (s32)clubs), (u32)&frame.fixture, 1) == 1) {
-                    all_transfers->counter_offer((TransferOffer *)offer_slot_2->id, (Club *)(value_5 + (s32)clubs), frame.fixture);
+                club_offset = club_index_2 * 581;
+                if (all_transfers->check_offer_progress((TransferOffer *)offer_slot_2->id, (Club *)(club_offset + (s32)clubs), (u32)&frame.fixture, 1) == 1) {
+                    all_transfers->counter_offer((TransferOffer *)offer_slot_2->id, (Club *)(club_offset + (s32)clubs), frame.fixture);
                     return;
                 }
-                all_transfers->record_club_agreement((TransferOffer *)offer_slot_2->id, (Club *)(value_5 + (s32)clubs));
+                all_transfers->record_club_agreement((TransferOffer *)offer_slot_2->id, (Club *)(club_offset + (s32)clubs));
                 return;
             }
-            if (value_4 == 4008 && is_human_team == 0) {
+            if (news_type_3 == 4008 && is_human_team == 0) {
                 squad_numbers->give_free_squad_number(team, is_human_team);
                 news_manager->set_news_value(reader, self->news_id, 7, 1, self);
             }

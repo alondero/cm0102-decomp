@@ -63,7 +63,7 @@ u8 AwardShortlist::load_awol(char *save_file)
     Held4td held4td;
     Held8t11 held8t11;
     if (save_file != 0) {
-        result = (ZipArchive *)open_zip_entry(save_file, g_009880e8, 0, 22, 4);
+        result = (ZipArchive *)open_zip_entry(save_file, load_awol_text_1, 0, 22, 4);
         if (result != 0) {
             if (read_buffered((char *)((u8 *)&frame__0 + 4), 4, 1, result) != 1) {
                 flush_buffered((u32)&result);
@@ -138,7 +138,7 @@ u8 Awol::save_awol(char *save_file)
         REPORT_ERROR(awol_source, 306);
         return 0;
     }
-    BufferedFile *result = (BufferedFile *)open_zip_entry(save_file, g_009880e8, 1, 22, 4);
+    BufferedFile *result = (BufferedFile *)open_zip_entry(save_file, load_awol_text_1, 1, 22, 4);
     if (result == 0) {
         REPORT_ERROR(awol_source, 314);
         return 0;
@@ -329,7 +329,7 @@ void Awol::update_awol_returns()
     s8 flag_bits;
     s32 item_index;
     char *person_flags;
-    s32 value_3;
+    s32 person_index;
     char *person_flags_2;
     s32 flag_slot;
     Club *club;
@@ -337,22 +337,22 @@ void Awol::update_awol_returns()
     Person *person_2;
     s32 person_offset;
     s8 value_6;
-    s32 value_7;
+    s32 flag_slot_2;
     s8 work_rate_2;
     s8 professionalism_3;
-    s8 result_2;
-    s32 value_8;
+    s8 professionalism_roll;
+    s32 loop_count;
     s32 value_9;
     Person *person_3;
     s8 temperament_2;
     s8 professionalism_4;
     StaffContracts *contract;
     s8 squad_status_bits;
-    s32 result_3;
+    s32 professionalism_roll_2;
     s8 professionalism_5;
     Person *person_4;
     s8 value_11;
-    s32 value_12;
+    s32 flag_slot_3;
     s8 temperament_3;
     s8 professionalism_6;
     s32 unfit_list;
@@ -414,11 +414,11 @@ void Awol::update_awol_returns()
                                     person_4->temperament--;
                                 }
                                 if (item_2 != 0) {
-                                    value_12 = *(s32 *)item_2 + (s32)this->person_flags;
-                                    value_11 = *(s8 *)value_12;
+                                    flag_slot_3 = *(s32 *)item_2 + (s32)this->person_flags;
+                                    value_11 = *(s8 *)flag_slot_3;
                                     if (value_11 != 0) {
                                         if ((s8)(value_11 | 2) != 0) {
-                                            *(s8 *)value_12 = value_11 ^ 2;
+                                            *(s8 *)flag_slot_3 = value_11 ^ 2;
                                         }
                                         this->unfit_list->remove_matching_item((char *)item_2);
                                     }
@@ -427,10 +427,10 @@ void Awol::update_awol_returns()
                                 break;
                             }
                             if (item_2 != 0) {
-                                value_3 = *(s32 *)item_2;
+                                person_index = *(s32 *)item_2;
                                 person_flags_2 = this->person_flags;
-                                flag_slot = (s32)person_flags_2 + value_3;
-                                flag_bits = *(s8 *)((s32)person_flags_2 + value_3);
+                                flag_slot = (s32)person_flags_2 + person_index;
+                                flag_bits = *(s8 *)((s32)person_flags_2 + person_index);
                                 if (flag_bits != 0) {
                                     if ((s8)(flag_bits | 2) == 0) {
                                         this->unfit_list->remove_matching_item((char *)item_2);
@@ -459,8 +459,8 @@ void Awol::update_awol_returns()
                                         if ((s8)(contract->get_concerns() & 2) == 0) {
                                             professionalism_5 = person_3->professionalism;
                                             if (professionalism_5 > 15 && person_3->ambition > 10) {
-                                                result_3 = random_below(professionalism_5);
-                                                if (result_3 > random_below(30)) {
+                                                professionalism_roll_2 = random_below(professionalism_5);
+                                                if (professionalism_roll_2 > random_below(30)) {
                                                     squad_status_bits = contract->squad_status & 240;
                                                     if ((squad_status_bits == 16 || squad_status_bits == 32) && *(s8 *)&person_3->year_of_birth > 23 && person_3->player->current_reputation > 0x1482) {
                                                         contract->add_concern(2);
@@ -484,14 +484,14 @@ void Awol::update_awol_returns()
                                     }
                                     club = club_2;
                                 }
-                                value_8 = frame.values_2[0] + 1;
+                                loop_count = frame.values_2[0] + 1;
                                 value_9 = frame.values[0] + 4;
-                                frame.values_2[0] = value_8;
+                                frame.values_2[0] = loop_count;
                                 frame.values[0] = value_9;
-                            } while (value_8 < 50);
+                            } while (loop_count < 50);
                             if (person_2->player != 0) {
-                                result_2 = random_below(person_2->professionalism);
-                                if (result_2 < (s8)(random_below(15) + 1)) {
+                                professionalism_roll = random_below(person_2->professionalism);
+                                if (professionalism_roll < (s8)(random_below(15) + 1)) {
                                     professionalism_3 = person_2->professionalism;
                                     if (professionalism_3 > 1 && random_below(professionalism_3) != 0) {
                                         person_2->professionalism--;
@@ -501,11 +501,11 @@ void Awol::update_awol_returns()
                                         person_2->player->work_rate--;
                                     }
                                     if (item_2 != 0) {
-                                        value_7 = (s32)this->person_flags + *(s32 *)item_2;
-                                        value_6 = *(s8 *)value_7;
+                                        flag_slot_2 = (s32)this->person_flags + *(s32 *)item_2;
+                                        value_6 = *(s8 *)flag_slot_2;
                                         if (value_6 != 0) {
                                             if ((s8)(value_6 | 2) != 0) {
-                                                *(s8 *)value_7 = value_6 ^ 2;
+                                                *(s8 *)flag_slot_2 = value_6 ^ 2;
                                             }
                                             this->unfit_list->remove_matching_item((char *)item_2);
                                         }
@@ -802,48 +802,48 @@ void Awol::post_awol_news(Person *person, Club *club, s8 kind, s16 days)
 void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_text)
 {
     char *name_table;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index_2;
+    Club *first_index_2;
     s32 variant;
-    char *value_13;
-    Club *value_14;
-    Club *value_15;
-    Club *value_19;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s32 value_19;
     if (is_board != 0) {
         s32 second_person_index = news->get_value(0);
-        value_15 = (Club *)news->get_value(1);
-        value_14 = (Club *)news->get_value(2);
-        value_13 = (char *)news->get_value(3);
+        first_index = (Club *)news->get_value(1);
+        second_index = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         s32 second_club_index = news->get_value(4);
-        s32 value_9 = news->get_value(5);
+        s32 club_index_2 = news->get_value(5);
         u32 value_18 = news->get_value(6);
         s32 value_17 = news->get_value(7);
         s32 nation_index = news->get_value(8);
         {
             char arguments[400];
-            format_name_by_indexes(value_15, value_14, value_13, arguments, 400, 1, second_person_index);
-            Row475202 *page_manager = page_managers[current_page].field_0;
-            if (page_manager != 0 && (value_19 = page_manager->field_39) != 0 && value_9 == value_19->id) {
+            format_name_by_indexes(first_index, second_index, common_index, arguments, 400, 1, second_person_index);
+            s32 page_manager = page_managers[current_page].field_0;
+            if (page_manager != 0 && (value_19 = *(s32 *)(page_manager + 57)) != 0 && club_index_2 == *(s32 *)value_19) {
                 switch ((s32)value_18) {
                 case 4:
                     if (value_17 < 7) {
-                        format_text(text_buffer, g_00988698, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, arguments, (s32)nations[nation_index].short_name, clubs[value_9].short_name);
+                        format_text(text_buffer, awol_news_text_1, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, arguments, (s32)nations[nation_index].short_name, clubs[club_index_2].short_name);
                         break;
                     }
                     if (nation_index != -1) {
-                        format_text(text_buffer, g_009885a4, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, arguments, (s32)nations[nation_index].short_name);
+                        format_text(text_buffer, awol_news_text_2, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, arguments, (s32)nations[nation_index].short_name);
                         break;
                     }
-                    format_text(text_buffer, g_009884cc, arguments);
+                    format_text(text_buffer, awol_news_text_3, arguments);
                     break;
                 case 2:
-                    format_text(text_buffer, g_009883e0, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, arguments, clubs[second_club_index].short_name, clubs[value_9].short_name);
+                    format_text(text_buffer, awol_news_text_4, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, arguments, clubs[second_club_index].short_name, clubs[club_index_2].short_name);
                     break;
                 case 1:
-                    format_text(text_buffer, g_00988310, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, arguments, clubs[value_9].short_name);
+                    format_text(text_buffer, awol_news_text_5, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, arguments, clubs[club_index_2].short_name);
                     break;
                 case 0:
-                    format_text(text_buffer, g_00988248, arguments);
+                    format_text(text_buffer, awol_news_text_6, arguments);
                     break;
                 default:
                     break;
@@ -852,41 +852,41 @@ void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_tex
                 switch ((s32)value_18) {
                 case 4:
                     if (value_17 < 7) {
-                        format_text(text_buffer, g_00988ccc, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, clubs[value_9].short_name, arguments, (s32)nations[nation_index].short_name);
+                        format_text(text_buffer, awol_news_text_7, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, clubs[club_index_2].short_name, arguments, (s32)nations[nation_index].short_name);
                     } else if (nation_index != -1) {
-                        format_text(text_buffer, g_00988b9c, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, clubs[value_9].short_name, arguments, (s32)nations[nation_index].short_name);
+                        format_text(text_buffer, awol_news_text_8, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, clubs[club_index_2].short_name, arguments, (s32)nations[nation_index].short_name);
                     } else {
-                        format_text(text_buffer, g_00988a88, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, clubs[value_9].short_name, arguments);
+                        format_text(text_buffer, awol_news_text_9, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, arguments);
                     }
                     break;
                 case 2:
-                    format_text(text_buffer, g_00988990, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[value_9].short_name, arguments, clubs[second_club_index].short_name);
+                    format_text(text_buffer, awol_news_text_10, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[club_index_2].short_name, arguments, clubs[second_club_index].short_name);
                     break;
                 case 1:
-                    format_text(text_buffer, g_009888b4, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, clubs[value_9].short_name, arguments);
+                    format_text(text_buffer, awol_news_text_11, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, arguments);
                     break;
                 case 0:
-                    format_text(text_buffer, g_009887bc, clubs[value_9].short_name_gender, clubs[value_9].short_name_gender, clubs[value_9].short_name, arguments);
+                    format_text(text_buffer, awol_news_text_12, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, arguments);
                     break;
                 }
             }
             comp_text->set_text(text_buffer);
             s32 second_person_offset = second_person_index * 110;
-            if (matches_person_identity((Person *)(second_person_offset + (s32)persons), value_15, value_14, value_13, 0) != 0) {
+            if (matches_person_identity((Person *)(second_person_offset + (s32)persons), first_index, second_index, common_index, 0) != 0) {
                 comp_text->add_replacement(arguments, 2010, second_person_offset + (s32)persons);
             }
         }
         if (second_club_index > -1) {
             comp_text->add_replacement(clubs[second_club_index].name, 2005, (s32)&clubs[second_club_index]);
         }
-        if (value_9 > -1) {
-            comp_text->add_replacement(clubs[value_9].name, 2005, (s32)&clubs[value_9]);
+        if (club_index_2 > -1) {
+            comp_text->add_replacement(clubs[club_index_2].name, 2005, (s32)&clubs[club_index_2]);
             return;
         }
     } else {
         s32 person_index = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
         name_table = (char *)news->get_value(3);
         news->get_value(4);
         s32 club_index = news->get_value(5);
@@ -894,37 +894,37 @@ void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_tex
         u32 news_kind = news->get_value(6);
         {
             char arguments_2[400];
-            format_name_by_indexes(value_6, value_5, name_table, arguments_2, 400, 5, person_index);
+            format_name_by_indexes(first_index_2, second_index_2, name_table, arguments_2, 400, 5, person_index);
             switch ((s32)news_kind) {
             case 4:
-                format_text(text_buffer, g_00988208, arguments_2);
+                format_text(text_buffer, awol_news_text_13, arguments_2);
                 break;
             case 2:
                 variant = person_index % 3;
                 if (variant == 1) {
-                    format_text(text_buffer, g_009881d4, arguments_2);
+                    format_text(text_buffer, awol_news_text_14, arguments_2);
                 } else if (variant == 0) {
-                    format_text(text_buffer, g_009881a0, arguments_2);
+                    format_text(text_buffer, awol_news_text_15, arguments_2);
                 } else {
-                    format_text(text_buffer, g_00988170, arguments_2);
+                    format_text(text_buffer, awol_news_text_16, arguments_2);
                 }
                 break;
             case 1:
                 if (person_index % 3 == 0) {
-                    format_text(text_buffer, g_009881d4, arguments_2);
+                    format_text(text_buffer, awol_news_text_14, arguments_2);
                 } else {
-                    format_text(text_buffer, g_00988170, arguments_2);
+                    format_text(text_buffer, awol_news_text_16, arguments_2);
                 }
                 break;
             case 0:
-                format_text(text_buffer, g_0098811c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, arguments_2, clubs[club_index].short_name);
+                format_text(text_buffer, awol_news_text_17, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, arguments_2, clubs[club_index].short_name);
                 break;
             default:
                 break;
             }
             comp_text->set_text(text_buffer);
             s32 person_offset = person_index * 110;
-            if (matches_person_identity((Person *)(person_offset + (s32)persons), value_6, value_5, name_table, 0) != 0) {
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), first_index_2, second_index_2, name_table, 0) != 0) {
                 comp_text->add_replacement(arguments_2, 2010, person_offset + (s32)persons);
             }
         }

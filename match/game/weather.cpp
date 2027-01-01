@@ -57,7 +57,7 @@ void Weather::load_weather_config()
         char text_200[1000];
     } frame;
     s32 *self = (s32 *)this;
-    League *file = (League *)open_file(build_file_path(extra_data_folder, g_00ad4e18), text_read_mode);
+    s32 file = (s32)open_file(build_file_path(extra_data_folder, load_weather_config_text_1), text_read_mode);
     s32 i = 0;
     if (file == 0) {
         REPORT_ERROR(source_file_path_7, 104);
@@ -122,7 +122,7 @@ void Weather::load_weather_config()
             i++;
         } while (i < city_count);
     }
-    close_file((s32)file);
+    close_file(file);
 }
 
 // fn_00922c40 exact
@@ -132,7 +132,7 @@ u8 Weather::read_climate(char *file, s32 climate)
     if (read_text_line(file, out_line) == 0) {
         return 0;
     }
-    if (fn_00946fd8(out_line, g_00ad4e24, climate, climate + 4) != 2) {
+    if (fn_00946fd8(out_line, read_climate_text_1, climate, climate + 4) != 2) {
         return 0;
     }
     s8 first_ok = read_season(file, (Block183 *)(climate + 30));
@@ -172,7 +172,7 @@ s8 Weather::read_season(char *file, Block183 *season)
     if (read_text_line(file, out_line) == 0) {
         return 0;
     }
-    if (fn_00946fd8(out_line, g_00ad4e2c, text, &nums[17], &nums[0], &nums[1], &nums[2], &nums[3], &nums[4], &nums[5], &nums[6], &nums[7], &nums[8], &nums[9], &nums[10], &nums[11], &nums[12], &nums[13], &nums[14], &nums[15], &nums[16]) != 19) {
+    if (fn_00946fd8(out_line, read_season_text_1, text, &nums[17], &nums[0], &nums[1], &nums[2], &nums[3], &nums[4], &nums[5], &nums[6], &nums[7], &nums[8], &nums[9], &nums[10], &nums[11], &nums[12], &nums[13], &nums[14], &nums[15], &nums[16]) != 19) {
         return 0;
     }
     s8 num = *(s8 *)&nums[0];
@@ -504,65 +504,65 @@ void Weather::format_weather(char *out_text, s32 weather)
         strcpy(frame.out_2, empty_text);
         break;
     case 1:
-        format_text(frame.out_2, g_00ad4f54);
+        format_text(frame.out_2, format_weather_text_1);
         break;
     case 2:
-        format_text(frame.out_2, g_00ad4f4c);
+        format_text(frame.out_2, format_weather_text_2);
         break;
     case 3:
-        format_text(frame.out_2, g_00ad4f40);
+        format_text(frame.out_2, format_weather_text_3);
         break;
     case 4:
-        format_text(frame.out_2, g_00ad4f38);
+        format_text(frame.out_2, format_weather_text_4);
         break;
     default:
         {
-            print_to_text(frame.out_3, g_00ad4f24, wind_kind);
+            print_to_text(frame.out_3, format_weather_text_5, wind_kind);
         }
     }
     u32 rain_kind = *(s8 *)(weather + 1);
     switch ((s32)rain_kind) {
     case 0:
         if (frame.out_2[0] == 0) {
-            format_text(frame.out, g_00ad4f20);
+            format_text(frame.out, format_weather_text_6);
         } else {
             strcpy(frame.out, empty_text);
             break;
         }
         break;
     case 1:
-        format_text(frame.out, g_00ad4f1c);
+        format_text(frame.out, format_weather_text_7);
         break;
     case 2:
-        format_text(frame.out, g_00ad4f14);
+        format_text(frame.out, format_weather_text_8);
         break;
     case 5:
-        format_text(frame.out, g_00ad4f08);
+        format_text(frame.out, format_weather_text_9);
         break;
     case 3:
-        format_text(frame.out, g_00ad4f00);
+        format_text(frame.out, format_weather_text_10);
         break;
     case 8:
-        format_text(frame.out, g_00ad4ef4);
+        format_text(frame.out, format_weather_text_11);
         break;
     case 9:
-        format_text(frame.out, g_00ad4ee8);
+        format_text(frame.out, format_weather_text_12);
         break;
     case 6:
-        format_text(frame.out, g_00ad4ee0);
+        format_text(frame.out, format_weather_text_13);
         break;
     case 7:
-        format_text(frame.out, g_00ad4ed8);
+        format_text(frame.out, format_weather_text_14);
         break;
     default:
-        print_to_text(frame.out, g_00ad4eb0, rain_kind);
+        print_to_text(frame.out, format_weather_text_15, rain_kind);
     }
     {
         char out_4[500];
-        format_text(out_4, g_00ad4e94, *(s8 *)(weather + 2));
+        format_text(out_4, format_weather_text_16, *(s8 *)(weather + 2));
         if (frame.out_2[0] != 0) {
             if (frame.out[0] != 0) {
-                print_to_text(out_text, g_00ad4e88, frame.out_2, frame.out, out_4);
+                print_to_text(out_text, format_weather_text_17, frame.out_2, frame.out, out_4);
                 return;
             }
             print_to_text(out_text, paired_text_format, frame.out_2, out_4);

@@ -10,15 +10,15 @@ void RbBelgiumCup::get_belgian_cup_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_belgium_cup_source, 194);
         return;
     }
-    format_text(out, g_00a7958c);
+    format_text(out, get_belgian_cup_name_text_1);
 }
 
 // fn_007dbca0 exact
-RbArgentina *RbArgentina::construct_belgian_cup_rules_rb_belgium_cup(League *input)
+RbArgentina *RbArgentina::construct_belgian_cup_rules_rb_belgium_cup(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ea74;
+    self->field_0 = construct_belgian_cup_rules_rb_belgium_cup_text_1;
     self->field_4 = 0;
     self->field_5 = 4;
     self->field_6 = 5;

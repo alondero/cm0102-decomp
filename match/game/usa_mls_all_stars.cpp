@@ -316,8 +316,8 @@ void Cup::pick_all_star_squads()
     s32 club_offset;
     s32 west_count = 0;
     s32 east_count = 0;
-    League *cup = (League *)((s32 *)competition_objects)[AMERICAN_MAJOR_LEAGUE];
-    side = (s32 *)cup->child_stages;
+    s32 cup = ((s32 *)competition_objects)[AMERICAN_MAJOR_LEAGUE];
+    side = (s32 *)*(s32 *)(cup + 12);
     s32 west_group = *side;
     s32 east_group = side[1];
     Date round_date;
@@ -350,7 +350,7 @@ void Cup::pick_all_star_squads()
                     if (pass != 0) {
                         side = (s32 *)*(s32 *)(*(s32 *)(west_group + 177) + club_offset);
                     } else {
-                        side = (s32 *)*(s32 *)((s32)cup->table_entries + club_offset);
+                        side = (s32 *)*(s32 *)(*(s32 *)(cup + 177) + club_offset);
                     }
                     person_3 = (Person *)*(s32 *)((u8 *)side + slot_offset + 215);
                     if (person_3 != 0 && person_3->player != 0 && injury_manager->get_injury_state(person_3) != 2 && competition_manager->get_international_duty_team(person_3, &round_date, 0, 0, 0) == 0 && (s32)person_3->club == (s32)side) {

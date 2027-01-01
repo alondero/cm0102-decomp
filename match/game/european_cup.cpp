@@ -335,7 +335,7 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
             set_round_date((s32)rounds, 5, 8, 10, 0, 2, 2, this->year, 0);
         }
         for (s32 index = 0; (s16)index < 6; index++) {
-            set_round_draw((Row65_46 *)rounds, index, 0, -1, -1, -1, 0);
+            set_round_draw((s32)rounds, index, 0, -1, -1, -1, 0);
         }
         return rounds;
     }
@@ -370,7 +370,7 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
             set_round_date((s32)rounds, 5, 14, 2, 1, 2, 2, this->year, 0);
         }
         for (s32 i = 0; (s16)i < 6; i++) {
-            set_round_draw((Row65_46 *)rounds, i, 0, -1, -1, -1, 0);
+            set_round_draw((s32)rounds, i, 0, -1, -1, -1, 0);
         }
         return rounds;
     }
@@ -465,22 +465,22 @@ s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32
     Competition *competition;
     s32 value;
     s32 club_offset;
-    s32 value_3;
+    s32 club_offset_2;
     if (stage == -1) {
         if (here::fn_004b0870(match_info->field_30) != 250 && here::fn_004b0870(match_info->field_30) != 260) {
             if (is_alternate != 0) {
                 return (s32)format_league_fate_news(club, round, -1, leg, (s32)match_info, score, 0, match_extra, is_alternate, text_out);
             }
             if ((s8)round == 1) {
-                format_text(text_buffer, g_009c4a1c, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club].short_name, this->competition->short_name);
+                format_text(text_buffer, outcome_news_european_cup_text_1, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club].short_name, this->competition->short_name);
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(clubs[club].short_name, 2005, (s32)&clubs[club]);
                 return (s32)text_out->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
             } else {
-                value_3 = club * 581;
-                format_text(text_buffer, g_009c49c0, *(s8 *)(value_3 + (s32)clubs + 82), *(s8 *)(value_3 + (s32)clubs + 82), competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[value_3], competitions[UEFA_CUP].short_name);
+                club_offset_2 = club * 581;
+                format_text(text_buffer, outcome_news_european_cup_text_2, *(s8 *)(club_offset_2 + (s32)clubs + 82), *(s8 *)(club_offset_2 + (s32)clubs + 82), competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[club_offset_2], competitions[UEFA_CUP].short_name);
                 text_out->set_text(text_buffer);
-                text_out->add_replacement(&clubs->short_name[value_3], 2005, value_3 + (s32)clubs);
+                text_out->add_replacement(&clubs->short_name[club_offset_2], 2005, club_offset_2 + (s32)clubs);
                 return (s32)text_out->add_replacement(competitions[UEFA_CUP].short_name, 2000, (s32)&competitions[UEFA_CUP]);
             }
         } else {
@@ -493,10 +493,10 @@ s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32
             }
             if ((s8)round == -2) {
                 if (is_alternate != 0) {
-                    format_text(text_buffer, g_009c4940, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club].short_name, this->competition->name);
+                    format_text(text_buffer, outcome_news_european_cup_text_3, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club].short_name, this->competition->name);
                 } else {
                     club_offset = club * 581;
-                    format_text(text_buffer, g_009c49c0, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[UEFA_CUP].short_name);
+                    format_text(text_buffer, outcome_news_european_cup_text_2, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[UEFA_CUP].short_name);
                     text_out->set_text(text_buffer);
                     text_out->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
                     return (s32)text_out->add_replacement(competitions[UEFA_CUP].short_name, 2000, (s32)this->competition);
@@ -512,9 +512,9 @@ s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32
                 competition = this->competition;
                 value = club * 9;
                 if (is_alternate != 0) {
-                    format_text(text_buffer, g_00987ae0, *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), competition->name_gender, competition->name_gender, &clubs->short_name[club * 5 + value * 64], competition->name);
+                    format_text(text_buffer, placing_news_asia_club_champ_text_1, *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), competition->name_gender, competition->name_gender, &clubs->short_name[club * 5 + value * 64], competition->name);
                 } else {
-                    format_text(text_buffer, g_00987a80, *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), competition->short_name_gender, competition->short_name_gender, &clubs->short_name[club * 5 + value * 64], competition->short_name);
+                    format_text(text_buffer, placing_news_asia_club_champ_text_2, *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), competition->short_name_gender, competition->short_name_gender, &clubs->short_name[club * 5 + value * 64], competition->short_name);
                     text_out->set_text(text_buffer);
                     text_out->add_replacement(clubs[club].short_name, 2005, (s32)&clubs[club]);
                     return (s32)text_out->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
@@ -774,7 +774,7 @@ u32 EuropeanCup::collect_seeded_entrants()
     self->qualified_count = 71;
     self->field_38 = 71;
     s32 old_qualified = self->qualified;
-    s32 value_2 = 0;
+    s32 qualified_offset = 0;
     s16 qualified_total = 0;
     s16 count = 0;
     if (old_qualified != 0) {
@@ -792,9 +792,9 @@ u32 EuropeanCup::collect_seeded_entrants()
     s32 pot_two = 0;
     s32 pot_one = 0;
     if (club_count > 0) {
-        s32 value_4 = 0;
-        s32 value_5 = 0;
-        s32 value_6 = 0;
+        s32 qualified_offset_2 = 0;
+        s32 qualified_offset_3 = 0;
+        s32 qualified_offset_4 = 0;
         pot_four = 0;
         pot_three = 0;
         pot_two = 0;
@@ -803,35 +803,35 @@ u32 EuropeanCup::collect_seeded_entrants()
             if (club->euro_flag == EUROPEAN_CHAMPIONS_CUP) {
                 s8 euro_seeding = club->euro_seeding;
                 if (euro_seeding == 1) {
-                    if (value_6 < 96) {
-                        *(s32 *)(self->qualified + value_6) = (s32)club;
-                        *(s8 *)(self->qualified + value_6 + 5) = 0;
-                        *(s8 *)(self->qualified + value_6 + 4) = 7;
+                    if (qualified_offset_4 < 96) {
+                        *(s32 *)(self->qualified + qualified_offset_4) = (s32)club;
+                        *(s8 *)(self->qualified + qualified_offset_4 + 5) = 0;
+                        *(s8 *)(self->qualified + qualified_offset_4 + 4) = 7;
                         pot_one++;
-                        value_6 += 6;
+                        qualified_offset_4 += 6;
                     }
                 } else if (euro_seeding == 2) {
-                    if (value_2 < 108) {
-                        *(s32 *)(value_2 + self->qualified + 96) = (s32)club;
-                        *(s8 *)(value_2 + self->qualified + 101) = 0;
-                        *(s8 *)(value_2 + self->qualified + 100) = 8;
+                    if (qualified_offset < 108) {
+                        *(s32 *)(qualified_offset + self->qualified + 96) = (s32)club;
+                        *(s8 *)(qualified_offset + self->qualified + 101) = 0;
+                        *(s8 *)(qualified_offset + self->qualified + 100) = 8;
                         pot_two++;
-                        value_2 += 6;
+                        qualified_offset += 6;
                     }
                 } else if (euro_seeding == 3) {
-                    if (value_5 < 114) {
-                        *(s32 *)(value_5 + self->qualified + 204) = (s32)club;
-                        *(s8 *)(value_5 + self->qualified + 209) = 0;
-                        *(s8 *)(value_5 + self->qualified + 208) = 13;
+                    if (qualified_offset_3 < 114) {
+                        *(s32 *)(qualified_offset_3 + self->qualified + 204) = (s32)club;
+                        *(s8 *)(qualified_offset_3 + self->qualified + 209) = 0;
+                        *(s8 *)(qualified_offset_3 + self->qualified + 208) = 13;
                         pot_three++;
-                        value_5 += 6;
+                        qualified_offset_3 += 6;
                     }
-                } else if (euro_seeding == 4 && value_4 < 108) {
-                    *(s32 *)(value_4 + self->qualified + 318) = (s32)club;
-                    *(s8 *)(value_4 + self->qualified + 323) = 0;
-                    *(s8 *)(value_4 + self->qualified + 322) = 0;
+                } else if (euro_seeding == 4 && qualified_offset_2 < 108) {
+                    *(s32 *)(qualified_offset_2 + self->qualified + 318) = (s32)club;
+                    *(s8 *)(qualified_offset_2 + self->qualified + 323) = 0;
+                    *(s8 *)(qualified_offset_2 + self->qualified + 322) = 0;
                     pot_four++;
-                    value_4 += 6;
+                    qualified_offset_2 += 6;
                 }
             }
             club++;
@@ -903,17 +903,17 @@ void Cup::draw_first_group_stage()
     s32 whole_frame[268];
     Cup *self = this;
     u8 frame[4];
-    League *value;
-    s32 value_2;
+    s32 value;
+    s32 team_index;
     s32 value_3;
-    s32 value_4;
+    s32 entry_offset;
     s32 value_5;
-    s32 value_6;
-    EntrantList *value_7;
+    s32 entrant;
+    EntrantList *entrants_3;
     s32 result;
-    s8 value_8;
-    s32 value_9;
-    League *value_10;
+    s8 current_stage_2;
+    s32 group_fixtures;
+    League *new_league;
     s32 value_11;
     s32 value_12;
     Club *club;
@@ -950,7 +950,7 @@ void Cup::draw_first_group_stage()
     s8 value_42;
     s32 value_43;
     s32 value_44;
-    s32 value_45;
+    s32 draw_2;
     s32 value_46;
     s8 value_47;
     s8 *value_48;
@@ -960,13 +960,13 @@ void Cup::draw_first_group_stage()
     s32 *value_52;
     s32 value_53;
     s32 value_54;
-    Row475202 *drive;
+    s32 drive;
     s16 count;
     s32 i;
     s32 *value_55;
     s32 value_56;
     s32 value_57;
-    EntrantList *value_58;
+    EntrantList *entrants_2;
     s32 value_59;
     s32 *value_60;
     *(s8 *)&whole_frame[1] = 4;
@@ -993,9 +993,9 @@ void Cup::draw_first_group_stage()
         } while (value_59 < 96);
         value_57 = 0;
         for (i = 0; i < self->team_count; i = i + 1) {
-            value_58 = self->entrants;
-            value_56 = (s32)value_58 + value_57;
-            if (*(s8 *)((s32)value_58 + value_57 + 5) == 1) {
+            entrants_2 = self->entrants;
+            value_56 = (s32)entrants_2 + value_57;
+            if (*(s8 *)((s32)entrants_2 + value_57 + 5) == 1) {
                 value_55 = (s32 *)(count * 9 + draw);
                 drive = 0;
                 count = count + 1;
@@ -1010,8 +1010,8 @@ void Cup::draw_first_group_stage()
                 char file_type_2[256];
                 split_path(european_cup_source, (char *)drive, (char *)drive, file_name_1, file_type_2);
                 print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 1262);
-                show_message(error_title, message_text, (s32)drive);
-                left_button_down = (s32)drive;
+                show_message(error_title, message_text, drive);
+                left_button_down = drive;
             }
             self->current_stage = -1;
             free_memory(draw);
@@ -1087,9 +1087,9 @@ void Cup::draw_first_group_stage()
                         value_44 = *(s32 *)(value_32 + 4);
                         if (value_44 != 0) {
                             value_39 = 0;
-                            value_45 = draw;
+                            draw_2 = draw;
                             while (value_39 < 32) {
-                                if (*(s32 *)value_45 == value_44) {
+                                if (*(s32 *)draw_2 == value_44) {
                                     if (value_39 / 8 == value_34 / 8) {
                                         value_40 = *(s8 *)(value_32 + 8);
                                         if ((value_40 != 2 || value_42 != 0) && (value_40 != 1 || value_41 != 0)) {
@@ -1106,7 +1106,7 @@ void Cup::draw_first_group_stage()
                                     break;
                                 }
                                 value_39 = value_39 + 1;
-                                value_45 = value_45 + 9;
+                                draw_2 = draw_2 + 9;
                             }
                         }
                     }
@@ -1194,9 +1194,9 @@ void Cup::draw_first_group_stage()
                 } while (value_16 < 4);
                 value_14 = value_15 + 1;
             } while (value_14 < 2);
-            value_8 = 0;
-            while (value_8 < 8) {
-                value_11 = value_8 * 16 + result;
+            current_stage_2 = 0;
+            while (current_stage_2 < 8) {
+                value_11 = current_stage_2 * 16 + result;
                 value_12 = 4;
                 value_13 = (s32 *)value_11;
                 do {
@@ -1207,43 +1207,43 @@ void Cup::draw_first_group_stage()
                     value_13 = value_13 + 1;
                     value_12 = value_12 - 1;
                 } while (value_12 != 0);
-                value_9 = ((V3c_0 *)self)->call(value_8, (u32)&whole_frame[7], (u32)&whole_frame[8], 0);
-                value_10 = (League *)new fn_0068b100((s32)self, 4, value_11, 2, (s32)self->competition, value_9, whole_frame[7], 3, 1, 8, (u32)&whole_frame[1], (u32)&whole_frame[2], self->season_year, value_8, whole_frame[8], 15, 2, 0, 8, -1, 0, 2);
-                self->stages[value_8] = (s32)value_10;
-                if (self->stages[value_8] == 0) {
+                group_fixtures = ((V3c_0 *)self)->call(current_stage_2, (u32)&whole_frame[7], (u32)&whole_frame[8], 0);
+                new_league = (League *)new fn_0068b100((s32)self, 4, value_11, 2, (s32)self->competition, group_fixtures, whole_frame[7], 3, 1, 8, (u32)&whole_frame[1], (u32)&whole_frame[2], self->season_year, current_stage_2, whole_frame[8], 15, 2, 0, 8, -1, 0, 2);
+                self->stages[current_stage_2] = (s32)new_league;
+                if (self->stages[current_stage_2] == 0) {
                     REPORT_ERROR(european_cup_source, 1481);
                     return;
                 }
-                free_memory(value_9);
-                self->current_stage = value_8;
-                ((League *)self->stages[value_8])->send_group_draw_news();
-                value_8 = value_8 + 1;
+                free_memory(group_fixtures);
+                self->current_stage = current_stage_2;
+                ((League *)self->stages[current_stage_2])->send_group_draw_news();
+                current_stage_2 = current_stage_2 + 1;
             }
             free_memory(result);
-            value = (League *)*(s32 *)((s32)competition_objects + UEFA_CUP * 4);
+            value = *(s32 *)((s32)competition_objects + UEFA_CUP * 4);
             if (value == 0) {
                 REPORT_ERROR(european_cup_source, 1496);
             } else {
-                value_5 = value->team_count - 24;
+                value_5 = *(s16 *)(value + 62) - 24;
                 if (self->team_count > 0) {
-                    value_4 = value_5 * 6;
-                    value_2 = 0;
+                    entry_offset = value_5 * 6;
+                    team_index = 0;
                     do {
-                        value_7 = self->entrants;
-                        value_6 = (s32)value_7 + value_2 * 6;
-                        if (*(s8 *)((s32)value_7 + value_2 * 6 + 5) == 2) {
-                            value_3 = *(s32 *)((s32)value + 167) + value_4;
-                            value_4 = value_4 + 6;
-                            *(s32 *)value_3 = *(s32 *)value_6;
+                        entrants_3 = self->entrants;
+                        entrant = (s32)entrants_3 + team_index * 6;
+                        if (*(s8 *)((s32)entrants_3 + team_index * 6 + 5) == 2) {
+                            value_3 = *(s32 *)(value + 167) + entry_offset;
+                            entry_offset = entry_offset + 6;
+                            *(s32 *)value_3 = *(s32 *)entrant;
                             *(s8 *)(value_3 + 4) = 0;
                             *(s8 *)(value_3 + 5) = 0;
-                            *(s32 *)((s32)value->qualified + value->qualified_count * 6) = *(s32 *)value_3;
-                            *(s8 *)((s32)value->qualified + value->qualified_count * 6 + 4) = 5;
-                            value->qualified_count += 1;
-                            ((Club *)*(s32 *)value_3)->euro_flag = UEFA_CUP;
+                            *(s32 *)(*(s32 *)(value + 20) + *(s16 *)(value + 54) * 6) = *(s32 *)value_3;
+                            *(s8 *)(*(s32 *)(value + 20) + *(s16 *)(value + 54) * 6 + 4) = 5;
+                            *(s16 *)(value + 54) += 1;
+                            *(s32 *)(*(s32 *)value_3 + 475) = UEFA_CUP;
                         }
-                        value_2 = value_2 + 1;
-                    } while (value_2 < self->team_count);
+                        team_index = team_index + 1;
+                    } while (team_index < self->team_count);
                 }
                 ((V5c_1 *)value)->call();
             }
@@ -1290,16 +1290,16 @@ void T::draw_second_group_stage(s8 flag)
         return;
     }
     s8 count_2 = 0;
-    s32 value_2 = 0;
+    s32 stage_offset = 0;
     text = draw;
     do {
-        *(s32 *)text = (s32)((WcAsiaLeague *)*(s32 *)(value_2 + (s32)self->stages))->get_team_entry(0)->club;
+        *(s32 *)text = (s32)((WcAsiaLeague *)*(s32 *)(stage_offset + (s32)self->stages))->get_team_entry(0)->club;
         text[6] = 0;
         text[5] = count_2;
         text[4] = 0;
         text += 7;
-        TeamEntry *team_entry = ((WcAsiaLeague *)*(s32 *)(value_2 + (s32)self->stages))->get_team_entry(1);
-        value_2 += 4;
+        TeamEntry *team_entry = ((WcAsiaLeague *)*(s32 *)(stage_offset + (s32)self->stages))->get_team_entry(1);
+        stage_offset += 4;
         *(s32 *)text = (s32)team_entry->club;
         text[6] = 1;
         text[5] = count_2;
@@ -1308,26 +1308,26 @@ void T::draw_second_group_stage(s8 flag)
         count_2++;
     } while (count_2 < 8);
     s32 count_3 = 16;
-    s32 value_3 = (s32)draw;
+    s32 draw_2 = (s32)draw;
     do {
         s32 count_4 = 16;
-        s32 value_4 = (s32)draw;
+        s32 draw_3 = (s32)draw;
         do {
-            if (*(s32 *)(*(s32 *)value_3 + 83) == *(s32 *)(*(s32 *)value_4 + 83)) {
-                *(s8 *)(value_3 + 4) += 1;
+            if (*(s32 *)(*(s32 *)draw_2 + 83) == *(s32 *)(*(s32 *)draw_3 + 83)) {
+                *(s8 *)(draw_2 + 4) += 1;
             }
-            value_4 += 7;
+            draw_3 += 7;
             count_4--;
         } while (count_4 != 0);
-        value_3 += 7;
+        draw_2 += 7;
         count_3--;
     } while (count_3 != 0);
     here::fn_00945333((s32)draw, 16, 7, (u32)compare_group_draw_entries);
     s32 count_5 = 16;
-    s32 value_5 = (s32)draw;
+    s32 draw_4 = (s32)draw;
     do {
-        ((RusCup2 *)((s32 *)discipline_manager->rule_books)[self->field_50])->clear_club_flags((Club *)*(s32 *)value_5);
-        value_5 += 7;
+        ((RusCup2 *)((s32 *)discipline_manager->rule_books)[self->field_50])->clear_club_flags((Club *)*(s32 *)draw_4);
+        draw_4 += 7;
         count_5--;
     } while (count_5 != 0);
     seeded = (char *)allocate_zeroed(16, 7);
@@ -1342,23 +1342,23 @@ void T::draw_second_group_stage(s8 flag)
     }
     s32 count_6 = 0;
     s8 value_6 = 0;
-    s32 value_7 = (s32)draw;
+    s32 draw_5 = (s32)draw;
     do {
-        if (*(s32 *)value_7 != 0) {
-            if (*(s8 *)(value_7 + 6) == 0) {
+        if (*(s32 *)draw_5 != 0) {
+            if (*(s8 *)(draw_5 + 6) == 0) {
                 value = value_6 * 7;
             } else {
                 value = value_6 * 7 + 7;
             }
             s32 value_8 = value + (s32)seeded;
-            *(s32 *)value_8 = *(s32 *)value_7;
-            *(s16 *)(value_8 + 4) = *(s16 *)(value_7 + 4);
-            *(s8 *)(value_8 + 6) = *(s8 *)(value_7 + 6);
-            *(s32 *)value_7 = 0;
+            *(s32 *)value_8 = *(s32 *)draw_5;
+            *(s16 *)(value_8 + 4) = *(s16 *)(draw_5 + 4);
+            *(s8 *)(value_8 + 6) = *(s8 *)(draw_5 + 6);
+            *(s32 *)draw_5 = 0;
             s8 count_7 = 0;
             while (count_7 < 16) {
                 if (count_6 != count_7) {
-                    if (*(s8 *)(value_7 + 5) == *(s8 *)((s32)draw + count_7 * 7 + 5)) {
+                    if (*(s8 *)(draw_5 + 5) == *(s8 *)((s32)draw + count_7 * 7 + 5)) {
                         s32 value_9 = value_6 * 7 + (s32)seeded;
                         if (*(s32 *)value_9 != 0) {
                             s32 value_10 = count_7 * 7 + (s32)draw;
@@ -1380,7 +1380,7 @@ void T::draw_second_group_stage(s8 flag)
                 count_7++;
             }
         }
-        value_7 += 7;
+        draw_5 += 7;
         count_6++;
     } while (count_6 < 16);
     s32 count_8 = 0;
@@ -1389,20 +1389,20 @@ void T::draw_second_group_stage(s8 flag)
         count_8++;
     } while (count_8 < 4);
     s32 count_9 = 16;
-    s32 value_13 = (s32)seeded;
+    s32 seeded_2 = (s32)seeded;
     do {
-        s32 value_14 = 4;
+        s32 count_20 = 4;
         s32 value_15 = 255;
         s32 count_10 = 5;
-        s8 value_16 = *(s8 *)(value_13 + 6);
+        s8 value_16 = *(s8 *)(seeded_2 + 6);
         s8 value_17 = value_16 != 0 ? 2 : 0;
         s8 value_18 = value_16 != 0 ? 4 : 2;
         do {
             s8 result = random_below(4);
-            s8 result_2 = random_below(4);
+            s8 random_index = random_below(4);
             s8 value_19 = *(s8 *)((u32)&whole_frame[1] + result);
-            s32 value_20 = (u32)&whole_frame[1] + result_2;
-            *(s8 *)((u32)&whole_frame[1] + result) = *(s8 *)((u32)&whole_frame[1] + result_2);
+            s32 value_20 = (u32)&whole_frame[1] + random_index;
+            *(s8 *)((u32)&whole_frame[1] + result) = *(s8 *)((u32)&whole_frame[1] + random_index);
             count_10--;
             *(s8 *)value_20 = value_19;
         } while (count_10 != 0);
@@ -1420,7 +1420,7 @@ void T::draw_second_group_stage(s8 flag)
                 s32 value_26 = *(s32 *)(value_24 + (s32)pots);
                 if (value_26 != 0) {
                     count_14++;
-                    if (*(s8 *)(value_25 + 5) != *(s8 *)(value_13 + 5) && *(s32 *)(value_26 + 83) != *(s32 *)(*(s32 *)value_13 + 83)) {
+                    if (*(s8 *)(value_25 + 5) != *(s8 *)(seeded_2 + 5) && *(s32 *)(value_26 + 83) != *(s32 *)(*(s32 *)seeded_2 + 83)) {
                         value_21 = value_17;
                     } else {
                         value_22 = 1;
@@ -1430,8 +1430,8 @@ void T::draw_second_group_stage(s8 flag)
                 }
                 count_13++;
             }
-            if ((*(s32 *)(value_21 * 7 + value_23 * 7 + (s32)pots) == 0 || *(s32 *)(value_18 * 7 + value_23 * 7 + (s32)pots - 7) == 0) && value_22 == 0 && count_14 < (s8)value_14) {
-                value_14 = (u8)count_14;
+            if ((*(s32 *)(value_21 * 7 + value_23 * 7 + (s32)pots) == 0 || *(s32 *)(value_18 * 7 + value_23 * 7 + (s32)pots - 7) == 0) && value_22 == 0 && count_14 < (s8)count_20) {
+                count_20 = (u8)count_14;
                 value_15 = *(u8 *)count_12;
             }
             count_12++;
@@ -1442,32 +1442,32 @@ void T::draw_second_group_stage(s8 flag)
             s32 value_28 = value_21 * 7 + value_27 * 7;
             s32 value_29 = value_28 + (s32)pots;
             if (*(s32 *)(value_28 + (s32)pots) == 0) {
-                *(s32 *)value_29 = *(s32 *)value_13;
-                *(s16 *)(value_29 + 4) = *(s16 *)(value_13 + 4);
-                *(s8 *)(value_29 + 6) = *(s8 *)(value_13 + 6);
+                *(s32 *)value_29 = *(s32 *)seeded_2;
+                *(s16 *)(value_29 + 4) = *(s16 *)(seeded_2 + 4);
+                *(s8 *)(value_29 + 6) = *(s8 *)(seeded_2 + 6);
             } else {
                 s32 value_30 = value_18 * 7 + value_27 * 7 + (s32)pots - 7;
-                *(s32 *)value_30 = *(s32 *)value_13;
-                *(s16 *)(value_30 + 4) = *(s16 *)(value_13 + 4);
-                *(s8 *)(value_30 + 6) = *(s8 *)(value_13 + 6);
+                *(s32 *)value_30 = *(s32 *)seeded_2;
+                *(s16 *)(value_30 + 4) = *(s16 *)(seeded_2 + 4);
+                *(s8 *)(value_30 + 6) = *(s8 *)(seeded_2 + 6);
             }
-            *(s32 *)value_13 = 0;
+            *(s32 *)seeded_2 = 0;
         }
-        value_13 += 7;
+        seeded_2 += 7;
         count_9--;
     } while (count_9 != 0);
     s32 count_15 = 0;
-    s32 value_31 = (s32)seeded;
+    s32 seeded_3 = (s32)seeded;
     while (count_15 < 16) {
-        if (*(s32 *)value_31 != 0) {
+        if (*(s32 *)seeded_3 != 0) {
             if (flag >= 20) {
                 s8 count_16 = 0;
                 while (count_16 < 16) {
                     if (*(s32 *)(count_16 * 7 + (s32)pots) == 0) {
                         s32 value_32 = count_16 * 7 + (s32)pots;
-                        *(s32 *)value_32 = *(s32 *)value_31;
-                        *(s16 *)(value_32 + 4) = *(s16 *)(value_31 + 4);
-                        *(s8 *)(value_32 + 6) = *(s8 *)(value_31 + 6);
+                        *(s32 *)value_32 = *(s32 *)seeded_3;
+                        *(s16 *)(value_32 + 4) = *(s16 *)(seeded_3 + 4);
+                        *(s8 *)(value_32 + 6) = *(s8 *)(seeded_3 + 6);
                         break;
                     }
                     count_16++;
@@ -1481,7 +1481,7 @@ void T::draw_second_group_stage(s8 flag)
             }
         }
         count_15++;
-        value_31 += 7;
+        seeded_3 += 7;
     }
     s32 allocate_2 = allocate(64);
     s32 count_17 = 16;
@@ -1496,57 +1496,57 @@ void T::draw_second_group_stage(s8 flag)
     } while (count_17 != 0);
     s8 count_18 = 0;
     while (count_18 < 4) {
-        s32 value_35 = (s32)pots + count_18 * 28;
+        s32 pot = (s32)pots + count_18 * 28;
         s32 count_19 = 4;
         do {
-            club = (Club *)*(s32 *)value_35;
+            club = (Club *)*(s32 *)pot;
             uefa_seeding_2->add_nation_points(club->nation, 1);
             ((Finance2 *)finance_manager->get_club_finances(club))->add_other_income(0x124f80);
             ((T *)self)->send_big_gate_news((s32)club, 0x124f80, 0, -1, 1098, 0, -2);
-            value_35 += 7;
+            pot += 7;
             count_19--;
         } while (count_19 != 0);
         s8 value_36 = count_18 + 8;
-        s32 value_37 = ((V3c_0 *)self)->call(value_36, (u32)&whole_frame[6], (u32)&whole_frame[5], 0);
-        League *value_38 = (League *)new fn_0068b100((s32)self, 4, count_18 * 16 + allocate_2, 2, (s32)self->competition, value_37, whole_frame[6], 3, 1, 8, (u32)whole_frame, (u32)&whole_frame[2], self->season_year, value_36, whole_frame[5], 15, 2, 0, 8, -1, 0, 2);
-        s32 value_39 = count_18 + 8;
-        self->stages[value_39] = (s32)value_38;
-        if (self->stages[value_39] == 0) {
+        s32 group_fixtures = ((V3c_0 *)self)->call(value_36, (u32)&whole_frame[6], (u32)&whole_frame[5], 0);
+        League *new_league = (League *)new fn_0068b100((s32)self, 4, count_18 * 16 + allocate_2, 2, (s32)self->competition, group_fixtures, whole_frame[6], 3, 1, 8, (u32)whole_frame, (u32)&whole_frame[2], self->season_year, value_36, whole_frame[5], 15, 2, 0, 8, -1, 0, 2);
+        s32 current_stage_2 = count_18 + 8;
+        self->stages[current_stage_2] = (s32)new_league;
+        if (self->stages[current_stage_2] == 0) {
             REPORT_ERROR(european_cup_source, 1813);
             return;
         }
-        free_memory(value_37);
-        self->current_stage = value_39;
-        ((League *)self->stages[value_39])->send_group_draw_news();
+        free_memory(group_fixtures);
+        self->current_stage = current_stage_2;
+        ((League *)self->stages[current_stage_2])->send_group_draw_news();
         count_18++;
     }
     free_memory((s32)draw);
     free_memory((s32)pots);
     free_memory((s32)seeded);
     free_memory(allocate_2);
-    Comp *value_40 = (Comp *)*(s32 *)((s32)competition_objects + UEFA_CUP * 4);
-    if (value_40 == 0) {
+    Comp *competition_record = (Comp *)*(s32 *)((s32)competition_objects + UEFA_CUP * 4);
+    if (competition_record == 0) {
         REPORT_ERROR(european_cup_source, 1833);
         return;
     }
-    s32 value_41 = value_40->team_count * 6 - 6;
-    s32 value_42 = 0;
+    s32 entry_offset = competition_record->team_count * 6 - 6;
+    s32 stage_offset_2 = 0;
     do {
-        s32 value_43 = value_41 + value_40->matches_per_team;
-        value_41 -= 6;
-        Club *team_entry_2 = ((WcAsiaLeague *)*(s32 *)((s32)self->stages + value_42))->get_team_entry(2)->club;
+        s32 value_43 = entry_offset + competition_record->matches_per_team;
+        entry_offset -= 6;
+        Club *team_entry_2 = ((WcAsiaLeague *)*(s32 *)((s32)self->stages + stage_offset_2))->get_team_entry(2)->club;
         *(s8 *)(value_43 + 4) = 0;
         *(s32 *)value_43 = (s32)team_entry_2;
         *(s8 *)(value_43 + 5) = 0;
-        *(s32 *)((s32)value_40->entry_records + value_40->field_36 * 6) = *(s32 *)value_43;
-        *(s8 *)((s32)value_40->entry_records + value_40->field_36 * 6 + 4) = 5;
-        value_40->field_36 += 1;
+        *(s32 *)((s32)competition_record->entry_records + competition_record->field_36 * 6) = *(s32 *)value_43;
+        *(s8 *)((s32)competition_record->entry_records + competition_record->field_36 * 6 + 4) = 5;
+        competition_record->field_36 += 1;
         ((Club *)*(s32 *)value_43)->euro_flag = UEFA_CUP;
-        TeamEntry *team_entry_3 = ((WcAsiaLeague *)*(s32 *)((s32)self->stages + value_42))->get_team_entry(3);
-        value_42 += 4;
+        TeamEntry *team_entry_3 = ((WcAsiaLeague *)*(s32 *)((s32)self->stages + stage_offset_2))->get_team_entry(3);
+        stage_offset_2 += 4;
         team_entry_3->club->euro_flag = -1;
-    } while (value_42 < 32);
-    ((V5c_1 *)value_40)->call();
+    } while (stage_offset_2 < 32);
+    ((V5c_1 *)competition_record)->call();
 }
 
 // fn_00586330 plays
@@ -1561,46 +1561,46 @@ void Cup::draw_quarter_finals()
     Preferences *pairings;
     Preferences *favourite_clubs;
     s8 result;
-    s8 result_2;
+    s8 random_group;
     s8 group_index;
-    s8 value_2;
+    s8 random_group_2;
     pairings = (Preferences *)allocate_zeroed(8, 4);
     if (pairings == 0) {
         REPORT_ERROR(european_cup_source, 1890);
         return;
     }
-    s8 result_3 = random_below(4);
+    s8 random_group_3 = random_below(4);
     do {
-        result_2 = random_below(4);
-    } while (result_2 == result_3);
-    s8 result_4 = random_below(4);
+        random_group = random_below(4);
+    } while (random_group == random_group_3);
+    s8 random_group_4 = random_below(4);
     while (1) {
-        if (result_4 != result_3) {
-            result = result_3;
-            group_index = result_3;
-            value_2 = result_4;
-            if (result_4 != result_2) {
+        if (random_group_4 != random_group_3) {
+            result = random_group_3;
+            group_index = random_group_3;
+            random_group_2 = random_group_4;
+            if (random_group_4 != random_group) {
                 break;
             }
         }
-        result_4 = random_below(4);
+        random_group_4 = random_below(4);
     }
-    while (result == group_index || result == result_2 || result == value_2) {
+    while (result == group_index || result == random_group || result == random_group_2) {
         result = random_below(4);
-        value_2 = result_4;
-        group_index = result_3;
+        random_group_2 = random_group_4;
+        group_index = random_group_3;
     }
     pairings->id = (s32)((WcAsiaLeague *)this->stages[group_index + 8])->get_team_entry(0)->club;
-    s32 value_3 = result_2 * 4 + 32;
-    pairings->favourite_clubs[0] = ((WcAsiaLeague *)*(s32 *)(value_3 + (s32)this->stages))->get_team_entry(1)->club;
+    s32 group_offset = random_group * 4 + 32;
+    pairings->favourite_clubs[0] = ((WcAsiaLeague *)*(s32 *)(group_offset + (s32)this->stages))->get_team_entry(1)->club;
     pairings->favourite_clubs[1] = ((WcAsiaLeague *)this->stages[group_index + 8])->get_team_entry(1)->club;
-    pairings->favourite_clubs[2] = ((WcAsiaLeague *)*(s32 *)(value_3 + (s32)this->stages))->get_team_entry(0)->club;
-    s32 value_4 = result_4 * 4 + 32;
-    pairings->disliked_clubs[0] = ((WcAsiaLeague *)*(s32 *)(value_4 + (s32)this->stages))->get_team_entry(0)->club;
-    s32 value_5 = result * 4 + 32;
-    pairings->disliked_clubs[1] = ((WcAsiaLeague *)*(s32 *)((s32)this->stages + value_5))->get_team_entry(1)->club;
-    pairings->disliked_clubs[2] = ((WcAsiaLeague *)*(s32 *)(value_4 + (s32)this->stages))->get_team_entry(1)->club;
-    pairings->favourite_staff[0] = (Person *)((WcAsiaLeague *)*(s32 *)((s32)this->stages + value_5))->get_team_entry(0)->club;
+    pairings->favourite_clubs[2] = ((WcAsiaLeague *)*(s32 *)(group_offset + (s32)this->stages))->get_team_entry(0)->club;
+    s32 group_offset_2 = random_group_4 * 4 + 32;
+    pairings->disliked_clubs[0] = ((WcAsiaLeague *)*(s32 *)(group_offset_2 + (s32)this->stages))->get_team_entry(0)->club;
+    s32 group_offset_3 = result * 4 + 32;
+    pairings->disliked_clubs[1] = ((WcAsiaLeague *)*(s32 *)((s32)this->stages + group_offset_3))->get_team_entry(1)->club;
+    pairings->disliked_clubs[2] = ((WcAsiaLeague *)*(s32 *)(group_offset_2 + (s32)this->stages))->get_team_entry(1)->club;
+    pairings->favourite_staff[0] = (Person *)((WcAsiaLeague *)*(s32 *)((s32)this->stages + group_offset_3))->get_team_entry(0)->club;
     favourite_clubs = pairings;
     for (s32 left = 8; left != 0; left--) {
         ((RusCup2 *)((s32 *)discipline_manager->rule_books)[this->field_50])->clear_club_flags((Club *)favourite_clubs->id);
@@ -1635,8 +1635,8 @@ s16 Comp::list_entrants(s32 out_list, s8 filter)
     s32 list;
     s16 count = 0;
     s16 result = 0;
-    s16 result_2 = 0;
-    s16 result_3 = 0;
+    s16 count_4 = 0;
+    s16 count_5 = 0;
     if (filter == 1) {
         list = allocate(284);
         if (list == 0) {
@@ -1649,12 +1649,12 @@ s16 Comp::list_entrants(s32 out_list, s8 filter)
                 s32 entry_ptr = (s32)this->entry_records + count * 6;
                 s32 entry_club = *(s32 *)entry_ptr;
                 if (*(s32 *)(entry_club + 475) == this->competition->id && *(s8 *)(entry_ptr + 4) != 7) {
-                    ((s32 *)list)[result_3++] = entry_club;
+                    ((s32 *)list)[count_5++] = entry_club;
                 }
                 count++;
             } while (count < this->entry_count);
             *(s32 *)out_list = list;
-            return result_3;
+            return count_5;
         }
     } else {
         if (filter == 2) {
@@ -1669,12 +1669,12 @@ s16 Comp::list_entrants(s32 out_list, s8 filter)
                 do {
                     s32 second_entry = *(s32 *)((s32)this->entry_records + count_2 * 6);
                     if (*(s32 *)(second_entry + 475) == this->competition->id) {
-                        ((s32 *)list)[result_2++] = second_entry;
+                        ((s32 *)list)[count_4++] = second_entry;
                     }
                     count_2++;
                 } while (count_2 < this->entry_count);
                 *(s32 *)out_list = list;
-                return result_2;
+                return count_4;
             }
         } else {
             if (filter == 3 && this->last_stage_index == 11) {
@@ -1796,7 +1796,7 @@ void EuropeanCup::rank_entrants()
     s32 count_7 = 2;
     do {
         kind = kind_2 + 8;
-        for (s32 left_2 = 8; left_2 != 0; left_2--) {
+        for (s32 count_11 = 8; count_11 != 0; count_11--) {
             this->history->add_club_result((Club *)((s32 *)clubs_list)[next++], kind_2);
         }
         count_7--;
@@ -1804,9 +1804,9 @@ void EuropeanCup::rank_entrants()
     } while (count_7 != 0);
     s16 last_entrant = this->entrant_count - 1;
     if (last_entrant >= 0) {
-        s32 value_9 = last_entrant;
-        s32 rounds_offset = value_9 * 104;
-        s32 count_8 = value_9 + 1;
+        s32 last_entrant_2 = last_entrant;
+        s32 rounds_offset = last_entrant_2 * 104;
+        s32 count_8 = last_entrant_2 + 1;
         do {
             s16 count_9 = 0;
             s8 count_10 = kind;
@@ -1834,8 +1834,8 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
 {
     s64 rules = ((T *)this->history)->find_club_record((s32)club);
     if (stage == -1) {
-        u32 value_9 = used_subs - 1;
-        switch ((s32)value_9) {
+        u32 used_subs_index_2 = used_subs - 1;
+        switch ((s32)used_subs_index_2) {
         case 0:
             used_subs = 1;
             break;
@@ -1851,8 +1851,8 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
         default:
             break;
         }
-        u32 value_8 = extra_subs - 1;
-        switch ((s32)value_8) {
+        u32 extra_subs_index_2 = extra_subs - 1;
+        switch ((s32)extra_subs_index_2) {
         case 0:
             extra_subs = 25;
             break;
@@ -1868,8 +1868,8 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
         default:
             break;
         }
-        u32 value_7 = named_subs - 1;
-        switch ((s32)value_7) {
+        u32 named_subs_index_2 = named_subs - 1;
+        switch ((s32)named_subs_index_2) {
         case 0:
             *(s8 *)((s32)rules + 116) = used_subs;
             *(s8 *)((s32)rules + 115) = 25;
@@ -1895,8 +1895,8 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
         }
     } else {
         if (stage < 8) {
-            u32 value_6 = used_subs - 1;
-            switch ((s32)value_6) {
+            u32 used_subs_index = used_subs - 1;
+            switch ((s32)used_subs_index) {
             case 0:
             case 1:
                 used_subs = 1;
@@ -1910,8 +1910,8 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
             default:
                 break;
             }
-            u32 value_5 = extra_subs - 1;
-            switch ((s32)value_5) {
+            u32 extra_subs_index = extra_subs - 1;
+            switch ((s32)extra_subs_index) {
             case 0:
             case 1:
                 extra_subs = 13;
@@ -1925,8 +1925,8 @@ s8 EuropeanCup::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_sub
             default:
                 break;
             }
-            u32 value_4 = named_subs - 1;
-            switch ((s32)value_4) {
+            u32 named_subs_index = named_subs - 1;
+            switch ((s32)named_subs_index) {
             case 3:
                 *(s8 *)((s32)rules + 116) = used_subs;
                 *(s8 *)((s32)rules + 115) = 25;
@@ -2033,18 +2033,18 @@ void EuropeanCup::describe_stage(char *out, s32 text_size, s16 round, s16 leg, s
     }
     if (get_stage_group_name_id(round) == 1097) {
         if (event != 0 && event != 6 && event != 7 && event != 8) {
-            format_text(out, g_009a6790);
+            format_text(out, stage_name_text_692);
             return;
         }
-        format_text(out, g_009c4aac, context->field_37, empty_text);
+        format_text(out, european_cup_describe_stage_text_1, context->field_37, empty_text);
         return;
     }
     if (get_stage_group_name_id(round) == 1098) {
         if (event != 0 && event != 6 && event != 7 && event != 8) {
-            format_text(out, g_009a677c);
+            format_text(out, stage_name_text_693);
             return;
         }
-        format_text(out, g_009c4a84, context->field_37, empty_text);
+        format_text(out, european_cup_describe_stage_text_2, context->field_37, empty_text);
         return;
     }
     if (event == 1) {
@@ -2053,11 +2053,11 @@ void EuropeanCup::describe_stage(char *out, s32 text_size, s16 round, s16 leg, s
     }
     if (round == 0 && leg == 0) {
         if (event == 2) {
-            format_text(out, g_0099b7c4);
+            format_text(out, finish_description_text_2);
             return;
         }
         if (event == 3) {
-            format_text(out, g_0099b7b4);
+            format_text(out, finish_description_text_3);
             return;
         }
     }
@@ -2111,55 +2111,55 @@ void post_scout_watching_news(Person *person, Club *club)
 void write_scout_watching_news(NewsObject *news, s32 full, CompText *comp_text)
 {
     char *name_key;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     if (full != 0) {
         s32 person_index = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
-        value_4 = (char *)news->get_value(3);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         s32 club_index = news->get_value(4);
         news->get_value(5);
         s32 news_kind = news->get_value(6);
         {
             char text[400];
-            format_name_by_indexes(value_6, value_5, value_4, text, 400, 1, person_index);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, text, 400, 1, person_index);
             switch (news_kind) {
             default:
-                format_text(text_buffer, g_009c4c50, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, text);
+                format_text(text_buffer, scout_watching_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, text);
                 break;
             case 1:
-                format_text(text_buffer, g_009c4b9c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, text);
+                format_text(text_buffer, scout_watching_news_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, text);
                 break;
             case 0:
-                format_text(text_buffer, g_009c4b04, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, text);
+                format_text(text_buffer, scout_watching_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, text);
                 break;
             }
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[person_index], value_6, value_5, value_4, 0) != 0) {
+            if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index, 0) != 0) {
                 comp_text->add_replacement(text, 2007, (s32)&persons[person_index]);
             }
         }
         comp_text->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
         return;
     }
-    s32 value_10 = news->get_value(0);
-    value_3 = (Club *)news->get_value(1);
-    value_2 = (Club *)news->get_value(2);
+    s32 person_index_2 = news->get_value(0);
+    first_index = (Club *)news->get_value(1);
+    second_index = (Club *)news->get_value(2);
     name_key = (char *)news->get_value(3);
     news->get_value(4);
     news->get_value(5);
     news->get_value(6);
     {
         char arguments[400];
-        format_name_by_indexes(value_3, value_2, name_key, arguments, 400, 5, value_10);
-        format_text(text_buffer, g_009c4ad4, arguments);
+        format_name_by_indexes(first_index, second_index, name_key, arguments, 400, 5, person_index_2);
+        format_text(text_buffer, scout_watching_news_text_4, arguments);
         comp_text->set_text(text_buffer);
-        if (matches_person_identity(&persons[value_10], value_3, value_2, name_key, 0) != 0) {
-            comp_text->add_replacement(arguments, 2010, (s32)&persons[value_10]);
+        if (matches_person_identity(&persons[person_index_2], first_index, second_index, name_key, 0) != 0) {
+            comp_text->add_replacement(arguments, 2010, (s32)&persons[person_index_2]);
         }
     }
 }
@@ -2227,68 +2227,68 @@ char *write_player_invite_news(NewsObject *news, s32 full, CompText *comp_text)
     char player_name[120];
     char text_3[120];
     char *name_text;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     s32 person_id = news->get_value(0);
-    value_6 = (Club *)news->get_value(1);
-    value_5 = (Club *)news->get_value(2);
-    value_4 = (char *)news->get_value(3);
+    first_index_2 = (Club *)news->get_value(1);
+    second_index_2 = (Club *)news->get_value(2);
+    common_index = (char *)news->get_value(3);
     news->get_value(4);
     s32 invite_kind = news->get_value(5);
     s32 value_9 = news->get_value(6);
     s32 person_index = news->get_value(7);
-    value_3 = (Club *)news->get_value(8);
-    value_2 = (Club *)news->get_value(9);
+    first_index = (Club *)news->get_value(8);
+    second_index = (Club *)news->get_value(9);
     name_text = (char *)news->get_value(10);
-    format_name_by_indexes(value_6, value_5, value_4, text, 120, 1, person_id);
-    format_name_by_indexes(value_6, value_5, value_4, text_3, 120, 5, person_id);
+    format_name_by_indexes(first_index_2, second_index_2, common_index, text, 120, 1, person_id);
+    format_name_by_indexes(first_index_2, second_index_2, common_index, text_3, 120, 5, person_id);
     if (person_index > -1) {
-        format_name_by_indexes(value_3, value_2, name_text, player_name, 120, 1, person_index);
+        format_name_by_indexes(first_index, second_index, name_text, player_name, 120, 1, person_index);
     }
     if (full != 0) {
         switch (value_9) {
         default:
             if (person_index > -1) {
                 if (clubs[invite_kind].stadium != 0) {
-                    format_text(text_buffer, g_009c52b8, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].stadium->name_gender, clubs[invite_kind].short_name, text, player_name, text_3, clubs[invite_kind].stadium->name);
+                    format_text(text_buffer, player_invite_news_text_1, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].stadium->name_gender, clubs[invite_kind].short_name, text, player_name, text_3, clubs[invite_kind].stadium->name);
                     break;
                 }
-                format_text(text_buffer, g_009c5184, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text, player_name, text_3);
+                format_text(text_buffer, player_invite_news_text_2, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text, player_name, text_3);
                 break;
             }
-            format_text(text_buffer, g_009c5100, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text);
+            format_text(text_buffer, player_invite_news_text_3, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text);
             break;
         case 1:
             if (person_index > -1) {
-                format_text(text_buffer, g_009c5040, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, player_name, text);
+                format_text(text_buffer, player_invite_news_text_4, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, player_name, text);
                 break;
             }
-            format_text(text_buffer, g_009c4fb0, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text);
+            format_text(text_buffer, player_invite_news_text_5, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text);
             break;
         case 0:
             if (person_index > -1) {
                 if (person_index % 2 != 0) {
-                    format_text(text_buffer, g_009c4ef4, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, player_name, text);
+                    format_text(text_buffer, player_invite_news_text_6, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, player_name, text);
                     break;
                 }
-                format_text(text_buffer, g_009c4df0, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text, player_name, text_3);
+                format_text(text_buffer, player_invite_news_text_7, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text, player_name, text_3);
                 break;
             }
-            format_text(text_buffer, g_009c4d60, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text);
+            format_text(text_buffer, player_invite_news_text_8, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text);
             break;
         }
     } else {
-        format_text(text_buffer, g_009c4d00, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text_3);
+        format_text(text_buffer, player_invite_news_text_9, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name_gender, clubs[invite_kind].short_name, text_3);
     }
     comp_text->set_text(text_buffer);
-    if (matches_person_identity(&persons[person_id], value_6, value_5, value_4, 0) != 0) {
+    if (matches_person_identity(&persons[person_id], first_index_2, second_index_2, common_index, 0) != 0) {
         comp_text->add_replacement(text, 2007, (s32)&persons[person_id]);
         comp_text->add_replacement(text_3, 2007, (s32)&persons[person_id]);
     }
-    if (person_index > -1 && matches_person_identity(&persons[person_index], value_3, value_2, name_text, 0) != 0) {
+    if (person_index > -1 && matches_person_identity(&persons[person_index], first_index, second_index, name_text, 0) != 0) {
         comp_text->add_replacement(player_name, 2007, (s32)&persons[person_index]);
     }
     return comp_text->add_replacement(clubs[invite_kind].short_name, 2005, (s32)&clubs[invite_kind]);
@@ -2367,45 +2367,45 @@ void write_friction_news(NewsObject *news, s32 full, CompText *comp_text)
 {
     s32 person_index;
     char *name_gender;
-    Club *value_3;
-    Club *value_4;
+    Club *second_index_2;
+    Club *first_index;
     s32 friction_kind;
     s32 value_6;
     if (full != 0) {
         s32 t[3];
-        s32 value_7 = news->get_value(0);
+        s32 person_index_2 = news->get_value(0);
         t[0] = news->get_value(1);
         t[2] = news->get_value(2);
         t[1] = news->get_value(3);
         s32 second_person_index = news->get_value(4);
-        Club *value_9 = (Club *)news->get_value(5);
-        Club *value_10 = (Club *)news->get_value(6);
-        char *value_11 = (char *)news->get_value(7);
+        Club *first_index_2 = (Club *)news->get_value(5);
+        Club *second_index = (Club *)news->get_value(6);
+        char *common_index = (char *)news->get_value(7);
         s32 value_12 = news->get_value(8);
         s32 value_13 = news->get_value(9);
         u8 bufs[2][400];
         {
-            format_name_by_indexes((Club *)t[0], (Club *)t[2], (char *)t[1], (char *)(u32)bufs[0], 400, 1, value_7);
+            format_name_by_indexes((Club *)t[0], (Club *)t[2], (char *)t[1], (char *)(u32)bufs[0], 400, 1, person_index_2);
             {
-                format_name_by_indexes(value_9, value_10, value_11, (char *)(u32)bufs[1], 400, 1, second_person_index);
+                format_name_by_indexes(first_index_2, second_index, common_index, (char *)(u32)bufs[1], 400, 1, second_person_index);
                 switch (value_12) {
                 default:
                     if (value_13 == 0) {
-                        format_text(text_buffer, g_009c5a3c, 100, (u32)bufs[0], (u32)bufs[1]);
+                        format_text(text_buffer, friction_news_text_1, 100, (u32)bufs[0], (u32)bufs[1]);
                     } else {
                         if (value_13 == 1) {
-                            format_text(text_buffer, g_009c59a4, (u32)bufs[0], (u32)bufs[1]);
+                            format_text(text_buffer, friction_news_text_2, (u32)bufs[0], (u32)bufs[1]);
                         } else {
                             if (value_13 == 2) {
-                                format_text(text_buffer, g_009c592c, (u32)bufs[0], (u32)bufs[1]);
+                                format_text(text_buffer, friction_news_text_3, (u32)bufs[0], (u32)bufs[1]);
                             } else {
                                 if (value_13 == 3) {
-                                    format_text(text_buffer, g_009c58a8, (u32)bufs[0], (u32)bufs[1]);
+                                    format_text(text_buffer, friction_news_text_4, (u32)bufs[0], (u32)bufs[1]);
                                 } else {
                                     if (value_13 == 4) {
-                                        format_text(text_buffer, g_009c5800, (u32)bufs[0], (u32)bufs[1]);
+                                        format_text(text_buffer, friction_news_text_5, (u32)bufs[0], (u32)bufs[1]);
                                     } else {
-                                        format_text(text_buffer, g_009c577c, (u32)bufs[0], (u32)bufs[1]);
+                                        format_text(text_buffer, friction_news_text_6, (u32)bufs[0], (u32)bufs[1]);
                                     }
                                 }
                             }
@@ -2413,19 +2413,19 @@ void write_friction_news(NewsObject *news, s32 full, CompText *comp_text)
                     }
                     break;
                 case 1:
-                    format_text(text_buffer, g_009c5708, (u32)bufs[0], (u32)bufs[1]);
+                    format_text(text_buffer, friction_news_text_7, (u32)bufs[0], (u32)bufs[1]);
                     break;
                 case 0:
                     if (value_13 == 0) {
-                        format_text(text_buffer, g_009c5678, (u32)bufs[0]);
+                        format_text(text_buffer, friction_news_text_8, (u32)bufs[0]);
                     } else {
                         if (value_13 == 1) {
-                            format_text(text_buffer, g_009c55f0, (u32)bufs[0]);
+                            format_text(text_buffer, friction_news_text_9, (u32)bufs[0]);
                         } else {
                             if (value_13 == 2) {
-                                format_text(text_buffer, g_009c5574, (u32)bufs[0]);
+                                format_text(text_buffer, friction_news_text_10, (u32)bufs[0]);
                             } else {
-                                format_text(text_buffer, g_009c550c, (u32)bufs[0]);
+                                format_text(text_buffer, friction_news_text_11, (u32)bufs[0]);
                             }
                         }
                     }
@@ -2433,11 +2433,11 @@ void write_friction_news(NewsObject *news, s32 full, CompText *comp_text)
                 }
             }
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[value_7], (Club *)t[0], (Club *)t[2], (char *)t[1], 0) != 0) {
-                comp_text->add_replacement((char *)(u32)bufs[0], 2010, (s32)&persons[value_7]);
+            if (matches_person_identity(&persons[person_index_2], (Club *)t[0], (Club *)t[2], (char *)t[1], 0) != 0) {
+                comp_text->add_replacement((char *)(u32)bufs[0], 2010, (s32)&persons[person_index_2]);
             }
         }
-        if (matches_person_identity(&persons[second_person_index], value_9, value_10, value_11, 0) != 0) {
+        if (matches_person_identity(&persons[second_person_index], first_index_2, second_index, common_index, 0) != 0) {
             {
                 comp_text->add_replacement((char *)(u32)bufs[1], 2010, (s32)&persons[second_person_index]);
             }
@@ -2445,35 +2445,35 @@ void write_friction_news(NewsObject *news, s32 full, CompText *comp_text)
         }
     } else {
         s32 person_index = news->get_value(0);
-        Club *value_4 = (Club *)news->get_value(1);
-        Club *value_3 = (Club *)news->get_value(2);
+        Club *first_index = (Club *)news->get_value(1);
+        Club *second_index_2 = (Club *)news->get_value(2);
         char *name_gender = (char *)news->get_value(3);
         s32 value_6 = news->get_value(8);
         s32 friction_kind = news->get_value(9);
         {
             char arguments[400];
-            format_name_by_indexes(value_4, value_3, name_gender, arguments, 400, 5, person_index);
+            format_name_by_indexes(first_index, second_index_2, name_gender, arguments, 400, 5, person_index);
             switch (value_6) {
             default:
                 if (friction_kind != 1 && friction_kind != 2 && friction_kind != 3) {
-                    format_text(text_buffer, g_009c54ec);
+                    format_text(text_buffer, friction_news_text_12);
                     break;
                 }
-                format_text(text_buffer, g_009c54b8, arguments);
+                format_text(text_buffer, friction_news_text_13, arguments);
                 break;
             case 1:
-                format_text(text_buffer, g_009c5480, arguments);
+                format_text(text_buffer, friction_news_text_14, arguments);
                 break;
             case 0:
                 if (!(friction_kind != 0 && friction_kind != 1)) {
-                    format_text(text_buffer, g_009c5408, arguments);
+                    format_text(text_buffer, friction_news_text_15, arguments);
                 } else {
-                    format_text(text_buffer, g_009c5448, arguments);
+                    format_text(text_buffer, friction_news_text_16, arguments);
                 }
                 break;
             }
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[person_index], value_4, value_3, name_gender, 0) != 0) {
+            if (matches_person_identity(&persons[person_index], first_index, second_index_2, name_gender, 0) != 0) {
                 comp_text->add_replacement(arguments, 2010, (s32)&persons[person_index]);
             }
         }
@@ -2528,44 +2528,44 @@ void post_staff_complaint_news(void *person, void *club)
 void write_staff_complaint_news(NewsObject *news, s32 full, CompText *comp_text)
 {
     char *name_table;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     if (full != 0) {
         s32 person_index = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
-        value_4 = (char *)news->get_value(3);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         news->get_value(4);
         s8 has_extra = news->get_value(5);
         {
             char arguments[400];
-            format_name_by_indexes(value_6, value_5, value_4, arguments, 400, 1, person_index);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, arguments, 400, 1, person_index);
             if (has_extra != 0) {
-                format_text(text_buffer, g_009c5b80, arguments);
+                format_text(text_buffer, staff_complaint_news_text_1, arguments);
             } else {
-                format_text(text_buffer, g_009c5b00, arguments);
+                format_text(text_buffer, staff_complaint_news_text_2, arguments);
             }
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[person_index], value_6, value_5, value_4, 0) != 0) {
+            if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index, 0) != 0) {
                 comp_text->add_replacement(arguments, 2010, (s32)&persons[person_index]);
                 return;
             }
         }
     } else {
-        s32 value_9 = news->get_value(0);
-        value_3 = (Club *)news->get_value(1);
-        value_2 = (Club *)news->get_value(2);
+        s32 person_index_2 = news->get_value(0);
+        first_index = (Club *)news->get_value(1);
+        second_index = (Club *)news->get_value(2);
         name_table = (char *)news->get_value(3);
         {
             char arguments_2[400];
-            format_name_by_indexes(value_3, value_2, name_table, arguments_2, 400, 5, value_9);
-            format_text(text_buffer, g_009c5ac8, arguments_2);
+            format_name_by_indexes(first_index, second_index, name_table, arguments_2, 400, 5, person_index_2);
+            format_text(text_buffer, staff_complaint_news_text_3, arguments_2);
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[value_9], value_3, value_2, name_table, 0) != 0) {
-                comp_text->add_replacement(arguments_2, 2010, (s32)&persons[value_9]);
+            if (matches_person_identity(&persons[person_index_2], first_index, second_index, name_table, 0) != 0) {
+                comp_text->add_replacement(arguments_2, 2010, (s32)&persons[person_index_2]);
             }
         }
     }
@@ -2635,41 +2635,41 @@ char *write_staff_unhappiness_news(NewsObject *news, s32 full, CompText *comp_te
     char *result;
     char *result_2;
     char *name_text;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     if (full != 0) {
         s32 person_id = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
-        value_4 = (char *)news->get_value(3);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         news->get_value(4);
         s32 value_8 = news->get_value(5);
         {
             char arguments[400];
-            format_name_by_indexes(value_6, value_5, value_4, arguments, 400, 1, person_id);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, arguments, 400, 1, person_id);
             if (value_8 != 0) {
-                format_text(text_buffer, g_009c5ccc, arguments);
+                format_text(text_buffer, staff_unhappiness_news_text_1, arguments);
             } else {
-                format_text(text_buffer, g_009c5c5c, arguments);
+                format_text(text_buffer, staff_unhappiness_news_text_2, arguments);
             }
             comp_text->set_text(text_buffer);
-            result_2 = (char *)matches_person_identity(&persons[person_id], value_6, value_5, value_4, 0);
+            result_2 = (char *)matches_person_identity(&persons[person_id], first_index_2, second_index_2, common_index, 0);
             if (result_2 != 0) { result_2 = comp_text->add_replacement(arguments, 2010, (s32)&persons[person_id]); } return result_2; }
     }
-    s32 value_9 = news->get_value(0);
-    value_3 = (Club *)news->get_value(1);
-    value_2 = (Club *)news->get_value(2);
+    s32 person_index = news->get_value(0);
+    first_index = (Club *)news->get_value(1);
+    second_index = (Club *)news->get_value(2);
     name_text = (char *)news->get_value(3);
     {
         char arguments_2[400];
-        format_name_by_indexes(value_3, value_2, name_text, arguments_2, 400, 5, value_9);
-        format_text(text_buffer, g_009c5c20, arguments_2);
+        format_name_by_indexes(first_index, second_index, name_text, arguments_2, 400, 5, person_index);
+        format_text(text_buffer, staff_unhappiness_news_text_3, arguments_2);
         comp_text->set_text(text_buffer);
-        result = (char *)matches_person_identity(&persons[value_9], value_3, value_2, name_text, 0);
-        if (result != 0) { result = comp_text->add_replacement(arguments_2, 2010, (s32)&persons[value_9]); } return result; }
+        result = (char *)matches_person_identity(&persons[person_index], first_index, second_index, name_text, 0);
+        if (result != 0) { result = comp_text->add_replacement(arguments_2, 2010, (s32)&persons[person_index]); } return result; }
 }
 
 // fn_005888a0 exact
@@ -2736,70 +2736,70 @@ void write_staff_apology_news(NewsObject *news, s32 full, CompText *comp_text)
 {
     s32 person_offset;
     char *name_gender;
-    Club *value_3;
-    Club *value_4;
-    char *value_5;
-    Club *value_6;
-    Club *value_7;
-    char *value_8;
-    Club *value_9;
-    Club *value_10;
-    char *value_11;
-    Club *value_12;
-    Club *value_13;
+    Club *second_index_2;
+    Club *first_index_3;
+    char *common_index_2;
+    Club *second_index_3;
+    Club *first_index_4;
+    char *common_index_3;
+    Club *second_index_4;
+    Club *first_index;
+    char *common_index;
+    Club *second_index;
+    Club *first_index_2;
     {
         char text[400];
         if (full != 0) {
             s32 person_index = news->get_value(0);
-            value_13 = (Club *)news->get_value(1);
-            value_12 = (Club *)news->get_value(2);
-            value_11 = (char *)news->get_value(3);
+            first_index_2 = (Club *)news->get_value(1);
+            second_index = (Club *)news->get_value(2);
+            common_index = (char *)news->get_value(3);
             s32 second_person_index = news->get_value(4);
-            value_10 = (Club *)news->get_value(5);
-            value_9 = (Club *)news->get_value(6);
-            value_8 = (char *)news->get_value(7);
+            first_index = (Club *)news->get_value(5);
+            second_index_4 = (Club *)news->get_value(6);
+            common_index_3 = (char *)news->get_value(7);
             {
-                format_name_by_indexes(value_10, value_9, value_8, text, 400, 1, second_person_index);
+                format_name_by_indexes(first_index, second_index_4, common_index_3, text, 400, 1, second_person_index);
                 {
                     char arguments[400];
-                    format_name_by_indexes(value_13, value_12, value_11, arguments, 400, 1, person_index);
-                    format_text(text_buffer, g_009c5d8c, arguments, text);
+                    format_name_by_indexes(first_index_2, second_index, common_index, arguments, 400, 1, person_index);
+                    format_text(text_buffer, staff_apology_news_text_1, arguments, text);
                     comp_text->set_text(text_buffer);
-                    s32 value_16 = person_index * 110;
-                    if (matches_person_identity((Person *)(value_16 + (s32)persons), value_13, value_12, value_11, 0) != 0) {
-                        comp_text->add_replacement(arguments, 2010, value_16 + (s32)persons);
+                    s32 person_offset_2 = person_index * 110;
+                    if (matches_person_identity((Person *)(person_offset_2 + (s32)persons), first_index_2, second_index, common_index, 0) != 0) {
+                        comp_text->add_replacement(arguments, 2010, person_offset_2 + (s32)persons);
                     }
                 }
             }
             person_offset = second_person_index * 110;
-            if (matches_person_identity((Person *)(person_offset + (s32)persons), value_10, value_9, value_8, 0) != 0) {
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), first_index, second_index_4, common_index_3, 0) != 0) {
             } else {
                 return;
             }
         } else {
-            s32 value_17 = news->get_value(0);
-            value_7 = (Club *)news->get_value(1);
-            value_6 = (Club *)news->get_value(2);
-            value_5 = (char *)news->get_value(3);
-            s32 value_18 = news->get_value(4);
-            value_4 = (Club *)news->get_value(5);
-            value_3 = (Club *)news->get_value(6);
+            s32 person_index_2 = news->get_value(0);
+            first_index_4 = (Club *)news->get_value(1);
+            second_index_3 = (Club *)news->get_value(2);
+            common_index_2 = (char *)news->get_value(3);
+            s32 person_index_3 = news->get_value(4);
+            first_index_3 = (Club *)news->get_value(5);
+            second_index_2 = (Club *)news->get_value(6);
             name_gender = (char *)news->get_value(7);
             {
-                format_name_by_indexes(value_4, value_3, name_gender, text, 400, 5, value_18);
+                format_name_by_indexes(first_index_3, second_index_2, name_gender, text, 400, 5, person_index_3);
                 {
                     char arguments_2[400];
-                    format_name_by_indexes(value_7, value_6, value_5, arguments_2, 400, 5, value_17);
-                    format_text(text_buffer, g_009c5d28, arguments_2, text);
+                    format_name_by_indexes(first_index_4, second_index_3, common_index_2, arguments_2, 400, 5, person_index_2);
+                    format_text(text_buffer, staff_apology_news_text_2, arguments_2, text);
                     comp_text->set_text(text_buffer);
-                    s32 value_19 = value_17 * 110;
-                    if (matches_person_identity((Person *)(value_19 + (s32)persons), value_7, value_6, value_5, 0) != 0) {
-                        comp_text->add_replacement(arguments_2, 2010, value_19 + (s32)persons);
+                    s32 person_offset_3 = person_index_2 * 110;
+                    if (matches_person_identity((Person *)(person_offset_3 + (s32)persons), first_index_4, second_index_3, common_index_2, 0) != 0) {
+                        comp_text->add_replacement(arguments_2, 2010, person_offset_3 + (s32)persons);
                     }
                 }
             }
-            person_offset = value_18 * 110;
-            if (matches_person_identity((Person *)(person_offset + (s32)persons), value_4, value_3, name_gender, 0) == 0) {
+            person_offset = person_index_3 * 110;
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), first_index_3, second_index_2, name_gender, 0) == 0) {
                 return;
             }
         }
@@ -2872,86 +2872,86 @@ void write_coach_report_news(NewsObject *news, s32 full, CompText *comp_text)
     char arguments[400];
     char arguments_2[400];
     char *name_text;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     s32 person_id = news->get_value(0);
-    value_3 = (Club *)news->get_value(1);
-    value_2 = (Club *)news->get_value(2);
+    first_index = (Club *)news->get_value(1);
+    second_index = (Club *)news->get_value(2);
     name_text = (char *)news->get_value(3);
-    s32 value_8 = news->get_value(4);
-    value_6 = (Club *)news->get_value(5);
-    value_5 = (Club *)news->get_value(6);
-    value_4 = (char *)news->get_value(7);
+    s32 person_index = news->get_value(4);
+    first_index_2 = (Club *)news->get_value(5);
+    second_index_2 = (Club *)news->get_value(6);
+    common_index = (char *)news->get_value(7);
     u32 value_9 = news->get_value(8);
     s32 value_10 = news->get_value(9);
     if (full != 0) {
         {
-            format_name_by_indexes(value_6, value_5, value_4, arguments_2, 400, 1, value_8);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, arguments_2, 400, 1, person_index);
             {
-                format_name_by_indexes(value_3, value_2, name_text, arguments, 400, 1, person_id);
+                format_name_by_indexes(first_index, second_index, name_text, arguments, 400, 1, person_id);
                 if (value_10 != 999) {
                     switch ((s32)value_9) {
                     case 0:
-                        format_text(text_buffer, g_009c6454, 100, arguments_2, arguments);
+                        format_text(text_buffer, coach_report_news_text_1, 100, arguments_2, arguments);
                         break;
                     case 1:
-                        format_text(text_buffer, g_009c63b0, 100, arguments_2, arguments);
+                        format_text(text_buffer, coach_report_news_text_2, 100, arguments_2, arguments);
                         break;
                     case 2:
-                        format_text(text_buffer, g_009c62e0, 100, arguments_2, arguments);
+                        format_text(text_buffer, coach_report_news_text_3, 100, arguments_2, arguments);
                         break;
                     case 3:
-                        format_text(text_buffer, g_009c6234, 100, arguments_2, arguments);
+                        format_text(text_buffer, coach_report_news_text_4, 100, arguments_2, arguments);
                         break;
                     case 4:
-                        format_text(text_buffer, g_009c6154, 100, arguments_2, arguments);
+                        format_text(text_buffer, coach_report_news_text_5, 100, arguments_2, arguments);
                         break;
                     default:
-                        format_text(text_buffer, g_009c60d4, 100, arguments_2, arguments);
+                        format_text(text_buffer, coach_report_news_text_6, 100, arguments_2, arguments);
                         break;
                     }
                 } else {
                     switch ((s32)value_9) {
                     default:
-                        format_text(text_buffer, g_009c601c, arguments_2, arguments);
+                        format_text(text_buffer, coach_report_news_text_7, arguments_2, arguments);
                         break;
                     case 1:
-                        format_text(text_buffer, g_009c5f64, 100, arguments, arguments_2);
+                        format_text(text_buffer, coach_report_news_text_8, 100, arguments, arguments_2);
                         break;
                     case 0:
-                        format_text(text_buffer, g_009c5ea8, 100, arguments_2, arguments);
+                        format_text(text_buffer, coach_report_news_text_9, 100, arguments_2, arguments);
                         break;
                     }
                 }
                 comp_text->set_text(text_buffer);
-                if (matches_person_identity(&persons[person_id], value_3, value_2, name_text, 0) != 0) {
+                if (matches_person_identity(&persons[person_id], first_index, second_index, name_text, 0) != 0) {
                     comp_text->add_replacement(arguments, 2010, (s32)&persons[person_id]);
                 }
             }
-            if (matches_person_identity(&persons[value_8], value_6, value_5, value_4, 0) != 0) {
-                comp_text->add_replacement(arguments_2, 2010, (s32)&persons[value_8]);
+            if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index, 0) != 0) {
+                comp_text->add_replacement(arguments_2, 2010, (s32)&persons[person_index]);
                 return;
             }
         }
     } else {
         if (odd(value_9 + person_id) == 0) {
             {
-                format_name_by_indexes(value_6, value_5, value_4, arguments_2, 400, 5, value_8);
-                format_text(text_buffer, g_009c5e70, arguments_2);
+                format_name_by_indexes(first_index_2, second_index_2, common_index, arguments_2, 400, 5, person_index);
+                format_text(text_buffer, coach_report_news_text_10, arguments_2);
                 comp_text->set_text(text_buffer);
-                if (matches_person_identity(&persons[value_8], value_6, value_5, value_4, 0) != 0) {
-                    comp_text->add_replacement(arguments_2, 2010, (s32)&persons[value_8]);
+                if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index, 0) != 0) {
+                    comp_text->add_replacement(arguments_2, 2010, (s32)&persons[person_index]);
                 }
             }
         } else {
             {
-                format_name_by_indexes(value_3, value_2, name_text, arguments, 400, 5, person_id);
-                format_text(text_buffer, g_009c5e44, arguments);
+                format_name_by_indexes(first_index, second_index, name_text, arguments, 400, 5, person_id);
+                format_text(text_buffer, coach_report_news_text_11, arguments);
                 comp_text->set_text(text_buffer);
-                if (matches_person_identity(&persons[person_id], value_3, value_2, name_text, 0) != 0) {
+                if (matches_person_identity(&persons[person_id], first_index, second_index, name_text, 0) != 0) {
                     comp_text->add_replacement(arguments, 2010, (s32)&persons[person_id]);
                 }
             }

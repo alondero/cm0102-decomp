@@ -99,7 +99,7 @@ MonthAward *OldInternationalAwards::create_international_awards(char *save_file)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_00a6a2e0, 0, 0, file_name, file_type);
+            split_path(international_awards_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 98);
             result = (MonthAward *)show_message(error_title, message_text, 0);
             left_button_down = 0;

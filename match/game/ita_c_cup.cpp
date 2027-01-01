@@ -139,15 +139,15 @@ Row65_71 *ItaCCup::get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s3
             return 0;
         }
         set_round_date((s32)rounds, 0, 12, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 19, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 22, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 26, 7, 0, 6, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 29, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage == 15) {
@@ -828,17 +828,17 @@ void ItaCCup::rank_entrants()
         pointer = (s16 *)(rounds + previous_round * 104 + 26);
         s32 count_4 = previous_round + 1;
         do {
-            s32 value_5 = previous_round;
+            s32 previous_round_2 = previous_round;
             if (previous_round == *(s16 *)&frame.value - 1) {
                 s16 count_5 = 0;
-                value_5 = previous_round;
+                previous_round_2 = previous_round;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)teams)[count++], position);
                         next_position++;
                         count_5++;
                     } while (count_5 < *pointer);
-                    value_5 = previous_round;
+                    previous_round_2 = previous_round;
                     position = next_position;
                 } else {
                     position = next_position;
@@ -854,11 +854,11 @@ void ItaCCup::rank_entrants()
                     next_position++;
                     count_6++;
                 } while (count_6 < *pointer);
-                value_5 = previous_round;
+                previous_round_2 = previous_round;
             } else {
                 next_position = position;
             }
-            previous_round = value_5 - 1;
+            previous_round = previous_round_2 - 1;
             pointer -= 52;
             count_4--;
         } while (count_4 != 0);

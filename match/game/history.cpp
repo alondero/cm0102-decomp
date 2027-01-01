@@ -121,15 +121,15 @@ void draw_history_page()
     s32 page_value_6;
     s16 result_3;
     s32 top;
-    s32 left_2;
+    s32 text_left;
     s16 colour;
     s32 bottom;
     s32 j;
-    s16 result_4;
+    s16 area;
     s32 entry_cursor;
     s16 pixel_colour;
-    s32 left_3;
-    char *result_5;
+    s32 label_left;
+    char *text_2;
     s16 light_grey_colour_2;
     s16 black_colour_2;
     s32 style;
@@ -138,7 +138,7 @@ void draw_history_page()
     s32 item_index;
     s32 page_value_9;
     s32 value_8;
-    s32 value_9;
+    s32 item_index_2;
     char *file_part;
     s16 yellow_colour_2;
     s32 bottom_2;
@@ -188,35 +188,35 @@ void draw_history_page()
         bottom_2 = ((T *)&screens)->get_page_value(21) + top + 2;
         screens.draw_label(left, top, ((T *)&screens)->get_page_value(20) + page_value_3 + 12, bottom_2, 97, colour, 1, 2, yellow_colour_2, empty_text, 1);
         value_8 = -1;
-        value_9 = item_index;
-        if ((item_index <= -1 || does_file_exist(build_file_path((char *)((T *)&screens)->get_page_value(19), file_part = (char *)(page_value_9 + item_index * 260))) != 0) && value_9 != value_8) {
+        item_index_2 = item_index;
+        if ((item_index <= -1 || does_file_exist(build_file_path((char *)((T *)&screens)->get_page_value(19), file_part = (char *)(page_value_9 + item_index * 260))) != 0) && item_index_2 != value_8) {
             page_value_8 = (char *)(page_value_9 + item_index * 260);
         } else {
             page_value_8 = (char *)((T *)&screens)->get_page_value(7);
         }
-        result_5 = build_file_path((char *)((T *)&screens)->get_page_value(19), page_value_8);
+        text_2 = build_file_path((char *)((T *)&screens)->get_page_value(19), page_value_8);
         light_grey_colour_2 = light_grey_colour;
         black_colour_2 = black_colour;
         style = ((T *)&screens)->get_page_value(21) + top + 2;
         page_value_7 = ((T *)&screens)->get_page_value(20);
-        result_3 = ((Display *)page_displays[current_page].display)->draw_text_box(1024, page_value_3 + 12, top + 2, page_value_7 + page_value_3 + 12, style, 0, 0, 1, black_colour_2, black_colour_2, 12, 2, light_grey_colour_2, result_5, 1, 0, 0, -1);
+        result_3 = ((Display *)page_displays[current_page].display)->draw_text_box(1024, page_value_3 + 12, top + 2, page_value_7 + page_value_3 + 12, style, 0, 0, 1, black_colour_2, black_colour_2, 12, 2, light_grey_colour_2, text_2, 1, 0, 0, -1);
         if (((T *)&screens)->get_page_value(3) > 1) {
-            left_3 = page_value_6 + page_value_3;
-            screens.draw_label(left_3, top, right, top + 34, 50, colour, 12, 3, yellow_colour, (char *)(pointer + 2), 1);
+            label_left = page_value_6 + page_value_3;
+            screens.draw_label(label_left, top, right, top + 34, 50, colour, 12, 3, yellow_colour, (char *)(pointer + 2), 1);
             pixel_colour = make_pixel_colour(0, -128, -1, 0);
-            result_4 = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x200030, pixel_colour, screens.draw_button(left_3 + 5, top + 5, left_3 + 20, top + 25, 32, black_colour, 12, 2, yellow_colour, empty_text, 0, 0));
+            area = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x200030, pixel_colour, screens.draw_button(label_left + 5, top + 5, label_left + 20, top + 25, 32, black_colour, 12, 2, yellow_colour, empty_text, 0, 0));
             entry_cursor = page_value_5;
             for (j = 0; j < ((T *)&screens)->get_page_value(3); j++) {
-                ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 144, pixel_colour, yellow_colour, 1, 1, black_colour, (char *)(entry_cursor + 8), 0, 2, j, result_4);
+                ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 144, pixel_colour, yellow_colour, 1, 1, black_colour, (char *)(entry_cursor + 8), 0, 2, j, area);
                 entry_cursor += 108;
             }
             top += 44;
         }
         bottom = page_value - 50;
-        left_2 = page_value_3 + page_value_6;
-        ((T *)page_displays[current_page].display)->draw_text(left_2, top, right, bottom, 1, 0, 15, 0, 8, colour, -1);
-        ((T *)page_displays[current_page].display)->draw_text(left_2, top, right, bottom, 1, 0, 15, 0, 98, colour, -1);
-        result = ((T *)page_displays[current_page].display)->draw_text(left_2 + 10, top + 10, right, page_value - 60, 1, 0, 15, 0, 1, grey_colour, -1);
+        text_left = page_value_3 + page_value_6;
+        ((T *)page_displays[current_page].display)->draw_text(text_left, top, right, bottom, 1, 0, 15, 0, 8, colour, -1);
+        ((T *)page_displays[current_page].display)->draw_text(text_left, top, right, bottom, 1, 0, 15, 0, 98, colour, -1);
+        result = ((T *)page_displays[current_page].display)->draw_text(text_left + 10, top + 10, right, page_value - 60, 1, 0, 15, 0, 1, grey_colour, -1);
         screens.set_page_value(9, result, 0);
         screens.set_page_value(10, result_3, 0);
         count = 0;
@@ -302,7 +302,7 @@ s32 respond_history_input(s16 widget)
         if (widget == -1) {
             return 0;
         }
-        s32 row_record = (s32)&page_displays[current_page].display[widget];
+        s32 row_record = page_displays[current_page].display + widget * 396;
         s32 row_kind = *(s32 *)(row_record + 0xba966);
         switch ((s16)row_kind != 0 ? (s16)row_kind : fallback_widget_id) {
         default:
@@ -378,21 +378,21 @@ u32 load_history_file(char *name, s32 keep_first_section)
     s32 char_index;
     s32 value_6;
     s32 line_block;
-    s32 value_8;
+    s32 picture_index_2;
     s32 grown_block;
     s32 current_history_file_4;
     s32 current_history_file_5;
     s32 current_history_file_6;
     s8 *count;
     s32 count_2;
-    s32 *pointer_3;
+    s32 *section;
     s32 count_3;
     s32 next_char;
     s32 current_history_file_7;
     section_index = -1;
     kind = 0;
     if (screens.get_page_value(7) == 0) {
-        screens.set_page_value(7, (u32)g_009cec74, 0);
+        screens.set_page_value(7, (u32)load_history_file_text_1, 0);
     }
     file = open_file(build_file_path((char *)screens.get_page_value(19), name), text_read_mode);
     if (file == 0) {
@@ -400,7 +400,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
         return 0;
     }
     value = -1;
-    value_8 = -1;
+    picture_index_2 = -1;
     if ((s8)(file[12] & 16) == 0) {
         picture_index = 0;
         pictures = 0;
@@ -415,7 +415,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
             if (current_history_file_5 != -1) {
                 if (current_history_file_5 == 123) {
                     fn_009470b8(file, string_format, frame.text);
-                    if (string_length_checked(frame.text, g_009cec6c) == 0) {
+                    if (string_length_checked(frame.text, load_history_file_text_2) == 0) {
                         current_history_file_7 = current_history_file;
                         do {
                             if (current_history_file_7 != -1) {
@@ -450,18 +450,18 @@ u32 load_history_file(char *name, s32 keep_first_section)
                         }
                         *(s8 *)((u32)history_file_name + count_3) = 0;
                         screens.set_page_value(1, (u32)history_file_name, 1);
-                    } else if (string_length_checked(frame.text, g_009cec60) == 0) {
+                    } else if (string_length_checked(frame.text, load_history_file_text_3) == 0) {
                         section_index++;
-                        value_8 = -1;
+                        picture_index_2 = -1;
                         sections = fn_00945667(sections, section_index * 108 + 108);
                         if (sections == 0) {
                             REPORT_ERROR(history_source, 559);
                             return 0;
                         }
-                        pointer_3 = (s32 *)(sections + section_index * 108);
+                        section = (s32 *)(sections + section_index * 108);
                         count_2 = 0;
-                        *pointer_3 = 0;
-                        pointer_3[1] = 0;
+                        *section = 0;
+                        section[1] = 0;
                         while (1) {
                             value = section_index;
                             if (current_history_file_5 != -1) {
@@ -472,10 +472,10 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                     current_history_file_5 = here::fn_009469e0((s32)file);
                                 }
                                 if (current_history_file_5 != 125 && current_history_file_5 != -1) {
-                                    *(s8 *)((s32)pointer_3 + count_2 + 8) = current_history_file_5;
+                                    *(s8 *)((s32)section + count_2 + 8) = current_history_file_5;
                                     count_2++;
                                 } else {
-                                    *(s8 *)((s32)pointer_3 + count_2 + 8) = 0;
+                                    *(s8 *)((s32)section + count_2 + 8) = 0;
                                 }
                                 if (current_history_file_5 == 125) {
                                     value = section_index;
@@ -485,7 +485,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                 break;
                             }
                         }
-                    } else if (string_length_checked(frame.text, g_009cec58) == 0) {
+                    } else if (string_length_checked(frame.text, load_history_file_text_4) == 0) {
                         current_history_file_6 = current_history_file;
                         count = (s8 *)frame.text;
                         do {
@@ -516,7 +516,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                             return 0;
                         }
                         strcpy((char *)(pictures + picture_index * 260), frame.text);
-                        value_8 = picture_index;
+                        picture_index_2 = picture_index;
                         picture_index = picture_count;
                     } else {
                         do {
@@ -552,7 +552,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                 *pointer = grown_block;
                                 char_index = 0;
                                 *(s32 *)(grown_block + pointer[1] * 8) = 0;
-                                *(s32 *)(*pointer + pointer[1] * 8 + 4) = value_8;
+                                *(s32 *)(*pointer + pointer[1] * 8 + 4) = picture_index_2;
                                 while (1) {
                                     value_6 = char_index + 1;
                                     line_block = fn_00945667(*(s32 *)(*pointer + pointer[1] * 8), value_6);
@@ -682,7 +682,7 @@ s32 get_history_category(s32 name)
                 }
                 if (current_history_file_2 != -1 && current_history_file_2 == 123) {
                     fn_009470b8(file, string_format, text);
-                    if (string_length_checked(text, g_009cec8c) == 0 || string_length_checked(text, g_009cec80) == 0) {
+                    if (string_length_checked(text, get_history_category_text_1) == 0 || string_length_checked(text, get_history_category_text_2) == 0) {
                         s32 current_history_file_3 = current_history_file;
                         do {
                             if (current_history_file_3 != -1) {
@@ -759,7 +759,7 @@ char *get_history_title(s32 name)
                 }
                 if (current_history_file_2 != -1 && current_history_file_2 == 123) {
                     fn_009470b8(file, string_format, text);
-                    if (string_length_checked(text, g_009cec6c) == 0) {
+                    if (string_length_checked(text, load_history_file_text_2) == 0) {
                         s32 current_history_file_3 = current_history_file;
                         do {
                             if (current_history_file_3 != -1) {
@@ -832,12 +832,12 @@ void verify_history_files()
     strcpy(frame.text, result);
     while (1) {
         s32 count_2 = 0;
-        fn_00945b13(frame.first, 0, frame.text, asterisk_text, g_009cedb0);
+        fn_00945b13(frame.first, 0, frame.text, asterisk_text, verify_history_files_text_1);
         if (find_first_matching_file(frame.first, (FileSearch *)(u32)frame.search, 0) == 0) {
             s32 first_2 = 1;
             do {
                 if ((s8)history_kind == 2) {
-                    format_text(text_buffer, g_009ced98);
+                    format_text(text_buffer, verify_history_files_text_2);
                     screens.send_message_packet(text_buffer, first_2, second, -1);
                     strcpy(frame.first, &frame.search[16]);
                     s32 count = strlen(frame.first) - 1;
@@ -861,7 +861,7 @@ void verify_history_files()
                             }
                         }
                         if (k >= club_count) {
-                            print_to_text(text_buffer, g_009ced58, &frame.search[16]);
+                            print_to_text(text_buffer, verify_history_files_text_3, &frame.search[16]);
                             show_message(error_title, text_buffer, 0);
                         }
                         break;
@@ -874,7 +874,7 @@ void verify_history_files()
                             }
                         }
                         if (j >= competition_count_2) {
-                            print_to_text(text_buffer, g_009ced18, &frame.search[16]);
+                            print_to_text(text_buffer, verify_history_files_text_4, &frame.search[16]);
                             show_message(error_title, text_buffer, 0);
                         }
                         break;
@@ -899,12 +899,12 @@ void verify_history_files()
                             }
                         }
                         if (i >= person_count) {
-                            print_to_text(text_buffer, g_009cecd0, &frame.search[16]);
+                            print_to_text(text_buffer, verify_history_files_text_5, &frame.search[16]);
                             show_message(error_title, text_buffer, 0);
                         }
                         break;
                     default:
-                        print_to_text(text_buffer, g_009cec94, &frame.search[16]);
+                        print_to_text(text_buffer, verify_history_files_text_6, &frame.search[16]);
                         show_message(error_title, text_buffer, 0);
                         break;
                     }
@@ -977,10 +977,10 @@ void draw_history_index()
     char *history_title_2;
     s32 category;
     s32 count;
-    char *result_2;
+    char *history_path;
     fn_004568f0_005a53c0 values[10];
-    result_2 = build_file_path(history_folder_name, empty_text);
-    strcpy(frame.text, result_2);
+    history_path = build_file_path(history_folder_name, empty_text);
+    strcpy(frame.text, history_path);
     category = screens.get_page_value(0);
     rows = 1;
     entries = (char *)screens.get_page_value(1);
@@ -995,10 +995,10 @@ void draw_history_index()
     format_text((char *)((u8 *)&values + 216), competitions_label);
     *(s32 *)((u8 *)&values + 416) = 1;
     *(s32 *)((u8 *)&values + 420) = 2;
-    format_text((char *)((u8 *)&values + 428), g_009cedcc);
+    format_text((char *)((u8 *)&values + 428), history_index_text_1);
     *(s32 *)((u8 *)&values + 628) = 1;
     *(s32 *)((u8 *)&values + 632) = 3;
-    format_text((char *)((u8 *)&values + 640), g_009cedc4);
+    format_text((char *)((u8 *)&values + 640), history_index_text_2);
     *(s32 *)((u8 *)&values + 840) = 1;
     *(s32 *)((u8 *)&values + 844) = 0;
     format_text((char *)((u8 *)&values + 852), players_tab_label);
@@ -1015,7 +1015,7 @@ void draw_history_index()
             REPORT_ERROR(history_source, 1235);
             return;
         }
-        fn_00945b13(frame.name, 0, frame.text, asterisk_text, g_009cedb0);
+        fn_00945b13(frame.name, 0, frame.text, asterisk_text, verify_history_files_text_1);
         if (find_first_matching_file(frame.name, (FileSearch *)(u32)frame.search, 0) == 0) {
             title_text_2 = entries + 260;
             do {

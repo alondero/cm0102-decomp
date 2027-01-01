@@ -81,7 +81,7 @@ void RbNorwayCup::get_norway_cup_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_norway_cup_source, 164);
         return;
     }
-    format_text(out, g_00a79be4);
+    format_text(out, get_norway_cup_name_text_1);
 }
 
 // fn_007e1120 exact
@@ -97,11 +97,11 @@ s32 RbNorwayCup::is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s
 }
 
 // fn_007e1150 exact
-RbArgentina *RbArgentina::construct_norway_league_rules(League *input)
+RbArgentina *RbArgentina::construct_norway_league_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ed54;
+    self->field_0 = construct_norway_league_rules_text_1;
     self->field_4 = 0;
     self->field_5 = 0x15;
     self->field_6 = 0xa;

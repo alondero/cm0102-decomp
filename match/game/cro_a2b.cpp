@@ -11,8 +11,8 @@ s8 League::update_for_date_cro_a2b(Date *date, NewsObject2 *news)
     if (this->is_finished != 0 && this->stage == 0 && news != 0 && this->field_e6 != 0) {
         this->field_4c = 0;
         for (s16 i = 0; i < this->team_count - 1; i++) {
-            Block51 *entry_address = (Block51 *)&this->table_entries[i];
-            if (entry_address->field_19 == entry_address->field_54 && (entry_address->field_37 != 3 || entry_address->field_72 != 3)) {
+            s32 entry_address = (s32)&this->table_entries[i];
+            if (*(s16 *)(entry_address + 25) == *(s16 *)(entry_address + 84) && (*(s8 *)(entry_address + 55) != 3 || *(s8 *)(entry_address + 114) != 3)) {
                 this->stage = (char *)1;
                 this->child_stages = (char *)allocate(4);
                 ((V28_0 *)this)->call();
@@ -136,65 +136,65 @@ ScheduledRound2 *CroA2b::get_round_schedule(s8 stage, s32 out_team_count, s32 ou
             return 0;
         }
         set_round_date((s32)rounds, 0, 24, 6, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 31, 6, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 28, 7, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 7, 8, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 11, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 4, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 18, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 5, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 6, 25, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 6, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 6, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 7, 2, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 7, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 8, 12, 9, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 8, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 8, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 9, 16, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 9, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 9, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 10, 23, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 10, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 10, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 11, 30, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 11, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 11, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 12, 6, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 12, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 12, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 13, 20, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 13, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 13, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 14, 27, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 14, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 14, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 15, 4, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 15, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 15, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 16, 11, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 16, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 16, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 17, 19, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 17, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 17, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 18, 29, 1, 1, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 18, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 19, 26, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 19, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 19, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 20, 4, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 20, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 20, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 21, 11, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 21, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 21, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 22, 18, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 22, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 22, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 23, 25, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 23, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 23, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 24, 1, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 24, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 24, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 25, 8, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 25, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 25, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 26, 15, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 26, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 26, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 27, 22, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 27, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 27, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 28, 29, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 28, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 28, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 29, 6, 4, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 29, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 29, 0, -1, -1, -1, 0);
         return rounds;
     }
     value = 0;
@@ -407,26 +407,26 @@ void CroA2b::create_relegation_playoff()
     s8 tie_count;
     s16 place;
     s32 row_offset;
-    Block40 *row_address;
+    s32 row_address;
     s32 table_base;
-    s32 value_6;
-    s32 value_7;
+    s32 place_offset;
+    s32 table_2;
     place = 0;
     next_entry = 0;
     if (self->team_count > 0) {
         entry_count = 0;
         do {
             if (place < self->team_count - 1) {
-                value_7 = self->table;
-                value_6 = place * 59;
-                if (*(s16 *)(value_7 + value_6 + 25) == *(s16 *)(value_7 + value_6 + 84) && *(s8 *)(value_7 + value_6 + 55) != 3 && *(s8 *)(value_7 + value_6 + 114) != 3) {
-                    *(s32 *)((u32)*(u8 (*)[64])(s32)&whole_frame[3] + entry_count * 4) = *(s32 *)(value_7 + value_6);
-                    *(s32 *)((u32)*(u8 (*)[64])(s32)&whole_frame[3] + (s16)(next_entry + 1) * 4) = *(s32 *)(place * 59 + value_7 + 59);
+                table_2 = self->table;
+                place_offset = place * 59;
+                if (*(s16 *)(table_2 + place_offset + 25) == *(s16 *)(table_2 + place_offset + 84) && *(s8 *)(table_2 + place_offset + 55) != 3 && *(s8 *)(table_2 + place_offset + 114) != 3) {
+                    *(s32 *)((u32)*(u8 (*)[64])(s32)&whole_frame[3] + entry_count * 4) = *(s32 *)(table_2 + place_offset);
+                    *(s32 *)((u32)*(u8 (*)[64])(s32)&whole_frame[3] + (s16)(next_entry + 1) * 4) = *(s32 *)(place * 59 + table_2 + 59);
                     entry_count = next_entry + 2;
-                    *(s8 *)(value_7 + value_6 + 58) = place + 2;
-                    *(s8 *)(value_6 + self->table + 116) = place++ + 1;
-                    *(s8 *)(value_6 + self->table + 55) = 1;
-                    *(s8 *)(value_6 + self->table + 114) = 1;
+                    *(s8 *)(table_2 + place_offset + 58) = place + 2;
+                    *(s8 *)(place_offset + self->table + 116) = place++ + 1;
+                    *(s8 *)(place_offset + self->table + 55) = 1;
+                    *(s8 *)(place_offset + self->table + 114) = 1;
                     next_entry = entry_count;
                     place++;
                     continue;
@@ -435,9 +435,9 @@ void CroA2b::create_relegation_playoff()
             if (place > 0) {
                 row_offset = place * 59;
                 table_base = self->table;
-                row_address = (Block40 *)(row_offset + table_base);
-                if (*(s16 *)(row_offset + table_base + 25) == *(s16 *)((s32)row_address - 34)) {
-                    row_address->field_3a = place + 1;
+                row_address = row_offset + table_base;
+                if (*(s16 *)(row_offset + table_base + 25) == *(s16 *)(row_address - 34)) {
+                    *(s8 *)(row_address + 58) = place + 1;
                     *(s8 *)(row_offset + self->table + 57) = *(s8 *)(row_offset + self->table + 58);
                 }
             }

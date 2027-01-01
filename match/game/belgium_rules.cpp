@@ -70,7 +70,7 @@ TransferWindowDate *BelgiumRules::create_transfer_windows()
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_00989e34, 0, 0, file_name, file_type);
+            split_path(belgium_rules_create_transfer_windows_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x53u);
             result = (TransferWindowDate *)show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -250,20 +250,20 @@ void AsiaClubChamp::describe_window_news(NewsObject *news, s32 is_board, CompTex
                 {
                     char out_2[100];
                     get_nation_adjective(&nations[nation_index], out_2, 100, 2);
-                    format_text(text_buffer, g_0098a0c4, 100, 100, 100, 100, out_2, out_2);
+                    format_text(text_buffer, window_news_text_1, 100, 100, 100, 100, out_2, out_2);
                 }
             } else if (window_status == 1) {
                 {
                     char out_3[100];
                     get_nation_adjective(&nations[nation_index], out_3, 100, 2);
-                    format_text(text_buffer, g_0098a070, 100, 100, out_3);
+                    format_text(text_buffer, window_news_text_2, 100, 100, out_3);
                 }
             } else {
                 if (window_status == 2) {
                     {
                         char out_4[100];
                         get_nation_adjective(&nations[nation_index], out_4, 100, 2);
-                        format_text(text_buffer, g_0098a020, 100, 100, out_4);
+                        format_text(text_buffer, window_news_text_3, 100, 100, out_4);
                     }
                 }
             }
@@ -273,21 +273,21 @@ void AsiaClubChamp::describe_window_news(NewsObject *news, s32 is_board, CompTex
                     {
                         char out_5[100];
                         get_nation_adjective(&nations[nation_index], out_5, 100, 14);
-                        format_text(text_buffer, g_00989fc8, 100, 100, out_5);
+                        format_text(text_buffer, window_news_text_4, 100, 100, out_5);
                     }
                 } else {
                     if (window_status == 1) {
                         {
                             char out_6[100];
                             get_nation_adjective(&nations[nation_index], out_6, 100, 2);
-                            format_text(text_buffer, g_00989f70, 100, 100, out_6);
+                            format_text(text_buffer, window_news_text_5, 100, 100, out_6);
                         }
                     } else {
                         if (window_status == 2) {
                             {
                                 char out_7[100];
                                 get_nation_adjective(&nations[nation_index], out_7, 100, 2);
-                                format_text(text_buffer, g_00989f20, 100, 100, out_7);
+                                format_text(text_buffer, window_news_text_6, 100, 100, out_7);
                             }
                         }
                     }
@@ -300,7 +300,7 @@ void AsiaClubChamp::describe_window_news(NewsObject *news, s32 is_board, CompTex
                     {
                         char out_8[100];
                         get_nation_adjective(&nations[nation_index], out_8, 100, 14);
-                        format_text(text_buffer, g_00989ec4, 100, 100, out_8);
+                        format_text(text_buffer, window_news_text_7, 100, 100, out_8);
                     }
                 } else {
                     if (window_status == 1) {

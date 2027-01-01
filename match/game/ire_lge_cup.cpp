@@ -215,11 +215,11 @@ Row65_134 *IreLgeCup::get_round_schedule(s8 stage, s32 count_out, s32 extra_out,
             return 0;
         }
         set_round_date((s32)rounds, 0, 20, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 24, 8, 0, 6, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 27, 8, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage == 7) {
@@ -612,7 +612,7 @@ u32 League::collect_cup_entrants()
     s32 placed;
     s32 entrant_count_3;
     s16 entry_total;
-    s32 value_3;
+    s32 entry_total_2;
     s32 slot_index;
     s16 count_2;
     s32 listed_club;
@@ -642,8 +642,8 @@ u32 League::collect_cup_entrants()
         return 0;
     }
     club_2 = clubs;
-    value_3 = 0;
-    for (index = 0; index < club_count; entry_total = value_3, club_2++, index++) {
+    entry_total_2 = 0;
+    for (index = 0; index < club_count; entry_total = entry_total_2, club_2++, index++) {
         nation = club_2->nation;
         if (nation != 0 && nation->id == REPUBLIC_OF_IRELAND) {
             reserve_division = club_2->reserve_division;
@@ -679,15 +679,15 @@ u32 League::collect_cup_entrants()
                             }
                             count_4++;
                         } while (count_4 < end_slot);
-                        slot_index = value_3;
+                        slot_index = entry_total_2;
                     }
                     continue;
                 }
             }
             if (club_2->division != 0 && (s16)slot_index < 100) {
-                value_3 = slot_index + 1;
+                entry_total_2 = slot_index + 1;
                 frame.values[(s16)slot_index] = (s32)club_2;
-                slot_index = value_3;
+                slot_index = entry_total_2;
             }
         }
     }
@@ -895,17 +895,17 @@ void IreLgeCup::rank_entrants()
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         s32 count_4 = round_index + 1;
         do {
-            s32 value_5 = round_index;
+            s32 round_index_2 = round_index;
             if (round_index == *(s16 *)&frame.value - 1) {
                 s16 count_5 = 0;
-                value_5 = round_index;
+                round_index_2 = round_index;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)teams)[count++], position);
                         next_position++;
                         count_5++;
                     } while (count_5 < *pointer);
-                    value_5 = round_index;
+                    round_index_2 = round_index;
                     position = next_position;
                 } else {
                     position = next_position;
@@ -921,28 +921,28 @@ void IreLgeCup::rank_entrants()
                     next_position++;
                     count_6++;
                 } while (count_6 < *pointer);
-                value_5 = round_index;
+                round_index_2 = round_index;
             } else {
                 next_position = position;
             }
-            round_index = value_5 - 1;
+            round_index = round_index_2 - 1;
             pointer -= 52;
             count_4--;
         } while (count_4 != 0);
         count_2 = count;
     }
-    s32 value_6 = count_2;
-    if (value_6 < this->entrant_count) {
+    s32 count_8 = count_2;
+    if (count_8 < this->entrant_count) {
         u8 count_7 = next_position;
         do {
-            this->statistics->add_club_result((Club *)((s32 *)teams)[value_6], next_position);
+            this->statistics->add_club_result((Club *)((s32 *)teams)[count_8], next_position);
             count_7++;
             if (count_7 == next_position + 8) {
                 next_position = count_7;
             }
             count_2++;
-            value_6 = count_2;
-        } while (value_6 < this->entrant_count);
+            count_8 = count_2;
+        } while (count_8 < this->entrant_count);
     }
     free_memory(rounds);
     free_memory(teams);

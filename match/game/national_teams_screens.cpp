@@ -112,7 +112,7 @@ void draw_squad_change_screen()
     person = (Person *)screens.get_page_value(0);
     *(s8 *)&layout[10] = screens.get_page_value(1);
     *(s32 *)&layout[6] = screens.get_page_value(2);
-    human = (s32)page_managers[current_page].field_0;
+    human = page_managers[current_page].field_0;
     if (human == 0) {
         REPORT_ERROR(national_teams_screens_source, 103);
         return;
@@ -156,30 +156,30 @@ void draw_squad_change_screen()
         if (current_type != -1 && is_adding != 0) {
             {
                 competition_manager->format_squad_name(squad_type, *(s8 *)((s32)competition_manager->nation_squad_flags + team->nation->id) != 0, squad_name, 100, 0);
-                format_text(text_buffer, g_00a64564, team->short_name_gender, team->short_name_gender, squad_name);
+                format_text(text_buffer, squad_change_screen_text_1, team->short_name_gender, team->short_name_gender, squad_name);
                 screens.draw_heading(text_buffer, 1);
                 format_person_name(person, person_name, 300, 1);
                 competition_manager->format_squad_name(*(s32 *)&layout[2], *(s8 *)((s32)competition_manager->nation_squad_flags + team->nation->id) != 0, old_squad_name, 100, 1);
                 competition_manager->format_squad_name(squad_type, *(s8 *)((s32)competition_manager->nation_squad_flags + team->nation->id) != 0, squad_name, 100, 1);
-                format_text(text_buffer, g_00a644e8, person_name, old_squad_name, squad_name);
+                format_text(text_buffer, squad_change_screen_text_2, person_name, old_squad_name, squad_name);
             }
         } else if (current_type == -1 && is_adding != 0) {
             {
                 competition_manager->format_squad_name(squad_type, *(s8 *)((s32)competition_manager->nation_squad_flags + team->nation->id) != 0, squad_name, 100, 0);
-                format_text(text_buffer, g_00a644b4, squad_name);
+                format_text(text_buffer, squad_change_screen_text_3, squad_name);
                 screens.draw_heading(text_buffer, 1);
                 format_person_name(person, person_name, 300, 1);
                 competition_manager->format_squad_name(squad_type, *(s8 *)((s32)competition_manager->nation_squad_flags + team->nation->id) != 0, squad_name, 100, 1);
-                format_text(text_buffer, g_00a64460, person_name, squad_name);
+                format_text(text_buffer, squad_change_screen_text_4, person_name, squad_name);
             }
         } else {
             {
                 competition_manager->format_squad_name(squad_type, *(s8 *)((s32)competition_manager->nation_squad_flags + team->nation->id) != 0, squad_name, 100, 0);
-                format_text(text_buffer, g_00a64424, squad_name);
+                format_text(text_buffer, squad_change_screen_text_5, squad_name);
                 screens.draw_heading(text_buffer, 1);
                 format_person_name(person, person_name, 300, 1);
                 competition_manager->format_squad_name(squad_type, *(s8 *)((s32)competition_manager->nation_squad_flags + team->nation->id) != 0, squad_name, 100, 1);
-                format_text(text_buffer, g_00a643cc, person_name, squad_name);
+                format_text(text_buffer, squad_change_screen_text_6, person_name, squad_name);
             }
         }
         draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
@@ -192,9 +192,9 @@ void draw_squad_change_screen()
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
     if (*(s32 *)&layout[6] != 0) {
-        format_text(text_buffer, g_00a645c4);
+        format_text(text_buffer, squad_change_screen_text_7);
     } else {
-        format_text(text_buffer, g_00a645a0);
+        format_text(text_buffer, squad_change_screen_text_8);
     }
     screens.draw_heading(text_buffer, 1);
     format_text(text_buffer, ok_label);
@@ -232,18 +232,18 @@ s32 run_squad_change_click(s32 widget)
         }
         s32 nation_record = (s32)&competition_manager->nation_records[((Nation *)*(s32 *)(team + 83))->id];
         s8 value = nation_record;
-        s8 value_2 = nation_record;
-        s8 value_3 = nation_record;
+        s8 nation_record_2 = nation_record;
+        s8 nation_record_3 = nation_record;
         s8 position_group = nation_record;
         s32 needs_replacement = 0;
         if (person->national_job_nation != 0) {
             old_type = screens.get_page_value(3);
             ((T *)competition_manager)->fn_007762f0(*(s32 *)(team + 83), old_type, (s32)person);
             needs_replacement = 0;
-            position_group = value_3;
+            position_group = nation_record_3;
             if (competition_manager->is_squad_picked((Nation *)*(s32 *)(team + 83), old_type) != 0) {
                 needs_replacement = 0;
-                position_group = value_2;
+                position_group = nation_record_2;
                 if (old_type != 0) {
                     needs_replacement = 0;
                     position_group = value;
@@ -344,9 +344,9 @@ void draw_squad_confirm_screen()
         if (squad_total <= max_size && squad_total >= min_size) {
             {
                 format_team_name(team, is_youth, squad_name, 200, 2, 1);
-                format_text(text_buffer, g_00a64968);
+                format_text(text_buffer, squad_confirm_screen_text_1);
                 screens.draw_heading(text_buffer, 1);
-                format_text(text_buffer, g_00a64918, team->short_name_gender, team->short_name_gender, squad_name);
+                format_text(text_buffer, squad_confirm_screen_text_2, team->short_name_gender, team->short_name_gender, squad_name);
             }
             draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
             s32 button_box = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
@@ -356,21 +356,21 @@ void draw_squad_confirm_screen()
             ((T *)&screens)->add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
             return;
         }
-        format_text(text_buffer, g_00a64908);
+        format_text(text_buffer, squad_confirm_screen_text_3);
         screens.draw_heading(text_buffer, 1);
         {
             format_team_name(team, is_youth, squad_name, 200, 2, 1);
             if (min_size == max_size) {
                 if (squad_total == 1) {
-                    format_text(text_buffer, g_00a6486c, team->short_name_gender, team->short_name_gender, squad_name, max_size);
+                    format_text(text_buffer, squad_confirm_screen_text_4, team->short_name_gender, team->short_name_gender, squad_name, max_size);
                 } else {
-                    format_text(text_buffer, g_00a647b8, team->short_name_gender, team->short_name_gender, squad_name, max_size, squad_total);
+                    format_text(text_buffer, squad_confirm_screen_text_5, team->short_name_gender, team->short_name_gender, squad_name, max_size, squad_total);
                 }
             } else {
                 if (squad_total == 1) {
-                    format_text(text_buffer, g_00a646f8, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size);
+                    format_text(text_buffer, squad_confirm_screen_text_6, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size);
                 } else {
-                    format_text(text_buffer, g_00a64620, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size, squad_total);
+                    format_text(text_buffer, squad_confirm_screen_text_7, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size, squad_total);
                 }
             }
         }
@@ -490,10 +490,10 @@ void draw_squad_update_screen()
     s8 max_size = competition_manager->get_max_squad_size(team, is_youth);
     s8 min_size = competition_manager->get_max_squad_size_2(team, is_youth);
     if (squad_total <= max_size && squad_total >= min_size) {
-        format_text(text_buffer, g_00a64968);
+        format_text(text_buffer, squad_confirm_screen_text_1);
         screens.draw_heading(text_buffer, 1);
         format_team_name(team, is_youth, squad_name, 200, 3, 1);
-        format_text(text_buffer, g_00a64918, team->short_name_gender, team->short_name_gender, squad_name);
+        format_text(text_buffer, squad_confirm_screen_text_2, team->short_name_gender, team->short_name_gender, squad_name);
         draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
         s32 button_box = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
@@ -502,20 +502,20 @@ void draw_squad_update_screen()
         ((T *)&screens)->add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
         return;
     }
-    format_text(text_buffer, g_00a64908);
+    format_text(text_buffer, squad_confirm_screen_text_3);
     screens.draw_heading(text_buffer, 1);
     format_team_name(team, is_youth, squad_name, 200, 2, 1);
     if (min_size == max_size) {
         if (squad_total == 1) {
-            format_text(text_buffer, g_00a6486c, team->short_name_gender, team->short_name_gender, squad_name, max_size);
+            format_text(text_buffer, squad_confirm_screen_text_4, team->short_name_gender, team->short_name_gender, squad_name, max_size);
         } else {
-            format_text(text_buffer, g_00a647b8, team->short_name_gender, team->short_name_gender, squad_name, max_size, squad_total);
+            format_text(text_buffer, squad_confirm_screen_text_5, team->short_name_gender, team->short_name_gender, squad_name, max_size, squad_total);
         }
     } else {
         if (squad_total == 1) {
-            format_text(text_buffer, g_00a646f8, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size);
+            format_text(text_buffer, squad_confirm_screen_text_6, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size);
         } else {
-            format_text(text_buffer, g_00a64620, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size, squad_total);
+            format_text(text_buffer, squad_confirm_screen_text_7, team->short_name_gender, team->short_name_gender, squad_name, min_size, max_size, squad_total);
         }
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);

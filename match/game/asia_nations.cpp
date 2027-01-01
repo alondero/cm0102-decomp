@@ -202,38 +202,38 @@ ScheduledRound2 *AsiaNations::build_round_schedule(s8 stage, s32 team_total, s32
             return 0;
         }
         set_round_date((s32)rounds, 0, 13, 9, 0, 4, 1, this->year, 1);
-        set_round_draw((Row65_46 *)rounds, 0, 2, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 16, 9, 0, 0, 1, this->year, 1);
-        set_round_draw((Row65_46 *)rounds, 1, 2, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 19, 9, 0, 3, 1, this->year, 1);
-        set_round_draw((Row65_46 *)rounds, 2, 2, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 2, -1, -1, -1, 0);
         if (stage != -1) {
             if (stage != 0) {
                 if (stage == 1) {
-                    set_round_draw((Row65_46 *)rounds, 0, 0, 5, 1, 3, 4);
-                    set_round_draw((Row65_46 *)rounds, 0, 1, 5, 2, 3, 64);
-                    set_round_draw((Row65_46 *)rounds, 1, 0, 1, 1, 3, 4);
-                    set_round_draw((Row65_46 *)rounds, 1, 1, 1, 2, 3, 64);
-                    set_round_draw((Row65_46 *)rounds, 2, 0, 4, 1, 3, 4);
-                    set_round_draw((Row65_46 *)rounds, 2, 1, 4, 2, 3, 64);
+                    set_round_draw((s32)rounds, 0, 0, 5, 1, 3, 4);
+                    set_round_draw((s32)rounds, 0, 1, 5, 2, 3, 64);
+                    set_round_draw((s32)rounds, 1, 0, 1, 1, 3, 4);
+                    set_round_draw((s32)rounds, 1, 1, 1, 2, 3, 64);
+                    set_round_draw((s32)rounds, 2, 0, 4, 1, 3, 4);
+                    set_round_draw((s32)rounds, 2, 1, 4, 2, 3, 64);
                     return rounds;
                 }
             } else {
-                set_round_draw((Row65_46 *)rounds, 0, 0, 4, 1, 3, 4);
-                set_round_draw((Row65_46 *)rounds, 0, 1, 4, 2, 3, 64);
-                set_round_draw((Row65_46 *)rounds, 1, 0, 0, 1, 3, 4);
-                set_round_draw((Row65_46 *)rounds, 1, 1, 0, 2, 3, 64);
-                set_round_draw((Row65_46 *)rounds, 2, 0, 3, 1, 3, 4);
-                set_round_draw((Row65_46 *)rounds, 2, 1, 3, 2, 3, 64);
+                set_round_draw((s32)rounds, 0, 0, 4, 1, 3, 4);
+                set_round_draw((s32)rounds, 0, 1, 4, 2, 3, 64);
+                set_round_draw((s32)rounds, 1, 0, 0, 1, 3, 4);
+                set_round_draw((s32)rounds, 1, 1, 0, 2, 3, 64);
+                set_round_draw((s32)rounds, 2, 0, 3, 1, 3, 4);
+                set_round_draw((s32)rounds, 2, 1, 3, 2, 3, 64);
                 return rounds;
             }
         } else {
-            set_round_draw((Row65_46 *)rounds, 0, 0, 3, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 0, 1, 3, 2, 3, 64);
-            set_round_draw((Row65_46 *)rounds, 1, 0, 6, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 1, 1, 6, 2, 3, 64);
-            set_round_draw((Row65_46 *)rounds, 2, 0, 2, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 2, 1, 2, 2, 3, 64);
+            set_round_draw((s32)rounds, 0, 0, 3, 1, 3, 4);
+            set_round_draw((s32)rounds, 0, 1, 3, 2, 3, 64);
+            set_round_draw((s32)rounds, 1, 0, 6, 1, 3, 4);
+            set_round_draw((s32)rounds, 1, 1, 6, 2, 3, 64);
+            set_round_draw((s32)rounds, 2, 0, 2, 1, 3, 4);
+            set_round_draw((s32)rounds, 2, 1, 2, 2, 3, 64);
         }
         return rounds;
     }
@@ -702,7 +702,7 @@ u32 League::draw_groups_asia_nations()
         return 0;
     }
     s8 host_count = ((T *)host_countries)->get_host_nations(this->competition->id, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
-    s8 value_3 = host_count;
+    s8 host_count_2 = host_count;
     if (host_count > 0) {
         s32 count_2 = host_count;
         count = &frame.value;
@@ -713,17 +713,17 @@ u32 League::draw_groups_asia_nations()
             team_count++;
             count_2--;
         } while (count_2 != 0);
-        value_3 = host_count;
+        host_count_2 = host_count;
     }
     nation = nations;
-    s32 value_4 = 0;
+    s32 other_count_2 = 0;
     for (s16 i = 0; i < nation_count; i = i + 1, nation = nation + 1) {
         continent = nation->continent;
         if (continent != 0 && continent->id == ASIA && (s16)other_count < 100) {
             s32 value_5 = 0;
-            if (value_3 > 0) {
+            if (host_count_2 > 0) {
                 entry_list = (s32 *)this->entry_list;
-                s32 count_3 = value_3;
+                s32 count_3 = host_count_2;
                 do {
                     if (*(s32 *)(*entry_list + 83) == (s32)nation) {
                         value_5 = 1;
@@ -732,29 +732,29 @@ u32 League::draw_groups_asia_nations()
                     count_3--;
                 } while (count_3 != 0);
                 if (value_5 != 0) {
-                    other_count = value_4;
+                    other_count = other_count_2;
                     continue;
                 }
-                other_count = value_4;
+                other_count = other_count_2;
             }
             frame.values[(s16)other_count++] = (s32)get_national_team(nation);
-            value_3 = host_count;
-            value_4 = other_count;
+            host_count_2 = host_count;
+            other_count_2 = other_count;
         }
     }
     if ((s16)other_count < *(s16 *)&this->entrant_count) {
         return 0;
     }
-    here::fn_004afbd0((u32)frame.values, other_count, (s8)(*(s8 *)&this->entrant_count - value_3));
+    here::fn_004afbd0((u32)frame.values, other_count, (s8)(*(s8 *)&this->entrant_count - host_count_2));
     s16 count_4 = 0;
     if (*(s16 *)&this->entrant_count - host_count > 0) {
-        s32 value_6 = 0;
+        s32 count_7 = 0;
         do {
-            ((s32 *)this->entry_list)[team_count] = frame.values[value_6];
+            ((s32 *)this->entry_list)[team_count] = frame.values[count_7];
             team_count++;
             count_4++;
-            value_6 = count_4;
-        } while (value_6 < *(s16 *)&this->entrant_count - host_count);
+            count_7 = count_4;
+        } while (count_7 < *(s16 *)&this->entrant_count - host_count);
     }
     here::fn_00945333((s32)this->entry_list, team_count, 4, (u32)compare_club_reputation_nulls_last);
     allocate_2 = (char *)allocate(48);
@@ -768,18 +768,18 @@ u32 League::draw_groups_asia_nations()
         s32 group_index = 0;
         s32 count_6 = 4;
         do {
-            s8 result_2 = random_below(3);
-            s16 value_9 = result_2;
-            if (*(s32 *)((s32)this->entry_list + result_2 * 4 + group_index * 4) == 0) {
+            s8 random_slot = random_below(3);
+            s16 value_9 = random_slot;
+            if (*(s32 *)((s32)this->entry_list + random_slot * 4 + group_index * 4) == 0) {
                 do {
                     result = random_below(3);
                     value_9 = result;
                 } while (*(s32 *)((s32)this->entry_list + result * 4 + group_index * 4) == 0);
             }
-            s32 value_10 = value_9 * 4 + group_index * 4;
+            s32 slot_offset = value_9 * 4 + group_index * 4;
             group_index += 3;
-            *(s32 *)((s32)allocate_2 + byte_offset * 4 + count_5++ * 4) = *(s32 *)(value_10 + (s32)this->entry_list);
-            *(s32 *)(value_10 + (s32)this->entry_list) = 0;
+            *(s32 *)((s32)allocate_2 + byte_offset * 4 + count_5++ * 4) = *(s32 *)(slot_offset + (s32)this->entry_list);
+            *(s32 *)(slot_offset + (s32)this->entry_list) = 0;
             count_6--;
         } while (count_6 != 0);
         byte_offset += 4;
@@ -806,12 +806,12 @@ s8 League::update_on_date_asia_nations(s32 date, NewsObject2 *news)
     Date date_2(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 year = date_2.year;
     *(Words2 *)&packed_date = *(Words2 *)date;
-    s32 value_2 = *(s32 *)&date_2;
+    s32 packed_date_2 = *(s32 *)&date_2;
     if (date_earlier((u32)&packed_date, (u32)&date_2) != 0) {
         return (s8)0;
     }
     *(Words2 *)&packed_date = *(Words2 *)date;
-    if (*(s16 *)((u8 *)&packed_date + 2) == year && (s16)packed_date == (s16)value_2 && this->is_stage_created == 0) {
+    if (*(s16 *)((u8 *)&packed_date + 2) == year && (s16)packed_date == (s16)packed_date_2 && this->is_stage_created == 0) {
         draw_groups_asia_nations();
         ((V5c_0 *)this)->call();
         if (create_table_entries_asia_nations() == 0) {

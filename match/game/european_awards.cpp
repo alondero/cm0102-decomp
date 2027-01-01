@@ -6,7 +6,7 @@ TransferRules *TransferRules::construct_european_transfer_rules(u32 first, s32 s
 {
     TransferRules *self = this;
     self->create_transfer_rules(first, second, third, fourth, fifth);
-    self->vtable = g_0096a188;
+    self->vtable = construct_european_transfer_rules_text_1;
     self->rule_count = 0;
     return self;
 }
@@ -34,7 +34,7 @@ s8 BrazilRules::is_transfer_blocked_european_awards(Person *person, MatchFixture
         if (competition != INTER_TOTO_CUP && competition != UEFA_CUP && competition != EUROPEAN_CHAMPIONS_CUP && competition != EUROPEAN_CUP_WINNERS_CUP) {
             return get_signing_block_reason(person, offer);
         }
-        if (((League *)*(s32 *)((s32)competition_objects + competition * 4))->year != *(u16 *)squad_numbers) {
+        if (*(s16 *)(*(s32 *)((s32)competition_objects + competition * 4) + 64) != *(u16 *)squad_numbers) {
             return get_signing_block_reason(person, offer);
         }
         if (competition == INTER_TOTO_CUP) {
@@ -96,7 +96,7 @@ MonthAward *EuropeanAwards::create_awards(char *file)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009c48c8, 0, 0, file_name, file_type);
+            split_path(european_awards_create_awards_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 96);
             result = (MonthAward *)show_message(error_title, message_text, 0);
             left_button_down = 0;

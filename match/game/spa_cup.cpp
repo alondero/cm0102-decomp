@@ -178,7 +178,7 @@ u32 SpaCup::load_wave_file(s8 slot, char *file_name)
         file = open_file(file_name, binary_read_mode);
         if (file != 0) {
             read_file((u32)frame.text_2, 44, 1, file);
-            if (here::fn_00946fa0((u32)frame.text_2, (u32)g_00a82808, 4) == 0 && here::fn_00946fa0((u32)&frame.value_2, (u32)g_00a82800, 4) == 0 && here::fn_00946fa0((u32)frame.text_3, (u32)g_00a827fc, 3) == 0) {
+            if (here::fn_00946fa0((u32)frame.text_2, (u32)load_wave_file_text_1, 4) == 0 && here::fn_00946fa0((u32)&frame.value_2, (u32)load_wave_file_text_2, 4) == 0 && here::fn_00946fa0((u32)frame.text_3, (u32)load_wave_file_text_3, 3) == 0) {
                 *(s32 *)frame.text = 0;
                 *(s32 *)&frame.text[4] = 0;
                 s32 channel_count = *(s32 *)&frame.text_3[20];
@@ -348,20 +348,20 @@ fn_0084d150::~fn_0084d150()
 {
     void *self = (void *)this;
     char *edi_val;
-    CupTie *value = (CupTie *)((Cup *)self)->entrants;
+    u32 value = (u32)((Cup *)self)->entrants;
     if (value != 0) {
-        free_memory((s32)value);
+        free_memory(value);
     }
-    value = (CupTie *)((Cup *)self)->round_table;
+    value = (u32)((Cup *)self)->round_table;
     if (value != 0) {
-        free_memory((s32)value);
+        free_memory(value);
     }
-    value = (CupTie *)((Cup *)self)->round_ties;
+    value = (u32)((Cup *)self)->round_ties;
     if (value != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            value = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            value = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (value != 0) {
-                free_memory((s32)value);
+                free_memory(value);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -594,38 +594,38 @@ u32 Cup::pick_cup_entrants()
     } frame;
     s32 count;
     s32 value;
-    s32 value_2;
+    s32 third_count_2;
     s32 count_2;
     s32 third_count;
     s32 value_3;
     s32 value_4;
     s32 value_5;
-    s32 value_6;
+    s32 entrant_offset;
     s32 value_7;
     s32 value_8;
     s32 count_3;
-    s32 value_9;
+    s32 entrant_offset_2;
     s32 value_10;
     s32 value_11;
     s32 count_4;
     s32 value_12;
-    s32 value_13;
+    s32 entrant_offset_3;
     s32 value_14;
     Club *clubs_2;
     char *entrants;
-    s32 value_15;
+    s32 last_division_id;
     Competition *last_division;
     Nation *nation;
     s32 count_5;
     s32 value_16;
     s32 count_6;
-    s32 value_17;
+    s32 entrant_offset_4;
     Club *clubs_3;
     char *entrants_2;
-    s32 value_18;
+    s32 last_division_id_2;
     Competition *last_division_2;
     s32 count_7;
-    s32 value_19;
+    s32 entrant_offset_5;
     s32 value_20;
     s32 value_21;
     s32 value_22;
@@ -636,7 +636,7 @@ u32 Cup::pick_cup_entrants()
     s32 value_25;
     Club *club_2;
     s32 value_26;
-    s32 value_27;
+    s32 last_division_id_3;
     Competition *last_division_3;
     Competition *competition;
     char *result;
@@ -722,8 +722,8 @@ u32 Cup::pick_cup_entrants()
                 if (club_2->nation != 0) {
                     last_division_3 = club_2->last_division;
                     if (last_division_3 != 0) {
-                        value_27 = last_division_3->id;
-                        if ((value_27 == SPANISH_SECOND_DIVISION_B || value_27 == SPANISH_SECOND_DIVISION_B1 || value_27 == SPANISH_SECOND_DIVISION_B2 || value_27 == SPANISH_SECOND_DIVISION_B3 || value_27 == SPANISH_SECOND_DIVISION_B4) && (get_linked_club(club_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && club_2->euro_flag == -1) {
+                        last_division_id_3 = last_division_3->id;
+                        if ((last_division_id_3 == SPANISH_SECOND_DIVISION_B || last_division_id_3 == SPANISH_SECOND_DIVISION_B1 || last_division_id_3 == SPANISH_SECOND_DIVISION_B2 || last_division_id_3 == SPANISH_SECOND_DIVISION_B3 || last_division_id_3 == SPANISH_SECOND_DIVISION_B4) && (get_linked_club(club_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && club_2->euro_flag == -1) {
                             value_25 = *(s32 *)&frame.out_info[12];
                             *(s32 *)value_26 = (s32)club_2;
                             value_24 = value_25 + 1;
@@ -743,18 +743,18 @@ u32 Cup::pick_cup_entrants()
         count_8 = 0;
         if (count_7 > value_23) {
             value_21 = *(s32 *)&frame.out_info[20];
-            value_19 = count_7 * 6;
+            entrant_offset_5 = count_7 * 6;
             while (1) {
                 if (count_8 < *(s32 *)&frame.out_info[12]) {
                     value_20 = *(s32 *)value_21;
                     *(s32 *)&frame.out_info[8] = value_22 + 1;
-                    value_19 -= 6;
+                    entrant_offset_5 -= 6;
                     count_7--;
                     count_8++;
                     value_21 += 6;
-                    *(s32 *)(value_19 + (s32)this->entrants) = value_20;
-                    *(s8 *)(value_19 + (s32)this->entrants + 4) = 0;
-                    *(s8 *)(value_19 + (s32)this->entrants + 5) = 0;
+                    *(s32 *)(entrant_offset_5 + (s32)this->entrants) = value_20;
+                    *(s8 *)(entrant_offset_5 + (s32)this->entrants + 4) = 0;
+                    *(s8 *)(entrant_offset_5 + (s32)this->entrants + 5) = 0;
                     if (count_7 <= 0) {
                         break;
                     }
@@ -772,16 +772,16 @@ u32 Cup::pick_cup_entrants()
                 if (clubs_3->nation != 0) {
                     last_division_2 = clubs_3->last_division;
                     if (last_division_2 != 0) {
-                        value_18 = last_division_2->id;
-                        if ((value_18 == SPANISH_SECOND_DIVISION_B || value_18 == SPANISH_SECOND_DIVISION_B1 || value_18 == SPANISH_SECOND_DIVISION_B2 || value_18 == SPANISH_SECOND_DIVISION_B3 || value_18 == SPANISH_SECOND_DIVISION_B4) && (get_linked_club(clubs_3, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_3->euro_flag == -1) {
+                        last_division_id_2 = last_division_2->id;
+                        if ((last_division_id_2 == SPANISH_SECOND_DIVISION_B || last_division_id_2 == SPANISH_SECOND_DIVISION_B1 || last_division_id_2 == SPANISH_SECOND_DIVISION_B2 || last_division_id_2 == SPANISH_SECOND_DIVISION_B3 || last_division_id_2 == SPANISH_SECOND_DIVISION_B4) && (get_linked_club(clubs_3, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_3->euro_flag == -1) {
                             value_16 = *(s16 *)&frame.out_info[4];
                             entrants_2 = (char *)this->entrants;
                             count_6++;
                             *(s32 *)&frame.out_info[8] = count_6;
-                            value_17 = value_16 * 6 - count_6 * 6;
-                            *(s32 *)(value_17 + (s32)entrants_2) = (s32)clubs_3;
-                            *(s8 *)(value_17 + (s32)this->entrants + 4) = 0;
-                            *(s8 *)(value_17 + (s32)this->entrants + 5) = 0;
+                            entrant_offset_4 = value_16 * 6 - count_6 * 6;
+                            *(s32 *)(entrant_offset_4 + (s32)entrants_2) = (s32)clubs_3;
+                            *(s8 *)(entrant_offset_4 + (s32)this->entrants + 4) = 0;
+                            *(s8 *)(entrant_offset_4 + (s32)this->entrants + 5) = 0;
                             if (count_6 >= value_16) {
                                 break;
                             }
@@ -800,18 +800,18 @@ u32 Cup::pick_cup_entrants()
         clubs_2 = clubs;
         count_4 = 0;
         if (club_count - nation_count * 2 > 0) {
-            value_13 = value_14 * 6;
+            entrant_offset_3 = value_14 * 6;
             do {
                 nation = clubs_2->nation;
                 if (nation != 0 && nation->id == SPAIN && (get_linked_club(clubs_2, (Person *)frame.out_info, 1) == 0 || *(s32 *)frame.out_info != 0) && clubs_2->euro_flag == -1) {
                     last_division = clubs_2->last_division;
-                    if (last_division == 0 || (value_15 = last_division->id) == A_LOWER_DIVISION || value_15 == SPANISH_LOWER_DIVISION) {
+                    if (last_division == 0 || (last_division_id = last_division->id) == A_LOWER_DIVISION || last_division_id == SPANISH_LOWER_DIVISION) {
                         entrants = (char *)this->entrants;
-                        value_13 -= 6;
+                        entrant_offset_3 -= 6;
                         value_12 = *(s32 *)&frame.out_info[8] += 1;
-                        *(s32 *)((s32)entrants + value_13) = (s32)clubs_2;
-                        *(s8 *)((s32)this->entrants + value_13 + 4) = 0;
-                        *(s8 *)((s32)this->entrants + value_13 + 5) = 0;
+                        *(s32 *)((s32)entrants + entrant_offset_3) = (s32)clubs_2;
+                        *(s8 *)((s32)this->entrants + entrant_offset_3 + 4) = 0;
+                        *(s8 *)((s32)this->entrants + entrant_offset_3 + 5) = 0;
                         if (value_12 >= value_3) {
                             break;
                         }
@@ -823,34 +823,34 @@ u32 Cup::pick_cup_entrants()
         }
     }
     third_count = *(s16 *)&frame.out_info[16];
-    value_2 = 0;
+    third_count_2 = 0;
     if (third_count > 0) {
-        value_9 = value_3 * 6;
+        entrant_offset_2 = value_3 * 6;
         value_10 = (u32)frame.values_3;
         count_3 = third_count;
         do {
             value_11 = value_10 + 4;
-            *(s32 *)((s32)this->entrants + value_9) = *(s32 *)value_10;
-            *(s8 *)((s32)this->entrants + value_9 + 4) = 0;
-            *(s8 *)((s32)this->entrants + value_9 + 5) = 0;
-            value_9 += 6;
+            *(s32 *)((s32)this->entrants + entrant_offset_2) = *(s32 *)value_10;
+            *(s8 *)((s32)this->entrants + entrant_offset_2 + 4) = 0;
+            *(s8 *)((s32)this->entrants + entrant_offset_2 + 5) = 0;
+            entrant_offset_2 += 6;
             count_3--;
             value_10 = value_11;
         } while (count_3 != 0);
         value_3 = *(s32 *)&frame.out_info[4];
-        value_2 = third_count;
+        third_count_2 = third_count;
     }
     count_2 = *(s16 *)&frame.out_info[28];
     if (count_2 > 0) {
-        value_6 = value_3 * 6 + value_2 * 6;
-        value_2 += count_2;
+        entrant_offset = value_3 * 6 + third_count_2 * 6;
+        third_count_2 += count_2;
         value_7 = (u32)frame.values_2;
         do {
             value_8 = value_7 + 4;
-            *(s32 *)((s32)this->entrants + value_6) = *(s32 *)value_7;
-            *(s8 *)((s32)this->entrants + value_6 + 4) = 0;
-            *(s8 *)((s32)this->entrants + value_6 + 5) = 0;
-            value_6 += 6;
+            *(s32 *)((s32)this->entrants + entrant_offset) = *(s32 *)value_7;
+            *(s8 *)((s32)this->entrants + entrant_offset + 4) = 0;
+            *(s8 *)((s32)this->entrants + entrant_offset + 5) = 0;
+            entrant_offset += 6;
             count_2--;
             value_7 = value_8;
         } while (count_2 != 0);
@@ -858,7 +858,7 @@ u32 Cup::pick_cup_entrants()
     }
     count = *(s16 *)&frame.out_info[24];
     if (count > 0) {
-        value = value_3 * 6 + value_2 * 6;
+        value = value_3 * 6 + third_count_2 * 6;
         value_4 = (u32)frame.values;
         do {
             value_5 = value_4 + 4;

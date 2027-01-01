@@ -52,8 +52,8 @@ s32 ItalyRules::check_transfer_completion(ContractOffer *transfer, Club *club, D
             if (foreign_count > 0) {
                 division = buyer->division;
                 if (division != 0) {
-                    s32 value_3 = division->id;
-                    if (value_3 != SPANISH_FIRST_DIVISION && value_3 != SPANISH_SECOND_DIVISION) {
+                    s32 division_id_2 = division->id;
+                    if (division_id_2 != SPANISH_FIRST_DIVISION && division_id_2 != SPANISH_SECOND_DIVISION) {
                         if (reason != 0) {
                             *(s16 *)reason = 21;
                         }
@@ -105,7 +105,7 @@ u32 SquadManager::load(char *path)
     SquadManager *self = this;
     s32 out;
     char *file;
-    file = open_zip_entry(path, g_00a82bc0, 0, 22, 4);
+    file = open_zip_entry(path, squad_manager_load_text_1, 0, 22, 4);
     s32 value = (s32)file;
     if (file == 0) {
         {
@@ -143,7 +143,7 @@ s32 SquadManager::save(char *path)
 {
     char *file;
     s32 selection_year = (u16)this->last_selection_year;
-    file = open_zip_entry(path, g_00a82bc0, 1, 22, 4);
+    file = open_zip_entry(path, squad_manager_load_text_1, 1, 22, 4);
     s32 file_handle = (s32)file;
     if (file == 0) {
         {
@@ -239,7 +239,7 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
                 } else {
                     if (keep_shirts != 0) {
                         slot = (Person **)out_players;
-                        for (s32 left_2 = 50; left_2 != 0; left_2--) {
+                        for (s32 count = 50; count != 0; count--) {
                             person = *slot;
                             if (person != 0 && person->id < person_count) {
                                 player = person->player;
@@ -307,13 +307,13 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
     Person *person_6;
     s8 count_3;
     s32 highest;
-    s32 value_2;
+    s32 count_13;
     s32 count_4;
     s32 preferred;
     Person *person_7;
     s32 value_3;
     s32 value_4;
-    s32 value_5;
+    s32 preferred_2;
     s8 value_6;
     Club *contract_2;
     Person *player;
@@ -446,9 +446,9 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
             } else {
                 preferred = abs(((T *)this)->fn_0085a760(*(s32 *)((u32)frame.values_2 + value_3), (s32)club));
                 if ((s8)preferred != 0) {
-                    value_5 = (s8)preferred;
-                    value_4 = (s32)&(&frame.part_ec)[value_5];
-                    if ((&frame.part_ec)[value_5] != 0) {
+                    preferred_2 = (s8)preferred;
+                    value_4 = (s32)&(&frame.part_ec)[preferred_2];
+                    if ((&frame.part_ec)[preferred_2] != 0) {
                         ((T *)this)->set_squad_number(*(s32 *)((u32)frame.values_2 + value_3), (s32)club, 0);
                     } else {
                         if (reassign_clashes == 0 && ((s8)preferred < 12 ? count_3 < -11 : count_3 > -12)) {
@@ -469,11 +469,11 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
                     person_7 = (Person *)*(s32 *)((u32)frame.values_2 + value_3);
                     *(s32 *)((u32)frame.text_2 + value_3) = (s32)person_7;
                     ((T *)this)->set_squad_number((s32)person_7, (s32)club, count_3);
-                    value_2 = (u8)count_4;
+                    count_13 = (u8)count_4;
                     if (count_4 <= (s8)highest) {
                         highest = (u8)highest;
                     } else {
-                        highest = value_2;
+                        highest = count_13;
                     }
                 }
             }
@@ -795,8 +795,8 @@ u32 SquadManager::select_continental_squads(s32 phase)
             competition_id = EUROPEAN_CHAMPIONS_CUP;
             break;
         }
-        League *competition = (League *)*(s32 *)((s32)competition_objects + competition_id * 4);
-        if ((s32)competition != count) {
+        s32 competition = *(s32 *)((s32)competition_objects + competition_id * 4);
+        if (competition != count) {
             s16 club_total = ((V58_0 *)competition)->call((u32)&buffer, phase);
             if (club_total > count) {
                 do {
@@ -811,11 +811,11 @@ u32 SquadManager::select_continental_squads(s32 phase)
                     count++;
                 } while (count < club_total);
             }
-            s32 value_3 = buffer;
+            s32 buffer_2 = buffer;
             count = 0;
             count = 0;
-            if (value_3 != 0) {
-                free_memory(value_3);
+            if (buffer_2 != 0) {
+                free_memory(buffer_2);
                 buffer = 0;
             }
         }
@@ -843,7 +843,7 @@ u32 SquadManager::pick_registration_squad(Club *club, s8 phase, s32 second_list)
     s8 result;
     s32 registered;
     s8 registered_left;
-    s8 value_2;
+    s8 registered_2;
     s32 squad_index;
     s8 count;
     s8 size;
@@ -888,7 +888,7 @@ u32 SquadManager::pick_registration_squad(Club *club, s8 phase, s32 second_list)
                 }
             }
         }
-        value_2 = registered;
+        registered_2 = registered;
         result = registered;
         entry++;
     }
@@ -919,7 +919,7 @@ u32 SquadManager::pick_registration_squad(Club *club, s8 phase, s32 second_list)
     frame.values[24] = 4;
     assign_players_to_positions((u32)frame.values_3, count_2, (u32)frame.values, 11, size, (u32)frame.values_2, 0x5840, club, 0, 0, 0, 0, 0, 0, 0);
     if (phase == 3) {
-        result = value_2;
+        result = registered_2;
         for (i = 0; i < count_2; i++) {
             result = registered;
             if (dropped >= 2) {
@@ -998,10 +998,10 @@ u32 SquadManager::has_numbered_squad(Club *club, StaffContracts *other_division)
     if (((s32 *)competition_objects)[club->division->id] == 0) {
         return ((s32 *)competition_objects)[club->division->id];
     }
-    if ((s8)(((League *)((s32 *)competition_objects)[club->division->id])->field_52 & 2) == 0) {
+    if ((s8)(*(s8 *)(((s32 *)competition_objects)[club->division->id] + 82) & 2) == 0) {
         return 0;
     }
-    if (other_division != 0 && (s8)(((League *)((s32 *)competition_objects)[(s32)other_division->person_id])->field_52 & 2) == 0) {
+    if (other_division != 0 && (s8)(*(s8 *)(((s32 *)competition_objects)[(s32)other_division->person_id] + 82) & 2) == 0) {
         return 0;
     }
     return 1;
@@ -1038,16 +1038,16 @@ char *SquadManager::write_squad_numbers_news(NewsObject *item, s32 full_text, Co
     s32 short_name_ptr = (s32)&club->short_name_gender;
     club_name = club->short_name;
     if (full_text != 0) {
-        format_text(text_buffer, g_00a82c34, *(s8 *)short_name_ptr, *(s8 *)short_name_ptr, club_name);
+        format_text(text_buffer, squad_numbers_news_text_1, *(s8 *)short_name_ptr, *(s8 *)short_name_ptr, club_name);
         comp_text->set_text(text_buffer);
         result_2 = comp_text->add_replacement(club_name, 2005, (s32)club);
         if (submitted != 0) {
-            format_text(text_buffer, g_00a82c14);
+            format_text(text_buffer, squad_numbers_news_text_2);
             return (char *)comp_text->append_text(text_buffer);
         }
         return result_2;
     }
-    format_text(text_buffer, g_00a82bd4, *(s8 *)short_name_ptr, *(s8 *)short_name_ptr, club_name);
+    format_text(text_buffer, squad_numbers_news_text_3, *(s8 *)short_name_ptr, *(s8 *)short_name_ptr, club_name);
     comp_text->set_text(text_buffer);
     result = comp_text->add_replacement(club_name, 2005, (s32)club);
     return result;
@@ -1116,7 +1116,7 @@ void SquadManager::write_registration_news(NewsObject *item, s32 full_text, Comp
     s32 competition_index;
     char *short_name_2;
     Club *club;
-    s32 value_3;
+    s32 club_index_2;
     Club *clubs_3;
     char *short_name_3;
     s32 open_places;
@@ -1139,9 +1139,9 @@ void SquadManager::write_registration_news(NewsObject *item, s32 full_text, Comp
     char *short_name_10;
     char *short_name_11;
     if (full_text != 0) {
-        value_3 = item->get_value(0);
+        club_index_2 = item->get_value(0);
         clubs_3 = clubs;
-        club = &clubs_3[value_3];
+        club = &clubs_3[club_index_2];
         competition_index = item->get_value(1);
         competitions_2 = competitions;
         competition = &competitions_2[competition_index];
@@ -1153,12 +1153,12 @@ void SquadManager::write_registration_news(NewsObject *item, s32 full_text, Comp
         if (phase == 1) {
             short_name_10 = competition->short_name;
             short_name_11 = club->short_name;
-            format_text(text_buffer, g_00a834dc, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, short_name_11, squad_limit, short_name_10);
+            format_text(text_buffer, registration_news_text_1, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, short_name_11, squad_limit, short_name_10);
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(short_name_11, 2005, (s32)club);
             comp_text->add_replacement(short_name_10, 2000, (s32)competition);
             if (closing != 0 && added >= 0) {
-                format_text(text_buffer, g_00a834a8, added);
+                format_text(text_buffer, registration_news_text_2, added);
                 comp_text->append_text(text_buffer);
                 return;
             }
@@ -1166,58 +1166,58 @@ void SquadManager::write_registration_news(NewsObject *item, s32 full_text, Comp
             if (competition->id == EUROPEAN_CHAMPIONS_CUP) {
                 places_left = squad_limit - registered;
                 if (places_left == 1) {
-                    format_text(text_buffer, g_00a8340c, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
+                    format_text(text_buffer, registration_news_text_3, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
                 } else {
                     short_name_gender_4 = club->short_name_gender;
                     short_name_8 = (s32)competition->short_name;
                     short_name_9 = (s32)club->short_name;
                     short_name_gender_3 = competition->short_name_gender;
                     if (registered != 0) {
-                        format_text(text_buffer, g_00a83360, short_name_gender_4, short_name_gender_4, short_name_gender_3, short_name_gender_3, short_name_9, places_left, short_name_8);
+                        format_text(text_buffer, registration_news_text_4, short_name_gender_4, short_name_gender_4, short_name_gender_3, short_name_gender_3, short_name_9, places_left, short_name_8);
                     } else {
-                        format_text(text_buffer, g_00a832b8, short_name_gender_4, short_name_gender_4, short_name_gender_3, short_name_gender_3, short_name_9, squad_limit, short_name_8);
+                        format_text(text_buffer, registration_news_text_5, short_name_gender_4, short_name_gender_4, short_name_gender_3, short_name_gender_3, short_name_9, squad_limit, short_name_8);
                     }
                 }
             } else {
                 places_left_2 = squad_limit - registered;
                 if (places_left_2 == 1) {
-                    format_text(text_buffer, g_00a8321c, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
+                    format_text(text_buffer, registration_news_text_6, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
                 } else {
                     short_name_gender_2 = club->short_name_gender;
                     short_name_6 = (s32)competition->short_name;
                     short_name_7 = (s32)club->short_name;
                     short_name_gender = competition->short_name_gender;
                     if (registered != 0) {
-                        format_text(text_buffer, g_00a8316c, short_name_gender_2, short_name_gender_2, short_name_gender, short_name_gender, short_name_7, places_left_2, short_name_6);
+                        format_text(text_buffer, registration_news_text_7, short_name_gender_2, short_name_gender_2, short_name_gender, short_name_gender, short_name_7, places_left_2, short_name_6);
                     } else {
-                        format_text(text_buffer, g_00a830c4, short_name_gender_2, short_name_gender_2, short_name_gender, short_name_gender, short_name_7, squad_limit, short_name_6);
+                        format_text(text_buffer, registration_news_text_8, short_name_gender_2, short_name_gender_2, short_name_gender, short_name_gender, short_name_7, squad_limit, short_name_6);
                     }
                 }
             }
-            short_name_5 = clubs_3[value_3].short_name;
+            short_name_5 = clubs_3[club_index_2].short_name;
             short_name_4 = competitions_2[competition_index].short_name;
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(short_name_5, 2005, (s32)club);
             comp_text->add_replacement(short_name_4, 2000, (s32)competition);
             if (closing != 0) {
                 if (added == 0) {
-                    format_text(text_buffer, g_00a8309c);
+                    format_text(text_buffer, registration_news_text_9);
                     comp_text->append_text(text_buffer);
                     return;
                 }
                 if (added == 1) {
-                    format_text(text_buffer, g_00a83074);
+                    format_text(text_buffer, registration_news_text_10);
                     comp_text->append_text(text_buffer);
                     return;
                 }
                 if (registered != 0) {
                     if (added >= 0) {
-                        format_text(text_buffer, g_00a8303c, added);
+                        format_text(text_buffer, registration_news_text_11, added);
                         comp_text->append_text(text_buffer);
                         return;
                     }
                 } else if (added >= 0) {
-                    format_text(text_buffer, g_00a8300c, added);
+                    format_text(text_buffer, registration_news_text_12, added);
                     comp_text->append_text(text_buffer);
                     return;
                 }
@@ -1228,19 +1228,19 @@ void SquadManager::write_registration_news(NewsObject *item, s32 full_text, Comp
         } else if (phase == 3) {
             open_places = -registered + 25;
             if (open_places < 2 && (s8)open_places == 0) {
-                format_text(text_buffer, g_00a82f34, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
+                format_text(text_buffer, registration_news_text_13, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
             } else if (open_places < 2 && (s8)open_places == 1) {
-                format_text(text_buffer, g_00a82e7c, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
+                format_text(text_buffer, registration_news_text_14, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
             } else {
-                format_text(text_buffer, g_00a82dc4, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
+                format_text(text_buffer, registration_news_text_15, club->short_name_gender, club->short_name_gender, competition->short_name_gender, competition->short_name_gender, club->short_name, competition->short_name);
             }
-            short_name_3 = clubs_3[value_3].short_name;
+            short_name_3 = clubs_3[club_index_2].short_name;
             short_name_2 = competitions_2[competition_index].short_name;
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(short_name_3, 2005, (s32)club);
             comp_text->add_replacement(short_name_2, 2000, (s32)competition);
             if (closing != 0) {
-                format_text(text_buffer, g_00a82d88);
+                format_text(text_buffer, registration_news_text_16);
                 comp_text->append_text(text_buffer);
                 return;
             }
@@ -1251,11 +1251,11 @@ void SquadManager::write_registration_news(NewsObject *item, s32 full_text, Comp
         club_2 = &clubs_2[club_index];
         phase_2 = item->get_value(2);
         if (phase_2 == 1) {
-            format_text(text_buffer, g_00a82d3c, club_2->short_name_gender, club_2->short_name_gender, club_2->short_name);
+            format_text(text_buffer, registration_news_text_17, club_2->short_name_gender, club_2->short_name_gender, club_2->short_name);
         } else if (phase_2 == 2) {
-            format_text(text_buffer, g_00a82cf4, club_2->short_name_gender, club_2->short_name_gender, club_2->short_name);
+            format_text(text_buffer, registration_news_text_18, club_2->short_name_gender, club_2->short_name_gender, club_2->short_name);
         } else if (phase_2 == 3) {
-            format_text(text_buffer, g_00a82cac, club_2->short_name_gender, club_2->short_name_gender, club_2->short_name);
+            format_text(text_buffer, registration_news_text_19, club_2->short_name_gender, club_2->short_name_gender, club_2->short_name);
         } else {
             return;
         }

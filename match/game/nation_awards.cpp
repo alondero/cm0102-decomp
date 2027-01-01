@@ -27,7 +27,7 @@ s32 compare_average_ratings(s32 left, s32 right)
 NationAwards *NationAwards::init_nation_awards()
 {
     NationAwards *self = this;
-    self->field_0 = g_0096da10;
+    self->field_0 = init_nation_awards_text_1;
     self->awards = 0;
     self->award_count = 0;
     self->month_ratings = 0;
@@ -47,7 +47,7 @@ char *NationAwards::free_nation_awards()
     char *award_list;
     s16 i = 0;
     s16 award_count = self->award_count;
-    self->field_0 = g_0096da10;
+    self->field_0 = init_nation_awards_text_1;
     if (award_count > 0) {
         do {
             s32 award = ((s32 *)self->awards)[i];
@@ -563,7 +563,7 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
     s32 value;
     s32 winner;
     s32 club_id;
-    s32 value_2;
+    s32 winner_club;
     s32 value_3;
     s32 value_4;
     s32 value_5;
@@ -720,9 +720,9 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
                     } else {
                         value_3 = -1;
                     }
-                    value_2 = *(s32 *)(winner + 57);
-                    if (value_2 != 0) {
-                        club_id = *(s32 *)value_2;
+                    winner_club = *(s32 *)(winner + 57);
+                    if (winner_club != 0) {
+                        club_id = *(s32 *)winner_club;
                     }
                     if (place == 0) {
                         *(s32 *)&frame.text[6] = value_5;
@@ -1379,10 +1379,10 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
     u16 year_2;
     Date *previous_date;
     Person *today_part;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
+    s32 capacity_2;
+    s32 capacity_3;
+    s32 capacity_4;
+    s32 capacity_5;
     Date start_date = ((T *)&game_date)->fn_0054c8e0(100);
     today_part = game_date_second_word;
     matches_seen = 0;
@@ -1439,9 +1439,9 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                             next_capacity = capacity;
                             while (1) {
                                 if (i > 10 && match_player->minute_came_on == -1) {
-                                    value_2 = capacity;
+                                    capacity_2 = capacity;
                                     capacity = next_capacity;
-                                    next_capacity = value_2;
+                                    next_capacity = capacity_2;
                                 } else {
                                     person_id = match_player->competition_id;
                                     if (person_id != -1) {
@@ -1482,19 +1482,19 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                                                 next_count = player_count_2;
                                                 capacity = next_capacity;
                                             } else {
-                                                value_5 = capacity;
+                                                capacity_5 = capacity;
                                                 capacity = next_capacity;
-                                                next_capacity = value_5;
+                                                next_capacity = capacity_5;
                                             }
                                         } else {
-                                            value_4 = capacity;
+                                            capacity_4 = capacity;
                                             capacity = next_capacity;
-                                            next_capacity = value_4;
+                                            next_capacity = capacity_4;
                                         }
                                     } else {
-                                        value_3 = capacity;
+                                        capacity_3 = capacity;
                                         capacity = next_capacity;
-                                        next_capacity = value_3;
+                                        next_capacity = capacity_3;
                                     }
                                 }
                                 i++;

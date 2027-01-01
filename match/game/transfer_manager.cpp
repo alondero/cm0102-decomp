@@ -582,7 +582,7 @@ u32 TransferManager::load_transfers(char *path)
     s32 out_7;
     s32 index;
     TransferOffer *transfer_offer;
-    char *result_3;
+    char *offers_buffer;
     s32 entry_count;
     s32 out_8;
     s32 total_ptr;
@@ -595,13 +595,13 @@ u32 TransferManager::load_transfers(char *path)
     if (path == 0) {
         return 0;
     }
-    result = open_zip_entry(path, g_00a8e0d4, 0, 22, 4);
+    result = open_zip_entry(path, load_transfers_text_1, 0, 22, 4);
     if (result == 0) {
         {
             char file_name[256];
             char file_type[256];
             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 355, g_00a8e094);
+            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 355, load_transfers_text_2);
         }
         format_text(message_title, load_error_title);
         format_text(message_body, load_error_format, message_text);
@@ -614,7 +614,7 @@ u32 TransferManager::load_transfers(char *path)
                 char file_name[256];
                 char file_type[256];
                 split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 362, g_00a8e050);
+                print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 362, load_transfers_text_3);
             }
             format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
         } else {
@@ -624,7 +624,7 @@ u32 TransferManager::load_transfers(char *path)
                     char file_name[256];
                     char file_type[256];
                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 370, g_00a8e008);
+                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 370, load_transfers_text_4);
                 }
                 format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
             } else {
@@ -637,7 +637,7 @@ u32 TransferManager::load_transfers(char *path)
                             char file_name[256];
                             char file_type[256];
                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 382, g_00a8dfc4);
+                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 382, load_transfers_text_5);
                         }
                         format_text(message_title, error_title_2);
                         format_text(message_body, error_message_format, message_text);
@@ -652,7 +652,7 @@ u32 TransferManager::load_transfers(char *path)
                                     char file_name[256];
                                     char file_type[256];
                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 395, g_00a8df70);
+                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 395, load_transfers_text_6);
                                 }
                                 format_text(message_title, error_title_2);
                                 format_text(message_body, error_message_format, message_text);
@@ -668,7 +668,7 @@ u32 TransferManager::load_transfers(char *path)
                                 char file_name[256];
                                 char file_type[256];
                                 split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 408, g_00a8df24);
+                                print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 408, load_transfers_text_7);
                             }
                             format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                         } else {
@@ -678,20 +678,20 @@ u32 TransferManager::load_transfers(char *path)
                                     char file_name[256];
                                     char file_type[256];
                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 416, g_00a8ded4);
+                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 416, load_transfers_text_8);
                                 }
                                 format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                             } else {
                                 entry_count = *(s32 *)out_8;
                                 if (entry_count != 0) {
-                                    result_3 = (char *)allocate_zeroed(entry_count, 4);
-                                    self->offers = (s32)result_3;
-                                    if (result_3 == 0) {
+                                    offers_buffer = (char *)allocate_zeroed(entry_count, 4);
+                                    self->offers = (s32)offers_buffer;
+                                    if (offers_buffer == 0) {
                                         {
                                             char file_name[256];
                                             char file_type[256];
-                                            split_path(transfer_manager_source, result_3, result_3, file_type, file_name);
-                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 428, g_00a8de88);
+                                            split_path(transfer_manager_source, offers_buffer, offers_buffer, file_type, file_name);
+                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 428, load_transfers_text_9);
                                         }
                                         { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                     }
@@ -703,7 +703,7 @@ u32 TransferManager::load_transfers(char *path)
                                             char file_name[256];
                                             char file_type[256];
                                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 441, g_00a8de34);
+                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 441, load_transfers_text_10);
                                         }
                                         format_text(message_title, error_title_2);
                                         format_text(message_body, error_message_format, message_text);
@@ -723,7 +723,7 @@ u32 TransferManager::load_transfers(char *path)
                                                 char file_name[256];
                                                 char file_type[256];
                                                 split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 469, g_00a8dda8);
+                                                print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 469, load_transfers_text_11);
                                             }
                                             { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                         }
@@ -741,7 +741,7 @@ u32 TransferManager::load_transfers(char *path)
                                         char file_name[256];
                                         char file_type[256];
                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 489, g_00a8dde8);
+                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 489, load_transfers_text_12);
                                     }
                                     format_text(message_title, load_error_title);
                                     format_text(message_body, load_error_format, message_text);
@@ -755,7 +755,7 @@ u32 TransferManager::load_transfers(char *path)
                                         char file_name[256];
                                         char file_type[256];
                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 497, g_00a8dd68);
+                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 497, load_transfers_text_13);
                                     }
                                     format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                                 } else {
@@ -764,7 +764,7 @@ u32 TransferManager::load_transfers(char *path)
                                             char file_name[256];
                                             char file_type[256];
                                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 505, g_00a8dd28);
+                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 505, load_transfers_text_14);
                                         }
                                         { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                     }
@@ -775,7 +775,7 @@ u32 TransferManager::load_transfers(char *path)
                                             char file_name[256];
                                             char file_type[256];
                                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 514, g_00a8dce0);
+                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 514, load_transfers_text_15);
                                         }
                                         format_text(message_title, load_error_title);
                                         format_text(message_body, load_error_format, message_text);
@@ -802,7 +802,7 @@ u32 TransferManager::load_transfers(char *path)
                                             char file_name[256];
                                             char file_type[256];
                                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 530, g_00a8dc90);
+                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 530, load_transfers_text_16);
                                         }
                                         format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                                     } else {
@@ -816,7 +816,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, allocate_7, allocate_7, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 542, g_00a8dc48);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 542, load_transfers_text_17);
                                                 }
                                                 { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
@@ -825,7 +825,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 551, g_00a8dc04);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 551, load_transfers_text_18);
                                                 }
                                                 { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
@@ -836,7 +836,7 @@ u32 TransferManager::load_transfers(char *path)
                                                 char file_name[256];
                                                 char file_type[256];
                                                 split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 560, g_00a8dbb4);
+                                                print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 560, load_transfers_text_19);
                                             }
                                             format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0;
                                         } else {
@@ -850,7 +850,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 572, g_00a8db6c);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 572, load_transfers_text_20);
                                                     }
                                                     { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -859,7 +859,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 581, g_00a8db24);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 581, load_transfers_text_21);
                                                     }
                                                     { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -869,7 +869,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 590, g_00a8dae4);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 590, load_transfers_text_22);
                                                 }
                                                 { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
@@ -878,7 +878,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 598, g_00a8da94);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 598, load_transfers_text_23);
                                                 }
                                                 { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
@@ -888,7 +888,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 609, g_00a8d9f8);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 609, load_transfers_text_24);
                                                     }
                                                     { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -900,7 +900,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 621, g_00a8da40);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 621, load_transfers_text_25);
                                                 }
                                                 { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
@@ -914,7 +914,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 634, g_00a8d9ac);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 634, load_transfers_text_26);
                                                     }
                                                     { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -923,7 +923,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 643, g_00a8d960);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 643, load_transfers_text_27);
                                                     }
                                                     { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -934,7 +934,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 652, g_00a8d910);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 652, load_transfers_text_28);
                                                 }
                                                 { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
@@ -948,7 +948,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 665, g_00a8d8c8);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 665, load_transfers_text_29);
                                                     }
                                                     { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -957,7 +957,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 674, g_00a8d884);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 674, load_transfers_text_30);
                                                     }
                                                     { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -968,7 +968,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 683, g_00a8d830);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 683, load_transfers_text_31);
                                                 }
                                                 { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                             }
@@ -982,7 +982,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 696, g_00a8d7e0);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 696, load_transfers_text_32);
                                                     }
                                                     { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -991,7 +991,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 705, g_00a8d794);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 705, load_transfers_text_33);
                                                     }
                                                     { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                 }
@@ -1001,7 +1001,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 714, g_00a8d750);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 714, load_transfers_text_34);
                                                 }
                                                 format_text(message_title, load_error_title);
                                                 format_text(message_body, load_error_format, message_text);
@@ -1012,7 +1012,7 @@ u32 TransferManager::load_transfers(char *path)
                                                     char file_name[256];
                                                     char file_type[256];
                                                     split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 722, g_00a8d704);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 722, load_transfers_text_35);
                                                 }
                                                 format_text(message_title, load_error_title);
                                                 format_text(message_body, load_error_format, message_text);
@@ -1029,7 +1029,7 @@ u32 TransferManager::load_transfers(char *path)
                                                             char file_name[256];
                                                             char file_type[256];
                                                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 742, g_00a8d664);
+                                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 742, load_transfers_text_36);
                                                         }
                                                         format_text(message_title, load_error_title);
                                                         format_text(message_body, load_error_format, message_text);
@@ -1046,7 +1046,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 754, g_00a8d6b8);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 754, load_transfers_text_37);
                                                     }
                                                     format_text(message_title, load_error_title);
                                                     format_text(message_body, load_error_format, message_text);
@@ -1064,7 +1064,7 @@ u32 TransferManager::load_transfers(char *path)
                                                             char file_name[256];
                                                             char file_type[256];
                                                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 767, g_00a8d620);
+                                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 767, load_transfers_text_38);
                                                         }
                                                         { format_text(message_title, error_title_2); format_text(message_body, error_message_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                     }
@@ -1073,7 +1073,7 @@ u32 TransferManager::load_transfers(char *path)
                                                             char file_name[256];
                                                             char file_type[256];
                                                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 776, g_00a8d5dc);
+                                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 776, load_transfers_text_39);
                                                         }
                                                         { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                     }
@@ -1083,7 +1083,7 @@ u32 TransferManager::load_transfers(char *path)
                                                         char file_name[256];
                                                         char file_type[256];
                                                         split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 785, g_00a8d588);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 785, load_transfers_text_40);
                                                     }
                                                     format_text(message_title, load_error_title);
                                                     format_text(message_body, load_error_format, message_text);
@@ -1100,7 +1100,7 @@ u32 TransferManager::load_transfers(char *path)
                                                             char file_name[256];
                                                             char file_type[256];
                                                             split_path(transfer_manager_source, 0, 0, file_type, file_name);
-                                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 800, g_00a8d548);
+                                                            print_to_text(message_text, error_format_2, version_text(), file_type, file_name, 800, load_transfers_text_41);
                                                         }
                                                         { format_text(message_title, load_error_title); format_text(message_body, load_error_format, message_text); show_message(message_title, message_body, 0); flush_buffered((u32)&result); return 0; }
                                                     }
@@ -1179,13 +1179,13 @@ void TransferManager::save_transfers(char *path)
     s32 *count_4;
     char *file;
     s32 *count_5;
-    file = open_zip_entry(path, g_00a8e0d4, 1, 22, 4);
+    file = open_zip_entry(path, load_transfers_text_1, 1, 22, 4);
     frame.file_name = (s32)file;
     if (file == 0) {
         {
             {
                 split_path(transfer_manager_source, file, file, frame.file_name_2, frame.file_type);
-                print_to_text(message_text, error_format_2, version_text(), frame.file_name_2, frame.file_type, 838, g_00a8e904);
+                print_to_text(message_text, error_format_2, version_text(), frame.file_name_2, frame.file_type, 838, save_transfers_text_1);
             }
         }
         format_text(message_title, save_game_error_title);
@@ -1212,7 +1212,7 @@ void TransferManager::save_transfers(char *path)
             {
                 char file_type_2[256];
                 split_path(transfer_manager_source, 0, 0, file_name_3, file_type_2);
-                print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_2, 858, g_00a8e8c0);
+                print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_2, 858, save_transfers_text_2);
             }
         }
     } else {
@@ -1235,7 +1235,7 @@ void TransferManager::save_transfers(char *path)
                 {
                     char file_type_3[256];
                     split_path(transfer_manager_source, 0, 0, file_name_4, file_type_3);
-                    print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_3, 874, g_00a8e878);
+                    print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_3, 874, save_transfers_text_3);
                 }
             }
         } else {
@@ -1264,7 +1264,7 @@ void TransferManager::save_transfers(char *path)
                     {
                         char file_type_4[256];
                         split_path(transfer_manager_source, 0, 0, file_name_5, file_type_4);
-                        print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_4, 906, g_00a8e82c);
+                        print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_4, 906, save_transfers_text_4);
                     }
                 }
                 format_text(message_title, save_game_error_title);
@@ -1273,15 +1273,15 @@ void TransferManager::save_transfers(char *path)
                 flush_buffered((u32)&frame.file_name);
                 return;
             }
-            s64 result_9 = write_buffered((char *)&this->record_count, 4, 1, (BufferedFile *)(char *)frame.file_name);
-            s32 value_9 = (s32)(result_9 >> 32);
-            if ((s32)result_9 != 1) {
+            s64 written_record_count = write_buffered((char *)&this->record_count, 4, 1, (BufferedFile *)(char *)frame.file_name);
+            s32 value_9 = (s32)(written_record_count >> 32);
+            if ((s32)written_record_count != 1) {
                 {
                     char file_name_6[256];
                     {
                         char file_type_5[256];
                         split_path(transfer_manager_source, 0, 0, file_name_6, file_type_5);
-                        print_to_text(message_text, error_format_2, version_text(), file_name_6, file_type_5, 914, g_00a8e7dc);
+                        print_to_text(message_text, error_format_2, version_text(), file_name_6, file_type_5, 914, save_transfers_text_5);
                     }
                 }
             } else {
@@ -1304,7 +1304,7 @@ void TransferManager::save_transfers(char *path)
                                 {
                                     char file_type_6[256];
                                     split_path(transfer_manager_source, 0, 0, file_name_7, file_type_6);
-                                    print_to_text(message_text, error_format_2, version_text(), file_name_7, file_type_6, 947, g_00a8e750);
+                                    print_to_text(message_text, error_format_2, version_text(), file_name_7, file_type_6, 947, save_transfers_text_6);
                                 }
                             }
                             format_text(message_title, save_game_error_title);
@@ -1344,7 +1344,7 @@ void TransferManager::save_transfers(char *path)
                         {
                             char file_type_7[256];
                             split_path(transfer_manager_source, 0, 0, file_name_8, file_type_7);
-                            print_to_text(message_text, error_format_2, version_text(), file_name_8, file_type_7, 964, g_00a8e790);
+                            print_to_text(message_text, error_format_2, version_text(), file_name_8, file_type_7, 964, save_transfers_text_7);
                         }
                     }
                     format_text(message_title, save_game_error_title);
@@ -1359,7 +1359,7 @@ void TransferManager::save_transfers(char *path)
                         {
                             char file_type_8[256];
                             split_path(transfer_manager_source, 0, 0, file_name_9, file_type_8);
-                            print_to_text(message_text, error_format_2, version_text(), file_name_9, file_type_8, 972, g_00a8e710);
+                            print_to_text(message_text, error_format_2, version_text(), file_name_9, file_type_8, 972, save_transfers_text_8);
                         }
                     }
                 } else {
@@ -1369,7 +1369,7 @@ void TransferManager::save_transfers(char *path)
                             {
                                 char file_type_9[256];
                                 split_path(transfer_manager_source, 0, 0, file_name_10, file_type_9);
-                                print_to_text(message_text, error_format_2, version_text(), file_name_10, file_type_9, 980, g_00a8e6d0);
+                                print_to_text(message_text, error_format_2, version_text(), file_name_10, file_type_9, 980, save_transfers_text_9);
                             }
                         }
                         format_text(message_title, save_game_error_title);
@@ -1385,7 +1385,7 @@ void TransferManager::save_transfers(char *path)
                             {
                                 char file_type_10[256];
                                 split_path(transfer_manager_source, 0, 0, file_name_11, file_type_10);
-                                print_to_text(message_text, error_format_2, version_text(), file_name_11, file_type_10, 991, g_00a8e688);
+                                print_to_text(message_text, error_format_2, version_text(), file_name_11, file_type_10, 991, save_transfers_text_10);
                             }
                         }
                     } else {
@@ -1396,18 +1396,18 @@ void TransferManager::save_transfers(char *path)
                                 {
                                     char file_type_11[256];
                                     split_path(transfer_manager_source, 0, 0, file_name_12, file_type_11);
-                                    print_to_text(message_text, error_format_2, version_text(), file_name_12, file_type_11, 999, g_00a8e63c);
+                                    print_to_text(message_text, error_format_2, version_text(), file_name_12, file_type_11, 999, save_transfers_text_11);
                                 }
                             }
                         } else {
-                            s32 result_8 = write_buffered(this->past_transfers, 37, *(s32 *)past_count_field, (BufferedFile *)(char *)frame.file_name);
-                            if (result_8 != *(s32 *)past_count_field) {
+                            s32 written_past_count = write_buffered(this->past_transfers, 37, *(s32 *)past_count_field, (BufferedFile *)(char *)frame.file_name);
+                            if (written_past_count != *(s32 *)past_count_field) {
                                 {
                                     char file_name_13[256];
                                     {
                                         char file_type_12[256];
                                         split_path(transfer_manager_source, 0, 0, file_name_13, file_type_12);
-                                        print_to_text(message_text, error_format_2, version_text(), file_name_13, file_type_12, 1008, g_00a8e5f8);
+                                        print_to_text(message_text, error_format_2, version_text(), file_name_13, file_type_12, 1008, save_transfers_text_12);
                                     }
                                 }
                                 format_text(message_title, save_game_error_title);
@@ -1423,7 +1423,7 @@ void TransferManager::save_transfers(char *path)
                                     {
                                         char file_type_13[256];
                                         split_path(transfer_manager_source, 0, 0, file_name_14, file_type_13);
-                                        print_to_text(message_text, error_format_2, version_text(), file_name_14, file_type_13, 1016, g_00a8e5a8);
+                                        print_to_text(message_text, error_format_2, version_text(), file_name_14, file_type_13, 1016, save_transfers_text_13);
                                     }
                                 }
                                 format_text(message_title, save_game_error_title);
@@ -1432,14 +1432,14 @@ void TransferManager::save_transfers(char *path)
                                 flush_buffered((u32)&frame.file_name);
                                 return;
                             }
-                            s32 result_7 = write_buffered(this->future_transfers, 12, *(s32 *)future_count_field, (BufferedFile *)(char *)frame.file_name);
-                            if (result_7 != *(s32 *)future_count_field) {
+                            s32 written_future_count = write_buffered(this->future_transfers, 12, *(s32 *)future_count_field, (BufferedFile *)(char *)frame.file_name);
+                            if (written_future_count != *(s32 *)future_count_field) {
                                 {
                                     char file_name_15[256];
                                     {
                                         char file_type_14[256];
                                         split_path(transfer_manager_source, 0, 0, file_name_15, file_type_14);
-                                        print_to_text(message_text, error_format_2, version_text(), file_name_15, file_type_14, 1025, g_00a8e564);
+                                        print_to_text(message_text, error_format_2, version_text(), file_name_15, file_type_14, 1025, save_transfers_text_14);
                                     }
                                 }
                                 format_text(message_title, save_game_error_title);
@@ -1448,14 +1448,14 @@ void TransferManager::save_transfers(char *path)
                                 flush_buffered((u32)&frame.file_name);
                                 return;
                             }
-                            s32 result_6 = write_buffered((char *)this->person_flags, 8, person_count, (BufferedFile *)(char *)frame.file_name);
-                            if (result_6 != person_count) {
+                            s32 written_person_count = write_buffered((char *)this->person_flags, 8, person_count, (BufferedFile *)(char *)frame.file_name);
+                            if (written_person_count != person_count) {
                                 {
                                     char file_name_16[256];
                                     {
                                         char file_type_15[256];
                                         split_path(transfer_manager_source, 0, 0, file_name_16, file_type_15);
-                                        print_to_text(message_text, error_format_2, version_text(), file_name_16, file_type_15, 1033, g_00a8e524);
+                                        print_to_text(message_text, error_format_2, version_text(), file_name_16, file_type_15, 1033, save_transfers_text_15);
                                     }
                                 }
                             } else {
@@ -1467,7 +1467,7 @@ void TransferManager::save_transfers(char *path)
                                         {
                                             char file_type_16[256];
                                             split_path(transfer_manager_source, 0, 0, file_name_17, file_type_16);
-                                            print_to_text(message_text, error_format_2, version_text(), file_name_17, file_type_16, 1042, g_00a8e4d0);
+                                            print_to_text(message_text, error_format_2, version_text(), file_name_17, file_type_16, 1042, save_transfers_text_16);
                                         }
                                     }
                                     format_text(message_title, save_game_error_title);
@@ -1486,7 +1486,7 @@ void TransferManager::save_transfers(char *path)
                                                 {
                                                     char file_type_17[256];
                                                     split_path(transfer_manager_source, 0, 0, file_name_18, file_type_17);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_name_18, file_type_17, 1055, g_00a8e434);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_name_18, file_type_17, 1055, save_transfers_text_17);
                                                 }
                                             }
                                             format_text(message_title, save_game_error_title);
@@ -1505,7 +1505,7 @@ void TransferManager::save_transfers(char *path)
                                         {
                                             char file_type_18[256];
                                             split_path(transfer_manager_source, 0, 0, file_name_19, file_type_18);
-                                            print_to_text(message_text, error_format_2, version_text(), file_name_19, file_type_18, 1064, g_00a8e47c);
+                                            print_to_text(message_text, error_format_2, version_text(), file_name_19, file_type_18, 1064, save_transfers_text_18);
                                         }
                                     }
                                     format_text(message_title, save_game_error_title);
@@ -1514,14 +1514,14 @@ void TransferManager::save_transfers(char *path)
                                     flush_buffered((u32)&frame.file_name);
                                     return;
                                 }
-                                s32 result_5 = write_buffered(this->next_sale_clauses, 13, *(s32 *)sale_count_field, (BufferedFile *)(char *)frame.file_name);
-                                if (result_5 != *(s32 *)sale_count_field) {
+                                s32 written_sale_count = write_buffered(this->next_sale_clauses, 13, *(s32 *)sale_count_field, (BufferedFile *)(char *)frame.file_name);
+                                if (written_sale_count != *(s32 *)sale_count_field) {
                                     {
                                         char file_name_20[256];
                                         {
                                             char file_type_19[256];
                                             split_path(transfer_manager_source, 0, 0, file_name_20, file_type_19);
-                                            print_to_text(message_text, error_format_2, version_text(), file_name_20, file_type_19, 1073, g_00a8e3ec);
+                                            print_to_text(message_text, error_format_2, version_text(), file_name_20, file_type_19, 1073, save_transfers_text_19);
                                         }
                                     }
                                 } else {
@@ -1532,18 +1532,18 @@ void TransferManager::save_transfers(char *path)
                                             {
                                                 char file_type_20[256];
                                                 split_path(transfer_manager_source, 0, 0, file_name_21, file_type_20);
-                                                print_to_text(message_text, error_format_2, version_text(), file_name_21, file_type_20, 1081, g_00a8e3a0);
+                                                print_to_text(message_text, error_format_2, version_text(), file_name_21, file_type_20, 1081, save_transfers_text_20);
                                             }
                                         }
                                     } else {
-                                        s32 result_4 = write_buffered(this->appearance_clauses, 13, *(s32 *)appearance_count_field, (BufferedFile *)(char *)frame.file_name);
-                                        if (result_4 != *(s32 *)appearance_count_field) {
+                                        s32 written_appearance_count = write_buffered(this->appearance_clauses, 13, *(s32 *)appearance_count_field, (BufferedFile *)(char *)frame.file_name);
+                                        if (written_appearance_count != *(s32 *)appearance_count_field) {
                                             {
                                                 char file_name_22[256];
                                                 {
                                                     char file_type_21[256];
                                                     split_path(transfer_manager_source, 0, 0, file_name_22, file_type_21);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_name_22, file_type_21, 1090, g_00a8e35c);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_name_22, file_type_21, 1090, save_transfers_text_21);
                                                 }
                                             }
                                             format_text(message_title, save_game_error_title);
@@ -1559,7 +1559,7 @@ void TransferManager::save_transfers(char *path)
                                                 {
                                                     char file_type_22[256];
                                                     split_path(transfer_manager_source, 0, 0, file_name_23, file_type_22);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_name_23, file_type_22, 1098, g_00a8e308);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_name_23, file_type_22, 1098, save_transfers_text_22);
                                                 }
                                             }
                                             format_text(message_title, save_game_error_title);
@@ -1568,14 +1568,14 @@ void TransferManager::save_transfers(char *path)
                                             flush_buffered((u32)&frame.file_name);
                                             return;
                                         }
-                                        s32 result_3 = write_buffered(this->bonus_clauses, 13, *(s32 *)bonus_count_field, (BufferedFile *)(char *)frame.file_name);
-                                        if (result_3 != *(s32 *)bonus_count_field) {
+                                        s32 written_bonus_count = write_buffered(this->bonus_clauses, 13, *(s32 *)bonus_count_field, (BufferedFile *)(char *)frame.file_name);
+                                        if (written_bonus_count != *(s32 *)bonus_count_field) {
                                             {
                                                 char file_name_24[256];
                                                 {
                                                     char file_type_23[256];
                                                     split_path(transfer_manager_source, 0, 0, file_name_24, file_type_23);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_name_24, file_type_23, 1107, g_00a8e2bc);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_name_24, file_type_23, 1107, save_transfers_text_23);
                                                 }
                                             }
                                             format_text(message_title, save_game_error_title);
@@ -1584,14 +1584,14 @@ void TransferManager::save_transfers(char *path)
                                             flush_buffered((u32)&frame.file_name);
                                             return;
                                         }
-                                        s32 result_2 = write_buffered(this->club_transfer_table, 16, club_count, (BufferedFile *)(char *)frame.file_name);
-                                        if (result_2 != club_count) {
+                                        s32 written_club_count = write_buffered(this->club_transfer_table, 16, club_count, (BufferedFile *)(char *)frame.file_name);
+                                        if (written_club_count != club_count) {
                                             {
                                                 char file_name_25[256];
                                                 {
                                                     char file_type_24[256];
                                                     split_path(transfer_manager_source, 0, 0, file_name_25, file_type_24);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_name_25, file_type_24, 1115, g_00a8e278);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_name_25, file_type_24, 1115, save_transfers_text_24);
                                                 }
                                             }
                                         } else {
@@ -1603,7 +1603,7 @@ void TransferManager::save_transfers(char *path)
                                                     {
                                                         char file_type_25[256];
                                                         split_path(transfer_manager_source, 0, 0, file_name_26, file_type_25);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_name_26, file_type_25, 1124, g_00a8e230);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_name_26, file_type_25, 1124, save_transfers_text_25);
                                                     }
                                                 }
                                                 format_text(message_title, save_game_error_title);
@@ -1622,7 +1622,7 @@ void TransferManager::save_transfers(char *path)
                                                             {
                                                                 char file_type_26[256];
                                                                 split_path(transfer_manager_source, 0, 0, file_name_27, file_type_26);
-                                                                print_to_text(message_text, error_format_2, version_text(), file_name_27, file_type_26, 1136, g_00a8e198);
+                                                                print_to_text(message_text, error_format_2, version_text(), file_name_27, file_type_26, 1136, save_transfers_text_26);
                                                             }
                                                         }
                                                         format_text(message_title, save_game_error_title);
@@ -1641,7 +1641,7 @@ void TransferManager::save_transfers(char *path)
                                                     {
                                                         char file_type_27[256];
                                                         split_path(transfer_manager_source, 0, 0, file_name_28, file_type_27);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_name_28, file_type_27, 1145, g_00a8e1e4);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_name_28, file_type_27, 1145, save_transfers_text_27);
                                                     }
                                                 }
                                                 format_text(message_title, save_game_error_title);
@@ -1657,7 +1657,7 @@ void TransferManager::save_transfers(char *path)
                                                     {
                                                         char file_type_28[256];
                                                         split_path(transfer_manager_source, 0, 0, file_name_29, file_type_28);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_name_29, file_type_28, 1154, g_00a8e158);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_name_29, file_type_28, 1154, save_transfers_text_28);
                                                     }
                                                 }
                                                 format_text(message_title, save_game_error_title);
@@ -1678,7 +1678,7 @@ void TransferManager::save_transfers(char *path)
                                                     {
                                                         char file_type_29[256];
                                                         split_path(transfer_manager_source, 0, 0, file_name_30, file_type_29);
-                                                        print_to_text(message_text, error_format_2, version_text(), file_name_30, file_type_29, 1163, g_00a8e120);
+                                                        print_to_text(message_text, error_format_2, version_text(), file_name_30, file_type_29, 1163, save_transfers_text_29);
                                                     }
                                                 }
                                                 format_text(message_title, save_game_error_title);
@@ -1699,7 +1699,7 @@ void TransferManager::save_transfers(char *path)
                                                                 {
                                                                     char file_type_30[256];
                                                                     split_path(transfer_manager_source, 0, 0, file_name_31, file_type_30);
-                                                                    print_to_text(message_text, error_format_2, version_text(), file_name_31, file_type_30, 1178, g_00a8e0e4);
+                                                                    print_to_text(message_text, error_format_2, version_text(), file_name_31, file_type_30, 1178, save_transfers_text_30);
                                                                 }
                                                             }
                                                             format_text(message_title, save_game_error_title);
@@ -2283,11 +2283,11 @@ Person *TransferManager::record_loan_back_offer(TransferOffer *offer, Date *date
     *(s8 *)&record[47] = offer->field_2f;
     s32 value_5 = offer->field_31;
     *(s8 *)&record[48] = record_4;
-    s32 value_6 = (s32)&offer->appearance_fee;
+    s32 appearance_fee_address = (s32)&offer->appearance_fee;
     ((Bits32_0_4 *)&record[49])->field = value_5;
-    *(s32 *)&record[53] = *(s32 *)value_6;
+    *(s32 *)&record[53] = *(s32 *)appearance_fee_address;
     s32 value_7 = (s32)&offer->field_3a;
-    *(s8 *)&record[57] = *(s8 *)(value_6 + 4);
+    *(s8 *)&record[57] = *(s8 *)(appearance_fee_address + 4);
     *(s32 *)&record[58] = *(s32 *)value_7;
     s8 record_5 = *(s8 *)(value_7 + 4);
     s8 record_6 = offer->field_3f;
@@ -3759,7 +3759,7 @@ StaffContracts *TransferManager::release_player(Person *person, Club *club, s32 
             }
             if (this->past_transfers == 0) {
                 split_path(transfer_manager_source, 0, 0, file_name, file_type);
-                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 3305, g_00a8e998);
+                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 3305, release_player_text_1);
                 format_text(message_title, error_title_2);
                 format_text(message_body, error_message_format, message_text);
                 return (StaffContracts *)show_message(message_title, message_body, 0);
@@ -3962,7 +3962,7 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
     s8 person_flag_value;
     s32 person_id;
     char *person_flags;
-    s32 value_4;
+    s32 person_flag_address;
     s32 item;
     TransferOffer *offer_record;
     s8 offer_status;
@@ -4151,10 +4151,10 @@ void TransferManager::agree_player_terms(Person *person, s32 idx, StaffContracts
                             }
                             person_id = (s32)offer->person_id;
                             person_flags = (char *)this->person_flags;
-                            value_4 = (s32)person_flags + person_id * 8;
+                            person_flag_address = (s32)person_flags + person_id * 8;
                             person_flag_value = *(s8 *)((s32)person_flags + person_id * 8);
                             if ((s8)(person_flag_value & 1) != 0) {
-                                *(s8 *)value_4 = person_flag_value & 254;
+                                *(s8 *)person_flag_address = person_flag_value & 254;
                             }
                         }
                     }
@@ -5075,7 +5075,7 @@ void TransferManager::archive_old_transfers()
                 if (file != 0) {
                     close_file((s32)file);
                 }
-                print_to_text(text_buffer, g_00a8ea38, year);
+                print_to_text(text_buffer, archive_old_transfers_text_1, year);
                 file = open_file(build_file_path(data_folder, text_buffer), append_binary_mode);
                 if (file == 0) {
                     split_path(transfer_manager_source, 0, 0, frame.file_name_2, frame.file_type_2);
@@ -5116,7 +5116,7 @@ void TransferManager::archive_old_transfers()
             allocate_2 = (char *)allocate(new_capacity * 37);
             if (allocate_2 == 0) {
                 split_path(transfer_manager_source, allocate_2, allocate_2, frame.file_type, frame.file_name);
-                print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 0x135d, g_00a8e9dc);
+                print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 0x135d, archive_old_transfers_text_2);
                 format_text(message_title, error_title_2);
                 format_text(message_body, error_message_format, message_text);
                 show_message(message_title, message_body, (s32)allocate_2);
@@ -5856,19 +5856,19 @@ void TransferManager::format_refusal_reason(s16 reason, char *out, s32 out_size)
     }
     switch ((s32)reason) {
     case 0:
-        format_text(out, g_00a8eaa4, empty_text); break;
+        format_text(out, refusal_reason_text_1, empty_text); break;
     case 10:
-        format_text(out, g_00a8eae0); break;
+        format_text(out, refusal_reason_text_2); break;
     case 512:
-        format_text(out, g_00a8275c); break;
+        format_text(out, shortlist_manager_format_squad_status_text_1); break;
     case 1024:
-        format_text(out, g_00a8272c); break;
+        format_text(out, shortlist_manager_format_squad_status_text_2); break;
     case 2048:
-        format_text(out, g_00a8ea4c); break;
+        format_text(out, refusal_reason_text_3); break;
     case 0x1000:
-        format_text(out, g_00a8ea70); break;
+        format_text(out, refusal_reason_text_4); break;
     case 0x2000:
-        format_text(out, g_00a826a0); break;
+        format_text(out, shortlist_manager_format_squad_status_text_5); break;
     }
 }
 
@@ -6921,7 +6921,7 @@ void TransferManager::add_work_permit(Person *person, Nation *nation, s16 year, 
         this->work_permits = (WorkPermit *)allocate_2;
         if (allocate_2 == 0) {
             split_path(transfer_manager_source, 0, 0, file_name, file_type);
-            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x1b1b, g_00a8eb04);
+            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x1b1b, work_permit_text_1);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
             show_message(message_title, message_body, 0);
@@ -7327,16 +7327,16 @@ u32 TransferManager::is_work_permit_refused(Person *person, Nation *nation, Cont
     if (game_year == 2001) {
         name = person->first_name;
         if (name != 0) {
-            if (here::fn_00945a60((s32)name, (u32)g_009b5ac0) != 0 && contract != 0) {
-                if (strcmp(clubs[contract->club_id].name, g_00a8eb48) == 0) {
+            if (here::fn_00945a60((s32)name, (u32)prepare_staff_table_text_1) != 0 && contract != 0) {
+                if (strcmp(clubs[contract->club_id].name, is_work_permit_refused_text_1) == 0) {
                     return 1;
                 }
             }
         }
         if (game_year == 2001) {
             second_name = person->first_name;
-            if (second_name != 0 && here::fn_00945a60((s32)second_name, (u32)g_009b5ab0) != 0 && contract != 0) {
-                if (strcmp(clubs[contract->club_id].name, g_00a8eb48) == 0) {
+            if (second_name != 0 && here::fn_00945a60((s32)second_name, (u32)prepare_staff_table_text_3) != 0 && contract != 0) {
+                if (strcmp(clubs[contract->club_id].name, is_work_permit_refused_text_1) == 0) {
                     return 1;
                 }
             }
@@ -8317,7 +8317,7 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
     s32 language_level;
     s32 value;
     s32 value_2;
-    s32 value_3;
+    s32 reputation_3;
     s32 value_4;
     s32 reputation;
     s32 value_5;
@@ -8343,10 +8343,10 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
     s32 value_12;
     s16 value_13;
     double number;
-    double number_2;
+    double total_value_2;
     s32 total_value;
-    s32 value_14;
-    s32 value_15;
+    s32 club_index;
+    s32 club_index_scaled;
     Club *clubs_2;
     s32 value_16;
     s16 home_value;
@@ -8355,7 +8355,7 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
     double new_home;
     s16 reputation_2;
     s16 current_reputation;
-    s16 value_17;
+    s16 current_reputation_2;
     Player *player;
     Player *player_2;
     s32 home_reputation;
@@ -8367,22 +8367,22 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
     Nation *nation;
     s32 value_21;
     s32 value_22;
-    s16 value_23;
-    s32 value_24;
+    s16 reputation_gap;
+    s32 club_index_2;
     s32 was_listed;
     s16 value_25;
     s32 is_managed_by_human_2;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    s32 value_29;
-    s32 value_30;
+    s32 club_index_3;
+    s32 club_index_4;
+    s32 reputation_address;
+    s32 club_address;
+    s32 club_index_5;
     s32 value_31;
     Club *club_2;
     s8 club_job;
     s8 job;
-    s32 value_32;
-    s32 value_33;
+    s32 non_player_index;
+    s32 person_club;
     s32 count;
     s32 value_34;
     s32 value_35;
@@ -8400,7 +8400,7 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
     Person **squad;
     Person *contract_4;
     Club *club_4;
-    s32 value_40;
+    s32 person_club_2;
     Club *club_5;
     Club *club_6;
     Club *replacement_contract;
@@ -8486,7 +8486,7 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
     } else {
         *(s32 *)((u8 *)&held1d + 20) = -1;
     }
-    Date result_2 = ((ClubRecords2 *)((u8 *)&held1d + 29))->copy_date(&game_date);
+    Date selection_rating = ((ClubRecords2 *)((u8 *)&held1d + 29))->copy_date(&game_date);
     first_name = person->first_name;
     *(s32 *)&held1d = person->id;
     second_name = person->second_name;
@@ -8532,7 +8532,7 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
             while (i < 25) {
                 record = i * 37 + squad_records;
                 if (*(s32 *)(record + 15) == person_id && *(s8 *)record == 11) {
-                    *(s32 *)&result_2 = rate_player_for_selection(person, -1, 0x5e82, club, -1, 0);
+                    *(s32 *)&selection_rating = rate_player_for_selection(person, -1, 0x5e82, club, -1, 0);
                     replacement_id = *(s32 *)(record + 19);
                     was_listed = 1;
                     if (replacement_id > -1) {
@@ -8592,8 +8592,8 @@ void TransferManager::move_player_to_club(Person *person, Club *club, ContractOf
                 goto go_on_3;
             }
         } else {
-            value_40 = (s32)club_of(person);
-            ((T *)player_stats)->archive_season_stats((s32)person, *(s32 *)((u8 *)&held1d + 24), 0, 0, *(s32 *)value_40, 0);
+            person_club_2 = (s32)club_of(person);
+            ((T *)player_stats)->archive_season_stats((s32)person, *(s32 *)((u8 *)&held1d + 24), 0, 0, *(s32 *)person_club_2, 0);
             flag = ((T *)squad_numbers)->fn_0085a760((s32)person, (s32)person->club);
             discipline_manager->remove_parked_bans(person);
             contract_manager_2->clear_second_contract(person);
@@ -8669,8 +8669,8 @@ go_on_4:;
             *(s8 *)(value_38 + 4) = *(s8 *)(value_34 + 4);
             value_36 = value_37;
         } while (count != 0);
-        value_33 = (s32)club_of(person);
-        ((PersonContractIndex *)person_contract_index)[person->id].field_22 = *(s32 *)value_33;
+        person_club = (s32)club_of(person);
+        ((PersonContractIndex *)person_contract_index)[person->id].field_22 = *(s32 *)person_club;
         ((PersonContractIndex *)person_contract_index)[person->id].field_26 = game_year - *(s8 *)&person->joined_club.year;
     }
     if (person->club != 0) {
@@ -8683,10 +8683,10 @@ go_on_4:;
     }
     virtual_staff->remove_virtual_players((u32 *)club, 0);
     here::fn_0053bd10((s32)club, (s32)person, contract->field_61, (u32)&game_date, 1, 0);
-    value_32 = contract->field_63;
-    if (value_32 != -1) {
+    non_player_index = contract->field_63;
+    if (non_player_index != -1) {
         if (person->non_player == 0) {
-            person->non_player = &non_players[value_32];
+            person->non_player = &non_players[non_player_index];
         }
         contract->field_63 = -1;
     }
@@ -8723,36 +8723,36 @@ go_on_4:;
             total_value = contract_manager_2->calculate_player_value(person, club, 0, -1, 0);
         }
         clubs[*(s32 *)((u8 *)&held1d + 16)].reputation += person->player->world_reputation / 100;
-        value_30 = *(s32 *)((u8 *)&held1d + 16);
-        value_31 = (s32)clubs + value_30;
-        value_29 = value_30 * 580 + value_31;
-        value_28 = value_29 + 128;
-        if (*(s16 *)(value_29 + 128) > 0x2710) {
-            *(s16 *)value_28 = 0x2710;
+        club_index_5 = *(s32 *)((u8 *)&held1d + 16);
+        value_31 = (s32)clubs + club_index_5;
+        club_address = club_index_5 * 580 + value_31;
+        reputation_address = club_address + 128;
+        if (*(s16 *)(club_address + 128) > 0x2710) {
+            *(s16 *)reputation_address = 0x2710;
         }
-        value_27 = *(s32 *)((u8 *)&held1d + 20);
-        if (value_27 > -1) {
-            clubs[value_27].reputation += person->player->world_reputation / -100;
+        club_index_4 = *(s32 *)((u8 *)&held1d + 20);
+        if (club_index_4 > -1) {
+            clubs[club_index_4].reputation += person->player->world_reputation / -100;
         }
-        value_26 = *(s32 *)((u8 *)&held1d + 16);
+        club_index_3 = *(s32 *)((u8 *)&held1d + 16);
         if (total_value > 0x4c4b40) {
             number = (double)total_value * 0.0005 + 2500.0;
         } else {
-            number_2 = (double)total_value;
+            total_value_2 = (double)total_value;
             if (total_value > 0x2625a0) {
-                number = number_2 * 0.001;
+                number = total_value_2 * 0.001;
             } else {
-                number = number_2 * 0.003 - 5000.0;
+                number = total_value_2 * 0.003 - 5000.0;
             }
         }
         value_13 = (s32)number;
-        is_managed_by_human_2 = is_managed_by_human(&clubs[value_26], 0, 1, 0, 0);
-        value_14 = *(s32 *)((u8 *)&held1d + 16);
-        value_15 = value_14 * 9;
+        is_managed_by_human_2 = is_managed_by_human(&clubs[club_index_3], 0, 1, 0, 0);
+        club_index = *(s32 *)((u8 *)&held1d + 16);
+        club_index_scaled = club_index * 9;
         if (is_managed_by_human_2 != 0) {
             clubs_2 = clubs;
             value_16 = value_13;
-            value_7 = *(s16 *)(value_14 * 5 + (s32)clubs_2 + value_15 * 64 + 128) / 3 - 750;
+            value_7 = *(s16 *)(club_index * 5 + (s32)clubs_2 + club_index_scaled * 64 + 128) / 3 - 750;
             if (value_7 <= value_16) {
                 value_7 = value_16;
             }
@@ -8760,7 +8760,7 @@ go_on_4:;
         } else {
             clubs_2 = clubs;
             value_12 = value_13;
-            value_7 = *(s16 *)(value_14 * 5 + (s32)clubs_2 + value_15 * 64 + 128) / 2 - 1000;
+            value_7 = *(s16 *)(club_index * 5 + (s32)clubs_2 + club_index_scaled * 64 + 128) / 2 - 1000;
             if (value_7 <= value_12) {
                 value_7 = value_12;
             }
@@ -8774,7 +8774,7 @@ go_on_4:;
                     value_10 = club->reputation / 150;
                 }
                 value_9 = person->player->current_reputation * (-value_10 + 150);
-                value_4 = value_10 * *(s32 *)&result_2;
+                value_4 = value_10 * *(s32 *)&selection_rating;
                 value_8 = (s32)(((double)value_9 + (double)value_4 * 0.2222222222222222) * 0.006666666666666667);
                 value_25 = value_8;
                 value_11 = value_7;
@@ -8789,12 +8789,12 @@ go_on_4:;
         if (value_25 > 0x251c) {
             value_7 = 0x251c;
         }
-        value_17 = value_7;
-        value_24 = *(s32 *)((u8 *)&held1d + 20);
-        if (value_24 != -1) {
-            value_23 = club->reputation - clubs_2[value_24].reputation >= 0 ? club->reputation - clubs_2[value_24].reputation : 0;
+        current_reputation_2 = value_7;
+        club_index_2 = *(s32 *)((u8 *)&held1d + 20);
+        if (club_index_2 != -1) {
+            reputation_gap = club->reputation - clubs_2[club_index_2].reputation >= 0 ? club->reputation - clubs_2[club_index_2].reputation : 0;
         } else {
-            value_23 = club->reputation - person->player->current_reputation >= 0 ? club->reputation - person->player->current_reputation : 0;
+            reputation_gap = club->reputation - person->player->current_reputation >= 0 ? club->reputation - person->player->current_reputation : 0;
         }
         value_21 = 1;
         value_22 = person->pressure * 20;
@@ -8803,7 +8803,7 @@ go_on_4:;
         }
         result = random_below(-person->adaptability + 20);
         value_20 = result + random_below(-person->player->leadership + 20);
-        value_19 = value_20 + random_below(value_23 / value_21);
+        value_19 = value_20 + random_below(reputation_gap / value_21);
         nation = club->nation;
         if (nation != 0) {
             first_language = nation->first_language;
@@ -8827,14 +8827,14 @@ go_on_4:;
         player = person->player;
         current_reputation = player->current_reputation;
         if (current_reputation <= (s16)value_7) {
-            current_reputation = value_17;
+            current_reputation = current_reputation_2;
         }
         value_6 = (s16)value_7;
         player->current_reputation = current_reputation;
         reputation_2 = club->reputation;
         value_2 = value_6 - 2000;
-        value_3 = reputation_2;
-        new_home = (double)value_2 + (double)value_3 * 0.15;
+        reputation_3 = reputation_2;
+        new_home = (double)value_2 + (double)reputation_3 * 0.15;
         if (new_home < 0.0) {
             new_home = 0.0;
         }
@@ -9008,7 +9008,7 @@ void TransferManager::add_next_sale_clause(NextSaleClause *clause)
         }
         if (this->next_sale_clauses == 0) {
             split_path(transfer_manager_source, 0, 0, file_name, file_type);
-            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2553, g_00a8eb50);
+            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2553, next_sale_clause_text_1);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
             show_message(message_title, message_body, 0);
@@ -9048,7 +9048,7 @@ void TransferManager::add_next_sale_clause_2(NextSaleClause *clause)
         }
         if (this->appearance_clauses == 0) {
             split_path(transfer_manager_source, 0, 0, file_name, file_type);
-            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2581, g_00a8eb94);
+            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2581, next_sale_clause_2_text_1);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
             show_message(message_title, message_body, 0);
@@ -9088,7 +9088,7 @@ void TransferManager::add_next_sale_clause_3(NextSaleClause *clause)
         }
         if (this->bonus_clauses == 0) {
             split_path(transfer_manager_source, 0, 0, file_name, file_type);
-            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x25af, g_00a8ebe0);
+            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x25af, next_sale_clause_3_text_1);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
             show_message(message_title, message_body, 0);
@@ -9431,7 +9431,7 @@ TransferManager *TransferManager::add_past_transfer(s32 record)
         }
         if (this->past_transfers == 0) {
             split_path(transfer_manager_source, 0, 0, file_name, file_type);
-            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2794, g_00a8ec34);
+            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2794, past_transfer_text_1);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
             return (TransferManager *)show_message(message_title, message_body, 0);
@@ -9493,7 +9493,7 @@ void TransferManager::add_future_transfer(TransferOffer *offer, Date *date)
         this->future_transfers = allocate_2;
         if (allocate_2 == 0) {
             split_path(transfer_manager_source, 0, 0, file_name, file_type);
-            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x27c3, g_00a8ec74);
+            print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x27c3, future_transfer_text_1);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
             show_message(message_title, message_body, 0);
@@ -9793,7 +9793,7 @@ u32 T::get_past_transfers(s8 first_month, s32 first_year, s8 last_month, u16 las
                     *(s32 *)records = allocate_2;
                     if (allocate_2 == 0) {
                         split_path(transfer_manager_source, 0, 0, frame.file_name, frame.file_type);
-                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x291f, g_00a8ecb8);
+                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x291f, get_past_transfers_text_1);
                         format_text(message_title, error_title_2);
                         format_text(message_body, error_message_format, message_text);
                         show_message(message_title, message_body, 0);
@@ -9827,7 +9827,7 @@ u32 T::get_past_transfers(s8 first_month, s32 first_year, s8 last_month, u16 las
             if (file != 0) {
                 close_file((s32)file);
             }
-            print_to_text(text_buffer, g_00a8ea38, season);
+            print_to_text(text_buffer, archive_old_transfers_text_1, season);
             file = open_file(build_file_path(data_folder, text_buffer), binary_read_mode);
             if (file != 0) {
                 if (read_file((u32)&file_record, 37, 1, file) == 1) {
@@ -9856,7 +9856,7 @@ u32 T::get_past_transfers(s8 first_month, s32 first_year, s8 last_month, u16 las
                                 *(s32 *)records = new_out;
                                 if (new_out == 0) {
                                     split_path(transfer_manager_source, 0, 0, frame.file_type, frame.file_name);
-                                    print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 0x295f, g_00a8ecb8);
+                                    print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 0x295f, get_past_transfers_text_1);
                                     format_text(message_title, error_title_2);
                                     format_text(message_body, error_message_format, message_text);
                                     show_message(message_title, message_body, 0);
@@ -10341,7 +10341,7 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
                             records_base = fn_00945667(records_base, capacity * 27);
                             if (records_base == 0) {
                                 split_path(transfer_manager_source, 0, 0, frame.file_name, frame.file_type);
-                                print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2b2c, g_00a8ecfc);
+                                print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2b2c, list_club_future_transfers_text_1);
                                 format_text(message_title, error_title_2);
                                 format_text(message_body, error_message_format, message_text);
                                 show_message(message_title, message_body, 0);
@@ -10391,7 +10391,7 @@ u32 TransferManager::list_club_future_transfers(Club *club, s32 out_records)
                                         records_base = fn_00945667(records_base, bytes);
                                         if (records_base == 0) {
                                             split_path(transfer_manager_source, 0, 0, frame.file_type, frame.file_name);
-                                            print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 0x2b63, g_00a8ecfc);
+                                            print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 0x2b63, list_club_future_transfers_text_1);
                                             format_text(message_title, error_title_2);
                                             format_text(message_body, error_message_format, message_text);
                                             show_message(message_title, message_body, 0);
@@ -10585,17 +10585,17 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
     s8 assistants;
     s8 count;
     s32 value_2;
-    s8 value_3;
+    s8 assistant_count;
     s8 count_2;
     s32 coach_add;
-    s8 value_4;
+    s8 coach_add_2;
     s8 scouts;
     s8 count_3;
-    s32 value_5;
-    s8 value_6;
+    s32 scout_count;
+    s8 scout_count_2;
     s8 count_4;
     s32 physio_add;
-    s8 value_7;
+    s8 physio_add_2;
     s32 left_f;
     s32 total_people;
     s32 scout;
@@ -10604,11 +10604,11 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
     s32 *scout_slot;
     s8 physios;
     s8 count_5;
-    s32 value_8;
-    s8 value_9;
+    s32 physio_count;
+    s8 physio_count_2;
     s8 count_6;
     s32 scout_add;
-    s8 value_10;
+    s8 scout_add_2;
     s32 left_d;
     s32 physio;
     s32 *linked_physio;
@@ -10616,11 +10616,11 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
     s32 *physio_slot;
     s8 coaches;
     s8 count_7;
-    s32 value_11;
-    s8 value_12;
+    s32 coach_count;
+    s8 coach_count_2;
     s8 count_8;
     s32 assistant_add;
-    s8 value_13;
+    s8 assistant_add_2;
     s32 left_b;
     s32 coach;
     s32 *linked_coach;
@@ -10629,7 +10629,7 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
     Person *released;
     Person *person;
     Person **squad;
-    s32 left_2;
+    s32 count_11;
     s8 club_job;
     s32 item;
     LinkedList *listed_players;
@@ -10645,10 +10645,10 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
     s8 count_9;
     s32 change;
     s8 manager_change;
-    s32 left_3;
+    s32 count_12;
     s32 squad_size;
     s32 *squad_2;
-    s32 left_4;
+    s32 count_13;
     s32 value_16;
     s32 *count_10;
     s32 item_2;
@@ -10714,25 +10714,25 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
             }
         }
         count_2 = coach_add;
-        value_4 = coach_add;
+        coach_add_2 = coach_add;
         assistants = coach_add;
         count_4 = physio_add;
-        value_7 = physio_add;
+        physio_add_2 = physio_add;
         scouts = physio_add;
         count_6 = scout_add;
-        value_10 = scout_add;
+        scout_add_2 = scout_add;
         physios = scout_add;
         count_8 = assistant_add;
-        value_13 = assistant_add;
+        assistant_add_2 = assistant_add;
         coaches = assistant_add;
         exchange_players = offer->exchange_list;
         if (exchange_players != 0) {
             exchange_players->current_node = exchange_players->head_node;
             entry = offer->exchange_list->next_item();
-            assistants = value_4;
-            scouts = value_7;
-            physios = value_10;
-            coaches = value_13;
+            assistants = coach_add_2;
+            scouts = physio_add_2;
+            physios = scout_add_2;
+            coaches = assistant_add_2;
             if (entry != 0) {
                 do {
                     all_people = persons;
@@ -10774,55 +10774,55 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
         manager_change = change;
         managers = change;
         value_2 = 0;
-        value_5 = 0;
-        value_8 = 0;
-        value_11 = 0;
+        scout_count = 0;
+        physio_count = 0;
+        coach_count = 0;
         if (is_not_player_job(person_2->club_job) != 0) {
             club_job_3 = person_2->club_job;
             if (club_job_3 != 8 && club_job_3 != 15) {
                 if (club_job_3 == 9) {
-                    value_5 = 255;
+                    scout_count = 255;
                     value_2 = 0;
-                    value_8 = 0;
-                    value_11 = 0;
+                    physio_count = 0;
+                    coach_count = 0;
                 } else if (club_job_3 == 10) {
-                    value_8 = 255;
+                    physio_count = 255;
                     value_2 = 0;
-                    value_5 = 0;
-                    value_11 = 0;
+                    scout_count = 0;
+                    coach_count = 0;
                 } else if (club_job_3 == 6 || club_job_3 == 13) {
                     value_2 = 255;
-                    value_5 = 0;
-                    value_8 = 0;
-                    value_11 = 0;
+                    scout_count = 0;
+                    physio_count = 0;
+                    coach_count = 0;
                 }
             } else {
-                value_11 = 255;
+                coach_count = 255;
                 value_2 = 0;
-                value_5 = 0;
-                value_8 = 0;
+                scout_count = 0;
+                physio_count = 0;
             }
         }
         count = value_2;
-        value_3 = value_2;
+        assistant_count = value_2;
         assistants = value_2;
-        count_3 = value_5;
-        value_6 = value_5;
-        scouts = value_5;
-        count_5 = value_8;
-        value_9 = value_8;
-        physios = value_8;
-        count_7 = value_11;
-        value_12 = value_11;
-        coaches = value_11;
+        count_3 = scout_count;
+        scout_count_2 = scout_count;
+        scouts = scout_count;
+        count_5 = physio_count;
+        physio_count_2 = physio_count;
+        physios = physio_count;
+        count_7 = coach_count;
+        coach_count_2 = coach_count;
+        coaches = coach_count;
         exchange_list = offer->exchange_list;
         if (exchange_list != 0) {
             exchange_list->current_node = exchange_list->head_node;
             item_2 = offer->exchange_list->next_item();
-            assistants = value_3;
-            scouts = value_6;
-            physios = value_9;
-            coaches = value_12;
+            assistants = assistant_count;
+            scouts = scout_count_2;
+            physios = physio_count_2;
+            coaches = coach_count_2;
             managers = manager_change;
             if (item_2 != 0) {
                 do {
@@ -10859,7 +10859,7 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
         squad = club->squad;
         total_people = person_count;
         count_10 = (s32 *)squad;
-        for (left_4 = 50; left_4 != 0; left_4--) {
+        for (count_13 = 50; count_13 != 0; count_13--) {
             value_16 = *count_10;
             if (value_16 != 0 && *(s32 *)value_16 < total_people) {
                 managers++;
@@ -10868,7 +10868,7 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
         }
         if (linked_club != 0) {
             squad_2 = (s32 *)linked_club->squad;
-            for (left_3 = 50; left_3 != 0; left_3--) {
+            for (count_12 = 50; count_12 != 0; count_12--) {
                 squad_size = *squad_2;
                 if (squad_size != 0 && *(s32 *)squad_size < total_people) {
                     managers++;
@@ -10885,7 +10885,7 @@ u32 TransferManager::has_room_for_staff(Club *club, TransferOffer *offer, s32 va
             } else {
                 if (club->id == (s32)offer->buying_club_id && is_managed_by_human(club, 1, 1, 0, 0) == 0 && offer->exchange_list == 0) {
                     released = 0;
-                    for (left_2 = 50; left_2 != 0; squad++, left_2--) {
+                    for (count_11 = 50; count_11 != 0; squad++, count_11--) {
                         person = *squad;
                         if (person != 0 && person->id < person_count && contract_manager_2->find_second_contract(person) == 0) {
                             contract = (Person *)contract_manager_2->find_contract(person);
@@ -11199,7 +11199,7 @@ u32 TransferManager::is_person_wanted(Person *person, s32 is_viewer_only)
                         }
                     }
                 }
-                viewer_club = page_managers[current_page].field_0->field_39;
+                viewer_club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
                 if (viewer_club != 0) {
                     contract = contract_manager_2->find_offer((Club *)person->id, (Club *)viewer_club->id);
                     if (contract != 0 && ((Bits0_6 *)&contract->name[49])->field == 5) {
@@ -11291,7 +11291,7 @@ void TransferManager::change_contract_happiness(Person *person, Club *club, s32 
         player_2 = (s32)person->player;
         if (player_2 != 0) {
             if (is_professional != 0) {
-                computed_value = contract_manager_2->calculate_player_value(person, page_managers[current_page].field_0->field_39, 0, -1, 1);
+                computed_value = contract_manager_2->calculate_player_value(person, (Club *)*(s32 *)(page_managers[current_page].field_0 + 57), 0, -1, 1);
                 player_2 = (s32)computed_value;
             }
             if (is_professional == 0 || new_value <= player_2) {
@@ -12362,30 +12362,30 @@ void TransferManager::get_player_limit_rule(MatchFixture *match, PlayerLimitRule
         rule->field_5 = value;
         return;
     }
-    s8 value_2 = rules[3];
-    if (value_2 != -1) {
+    s8 rule_2 = rules[3];
+    if (rule_2 != -1) {
         rule->rule_type = 1;
-        rule->field_5 = value_2;
+        rule->field_5 = rule_2;
         return;
     }
-    s8 value_3 = rules[2];
-    if (value_3 != -1) {
+    s8 rule_3 = rules[2];
+    if (rule_3 != -1) {
         rule->rule_type = 2;
-        rule->field_5 = value_3;
+        rule->field_5 = rule_3;
         return;
     }
-    s8 value_4 = rules[0];
-    if (value_4 != -1) {
+    s8 rule_4 = rules[0];
+    if (rule_4 != -1) {
         rule->rule_type = 2;
-        rule->field_5 = value_4;
+        rule->field_5 = rule_4;
         return;
     }
-    s8 value_5 = rules[22];
-    if (value_5 != -1) {
-        rule->field_1 = value_5;
-        s8 value_6 = rules[23];
+    s8 rule_5 = rules[22];
+    if (rule_5 != -1) {
+        rule->field_1 = rule_5;
+        s8 rule_6 = rules[23];
         rule->rule_type = 3;
-        rule->field_5 = value_6;
+        rule->field_5 = rule_6;
     }
 }
 
@@ -12566,38 +12566,38 @@ void before() {}
 u8 TransferManager::check_offer_progress(TransferOffer *a1, Club *a2, s32 a3, s32 a4)
 {
     char frame__4[8];
-    s32 v1;
+    s32 progress_rule;
     s32 *v2;
     s8 v3;
-    s8 v4;
-    Nation *v5;
-    Club *v6;
-    Club *v8;
+    s8 index;
+    Nation *nation_2;
+    Club *other_club;
+    Club *club;
     s32 v9;
     u32 v10;
     u32 v11;
-    s32 v12;
-    TransferOffer *v13;
+    s32 fee_2;
+    TransferOffer *offer_from_club;
     s32 v14;
     s32 v15;
-    s32 v16;
+    s32 next_entry;
     s32 v17;
-    s64 v18;
-    Person *v19;
+    s64 transfer_funds;
+    Person *person;
     Club *v21;
     u16 v22;
     u16 v23;
-    s16 v24;
+    s16 offer_completion_date;
     Date o_frame_c;
-    v8 = &clubs[(s32)a1->buying_club_id];
-    v19 = &persons[(s32)a1->person_id];
-    v6 = club_unless_5(v19);
+    club = &clubs[(s32)a1->buying_club_id];
+    person = &persons[(s32)a1->person_id];
+    other_club = club_unless_5(person);
     if (((Bits0_4 *)&a1->completion_timing)->field != 0 && a1->status != 19) {
-        v24 = get_offer_completion_date(a1, (ClubRecords2 *)&o_frame_c);
+        offer_completion_date = get_offer_completion_date(a1, (ClubRecords2 *)&o_frame_c);
         if (a3 != 0) {
-            *(s16 *)a3 = v24;
+            *(s16 *)a3 = offer_completion_date;
         }
-        if (v24 == 0) {
+        if (offer_completion_date == 0) {
             v21 = (Club *)*(s32 *)&game_date;
             v22 = *(u16 *)&o_frame_c.year;
             *(s64 *)&frame__4 = *(s64 *)&game_date;
@@ -12611,22 +12611,22 @@ u8 TransferManager::check_offer_progress(TransferOffer *a1, Club *a2, s32 a3, s3
             return v3;
         }
     }
-    if (a4 == 0 && v19->player != 0 && is_player_job(a1->job) != 0) {
-        if (a2 == v6 && a1->field_2f == 0 && ((T *)this)->fn_008cd240((s32)a1, 0, 0) == 0) {
-            if (is_move_form_blocked(a1, v8, v6, v19, a2, a3) != 0) {
+    if (a4 == 0 && person->player != 0 && is_player_job(a1->job) != 0) {
+        if (a2 == other_club && a1->field_2f == 0 && ((T *)this)->fn_008cd240((s32)a1, 0, 0) == 0) {
+            if (is_move_form_blocked(a1, club, other_club, person, a2, a3) != 0) {
                 v3 = 2;
                 return v3;
             }
-        } else if (a2 == v8) {
-            if (is_move_form_blocked(a1, v8, v6, v19, a2, a3) != 0) {
+        } else if (a2 == club) {
+            if (is_move_form_blocked(a1, club, other_club, person, a2, a3) != 0) {
                 v3 = 2;
                 return v3;
             }
         }
     }
-    v18 = ((Finance3 *)finance_manager->get_club_finances(v8))->get_transfer_funds(v19, 0, 0, 0, 0);
-    v17 = (s32)v18;
-    if (v18 < 0) {
+    transfer_funds = ((Finance3 *)finance_manager->get_club_finances(club))->get_transfer_funds(person, 0, 0, 0, 0);
+    v17 = (s32)transfer_funds;
+    if (transfer_funds < 0) {
         v17 = 0;
         *(s32 *)((u8 *)&frame__4 + 4) = 0;
     }
@@ -12637,29 +12637,29 @@ u8 TransferManager::check_offer_progress(TransferOffer *a1, Club *a2, s32 a3, s3
         }
         *(s64 *)&frame__4 = (s32)v10;
         v9 = ((TransferOffer2 *)a1)->get_total_value(0, 1, 1, 0);
-        if (a2 == v8) {
+        if (a2 == club) {
             if ((double)*(s64 *)&frame__4 * 1.1 < (double)v9) {
                 if (a3 != 0) {
                     *(s16 *)a3 = 3;
                 }
-                if (is_managed_by_human(v8, 0, 1, 0, 0) == 0) {
+                if (is_managed_by_human(club, 0, 1, 0, 0) == 0) {
                     {
                         List o_frame_14;
                         v15 = *(s32 *)((u8 *)&frame__4 + 4);
-                        this->player_search->collect_club_entries(v8, (LinkedList *)&o_frame_14);
+                        this->player_search->collect_club_entries(club, (LinkedList *)&o_frame_14);
                         *(s32 *)((u8 *)&o_frame_14 + 10) = *(s32 *)((u8 *)&o_frame_14 + 2);
-                        v16 = ((LinkedList *)&o_frame_14)->next_item();
-                        if (v16 != 0) {
+                        next_entry = ((LinkedList *)&o_frame_14)->next_item();
+                        if (next_entry != 0) {
                             do {
-                                v13 = find_offer_from_club(&persons[*(s32 *)v16], v8, 0);
-                                if (v13 != 0) {
-                                    v12 = (s32)v13->fee;
-                                    v11 = v10 + v12;
-                                    v15 = v15 + (v12 >> 31) + (v11 < v10);
+                                offer_from_club = find_offer_from_club(&persons[*(s32 *)next_entry], club, 0);
+                                if (offer_from_club != 0) {
+                                    fee_2 = (s32)offer_from_club->fee;
+                                    v11 = v10 + fee_2;
+                                    v15 = v15 + (fee_2 >> 31) + (v11 < v10);
                                     v10 = v11;
                                 }
-                                v16 = ((LinkedList *)&o_frame_14)->next_item();
-                            } while (v16 != 0);
+                                next_entry = ((LinkedList *)&o_frame_14)->next_item();
+                            } while (next_entry != 0);
                         }
                         v14 = v9 >> 31;
                         if (v15 >= v14 && (v15 > v14 || v10 > (u32)v9)) {
@@ -12673,12 +12673,12 @@ u8 TransferManager::check_offer_progress(TransferOffer *a1, Club *a2, s32 a3, s3
                 v3 = 1;
                 return v3;
             }
-            if (has_room_for_staff(v8, a1, a4, a3) == 0) {
+            if (has_room_for_staff(club, a1, a4, a3) == 0) {
                 v3 = 1;
                 return v3;
             }
         }
-        if (v6 != a2 || has_room_for_staff(v6, a1, a4, a3) != 0) {
+        if (other_club != a2 || has_room_for_staff(other_club, a1, a4, a3) != 0) {
             if (a3 != 0) {
                 *(s16 *)a3 = 0;
             }
@@ -12686,19 +12686,19 @@ u8 TransferManager::check_offer_progress(TransferOffer *a1, Club *a2, s32 a3, s3
                 v3 = 0;
                 return v3;
             }
-            v4 = 0;
+            index = 0;
             v2 = (s32 *)((s32)this + 2220);
-            v5 = a2->nation;
-            while (v4 < 28) {
-                if (*(s32 *)(*v2 + 10) == (s32)v5) {
-                    v1 = *v2;
-                    if (v1 != 0 && ((Vc_0 *)v1)->call((s32)a1, (s32)a2, (u32)&game_date, a3) == 0 && (*(s16 *)a3 != 9 || ((Bits0_4 *)&a1->completion_timing)->field != 5)) {
+            nation_2 = a2->nation;
+            while (index < 28) {
+                if (*(s32 *)(*v2 + 10) == (s32)nation_2) {
+                    progress_rule = *v2;
+                    if (progress_rule != 0 && ((Vc_0 *)progress_rule)->call((s32)a1, (s32)a2, (u32)&game_date, a3) == 0 && (*(s16 *)a3 != 9 || ((Bits0_4 *)&a1->completion_timing)->field != 5)) {
                         v3 = 2;
                         return v3;
                     }
                     break;
                 }
-                v4++;
+                index++;
                 v2++;
             }
             v3 = 0;
@@ -12753,13 +12753,13 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
     s8 month;
     s32 start_month;
     Club *club_2;
-    s32 value_7;
+    s32 loan_rule;
     s32 *slot;
     s8 count_2;
     s32 club_nation;
     s8 i;
     Nation *nation;
-    s32 value_9;
+    s32 out_2;
     s32 short_name_gender;
     s16 reason;
     Club *other_club;
@@ -12782,7 +12782,7 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
         if (person->club_job != 11) {
             if (message != 0) {
                 format_person_name(person, frame.arguments, 300, 1);
-                format_text(text_buffer, g_00a8f4dc, frame.arguments);
+                format_text(text_buffer, transfer_manager_can_loan_player_text_1, frame.arguments);
                 result = 0;
                 return result;
             }
@@ -12808,22 +12808,22 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
                     } else {
                         other_club = (Club *)*(s32 *)frame.text;
                     }
-                    format_text(text_buffer, g_00a8f468, other_club->short_name_gender, other_club->short_name_gender, frame.arguments, other_club->short_name);
+                    format_text(text_buffer, transfer_manager_can_loan_player_text_2, other_club->short_name_gender, other_club->short_name_gender, frame.arguments, other_club->short_name);
                     result = 0;
                     return result;
                 }
                 if (reason == 39) {
-                    format_text(message, g_00a8f420);
+                    format_text(message, transfer_manager_can_loan_player_text_3);
                     result = 0;
                     return result;
                 }
                 if (reason == 7) {
-                    format_text(message, g_00a8f3c4, frame.arguments);
+                    format_text(message, transfer_manager_can_loan_player_text_4, frame.arguments);
                     result = 0;
                     return result;
                 }
                 if (reason == 1) {
-                    format_text(message, g_00a8f378, frame.arguments);
+                    format_text(message, transfer_manager_can_loan_player_text_5, frame.arguments);
                     result = 0;
                     return result;
                 }
@@ -12831,24 +12831,24 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
                     if (reason == 25) {
                         get_nation_adjective(&nations[PAYS_BASQUE], frame.out, 100, 13);
                         short_name_gender = club->short_name_gender;
-                        value_9 = (u32)frame.out;
+                        out_2 = (u32)frame.out;
                     } else if (reason == 40) {
                         get_nation_adjective(club->nation, frame.out, 100, 13);
                         short_name_gender = club->short_name_gender;
-                        value_9 = (u32)frame.out;
+                        out_2 = (u32)frame.out;
                     } else if (reason == 26) {
                         get_nation_adjective(&nations[SPAIN], frame.out, 100, 13);
                         short_name_gender = club->short_name_gender;
-                        value_9 = (u32)frame.out;
+                        out_2 = (u32)frame.out;
                     } else {
                         result = 0;
                         return result;
                     }
-                    format_text(text_buffer, g_00a8f30c, short_name_gender, short_name_gender, 100, 100, club->short_name, value_9);
+                    format_text(text_buffer, transfer_manager_can_loan_player_text_6, short_name_gender, short_name_gender, 100, 100, club->short_name, out_2);
                     result = 0;
                     return result;
                 }
-                format_text(text_buffer, g_00a8f2bc, frame.arguments);
+                format_text(text_buffer, transfer_manager_can_loan_player_text_7, frame.arguments);
             }
         } else {
             nation = club->nation;
@@ -12857,9 +12857,9 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
             slot = rule_slot;
             while (i < 28) {
                 if (*(s32 *)(*slot + 10) == (s32)nation) {
-                    value_7 = *slot;
-                    if (value_7 != 0) {
-                        result = ((V20_0 *)value_7)->call((s32)club, (s32)person, (s32)message, 0);
+                    loan_rule = *slot;
+                    if (loan_rule != 0) {
+                        result = ((V20_0 *)loan_rule)->call((s32)club, (s32)person, (s32)message, 0);
                         if (result == 0) {
                             return result;
                         }
@@ -12897,7 +12897,7 @@ u32 TransferManager::can_loan_player(Club *club, Person *person, char *message)
                                 *(Words2 *)(s32)frame.values = *(Words2 *)(u32)&Date(loan_day, frame.value_2, frame.value, -1);
                                 if (date_later((u32)frame.values, (u32)&date) == 0) {
                                     if (message != 0) {
-                                        format_text(message, g_00a8f288);
+                                        format_text(message, transfer_manager_can_loan_player_text_8);
                                     }
                                     result = 0;
                                     return result;
@@ -13433,13 +13433,13 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
     s8 value_17;
     s8 value_18;
     s32 value_19;
-    s32 value_20;
+    s32 england_nation;
     Nation *nation;
     Nation *nation_2;
     Club *own_club;
     Nation *nation_3;
-    s32 value_21;
-    s32 value_22;
+    s32 scotland_nation;
+    s32 nation_id;
     Nation *nation_4;
     Nation *nation_5;
     s32 value_23;
@@ -13476,12 +13476,12 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
     s8 job;
     Person *contract;
     s32 item;
-    s32 value_37;
+    s32 club_index_2;
     Club *clubs_2;
     s32 item_2;
-    TransferOffer *value_38;
+    TransferOffer *other_offer;
     Person *offer_id;
-    s8 value_39;
+    s8 status_2;
     LinkedList *linked_list;
     Club *linked_club;
     person_2 = &persons[(s32)offer_2->person_id];
@@ -13532,10 +13532,10 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
             if (item_2 != 0) {
                 do {
                     offer_id = (Person *)*(s32 *)item_2;
-                    value_38 = (TransferOffer *)((s32 *)this->offer_records)[(s32)offer_id];
-                    value_39 = value_38->status;
-                    if (!((value_39 == 2 || value_39 == 3 || value_39 == 20 || value_39 == 15 || value_39 == 16 || value_39 == 4) && (value_39 != 15 || (u8)value_38->refusal_count >= 3))) {
-                        if (offer_id != offer_2->offer_id && ((T *)news_manager)->fn_007875e0((s32)&clubs[(s32)value_38->buying_club_id]) != 0) {
+                    other_offer = (TransferOffer *)((s32 *)this->offer_records)[(s32)offer_id];
+                    status_2 = other_offer->status;
+                    if (!((status_2 == 2 || status_2 == 3 || status_2 == 20 || status_2 == 15 || status_2 == 16 || status_2 == 4) && (status_2 != 15 || (u8)other_offer->refusal_count >= 3))) {
+                        if (offer_id != offer_2->offer_id && ((T *)news_manager)->fn_007875e0((s32)&clubs[(s32)other_offer->buying_club_id]) != 0) {
                             if (count_2 >= max_clubs) {
                                 REPORT_ERROR(transfer_manager_source, 0x3936);
                             } else {
@@ -13561,8 +13561,8 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
             do {
                 clubs_2 = clubs;
                 if (value_27 != 0 || &clubs_2[*(s32 *)(item + 4)] != buying_club) {
-                    value_37 = *(s32 *)(item + 4);
-                    if (value_37 != buying_club->id && ((T *)news_manager)->fn_007875e0((s32)&clubs_2[value_37]) != 0) {
+                    club_index_2 = *(s32 *)(item + 4);
+                    if (club_index_2 != buying_club->id && ((T *)news_manager)->fn_007875e0((s32)&clubs_2[club_index_2]) != 0) {
                         if (count_2 >= max_clubs) {
                             REPORT_ERROR(transfer_manager_source, 0x3959);
                         } else {
@@ -13916,22 +13916,22 @@ s8 TransferManager::collect_interested_clubs(TransferOffer *offer_2, s32 mask, s
                             if (!(nation_4 != 0 && (nation_4 == nation_3 || nation_4 == nation_2 || nation_4 == nation))) {
                                 if (nation_5 == 0 || nation_5 != nation_3 && nation_5 != nation_2 && nation_5 != nation) {
                                     if (nation_4 != 0) {
-                                        value_22 = nation_4->id;
-                                        value_20 = ENGLAND;
-                                        if (value_22 == value_20) {
-                                            value_21 = SCOTLAND;
-                                            if (nation_3 != 0 && nation_3->id == value_21 || nation_2 != 0 && nation_2->id == value_21) {
+                                        nation_id = nation_4->id;
+                                        england_nation = ENGLAND;
+                                        if (nation_id == england_nation) {
+                                            scotland_nation = SCOTLAND;
+                                            if (nation_3 != 0 && nation_3->id == scotland_nation || nation_2 != 0 && nation_2->id == scotland_nation) {
                                                 goto go_on_7;
                                             }
-                                            if (nation != 0 && nation->id == value_21) {
+                                            if (nation != 0 && nation->id == scotland_nation) {
                                                 goto go_on_7;
                                             }
                                         } else {
-                                            value_21 = SCOTLAND;
+                                            scotland_nation = SCOTLAND;
                                         }
-                                        if (value_22 == value_21) {
-                                            if ((nation_3 == 0 || nation_3->id != value_20) && (nation_2 == 0 || nation_2->id != value_20)) {
-                                                if (nation == 0 || nation->id != value_20) {
+                                        if (nation_id == scotland_nation) {
+                                            if ((nation_3 == 0 || nation_3->id != england_nation) && (nation_2 == 0 || nation_2->id != england_nation)) {
+                                                if (nation == 0 || nation->id != england_nation) {
                                                     goto next_round;
                                                 }
                                             }
@@ -14015,11 +14015,11 @@ s8 T::collect_clubs_for_person(s32 person, s32 mask, s32 out_clubs, s8 max_clubs
     Club *club;
     Person *person_2;
     Competition *division;
-    Club *person_club;
+    s32 person_club;
     s32 is_same_division;
     s32 england_id;
     Nation *nation;
-    s32 value_4;
+    s32 person_club_2;
     Person *contract;
     Continent *continent;
     Nation *nation_2;
@@ -14095,8 +14095,8 @@ s8 T::collect_clubs_for_person(s32 person, s32 mask, s32 out_clubs, s8 max_clubs
             if (((Bits0_6 *)&own_contract->nation_contract_expires.leap)->field != 5) {
                 division = 0;
                 if (&clubs[(s32)own_contract->first_name] != 0) {
-                    person_club = (Club *)(s32)club_unless_5((Person *)person);
-                    division = person_club->division;
+                    person_club = (s32)club_unless_5((Person *)person);
+                    division = (Competition *)*(s32 *)(person_club + 87);
                 }
             }
         }
@@ -14399,8 +14399,8 @@ s8 T::collect_clubs_for_person(s32 person, s32 mask, s32 out_clubs, s8 max_clubs
                 value_7 = 0;
                 value_8 = 0;
                 if (&clubs[(s32)contract_2->first_name] != 0) {
-                    value_4 = (s32)club_unless_5((Person *)person);
-                    nation = (Nation *)*(s32 *)(value_4 + 83);
+                    person_club_2 = (s32)club_unless_5((Person *)person);
+                    nation = (Nation *)*(s32 *)(person_club_2 + 83);
                     is_same_division = 0;
                     continent = 0;
                     continent_3 = 0;
@@ -14555,60 +14555,60 @@ void TransferManager::setup_transfer_rules()
     TransferRules *value = (TransferRules *)new fn_00583280(0, -1, EUROPE, 2, 0);
     rule_slot = (s32 *)((s32)this + 2220);
     *rule_slot = (s32)value;
-    s32 value_2 = (u32)new fn_0040a580(1, ARGENTINA, -1, 1, 0);
-    this->field_8b0 = value_2;
-    s32 value_3 = (u32)new fn_00412c80(2, AUSTRALIA, -1, 1, 0);
-    this->field_8b4 = value_3;
-    s32 value_4 = (u32)new fn_00424b90(3, BELGIUM, -1, 1, 0);
-    this->field_8b8 = value_4;
-    s32 value_5 = (u32)new fn_0043f0e0(4, BRAZIL, -1, 1, 0);
-    this->field_8bc = value_5;
-    s32 value_6 = (u32)new fn_00518500(5, CROATIA, -1, 1, 0);
-    this->field_8c0 = value_6;
-    TransferRules *value_7 = (TransferRules *)new fn_00555460(6, DENMARK, -1, 1, 0);
-    this->field_8c4 = value_7;
-    s32 value_8 = (u32)new fn_00579b30(7, ENGLAND, -1, 1, 0);
-    this->field_8c8 = value_8;
-    s32 value_9 = (u32)new fn_005a9950(8, FINLAND, -1, 1, 0);
-    this->field_8cc = value_9;
-    FranceRules *value_10 = (FranceRules *)new fn_005c1570(9, FRANCE, -1, 1, 0);
-    this->field_8d0 = value_10;
-    GermanyRules *value_11 = (GermanyRules *)new fn_005dff70(10, GERMANY, -1, 1, 0);
-    this->field_8d4 = value_11;
-    s32 value_12 = (u32)new fn_005eceb0(11, GREECE, -1, 1, 0);
-    this->field_8d8 = value_12;
-    s32 value_13 = (u32)new fn_005f9690(12, HOLLAND, -1, 1, 0);
-    this->field_8dc = value_13;
-    s32 value_14 = (u32)new fn_0063c210(13, REPUBLIC_OF_IRELAND, -1, 1, 0);
-    this->field_8e0 = value_14;
-    ItalyRules *value_15 = (ItalyRules *)new fn_00661380(14, ITALY, -1, 1, 0);
-    this->field_8e4 = value_15;
-    JapanRules *value_16 = (JapanRules *)new fn_00666bd0(15, JAPAN, -1, 1, 0);
-    this->field_8e8 = value_16;
-    s32 value_17 = (u32)new fn_007944f0(17, NORWAY, -1, 1, 0);
-    this->field_8f0 = value_17;
-    s32 value_18 = (u32)new fn_007936d0(16, NORTHERN_IRELAND, -1, 1, 0);
-    this->field_8ec = value_18;
-    s32 value_19 = (u32)new fn_007cd830(18, POLAND, -1, 1, 0);
-    this->field_8f4 = value_19;
-    PortugalRules *value_20 = (PortugalRules *)new fn_007d3d80(19, PORTUGAL, -1, 1, 0);
-    this->field_8f8 = value_20;
-    RussiaRules *value_21 = (RussiaRules *)new fn_007ec770(20, RUSSIA, -1, 1, 0);
-    this->field_8fc = value_21;
-    s32 value_22 = (u32)new fn_007f6390(21, SCOTLAND, -1, 1, 0);
-    this->field_900 = value_22;
-    s32 value_23 = (u32)new fn_00859400(22, SPAIN, -1, 1, 0);
-    this->field_904 = value_23;
-    TransferRules *value_24 = (TransferRules *)new fn_00893d80(23, SWEDEN, -1, 1, 0);
-    this->field_908 = value_24;
-    s32 value_25 = (u32)new fn_009020a0(24, TURKEY, -1, 1, 0);
-    this->field_90c = value_25;
-    s32 value_26 = (u32)new fn_0090b940(25, UNITED_STATES, -1, 1, 0);
-    this->field_910 = value_26;
-    s32 value_27 = (u32)new fn_0090f080(26, WALES, -1, 1, 0);
-    this->field_914 = value_27;
-    s32 value_28 = (u32)new fn_0066e630(27, SOUTH_KOREA, -1, 1, 0);
-    this->field_918 = value_28;
+    s32 argentina_rules = (u32)new fn_0040a580(1, ARGENTINA, -1, 1, 0);
+    this->field_8b0 = argentina_rules;
+    s32 australia_rules = (u32)new fn_00412c80(2, AUSTRALIA, -1, 1, 0);
+    this->field_8b4 = australia_rules;
+    s32 belgium_rules = (u32)new fn_00424b90(3, BELGIUM, -1, 1, 0);
+    this->field_8b8 = belgium_rules;
+    s32 brazil_rules = (u32)new fn_0043f0e0(4, BRAZIL, -1, 1, 0);
+    this->field_8bc = brazil_rules;
+    s32 croatia_rules = (u32)new fn_00518500(5, CROATIA, -1, 1, 0);
+    this->field_8c0 = croatia_rules;
+    TransferRules *denmark_rules = (TransferRules *)new fn_00555460(6, DENMARK, -1, 1, 0);
+    this->field_8c4 = denmark_rules;
+    s32 england_rules = (u32)new fn_00579b30(7, ENGLAND, -1, 1, 0);
+    this->field_8c8 = england_rules;
+    s32 finland_rules = (u32)new fn_005a9950(8, FINLAND, -1, 1, 0);
+    this->field_8cc = finland_rules;
+    FranceRules *france_rules = (FranceRules *)new fn_005c1570(9, FRANCE, -1, 1, 0);
+    this->field_8d0 = france_rules;
+    GermanyRules *germany_rules = (GermanyRules *)new fn_005dff70(10, GERMANY, -1, 1, 0);
+    this->field_8d4 = germany_rules;
+    s32 greece_rules = (u32)new fn_005eceb0(11, GREECE, -1, 1, 0);
+    this->field_8d8 = greece_rules;
+    s32 holland_rules = (u32)new fn_005f9690(12, HOLLAND, -1, 1, 0);
+    this->field_8dc = holland_rules;
+    s32 irish_republic_rules = (u32)new fn_0063c210(13, REPUBLIC_OF_IRELAND, -1, 1, 0);
+    this->field_8e0 = irish_republic_rules;
+    ItalyRules *italy_rules = (ItalyRules *)new fn_00661380(14, ITALY, -1, 1, 0);
+    this->field_8e4 = italy_rules;
+    JapanRules *japan_rules = (JapanRules *)new fn_00666bd0(15, JAPAN, -1, 1, 0);
+    this->field_8e8 = japan_rules;
+    s32 norway_rules = (u32)new fn_007944f0(17, NORWAY, -1, 1, 0);
+    this->field_8f0 = norway_rules;
+    s32 northern_ireland_rules = (u32)new fn_007936d0(16, NORTHERN_IRELAND, -1, 1, 0);
+    this->field_8ec = northern_ireland_rules;
+    s32 poland_rules = (u32)new fn_007cd830(18, POLAND, -1, 1, 0);
+    this->field_8f4 = poland_rules;
+    PortugalRules *portugal_rules = (PortugalRules *)new fn_007d3d80(19, PORTUGAL, -1, 1, 0);
+    this->field_8f8 = portugal_rules;
+    RussiaRules *russia_rules = (RussiaRules *)new fn_007ec770(20, RUSSIA, -1, 1, 0);
+    this->field_8fc = russia_rules;
+    s32 scotland_rules = (u32)new fn_007f6390(21, SCOTLAND, -1, 1, 0);
+    this->field_900 = scotland_rules;
+    s32 spain_rules = (u32)new fn_00859400(22, SPAIN, -1, 1, 0);
+    this->field_904 = spain_rules;
+    TransferRules *sweden_rules = (TransferRules *)new fn_00893d80(23, SWEDEN, -1, 1, 0);
+    this->field_908 = sweden_rules;
+    s32 turkey_rules = (u32)new fn_009020a0(24, TURKEY, -1, 1, 0);
+    this->field_90c = turkey_rules;
+    s32 united_states_rules = (u32)new fn_0090b940(25, UNITED_STATES, -1, 1, 0);
+    this->field_910 = united_states_rules;
+    s32 wales_rules = (u32)new fn_0090f080(26, WALES, -1, 1, 0);
+    this->field_914 = wales_rules;
+    s32 south_korea_rules = (u32)new fn_0066e630(27, SOUTH_KOREA, -1, 1, 0);
+    this->field_918 = south_korea_rules;
     this->rule_date_count = 0;
     slot = rule_slot;
     for (s32 i = 28; i != 0; i--) {
@@ -14622,7 +14622,7 @@ void TransferManager::setup_transfer_rules()
     this->rule_dates = allocate_2;
     if (allocate_2 == 0) {
         split_path(transfer_manager_source, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[260], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[4]);
-        print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[260], (u32)*(u8 (*)[256])(s32)&whole_frame[4], 0x3bdf, g_00a8f530);
+        print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[260], (u32)*(u8 (*)[256])(s32)&whole_frame[4], 0x3bdf, setup_transfer_rules_text_1);
         format_text(message_title, error_title_2);
         format_text(message_body, error_message_format, message_text);
         show_message(message_title, message_body, 0);
@@ -14830,108 +14830,108 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
     u32 o_local_100018_plain[1];
     char frame__68[20];
     s32 local_100010;
-    s32 v1;
-    s32 v2;
-    char *v3;
-    Club *v4;
-    Club *v5;
-    s32 v6;
-    s32 v7;
+    s32 person_index_scaled;
+    s32 person_index;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    s32 club_index_scaled;
+    s32 club_index;
     s8 v8;
     s32 v9;
     s8 v10;
-    Person *v11;
-    s32 v12;
-    char *v13;
-    s32 v14;
-    s32 v15;
-    char *v16;
-    Club *v17;
-    Club *v18;
-    s32 v19;
-    s32 v20;
-    s32 v21;
+    Person *listed_person;
+    s32 list_offset;
+    char *text;
+    s32 person_index_scaled_2;
+    s32 person_index_2;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s32 club_index_2;
+    s32 club_index_scaled_2;
+    s32 club_index_3;
     s32 v22;
-    s32 v23;
-    s32 v24;
+    s32 club_index_scaled_3;
+    s32 club_index_scaled_4;
     s8 v25;
-    s32 v26;
+    s32 club_index_scaled_5;
     s32 v27;
-    s32 v28;
-    s32 v29;
-    s32 v30;
-    s32 v31;
+    s32 club_index_scaled_6;
+    s32 club_index_scaled_7;
+    s32 club_index_scaled_8;
+    s32 club_index_scaled_9;
     s32 v32;
-    s32 v33;
+    s32 club_index_scaled_10;
     s8 v34;
-    s32 v35;
+    s32 club_index_4;
     s8 v36;
-    s32 v37;
-    s32 v38;
+    s32 club_index_scaled_11;
+    s32 club_index_scaled_12;
     s8 v39;
-    s32 v40;
+    s32 club_index_scaled_13;
     s8 v41;
-    s32 v42;
-    s32 v43;
-    Date *v44;
+    s32 local;
+    s32 club_index_scaled_14;
+    Date *o_frame_7c_2;
     u16 v45;
     s16 v46;
-    s32 v47;
-    Date *v48;
+    s32 club_index_scaled_15;
+    Date *o_frame_c_2;
     s32 v49;
-    s32 v50;
+    s32 job;
     s8 v51;
-    s32 v52;
-    s32 v53;
-    s32 v54;
+    s32 person_index_3;
+    s32 list_index_scaled;
+    s32 list_index;
     char *v55;
-    Club *v56;
-    s8 v59;
+    Club *listed_club_index;
+    s8 index;
     s8 v60;
     s8 v62;
-    Person *v63;
-    s8 v64;
-    TransferOffer *v65;
-    s32 v66;
-    TransferManager *v67;
-    s32 v68;
-    s32 v69;
-    s16 v70;
-    Person *v71;
-    s32 v72;
-    v72 = current_page * 768;
+    Person *club_manager;
+    s8 status_2;
+    TransferOffer *offer_record;
+    s32 offer_slot;
+    TransferManager *all_transfers_2;
+    s32 offer_index;
+    s32 news_id_2;
+    s16 current_page_2;
+    Person *person_id;
+    s32 current_page_scaled;
+    current_page_scaled = current_page * 768;
     *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10) = 24;
-    *(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6) = *(s32 *)((u32)page_managers + v72);
+    *(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6) = *(s32 *)((u32)page_managers + current_page_scaled);
     *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 3) = ((NewsObject *)a1)->get_value(9);
     if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 3) == 0) {
-        v68 = ((NewsObject *)a1)->get_value(6);
-        v71 = (Person *)((NewsObject *)a1)->get_value(7);
-        v67 = all_transfers;
-        if (v68 < v67->offer_total) {
-            v66 = (s32)v67->offer_records + v68 * 4;
+        offer_index = ((NewsObject *)a1)->get_value(6);
+        person_id = (Person *)((NewsObject *)a1)->get_value(7);
+        all_transfers_2 = all_transfers;
+        if (offer_index < all_transfers_2->offer_total) {
+            offer_slot = (s32)all_transfers_2->offer_records + offer_index * 4;
         } else {
-            v66 = (s32)v67->offer_records;
+            offer_slot = (s32)all_transfers_2->offer_records;
         }
-        v65 = (TransferOffer *)*(s32 *)v66;
-        if (v65 != 0 && v65->field_24 == v71) {
-            v64 = v65->status;
-            if (v64 != 0) {
-                v70 = current_page;
-                v69 = a1->news_id;
-                *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 3) = v64;
-                news_manager->set_news_value((Person *)page_managers[v70].field_0, v69, 9, v64, a1);
+        offer_record = (TransferOffer *)*(s32 *)offer_slot;
+        if (offer_record != 0 && offer_record->field_24 == person_id) {
+            status_2 = offer_record->status;
+            if (status_2 != 0) {
+                current_page_2 = current_page;
+                news_id_2 = a1->news_id;
+                *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 3) = status_2;
+                news_manager->set_news_value((Person *)page_managers[current_page_2].field_0, news_id_2, 9, status_2, a1);
             }
         }
     }
     if (a2 != 0) {
         *(s8 *)&whole_frame[528] = *(s8 *)empty_text;
         memset((s32 *)*(u8 (*)[399])(s32)&whole_frame[529], 0, 399);
-        v15 = ((NewsObject *)a1)->get_value(0);
-        v18 = (Club *)((NewsObject *)a1)->get_value(1);
-        v17 = (Club *)((NewsObject *)a1)->get_value(2);
-        v16 = (char *)((NewsObject *)a1)->get_value(3);
-        v21 = ((NewsObject *)a1)->get_value(4);
-        v19 = ((NewsObject *)a1)->get_value(5);
+        person_index_2 = ((NewsObject *)a1)->get_value(0);
+        first_index = (Club *)((NewsObject *)a1)->get_value(1);
+        second_index = (Club *)((NewsObject *)a1)->get_value(2);
+        common_index = (char *)((NewsObject *)a1)->get_value(3);
+        club_index_3 = ((NewsObject *)a1)->get_value(4);
+        club_index_2 = ((NewsObject *)a1)->get_value(5);
         v22 = ((NewsObject *)a1)->get_value(8);
         local_100010 = ((NewsObject *)a1)->get_value(10);
         *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 5) = ((NewsObject *)a1)->get_value(11);
@@ -14940,12 +14940,12 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
         v25 = ((NewsObject *)a1)->get_value(14);
         *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 4) = ((NewsObject *)a1)->get_value(15);
         *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6] = ((NewsObject *)a1)->get_value(16);
-        v35 = ((NewsObject *)a1)->get_value(17);
+        club_index_4 = ((NewsObject *)a1)->get_value(17);
         *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 2) = ((NewsObject *)a1)->get_value(18);
         v10 = ((NewsObject *)a1)->get_value(23);
-        if (v19 != -1) {
-            v63 = clubs[v19].manager;
-            if (v63 == 0 || (s32)v63 != *(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6)) {
+        if (club_index_2 != -1) {
+            club_manager = clubs[club_index_2].manager;
+            if (club_manager == 0 || (s32)club_manager != *(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6)) {
                 *(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6) = 1;
                 goto go_on;
             }
@@ -14961,20 +14961,20 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
                     v62 = 3;
                 }
                 if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 1) < v62) {
-                    v52 = ((NewsObject *)a1)->get_value((*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10))++);
-                    v54 = *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 1);
-                    v59 = *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10);
-                    v60 = v59 + 1;
-                    *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[504] + v54 * 4) = (s32)&persons[v52];
+                    person_index_3 = ((NewsObject *)a1)->get_value((*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10))++);
+                    list_index = *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 1);
+                    index = *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10);
+                    v60 = index + 1;
+                    *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[504] + list_index * 4) = (s32)&persons[person_index_3];
                     *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10) = v60;
-                    *(s32 *)&frame__68 = ((NewsObject *)a1)->get_value(v59);
-                    *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[516] + v54 * 4) = *(s32 *)&frame__68;
-                    v56 = (Club *)((NewsObject *)a1)->get_value((*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10))++);
-                    *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[492] + v54 * 4) = (s32)v56;
+                    *(s32 *)&frame__68 = ((NewsObject *)a1)->get_value(index);
+                    *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[516] + list_index * 4) = *(s32 *)&frame__68;
+                    listed_club_index = (Club *)((NewsObject *)a1)->get_value((*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10))++);
+                    *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[492] + list_index * 4) = (s32)listed_club_index;
                     v55 = (char *)((NewsObject *)a1)->get_value((*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10))++);
-                    v53 = v54 * 3;
-                    *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[480] + v54 * 4) = (s32)v55;
-                    format_name_by_indexes((Club *)*(s32 *)&frame__68, v56, v55, (char *)((u32)*(u8 (*)[300])(s32)&whole_frame[1128] + v54 * 12 + v53 * 96), 300, 1, v52);
+                    list_index_scaled = list_index * 3;
+                    *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[480] + list_index * 4) = (s32)v55;
+                    format_name_by_indexes((Club *)*(s32 *)&frame__68, listed_club_index, v55, (char *)((u32)*(u8 (*)[300])(s32)&whole_frame[1128] + list_index * 12 + list_index_scaled * 96), 300, 1, person_index_3);
                     *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 1) += 1;
                     v51 = v10;
                 } else {
@@ -14994,70 +14994,70 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
                 }
             }
         }
-        format_name_by_indexes(v18, v17, v16, (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[128], 300, 1, v15);
+        format_name_by_indexes(first_index, second_index, common_index, (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[128], 300, 1, person_index_2);
         *(s8 *)&frame__68 = ((NewsObject *)a1)->get_value(*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 10));
         if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 5) != 0) {
-            v50 = *(s32 *)&frame__68;
-            v49 = (s32)format_job_title(v50, 0, 0, (u32)*(u8 (*)[14])(s32)&whole_frame[6]);
+            job = *(s32 *)&frame__68;
+            v49 = (s32)format_job_title(job, 0, 0, (u32)*(u8 (*)[14])(s32)&whole_frame[6]);
             Money o_frame_0(v49);
-            if (is_not_player_job(v50) != 0 && v49 != 0) {
-                if (v19 > -1) {
-                    format_text(text_buffer, g_00a91afc, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6], *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6], clubs[v21].name, clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], *(s32 *)&o_frame_0);
+            if (is_not_player_job(job) != 0 && v49 != 0) {
+                if (club_index_2 > -1) {
+                    format_text(text_buffer, compose_offer_news_text_1, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6], *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6], clubs[club_index_3].name, clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], *(s32 *)&o_frame_0);
                 } else {
-                    format_text(text_buffer, g_00a91a80, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6], *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6], clubs[v21].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], v49);
+                    format_text(text_buffer, compose_offer_news_text_2, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6], *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6], clubs[club_index_3].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], v49);
                 }
             } else if (*(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6) != 0) {
                 if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 4) != 1 && *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 4) != 3) {
                     if (v45 > 0) {
                         Date o_frame_c(v46, v45);
-                        v48 = (Date *)(u32)&o_frame_c;
+                        o_frame_c_2 = (Date *)(u32)&o_frame_c;
                         {
-                            v48->format_long_weekday_date((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[928], 200, 255);
+                            o_frame_c_2->format_long_weekday_date((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[928], 200, 255);
                             if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 2) == 3) {
-                                format_text(text_buffer, g_00a91980, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, 100, clubs[v21].name, clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], (u32)*(u8 (*)[200])(s32)&whole_frame[928]);
+                                format_text(text_buffer, compose_offer_news_text_3, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, 100, clubs[club_index_3].name, clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], (u32)*(u8 (*)[200])(s32)&whole_frame[928]);
                             } else {
-                                v47 = v19 * 9;
+                                club_index_scaled_15 = club_index_2 * 9;
                                 if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 2) == 5) {
-                                    format_text(text_buffer, g_00a91870, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v47 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v47 * 64 + 82), 100, clubs[v21].name, (s32)clubs + v19 * 5 + v47 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128], (u32)*(u8 (*)[200])(s32)&whole_frame[928]);
+                                    format_text(text_buffer, compose_offer_news_text_4, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_15 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_15 * 64 + 82), 100, clubs[club_index_3].name, (s32)clubs + club_index_2 * 5 + club_index_scaled_15 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128], (u32)*(u8 (*)[200])(s32)&whole_frame[928]);
                                 } else {
-                                    format_text(text_buffer, g_00a91794, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v47 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v47 * 64 + 82), clubs[v21].name, (s32)clubs + v19 * 5 + v47 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                    format_text(text_buffer, compose_offer_news_text_5, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_15 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_15 * 64 + 82), clubs[club_index_3].name, (s32)clubs + club_index_2 * 5 + club_index_scaled_15 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 }
                             }
                         }
                     } else {
-                        format_text(text_buffer, g_00a91708, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                        format_text(text_buffer, compose_offer_news_text_6, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                     }
                 } else {
-                    format_text(text_buffer, g_00a91668, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                    format_text(text_buffer, compose_offer_news_text_7, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                 }
             } else if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 4) != 1 && *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 4) != 3) {
                 if (v45 > 0) {
                     Date o_frame_7c(v46, v45);
-                    v44 = (Date *)(u32)&o_frame_7c;
+                    o_frame_7c_2 = (Date *)(u32)&o_frame_7c;
                     {
                         char local_458_2[200];
-                        v44->format_long_weekday_date(local_458_2, 200, 255);
+                        o_frame_7c_2->format_long_weekday_date(local_458_2, 200, 255);
                         if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 2) == 3) {
-                            format_text(text_buffer, g_00a91590, clubs[v21].name_gender, clubs[v21].name_gender, 100, clubs[v21].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], local_458_2);
+                            format_text(text_buffer, compose_offer_news_text_8, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, 100, clubs[club_index_3].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], local_458_2);
                         } else {
-                            v43 = v21 * 9;
+                            club_index_scaled_14 = club_index_3 * 9;
                             if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 2) == 5) {
-                                format_text(text_buffer, g_00a914a8, *(s8 *)(v21 * 5 + v43 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v43 * 64 + (s32)clubs + 55), 100, &clubs->name[v21 * 5 + v43 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[128], local_458_2);
+                                format_text(text_buffer, compose_offer_news_text_9, *(s8 *)(club_index_3 * 5 + club_index_scaled_14 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_14 * 64 + (s32)clubs + 55), 100, &clubs->name[club_index_3 * 5 + club_index_scaled_14 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[128], local_458_2);
                             } else {
-                                format_text(text_buffer, g_00a913f4, *(s8 *)(v21 * 5 + v43 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v43 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v43 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_10, *(s8 *)(club_index_3 * 5 + club_index_scaled_14 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_14 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_14 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             }
                         }
                     }
                 } else {
-                    format_text(text_buffer, g_00a91390, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                    format_text(text_buffer, compose_offer_news_text_11, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                 }
             } else {
-                format_text(text_buffer, g_00a91314, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                format_text(text_buffer, compose_offer_news_text_12, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
             }
         } else {
-            v42 = local_100010;
-            if (v42 > v22) {
-                *(s32 *)&o_local_100018_plain = v42;
+            local = local_100010;
+            if (local > v22) {
+                *(s32 *)&o_local_100018_plain = local;
                 format_money_amount((char *)(u32)*(u8 (*)[52])(s32)&whole_frame[68], 50, ((Cash *)&o_local_100018_plain)->get_converted_amount(6), 6);
                 Money o_frame_64(v22);
                 {
@@ -15066,41 +15066,41 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
                     if (v10 == 0) {
                         if (*(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6) != 0) {
                             if (v25 == 1) {
-                                format_text(text_buffer, g_00a91260, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_13, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
                             if (v25 == 2) {
-                                format_text(text_buffer, g_00a911b4, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_14, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
                             v41 = *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6];
                             if ((s8)(v41 & 3) != 0) {
-                                if (v35 != -1) {
-                                    format_text(text_buffer, club_desperate_offer_text, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v35].name_gender, clubs[v35].name_gender, clubs[v21].name, clubs[v35].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], local_64c_2);
+                                if (club_index_4 != -1) {
+                                    format_text(text_buffer, club_desperate_offer_text, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_4].name_gender, clubs[club_index_4].name_gender, clubs[club_index_3].name, clubs[club_index_4].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], local_64c_2);
                                     goto skip_2;
                                 }
-                                format_text(text_buffer, g_00a9101c, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, local_64c_2, clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_15, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, local_64c_2, clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
-                            v40 = v19 * 9;
+                            club_index_scaled_13 = club_index_2 * 9;
                             if ((s8)(v41 & 2) != 0) {
-                                format_text(text_buffer, g_00a9101c, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v40 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v40 * 64 + 82), clubs[v21].name, local_64c_2, (s32)clubs + v19 * 5 + v40 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_15, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_13 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_13 * 64 + 82), clubs[club_index_3].name, local_64c_2, (s32)clubs + club_index_2 * 5 + club_index_scaled_13 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
                         } else {
                             if (v25 == 1) {
-                                format_text(text_buffer, g_00a90f8c, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_16, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto go_on_2;
                             }
                             if (v25 == 2) {
-                                format_text(text_buffer, g_00a90f08, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_17, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto go_on_2;
                             }
                             v39 = *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6];
                             if ((s8)(v39 & 1) != 0) {
                                 if ((s8)(v39 & 2) != 0) {
-                                    if (v35 != -1) {
-                                        format_text(text_buffer, club_desperate_offer_text, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v35].name_gender, clubs[v35].name_gender, clubs[v21].name, clubs[v35].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], local_64c_2);
+                                    if (club_index_4 != -1) {
+                                        format_text(text_buffer, club_desperate_offer_text, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_4].name_gender, clubs[club_index_4].name_gender, clubs[club_index_3].name, clubs[club_index_4].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], local_64c_2);
                                         goto skip_2;
                                     }
                                 } else {
@@ -15109,37 +15109,37 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
                             } else if ((s8)(v39 & 2) == 0) {
                                 goto skip;
                             }
-                            format_text(text_buffer, g_00a90e3c, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, local_64c_2, clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_18, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, local_64c_2, clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         skip:;
                         }
-                        format_text(text_buffer, g_00a90d98, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                        format_text(text_buffer, compose_offer_news_text_19, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                         goto skip_2;
                     }
                 }
                 if (*(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6) != 0) {
                     if (v25 == 1) {
-                        format_text(text_buffer, g_00a90ca8, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                        format_text(text_buffer, compose_offer_news_text_20, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                         goto skip_2;
                     }
-                    v38 = v19 * 9;
+                    club_index_scaled_12 = club_index_2 * 9;
                     if (v25 == 2) {
-                        format_text(text_buffer, g_00a90bc4, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v38 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v38 * 64 + 82), clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (s32)clubs + v19 * 5 + v38 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                        format_text(text_buffer, compose_offer_news_text_21, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_12 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_12 * 64 + 82), clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (s32)clubs + club_index_2 * 5 + club_index_scaled_12 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                         goto skip_2;
                     }
-                    format_text(text_buffer, g_00a90ae4, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v38 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v38 * 64 + 82), clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (s32)clubs + v19 * 5 + v38 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                    format_text(text_buffer, compose_offer_news_text_22, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_12 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_12 * 64 + 82), clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (s32)clubs + club_index_2 * 5 + club_index_scaled_12 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                     goto skip_2;
                 }
                 if (v25 == 1) {
-                    format_text(text_buffer, g_00a90a1c, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                    format_text(text_buffer, compose_offer_news_text_23, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                     goto skip_2;
                 }
-                v37 = v21 * 9;
+                club_index_scaled_11 = club_index_3 * 9;
                 if (v25 == 2) {
-                    format_text(text_buffer, g_00a9095c, *(s8 *)(v21 * 5 + v37 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v37 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v37 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                    format_text(text_buffer, compose_offer_news_text_24, *(s8 *)(club_index_3 * 5 + club_index_scaled_11 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_11 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_11 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                     goto skip_2;
                 }
-                format_text(text_buffer, g_00a908a0, *(s8 *)(v21 * 5 + v37 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v37 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v37 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                format_text(text_buffer, compose_offer_news_text_25, *(s8 *)(club_index_3 * 5 + club_index_scaled_11 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_11 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_11 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                 goto skip_2;
             }
             {
@@ -15152,119 +15152,119 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
                     if (v22 > 0) {
                         if (v32 != 0) {
                             if (v25 == 1) {
-                                format_text(text_buffer, g_00a907f0, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_26, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
                             if (v25 == 2) {
-                                format_text(text_buffer, g_00a90748, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_27, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
                             v34 = *(s8 *)*(u8 (*)[14])(s32)&whole_frame[6];
                             v36 = v34 & 1;
                             if (v36 != 0 && (s8)(v34 & 2) != 0) {
-                                if (v35 != -1) {
-                                    format_text(text_buffer, g_00a90674, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v35].name_gender, clubs[v35].name_gender, clubs[v21].name, clubs[v35].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], (u32)*(u8 (*)[52])(s32)&whole_frame[68]);
+                                if (club_index_4 != -1) {
+                                    format_text(text_buffer, compose_offer_news_text_28, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_4].name_gender, clubs[club_index_4].name_gender, clubs[club_index_3].name, clubs[club_index_4].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], (u32)*(u8 (*)[52])(s32)&whole_frame[68]);
                                     goto skip_2;
                                 }
-                                format_text(text_buffer, g_00a905b0, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_29, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
-                            if (v36 != 0 && v35 != -1 && v22 >= 0x7a120) {
-                                format_text(text_buffer, club_desperate_offer_text, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v35].name_gender, clubs[v35].name_gender, clubs[v21].name, clubs[v35].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], (u32)*(u8 (*)[52])(s32)&whole_frame[68]);
+                            if (v36 != 0 && club_index_4 != -1 && v22 >= 0x7a120) {
+                                format_text(text_buffer, club_desperate_offer_text, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_4].name_gender, clubs[club_index_4].name_gender, clubs[club_index_3].name, clubs[club_index_4].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128], (u32)*(u8 (*)[52])(s32)&whole_frame[68]);
                                 goto skip_2;
                             }
-                            v33 = v19 * 9;
+                            club_index_scaled_10 = club_index_2 * 9;
                             if ((s8)(v34 & 2) != 0) {
-                                format_text(text_buffer, g_00a905b0, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v33 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v33 * 64 + 82), clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (s32)clubs + v19 * 5 + v33 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_29, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 82), clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
-                            format_text(text_buffer, g_00a9050c, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v33 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v33 * 64 + 82), clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (s32)clubs + v19 * 5 + v33 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_30, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 82), clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
                         if (v25 == 1) {
-                            format_text(text_buffer, g_00a90480, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_31, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                         } else {
-                            v24 = v21 * 9;
+                            club_index_scaled_4 = club_index_3 * 9;
                             if (v25 == 2) {
-                                format_text(text_buffer, g_00a903fc, *(s8 *)(v21 * 5 + v24 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v24 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v24 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_32, *(s8 *)(club_index_3 * 5 + club_index_scaled_4 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_4 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_4 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             } else {
-                                format_text(text_buffer, g_00a90380, *(s8 *)(v21 * 5 + v24 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v24 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v24 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_33, *(s8 *)(club_index_3 * 5 + club_index_scaled_4 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_4 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_4 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             }
                         }
                     } else {
                         if (v32 != 0) {
                             if (v25 == 1) {
-                                format_text(text_buffer, g_00a902f0, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_34, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
-                            v31 = v19 * 9;
+                            club_index_scaled_9 = club_index_2 * 9;
                             if (v25 == 2) {
-                                format_text(text_buffer, g_00a90268, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v31 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v31 * 64 + 82), clubs[v21].name, (s32)clubs + v19 * 5 + v31 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_35, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_9 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_9 * 64 + 82), clubs[club_index_3].name, (s32)clubs + club_index_2 * 5 + club_index_scaled_9 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
-                            format_text(text_buffer, g_00a901e4, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v31 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v31 * 64 + 82), clubs[v21].name, (s32)clubs + v19 * 5 + v31 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_36, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_9 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_9 * 64 + 82), clubs[club_index_3].name, (s32)clubs + club_index_2 * 5 + club_index_scaled_9 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
                         if (v25 == 1) {
-                            format_text(text_buffer, g_00a90178, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_37, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
-                        v30 = v21 * 9;
+                        club_index_scaled_8 = club_index_3 * 9;
                         if (v25 == 2) {
-                            format_text(text_buffer, g_00a90114, *(s8 *)(v21 * 5 + v30 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v30 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v30 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_38, *(s8 *)(club_index_3 * 5 + club_index_scaled_8 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_8 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_8 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
-                        format_text(text_buffer, g_00a900b4, *(s8 *)(v21 * 5 + v30 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v30 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v30 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                        format_text(text_buffer, compose_offer_news_text_39, *(s8 *)(club_index_3 * 5 + club_index_scaled_8 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_8 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_8 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                     }
                 } else {
                     v27 = *(s32 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 6);
                     if (v22 > 0) {
                         if (v27 != 0) {
                             if (v25 == 1) {
-                                format_text(text_buffer, g_00a8ffc8, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_40, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
-                            v29 = v19 * 9;
+                            club_index_scaled_7 = club_index_2 * 9;
                             if (v25 == 2) {
-                                format_text(text_buffer, g_00a8fee4, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v29 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v29 * 64 + 82), clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (s32)clubs + v19 * 5 + v29 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                                format_text(text_buffer, compose_offer_news_text_41, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_7 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_7 * 64 + 82), clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (s32)clubs + club_index_2 * 5 + club_index_scaled_7 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                                 goto skip_2;
                             }
-                            format_text(text_buffer, g_00a8fe08, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v29 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v29 * 64 + 82), clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (s32)clubs + v19 * 5 + v29 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_42, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_7 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_7 * 64 + 82), clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (s32)clubs + club_index_2 * 5 + club_index_scaled_7 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
                         if (v25 == 1) {
-                            format_text(text_buffer, g_00a8fd40, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_43, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
-                        v28 = v21 * 9;
+                        club_index_scaled_6 = club_index_3 * 9;
                         if (v25 == 2) {
-                            format_text(text_buffer, g_00a8fc84, *(s8 *)(v21 * 5 + v28 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v28 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v28 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_44, *(s8 *)(club_index_3 * 5 + club_index_scaled_6 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_6 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_6 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
-                        format_text(text_buffer, g_00a8fbcc, *(s8 *)(v21 * 5 + v28 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v28 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v28 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                        format_text(text_buffer, compose_offer_news_text_45, *(s8 *)(club_index_3 * 5 + club_index_scaled_6 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_6 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_6 * 64], (u32)*(u8 (*)[52])(s32)&whole_frame[68], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                         goto skip_2;
                     }
                     if (v27 != 0) {
                         if (v25 == 1) {
-                            format_text(text_buffer, g_00a8faf4, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v21].name, &whole_frame[528], clubs[v19].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_46, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].name, &whole_frame[528], clubs[club_index_2].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
-                        v26 = v19 * 9;
+                        club_index_scaled_5 = club_index_2 * 9;
                         if (v25 == 2) {
-                            format_text(text_buffer, g_00a8fa28, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v26 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v26 * 64 + 82), clubs[v21].name, &whole_frame[528], (s32)clubs + v19 * 5 + v26 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_47, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_5 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_5 * 64 + 82), clubs[club_index_3].name, &whole_frame[528], (s32)clubs + club_index_2 * 5 + club_index_scaled_5 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                             goto skip_2;
                         }
-                        format_text(text_buffer, g_00a8f960, clubs[v21].name_gender, clubs[v21].name_gender, *(s8 *)((s32)clubs + v19 * 5 + v26 * 64 + 82), *(s8 *)((s32)clubs + v19 * 5 + v26 * 64 + 82), clubs[v21].name, &whole_frame[528], (s32)clubs + v19 * 5 + v26 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                        format_text(text_buffer, compose_offer_news_text_48, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_5 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_5 * 64 + 82), clubs[club_index_3].name, &whole_frame[528], (s32)clubs + club_index_2 * 5 + club_index_scaled_5 * 64 + 56, (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                         goto skip_2;
                     }
                     if (v25 == 1) {
-                        format_text(text_buffer, g_00a8f8b0, clubs[v21].name_gender, clubs[v21].name_gender, clubs[v21].name, &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                        format_text(text_buffer, compose_offer_news_text_49, clubs[club_index_3].name_gender, clubs[club_index_3].name_gender, clubs[club_index_3].name, &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                     } else {
-                        v23 = v21 * 9;
+                        club_index_scaled_3 = club_index_3 * 9;
                         if (v25 == 2) {
-                            format_text(text_buffer, g_00a8f808, *(s8 *)(v21 * 5 + v23 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v23 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v23 * 64], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_50, *(s8 *)(club_index_3 * 5 + club_index_scaled_3 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_3 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_3 * 64], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                         } else {
-                            format_text(text_buffer, g_00a8f764, *(s8 *)(v21 * 5 + v23 * 64 + (s32)clubs + 55), *(s8 *)(v21 * 5 + v23 * 64 + (s32)clubs + 55), &clubs->name[v21 * 5 + v23 * 64], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+                            format_text(text_buffer, compose_offer_news_text_51, *(s8 *)(club_index_3 * 5 + club_index_scaled_3 * 64 + (s32)clubs + 55), *(s8 *)(club_index_3 * 5 + club_index_scaled_3 * 64 + (s32)clubs + 55), &clubs->name[club_index_3 * 5 + club_index_scaled_3 * 64], &whole_frame[528], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
                         }
                     }
                 }
@@ -15272,22 +15272,22 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
         go_on_2:;
         skip_2:;
         }
-        v20 = v21 * 581;
+        club_index_scaled_2 = club_index_3 * 581;
         a3->set_text(text_buffer);
         if (*(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 5) != 0 && v22 != 0) {
             Money o_frame_60(v22);
             format_money_amount((char *)(u32)*(u8 (*)[52])(s32)&whole_frame[68], 50, ((Cash *)(u8 *)&o_frame_60)->get_converted_amount(6), 6);
-            format_text(text_buffer, g_00a8f6ec, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v19].short_name, (u32)*(u8 (*)[52])(s32)&whole_frame[68]);
+            format_text(text_buffer, compose_offer_news_text_52, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, (u32)*(u8 (*)[52])(s32)&whole_frame[68]);
         } else {
             v8 = *(s8 *)(*(u8 (*)[14])(s32)&whole_frame[6] + 3);
             if (v8 == 1) {
-                format_text(text_buffer, g_00a8f6a0, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v19].short_name);
+                format_text(text_buffer, compose_offer_news_text_53, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name);
             } else if (v8 == 5) {
-                format_text(text_buffer, g_00a8f660, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v19].short_name);
+                format_text(text_buffer, compose_offer_news_text_54, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name);
             } else if (v8 == 2) {
-                format_text(text_buffer, g_00a8f620, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v19].short_name);
+                format_text(text_buffer, compose_offer_news_text_55, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name);
             } else if (v8 == 17) {
-                format_text(text_buffer, g_00a8f5d4, clubs[v19].short_name_gender, clubs[v19].short_name_gender, clubs[v19].short_name);
+                format_text(text_buffer, compose_offer_news_text_56, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name);
             } else {
                 text_buffer[0] = 0;
                 goto go_on_3;
@@ -15297,42 +15297,42 @@ void TransferManager::compose_offer_news(NewsObject2 *a1, s32 a2, CompText *a3)
             a3->append_text(text_buffer);
         }
     go_on_3:;
-        a3->add_replacement(&clubs->name[v20], 2005, v20 + (s32)clubs);
-        if (v19 != -1) {
-            a3->add_replacement(clubs[v19].short_name, 2005, (s32)&clubs[v19]);
+        a3->add_replacement(&clubs->name[club_index_scaled_2], 2005, club_index_scaled_2 + (s32)clubs);
+        if (club_index_2 != -1) {
+            a3->add_replacement(clubs[club_index_2].short_name, 2005, (s32)&clubs[club_index_2]);
         }
-        v14 = v15 * 110;
-        if (matches_person_identity((Person *)(v14 + (s32)persons), v18, v17, v16, 0) != 0) {
-            a3->add_replacement((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[128], 2007, v14 + (s32)persons);
+        person_index_scaled_2 = person_index_2 * 110;
+        if (matches_person_identity((Person *)(person_index_scaled_2 + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+            a3->add_replacement((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[128], 2007, person_index_scaled_2 + (s32)persons);
         }
         if (v10 != 0 && v10 <= 3 && v10 > 0) {
-            v12 = 0;
+            list_offset = 0;
             v9 = v10;
-            v13 = (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[1128];
+            text = (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[1128];
             do {
-                v11 = (Person *)*(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[504] + v12);
-                if (matches_person_identity(v11, (Club *)*(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[516] + v12), (Club *)*(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[492] + v12), (char *)*(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[480] + v12), 0) != 0) {
-                    a3->add_replacement(v13, 2007, (s32)v11);
+                listed_person = (Person *)*(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[504] + list_offset);
+                if (matches_person_identity(listed_person, (Club *)*(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[516] + list_offset), (Club *)*(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[492] + list_offset), (char *)*(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[480] + list_offset), 0) != 0) {
+                    a3->add_replacement(text, 2007, (s32)listed_person);
                 }
-                v12 += 4;
-                v13 += 300;
+                list_offset += 4;
+                text += 300;
                 v9--;
             } while (v9 != 0);
         }
     } else {
-        v2 = ((NewsObject *)a1)->get_value(0);
-        v5 = (Club *)((NewsObject *)a1)->get_value(1);
-        v4 = (Club *)((NewsObject *)a1)->get_value(2);
-        v3 = (char *)((NewsObject *)a1)->get_value(3);
-        v7 = ((NewsObject *)a1)->get_value(4);
-        format_name_by_indexes(v5, v4, v3, (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[128], 300, 5, v2);
-        v6 = v7 * 581;
-        format_text(text_buffer, g_00a8f578, *(s8 *)(v6 + (s32)clubs + 82), *(s8 *)(v6 + (s32)clubs + 82), &clubs->short_name[v6], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
+        person_index = ((NewsObject *)a1)->get_value(0);
+        first_index_2 = (Club *)((NewsObject *)a1)->get_value(1);
+        second_index_2 = (Club *)((NewsObject *)a1)->get_value(2);
+        common_index_2 = (char *)((NewsObject *)a1)->get_value(3);
+        club_index = ((NewsObject *)a1)->get_value(4);
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[128], 300, 5, person_index);
+        club_index_scaled = club_index * 581;
+        format_text(text_buffer, compose_offer_news_text_57, *(s8 *)(club_index_scaled + (s32)clubs + 82), *(s8 *)(club_index_scaled + (s32)clubs + 82), &clubs->short_name[club_index_scaled], (u32)*(u8 (*)[300])(s32)&whole_frame[128]);
         a3->set_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[v6], 2005, v6 + (s32)clubs);
-        v1 = v2 * 110;
-        if (matches_person_identity((Person *)(v1 + (s32)persons), v5, v4, v3, 0) != 0) {
-            a3->add_replacement((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[128], 2007, v1 + (s32)persons);
+        a3->add_replacement(&clubs->short_name[club_index_scaled], 2005, club_index_scaled + (s32)clubs);
+        person_index_scaled = person_index * 110;
+        if (matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index_2, second_index_2, common_index_2, 0) != 0) {
+            a3->add_replacement((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[128], 2007, person_index_scaled + (s32)persons);
         }
     }
 }
@@ -15429,38 +15429,38 @@ void TransferManager::compose_offer_response_news(NewsObject *a1, s32 a2, CompTe
         u8 unused_af4[12];
     } frame;
     u8 frame__0[4];
-    char *v4;
-    Club *v5;
-    Club *v6;
-    char *v13;
-    Club *v14;
-    Club *v15;
-    s8 *v32;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s8 *text;
     if (a2 != 0) {
-        s32 v12 = a1->get_value(0);
-        v15 = (Club *)a1->get_value(1);
-        v14 = (Club *)a1->get_value(2);
-        v13 = (char *)a1->get_value(3);
-        s32 v17 = a1->get_value(4);
-        s32 v16 = a1->get_value(5);
+        s32 person_index_2 = a1->get_value(0);
+        first_index = (Club *)a1->get_value(1);
+        second_index = (Club *)a1->get_value(2);
+        common_index = (char *)a1->get_value(3);
+        s32 club_index_3 = a1->get_value(4);
+        s32 club_index_2 = a1->get_value(5);
         s32 v21 = a1->get_value(6);
         s8 v33 = a1->get_value(7);
         s32 v20 = a1->get_value(8);
         s8 v24 = a1->get_value(9);
         s32 v23 = a1->get_value(10);
-        s32 v3 = a1->get_value(11);
+        s32 competition_index = a1->get_value(11);
         s32 v22 = a1->get_value(12);
-        format_name_by_indexes(v15, v14, v13, frame.text_4, 300, 1, v12);
+        format_name_by_indexes(first_index, second_index, common_index, frame.text_4, 300, 1, person_index_2);
         if (v23 != 0) {
             Money o_frame_4(v23);
             format_money_amount(frame.text_130, 200, ((Cash *)(u8 *)&o_frame_4)->get_converted_amount(6), 6);
         }
         if (v33 == 2) {
             *(s8 *)(u8 (*)[1048])(s32)frame.text_1f8 = 0;
-            v32 = (s8 *)frame.text_610;
-            for (s32 v31 = 5; v31 != 0; v31--) {
-                *v32 = 0;
-                v32 += 250;
+            text = (s8 *)frame.text_610;
+            for (s32 count = 5; count != 0; count--) {
+                *text = 0;
+                text += 250;
             }
             s32 v26 = 0;
             s8 v25 = 0;
@@ -15468,7 +15468,7 @@ void TransferManager::compose_offer_response_news(NewsObject *a1, s32 a2, CompTe
                 s32 v30 = v20 & 512;
                 *(s32 *)&frame__0 = v30;
                 if ((s16)v30 != 0) {
-                    format_text(frame.text_610, g_00a942d0);
+                    format_text(frame.text_610, compose_offer_response_news_text_1);
                     v26 = 1;
                 }
                 s8 v27 = v26;
@@ -15477,28 +15477,28 @@ void TransferManager::compose_offer_response_news(NewsObject *a1, s32 a2, CompTe
                 if (v28 != 0) {
                     v25 = v27;
                     if ((s16)v30 == 0) {
-                        format_text((char *)((u32)frame.text_610 + (s8)v26 * 250), g_00a942a4);
+                        format_text((char *)((u32)frame.text_610 + (s8)v26 * 250), compose_offer_response_news_text_2);
                         v25 = v26 + 1;
                     }
                 }
                 if (v25 < 2) {
                     if ((s16)(v20 & 256) != 0) {
-                        format_text((char *)((u32)frame.text_610 + v25 * 250), g_00a94280);
+                        format_text((char *)((u32)frame.text_610 + v25 * 250), compose_offer_response_news_text_3);
                         v25++;
                     }
                     if (v25 < 2) {
                         s16 v29 = v20 & 2048;
                         if (v29 != 0) {
-                            format_text((char *)((u32)frame.text_610 + v25 * 250), g_00a94258);
+                            format_text((char *)((u32)frame.text_610 + v25 * 250), compose_offer_response_news_text_4);
                             v25++;
                         }
                         if (v25 < 2) {
                             if ((s16)(v20 & 0x1000) != 0 && v29 == 0) {
-                                format_text((char *)((u32)frame.text_610 + v25 * 250), g_00a9420c, competitions[v3].short_name_gender, competitions[v3].short_name_gender, competitions[v3].short_name);
+                                format_text((char *)((u32)frame.text_610 + v25 * 250), compose_offer_response_news_text_5, competitions[competition_index].short_name_gender, competitions[competition_index].short_name_gender, competitions[competition_index].short_name);
                                 v25++;
                             }
                             if (v25 < 2 && (s16)(v20 & 0x2000) != 0 && *(s16 *)&frame__0 == 0 && v28 == 0) {
-                                format_text((char *)((u32)frame.text_610 + v25 * 250), g_00a941d8);
+                                format_text((char *)((u32)frame.text_610 + v25 * 250), compose_offer_response_news_text_6);
                                 v25++;
                             }
                         }
@@ -15518,210 +15518,210 @@ void TransferManager::compose_offer_response_news(NewsObject *a1, s32 a2, CompTe
             if (v21 == 0) {
                 if ((s16)v20 == 0) {
                     if (v24 == 1) {
-                        s32 v19 = v16 * 9;
+                        s32 club_index_scaled_2 = club_index_2 * 9;
                         if (v22 != 0) {
-                            format_text(text_buffer, g_00a94148, clubs[v17].short_name_gender, clubs[v17].short_name_gender, *(s8 *)((s32)clubs + v16 * 5 + v19 * 64 + 82), *(s8 *)((s32)clubs + v16 * 5 + v19 * 64 + 82), clubs[v17].short_name, (s32)clubs + v16 * 5 + v19 * 64 + 56, frame.text_4);
+                            format_text(text_buffer, compose_offer_response_news_text_7, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_2 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_2 * 64 + 82), clubs[club_index_3].short_name, (s32)clubs + club_index_2 * 5 + club_index_scaled_2 * 64 + 56, frame.text_4);
                         } else {
-                            format_text(text_buffer, g_00a940bc, clubs[v17].short_name_gender, clubs[v17].short_name_gender, *(s8 *)((s32)clubs + v16 * 5 + v19 * 64 + 82), *(s8 *)((s32)clubs + v16 * 5 + v19 * 64 + 82), clubs[v17].short_name, (s32)clubs + v16 * 5 + v19 * 64 + 56, frame.text_4);
+                            format_text(text_buffer, compose_offer_response_news_text_8, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_2 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_2 * 64 + 82), clubs[club_index_3].short_name, (s32)clubs + club_index_2 * 5 + club_index_scaled_2 * 64 + 56, frame.text_4);
                         }
                     } else if (v23 != 0) {
                         if (v22 != 0) {
-                            format_text(text_buffer, g_00a9401c, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                            format_text(text_buffer, compose_offer_response_news_text_9, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                         } else {
-                            format_text(text_buffer, g_00a93f7c, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                            format_text(text_buffer, compose_offer_response_news_text_10, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                         }
                     } else if (v22 != 0) {
-                        format_text(text_buffer, g_00a93ef0, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_11, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                     } else {
-                        format_text(text_buffer, g_00a93e68, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_12, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                     }
                 } else if ((s16)v20 == 5) {
                     if (v23 != 0) {
-                        format_text(text_buffer, g_00a93d70, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, frame.text_4, clubs[v16].short_name);
+                        format_text(text_buffer, compose_offer_response_news_text_13, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, frame.text_4, clubs[club_index_2].short_name);
                     } else {
-                        format_text(text_buffer, g_00a93c8c, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_4, clubs[v16].short_name);
+                        format_text(text_buffer, compose_offer_response_news_text_14, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_4, clubs[club_index_2].short_name);
                     }
                 } else if ((s16)v20 == 35) {
-                    s32 v18 = v16 * 9;
+                    s32 club_index_scaled = club_index_2 * 9;
                     if (v23 != 0) {
-                        format_text(text_buffer, g_00a93bb0, clubs[v17].short_name_gender, clubs[v17].short_name_gender, *(s8 *)((s32)clubs + v16 * 5 + v18 * 64 + 82), *(s8 *)((s32)clubs + v16 * 5 + v18 * 64 + 82), clubs[v17].short_name, frame.text_130, frame.text_4, (s32)clubs + v16 * 5 + v18 * 64 + 56);
+                        format_text(text_buffer, compose_offer_response_news_text_15, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled * 64 + 82), clubs[club_index_3].short_name, frame.text_130, frame.text_4, (s32)clubs + club_index_2 * 5 + club_index_scaled * 64 + 56);
                     } else {
-                        format_text(text_buffer, g_00a93aec, clubs[v17].short_name_gender, clubs[v17].short_name_gender, *(s8 *)((s32)clubs + v16 * 5 + v18 * 64 + 82), *(s8 *)((s32)clubs + v16 * 5 + v18 * 64 + 82), clubs[v17].short_name, frame.text_4, (s32)clubs + v16 * 5 + v18 * 64 + 56);
+                        format_text(text_buffer, compose_offer_response_news_text_16, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled * 64 + 82), clubs[club_index_3].short_name, frame.text_4, (s32)clubs + club_index_2 * 5 + club_index_scaled * 64 + 56);
                     }
                 } else if ((s16)v20 == 6) {
-                    if (v17 != -1) {
-                        format_text(text_buffer, g_00a93a20, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, 100, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                    if (club_index_3 != -1) {
+                        format_text(text_buffer, compose_offer_response_news_text_17, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, 100, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                     } else {
-                        format_text(text_buffer, g_00a9398c, clubs[v16].short_name_gender, clubs[v16].short_name_gender, frame.text_4, clubs[v16].short_name);
+                        format_text(text_buffer, compose_offer_response_news_text_18, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.text_4, clubs[club_index_2].short_name);
                     }
                 } else if ((s16)v20 == 10) {
                     if (v23 != 0) {
                         if (v22 != 0) {
-                            format_text(text_buffer, g_00a938d0, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                            format_text(text_buffer, compose_offer_response_news_text_19, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                         } else {
-                            format_text(text_buffer, g_00a93818, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                            format_text(text_buffer, compose_offer_response_news_text_20, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                         }
                     } else if (v22 != 0) {
-                        format_text(text_buffer, g_00a93774, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_21, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                     } else {
-                        format_text(text_buffer, g_00a936d0, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_22, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                     }
                 } else if (v23 != 0) {
                     if (v22 != 0) {
-                        format_text(text_buffer, g_00a9360c, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4, frame.text_1f8);
+                        format_text(text_buffer, compose_offer_response_news_text_23, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4, frame.text_1f8);
                     } else {
-                        format_text(text_buffer, g_00a93548, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4, frame.text_1f8);
+                        format_text(text_buffer, compose_offer_response_news_text_24, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4, frame.text_1f8);
                     }
                 } else if (v22 != 0) {
-                    format_text(text_buffer, g_00a93498, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4, frame.text_1f8);
+                    format_text(text_buffer, compose_offer_response_news_text_25, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4, frame.text_1f8);
                 } else {
-                    format_text(text_buffer, g_00a933ec, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4, frame.text_1f8);
+                    format_text(text_buffer, compose_offer_response_news_text_26, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4, frame.text_1f8);
                 }
             } else if ((s16)v20 == 0) {
                 if (v23 != 0) {
                     if (v22 != 0) {
-                        format_text(text_buffer, g_00a9333c, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_27, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                     } else {
-                        format_text(text_buffer, g_00a93290, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_28, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                     }
                 } else if (v22 != 0) {
-                    format_text(text_buffer, g_00a931f8, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_29, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                 } else {
-                    format_text(text_buffer, g_00a93160, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_30, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                 }
             } else if ((s16)v20 == 5) {
                 if (v23 != 0) {
-                    format_text(text_buffer, g_00a93060, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_31, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                 } else {
-                    format_text(text_buffer, g_00a92f78, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_32, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                 }
             } else if ((s16)v20 == 35) {
                 if (v23 != 0) {
-                    format_text(text_buffer, g_00a92e98, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_33, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                 } else {
-                    format_text(text_buffer, g_00a92dd0, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_34, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                 }
             } else if ((s16)v20 == 6) {
-                format_text(text_buffer, g_00a92cf8, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                format_text(text_buffer, compose_offer_response_news_text_35, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
             } else if ((s16)v20 == 10) {
                 if (v23 != 0) {
                     if (v22 != 0) {
-                        format_text(text_buffer, g_00a92c30, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_36, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                     } else {
-                        format_text(text_buffer, g_00a92b68, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_37, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4);
                     }
                 } else if (v22 != 0) {
-                    format_text(text_buffer, g_00a92ab8, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_38, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                 } else {
-                    format_text(text_buffer, g_00a92a08, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_39, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4);
                 }
             } else if (v23 != 0) {
                 if (v22 != 0) {
-                    format_text(text_buffer, g_00a92934, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4, frame.text_1f8);
+                    format_text(text_buffer, compose_offer_response_news_text_40, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4, frame.text_1f8);
                 } else {
-                    format_text(text_buffer, g_00a92864, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, frame.text_130, clubs[v16].short_name, frame.text_4, frame.text_1f8);
+                    format_text(text_buffer, compose_offer_response_news_text_41, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, frame.text_130, clubs[club_index_2].short_name, frame.text_4, frame.text_1f8);
                 }
             } else {
                 if (v22 != 0) {
-                    format_text(text_buffer, g_00a927a8, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4, frame.text_1f8);
+                    format_text(text_buffer, compose_offer_response_news_text_42, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4, frame.text_1f8);
                 } else {
-                    format_text(text_buffer, g_00a926ec, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name, clubs[v16].short_name, frame.text_4, frame.text_1f8);
+                    format_text(text_buffer, compose_offer_response_news_text_43, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_4, frame.text_1f8);
                 }
             }
         } else {
             if (v21 == 0) {
                 if ((s16)v20 == 0) {
-                    if (v17 != -1) {
-                        format_text(text_buffer, g_00a92664, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    if (club_index_3 != -1) {
+                        format_text(text_buffer, compose_offer_response_news_text_44, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                     } else {
-                        format_text(text_buffer, g_00a925fc, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_45, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, frame.text_4);
                     }
                 } else if ((s16)v20 == 22) {
-                    format_text(text_buffer, g_00a92540, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_46, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 } else if ((s16)v20 == 3) {
-                    format_text(text_buffer, g_00a92490, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_47, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 } else if ((s16)v20 == 4) {
-                    if (v17 != -1) {
-                        format_text(text_buffer, g_00a923b8, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    if (club_index_3 != -1) {
+                        format_text(text_buffer, compose_offer_response_news_text_48, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                     } else {
-                        format_text(text_buffer, g_00a92304, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_49, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, frame.text_4);
                     }
                 } else if ((s16)v20 == 34) {
-                    if (v17 != -1) {
-                        format_text(text_buffer, g_00a9224c, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    if (club_index_3 != -1) {
+                        format_text(text_buffer, compose_offer_response_news_text_50, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                     } else {
-                        format_text(text_buffer, g_00a921b4, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name, frame.text_4);
+                        format_text(text_buffer, compose_offer_response_news_text_51, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, frame.text_4);
                     }
                 } else if ((s16)v20 == 6) {
-                    format_text(text_buffer, g_00a93a20, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, 100, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_17, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, 100, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 } else if ((s16)v20 == 2) {
-                    format_text(text_buffer, g_00a91e20, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_52, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 }
             } else {
                 if ((s16)v20 == 0) {
-                    format_text(text_buffer, g_00a9211c, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_53, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 } else if ((s16)v20 == 3) {
-                    format_text(text_buffer, g_00a92060, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_54, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 } else if ((s16)v20 == 4) {
-                    format_text(text_buffer, g_00a91f7c, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_55, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 } else if ((s16)v20 == 34) {
-                    format_text(text_buffer, g_00a91eb4, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_56, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 } else if ((s16)v20 == 6) {
-                    format_text(text_buffer, g_00a92cf8, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_35, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 } else if ((s16)v20 == 2) {
-                    format_text(text_buffer, g_00a91e20, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v17].short_name_gender, clubs[v17].short_name_gender, clubs[v16].short_name, clubs[v17].short_name, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_52, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name, clubs[club_index_3].short_name, frame.text_4);
                 }
             }
         }
         a3->set_text(text_buffer);
-        if (v17 != -1) {
-            a3->add_replacement(clubs[v17].short_name, 2005, (s32)&clubs[v17]);
+        if (club_index_3 != -1) {
+            a3->add_replacement(clubs[club_index_3].short_name, 2005, (s32)&clubs[club_index_3]);
         }
-        a3->add_replacement(clubs[v16].short_name, 2005, (s32)&clubs[v16]);
-        s32 v11 = v12 * 110;
-        if (matches_person_identity((Person *)(v11 + (s32)persons), v15, v14, v13, 0) != 0) {
-            a3->add_replacement(frame.text_4, 2007, v11 + (s32)persons);
+        a3->add_replacement(clubs[club_index_2].short_name, 2005, (s32)&clubs[club_index_2]);
+        s32 person_index_scaled_2 = person_index_2 * 110;
+        if (matches_person_identity((Person *)(person_index_scaled_2 + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+            a3->add_replacement(frame.text_4, 2007, person_index_scaled_2 + (s32)persons);
         }
-        if (v3 != -1) {
-            a3->add_replacement(competitions[v3].short_name, 2000, (s32)&competitions[v3]);
+        if (competition_index != -1) {
+            a3->add_replacement(competitions[competition_index].short_name, 2000, (s32)&competitions[competition_index]);
         }
     } else {
-        s32 v2 = a1->get_value(0);
-        v6 = (Club *)a1->get_value(1);
-        v5 = (Club *)a1->get_value(2);
-        v4 = (char *)a1->get_value(3);
-        s32 v7 = a1->get_value(5);
+        s32 person_index = a1->get_value(0);
+        first_index_2 = (Club *)a1->get_value(1);
+        second_index_2 = (Club *)a1->get_value(2);
+        common_index_2 = (char *)a1->get_value(3);
+        s32 club_index = a1->get_value(5);
         s8 v10 = a1->get_value(7);
         s16 v8 = a1->get_value(8);
         s8 v9 = a1->get_value(9);
-        format_name_by_indexes(v6, v5, v4, frame.text_4, 300, 5, v2);
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, frame.text_4, 300, 5, person_index);
         if (v10 == 2) {
             if (v8 != 6) {
                 if (v9 == 1) {
-                    format_text(text_buffer, g_00a91de4, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_57, frame.text_4);
                 } else {
-                    format_text(text_buffer, g_00a91da4, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_58, frame.text_4);
                 }
             } else {
-                format_text(text_buffer, g_00a91c98, 100, frame.text_4);
+                format_text(text_buffer, compose_offer_response_news_text_59, 100, frame.text_4);
             }
         } else if (v10 == 3) {
             if (v8 == 0) {
                 if (v9 == 1) {
-                    format_text(text_buffer, g_00a91d68, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_60, frame.text_4);
                 } else {
-                    format_text(text_buffer, g_00a91d28, frame.text_4);
+                    format_text(text_buffer, compose_offer_response_news_text_61, frame.text_4);
                 }
             } else if ((s8)(v8 & 2) != 0) {
-                format_text(text_buffer, g_00a91cd4, clubs[v7].short_name_gender, clubs[v7].short_name_gender, clubs[v7].short_name, frame.text_4);
+                format_text(text_buffer, compose_offer_response_news_text_62, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name, frame.text_4);
             } else {
-                format_text(text_buffer, g_00a91c98, 100, frame.text_4);
+                format_text(text_buffer, compose_offer_response_news_text_59, 100, frame.text_4);
             }
         }
         a3->set_text(text_buffer);
-        s32 v1 = v2 * 110;
-        if (matches_person_identity((Person *)(v1 + (s32)persons), v6, v5, v4, 0) != 0) {
-            a3->add_replacement(frame.text_4, 2007, v1 + (s32)persons);
+        s32 person_index_scaled = person_index * 110;
+        if (matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index_2, second_index_2, common_index_2, 0) != 0) {
+            a3->add_replacement(frame.text_4, 2007, person_index_scaled + (s32)persons);
         }
     }
 }
@@ -15821,66 +15821,66 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
         u8 unused_6dc[12];
     } frame;
     char frame__0[28];
-    s32 v1;
-    s32 v2;
-    char *v3;
-    Club *v4;
-    Club *v5;
-    Club *v6;
-    s32 v7;
+    s32 person_index_scaled;
+    s32 person_index;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    Club *club_index;
+    s32 club_index_2;
     s32 v8;
-    s8 v9;
-    TransferOffer *v10;
+    s8 status_2;
+    TransferOffer *offer_record;
     TransferOffer **v11;
-    s32 v12;
-    TransferManager *v13;
+    s32 offer_index;
+    TransferManager *all_transfers_2;
     u8 v14;
     s32 v15;
     s8 v16;
-    Person *v17;
-    s32 v18;
-    char *v19;
-    s32 v20;
-    char *v21;
-    Club *v22;
-    Club *v23;
-    s32 v24;
-    s32 v25;
-    s32 v26;
-    s32 v27;
+    Person *listed_person;
+    s32 list_offset;
+    char *text;
+    s32 person_index_scaled_2;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s32 club_index_scaled;
+    s32 club_index_3;
+    s32 club_index_scaled_2;
+    s32 club_index_scaled_3;
     s32 v28;
     s32 v29;
     s8 v30;
-    s32 v31;
-    s8 v32;
+    s32 person_index_2;
+    s8 index;
     char *v33;
-    Club *v34;
-    Club *v35;
-    s8 v36;
+    Club *listed_club_index;
+    Club *listed_club_index_2;
+    s8 index_2;
     s8 v37;
     s8 v38;
-    Person *v39;
-    v36 = 14;
-    v2 = ((NewsObject *)a1)->get_value(0);
-    v6 = (Club *)((NewsObject *)a1)->get_value(4);
+    Person *person_id_2;
+    index_2 = 14;
+    person_index = ((NewsObject *)a1)->get_value(0);
+    club_index = (Club *)((NewsObject *)a1)->get_value(4);
     v14 = ((NewsObject *)a1)->get_value(11);
     v8 = v14;
     if (v14 == 1) {
-        v12 = ((NewsObject *)a1)->get_value(6);
-        v39 = (Person *)((NewsObject *)a1)->get_value(7);
-        v13 = all_transfers;
-        v11 = (TransferOffer **)v13->offer_records;
-        if (v12 < v13->offer_total) {
-            v11 = &v11[v12];
+        offer_index = ((NewsObject *)a1)->get_value(6);
+        person_id_2 = (Person *)((NewsObject *)a1)->get_value(7);
+        all_transfers_2 = all_transfers;
+        v11 = (TransferOffer **)all_transfers_2->offer_records;
+        if (offer_index < all_transfers_2->offer_total) {
+            v11 = &v11[offer_index];
         }
-        v10 = *v11;
-        if (v10 != 0 && v10->field_24 == v39) {
-            v9 = v10->status;
-            if (v9 != 1) {
-                v8 = (u8)v9;
-                news_manager->set_news_value((Person *)page_managers[current_page].field_0, a1->news_id, 11, v9, 0);
+        offer_record = *v11;
+        if (offer_record != 0 && offer_record->field_24 == person_id_2) {
+            status_2 = offer_record->status;
+            if (status_2 != 1) {
+                v8 = (u8)status_2;
+                news_manager->set_news_value((Person *)page_managers[current_page].field_0, a1->news_id, 11, status_2, 0);
             }
-        } else if (v10 != 0 && v2 == (s32)v10->person_id && v6 == v10->buying_club_id) {
+        } else if (offer_record != 0 && person_index == (s32)offer_record->person_id && club_index == offer_record->buying_club_id) {
             v8 = 0;
             news_manager->set_news_value((Person *)page_managers[current_page].field_0, a1->news_id, 11, 0, 0);
         } else {
@@ -15891,34 +15891,34 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
     if (a2 != 0) {
         frame.part_1c8 = *(s8 *)empty_text;
         memset((s32 *)frame.text_1c9, 0, 399);
-        v23 = (Club *)((NewsObject *)a1)->get_value(1);
-        v22 = (Club *)((NewsObject *)a1)->get_value(2);
-        v21 = (char *)((NewsObject *)a1)->get_value(3);
-        v25 = ((NewsObject *)a1)->get_value(5);
+        first_index = (Club *)((NewsObject *)a1)->get_value(1);
+        second_index = (Club *)((NewsObject *)a1)->get_value(2);
+        common_index = (char *)((NewsObject *)a1)->get_value(3);
+        club_index_3 = ((NewsObject *)a1)->get_value(5);
         v28 = ((NewsObject *)a1)->get_value(10);
         *(s32 *)&frame__0 = ((NewsObject *)a1)->get_value(12);
         v16 = ((NewsObject *)a1)->get_value(13);
         if (v16 != 0) {
-            v32 = 0;
+            index = 0;
             v30 = v16;
             while (1) {
                 v38 = v30;
                 if (v30 >= 3) {
                     v38 = 3;
                 }
-                if (v32 < v38) {
-                    v31 = ((NewsObject *)a1)->get_value(v36);
-                    frame.list_10[v32] = (s32)&persons[v31];
-                    v35 = (Club *)((NewsObject *)a1)->get_value((s8)(v36 + 1));
-                    frame.list_28[v32] = (s32)v35;
-                    v34 = (Club *)((NewsObject *)a1)->get_value((s8)(v36 + 2));
-                    frame.list_4[v32] = (s32)v34;
-                    v37 = v36 + 4;
-                    v33 = (char *)((NewsObject *)a1)->get_value((s8)(v36 + 3));
-                    frame.list_1c[v32] = (s32)v33;
-                    format_name_by_indexes(v35, v34, v33, (char *)((u32)frame.text_358 + v32 * 300), 300, 1, v31);
-                    v32++;
-                    v36 = v37;
+                if (index < v38) {
+                    person_index_2 = ((NewsObject *)a1)->get_value(index_2);
+                    frame.list_10[index] = (s32)&persons[person_index_2];
+                    listed_club_index_2 = (Club *)((NewsObject *)a1)->get_value((s8)(index_2 + 1));
+                    frame.list_28[index] = (s32)listed_club_index_2;
+                    listed_club_index = (Club *)((NewsObject *)a1)->get_value((s8)(index_2 + 2));
+                    frame.list_4[index] = (s32)listed_club_index;
+                    v37 = index_2 + 4;
+                    v33 = (char *)((NewsObject *)a1)->get_value((s8)(index_2 + 3));
+                    frame.list_1c[index] = (s32)v33;
+                    format_name_by_indexes(listed_club_index_2, listed_club_index, v33, (char *)((u32)frame.text_358 + index * 300), 300, 1, person_index_2);
+                    index++;
+                    index_2 = v37;
                     v30 = v16;
                 } else {
                     break;
@@ -15935,79 +15935,79 @@ void TransferManager::compose_counter_offer_news(NewsObject2 *a1, s32 a2, CompTe
                 format_text((char *)&frame.part_1c8, player_number_format, frame.text_68);
             }
         }
-        format_name_by_indexes(v23, v22, v21, frame.text_9c, 300, 1, v2);
+        format_name_by_indexes(first_index, second_index, common_index, frame.text_9c, 300, 1, person_index);
         v29 = *(s32 *)&frame__0;
         if (v29 > v28) {
             Money o_frame_20(v29);
             format_money_amount(frame.text_34, 50, ((Cash *)(u8 *)&o_frame_20)->get_converted_amount(6), 6);
-            v27 = v25 * 9;
+            club_index_scaled_3 = club_index_3 * 9;
             if (v16 == 0) {
-                format_text(text_buffer, g_00a94690, *(s8 *)((s32)clubs + v25 * 5 + v27 * 64 + 82), *(s8 *)((s32)clubs + v25 * 5 + v27 * 64 + 82), (s32)clubs + v25 * 5 + v27 * 64 + 56, frame.text_34, frame.text_9c);
+                format_text(text_buffer, compose_counter_offer_news_text_1, *(s8 *)((s32)clubs + club_index_3 * 5 + club_index_scaled_3 * 64 + 82), *(s8 *)((s32)clubs + club_index_3 * 5 + club_index_scaled_3 * 64 + 82), (s32)clubs + club_index_3 * 5 + club_index_scaled_3 * 64 + 56, frame.text_34, frame.text_9c);
             } else {
-                format_text(text_buffer, g_00a945dc, *(s8 *)((s32)clubs + v25 * 5 + v27 * 64 + 82), *(s8 *)((s32)clubs + v25 * 5 + v27 * 64 + 82), (s32)clubs + v25 * 5 + v27 * 64 + 56, frame.text_34, &frame.part_1c8, frame.text_9c);
+                format_text(text_buffer, compose_counter_offer_news_text_2, *(s8 *)((s32)clubs + club_index_3 * 5 + club_index_scaled_3 * 64 + 82), *(s8 *)((s32)clubs + club_index_3 * 5 + club_index_scaled_3 * 64 + 82), (s32)clubs + club_index_3 * 5 + club_index_scaled_3 * 64 + 56, frame.text_34, &frame.part_1c8, frame.text_9c);
             }
         } else {
             Money o_frame_1c(v28);
             format_money_amount(frame.text_34, 50, ((Cash *)(u8 *)&o_frame_1c)->get_converted_amount(6), 6);
             if (v16 == 0) {
                 if (v28 > 0) {
-                    format_text(text_buffer, g_00a94570, clubs[v25].short_name_gender, clubs[v25].short_name_gender, clubs[v25].short_name, frame.text_34, frame.text_9c);
+                    format_text(text_buffer, compose_counter_offer_news_text_3, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name, frame.text_34, frame.text_9c);
                 } else {
-                    format_text(text_buffer, g_00a94518, clubs[v25].short_name_gender, clubs[v25].short_name_gender, clubs[v25].short_name, frame.text_9c);
+                    format_text(text_buffer, compose_counter_offer_news_text_4, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name, frame.text_9c);
                 }
             } else {
-                v26 = v25 * 9;
+                club_index_scaled_2 = club_index_3 * 9;
                 if (v28 > 0) {
-                    format_text(text_buffer, g_00a94470, *(s8 *)((s32)clubs + v25 * 5 + v26 * 64 + 82), *(s8 *)((s32)clubs + v25 * 5 + v26 * 64 + 82), (s32)clubs + v25 * 5 + v26 * 64 + 56, frame.text_34, &frame.part_1c8, frame.text_9c);
+                    format_text(text_buffer, compose_counter_offer_news_text_5, *(s8 *)((s32)clubs + club_index_3 * 5 + club_index_scaled_2 * 64 + 82), *(s8 *)((s32)clubs + club_index_3 * 5 + club_index_scaled_2 * 64 + 82), (s32)clubs + club_index_3 * 5 + club_index_scaled_2 * 64 + 56, frame.text_34, &frame.part_1c8, frame.text_9c);
                 } else {
-                    format_text(text_buffer, g_00a943dc, *(s8 *)((s32)clubs + v25 * 5 + v26 * 64 + 82), *(s8 *)((s32)clubs + v25 * 5 + v26 * 64 + 82), (s32)clubs + v25 * 5 + v26 * 64 + 56, &frame.part_1c8, frame.text_9c);
+                    format_text(text_buffer, compose_counter_offer_news_text_6, *(s8 *)((s32)clubs + club_index_3 * 5 + club_index_scaled_2 * 64 + 82), *(s8 *)((s32)clubs + club_index_3 * 5 + club_index_scaled_2 * 64 + 82), (s32)clubs + club_index_3 * 5 + club_index_scaled_2 * 64 + 56, &frame.part_1c8, frame.text_9c);
                 }
             }
         }
-        v24 = v25 * 581;
+        club_index_scaled = club_index_3 * 581;
         a3->set_text(text_buffer);
         if ((s8)v8 == 3) {
-            format_text(text_buffer, g_00a9439c, clubs[(s32)v6].short_name_gender, clubs[(s32)v6].short_name_gender, clubs[(s32)v6].short_name);
+            format_text(text_buffer, compose_counter_offer_news_text_7, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
         } else if ((s8)v8 == 0) {
-            format_text(text_buffer, g_00a94360, clubs[(s32)v6].short_name_gender, clubs[(s32)v6].short_name_gender, clubs[(s32)v6].short_name);
+            format_text(text_buffer, compose_counter_offer_news_text_8, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
         } else {
             text_buffer[0] = 0;
         }
         if (text_buffer[0] != 0) {
             a3->append_text(text_buffer);
         }
-        a3->add_replacement(clubs[(s32)v6].short_name, 2005, (s32)&clubs[(s32)v6]);
-        a3->add_replacement(&clubs->short_name[v24], 2005, (s32)clubs + v24);
-        v20 = v2 * 110;
-        if (matches_person_identity((Person *)(v20 + (s32)persons), v23, v22, v21, 0) != 0) {
-            a3->add_replacement(frame.text_9c, 2007, v20 + (s32)persons);
+        a3->add_replacement(clubs[(s32)club_index].short_name, 2005, (s32)&clubs[(s32)club_index]);
+        a3->add_replacement(&clubs->short_name[club_index_scaled], 2005, (s32)clubs + club_index_scaled);
+        person_index_scaled_2 = person_index * 110;
+        if (matches_person_identity((Person *)(person_index_scaled_2 + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+            a3->add_replacement(frame.text_9c, 2007, person_index_scaled_2 + (s32)persons);
         }
         if (v16 != 0 && v16 <= 3 && v16 > 0) {
             v15 = v16;
-            v18 = 0;
-            v19 = frame.text_358;
+            list_offset = 0;
+            text = frame.text_358;
             do {
-                v17 = (Person *)*(s32 *)((u32)frame.list_10 + v18);
-                if (matches_person_identity(v17, (Club *)*(s32 *)((u32)frame.list_28 + v18), (Club *)*(s32 *)((u32)frame.list_4 + v18), (char *)*(s32 *)((u32)frame.list_1c + v18), 0) != 0) {
-                    a3->add_replacement(v19, 2007, (s32)v17);
+                listed_person = (Person *)*(s32 *)((u32)frame.list_10 + list_offset);
+                if (matches_person_identity(listed_person, (Club *)*(s32 *)((u32)frame.list_28 + list_offset), (Club *)*(s32 *)((u32)frame.list_4 + list_offset), (char *)*(s32 *)((u32)frame.list_1c + list_offset), 0) != 0) {
+                    a3->add_replacement(text, 2007, (s32)listed_person);
                 }
-                v18 += 4;
-                v19 += 300;
+                list_offset += 4;
+                text += 300;
                 v15--;
             } while (v15 != 0);
         }
     } else {
-        v5 = (Club *)((NewsObject *)a1)->get_value(1);
-        v4 = (Club *)((NewsObject *)a1)->get_value(2);
-        v3 = (char *)((NewsObject *)a1)->get_value(3);
-        v7 = ((NewsObject *)a1)->get_value(5);
-        format_name_by_indexes(v5, v4, v3, frame.text_9c, 300, 5, v2);
-        format_text(text_buffer, g_00a94304, clubs[v7].short_name_gender, clubs[v7].short_name_gender, clubs[v7].short_name, frame.text_9c);
+        first_index_2 = (Club *)((NewsObject *)a1)->get_value(1);
+        second_index_2 = (Club *)((NewsObject *)a1)->get_value(2);
+        common_index_2 = (char *)((NewsObject *)a1)->get_value(3);
+        club_index_2 = ((NewsObject *)a1)->get_value(5);
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, frame.text_9c, 300, 5, person_index);
+        format_text(text_buffer, compose_counter_offer_news_text_9, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, frame.text_9c);
         a3->set_text(text_buffer);
-        a3->add_replacement(clubs[(s32)v6].short_name, 2005, (s32)&clubs[(s32)v6]);
-        v1 = v2 * 110;
-        if (matches_person_identity((Person *)(v1 + (s32)persons), v5, v4, v3, 0) != 0) {
-            a3->add_replacement(frame.text_9c, 2007, v1 + (s32)persons);
+        a3->add_replacement(clubs[(s32)club_index].short_name, 2005, (s32)&clubs[(s32)club_index]);
+        person_index_scaled = person_index * 110;
+        if (matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index_2, second_index_2, common_index_2, 0) != 0) {
+            a3->add_replacement(frame.text_9c, 2007, person_index_scaled + (s32)persons);
         }
     }
 }
@@ -16069,11 +16069,11 @@ char *TransferManager::compose_offer_accepted_news(NewsObject *news, s32 full_te
     char *result;
     char *result_2;
     char *name_gender;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     if (full_text != 0) {
         Club *manager_club = 0;
         ManagerPerson *manager = (ManagerPerson *)page_managers[current_page].field_0;
@@ -16081,32 +16081,32 @@ char *TransferManager::compose_offer_accepted_news(NewsObject *news, s32 full_te
             manager_club = manager->club;
         }
         s32 person_id = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
-        value_4 = (char *)news->get_value(3);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         s32 seller_id = news->get_value(4);
         s32 buyer_id = news->get_value(5);
         s32 status = news->get_value(6);
         s8 loan_flag = news->get_value(9);
         {
             char person_name[300];
-            format_name_by_indexes(value_6, value_5, value_4, person_name, 300, 1, person_id);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, person_name, 300, 1, person_id);
             if (status == 0) {
                 if (seller_id == -1) {
-                    format_text(text_buffer, g_00a94aa4, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_offer_accepted_news_text_1, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
                 } else if (loan_flag == 1) {
                     if (manager_club != 0 && manager_club->id == buyer_id) {
-                        format_text(text_buffer, g_00a94a14, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
+                        format_text(text_buffer, compose_offer_accepted_news_text_2, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
                     } else {
-                        format_text(text_buffer, g_00a94988, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
+                        format_text(text_buffer, compose_offer_accepted_news_text_3, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
                     }
                 } else if (manager_club != 0 && manager_club->id == buyer_id) {
-                    format_text(text_buffer, g_00a948fc, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
+                    format_text(text_buffer, compose_offer_accepted_news_text_4, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
                 } else {
-                    format_text(text_buffer, g_00a94874, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
+                    format_text(text_buffer, compose_offer_accepted_news_text_5, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
                 }
             } else {
-                format_text(text_buffer, g_00a947d8, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
+                format_text(text_buffer, compose_offer_accepted_news_text_6, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, clubs[buyer_id].short_name, person_name);
             }
             s32 buyer_offset = buyer_id * 581;
             comp_text->set_text(text_buffer);
@@ -16115,7 +16115,7 @@ char *TransferManager::compose_offer_accepted_news(NewsObject *news, s32 full_te
             }
             comp_text->add_replacement(&clubs->short_name[buyer_offset], 2005, buyer_offset + (s32)clubs);
             s32 person_offset = person_id * 110;
-            result_2 = (char *)matches_person_identity((Person *)(person_offset + (s32)persons), value_6, value_5, value_4, 0);
+            result_2 = (char *)matches_person_identity((Person *)(person_offset + (s32)persons), first_index_2, second_index_2, common_index, 0);
             if (result_2 != 0) {
                 return comp_text->add_replacement(person_name, 2007, person_offset + (s32)persons);
             }
@@ -16123,26 +16123,26 @@ char *TransferManager::compose_offer_accepted_news(NewsObject *news, s32 full_te
         return result_2;
     }
     s32 person_index = news->get_value(0);
-    value_3 = (Club *)news->get_value(1);
-    value_2 = (Club *)news->get_value(2);
+    first_index = (Club *)news->get_value(1);
+    second_index = (Club *)news->get_value(2);
     name_gender = (char *)news->get_value(3);
-    s32 value_10 = news->get_value(4);
+    s32 club_index = news->get_value(4);
     s8 value_11 = news->get_value(9);
     {
         char arguments[300];
-        format_name_by_indexes(value_3, value_2, name_gender, arguments, 300, 5, person_index);
-        if (value_10 == -1) {
-            format_text(text_buffer, g_00a94790, arguments);
+        format_name_by_indexes(first_index, second_index, name_gender, arguments, 300, 5, person_index);
+        if (club_index == -1) {
+            format_text(text_buffer, compose_offer_accepted_news_text_7, arguments);
         } else if (value_11 == 1) {
-            format_text(text_buffer, g_00a94754, arguments);
+            format_text(text_buffer, compose_offer_accepted_news_text_8, arguments);
         } else {
-            format_text(text_buffer, g_00a94714, arguments);
+            format_text(text_buffer, compose_offer_accepted_news_text_9, arguments);
         }
         comp_text->set_text(text_buffer);
-        s32 value_12 = person_index * 110;
-        result = (char *)matches_person_identity((Person *)(value_12 + (s32)persons), value_3, value_2, name_gender, 0);
+        s32 person_index_scaled = person_index * 110;
+        result = (char *)matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index, second_index, name_gender, 0);
         if (result != 0) {
-            return comp_text->add_replacement(arguments, 2007, value_12 + (s32)persons);
+            return comp_text->add_replacement(arguments, 2007, person_index_scaled + (s32)persons);
         }
     }
     return result;
@@ -16232,11 +16232,11 @@ struct T {
 void TransferManager::compose_contract_talks_news(NewsObject2 *news, s32 full_text, CompText *comp_text)
 {
     char *name_key;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     Club *clubs_2;
     TransferOffer *offer;
     TransferOffer **transfer_offer;
@@ -16261,28 +16261,28 @@ void TransferManager::compose_contract_talks_news(NewsObject2 *news, s32 full_te
         }
     }
     if (full_text != 0) {
-        value_6 = (Club *)((NewsObject *)news)->get_value(1);
-        value_5 = (Club *)((NewsObject *)news)->get_value(2);
-        value_4 = (char *)((NewsObject *)news)->get_value(3);
+        first_index_2 = (Club *)((NewsObject *)news)->get_value(1);
+        second_index_2 = (Club *)((NewsObject *)news)->get_value(2);
+        common_index = (char *)((NewsObject *)news)->get_value(3);
         s32 seller_id = ((NewsObject *)news)->get_value(4);
         s32 buyer_id = ((NewsObject *)news)->get_value(5);
         s32 refused = ((NewsObject *)news)->get_value(10);
         {
             char person_name[300];
-            format_name_by_indexes(value_6, value_5, value_4, person_name, 300, 1, person_id);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, person_name, 300, 1, person_id);
             s32 buyer_offset = buyer_id * 581;
             s32 seller_offset = seller_id * 581;
-            format_text(text_buffer, g_00a94c24, *(s8 *)(seller_offset + (s32)clubs + 82), *(s8 *)(seller_offset + (s32)clubs + 82), *(s8 *)(buyer_offset + (s32)clubs + 82), *(s8 *)(buyer_offset + (s32)clubs + 82), &clubs->short_name[seller_offset], &clubs->short_name[buyer_offset], person_name);
+            format_text(text_buffer, compose_contract_talks_news_text_1, *(s8 *)(seller_offset + (s32)clubs + 82), *(s8 *)(seller_offset + (s32)clubs + 82), *(s8 *)(buyer_offset + (s32)clubs + 82), *(s8 *)(buyer_offset + (s32)clubs + 82), &clubs->short_name[seller_offset], &clubs->short_name[buyer_offset], person_name);
             comp_text->set_text(text_buffer);
             if (state == 1) {
-                format_text(text_buffer, g_00a94be4, *(s8 *)(buyer_offset + (s32)clubs + 82), *(s8 *)(buyer_offset + (s32)clubs + 82), &clubs->short_name[buyer_offset]);
+                format_text(text_buffer, compose_contract_talks_news_text_2, *(s8 *)(buyer_offset + (s32)clubs + 82), *(s8 *)(buyer_offset + (s32)clubs + 82), &clubs->short_name[buyer_offset]);
             } else if (state == 4) {
                 clubs_2 = clubs;
                 s32 arguments = *(s8 *)(buyer_offset + (s32)clubs_2 + 82);
                 if (refused != 0) {
-                    format_text(text_buffer, g_00a94b98, arguments, arguments, &clubs_2->short_name[buyer_offset]);
+                    format_text(text_buffer, compose_contract_talks_news_text_3, arguments, arguments, &clubs_2->short_name[buyer_offset]);
                 } else {
-                    format_text(text_buffer, g_00a94b48, arguments, arguments, &clubs_2->short_name[buyer_offset]);
+                    format_text(text_buffer, compose_contract_talks_news_text_4, arguments, arguments, &clubs_2->short_name[buyer_offset]);
                 }
             } else {
                 text_buffer[0] = 0;
@@ -16293,23 +16293,23 @@ void TransferManager::compose_contract_talks_news(NewsObject2 *news, s32 full_te
             }
             comp_text->add_replacement(&clubs->short_name[buyer_offset], 2005, buyer_offset + (s32)clubs);
             s32 person_offset = person_id * 110;
-            if (matches_person_identity((Person *)(person_offset + (s32)persons), value_6, value_5, value_4, 0) != 0) {
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), first_index_2, second_index_2, common_index, 0) != 0) {
                 comp_text->add_replacement(person_name, 2007, person_offset + (s32)persons);
                 return;
             }
         }
     } else {
-        value_3 = (Club *)((NewsObject *)news)->get_value(1);
-        value_2 = (Club *)((NewsObject *)news)->get_value(2);
+        first_index = (Club *)((NewsObject *)news)->get_value(1);
+        second_index = (Club *)((NewsObject *)news)->get_value(2);
         name_key = (char *)((NewsObject *)news)->get_value(3);
         {
             char short_person_name[300];
-            format_name_by_indexes(value_3, value_2, name_key, short_person_name, 300, 5, person_id);
-            format_text(text_buffer, g_00a94b0c, short_person_name);
+            format_name_by_indexes(first_index, second_index, name_key, short_person_name, 300, 5, person_id);
+            format_text(text_buffer, compose_contract_talks_news_text_5, short_person_name);
             comp_text->set_text(text_buffer);
-            s32 value_12 = person_id * 110;
-            if (matches_person_identity((Person *)(value_12 + (s32)persons), value_3, value_2, name_key, 0) != 0) {
-                comp_text->add_replacement(short_person_name, 2007, value_12 + (s32)persons);
+            s32 person_id_scaled = person_id * 110;
+            if (matches_person_identity((Person *)(person_id_scaled + (s32)persons), first_index, second_index, name_key, 0) != 0) {
+                comp_text->add_replacement(short_person_name, 2007, person_id_scaled + (s32)persons);
             }
         }
     }
@@ -16407,19 +16407,19 @@ void TransferManager::compose_offer_rejected_news(NewsObject *news, s32 full_tex
             s8 has_extra = ((T *)this)->build_refusal_reasons(seller_id, buyer_id, refusal_code, value_5, fee, 0, 0, (u32)extra_text);
             if (seller_id != -1) {
                 if (loan_flag == 1) {
-                    format_text(text_buffer, g_00a94f30, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_offer_rejected_news_text_1, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name);
                 } else {
                     if (has_extra != 0) {
-                        format_text(text_buffer, g_00a94e8c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name, extra_text);
+                        format_text(text_buffer, compose_offer_rejected_news_text_2, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name, extra_text);
                     } else {
-                        format_text(text_buffer, g_00a94e04, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name);
+                        format_text(text_buffer, compose_offer_rejected_news_text_3, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name);
                     }
                 }
             } else {
                 if (has_extra != 0) {
-                    format_text(text_buffer, g_00a94d84, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name, extra_text);
+                    format_text(text_buffer, compose_offer_rejected_news_text_4, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name, extra_text);
                 } else {
-                    format_text(text_buffer, g_00a94d20, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_offer_rejected_news_text_5, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
                 }
             }
             comp_text->set_text(text_buffer);
@@ -16438,7 +16438,7 @@ void TransferManager::compose_offer_rejected_news(NewsObject *news, s32 full_tex
     {
         char short_person_name[300];
         format_name_by_indexes(first_club, second_club, name_index, short_person_name, 300, 5, person_id);
-        format_text(text_buffer, g_00a94cc4, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
+        format_text(text_buffer, compose_offer_rejected_news_text_6, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
         comp_text->set_text(text_buffer);
         if (matches_person_identity(&persons[person_id], first_club, second_club, name_index, 0) != 0) {
             comp_text->add_replacement(short_person_name, 2007, (s32)&persons[person_id]);
@@ -16495,49 +16495,49 @@ char *TransferManager::compose_player_removed_news(NewsObject *news, s32 full, C
     char player_name[300];
     char amount_text[100];
     char *result;
-    char *v3;
+    char *common_index;
     Club *first_club;
     Club *second_club;
-    char *v7;
-    Club *v8;
-    Club *v9;
+    char *common_index_2;
+    Club *second_index;
+    Club *first_index;
     s32 player_index = news->get_value(6);
     second_club = (Club *)news->get_value(7);
     first_club = (Club *)news->get_value(8);
-    v3 = (char *)news->get_value(9);
+    common_index = (char *)news->get_value(9);
     if (full != 0) {
         s32 first_club_index = news->get_value(0);
         s32 second_club_index = news->get_value(1);
         s32 other_person_index = news->get_value(2);
-        v9 = (Club *)news->get_value(3);
-        v8 = (Club *)news->get_value(4);
-        v7 = (char *)news->get_value(5);
+        first_index = (Club *)news->get_value(3);
+        second_index = (Club *)news->get_value(4);
+        common_index_2 = (char *)news->get_value(5);
         s32 v12 = news->get_value(10);
         s32 limit = news->get_value(11);
-        format_name_by_indexes(v9, v8, v7, other_name, 300, 1, other_person_index);
-        format_name_by_indexes(second_club, first_club, v3, player_name, 300, 1, player_index);
+        format_name_by_indexes(first_index, second_index, common_index_2, other_name, 300, 1, other_person_index);
+        format_name_by_indexes(second_club, first_club, common_index, player_name, 300, 1, player_index);
         if (v12 > limit) {
             Money o_frame(v12);
             format_money_amount(amount_text, 100, ((Cash *)(u8 *)&o_frame)->get_converted_amount(6), 6);
-            format_text(text_buffer, g_00a950d4, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[first_club_index].short_name_gender, clubs[first_club_index].short_name_gender, clubs[second_club_index].short_name, player_name, clubs[first_club_index].short_name, other_name, amount_text);
+            format_text(text_buffer, compose_player_removed_news_text_1, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[first_club_index].short_name_gender, clubs[first_club_index].short_name_gender, clubs[second_club_index].short_name, player_name, clubs[first_club_index].short_name, other_name, amount_text);
         } else {
-            format_text(text_buffer, g_00a95000, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[first_club_index].short_name_gender, clubs[first_club_index].short_name_gender, clubs[second_club_index].short_name, player_name, clubs[first_club_index].short_name, other_name);
+            format_text(text_buffer, compose_player_removed_news_text_2, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[first_club_index].short_name_gender, clubs[first_club_index].short_name_gender, clubs[second_club_index].short_name, player_name, clubs[first_club_index].short_name, other_name);
         }
         comp_text->set_text(text_buffer);
         comp_text->add_replacement(clubs[first_club_index].short_name, 2005, (s32)&clubs[first_club_index]);
         comp_text->add_replacement(clubs[second_club_index].short_name, 2005, (s32)&clubs[second_club_index]);
-        if (matches_person_identity(&persons[other_person_index], v9, v8, v7, 0) != 0) {
+        if (matches_person_identity(&persons[other_person_index], first_index, second_index, common_index_2, 0) != 0) {
             comp_text->add_replacement(other_name, 2007, (s32)&persons[other_person_index]);
         }
-        result = (char *)matches_person_identity(&persons[player_index], second_club, first_club, v3, 0);
+        result = (char *)matches_person_identity(&persons[player_index], second_club, first_club, common_index, 0);
         if (result != 0) {
             result = comp_text->add_replacement(player_name, 2007, (s32)&persons[player_index]);
         }
     } else {
-        format_name_by_indexes(second_club, first_club, v3, player_name, 300, 5, player_index);
-        format_text(text_buffer, g_00a94fc0, player_name);
+        format_name_by_indexes(second_club, first_club, common_index, player_name, 300, 5, player_index);
+        format_text(text_buffer, compose_player_removed_news_text_3, player_name);
         comp_text->set_text(text_buffer);
-        result = (char *)matches_person_identity(&persons[player_index], second_club, first_club, v3, 0);
+        result = (char *)matches_person_identity(&persons[player_index], second_club, first_club, common_index, 0);
         if (result != 0) {
             result = comp_text->add_replacement(player_name, 2007, (s32)&persons[player_index]);
         }
@@ -16782,25 +16782,25 @@ void TransferManager::compose_transfer_offer_news(NewsObject *news, s32 full_tex
         u8 unused_3[12];
     } frame;
     s32 value;
-    s32 value_2;
+    s32 news_buyer_id;
     s32 buyer_id;
-    s32 value_3;
+    s32 person_index;
     s32 person_id;
     s8 loan_flag;
     s8 value_4;
     s8 offer_stage;
     char *value_5;
-    Club *value_6;
-    Club *value_7;
+    Club *club_index;
+    Club *club_index_2;
     s8 count;
-    s32 value_8;
+    s32 rival_count_3;
     s8 rival_count;
     s32 seller_id;
-    s32 value_9;
+    s32 offer_flags;
     Club *clubs_2;
-    s32 value_10;
-    s32 value_11;
-    s32 value_12;
+    s32 money_amount;
+    s32 other_money_amount;
+    s32 person_index_2;
     Club *club;
     Continent *continent;
     Nation *nation;
@@ -16814,210 +16814,210 @@ void TransferManager::compose_transfer_offer_news(NewsObject *news, s32 full_tex
     Continent *continent_3;
     Nation *nation_3;
     s32 value_15;
-    s32 value_16;
-    s32 value_17;
-    char *value_18;
-    Club *value_19;
-    Club *value_20;
-    s32 value_21;
+    s32 person_index_scaled;
+    s32 person_index_3;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s32 buyer_id_scaled;
     char *value_22;
-    Club *value_23;
-    Club *value_24;
+    Club *club_index_3;
+    Club *club_index_4;
     char *value_25;
-    Club *value_26;
-    Club *value_27;
-    s32 value_28;
+    Club *club_index_5;
+    Club *club_index_6;
+    s32 club_index_7;
     s8 i;
-    s32 value_29;
+    s32 rival_count_2;
     person_id = news->get_value(0);
-    value_7 = (Club *)news->get_value(1);
-    value_6 = (Club *)news->get_value(2);
+    club_index_2 = (Club *)news->get_value(1);
+    club_index = (Club *)news->get_value(2);
     value_5 = (char *)news->get_value(3);
     seller_id = news->get_value(4);
     buyer_id = news->get_value(5);
     offer_stage = news->get_value(6);
     loan_flag = news->get_value(9);
-    value_10 = news->get_value(10);
-    value_11 = news->get_value(11);
-    value_17 = news->get_value(12);
-    value_20 = (Club *)news->get_value(13);
-    value_19 = (Club *)news->get_value(14);
-    value_18 = (char *)news->get_value(15);
-    value_2 = news->get_value(16);
+    money_amount = news->get_value(10);
+    other_money_amount = news->get_value(11);
+    person_index_3 = news->get_value(12);
+    first_index = (Club *)news->get_value(13);
+    second_index = (Club *)news->get_value(14);
+    common_index = (char *)news->get_value(15);
+    news_buyer_id = news->get_value(16);
     value_4 = news->get_value(17);
-    value_12 = news->get_value(18);
-    value_27 = (Club *)news->get_value(19);
-    value_26 = (Club *)news->get_value(20);
+    person_index_2 = news->get_value(18);
+    club_index_6 = (Club *)news->get_value(19);
+    club_index_5 = (Club *)news->get_value(20);
     value_25 = (char *)news->get_value(21);
-    value_3 = news->get_value(22);
-    value_24 = (Club *)news->get_value(23);
-    value_23 = (Club *)news->get_value(24);
+    person_index = news->get_value(22);
+    club_index_4 = (Club *)news->get_value(23);
+    club_index_3 = (Club *)news->get_value(24);
     value_22 = (char *)news->get_value(25);
-    value_9 = news->get_value(26);
+    offer_flags = news->get_value(26);
     chance = (double)news->get_value(27) * 0.0010000000474974513;
     rival_count = news->get_value(28);
     i = 0;
     while (1) {
         if (rival_count > 3) {
-            value_29 = 3;
+            rival_count_2 = 3;
         } else {
-            value_29 = rival_count;
+            rival_count_2 = rival_count;
         }
-        if (i < (s8)value_29) {
-            value_28 = news->get_value((s8)(i + 29));
-            frame.values[i++] = (s32)&clubs[value_28];
+        if (i < (s8)rival_count_2) {
+            club_index_7 = news->get_value((s8)(i + 29));
+            frame.values[i++] = (s32)&clubs[club_index_7];
         } else {
             break;
         }
     }
-    if (value_12 > -1) {
-        format_name_by_indexes(value_27, value_26, value_25, frame.text_6, 400, 1, value_12);
+    if (person_index_2 > -1) {
+        format_name_by_indexes(club_index_6, club_index_5, value_25, frame.text_6, 400, 1, person_index_2);
     }
-    if (value_3 > -1) {
-        format_name_by_indexes(value_24, value_23, value_22, frame.text_3, 400, 1, value_3);
+    if (person_index > -1) {
+        format_name_by_indexes(club_index_4, club_index_3, value_22, frame.text_3, 400, 1, person_index);
     }
     *(s8 *)(u8 (*)[400])(s32)frame.text_5 = 0;
     if (full_text != 0) {
-        format_name_by_indexes(value_7, value_6, value_5, frame.text, 400, 1, person_id);
-        if (offer_stage != 2 && value_2 == -1) {
+        format_name_by_indexes(club_index_2, club_index, value_5, frame.text, 400, 1, person_id);
+        if (offer_stage != 2 && news_buyer_id == -1) {
             if (offer_stage == 3) {
                 if (seller_id != -1) {
-                    format_text(text_buffer, g_00a9696c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_transfer_offer_news_text_1, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
                 } else {
-                    format_text(text_buffer, g_00a968cc, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, frame.text, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_transfer_offer_news_text_2, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, frame.text, clubs[buyer_id].short_name);
                 }
             } else if (offer_stage == 4) {
                 if (seller_id != -1) {
                     if (loan_flag == 1) {
-                        value_21 = buyer_id * 9;
+                        buyer_id_scaled = buyer_id * 9;
                         if (chance < 1.0) {
-                            format_text(text_buffer, g_00a96828, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)((s32)clubs + buyer_id * 5 + value_21 * 64 + 82), *(s8 *)((s32)clubs + buyer_id * 5 + value_21 * 64 + 82), clubs[seller_id].short_name, frame.text, (s32)clubs + buyer_id * 5 + value_21 * 64 + 56);
+                            format_text(text_buffer, compose_transfer_offer_news_text_3, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)((s32)clubs + buyer_id * 5 + buyer_id_scaled * 64 + 82), *(s8 *)((s32)clubs + buyer_id * 5 + buyer_id_scaled * 64 + 82), clubs[seller_id].short_name, frame.text, (s32)clubs + buyer_id * 5 + buyer_id_scaled * 64 + 56);
                         } else {
-                            format_text(text_buffer, g_00a96788, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)((s32)clubs + buyer_id * 5 + value_21 * 64 + 82), *(s8 *)((s32)clubs + buyer_id * 5 + value_21 * 64 + 82), clubs[seller_id].short_name, frame.text, (s32)clubs + buyer_id * 5 + value_21 * 64 + 56);
+                            format_text(text_buffer, compose_transfer_offer_news_text_4, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)((s32)clubs + buyer_id * 5 + buyer_id_scaled * 64 + 82), *(s8 *)((s32)clubs + buyer_id * 5 + buyer_id_scaled * 64 + 82), clubs[seller_id].short_name, frame.text, (s32)clubs + buyer_id * 5 + buyer_id_scaled * 64 + 56);
                         }
                     } else {
-                        if (value_10 != value_11) {
-                            format_money_amount(frame.text_2, 100, ((Cash *)(u32)&Money(value_10))->get_converted_amount(6), 6);
-                            format_name_by_indexes(value_20, value_19, value_18, frame.text_4, 300, 1, value_17);
-                            format_text(text_buffer, g_00a9663c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name, clubs[seller_id].short_name, frame.text_4, frame.text_2);
-                            value_16 = value_17 * 110;
-                            if (matches_person_identity((Person *)(value_16 + (s32)persons), value_20, value_19, value_18, 0) != 0) {
-                                comp_text->add_replacement(frame.text_4, 2007, value_16 + (s32)persons);
+                        if (money_amount != other_money_amount) {
+                            format_money_amount(frame.text_2, 100, ((Cash *)(u32)&Money(money_amount))->get_converted_amount(6), 6);
+                            format_name_by_indexes(first_index, second_index, common_index, frame.text_4, 300, 1, person_index_3);
+                            format_text(text_buffer, compose_transfer_offer_news_text_5, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name, clubs[seller_id].short_name, frame.text_4, frame.text_2);
+                            person_index_scaled = person_index_3 * 110;
+                            if (matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+                                comp_text->add_replacement(frame.text_4, 2007, person_index_scaled + (s32)persons);
                             }
                         } else {
-                            if (build_refusal_reasons(seller_id, buyer_id, value_12, value_3, value_9, chance, frame.text_5) != 0 && chance > 1.25) {
-                                format_text(text_buffer, g_00a9657c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name, frame.text_5);
+                            if (build_refusal_reasons(seller_id, buyer_id, person_index_2, person_index, offer_flags, chance, frame.text_5) != 0 && chance > 1.25) {
+                                format_text(text_buffer, compose_transfer_offer_news_text_6, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name, frame.text_5);
                             } else {
-                                format_text(text_buffer, g_00a964d8, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
+                                format_text(text_buffer, compose_transfer_offer_news_text_7, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
                             }
                         }
                     }
                 } else {
-                    format_text(text_buffer, g_00a96464, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, frame.text, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_transfer_offer_news_text_8, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, frame.text, clubs[buyer_id].short_name);
                 }
             }
         } else {
-            if (value_2 != -1) {
+            if (news_buyer_id != -1) {
                 loan_flag = value_4 == 6;
-                buyer_id = value_2;
+                buyer_id = news_buyer_id;
             }
             if (seller_id != -1) {
                 if (loan_flag == 1) {
-                    if (chance < 5.5 && (value_9 & 0x20000) != 0) {
-                        format_text(text_buffer, g_00a963a4, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
+                    if (chance < 5.5 && (offer_flags & 0x20000) != 0) {
+                        format_text(text_buffer, compose_transfer_offer_news_text_9, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
                     } else {
-                        format_text(text_buffer, g_00a9630c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
+                        format_text(text_buffer, compose_transfer_offer_news_text_10, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
                     }
                 } else {
-                    value_14 = value_9 & 16;
-                    if (value_14 != 0 && (s8)(value_9 & 8) != 0 && (value_9 & 0x4000) != 0) {
-                        format_text(text_buffer, g_00a96210, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, frame.text, clubs[buyer_id].short_name, clubs[seller_id].short_name);
+                    value_14 = offer_flags & 16;
+                    if (value_14 != 0 && (s8)(offer_flags & 8) != 0 && (offer_flags & 0x4000) != 0) {
+                        format_text(text_buffer, compose_transfer_offer_news_text_11, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, frame.text, clubs[buyer_id].short_name, clubs[seller_id].short_name);
                     } else {
                         value_15 = value_14;
                         if (value_14 != 0) {
-                            if ((value_9 & 0x4000) != 0) {
-                                format_text(text_buffer, g_00a96110, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
+                            if ((offer_flags & 0x4000) != 0) {
+                                format_text(text_buffer, compose_transfer_offer_news_text_12, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, frame.text, clubs[buyer_id].short_name);
                                 goto go_on_3;
                             }
                             value_15 = value_14;
                         }
                         clubs_2 = clubs;
-                        if (value_15 != 0 && (value_9 & 0x200000) != 0) {
+                        if (value_15 != 0 && (offer_flags & 0x200000) != 0) {
                             club_3 = &clubs_2[buyer_id];
                             nation_3 = club_3->nation;
                             if (nation_3 != 0) {
                                 continent_3 = nation_3->continent;
                                 if (continent_3 != 0) {
                                     if (continent_3->id == EUROPE) {
-                                        format_text(text_buffer, g_00a96018, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, club_3->short_name_gender, club_3->short_name_gender, clubs_2[seller_id].short_name, frame.text, club_3->short_name);
+                                        format_text(text_buffer, compose_transfer_offer_news_text_13, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, club_3->short_name_gender, club_3->short_name_gender, clubs_2[seller_id].short_name, frame.text, club_3->short_name);
                                         goto go_on_3;
                                     }
                                 }
                             }
                         }
                         if (value_14 == 0 && chance <= 10.5) {
-                            value_13 = value_9 & 0x4000;
-                            if (value_13 != 0 && (value_9 & 0x200000) != 0) {
+                            value_13 = offer_flags & 0x4000;
+                            if (value_13 != 0 && (offer_flags & 0x200000) != 0) {
                                 club_2 = &clubs_2[buyer_id];
                                 nation_2 = club_2->nation;
                                 if (nation_2 != 0) {
                                     continent_2 = nation_2->continent;
                                     if (continent_2 != 0) {
                                         if (continent_2->id == EUROPE) {
-                                            format_text(text_buffer, g_00a95f1c, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, 100, 100, club_2->short_name_gender, club_2->short_name_gender, clubs_2[seller_id].short_name, frame.text, club_2->short_name);
+                                            format_text(text_buffer, compose_transfer_offer_news_text_14, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, 100, 100, club_2->short_name_gender, club_2->short_name_gender, clubs_2[seller_id].short_name, frame.text, club_2->short_name);
                                             goto go_on_3;
                                         }
                                     }
                                 }
                             }
                             if (value_13 != 0) {
-                                format_text(text_buffer, g_00a95e2c, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name, frame.text, clubs_2[buyer_id].short_name);
+                                format_text(text_buffer, compose_transfer_offer_news_text_15, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name, frame.text, clubs_2[buyer_id].short_name);
                             } else {
-                                if ((value_9 & 0x200000) != 0) {
+                                if ((offer_flags & 0x200000) != 0) {
                                     club = &clubs_2[buyer_id];
                                     nation = club->nation;
                                     if (nation != 0) {
                                         continent = nation->continent;
                                         if (continent != 0 && continent->id == EUROPE) {
-                                            format_text(text_buffer, g_00a95d44, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, club->short_name_gender, club->short_name_gender, clubs_2[seller_id].short_name, frame.text, club->short_name);
+                                            format_text(text_buffer, compose_transfer_offer_news_text_16, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, club->short_name_gender, club->short_name_gender, clubs_2[seller_id].short_name, frame.text, club->short_name);
                                             goto go_on_3;
                                         }
                                     }
                                 }
-                                if ((s8)(value_9 & 64) != 0 && value_3 > -1) {
-                                    format_text(text_buffer, g_00a95c44, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, 100, clubs_2[seller_id].short_name, frame.text, clubs_2[buyer_id].short_name, frame.text_3);
-                                } else if ((value_9 & 2048) == 0 && (s8)(value_9 & 4) == 0) {
-                                    if ((value_9 & 256) != 0 && value_12 > -1) {
-                                        format_text(text_buffer, g_00a95b30, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, frame.text, clubs_2[buyer_id].short_name, clubs_2[seller_id].short_name, frame.text_6);
+                                if ((s8)(offer_flags & 64) != 0 && person_index > -1) {
+                                    format_text(text_buffer, compose_transfer_offer_news_text_17, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, 100, clubs_2[seller_id].short_name, frame.text, clubs_2[buyer_id].short_name, frame.text_3);
+                                } else if ((offer_flags & 2048) == 0 && (s8)(offer_flags & 4) == 0) {
+                                    if ((offer_flags & 256) != 0 && person_index_2 > -1) {
+                                        format_text(text_buffer, compose_transfer_offer_news_text_18, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, frame.text, clubs_2[buyer_id].short_name, clubs_2[seller_id].short_name, frame.text_6);
                                     } else {
-                                        if ((value_9 & 0x40000000) != 0 && (value_11 > 0x186a0 || value_10 > 0x186a0) && loan_flag == 0) {
-                                            if ((s8)(value_9 & 8) != 0) {
-                                                if ((value_9 & 1024) != 0) {
-                                                    format_text(text_buffer, g_00a95a34, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, frame.text, clubs_2[buyer_id].short_name, clubs_2[seller_id].short_name);
+                                        if ((offer_flags & 0x40000000) != 0 && (other_money_amount > 0x186a0 || money_amount > 0x186a0) && loan_flag == 0) {
+                                            if ((s8)(offer_flags & 8) != 0) {
+                                                if ((offer_flags & 1024) != 0) {
+                                                    format_text(text_buffer, compose_transfer_offer_news_text_19, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, frame.text, clubs_2[buyer_id].short_name, clubs_2[seller_id].short_name);
                                                     goto go_on_3;
                                                 }
-                                            } else if ((value_9 & 1024) != 0) {
-                                                format_text(text_buffer, g_00a95964, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, frame.text, clubs_2[buyer_id].short_name, clubs_2[seller_id].short_name);
+                                            } else if ((offer_flags & 1024) != 0) {
+                                                format_text(text_buffer, compose_transfer_offer_news_text_20, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, frame.text, clubs_2[buyer_id].short_name, clubs_2[seller_id].short_name);
                                                 goto go_on_3;
                                             }
                                         }
-                                        format_text(text_buffer, g_00a958d0, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name, frame.text, clubs_2[buyer_id].short_name);
+                                        format_text(text_buffer, compose_transfer_offer_news_text_21, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name, frame.text, clubs_2[buyer_id].short_name);
                                     }
                                 } else {
-                                    format_text(text_buffer, g_00a95814, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, frame.text, clubs_2[buyer_id].short_name, clubs_2[seller_id].short_name);
+                                    format_text(text_buffer, compose_transfer_offer_news_text_22, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, frame.text, clubs_2[buyer_id].short_name, clubs_2[seller_id].short_name);
                                 }
                             }
                         } else {
-                            format_text(text_buffer, g_00a95770, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name, frame.text, clubs_2[buyer_id].short_name);
+                            format_text(text_buffer, compose_transfer_offer_news_text_23, clubs_2[seller_id].short_name_gender, clubs_2[seller_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[buyer_id].short_name_gender, clubs_2[seller_id].short_name, frame.text, clubs_2[buyer_id].short_name);
                         }
                     }
                 }
-            } else if ((s8)(value_9 & 16) != 0) {
-                format_text(text_buffer, g_00a956f8, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, frame.text, clubs[buyer_id].short_name);
-            } else if ((s8)(value_9 & 64) != 0 && value_3 > -1) {
-                format_text(text_buffer, g_00a9561c, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, frame.text, clubs[buyer_id].short_name, frame.text_3);
+            } else if ((s8)(offer_flags & 16) != 0) {
+                format_text(text_buffer, compose_transfer_offer_news_text_24, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, frame.text, clubs[buyer_id].short_name);
+            } else if ((s8)(offer_flags & 64) != 0 && person_index > -1) {
+                format_text(text_buffer, compose_transfer_offer_news_text_25, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, frame.text, clubs[buyer_id].short_name, frame.text_3);
             } else {
-                format_text(text_buffer, g_00a955b4, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, frame.text, clubs[buyer_id].short_name);
+                format_text(text_buffer, compose_transfer_offer_news_text_26, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, frame.text, clubs[buyer_id].short_name);
             }
         }
     go_on_3:;
@@ -17028,25 +17028,25 @@ void TransferManager::compose_transfer_offer_news(NewsObject *news, s32 full_tex
             comp_text->add_replacement(clubs[seller_id].short_name, 2005, (s32)&clubs[seller_id]);
         }
         if (rival_count == 1) {
-            format_text(text_buffer, g_00a95570, *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[0] + 82), frame.values[0] + 56);
+            format_text(text_buffer, compose_transfer_offer_news_text_27, *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[0] + 82), frame.values[0] + 56);
         } else if (rival_count == 2) {
-            format_text(text_buffer, g_00a95510, *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[1] + 82), frame.values[0] + 56, frame.values[1] + 56);
+            format_text(text_buffer, compose_transfer_offer_news_text_28, *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[1] + 82), frame.values[0] + 56, frame.values[1] + 56);
         } else if (rival_count == 3) {
-            format_text(text_buffer, g_00a95490, *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[2] + 82), *(s8 *)(frame.values[2] + 82), frame.values[0] + 56, frame.values[1] + 56, frame.values[2] + 56);
+            format_text(text_buffer, compose_transfer_offer_news_text_29, *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[2] + 82), *(s8 *)(frame.values[2] + 82), frame.values[0] + 56, frame.values[1] + 56, frame.values[2] + 56);
         } else {
             if (rival_count > 3) {
-                format_text(text_buffer, g_00a953e4, *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[2] + 82), *(s8 *)(frame.values[2] + 82), rival_count, frame.values[0] + 56, frame.values[1] + 56, frame.values[2] + 56);
+                format_text(text_buffer, compose_transfer_offer_news_text_30, *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[0] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[1] + 82), *(s8 *)(frame.values[2] + 82), *(s8 *)(frame.values[2] + 82), rival_count, frame.values[0] + 56, frame.values[1] + 56, frame.values[2] + 56);
             }
         }
         if (rival_count > 0) {
             comp_text->append_text(text_buffer);
             count = 0;
             while (1) {
-                value_8 = 3;
+                rival_count_3 = 3;
                 if (rival_count <= 3) {
-                    value_8 = rival_count;
+                    rival_count_3 = rival_count;
                 }
-                if (count < value_8) {
+                if (count < rival_count_3) {
                     comp_text->add_replacement((char *)(frame.values[count] + 56), 2005, frame.values[count]);
                     count++;
                 } else {
@@ -17054,48 +17054,48 @@ void TransferManager::compose_transfer_offer_news(NewsObject *news, s32 full_tex
                 }
             }
         }
-        if (value_3 > -1) {
-            comp_text->add_replacement(frame.text_3, 2007, (s32)&persons[value_3]);
+        if (person_index > -1) {
+            comp_text->add_replacement(frame.text_3, 2007, (s32)&persons[person_index]);
         }
     } else {
-        format_name_by_indexes(value_7, value_6, value_5, frame.text, 400, 5, person_id);
+        format_name_by_indexes(club_index_2, club_index, value_5, frame.text, 400, 5, person_id);
         if (offer_stage != 2) {
-            if (value_2 == -1) {
+            if (news_buyer_id == -1) {
                 if (loan_flag == 1) {
                     value = buyer_id * 581;
-                    format_text(text_buffer, g_00a95384, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
+                    format_text(text_buffer, compose_transfer_offer_news_text_31, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
                 } else if (person_id % 3 == 0) {
                     value = buyer_id * 581;
-                    format_text(text_buffer, g_00a95334, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
+                    format_text(text_buffer, compose_transfer_offer_news_text_32, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
                 } else {
                     value = buyer_id * 581;
-                    format_text(text_buffer, g_00a952e4, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
+                    format_text(text_buffer, compose_transfer_offer_news_text_33, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
                 }
                 goto go_on_5;
             }
-        } else if (value_2 == -1) {
+        } else if (news_buyer_id == -1) {
             if (loan_flag == 1) {
-                value_2 = buyer_id;
+                news_buyer_id = buyer_id;
                 goto otherwise;
             }
-            value_2 = buyer_id;
+            news_buyer_id = buyer_id;
             goto go_on_4;
         }
         if (value_4 == 6) {
             goto otherwise;
         }
     go_on_4:;
-        if ((value_2 + person_id) % 3 == 0) {
-            value = value_2 * 581;
-            format_text(text_buffer, g_00a95298, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
+        if ((news_buyer_id + person_id) % 3 == 0) {
+            value = news_buyer_id * 581;
+            format_text(text_buffer, compose_transfer_offer_news_text_34, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
             goto go_on_5;
         }
-        value = value_2 * 581;
-        format_text(text_buffer, g_00a951f4, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
+        value = news_buyer_id * 581;
+        format_text(text_buffer, compose_transfer_offer_news_text_35, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
         goto go_on_5;
     otherwise:;
-        value = value_2 * 581;
-        format_text(text_buffer, g_00a95244, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
+        value = news_buyer_id * 581;
+        format_text(text_buffer, compose_transfer_offer_news_text_36, *(s8 *)(value + (s32)clubs + 82), *(s8 *)(value + (s32)clubs + 82), frame.text, &clubs->short_name[value]);
     go_on_5:;
         comp_text->set_text(text_buffer);
         comp_text->add_replacement(frame.text, 2007, (s32)&persons[person_id]);
@@ -17204,30 +17204,30 @@ char *TransferManager::compose_transfer_news(NewsObject2 *news, s32 full_text, C
     char text[8];
     char *result;
     s32 value;
-    s32 value_2;
-    s32 value_3;
+    s32 person_index;
+    s32 person_id_scaled;
     s32 person_id;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    s32 club_index_scaled;
+    s32 club_index;
+    s32 club_index_scaled_2;
     s32 value_10;
     s8 value_11;
     s32 shown_state;
     s8 status;
     TransferOffer *offer;
-    s32 value_12;
+    s32 offer_slot;
     TransferManager *transfer_manager;
-    s32 value_13;
+    s32 offer_index;
     u8 state;
     s32 seller_id;
     s8 value_14;
-    char *value_15;
-    Club *value_16;
-    Club *value_17;
-    s32 value_18;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s32 buyer_id_scaled;
     s32 buyer_id;
     Club *clubs_2;
     s32 arguments;
@@ -17238,21 +17238,21 @@ char *TransferManager::compose_transfer_news(NewsObject2 *news, s32 full_text, C
     s8 exchange_count;
     s32 old_fee;
     Person *manager;
-    Person *value_21;
+    Person *person_id_2;
     state = ((NewsObject *)news)->get_value(9);
     shown_state = state;
     manager = (Person *)page_managers[current_page].field_0;
     if (manager != 0 && state != 14 && state != 3 && state != 16 && state != 2 && state != 18 && state != 17 && state != 255) {
-        value_13 = ((NewsObject *)news)->get_value(6);
-        value_21 = (Person *)((NewsObject *)news)->get_value(7);
+        offer_index = ((NewsObject *)news)->get_value(6);
+        person_id_2 = (Person *)((NewsObject *)news)->get_value(7);
         transfer_manager = all_transfers;
-        if (value_13 < transfer_manager->offer_total) {
-            value_12 = (s32)transfer_manager->offer_records + value_13 * 4;
+        if (offer_index < transfer_manager->offer_total) {
+            offer_slot = (s32)transfer_manager->offer_records + offer_index * 4;
         } else {
-            value_12 = (s32)transfer_manager->offer_records;
+            offer_slot = (s32)transfer_manager->offer_records;
         }
-        offer = (TransferOffer *)*(s32 *)value_12;
-        if (offer != 0 && offer->field_24 == value_21) {
+        offer = (TransferOffer *)*(s32 *)offer_slot;
+        if (offer != 0 && offer->field_24 == person_id_2) {
             status = offer->status;
             if (status != 0) {
                 if (manager->club == &clubs[(s32)offer->buying_club_id]) {
@@ -17288,9 +17288,9 @@ char *TransferManager::compose_transfer_news(NewsObject2 *news, s32 full_text, C
     }
     if (full_text != 0) {
         person_id = ((NewsObject *)news)->get_value(0);
-        value_17 = (Club *)((NewsObject *)news)->get_value(1);
-        value_16 = (Club *)((NewsObject *)news)->get_value(2);
-        value_15 = (char *)((NewsObject *)news)->get_value(3);
+        first_index = (Club *)((NewsObject *)news)->get_value(1);
+        second_index = (Club *)((NewsObject *)news)->get_value(2);
+        common_index = (char *)((NewsObject *)news)->get_value(3);
         buyer_id = ((NewsObject *)news)->get_value(4);
         seller_id = ((NewsObject *)news)->get_value(5);
         Money money(((NewsObject *)news)->get_value(8));
@@ -17303,66 +17303,66 @@ char *TransferManager::compose_transfer_news(NewsObject2 *news, s32 full_text, C
         if (exchange_count != 0) {
             write_number_word(exchange_count, (char *)(u32)*(u8 (*)[52])(s32)&whole_frame[4], 50, 1);
             if (exchange_count == 1) {
-                format_text((char *)(u32)*(u8 (*)[32])(s32)&whole_frame[56], g_00a97210);
+                format_text((char *)(u32)*(u8 (*)[32])(s32)&whole_frame[56], compose_transfer_news_text_1);
             } else {
                 format_text((char *)(u32)*(u8 (*)[32])(s32)&whole_frame[56], player_number_format, (u32)*(u8 (*)[52])(s32)&whole_frame[4]);
             }
         }
-        format_name_by_indexes(value_17, value_16, value_15, (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[96], 300, 1, person_id);
+        format_name_by_indexes(first_index, second_index, common_index, (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[96], 300, 1, person_id);
         fee = *(s32 *)&money;
         if (old_fee > fee && value_14 == 0) {
             *(s32 *)&money = old_fee;
             format_money_amount((char *)(u32)*(u8 (*)[52])(s32)&whole_frame[4], 50, ((Cash *)&money)->get_converted_amount(6), 6);
             if (exchange_count == 0) {
-                format_text(text_buffer, g_00a97158, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name, (u32)*(u8 (*)[52])(s32)&whole_frame[4]);
+                format_text(text_buffer, compose_transfer_news_text_2, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name, (u32)*(u8 (*)[52])(s32)&whole_frame[4]);
             } else {
-                format_text(text_buffer, g_00a9705c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, (u32)*(u8 (*)[52])(s32)&whole_frame[4], (u32)*(u8 (*)[32])(s32)&whole_frame[56], clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
+                format_text(text_buffer, compose_transfer_news_text_3, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, (u32)*(u8 (*)[52])(s32)&whole_frame[4], (u32)*(u8 (*)[32])(s32)&whole_frame[56], clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
             }
         } else {
             *(s32 *)&money = fee;
             format_money_amount((char *)(u32)*(u8 (*)[52])(s32)&whole_frame[4], 50, ((Cash *)&money)->get_converted_amount(6), 6);
             if (exchange_count == 0) {
                 if (fee > 0 && value_14 == 0) {
-                    format_text(text_buffer, g_00a96fa8, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, (u32)*(u8 (*)[52])(s32)&whole_frame[4], clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_transfer_news_text_4, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, (u32)*(u8 (*)[52])(s32)&whole_frame[4], clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
                 } else if (seller_id > -1) {
-                    format_text(text_buffer, g_00a96f10, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_transfer_news_text_5, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
                 } else {
-                    format_text(text_buffer, g_00a96e98, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_transfer_news_text_6, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
                 }
             } else {
                 if (fee > 0) {
-                    format_text(text_buffer, g_00a96da8, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, (u32)*(u8 (*)[52])(s32)&whole_frame[4], (u32)*(u8 (*)[32])(s32)&whole_frame[56], clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_transfer_news_text_7, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, (u32)*(u8 (*)[52])(s32)&whole_frame[4], (u32)*(u8 (*)[32])(s32)&whole_frame[56], clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
                 } else {
-                    format_text(text_buffer, g_00a96cfc, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_transfer_news_text_8, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[buyer_id].short_name);
                 }
             }
         }
-        value_18 = buyer_id * 581;
+        buyer_id_scaled = buyer_id * 581;
         comp_text->set_text(text_buffer);
         if (value_19 != 0) {
             Date o_frame_6c(*(s32 *)&frame__4, value_20);
             o_frame_6c_2 = &o_frame_6c;
             o_frame_6c_2->format_long_date((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[396], 200, 255);
             if (value_19 == 1) {
-                format_text(text_buffer, g_00a96ca8, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[396]);
+                format_text(text_buffer, compose_transfer_news_text_9, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[396]);
             } else {
-                format_text(text_buffer, g_00a96ca8, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[396]);
+                format_text(text_buffer, compose_transfer_news_text_9, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[396]);
             }
             comp_text->append_text(text_buffer);
         }
         if ((s8)shown_state == 14) {
             if (seller_id != -1) {
-                format_text(text_buffer, g_00a96c7c);
+                format_text(text_buffer, compose_transfer_news_text_10);
             } else {
-                format_text(text_buffer, club_name_tag_5, *(s8 *)(value_18 + (s32)clubs + 82), *(s8 *)(value_18 + (s32)clubs + 82), &clubs->short_name[value_18]);
+                format_text(text_buffer, club_name_tag_5, *(s8 *)(buyer_id_scaled + (s32)clubs + 82), *(s8 *)(buyer_id_scaled + (s32)clubs + 82), &clubs->short_name[buyer_id_scaled]);
             }
         } else if ((s8)shown_state == 13) {
             clubs_2 = clubs;
-            arguments = *(s8 *)(value_18 + (s32)clubs_2 + 82);
+            arguments = *(s8 *)(buyer_id_scaled + (s32)clubs_2 + 82);
             if (seller_id != -1) {
-                format_text(text_buffer, club_name_tag_5, arguments, arguments, &clubs_2->short_name[value_18]);
+                format_text(text_buffer, club_name_tag_5, arguments, arguments, &clubs_2->short_name[buyer_id_scaled]);
             } else {
-                format_text(text_buffer, g_00a96bf8, arguments, arguments, &clubs_2->short_name[value_18]);
+                format_text(text_buffer, compose_transfer_news_text_11, arguments, arguments, &clubs_2->short_name[buyer_id_scaled]);
             }
         } else if (seller_id != -1 && (s8)shown_state == 12) {
             if (value_14 == 0) {
@@ -17371,7 +17371,7 @@ char *TransferManager::compose_transfer_news(NewsObject2 *news, s32 full_text, C
                 text_buffer[0] = 0;
             }
         } else if ((s8)shown_state == 3) {
-            format_text(text_buffer, club_name_tag_4, *(s8 *)(value_18 + (s32)clubs + 82), *(s8 *)(value_18 + (s32)clubs + 82), &clubs->short_name[value_18]);
+            format_text(text_buffer, club_name_tag_4, *(s8 *)(buyer_id_scaled + (s32)clubs + 82), *(s8 *)(buyer_id_scaled + (s32)clubs + 82), &clubs->short_name[buyer_id_scaled]);
         } else if ((s8)shown_state == 2) {
             if (seller_id != -1) {
                 format_text(text_buffer, club_name_tag_4, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name);
@@ -17379,51 +17379,51 @@ char *TransferManager::compose_transfer_news(NewsObject2 *news, s32 full_text, C
                 text_buffer[0] = 0;
             }
         } else if ((s8)shown_state == 16) {
-            format_text(text_buffer, g_00a96b90);
+            format_text(text_buffer, compose_transfer_news_text_12);
         } else if ((s8)shown_state == 18) {
-            format_text(text_buffer, g_00a96b3c, *(s8 *)(value_18 + (s32)clubs + 82), *(s8 *)(value_18 + (s32)clubs + 82), &clubs->short_name[value_18]);
+            format_text(text_buffer, compose_transfer_news_text_13, *(s8 *)(buyer_id_scaled + (s32)clubs + 82), *(s8 *)(buyer_id_scaled + (s32)clubs + 82), &clubs->short_name[buyer_id_scaled]);
         } else if ((s8)shown_state == 17) {
-            format_text(text_buffer, g_00a96b3c, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name);
+            format_text(text_buffer, compose_transfer_news_text_13, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name);
         } else {
             text_buffer[0] = 0;
         }
         if (text_buffer[0] != 0) {
             comp_text->append_text(text_buffer);
         }
-        comp_text->add_replacement(&clubs->short_name[value_18], 2005, value_18 + (s32)clubs);
+        comp_text->add_replacement(&clubs->short_name[buyer_id_scaled], 2005, buyer_id_scaled + (s32)clubs);
         if (seller_id != -1) {
             comp_text->add_replacement(clubs[seller_id].short_name, 2005, (s32)&clubs[seller_id]);
         }
-        value_3 = person_id * 110;
-        result = (char *)matches_person_identity((Person *)(value_3 + (s32)persons), value_17, value_16, value_15, 0);
+        person_id_scaled = person_id * 110;
+        result = (char *)matches_person_identity((Person *)(person_id_scaled + (s32)persons), first_index, second_index, common_index, 0);
         if (result != 0) {
-            result = comp_text->add_replacement((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[96], 2007, value_3 + (s32)persons);
+            result = comp_text->add_replacement((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[96], 2007, person_id_scaled + (s32)persons);
         }
     } else {
-        value_2 = ((NewsObject *)news)->get_value(0);
-        value_6 = (Club *)((NewsObject *)news)->get_value(1);
-        value_5 = (Club *)((NewsObject *)news)->get_value(2);
-        value_4 = (char *)((NewsObject *)news)->get_value(3);
-        value_8 = ((NewsObject *)news)->get_value(4);
+        person_index = ((NewsObject *)news)->get_value(0);
+        first_index_2 = (Club *)((NewsObject *)news)->get_value(1);
+        second_index_2 = (Club *)((NewsObject *)news)->get_value(2);
+        common_index_2 = (char *)((NewsObject *)news)->get_value(3);
+        club_index = ((NewsObject *)news)->get_value(4);
         value_10 = ((NewsObject *)news)->get_value(10);
         value_11 = ((NewsObject *)news)->get_value(12);
         text[4] = ((NewsObject *)news)->get_value(17);
-        format_name_by_indexes(value_6, value_5, value_4, (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[96], 300, 5, value_2);
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, (char *)(u32)*(u8 (*)[300])(s32)&whole_frame[96], 300, 5, person_index);
         if (is_not_player_job(text[4]) != 0 && value_11 != 0) {
-            format_text(text_buffer, g_00a96ae4, clubs[value_8].short_name_gender, clubs[value_8].short_name_gender, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[value_8].short_name);
+            format_text(text_buffer, compose_transfer_news_text_14, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, (u32)*(u8 (*)[300])(s32)&whole_frame[96], clubs[club_index].short_name);
         } else {
-            value_9 = value_8 * 9;
+            club_index_scaled_2 = club_index * 9;
             if (value_10 != 0) {
-                format_text(text_buffer, g_00a96a90, *(s8 *)(value_8 * 5 + value_9 * 64 + (s32)clubs + 82), *(s8 *)(value_8 * 5 + value_9 * 64 + (s32)clubs + 82), &clubs->short_name[value_8 * 5 + value_9 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[96]);
+                format_text(text_buffer, compose_transfer_news_text_15, *(s8 *)(club_index * 5 + club_index_scaled_2 * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + club_index_scaled_2 * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + club_index_scaled_2 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[96]);
             } else {
-                format_text(text_buffer, g_00a96a3c, *(s8 *)(value_8 * 5 + value_9 * 64 + (s32)clubs + 82), *(s8 *)(value_8 * 5 + value_9 * 64 + (s32)clubs + 82), &clubs->short_name[value_8 * 5 + value_9 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[96]);
+                format_text(text_buffer, compose_transfer_news_text_16, *(s8 *)(club_index * 5 + club_index_scaled_2 * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + club_index_scaled_2 * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + club_index_scaled_2 * 64], (u32)*(u8 (*)[300])(s32)&whole_frame[96]);
             }
         }
-        value_7 = value_8 * 581;
+        club_index_scaled = club_index * 581;
         comp_text->set_text(text_buffer);
-        comp_text->add_replacement(&clubs->short_name[value_7], 2005, value_7 + (s32)clubs);
-        value = value_2 * 110;
-        result = (char *)matches_person_identity((Person *)(value + (s32)persons), value_6, value_5, value_4, 0);
+        comp_text->add_replacement(&clubs->short_name[club_index_scaled], 2005, club_index_scaled + (s32)clubs);
+        value = person_index * 110;
+        result = (char *)matches_person_identity((Person *)(value + (s32)persons), first_index_2, second_index_2, common_index_2, 0);
         if (result != 0) {
             result = comp_text->add_replacement((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[96], 2007, value + (s32)persons);
         }
@@ -17477,13 +17477,13 @@ PersonContract *TransferManager::post_sell_on_fee_news(MatchDay *clause, s32 amo
 void TransferManager::compose_sell_on_fee_news(NewsObject *news, s32 full, CompText *comp_text)
 {
     char fee_text[52];
-    char *v2;
+    char *common_index;
     Club *second_club;
     Club *first_club;
     s32 player_index = news->get_value(0);
     first_club = (Club *)news->get_value(1);
     second_club = (Club *)news->get_value(2);
-    v2 = (char *)news->get_value(3);
+    common_index = (char *)news->get_value(3);
     s8 sell_on_percent = news->get_value(4);
     s32 club_index = news->get_value(5);
     if (full != 0) {
@@ -17494,24 +17494,24 @@ void TransferManager::compose_sell_on_fee_news(NewsObject *news, s32 full, CompT
         format_money_amount(fee_text, 50, ((Cash *)(u8 *)&o_frame)->get_converted_amount(6), 6);
         {
             char player_name[400];
-            format_name_by_indexes(first_club, second_club, v2, player_name, 400, 1, player_index);
-            format_text(text_buffer, g_00a97290, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, 100, clubs[other_club_index].short_name_gender, clubs[other_club_index].short_name_gender, clubs[club_index].short_name, fee_text, sell_on_percent, player_name, clubs[second_club_index].short_name, clubs[other_club_index].short_name);
+            format_name_by_indexes(first_club, second_club, common_index, player_name, 400, 1, player_index);
+            format_text(text_buffer, compose_sell_on_fee_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[second_club_index].short_name_gender, clubs[second_club_index].short_name_gender, 100, clubs[other_club_index].short_name_gender, clubs[other_club_index].short_name_gender, clubs[club_index].short_name, fee_text, sell_on_percent, player_name, clubs[second_club_index].short_name, clubs[other_club_index].short_name);
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
             comp_text->add_replacement(clubs[second_club_index].short_name, 2005, (s32)&clubs[second_club_index]);
             comp_text->add_replacement(clubs[other_club_index].short_name, 2005, (s32)&clubs[other_club_index]);
-            if (matches_person_identity(&persons[player_index], first_club, second_club, v2, 0) != 0) {
+            if (matches_person_identity(&persons[player_index], first_club, second_club, common_index, 0) != 0) {
                 comp_text->add_replacement(player_name, 2007, (s32)&persons[player_index]);
             }
         }
     } else {
         {
             char local_19c_2[400];
-            format_name_by_indexes(first_club, second_club, v2, local_19c_2, 400, 5, player_index);
-            format_text(text_buffer, g_00a9721c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, sell_on_percent, local_19c_2);
+            format_name_by_indexes(first_club, second_club, common_index, local_19c_2, 400, 5, player_index);
+            format_text(text_buffer, compose_sell_on_fee_news_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, sell_on_percent, local_19c_2);
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
-            if (matches_person_identity(&persons[player_index], first_club, second_club, v2, 0) != 0) {
+            if (matches_person_identity(&persons[player_index], first_club, second_club, common_index, 0) != 0) {
                 comp_text->add_replacement(local_19c_2, 2007, (s32)&persons[player_index]);
             }
         }
@@ -17602,76 +17602,76 @@ void TransferManager::compose_clause_payment_news(NewsObject *a1, s32 a2, CompTe
     } frame;
     char frame__20[12];
     char frame__0[24];
-    char *v4;
-    Club *v5;
-    Club *v6;
-    Club *v14;
-    Club *v18;
-    Club *v21;
-    Club *v24;
-    s32 v2 = a1->get_value(0);
-    v6 = (Club *)a1->get_value(1);
-    v5 = (Club *)a1->get_value(2);
-    v4 = (char *)a1->get_value(3);
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    Club *clubs_2;
+    Club *clubs_3;
+    Club *clubs_4;
+    Club *clubs_5;
+    s32 person_index = a1->get_value(0);
+    first_index = (Club *)a1->get_value(1);
+    second_index = (Club *)a1->get_value(2);
+    common_index = (char *)a1->get_value(3);
     s32 v9 = a1->get_value(4);
-    s32 v8 = a1->get_value(6);
+    s32 club_index = a1->get_value(6);
     if (a2 != 0) {
         s32 v13 = a1->get_value(5);
         s8 v27 = a1->get_value(7);
-        s32 v12 = a1->get_value(8);
-        format_name_by_indexes(v6, v5, v4, frame.text_34, 400, 1, v2);
+        s32 club_index_2 = a1->get_value(8);
+        format_name_by_indexes(first_index, second_index, common_index, frame.text_34, 400, 1, person_index);
         Money o_frame_18(v9);
         format_money_amount(frame.text_0, 50, ((Cash *)(u8 *)&o_frame_18)->get_converted_amount(6), 6);
         if (v27 == 2) {
             if (v13 == 1) {
-                v24 = clubs;
-                s32 v26 = v12 * 581;
-                s32 v25 = v8 * 580 + v8;
-                *(s32 *)&frame__20 = (s32)&v24->short_name[v26];
-                format_text(text_buffer, g_00a977b4, *(s8 *)(v26 + (s32)v24 + 82), *(s8 *)(v26 + (s32)v24 + 82), *(s8 *)(v25 + (s32)v24 + 82), *(s8 *)(v25 + (s32)v24 + 82), 100, *(s8 *)(v26 + (s32)v24 + 82), *(s8 *)(v26 + (s32)v24 + 82), *(s32 *)&frame__20, &v24->short_name[v25], frame.text_0, frame.text_34, *(s32 *)&frame__20);
+                clubs_5 = clubs;
+                s32 club_index_scaled_12 = club_index_2 * 581;
+                s32 club_index_scaled_11 = club_index * 580 + club_index;
+                *(s32 *)&frame__20 = (s32)&clubs_5->short_name[club_index_scaled_12];
+                format_text(text_buffer, compose_clause_payment_news_text_1, *(s8 *)(club_index_scaled_12 + (s32)clubs_5 + 82), *(s8 *)(club_index_scaled_12 + (s32)clubs_5 + 82), *(s8 *)(club_index_scaled_11 + (s32)clubs_5 + 82), *(s8 *)(club_index_scaled_11 + (s32)clubs_5 + 82), 100, *(s8 *)(club_index_scaled_12 + (s32)clubs_5 + 82), *(s8 *)(club_index_scaled_12 + (s32)clubs_5 + 82), *(s32 *)&frame__20, &clubs_5->short_name[club_index_scaled_11], frame.text_0, frame.text_34, *(s32 *)&frame__20);
             } else {
-                v18 = clubs;
-                s32 v20 = v12 * 581;
-                s32 v19 = v8 * 580 + v8;
-                *(s32 *)((u8 *)&frame__20 + 8) = (s32)&v18->short_name[v20];
-                format_text(text_buffer, g_00a97690, *(s8 *)(v20 + (s32)v18 + 82), *(s8 *)(v20 + (s32)v18 + 82), *(s8 *)(v19 + (s32)v18 + 82), *(s8 *)(v19 + (s32)v18 + 82), 100, *(s8 *)(v20 + (s32)v18 + 82), *(s8 *)(v20 + (s32)v18 + 82), *(s32 *)((u8 *)&frame__20 + 8), &v18->short_name[v19], frame.text_0, frame.text_34, v13, *(s32 *)((u8 *)&frame__20 + 8));
+                clubs_3 = clubs;
+                s32 club_index_scaled_8 = club_index_2 * 581;
+                s32 club_index_scaled_7 = club_index * 580 + club_index;
+                *(s32 *)((u8 *)&frame__20 + 8) = (s32)&clubs_3->short_name[club_index_scaled_8];
+                format_text(text_buffer, compose_clause_payment_news_text_2, *(s8 *)(club_index_scaled_8 + (s32)clubs_3 + 82), *(s8 *)(club_index_scaled_8 + (s32)clubs_3 + 82), *(s8 *)(club_index_scaled_7 + (s32)clubs_3 + 82), *(s8 *)(club_index_scaled_7 + (s32)clubs_3 + 82), 100, *(s8 *)(club_index_scaled_8 + (s32)clubs_3 + 82), *(s8 *)(club_index_scaled_8 + (s32)clubs_3 + 82), *(s32 *)((u8 *)&frame__20 + 8), &clubs_3->short_name[club_index_scaled_7], frame.text_0, frame.text_34, v13, *(s32 *)((u8 *)&frame__20 + 8));
             }
         } else {
-            s32 v17 = v12 * 9;
+            s32 club_index_scaled_6 = club_index_2 * 9;
             if (v13 == 1) {
-                v21 = clubs;
-                s32 v23 = v12 * 5 + v17 * 64;
-                s32 v22 = v8 * 580 + v8;
-                *(s32 *)((u8 *)&frame__20 + 4) = (s32)&v21->short_name[v23];
-                format_text(text_buffer, g_00a97564, *(s8 *)(v23 + (s32)v21 + 82), *(s8 *)(v23 + (s32)v21 + 82), *(s8 *)(v22 + (s32)v21 + 82), *(s8 *)(v22 + (s32)v21 + 82), 100, *(s8 *)(v23 + (s32)v21 + 82), *(s8 *)(v23 + (s32)v21 + 82), *(s32 *)((u8 *)&frame__20 + 4), &v21->short_name[v22], frame.text_0, frame.text_34, *(s32 *)((u8 *)&frame__20 + 4));
+                clubs_4 = clubs;
+                s32 club_index_scaled_10 = club_index_2 * 5 + club_index_scaled_6 * 64;
+                s32 club_index_scaled_9 = club_index * 580 + club_index;
+                *(s32 *)((u8 *)&frame__20 + 4) = (s32)&clubs_4->short_name[club_index_scaled_10];
+                format_text(text_buffer, compose_clause_payment_news_text_3, *(s8 *)(club_index_scaled_10 + (s32)clubs_4 + 82), *(s8 *)(club_index_scaled_10 + (s32)clubs_4 + 82), *(s8 *)(club_index_scaled_9 + (s32)clubs_4 + 82), *(s8 *)(club_index_scaled_9 + (s32)clubs_4 + 82), 100, *(s8 *)(club_index_scaled_10 + (s32)clubs_4 + 82), *(s8 *)(club_index_scaled_10 + (s32)clubs_4 + 82), *(s32 *)((u8 *)&frame__20 + 4), &clubs_4->short_name[club_index_scaled_9], frame.text_0, frame.text_34, *(s32 *)((u8 *)&frame__20 + 4));
             } else {
-                v14 = clubs;
-                s32 v16 = v12 * 5 + v17 * 64;
-                s32 v15 = v8 * 580 + v8;
-                *(s32 *)&frame__0 = (s32)&v14->short_name[v16];
-                format_text(text_buffer, g_00a9742c, *(s8 *)(v16 + (s32)v14 + 82), *(s8 *)(v16 + (s32)v14 + 82), *(s8 *)(v15 + (s32)v14 + 82), *(s8 *)(v15 + (s32)v14 + 82), 100, *(s8 *)(v16 + (s32)v14 + 82), *(s8 *)(v16 + (s32)v14 + 82), *(s32 *)&frame__0, &v14->short_name[v15], frame.text_0, frame.text_34, v13, *(s32 *)&frame__0);
+                clubs_2 = clubs;
+                s32 club_index_scaled_5 = club_index_2 * 5 + club_index_scaled_6 * 64;
+                s32 club_index_scaled_4 = club_index * 580 + club_index;
+                *(s32 *)&frame__0 = (s32)&clubs_2->short_name[club_index_scaled_5];
+                format_text(text_buffer, compose_clause_payment_news_text_4, *(s8 *)(club_index_scaled_5 + (s32)clubs_2 + 82), *(s8 *)(club_index_scaled_5 + (s32)clubs_2 + 82), *(s8 *)(club_index_scaled_4 + (s32)clubs_2 + 82), *(s8 *)(club_index_scaled_4 + (s32)clubs_2 + 82), 100, *(s8 *)(club_index_scaled_5 + (s32)clubs_2 + 82), *(s8 *)(club_index_scaled_5 + (s32)clubs_2 + 82), *(s32 *)&frame__0, &clubs_2->short_name[club_index_scaled_4], frame.text_0, frame.text_34, v13, *(s32 *)&frame__0);
             }
         }
-        s32 v10 = v8 * 581;
-        s32 v11 = v12 * 581;
+        s32 club_index_scaled_2 = club_index * 581;
+        s32 club_index_scaled_3 = club_index_2 * 581;
         a3->set_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[v11], 2005, v11 + (s32)clubs);
-        a3->add_replacement(&clubs->short_name[v10], 2005, v10 + (s32)clubs);
-        s32 v3 = v2 * 110;
-        if (matches_person_identity((Person *)(v3 + (s32)persons), v6, v5, v4, 0) != 0) {
-            a3->add_replacement(frame.text_34, 2007, v3 + (s32)persons);
+        a3->add_replacement(&clubs->short_name[club_index_scaled_3], 2005, club_index_scaled_3 + (s32)clubs);
+        a3->add_replacement(&clubs->short_name[club_index_scaled_2], 2005, club_index_scaled_2 + (s32)clubs);
+        s32 person_index_scaled_2 = person_index * 110;
+        if (matches_person_identity((Person *)(person_index_scaled_2 + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+            a3->add_replacement(frame.text_34, 2007, person_index_scaled_2 + (s32)persons);
         }
     } else {
-        format_name_by_indexes(v6, v5, v4, frame.text_34, 400, 5, v2);
+        format_name_by_indexes(first_index, second_index, common_index, frame.text_34, 400, 5, person_index);
         Money o_frame_1c(v9);
         format_money_amount(frame.text_0, 50, ((Cash *)(u8 *)&o_frame_1c)->get_converted_amount(6), 6);
-        s32 v7 = v8 * 581;
-        format_text(text_buffer, g_00a973b4, *(s8 *)(v7 + (s32)clubs + 82), *(s8 *)(v7 + (s32)clubs + 82), 100, &clubs->short_name[v7], frame.text_0, frame.text_34);
+        s32 club_index_scaled = club_index * 581;
+        format_text(text_buffer, compose_clause_payment_news_text_5, *(s8 *)(club_index_scaled + (s32)clubs + 82), *(s8 *)(club_index_scaled + (s32)clubs + 82), 100, &clubs->short_name[club_index_scaled], frame.text_0, frame.text_34);
         a3->set_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[v7], 2005, v7 + (s32)clubs);
-        s32 v1 = v2 * 110;
-        if (matches_person_identity((Person *)(v1 + (s32)persons), v6, v5, v4, 0) != 0) {
-            a3->add_replacement(frame.text_34, 2007, v1 + (s32)persons);
+        a3->add_replacement(&clubs->short_name[club_index_scaled], 2005, club_index_scaled + (s32)clubs);
+        s32 person_index_scaled = person_index * 110;
+        if (matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+            a3->add_replacement(frame.text_34, 2007, person_index_scaled + (s32)persons);
         }
     }
 }
@@ -17837,87 +17837,87 @@ void TransferManager::compose_signing_news(NewsObject *a1, s32 a2, CompText *a3)
     s32 local_100028;
     s32 local_100020;
     s32 local_100010;
-    s32 v1;
-    s32 v2;
-    char *v3;
-    Club *v4;
-    Club *v5;
-    s32 v6;
-    s32 v7;
+    s32 person_index_scaled;
+    s32 person_index;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    s32 club_index_scaled;
+    s32 club_index;
     s32 v8;
     s32 v9;
     s8 v10;
-    Person *v11;
-    s32 v12;
-    char *v13;
-    s32 v14;
-    s32 v15;
-    char *v16;
-    Club *v17;
-    Club *v18;
+    Person *listed_person;
+    s32 list_offset;
+    char *text;
+    s32 person_index_scaled_2;
+    s32 person_index_3;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
     s32 v19;
     s32 v20;
-    s32 v21;
-    s32 v22;
-    s32 v23;
-    s32 v24;
-    Club *v25;
-    Club *v26;
-    s32 v27;
-    s8 v28;
-    s8 v29;
+    s32 club_index_2;
+    s32 club_index_scaled_2;
+    s32 club_index_3;
+    s32 short_name_2;
+    Club *club;
+    Club *clubs_2;
+    s32 club_index_scaled_3;
+    s8 text_2;
+    s8 short_name_gender_2;
     s32 v30;
-    s32 v31;
-    s32 v32;
-    Club *v33;
-    s32 v34;
-    s8 v35;
+    s32 club_2;
+    s32 club_index_scaled_4;
+    Club *clubs_3;
+    s32 club_index_scaled_5;
+    s8 text_3;
     s8 v36;
-    s32 v37;
+    s32 club_index_scaled_6;
     s8 v38;
     s32 v39;
-    Club *v40;
-    s32 v41;
+    Club *clubs_4;
+    s32 club_index_scaled_7;
     s8 v42;
-    s8 v43;
+    s8 text_4;
     s32 v44;
-    s32 v45;
-    s32 v46;
-    Club *v47;
-    s32 v48;
-    s8 v49;
+    s32 club_3;
+    s32 club_index_scaled_8;
+    Club *clubs_5;
+    s32 club_index_scaled_9;
+    s8 text_5;
     s8 v50;
-    s32 v51;
-    s32 v52;
+    s32 club_index_scaled_10;
+    s32 club_index_scaled_11;
     s32 v53;
-    Club *v54;
-    s32 v55;
-    s32 v56;
+    Club *clubs_6;
+    s32 club_index_scaled_12;
+    s32 club_index_scaled_13;
     s32 v57;
     s32 v58;
     s32 v59;
     s8 v60;
     s32 v61;
-    Date *v62;
+    Date *o_frame_2c_2;
     u16 v63;
     s16 v64;
-    s32 v65;
-    s32 v66;
-    Club *v67;
+    s32 job;
+    s32 club_index_scaled_14;
+    Club *clubs_7;
     char *v68;
     char *v69;
-    s32 v70;
+    s32 club_index_scaled_15;
     char *v71;
-    Date *v72;
-    s32 v73;
-    s32 v74;
-    s8 v76;
-    s32 v78;
-    s8 v79;
+    Date *o_frame;
+    s32 strength_flags;
+    s32 position_flags;
+    s8 text_6;
+    s32 person_index_2;
+    s8 index;
     char *v80;
-    Club *v81;
-    Club *v82;
-    s8 v85;
+    Club *listed_club_index;
+    Club *listed_club_index_2;
+    s8 text_8;
     s8 v87;
     s8 v88;
     v88 = *(s8 *)empty_text;
@@ -17927,12 +17927,12 @@ void TransferManager::compose_signing_news(NewsObject *a1, s32 a2, CompText *a3)
     if (a2 != 0) {
         frame.part_3d0 = v88;
         memset((s32 *)frame.text_3d1, 0, 399);
-        v15 = a1->get_value(0);
-        v18 = (Club *)a1->get_value(1);
-        v17 = (Club *)a1->get_value(2);
-        v16 = (char *)a1->get_value(3);
-        v23 = a1->get_value(4);
-        v21 = a1->get_value(5);
+        person_index_3 = a1->get_value(0);
+        first_index = (Club *)a1->get_value(1);
+        second_index = (Club *)a1->get_value(2);
+        common_index = (char *)a1->get_value(3);
+        club_index_3 = a1->get_value(4);
+        club_index_2 = a1->get_value(5);
         v19 = a1->get_value(6);
         frame.text_7[0] = a1->get_value(9);
         v64 = a1->get_value(10);
@@ -17941,25 +17941,25 @@ void TransferManager::compose_signing_news(NewsObject *a1, s32 a2, CompText *a3)
         v20 = a1->get_value(13);
         v10 = a1->get_value(14);
         if (v10 != 0) {
-            v79 = 0;
+            index = 0;
             while (1) {
                 v87 = v10;
                 if (v10 >= 3) {
                     v87 = 3;
                 }
-                if (v79 < v87) {
-                    v78 = a1->get_value(frame.text_7[1]++);
-                    v85 = frame.text_7[1];
-                    frame.list_48[v79] = (s32)&persons[v78];
-                    frame.text_7[1] = v85 + 1;
-                    v82 = (Club *)a1->get_value(v85);
-                    frame.list_6c[v79] = (s32)v82;
-                    v81 = (Club *)a1->get_value(frame.text_7[1]++);
-                    frame.list_54[v79] = (s32)v81;
+                if (index < v87) {
+                    person_index_2 = a1->get_value(frame.text_7[1]++);
+                    text_8 = frame.text_7[1];
+                    frame.list_48[index] = (s32)&persons[person_index_2];
+                    frame.text_7[1] = text_8 + 1;
+                    listed_club_index_2 = (Club *)a1->get_value(text_8);
+                    frame.list_6c[index] = (s32)listed_club_index_2;
+                    listed_club_index = (Club *)a1->get_value(frame.text_7[1]++);
+                    frame.list_54[index] = (s32)listed_club_index;
                     v80 = (char *)a1->get_value(frame.text_7[1]++);
-                    frame.list_60[v79] = (s32)v80;
-                    format_name_by_indexes(v82, v81, v80, (char *)((u32)frame.text_560 + v79 * 300), 300, 1, v78);
-                    v79++;
+                    frame.list_60[index] = (s32)v80;
+                    format_name_by_indexes(listed_club_index_2, listed_club_index, v80, (char *)((u32)frame.text_560 + index * 300), 300, 1, person_index_2);
+                    index++;
                 } else {
                     break;
                 }
@@ -17976,42 +17976,42 @@ void TransferManager::compose_signing_news(NewsObject *a1, s32 a2, CompText *a3)
             }
         }
         v38 = a1->get_value(frame.text_7[1]++);
-        v76 = frame.text_7[1];
-        frame.text_7[1] = v76 + 1;
-        if (a1->get_value(v76) != 0) {
-            v73 = a1->get_value(frame.text_7[1]++);
-            v74 = a1->get_value(*(s32 *)&frame.text_7[1]);
-            frame.text_7[1] = format_position_noun(v74, (char *)&frame.part_1d8, 200, 1);
-            frame.text_7[1] = format_player_description(v15, v74, v73, (char *)&frame.part_1d8, 200, *(s32 *)&frame.text_7[1], 1);
+        text_6 = frame.text_7[1];
+        frame.text_7[1] = text_6 + 1;
+        if (a1->get_value(text_6) != 0) {
+            strength_flags = a1->get_value(frame.text_7[1]++);
+            position_flags = a1->get_value(*(s32 *)&frame.text_7[1]);
+            frame.text_7[1] = format_position_noun(position_flags, (char *)&frame.part_1d8, 200, 1);
+            frame.text_7[1] = format_player_description(person_index_3, position_flags, strength_flags, (char *)&frame.part_1d8, 200, *(s32 *)&frame.text_7[1], 1);
         }
-        format_name_by_indexes(v18, v17, v16, frame.text_ac, 300, 1, v15);
-        v65 = *(s32 *)&o_local_100018;
-        if (is_not_player_job(v65) != 0) {
+        format_name_by_indexes(first_index, second_index, common_index, frame.text_ac, 300, 1, person_index_3);
+        job = *(s32 *)&o_local_100018;
+        if (is_not_player_job(job) != 0) {
             if (frame.text_7[0] != 0) {
                 if (v63 > 0) {
                     Date o_frame_0(v64, v63);
-                    v72 = (Date *)(u32)&o_frame_0;
+                    o_frame = (Date *)(u32)&o_frame_0;
                     {
-                        v72->format_long_weekday_date(frame.text_2d4, 200, 255);
-                        if (v21 > -1) {
-                            v71 = format_job_title(v65, 0, 0, (u32)frame.text_7);
-                            v70 = v23 * 9;
+                        o_frame->format_long_weekday_date(frame.text_2d4, 200, 255);
+                        if (club_index_2 > -1) {
+                            v71 = format_job_title(job, 0, 0, (u32)frame.text_7);
+                            club_index_scaled_15 = club_index_3 * 9;
                             local_100028 = (s32)v71;
-                            format_text(text_buffer, g_00a98d20, *(s8 *)(v23 * 5 + v70 * 64 + (s32)clubs + 82), *(s8 *)(v23 * 5 + v70 * 64 + (s32)clubs + 82), clubs[v21].short_name_gender, clubs[v21].short_name_gender, frame.text_7[0], frame.text_7[0], *(s8 *)(v23 * 5 + v70 * 64 + (s32)clubs + 82), *(s8 *)(v23 * 5 + v70 * 64 + (s32)clubs + 82), 100, &clubs->short_name[v23 * 5 + v70 * 64], clubs[v21].short_name, frame.text_ac, local_100028, &clubs->short_name[v23 * 5 + v70 * 64], frame.text_2d4);
+                            format_text(text_buffer, compose_signing_news_text_1, *(s8 *)(club_index_3 * 5 + club_index_scaled_15 * 64 + (s32)clubs + 82), *(s8 *)(club_index_3 * 5 + club_index_scaled_15 * 64 + (s32)clubs + 82), clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.text_7[0], frame.text_7[0], *(s8 *)(club_index_3 * 5 + club_index_scaled_15 * 64 + (s32)clubs + 82), *(s8 *)(club_index_3 * 5 + club_index_scaled_15 * 64 + (s32)clubs + 82), 100, &clubs->short_name[club_index_3 * 5 + club_index_scaled_15 * 64], clubs[club_index_2].short_name, frame.text_ac, local_100028, &clubs->short_name[club_index_3 * 5 + club_index_scaled_15 * 64], frame.text_2d4);
                         } else {
-                            v69 = format_job_title(v65, 0, 0, (u32)frame.text_7);
-                            format_text(text_buffer, g_00a98c64, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[0], frame.text_7[0], 100, clubs[v23].short_name, frame.text_ac, v69, frame.text_2d4);
+                            v69 = format_job_title(job, 0, 0, (u32)frame.text_7);
+                            format_text(text_buffer, compose_signing_news_text_2, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[0], frame.text_7[0], 100, clubs[club_index_3].short_name, frame.text_ac, v69, frame.text_2d4);
                         }
                     }
-                } else if (v21 > -1) {
-                    v68 = format_job_title(v65, 0, 0, (u32)frame.text_7);
-                    v67 = clubs;
-                    v66 = v21 * 144;
+                } else if (club_index_2 > -1) {
+                    v68 = format_job_title(job, 0, 0, (u32)frame.text_7);
+                    clubs_7 = clubs;
+                    club_index_scaled_14 = club_index_2 * 144;
                     local_100020 = (s32)v68;
-                    format_text(text_buffer, g_00a98bcc, v67[v23].short_name_gender, v67[v23].short_name_gender, *(s8 *)((s32)v67 + v21 * 5 + v66 * 4 + 82), *(s8 *)((s32)v67 + v21 * 5 + v66 * 4 + 82), frame.text_7[0], frame.text_7[0], v67[v23].short_name, (s32)v67 + v21 * 5 + v66 * 4 + 56, frame.text_ac, local_100020);
+                    format_text(text_buffer, compose_signing_news_text_3, clubs_7[club_index_3].short_name_gender, clubs_7[club_index_3].short_name_gender, *(s8 *)((s32)clubs_7 + club_index_2 * 5 + club_index_scaled_14 * 4 + 82), *(s8 *)((s32)clubs_7 + club_index_2 * 5 + club_index_scaled_14 * 4 + 82), frame.text_7[0], frame.text_7[0], clubs_7[club_index_3].short_name, (s32)clubs_7 + club_index_2 * 5 + club_index_scaled_14 * 4 + 56, frame.text_ac, local_100020);
                 } else {
-                    v68 = format_job_title(v65, 0, 0, (u32)frame.text_7);
-                    format_text(text_buffer, g_00a98b58, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[0], frame.text_7[0], clubs[v23].short_name, frame.text_ac, v68);
+                    v68 = format_job_title(job, 0, 0, (u32)frame.text_7);
+                    format_text(text_buffer, compose_signing_news_text_4, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[0], frame.text_7[0], clubs[club_index_3].short_name, frame.text_ac, v68);
                 }
                 goto go_on_2;
             }
@@ -18019,66 +18019,66 @@ void TransferManager::compose_signing_news(NewsObject *a1, s32 a2, CompText *a3)
             if (v19 == 0) {
                 if (v63 > 0) {
                     Date o_frame_2c(v64, v63);
-                    v62 = (Date *)(u32)&o_frame_2c;
+                    o_frame_2c_2 = (Date *)(u32)&o_frame_2c;
                     {
                         char local_61c_2[200];
-                        v62->format_long_weekday_date(local_61c_2, 200, 255);
-                        if (v21 > -1) {
+                        o_frame_2c_2->format_long_weekday_date(local_61c_2, 200, 255);
+                        if (club_index_2 > -1) {
                             v61 = v38 - v19;
                             if (v61 != 0) {
-                                v56 = v23 * 9;
+                                club_index_scaled_13 = club_index_3 * 9;
                                 if (v61 != 1) {
-                                    format_text(text_buffer, g_00a98a6c, *(s8 *)(v23 * 5 + v56 * 64 + (s32)clubs + 82), *(s8 *)(v23 * 5 + v56 * 64 + (s32)clubs + 82), clubs[v21].short_name_gender, clubs[v21].short_name_gender, *(s8 *)(v23 * 5 + v56 * 64 + (s32)clubs + 82), *(s8 *)(v23 * 5 + v56 * 64 + (s32)clubs + 82), 100, &clubs->short_name[v23 * 5 + v56 * 64], frame.text_ac, clubs[v21].short_name, &clubs->short_name[v23 * 5 + v56 * 64], local_61c_2);
+                                    format_text(text_buffer, compose_signing_news_text_5, *(s8 *)(club_index_3 * 5 + club_index_scaled_13 * 64 + (s32)clubs + 82), *(s8 *)(club_index_3 * 5 + club_index_scaled_13 * 64 + (s32)clubs + 82), clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, *(s8 *)(club_index_3 * 5 + club_index_scaled_13 * 64 + (s32)clubs + 82), *(s8 *)(club_index_3 * 5 + club_index_scaled_13 * 64 + (s32)clubs + 82), 100, &clubs->short_name[club_index_3 * 5 + club_index_scaled_13 * 64], frame.text_ac, clubs[club_index_2].short_name, &clubs->short_name[club_index_3 * 5 + club_index_scaled_13 * 64], local_61c_2);
                                     goto go_on_2;
                                 }
-                                v55 = v23 * 5 + v56 * 64;
-                                v54 = clubs;
-                                v59 = (s32)v54 + v21;
-                                v58 = v21 * 580 + v59;
-                                v53 = (s32)&v54->short_name[v55];
-                                v60 = *(s8 *)(v55 + (s32)v54 + 82);
+                                club_index_scaled_12 = club_index_3 * 5 + club_index_scaled_13 * 64;
+                                clubs_6 = clubs;
+                                v59 = (s32)clubs_6 + club_index_2;
+                                v58 = club_index_2 * 580 + v59;
+                                v53 = (s32)&clubs_6->short_name[club_index_scaled_12];
+                                v60 = *(s8 *)(club_index_scaled_12 + (s32)clubs_6 + 82);
                                 v57 = v58;
                                 local_100010 = *(s8 *)(v58 + 82);
-                                format_text(text_buffer, g_00a98948, v60, v60, local_100010, local_100010, frame.text_7[1], frame.text_7[1], v60, v60, 100, v53, v57 + 56, &frame.part_1d8, frame.text_ac, v53, local_61c_2);
+                                format_text(text_buffer, compose_signing_news_text_6, v60, v60, local_100010, local_100010, frame.text_7[1], frame.text_7[1], v60, v60, 100, v53, v57 + 56, &frame.part_1d8, frame.text_ac, v53, local_61c_2);
                                 goto go_on_2;
                             }
-                            format_text(text_buffer, g_00a9882c, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[v21].short_name_gender, clubs[v21].short_name_gender, clubs[v23].short_name_gender, clubs[v23].short_name_gender, 100, clubs[v23].short_name, &frame.part_1d8, frame.text_ac, clubs[v21].short_name, clubs[v23].short_name, local_61c_2);
+                            format_text(text_buffer, compose_signing_news_text_7, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, 100, clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac, clubs[club_index_2].short_name, clubs[club_index_3].short_name, local_61c_2);
                             goto go_on_2;
                         }
                         switch (v38) {
                         default:
-                            format_text(text_buffer, g_00a98780, clubs[v23].short_name_gender, clubs[v23].short_name_gender, 100, clubs[v23].short_name, frame.text_ac, local_61c_2);
+                            format_text(text_buffer, compose_signing_news_text_8, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, 100, clubs[club_index_3].short_name, frame.text_ac, local_61c_2);
                             goto go_on_2;
                         case 1:
-                            format_text(text_buffer, g_00a986c8, clubs[v23].short_name_gender, clubs[v23].short_name_gender, 100, frame.text_ac, clubs[v23].short_name, local_61c_2);
+                            format_text(text_buffer, compose_signing_news_text_9, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, 100, frame.text_ac, clubs[club_index_3].short_name, local_61c_2);
                             goto go_on_2;
                         case 0:
-                            format_text(text_buffer, g_00a985e8, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], 100, clubs[v23].short_name, &frame.part_1d8, frame.text_ac, local_61c_2);
+                            format_text(text_buffer, compose_signing_news_text_10, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], 100, clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac, local_61c_2);
                             goto go_on_2;
                         }
                     }
                 } else {
-                    if (v21 > -1) {
+                    if (club_index_2 > -1) {
                         if (v38 != 0) {
-                            v52 = v21 * 9;
+                            club_index_scaled_11 = club_index_2 * 9;
                             if (v38 != 1) {
-                                format_text(text_buffer, g_00a9855c, clubs[v23].short_name_gender, clubs[v23].short_name_gender, *(s8 *)((s32)clubs + v21 * 5 + v52 * 64 + 82), *(s8 *)((s32)clubs + v21 * 5 + v52 * 64 + 82), clubs[v23].short_name, frame.text_ac, (s32)clubs + v21 * 5 + v52 * 64 + 56);
+                                format_text(text_buffer, compose_signing_news_text_11, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_11 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_11 * 64 + 82), clubs[club_index_3].short_name, frame.text_ac, (s32)clubs + club_index_2 * 5 + club_index_scaled_11 * 64 + 56);
                             } else {
-                                format_text(text_buffer, g_00a98490, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], *(s8 *)((s32)clubs + v21 * 5 + v52 * 64 + 82), *(s8 *)((s32)clubs + v21 * 5 + v52 * 64 + 82), clubs[v23].short_name, &frame.part_1d8, frame.text_ac, (s32)clubs + v21 * 5 + v52 * 64 + 56);
+                                format_text(text_buffer, compose_signing_news_text_12, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_11 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_11 * 64 + 82), clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac, (s32)clubs + club_index_2 * 5 + club_index_scaled_11 * 64 + 56);
                             }
                         } else {
-                            format_text(text_buffer, g_00a983d4, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[v21].short_name_gender, clubs[v21].short_name_gender, clubs[v23].short_name, &frame.part_1d8, frame.text_ac, clubs[v21].short_name);
+                            format_text(text_buffer, compose_signing_news_text_13, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac, clubs[club_index_2].short_name);
                         }
                     } else {
                         switch (v38) {
                         default:
-                            format_text(text_buffer, g_00a9836c, clubs[v23].short_name_gender, clubs[v23].short_name_gender, clubs[v23].short_name, frame.text_ac);
+                            format_text(text_buffer, compose_signing_news_text_14, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name, frame.text_ac);
                             break;
                         case 1:
-                            format_text(text_buffer, g_00a982d4, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[v23].short_name, &frame.part_1d8, frame.text_ac);
+                            format_text(text_buffer, compose_signing_news_text_15, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac);
                             break;
                         case 0:
-                            format_text(text_buffer, g_00a98240, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[v23].short_name, &frame.part_1d8, frame.text_ac);
+                            format_text(text_buffer, compose_signing_news_text_16, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac);
                             break;
                         }
                     }
@@ -18091,152 +18091,152 @@ void TransferManager::compose_signing_news(NewsObject *a1, s32 a2, CompText *a3)
         if (v10 == 0) {
             if (v19 > 0) {
                 if (v38 != 0) {
-                    v32 = v21 * 9;
+                    club_index_scaled_4 = club_index_2 * 9;
                     if (v38 != 1) {
-                        format_text(text_buffer, g_00a981a4, clubs[v23].short_name_gender, clubs[v23].short_name_gender, *(s8 *)((s32)clubs + v21 * 5 + v32 * 64 + 82), *(s8 *)((s32)clubs + v21 * 5 + v32 * 64 + 82), clubs[v23].short_name, frame.text_ac, (s32)clubs + v21 * 5 + v32 * 64 + 56, frame.text_78);
+                        format_text(text_buffer, compose_signing_news_text_17, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_4 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_4 * 64 + 82), clubs[club_index_3].short_name, frame.text_ac, (s32)clubs + club_index_2 * 5 + club_index_scaled_4 * 64 + 56, frame.text_78);
                     } else {
-                        v33 = clubs;
-                        v31 = (s32)v33 + v21 * 5 + v32 * 64;
-                        v36 = *(s8 *)(v31 + 82);
-                        v34 = v23 * 581;
-                        v30 = v31 + 56;
-                        v35 = frame.text_7[1];
-                        *(s32 *)&frame.text_7[1] = *(s8 *)(v34 + (s32)v33 + 82);
-                        format_text(text_buffer, g_00a980c8, *(s32 *)&frame.text_7[1], *(s32 *)&frame.text_7[1], v36, v36, v35, v35, &v33->short_name[v34], v30, &frame.part_1d8, frame.text_ac, frame.text_78);
+                        clubs_3 = clubs;
+                        club_2 = (s32)clubs_3 + club_index_2 * 5 + club_index_scaled_4 * 64;
+                        v36 = *(s8 *)(club_2 + 82);
+                        club_index_scaled_5 = club_index_3 * 581;
+                        v30 = club_2 + 56;
+                        text_3 = frame.text_7[1];
+                        *(s32 *)&frame.text_7[1] = *(s8 *)(club_index_scaled_5 + (s32)clubs_3 + 82);
+                        format_text(text_buffer, compose_signing_news_text_18, *(s32 *)&frame.text_7[1], *(s32 *)&frame.text_7[1], v36, v36, text_3, text_3, &clubs_3->short_name[club_index_scaled_5], v30, &frame.part_1d8, frame.text_ac, frame.text_78);
                     }
                 } else {
-                    format_text(text_buffer, g_00a98028, clubs[v23].short_name_gender, clubs[v23].short_name_gender, clubs[v21].short_name_gender, clubs[v21].short_name_gender, clubs[v23].short_name, clubs[v21].short_name, frame.text_ac, frame.text_78);
+                    format_text(text_buffer, compose_signing_news_text_19, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_ac, frame.text_78);
                 }
-            } else if (v21 > -1) {
+            } else if (club_index_2 > -1) {
                 if (v38 != 0) {
-                    v51 = v21 * 9;
+                    club_index_scaled_10 = club_index_2 * 9;
                     if (v38 != 1) {
-                        format_text(text_buffer, g_00a9855c, clubs[v23].short_name_gender, clubs[v23].short_name_gender, *(s8 *)((s32)clubs + v21 * 5 + v51 * 64 + 82), *(s8 *)((s32)clubs + v21 * 5 + v51 * 64 + 82), clubs[v23].short_name, frame.text_ac, (s32)clubs + v21 * 5 + v51 * 64 + 56);
+                        format_text(text_buffer, compose_signing_news_text_11, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 82), clubs[club_index_3].short_name, frame.text_ac, (s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 56);
                     } else {
-                        format_text(text_buffer, g_00a98490, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], *(s8 *)((s32)clubs + v21 * 5 + v51 * 64 + 82), *(s8 *)((s32)clubs + v21 * 5 + v51 * 64 + 82), clubs[v23].short_name, &frame.part_1d8, frame.text_ac, (s32)clubs + v21 * 5 + v51 * 64 + 56);
+                        format_text(text_buffer, compose_signing_news_text_12, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 82), clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac, (s32)clubs + club_index_2 * 5 + club_index_scaled_10 * 64 + 56);
                     }
                 } else {
-                    format_text(text_buffer, g_00a983d4, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[v21].short_name_gender, clubs[v21].short_name_gender, clubs[v23].short_name, &frame.part_1d8, frame.text_ac, clubs[v21].short_name);
+                    format_text(text_buffer, compose_signing_news_text_13, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac, clubs[club_index_2].short_name);
                 }
             } else {
                 switch (v38) {
                 default:
-                    format_text(text_buffer, g_00a9836c, clubs[v23].short_name_gender, clubs[v23].short_name_gender, clubs[v23].short_name, frame.text_ac);
+                    format_text(text_buffer, compose_signing_news_text_14, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name, frame.text_ac);
                     break;
                 case 1:
-                    format_text(text_buffer, g_00a982d4, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[v23].short_name, &frame.part_1d8, frame.text_ac);
+                    format_text(text_buffer, compose_signing_news_text_15, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac);
                     break;
                 case 0:
-                    format_text(text_buffer, g_00a98240, clubs[v23].short_name_gender, clubs[v23].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[v23].short_name, &frame.part_1d8, frame.text_ac);
+                    format_text(text_buffer, compose_signing_news_text_16, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_7[1], frame.text_7[1], clubs[club_index_3].short_name, &frame.part_1d8, frame.text_ac);
                 }
             }
         } else if (v19 > 0) {
             if (v38 != 0) {
-                v46 = v21 * 9;
+                club_index_scaled_8 = club_index_2 * 9;
                 if (v38 != 1) {
-                    format_text(text_buffer, g_00a97f54, clubs[v23].short_name_gender, clubs[v23].short_name_gender, *(s8 *)((s32)clubs + v21 * 5 + v46 * 64 + 82), *(s8 *)((s32)clubs + v21 * 5 + v46 * 64 + 82), clubs[v23].short_name, frame.text_ac, (s32)clubs + v21 * 5 + v46 * 64 + 56, frame.text_78, &frame.part_3d0);
+                    format_text(text_buffer, compose_signing_news_text_20, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_8 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_8 * 64 + 82), clubs[club_index_3].short_name, frame.text_ac, (s32)clubs + club_index_2 * 5 + club_index_scaled_8 * 64 + 56, frame.text_78, &frame.part_3d0);
                 } else {
-                    v47 = clubs;
-                    v45 = (s32)v47 + v21 * 5 + v46 * 64;
-                    v50 = *(s8 *)(v45 + 82);
-                    v48 = v23 * 581;
-                    v44 = v45 + 56;
-                    v49 = frame.text_7[1];
-                    *(s32 *)&frame.text_7[1] = *(s8 *)(v48 + (s32)v47 + 82);
-                    format_text(text_buffer, g_00a97e30, *(s32 *)&frame.text_7[1], *(s32 *)&frame.text_7[1], v50, v50, v49, v49, &v47->short_name[v48], v44, &frame.part_1d8, frame.text_ac, frame.text_78, &frame.part_3d0);
+                    clubs_5 = clubs;
+                    club_3 = (s32)clubs_5 + club_index_2 * 5 + club_index_scaled_8 * 64;
+                    v50 = *(s8 *)(club_3 + 82);
+                    club_index_scaled_9 = club_index_3 * 581;
+                    v44 = club_3 + 56;
+                    text_5 = frame.text_7[1];
+                    *(s32 *)&frame.text_7[1] = *(s8 *)(club_index_scaled_9 + (s32)clubs_5 + 82);
+                    format_text(text_buffer, compose_signing_news_text_21, *(s32 *)&frame.text_7[1], *(s32 *)&frame.text_7[1], v50, v50, text_5, text_5, &clubs_5->short_name[club_index_scaled_9], v44, &frame.part_1d8, frame.text_ac, frame.text_78, &frame.part_3d0);
                 }
             } else {
-                v40 = clubs;
-                v43 = frame.text_7[1];
-                v39 = (s32)v40[v21].short_name;
-                v41 = v23 * 581;
+                clubs_4 = clubs;
+                text_4 = frame.text_7[1];
+                v39 = (s32)clubs_4[club_index_2].short_name;
+                club_index_scaled_7 = club_index_3 * 581;
                 v42 = *(s8 *)(v39 + 26);
-                *(s32 *)&frame.text_7[1] = *(s8 *)(v41 + (s32)v40 + 82);
-                format_text(text_buffer, g_00a97d30, *(s32 *)&frame.text_7[1], *(s32 *)&frame.text_7[1], v43, v43, v42, v42, &v40->short_name[v41], &frame.part_1d8, frame.text_ac, v39, frame.text_78, &frame.part_3d0);
+                *(s32 *)&frame.text_7[1] = *(s8 *)(club_index_scaled_7 + (s32)clubs_4 + 82);
+                format_text(text_buffer, compose_signing_news_text_22, *(s32 *)&frame.text_7[1], *(s32 *)&frame.text_7[1], text_4, text_4, v42, v42, &clubs_4->short_name[club_index_scaled_7], &frame.part_1d8, frame.text_ac, v39, frame.text_78, &frame.part_3d0);
             }
         } else if (v38 != 0) {
-            v37 = v21 * 9;
+            club_index_scaled_6 = club_index_2 * 9;
             if (v38 != 1) {
-                format_text(text_buffer, g_00a97c64, clubs[v23].short_name_gender, clubs[v23].short_name_gender, *(s8 *)((s32)clubs + v21 * 5 + v37 * 64 + 82), *(s8 *)((s32)clubs + v21 * 5 + v37 * 64 + 82), clubs[v23].short_name, frame.text_ac, (s32)clubs + v21 * 5 + v37 * 64 + 56, &frame.part_3d0);
+                format_text(text_buffer, compose_signing_news_text_23, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_6 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_6 * 64 + 82), clubs[club_index_3].short_name, frame.text_ac, (s32)clubs + club_index_2 * 5 + club_index_scaled_6 * 64 + 56, &frame.part_3d0);
             } else {
-                format_text(text_buffer, g_00a97b94, clubs[v23].short_name_gender, clubs[v23].short_name_gender, *(s8 *)((s32)clubs + v21 * 5 + v37 * 64 + 82), *(s8 *)((s32)clubs + v21 * 5 + v37 * 64 + 82), clubs[v23].short_name, frame.text_ac, (s32)clubs + v21 * 5 + v37 * 64 + 56, &frame.part_3d0);
+                format_text(text_buffer, compose_signing_news_text_24, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_6 * 64 + 82), *(s8 *)((s32)clubs + club_index_2 * 5 + club_index_scaled_6 * 64 + 82), clubs[club_index_3].short_name, frame.text_ac, (s32)clubs + club_index_2 * 5 + club_index_scaled_6 * 64 + 56, &frame.part_3d0);
             }
         } else {
-            v26 = clubs;
-            v25 = &v26[v21];
-            v29 = v25->short_name_gender;
-            v27 = v23 * 581;
-            v24 = (s32)v25->short_name;
-            v28 = frame.text_7[1];
-            *(s32 *)&frame.text_7[1] = *(s8 *)(v27 + (s32)v26 + 82);
-            format_text(text_buffer, g_00a97aac, *(s32 *)&frame.text_7[1], *(s32 *)&frame.text_7[1], v29, v29, v28, v28, &v26->short_name[v27], v24, &frame.part_1d8, frame.text_ac, &frame.part_3d0);
+            clubs_2 = clubs;
+            club = &clubs_2[club_index_2];
+            short_name_gender_2 = club->short_name_gender;
+            club_index_scaled_3 = club_index_3 * 581;
+            short_name_2 = (s32)club->short_name;
+            text_2 = frame.text_7[1];
+            *(s32 *)&frame.text_7[1] = *(s8 *)(club_index_scaled_3 + (s32)clubs_2 + 82);
+            format_text(text_buffer, compose_signing_news_text_25, *(s32 *)&frame.text_7[1], *(s32 *)&frame.text_7[1], short_name_gender_2, short_name_gender_2, text_2, text_2, &clubs_2->short_name[club_index_scaled_3], short_name_2, &frame.part_1d8, frame.text_ac, &frame.part_3d0);
         }
     go_on_2:;
-        v22 = v23 * 581;
+        club_index_scaled_2 = club_index_3 * 581;
         a3->set_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[v22], 2005, v22 + (s32)clubs);
-        if (v21 != -1) {
-            a3->add_replacement(clubs[v21].short_name, 2005, (s32)&clubs[v21]);
+        a3->add_replacement(&clubs->short_name[club_index_scaled_2], 2005, club_index_scaled_2 + (s32)clubs);
+        if (club_index_2 != -1) {
+            a3->add_replacement(clubs[club_index_2].short_name, 2005, (s32)&clubs[club_index_2]);
         }
         if (v20 != 0) {
             Money o_frame_28(v20 + v19);
             format_money_amount(frame.text_2a0, 50, ((Cash *)&o_frame_28)->get_converted_amount(6), 6);
             if (strcmp(frame.text_78, frame.text_2a0) != 0) {
                 if (v19 != 0) {
-                    format_text(text_buffer, g_00a97a54, frame.text_2a0);
+                    format_text(text_buffer, compose_signing_news_text_26, frame.text_2a0);
                 } else {
-                    format_text(text_buffer, g_00a97a00, frame.text_2a0);
+                    format_text(text_buffer, compose_signing_news_text_27, frame.text_2a0);
                 }
                 a3->append_text(text_buffer);
             }
         }
-        v14 = v15 * 110;
-        if (matches_person_identity((Person *)(v14 + (s32)persons), v18, v17, v16, 0) != 0) {
-            a3->add_replacement(frame.text_ac, 2007, v14 + (s32)persons);
+        person_index_scaled_2 = person_index_3 * 110;
+        if (matches_person_identity((Person *)(person_index_scaled_2 + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+            a3->add_replacement(frame.text_ac, 2007, person_index_scaled_2 + (s32)persons);
         }
         if (v10 != 0 && v10 <= 3 && v10 > 0) {
-            v12 = 0;
+            list_offset = 0;
             v9 = v10;
-            v13 = frame.text_560;
+            text = frame.text_560;
             do {
-                v11 = (Person *)*(s32 *)((u32)frame.list_48 + v12);
-                if (matches_person_identity(v11, (Club *)*(s32 *)((u32)frame.list_6c + v12), (Club *)*(s32 *)((u32)frame.list_54 + v12), (char *)*(s32 *)((u32)frame.list_60 + v12), 0) != 0) {
-                    a3->add_replacement(v13, 2007, (s32)v11);
+                listed_person = (Person *)*(s32 *)((u32)frame.list_48 + list_offset);
+                if (matches_person_identity(listed_person, (Club *)*(s32 *)((u32)frame.list_6c + list_offset), (Club *)*(s32 *)((u32)frame.list_54 + list_offset), (char *)*(s32 *)((u32)frame.list_60 + list_offset), 0) != 0) {
+                    a3->add_replacement(text, 2007, (s32)listed_person);
                 }
-                v12 += 4;
-                v13 += 300;
+                list_offset += 4;
+                text += 300;
                 v9--;
             } while (v9 != 0);
         }
     } else {
-        v2 = a1->get_value(0);
-        v5 = (Club *)a1->get_value(1);
-        v4 = (Club *)a1->get_value(2);
-        v3 = (char *)a1->get_value(3);
-        v7 = a1->get_value(4);
+        person_index = a1->get_value(0);
+        first_index_2 = (Club *)a1->get_value(1);
+        second_index_2 = (Club *)a1->get_value(2);
+        common_index_2 = (char *)a1->get_value(3);
+        club_index = a1->get_value(4);
         frame.text_7[0] = a1->get_value(15);
-        format_name_by_indexes(v5, v4, v3, frame.text_ac, 300, 5, v2);
-        v8 = (frame.text_7[0] * v7 + v2) % 4;
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, frame.text_ac, 300, 5, person_index);
+        v8 = (frame.text_7[0] * club_index + person_index) % 4;
         switch (v8) {
         default:
-            format_text(text_buffer, g_00a979b8, clubs[v7].short_name_gender, clubs[v7].short_name_gender, clubs[v7].short_name, frame.text_ac);
+            format_text(text_buffer, compose_signing_news_text_28, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name, frame.text_ac);
             break;
         case 2:
-            format_text(text_buffer, g_00a97968, clubs[v7].short_name_gender, clubs[v7].short_name_gender, 3, clubs[v7].short_name, frame.text_ac);
+            format_text(text_buffer, compose_signing_news_text_29, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 3, clubs[club_index].short_name, frame.text_ac);
             break;
         case 1:
-            format_text(text_buffer, g_00a97914, 100, clubs[v7].short_name_gender, clubs[v7].short_name_gender, frame.text_ac, clubs[v7].short_name);
+            format_text(text_buffer, compose_signing_news_text_30, 100, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, frame.text_ac, clubs[club_index].short_name);
             break;
         case 0:
-            format_text(text_buffer, g_00a978cc, clubs[v7].short_name_gender, clubs[v7].short_name_gender, clubs[v7].short_name, frame.text_ac);
+            format_text(text_buffer, compose_signing_news_text_31, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name, frame.text_ac);
             break;
         }
-        v6 = v7 * 581;
+        club_index_scaled = club_index * 581;
         a3->set_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[v6], 2005, v6 + (s32)clubs);
-        v1 = v2 * 110;
-        if (matches_person_identity((Person *)(v1 + (s32)persons), v5, v4, v3, 0) != 0) {
-            a3->add_replacement(frame.text_ac, 2007, v1 + (s32)persons);
+        a3->add_replacement(&clubs->short_name[club_index_scaled], 2005, club_index_scaled + (s32)clubs);
+        person_index_scaled = person_index * 110;
+        if (matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index_2, second_index_2, common_index_2, 0) != 0) {
+            a3->add_replacement(frame.text_ac, 2007, person_index_scaled + (s32)persons);
         }
     }
 }
@@ -18245,21 +18245,21 @@ void TransferManager::compose_signing_news(NewsObject *a1, s32 a2, CompText *a3)
 char *TransferManager::compose_proposed_move_news(NewsObject *news, s32 full_text, CompText *comp_text)
 {
     char *name_gender;
-    Club *value_2;
-    Club *value_3;
+    Club *second_index;
+    Club *first_index;
     s32 target_club_id = news->get_value(1);
     s32 person_id = news->get_value(2);
-    value_3 = (Club *)news->get_value(3);
-    value_2 = (Club *)news->get_value(4);
+    first_index = (Club *)news->get_value(3);
+    second_index = (Club *)news->get_value(4);
     name_gender = (char *)news->get_value(5);
     if (full_text != 0) {
         s32 owner_club_id = news->get_value(0);
         {
             char person_name[300];
-            format_name_by_indexes(value_3, value_2, name_gender, person_name, 300, 1, person_id);
-            format_text(text_buffer, g_00a98e74, 100, clubs[owner_club_id].short_name_gender, clubs[owner_club_id].short_name_gender, clubs[target_club_id].short_name_gender, clubs[target_club_id].short_name_gender, clubs[target_club_id].short_name_gender, clubs[target_club_id].short_name_gender, person_name, clubs[owner_club_id].name, clubs[target_club_id].name, clubs[target_club_id].name);
+            format_name_by_indexes(first_index, second_index, name_gender, person_name, 300, 1, person_id);
+            format_text(text_buffer, compose_proposed_move_news_text_1, 100, clubs[owner_club_id].short_name_gender, clubs[owner_club_id].short_name_gender, clubs[target_club_id].short_name_gender, clubs[target_club_id].short_name_gender, clubs[target_club_id].short_name_gender, clubs[target_club_id].short_name_gender, person_name, clubs[owner_club_id].name, clubs[target_club_id].name, clubs[target_club_id].name);
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[person_id], value_3, value_2, name_gender, 0) != 0) {
+            if (matches_person_identity(&persons[person_id], first_index, second_index, name_gender, 0) != 0) {
                 comp_text->add_replacement(person_name, 2007, (s32)&persons[person_id]);
             }
         }
@@ -18268,10 +18268,10 @@ char *TransferManager::compose_proposed_move_news(NewsObject *news, s32 full_tex
     }
     {
         char short_person_name[300];
-        format_name_by_indexes(value_3, value_2, name_gender, short_person_name, 300, 5, person_id);
-        format_text(text_buffer, g_00a98e14, 100, clubs[target_club_id].short_name_gender, clubs[target_club_id].short_name_gender, short_person_name, clubs[target_club_id].short_name);
+        format_name_by_indexes(first_index, second_index, name_gender, short_person_name, 300, 5, person_id);
+        format_text(text_buffer, compose_proposed_move_news_text_2, 100, clubs[target_club_id].short_name_gender, clubs[target_club_id].short_name_gender, short_person_name, clubs[target_club_id].short_name);
         comp_text->set_text(text_buffer);
-        if (matches_person_identity(&persons[person_id], value_3, value_2, name_gender, 0) != 0) {
+        if (matches_person_identity(&persons[person_id], first_index, second_index, name_gender, 0) != 0) {
             comp_text->add_replacement(short_person_name, 2007, (s32)&persons[person_id]);
         }
     }
@@ -18336,8 +18336,8 @@ void TransferManager::compose_club_approach_news(NewsObject *news, s32 full_text
     s32 person_id;
     s32 club_id;
     char *name_text;
-    Club *value_2;
-    Club *value_3;
+    Club *second_index;
+    Club *first_index;
     s32 other_club_id;
     Club *club;
     s8 accepted;
@@ -18345,8 +18345,8 @@ void TransferManager::compose_club_approach_news(NewsObject *news, s32 full_text
     s8 has_reply;
     s8 flags;
     person_id = news->get_value(2);
-    value_3 = (Club *)news->get_value(3);
-    value_2 = (Club *)news->get_value(4);
+    first_index = (Club *)news->get_value(3);
+    second_index = (Club *)news->get_value(4);
     name_text = (char *)news->get_value(5);
     if (full_text != 0) {
         club_id = news->get_value(0);
@@ -18357,31 +18357,31 @@ void TransferManager::compose_club_approach_news(NewsObject *news, s32 full_text
         flags = news->get_value(10);
         {
             char person_name[300];
-            format_name_by_indexes(value_3, value_2, name_text, person_name, 300, 1, person_id);
+            format_name_by_indexes(first_index, second_index, name_text, person_name, 300, 1, person_id);
             if (offer_type == 17) {
                 if (flags == 0) {
-                    format_text(text_buffer, g_00a994a4, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[club_id].short_name, person_name, clubs[other_club_id].short_name);
+                    format_text(text_buffer, compose_club_approach_news_text_1, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[club_id].short_name, person_name, clubs[other_club_id].short_name);
                 } else {
                     if ((s8)(flags & 5) != 0) {
-                        format_text(text_buffer, g_00a993b8, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[club_id].short_name, person_name, clubs[other_club_id].short_name);
+                        format_text(text_buffer, compose_club_approach_news_text_2, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[club_id].short_name, person_name, clubs[other_club_id].short_name);
                     } else {
                         if ((s8)(flags & 35) != 0) {
-                            format_text(text_buffer, g_00a992ec, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[club_id].short_name, person_name, clubs[other_club_id].short_name);
+                            format_text(text_buffer, compose_club_approach_news_text_3, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, 100, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[club_id].short_name, person_name, clubs[other_club_id].short_name);
                         }
                     }
                 }
             } else {
                 if (flags == 0) {
-                    format_text(text_buffer, g_00a9924c, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[club_id].short_name);
+                    format_text(text_buffer, compose_club_approach_news_text_4, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[club_id].short_name);
                 } else {
                     if (flags == 3) {
-                        format_text(text_buffer, g_00a9917c, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[club_id].short_name);
+                        format_text(text_buffer, compose_club_approach_news_text_5, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[club_id].short_name);
                     } else {
                         if (flags == 4) {
-                            format_text(text_buffer, g_00a990a4, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[club_id].short_name);
+                            format_text(text_buffer, compose_club_approach_news_text_6, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[club_id].short_name);
                         } else {
                             if (flags == 34) {
-                                format_text(text_buffer, g_00a98fd8, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[club_id].short_name);
+                                format_text(text_buffer, compose_club_approach_news_text_7, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[club_id].short_name);
                             }
                         }
                     }
@@ -18391,20 +18391,20 @@ void TransferManager::compose_club_approach_news(NewsObject *news, s32 full_text
             if (has_reply != 0) {
                 if (offer_type == 17) {
                     if (accepted != 0) {
-                        format_text(text_buffer, g_00a98f98, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name);
+                        format_text(text_buffer, compose_club_approach_news_text_8, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name);
                     } else {
                         club = &clubs[other_club_id];
                         format_text(text_buffer, club_name_tag_4, club->short_name_gender, club->short_name_gender, club->short_name);
                     }
                 } else if (accepted != 0) {
-                    format_text(text_buffer, g_00a98f98, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[club_id].short_name);
+                    format_text(text_buffer, compose_club_approach_news_text_8, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, clubs[club_id].short_name);
                 } else {
                     club = &clubs[club_id];
                     format_text(text_buffer, club_name_tag_4, club->short_name_gender, club->short_name_gender, club->short_name);
                 }
                 comp_text->append_text(text_buffer);
             }
-            if (matches_person_identity(&persons[person_id], value_3, value_2, name_text, 0) != 0) {
+            if (matches_person_identity(&persons[person_id], first_index, second_index, name_text, 0) != 0) {
                 comp_text->add_replacement(person_name, 2007, (s32)&persons[person_id]);
             }
         }
@@ -18413,10 +18413,10 @@ void TransferManager::compose_club_approach_news(NewsObject *news, s32 full_text
     } else {
         {
             char short_person_name[300];
-            format_name_by_indexes(value_3, value_2, name_text, short_person_name, 300, 5, person_id);
-            format_text(text_buffer, g_00a98f64, 100, short_person_name);
+            format_name_by_indexes(first_index, second_index, name_text, short_person_name, 300, 5, person_id);
+            format_text(text_buffer, compose_club_approach_news_text_9, 100, short_person_name);
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[person_id], value_3, value_2, name_text, 0) != 0) {
+            if (matches_person_identity(&persons[person_id], first_index, second_index, name_text, 0) != 0) {
                 comp_text->add_replacement(short_person_name, 2007, (s32)&persons[person_id]);
             }
         }
@@ -18480,78 +18480,78 @@ PersonContract *TransferManager::post_swap_change_news(TransferOffer *item, Pers
 struct TransferNews { s32 value; };
 struct Rec581 { u8 body[581]; };
 
-char *TransferManager::compose_swap_change_news(NewsObject *a1, s32 a2, CompText *a3)
+char *TransferManager::compose_swap_change_news(s32 a1, s32 a2, CompText *a3)
 {
     char local_2c8__0[300];
     char local_138__0[300];
     char local_19c[100];
     char *v1;
-    char *v3;
-    Club *v4;
-    Club *v5;
-    char *v7;
-    Club *v8;
-    Club *v9;
-    s32 v10;
-    s32 v12;
-    s32 v2 = a1->get_value(6);
-    v5 = (Club *)a1->get_value(7);
-    v4 = (Club *)a1->get_value(8);
-    v3 = (char *)a1->get_value(9);
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    s32 club_index_scaled;
+    s32 club_index_scaled_2;
+    s32 person_index = ((NewsObject *)a1)->get_value(6);
+    first_index = (Club *)((NewsObject *)a1)->get_value(7);
+    second_index = (Club *)((NewsObject *)a1)->get_value(8);
+    common_index = (char *)((NewsObject *)a1)->get_value(9);
     if (a2 != 0) {
-        s32 v13 = a1->get_value(0);
-        s32 v11 = a1->get_value(1);
-        s32 v6 = a1->get_value(2);
-        v9 = (Club *)a1->get_value(3);
-        v8 = (Club *)a1->get_value(4);
-        v7 = (char *)a1->get_value(5);
-        s32 v15 = a1->get_value(10);
-        s32 v14 = a1->get_value(11);
-        s16 v16 = a1->get_value(12);
-        format_name_by_indexes(v9, v8, v7, local_138__0, 300, 1, v6);
-        format_name_by_indexes(v5, v4, v3, local_2c8__0, 300, 1, v2);
-        if (v15 > v14) {
+        s32 club_index_2 = ((NewsObject *)a1)->get_value(0);
+        s32 club_index = ((NewsObject *)a1)->get_value(1);
+        s32 person_index_2 = ((NewsObject *)a1)->get_value(2);
+        first_index_2 = (Club *)((NewsObject *)a1)->get_value(3);
+        second_index_2 = (Club *)((NewsObject *)a1)->get_value(4);
+        common_index_2 = (char *)((NewsObject *)a1)->get_value(5);
+        s32 v15 = ((NewsObject *)a1)->get_value(10);
+        s32 other_money_amount = ((NewsObject *)a1)->get_value(11);
+        s16 v16 = ((NewsObject *)a1)->get_value(12);
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, local_138__0, 300, 1, person_index_2);
+        format_name_by_indexes(first_index, second_index, common_index, local_2c8__0, 300, 1, person_index);
+        if (v15 > other_money_amount) {
             Money o_frame(v15);
             format_money_amount(local_19c, 100, ((Cash *)(u8 *)&o_frame)->get_converted_amount(6), 6);
         }
         if (v16 == 22) {
-            if (v15 > v14) {
-                v10 = v11 * 581;
-                v12 = v13 * 581;
-                format_text(text_buffer, g_00a997fc, *(s8 *)((s32)&((Rec581 *)clubs)[v13] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v13] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v11] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v11] + 82), (s32)&((Rec581 *)clubs)[v13] + 56, local_2c8__0, (s32)&((Rec581 *)clubs)[v11] + 56, local_138__0, local_19c);
+            if (v15 > other_money_amount) {
+                club_index_scaled = club_index * 581;
+                club_index_scaled_2 = club_index_2 * 581;
+                format_text(text_buffer, compose_swap_change_news_text_1, *(s8 *)((s32)&((Rec581 *)clubs)[club_index_2] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index_2] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index] + 82), (s32)&((Rec581 *)clubs)[club_index_2] + 56, local_2c8__0, (s32)&((Rec581 *)clubs)[club_index] + 56, local_138__0, local_19c);
             } else {
-                v10 = v11 * 581;
-                v12 = v13 * 581;
-                format_text(text_buffer, g_00a9971c, *(s8 *)((s32)&((Rec581 *)clubs)[v13] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v13] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v11] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v11] + 82), (s32)&((Rec581 *)clubs)[v13] + 56, local_2c8__0, (s32)&((Rec581 *)clubs)[v11] + 56, local_138__0);
+                club_index_scaled = club_index * 581;
+                club_index_scaled_2 = club_index_2 * 581;
+                format_text(text_buffer, compose_swap_change_news_text_2, *(s8 *)((s32)&((Rec581 *)clubs)[club_index_2] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index_2] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index] + 82), (s32)&((Rec581 *)clubs)[club_index_2] + 56, local_2c8__0, (s32)&((Rec581 *)clubs)[club_index] + 56, local_138__0);
             }
         } else {
-            if (v15 > v14) {
-                v10 = v11 * 581;
-                v12 = v13 * 581;
-                format_text(text_buffer, g_00a99608, *(s8 *)((s32)&((Rec581 *)clubs)[v13] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v13] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v11] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v11] + 82), (s32)&((Rec581 *)clubs)[v13] + 56, local_2c8__0, (s32)&((Rec581 *)clubs)[v11] + 56, local_138__0, local_19c);
+            if (v15 > other_money_amount) {
+                club_index_scaled = club_index * 581;
+                club_index_scaled_2 = club_index_2 * 581;
+                format_text(text_buffer, compose_swap_change_news_text_3, *(s8 *)((s32)&((Rec581 *)clubs)[club_index_2] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index_2] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index] + 82), (s32)&((Rec581 *)clubs)[club_index_2] + 56, local_2c8__0, (s32)&((Rec581 *)clubs)[club_index] + 56, local_138__0, local_19c);
             } else {
-                v10 = v11 * 581;
-                v12 = v13 * 581;
-                format_text(text_buffer, g_00a99540, *(s8 *)((s32)&((Rec581 *)clubs)[v13] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v13] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v11] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[v11] + 82), (s32)&((Rec581 *)clubs)[v13] + 56, local_2c8__0, (s32)&((Rec581 *)clubs)[v11] + 56, local_138__0);
+                club_index_scaled = club_index * 581;
+                club_index_scaled_2 = club_index_2 * 581;
+                format_text(text_buffer, compose_swap_change_news_text_4, *(s8 *)((s32)&((Rec581 *)clubs)[club_index_2] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index_2] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index] + 82), *(s8 *)((s32)&((Rec581 *)clubs)[club_index] + 82), (s32)&((Rec581 *)clubs)[club_index_2] + 56, local_2c8__0, (s32)&((Rec581 *)clubs)[club_index] + 56, local_138__0);
             }
         }
         a3->set_text(text_buffer);
-        a3->add_replacement((char *)((s32)&((Rec581 *)clubs)[v13] + 56), 2005, (s32)&((Rec581 *)clubs)[v13]);
-        a3->add_replacement((char *)((s32)&((Rec581 *)clubs)[v11] + 56), 2005, (s32)&((Rec581 *)clubs)[v11]);
-        if (matches_person_identity(&persons[v6], v9, v8, v7, 0) != 0) {
-            a3->add_replacement(local_138__0, 2007, (s32)&persons[v6]);
+        a3->add_replacement((char *)((s32)&((Rec581 *)clubs)[club_index_2] + 56), 2005, (s32)&((Rec581 *)clubs)[club_index_2]);
+        a3->add_replacement((char *)((s32)&((Rec581 *)clubs)[club_index] + 56), 2005, (s32)&((Rec581 *)clubs)[club_index]);
+        if (matches_person_identity(&persons[person_index_2], first_index_2, second_index_2, common_index_2, 0) != 0) {
+            a3->add_replacement(local_138__0, 2007, (s32)&persons[person_index_2]);
         }
-        v1 = (char *)matches_person_identity(&persons[v2], v5, v4, v3, 0);
+        v1 = (char *)matches_person_identity(&persons[person_index], first_index, second_index, common_index, 0);
         if (v1 != 0) {
-            v1 = a3->add_replacement(local_2c8__0, 2007, (s32)&persons[v2]);
+            v1 = a3->add_replacement(local_2c8__0, 2007, (s32)&persons[person_index]);
         }
     } else {
-        format_name_by_indexes(v5, v4, v3, local_2c8__0, 300, 5, v2);
-        format_text(text_buffer, g_00a94fc0, local_2c8__0);
+        format_name_by_indexes(first_index, second_index, common_index, local_2c8__0, 300, 5, person_index);
+        format_text(text_buffer, compose_player_removed_news_text_3, local_2c8__0);
         a3->set_text(text_buffer);
-        v1 = (char *)matches_person_identity(&persons[v2], v5, v4, v3, 0);
+        v1 = (char *)matches_person_identity(&persons[person_index], first_index, second_index, common_index, 0);
         if (v1 != 0) {
-            v1 = a3->add_replacement(local_2c8__0, 2007, (s32)&persons[v2]);
+            v1 = a3->add_replacement(local_2c8__0, 2007, (s32)&persons[person_index]);
         }
     }
     return v1;
@@ -18649,137 +18649,137 @@ char *TransferManager::compose_transfer_collapsed_news(NewsObject *news, s32 ful
             if (reason == 11) {
                 if (loan_flag == 0) {
                     if (seller_id != -1) {
-                        format_text(text_buffer, g_00a9b6bc, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                        format_text(text_buffer, compose_transfer_collapsed_news_text_1, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                     } else {
-                        format_text(text_buffer, g_00a9b608, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                        format_text(text_buffer, compose_transfer_collapsed_news_text_2, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                     }
                 } else {
                     if (seller_id != -1) {
-                        format_text(text_buffer, g_00a9b52c, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                        format_text(text_buffer, compose_transfer_collapsed_news_text_3, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                     } else {
-                        format_text(text_buffer, g_00a9b47c, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                        format_text(text_buffer, compose_transfer_collapsed_news_text_4, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                     }
                 }
             } else {
                 if (reason == 36) {
                     if (seller_id != -1) {
-                        format_text(text_buffer, g_00a9b3bc, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[seller_id].short_name);
+                        format_text(text_buffer, compose_transfer_collapsed_news_text_5, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[seller_id].short_name);
                     } else {
-                        format_text(text_buffer, g_00a9b328, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[other_club_id].short_name, person_name);
+                        format_text(text_buffer, compose_transfer_collapsed_news_text_6, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[other_club_id].short_name, person_name);
                     }
                 } else {
                     if (reason == 23) {
                         if (other_club_id == buyer_id) {
                             if (seller_id != -1) {
-                                format_text(text_buffer, g_00a9b25c, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[seller_id].short_name);
+                                format_text(text_buffer, compose_transfer_collapsed_news_text_7, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[seller_id].short_name);
                             } else {
-                                format_text(text_buffer, g_00a9b1b8, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[other_club_id].short_name, person_name);
+                                format_text(text_buffer, compose_transfer_collapsed_news_text_8, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[other_club_id].short_name, person_name);
                             }
                         } else {
-                            format_text(text_buffer, g_00a9b0f0, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[buyer_id].short_name);
+                            format_text(text_buffer, compose_transfer_collapsed_news_text_9, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[buyer_id].short_name);
                         }
                     } else {
                         if (reason == 24) {
                             if (other_club_id == buyer_id) {
                                 if (seller_id != -1) {
-                                    format_text(text_buffer, g_00a9b020, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[seller_id].short_name);
+                                    format_text(text_buffer, compose_transfer_collapsed_news_text_10, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[seller_id].short_name);
                                 } else {
-                                    format_text(text_buffer, g_00a9af78, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[other_club_id].short_name, person_name);
+                                    format_text(text_buffer, compose_transfer_collapsed_news_text_11, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[other_club_id].short_name, person_name);
                                 }
                             } else {
-                                format_text(text_buffer, g_00a9aeac, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[buyer_id].short_name);
+                                format_text(text_buffer, compose_transfer_collapsed_news_text_12, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name, person_name, clubs[buyer_id].short_name);
                             }
                         } else {
                             if (reason == 19) {
                                 if (seller_id != -1) {
-                                    format_text(text_buffer, g_00a9ade8, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name);
+                                    format_text(text_buffer, compose_transfer_collapsed_news_text_13, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name);
                                 } else {
-                                    format_text(text_buffer, g_00a9ad4c, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
+                                    format_text(text_buffer, compose_transfer_collapsed_news_text_14, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
                                 }
                             } else {
                                 if (reason == 14) {
                                     if (seller_id != -1) {
-                                        format_text(text_buffer, g_00a9ac44, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                        format_text(text_buffer, compose_transfer_collapsed_news_text_15, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                     } else {
-                                        format_text(text_buffer, g_00a9ab68, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                        format_text(text_buffer, compose_transfer_collapsed_news_text_16, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                     }
                                 } else {
                                     if (reason == 20) {
                                         if (seller_id != -1) {
-                                            format_text(text_buffer, g_00a9aa70, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                            format_text(text_buffer, compose_transfer_collapsed_news_text_17, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                         } else {
-                                            format_text(text_buffer, g_00a9a9a4, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                            format_text(text_buffer, compose_transfer_collapsed_news_text_18, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                         }
                                     } else {
                                         if (reason == 21) {
                                             if (seller_id != -1) {
-                                                format_text(text_buffer, g_00a9a8ac, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                                format_text(text_buffer, compose_transfer_collapsed_news_text_19, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                             } else {
-                                                format_text(text_buffer, g_00a9a7e0, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                                format_text(text_buffer, compose_transfer_collapsed_news_text_20, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                             }
                                         } else {
                                             if (reason == 12) {
-                                                format_text(text_buffer, g_00a9a6d8, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                                format_text(text_buffer, compose_transfer_collapsed_news_text_21, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                             } else {
                                                 if (reason == 13) {
                                                     get_nation_adjective(clubs[buyer_id].nation, out, 100, 2);
-                                                    { s32 value_4 = (s32)&clubs[buyer_id]; format_text(text_buffer, g_00a9a5b4, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)(value_4 + 82), *(s8 *)(value_4 + 82), clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, 100, person_name, clubs[seller_id].short_name, value_4 + 56, clubs[other_club_id].short_name, out); }
+                                                    { s32 club = (s32)&clubs[buyer_id]; format_text(text_buffer, compose_transfer_collapsed_news_text_22, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)(club + 82), *(s8 *)(club + 82), clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, 100, 100, person_name, clubs[seller_id].short_name, club + 56, clubs[other_club_id].short_name, out); }
                                                 } else {
                                                     if (reason == 15) {
-                                                        format_text(text_buffer, g_00a9a4d0, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                                        format_text(text_buffer, compose_transfer_collapsed_news_text_23, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                                     } else {
                                                         if (reason == 16) {
-                                                            format_text(text_buffer, g_00a9a3d4, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                                            format_text(text_buffer, compose_transfer_collapsed_news_text_24, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                                         } else {
                                                             if (reason == 17) {
                                                                 if (seller_id != -1) {
-                                                                    format_text(text_buffer, g_00a9a2e4, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                                                    format_text(text_buffer, compose_transfer_collapsed_news_text_25, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                                                 } else {
-                                                                    format_text(text_buffer, g_00a9a220, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
+                                                                    format_text(text_buffer, compose_transfer_collapsed_news_text_26, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[other_club_id].short_name_gender, clubs[other_club_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[other_club_id].short_name);
                                                                 }
                                                             } else {
                                                                 if (reason == 3) {
                                                                     if (seller_id != -1) {
-                                                                        format_text(text_buffer, g_00a9a138, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
+                                                                        format_text(text_buffer, compose_transfer_collapsed_news_text_27, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
                                                                         goto go_on;
                                                                     }
                                                                 } else {
                                                                     if (reason == 4) {
                                                                         if (seller_id != -1) {
-                                                                            format_text(text_buffer, g_00a9a028, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
+                                                                            format_text(text_buffer, compose_transfer_collapsed_news_text_28, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
                                                                         } else {
-                                                                            format_text(text_buffer, g_00a99f44, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
+                                                                            format_text(text_buffer, compose_transfer_collapsed_news_text_29, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
                                                                         }
                                                                         goto go_on;
                                                                     }
                                                                     if (reason == 34) {
                                                                         if (seller_id != -1) {
-                                                                            format_text(text_buffer, g_00a99e54, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
+                                                                            format_text(text_buffer, compose_transfer_collapsed_news_text_30, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
                                                                         } else {
-                                                                            format_text(text_buffer, g_00a99d8c, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
+                                                                            format_text(text_buffer, compose_transfer_collapsed_news_text_31, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
                                                                         }
                                                                         goto go_on;
                                                                     }
                                                                     if (reason == 5) {
                                                                         if (seller_id != -1) {
-                                                                            format_text(text_buffer, g_00a99c7c, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[seller_id].short_name);
+                                                                            format_text(text_buffer, compose_transfer_collapsed_news_text_32, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[seller_id].short_name);
                                                                             goto go_on;
                                                                         }
                                                                     } else {
                                                                         if (reason == 35) {
                                                                             if (seller_id != -1) {
-                                                                                format_text(text_buffer, g_00a99b88, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[seller_id].short_name);
+                                                                                format_text(text_buffer, compose_transfer_collapsed_news_text_33, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, clubs[seller_id].short_name);
                                                                                 goto go_on;
                                                                             }
                                                                         } else {
                                                                             if (seller_id != -1) {
-                                                                                format_text(text_buffer, g_00a99ae8, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name);
+                                                                                format_text(text_buffer, compose_transfer_collapsed_news_text_34, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name);
                                                                                 goto go_on;
                                                                             }
                                                                         }
                                                                     }
                                                                 }
-                                                                format_text(text_buffer, g_00a99a70, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
+                                                                format_text(text_buffer, compose_transfer_collapsed_news_text_35, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].short_name);
                                                             }
                                                         }
                                                     }
@@ -18810,20 +18810,20 @@ char *TransferManager::compose_transfer_collapsed_news(NewsObject *news, s32 ful
             format_name_by_indexes(first_club, second_club, name_index, short_person_name, 300, 5, person_id);
             if (loan_flag == 0) {
                 if (buyer_id % 3 == person_id % 4) {
-                    format_text(text_buffer, g_00a99a40, 100, short_person_name);
+                    format_text(text_buffer, compose_transfer_collapsed_news_text_36, 100, short_person_name);
                 } else {
                     if (buyer_id % 4 == person_id % 2) {
-                        format_text(text_buffer, g_00a99a08, 100, short_person_name);
+                        format_text(text_buffer, compose_transfer_collapsed_news_text_37, 100, short_person_name);
                     } else {
                         if (buyer_id % 3 == person_id % 2) {
-                            format_text(text_buffer, g_00a999d8, short_person_name);
+                            format_text(text_buffer, compose_transfer_collapsed_news_text_38, short_person_name);
                         } else {
-                            format_text(text_buffer, g_00a99980, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
+                            format_text(text_buffer, compose_transfer_collapsed_news_text_39, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
                         }
                     }
                 }
             } else {
-                format_text(text_buffer, g_00a99928, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
+                format_text(text_buffer, compose_transfer_collapsed_news_text_40, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
             }
             comp_text->set_text(text_buffer);
             if (matches_person_identity(&persons[person_id], first_club, second_club, name_index, 0) != 0) {
@@ -19003,72 +19003,72 @@ void TransferManager::compose_release_news(NewsObject *a1, s32 a2, CompText *a3)
     char local_200__0[500];
     char local_3f4__0[500];
     char local_428[52];
-    char *v5;
-    Club *v6;
-    Club *v7;
-    char *v10;
-    Club *v11;
-    Club *v12;
-    s32 v1 = a1->get_value(0);
-    v7 = (Club *)a1->get_value(1);
-    v6 = (Club *)a1->get_value(2);
-    v5 = (char *)a1->get_value(3);
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s32 person_index = a1->get_value(0);
+    first_index_2 = (Club *)a1->get_value(1);
+    second_index_2 = (Club *)a1->get_value(2);
+    common_index_2 = (char *)a1->get_value(3);
     if (a2 != 0) {
         s8 v15 = a1->get_value(12);
         if (v15 == 0) {
-            s32 v4 = a1->get_value(4);
-            s32 v16 = a1->get_value(5);
-            format_person_name(&persons[v1], local_3f4__0, 500, 1);
-            format_text(text_buffer, g_00a9bad0, clubs[v16].short_name_gender, clubs[v16].short_name_gender, clubs[v4].short_name_gender, clubs[v4].short_name_gender, local_3f4__0, clubs[v16].short_name, clubs[v4].short_name);
+            s32 club_index_3 = a1->get_value(4);
+            s32 club_index_5 = a1->get_value(5);
+            format_person_name(&persons[person_index], local_3f4__0, 500, 1);
+            format_text(text_buffer, compose_release_news_text_1, clubs[club_index_5].short_name_gender, clubs[club_index_5].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, local_3f4__0, clubs[club_index_5].short_name, clubs[club_index_3].short_name);
             a3->set_text(text_buffer);
-            if (matches_person_identity(&persons[v1], v7, v6, v5, 0) != 0) {
-                a3->add_replacement(local_3f4__0, 2007, (s32)&persons[v1]);
+            if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index_2, 0) != 0) {
+                a3->add_replacement(local_3f4__0, 2007, (s32)&persons[person_index]);
             }
-            a3->add_replacement(clubs[v16].short_name, 2005, (s32)&clubs[v16]);
-            a3->add_replacement(clubs[v4].short_name, 2005, (s32)&clubs[v4]);
+            a3->add_replacement(clubs[club_index_5].short_name, 2005, (s32)&clubs[club_index_5]);
+            a3->add_replacement(clubs[club_index_3].short_name, 2005, (s32)&clubs[club_index_3]);
         } else if (v15 == 1) {
-            s32 v3 = a1->get_value(4);
-            s32 v8 = a1->get_value(5);
-            s32 v14 = a1->get_value(6);
+            s32 club_index_2 = a1->get_value(4);
+            s32 club_index_4 = a1->get_value(5);
+            s32 money_limit = a1->get_value(6);
             s32 v13 = a1->get_value(7);
-            s32 v9 = a1->get_value(8);
-            v12 = (Club *)a1->get_value(9);
-            v11 = (Club *)a1->get_value(10);
-            v10 = (char *)a1->get_value(11);
-            format_person_name(&persons[v1], local_3f4__0, 500, 1);
-            format_person_name(&persons[v9], local_200__0, 500, 1);
-            if (v13 > v14) {
+            s32 person_index_2 = a1->get_value(8);
+            first_index = (Club *)a1->get_value(9);
+            second_index = (Club *)a1->get_value(10);
+            common_index = (char *)a1->get_value(11);
+            format_person_name(&persons[person_index], local_3f4__0, 500, 1);
+            format_person_name(&persons[person_index_2], local_200__0, 500, 1);
+            if (v13 > money_limit) {
                 Money o_frame(v13);
                 format_money_amount(local_428, 50, ((Cash *)(u8 *)&o_frame)->get_converted_amount(6), 6);
-                format_text(text_buffer, g_00a9b964, clubs[v8].short_name_gender, clubs[v8].short_name_gender, clubs[v8].short_name_gender, clubs[v8].short_name_gender, clubs[v3].short_name_gender, clubs[v3].short_name_gender, local_3f4__0, clubs[v8].short_name, clubs[v8].short_name, clubs[v3].short_name, local_200__0, local_428);
+                format_text(text_buffer, compose_release_news_text_2, clubs[club_index_4].short_name_gender, clubs[club_index_4].short_name_gender, clubs[club_index_4].short_name_gender, clubs[club_index_4].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, local_3f4__0, clubs[club_index_4].short_name, clubs[club_index_4].short_name, clubs[club_index_2].short_name, local_200__0, local_428);
             } else {
-                format_text(text_buffer, g_00a9b844, clubs[v8].short_name_gender, clubs[v8].short_name_gender, clubs[v8].short_name_gender, clubs[v8].short_name_gender, clubs[v3].short_name_gender, clubs[v3].short_name_gender, local_3f4__0, clubs[v8].short_name, clubs[v8].short_name, clubs[v3].short_name, local_200__0);
+                format_text(text_buffer, compose_release_news_text_3, clubs[club_index_4].short_name_gender, clubs[club_index_4].short_name_gender, clubs[club_index_4].short_name_gender, clubs[club_index_4].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, local_3f4__0, clubs[club_index_4].short_name, clubs[club_index_4].short_name, clubs[club_index_2].short_name, local_200__0);
             }
             a3->set_text(text_buffer);
-            if (matches_person_identity(&persons[v1], v7, v6, v5, 0) != 0) {
-                a3->add_replacement(local_3f4__0, 2007, (s32)&persons[v1]);
+            if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index_2, 0) != 0) {
+                a3->add_replacement(local_3f4__0, 2007, (s32)&persons[person_index]);
             }
-            if (matches_person_identity(&persons[v9], v12, v11, v10, 0) != 0) {
-                a3->add_replacement(local_200__0, 2007, (s32)&persons[v9]);
+            if (matches_person_identity(&persons[person_index_2], first_index, second_index, common_index, 0) != 0) {
+                a3->add_replacement(local_200__0, 2007, (s32)&persons[person_index_2]);
             }
-            a3->add_replacement(clubs[v8].short_name, 2005, (s32)&clubs[v8]);
-            a3->add_replacement(clubs[v3].short_name, 2005, (s32)&clubs[v3]);
+            a3->add_replacement(clubs[club_index_4].short_name, 2005, (s32)&clubs[club_index_4]);
+            a3->add_replacement(clubs[club_index_2].short_name, 2005, (s32)&clubs[club_index_2]);
         } else {
-            s32 v2 = a1->get_value(5);
-            format_person_name(&persons[v1], local_3f4__0, 500, 1);
-            format_text(text_buffer, g_00a9b7d0, clubs[v2].short_name_gender, clubs[v2].short_name_gender, local_3f4__0, clubs[v2].short_name);
+            s32 club_index = a1->get_value(5);
+            format_person_name(&persons[person_index], local_3f4__0, 500, 1);
+            format_text(text_buffer, compose_release_news_text_4, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, local_3f4__0, clubs[club_index].short_name);
             a3->set_text(text_buffer);
-            if (matches_person_identity(&persons[v1], v7, v6, v5, 0) != 0) {
-                a3->add_replacement(local_3f4__0, 2007, (s32)&persons[v1]);
+            if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index_2, 0) != 0) {
+                a3->add_replacement(local_3f4__0, 2007, (s32)&persons[person_index]);
             }
-            a3->add_replacement(clubs[v2].short_name, 2005, (s32)&clubs[v2]);
+            a3->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
         }
     } else {
-        format_name_by_indexes(v7, v6, v5, local_3f4__0, 500, 5, v1);
-        format_text(text_buffer, g_00a9b79c, local_3f4__0);
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, local_3f4__0, 500, 5, person_index);
+        format_text(text_buffer, compose_release_news_text_5, local_3f4__0);
         a3->set_text(text_buffer);
-        if (matches_person_identity(&persons[v1], v7, v6, v5, 0) != 0) {
-            a3->add_replacement(local_3f4__0, 2007, (s32)&persons[v1]);
+        if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index_2, 0) != 0) {
+            a3->add_replacement(local_3f4__0, 2007, (s32)&persons[person_index]);
         }
     }
 }
@@ -19182,55 +19182,55 @@ void TransferManager::compose_agreed_date_news(NewsObject *a1, s32 a2, CompText 
         char text_678[300];
         u8 unused_7a4[12];
     } frame;
-    char *v3;
-    Club *v4;
-    Club *v5;
-    Person *v10;
-    char *v12;
-    char *v15;
-    Club *v16;
-    Club *v17;
-    s32 v19;
-    Date *v23;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    Person *listed_person;
+    char *text;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s32 club_index_scaled_2;
+    Date *o_frame;
     char *v28;
-    Club *v29;
-    Club *v30;
-    s8 v31 = 13;
+    Club *listed_club_index;
+    Club *listed_club_index_2;
+    s8 index_2 = 13;
     if (a2 != 0) {
         frame.part_1c8 = *(s8 *)empty_text;
         memset((s32 *)frame.text_1c9, 0, 399);
-        s32 v14 = a1->get_value(0);
-        v17 = (Club *)a1->get_value(1);
-        v16 = (Club *)a1->get_value(2);
-        v15 = (char *)a1->get_value(3);
-        s32 v20 = a1->get_value(4);
-        s32 v18 = a1->get_value(5);
-        float v21 = (double)a1->get_value(6);
-        float v22 = (double)a1->get_value(8);
+        s32 person_index_2 = a1->get_value(0);
+        first_index = (Club *)a1->get_value(1);
+        second_index = (Club *)a1->get_value(2);
+        common_index = (char *)a1->get_value(3);
+        s32 club_index_3 = a1->get_value(4);
+        s32 club_index_2 = a1->get_value(5);
+        float money_amount = (double)a1->get_value(6);
+        float other_money_amount = (double)a1->get_value(8);
         s32 local_100008 = a1->get_value(10);
         s16 v24 = a1->get_value(11);
         s8 v9 = a1->get_value(12);
         if (v9 != 0) {
-            s8 v27 = 0;
+            s8 index = 0;
             s8 v25 = v9;
             while (1) {
                 s8 v33 = v25;
                 if (v25 >= 3) {
                     v33 = 3;
                 }
-                if (v27 < v33) {
-                    s32 v26 = a1->get_value(v31);
-                    frame.list_10[v27] = (s32)&persons[v26];
-                    v30 = (Club *)a1->get_value((s8)(v31 + 1));
-                    frame.list_1c[v27] = (s32)v30;
-                    v29 = (Club *)a1->get_value((s8)(v31 + 2));
-                    frame.list_4[v27] = (s32)v29;
-                    s8 v32 = v31 + 4;
-                    v28 = (char *)a1->get_value((s8)(v31 + 3));
-                    frame.list_28[v27] = (s32)v28;
-                    format_name_by_indexes(v30, v29, v28, (char *)((u32)frame.text_420 + v27 * 300), 300, 1, v26);
-                    v27++;
-                    v31 = v32;
+                if (index < v33) {
+                    s32 person_index_3 = a1->get_value(index_2);
+                    frame.list_10[index] = (s32)&persons[person_index_3];
+                    listed_club_index_2 = (Club *)a1->get_value((s8)(index_2 + 1));
+                    frame.list_1c[index] = (s32)listed_club_index_2;
+                    listed_club_index = (Club *)a1->get_value((s8)(index_2 + 2));
+                    frame.list_4[index] = (s32)listed_club_index;
+                    s8 v32 = index_2 + 4;
+                    v28 = (char *)a1->get_value((s8)(index_2 + 3));
+                    frame.list_28[index] = (s32)v28;
+                    format_name_by_indexes(listed_club_index_2, listed_club_index, v28, (char *)((u32)frame.text_420 + index * 300), 300, 1, person_index_3);
+                    index++;
+                    index_2 = v32;
                     v25 = v9;
                 } else {
                     break;
@@ -19247,81 +19247,81 @@ void TransferManager::compose_agreed_date_news(NewsObject *a1, s32 a2, CompText 
                 format_text((char *)&frame.part_1c8, player_number_format, frame.text_68);
             }
         }
-        format_name_by_indexes(v17, v16, v15, frame.text_9c, 300, 1, v14);
+        format_name_by_indexes(first_index, second_index, common_index, frame.text_9c, 300, 1, person_index_2);
         {
             Date o_frame_0(local_100008, v24);
-            v23 = &o_frame_0;
-            v23->format_long_weekday_date(frame.text_358, 200, 255);
-            if (v22 > v21) {
-                *(s32 *)&o_frame_0 = (s32)v22;
+            o_frame = &o_frame_0;
+            o_frame->format_long_weekday_date(frame.text_358, 200, 255);
+            if (other_money_amount > money_amount) {
+                *(s32 *)&o_frame_0 = (s32)other_money_amount;
                 format_money_amount(frame.text_34, 50, ((Cash *)&o_frame_0)->get_converted_amount(6), 6);
                 if (v9 == 0) {
-                    format_text(text_buffer, g_00a9c0c0, 100, clubs[v20].short_name_gender, clubs[v20].short_name_gender, clubs[v18].short_name_gender, clubs[v18].short_name_gender, frame.text_9c, clubs[v20].short_name, clubs[v18].short_name, frame.text_34);
+                    format_text(text_buffer, compose_agreed_date_news_text_1, 100, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.text_9c, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_34);
                 } else {
-                    format_text(text_buffer, g_00a9bfc4, 100, clubs[v20].short_name_gender, clubs[v20].short_name_gender, clubs[v18].short_name_gender, clubs[v18].short_name_gender, frame.text_9c, clubs[v20].short_name, clubs[v18].short_name, frame.text_34, &frame.part_1c8);
+                    format_text(text_buffer, compose_agreed_date_news_text_2, 100, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.text_9c, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_34, &frame.part_1c8);
                 }
             } else {
-                Money o_frame_18((s32)v21);
+                Money o_frame_18((s32)money_amount);
                 format_money_amount(frame.text_34, 50, ((Cash *)&o_frame_18)->get_converted_amount(6), 6);
                 if (v9 == 0) {
-                    if (v21 > 0.0) {
-                        format_text(text_buffer, g_00a9bf10, 100, clubs[v20].short_name_gender, clubs[v20].short_name_gender, clubs[v18].short_name_gender, clubs[v18].short_name_gender, frame.text_9c, clubs[v20].short_name, clubs[v18].short_name, frame.text_34);
+                    if (money_amount > 0.0) {
+                        format_text(text_buffer, compose_agreed_date_news_text_3, 100, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.text_9c, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_34);
                     } else {
-                        if (v18 != -1) {
-                            format_text(text_buffer, g_00a9be7c, 100, clubs[v20].short_name_gender, clubs[v20].short_name_gender, clubs[v18].short_name_gender, clubs[v18].short_name_gender, frame.text_9c, clubs[v20].short_name, clubs[v18].short_name);
+                        if (club_index_2 != -1) {
+                            format_text(text_buffer, compose_agreed_date_news_text_4, 100, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.text_9c, clubs[club_index_3].short_name, clubs[club_index_2].short_name);
                         } else {
-                            format_text(text_buffer, g_00a9be10, 100, clubs[v20].short_name_gender, clubs[v20].short_name_gender, frame.text_9c, clubs[v20].short_name);
+                            format_text(text_buffer, compose_agreed_date_news_text_5, 100, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_9c, clubs[club_index_3].short_name);
                         }
                     }
                 } else {
-                    if (v21 > 0.0) {
-                        format_text(text_buffer, g_00a9bd20, 100, clubs[v20].short_name_gender, clubs[v20].short_name_gender, clubs[v18].short_name_gender, clubs[v18].short_name_gender, frame.text_9c, clubs[v20].short_name, clubs[v18].short_name, frame.text_34, &frame.part_1c8);
+                    if (money_amount > 0.0) {
+                        format_text(text_buffer, compose_agreed_date_news_text_6, 100, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.text_9c, clubs[club_index_3].short_name, clubs[club_index_2].short_name, frame.text_34, &frame.part_1c8);
                     } else {
-                        format_text(text_buffer, g_00a9bc3c, 100, clubs[v20].short_name_gender, clubs[v20].short_name_gender, clubs[v18].short_name_gender, clubs[v18].short_name_gender, frame.text_9c, clubs[v20].short_name, clubs[v18].short_name, &frame.part_1c8);
+                        format_text(text_buffer, compose_agreed_date_news_text_7, 100, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.text_9c, clubs[club_index_3].short_name, clubs[club_index_2].short_name, &frame.part_1c8);
                     }
                 }
             }
-            v19 = v20 * 581;
+            club_index_scaled_2 = club_index_3 * 581;
         }
         a3->set_text(text_buffer);
-        format_text(text_buffer, g_00a9bbec, 100, frame.text_358);
+        format_text(text_buffer, compose_agreed_date_news_text_8, 100, frame.text_358);
         a3->append_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[v19], 2005, v19 + (s32)clubs);
-        if (v18 != -1) {
-            a3->add_replacement(clubs[v18].short_name, 2005, (s32)&clubs[v18]);
+        a3->add_replacement(&clubs->short_name[club_index_scaled_2], 2005, club_index_scaled_2 + (s32)clubs);
+        if (club_index_2 != -1) {
+            a3->add_replacement(clubs[club_index_2].short_name, 2005, (s32)&clubs[club_index_2]);
         }
-        s32 v13 = v14 * 110;
-        if (matches_person_identity((Person *)(v13 + (s32)persons), v17, v16, v15, 0) != 0) {
-            a3->add_replacement(frame.text_9c, 2007, v13 + (s32)persons);
+        s32 person_index_scaled_2 = person_index_2 * 110;
+        if (matches_person_identity((Person *)(person_index_scaled_2 + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+            a3->add_replacement(frame.text_9c, 2007, person_index_scaled_2 + (s32)persons);
         }
         if (v9 != 0 && v9 <= 3 && v9 > 0) {
             s32 v8 = v9;
-            s32 v11 = 0;
-            v12 = frame.text_420;
+            s32 list_offset = 0;
+            text = frame.text_420;
             do {
-                v10 = (Person *)*(s32 *)((u32)frame.list_10 + v11);
-                if (matches_person_identity(v10, (Club *)*(s32 *)((u32)frame.list_1c + v11), (Club *)*(s32 *)((u32)frame.list_4 + v11), (char *)*(s32 *)((u32)frame.list_28 + v11), 0) != 0) {
-                    a3->add_replacement(v12, 2007, (s32)v10);
+                listed_person = (Person *)*(s32 *)((u32)frame.list_10 + list_offset);
+                if (matches_person_identity(listed_person, (Club *)*(s32 *)((u32)frame.list_1c + list_offset), (Club *)*(s32 *)((u32)frame.list_4 + list_offset), (char *)*(s32 *)((u32)frame.list_28 + list_offset), 0) != 0) {
+                    a3->add_replacement(text, 2007, (s32)listed_person);
                 }
-                v11 += 4;
-                v12 += 300;
+                list_offset += 4;
+                text += 300;
                 v8--;
             } while (v8 != 0);
         }
     } else {
-        s32 v2 = a1->get_value(0);
-        v5 = (Club *)a1->get_value(1);
-        v4 = (Club *)a1->get_value(2);
-        v3 = (char *)a1->get_value(3);
-        s32 v7 = a1->get_value(4);
-        format_name_by_indexes(v5, v4, v3, frame.text_9c, 300, 5, v2);
-        s32 v6 = v7 * 581;
-        format_text(text_buffer, g_00a9bb9c, *(s8 *)(v6 + (s32)clubs + 82), *(s8 *)(v6 + (s32)clubs + 82), &clubs->short_name[v6], frame.text_9c);
+        s32 person_index = a1->get_value(0);
+        first_index_2 = (Club *)a1->get_value(1);
+        second_index_2 = (Club *)a1->get_value(2);
+        common_index_2 = (char *)a1->get_value(3);
+        s32 club_index = a1->get_value(4);
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, frame.text_9c, 300, 5, person_index);
+        s32 club_index_scaled = club_index * 581;
+        format_text(text_buffer, compose_agreed_date_news_text_9, *(s8 *)(club_index_scaled + (s32)clubs + 82), *(s8 *)(club_index_scaled + (s32)clubs + 82), &clubs->short_name[club_index_scaled], frame.text_9c);
         a3->set_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[v6], 2005, v6 + (s32)clubs);
-        s32 v1 = v2 * 110;
-        if (matches_person_identity((Person *)(v1 + (s32)persons), v5, v4, v3, 0) != 0) {
-            a3->add_replacement(frame.text_9c, 2007, v1 + (s32)persons);
+        a3->add_replacement(&clubs->short_name[club_index_scaled], 2005, club_index_scaled + (s32)clubs);
+        s32 person_index_scaled = person_index * 110;
+        if (matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index_2, second_index_2, common_index_2, 0) != 0) {
+            a3->add_replacement(frame.text_9c, 2007, person_index_scaled + (s32)persons);
         }
     }
 }
@@ -19380,8 +19380,8 @@ void TransferManager::compose_work_permit_news(NewsObject2 *news, s32 full_text,
     s32 buyer_id;
     s32 person_id;
     char *name_gender;
-    Club *value_2;
-    Club *value_3;
+    Club *second_index;
+    Club *first_index;
     s32 seller_id;
     s8 state;
     Block158 *offer_slot;
@@ -19389,8 +19389,8 @@ void TransferManager::compose_work_permit_news(NewsObject2 *news, s32 full_text,
     s32 nation_id;
     s32 offer_serial;
     person_id = ((NewsObject *)news)->get_value(0);
-    value_3 = (Club *)((NewsObject *)news)->get_value(1);
-    value_2 = (Club *)((NewsObject *)news)->get_value(2);
+    first_index = (Club *)((NewsObject *)news)->get_value(1);
+    second_index = (Club *)((NewsObject *)news)->get_value(2);
     name_gender = (char *)((NewsObject *)news)->get_value(3);
     buyer_id = ((NewsObject *)news)->get_value(4);
     state = ((NewsObject *)news)->get_value(10);
@@ -19417,27 +19417,27 @@ void TransferManager::compose_work_permit_news(NewsObject2 *news, s32 full_text,
         nation_id = ((NewsObject *)news)->get_value(9);
         {
             char person_name[300];
-            format_name_by_indexes(value_3, value_2, name_gender, person_name, 300, 1, person_id);
+            format_name_by_indexes(first_index, second_index, name_gender, person_name, 300, 1, person_id);
             if (seller_id != -1) {
                 {
                     char nation_name[100];
                     get_nation_adjective(&nations[nation_id], nation_name, 100, 10);
-                    format_text(text_buffer, g_00a9c2e0, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, 100, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, nation_name);
+                    format_text(text_buffer, compose_work_permit_news_text_1, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, 100, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, nation_name);
                 }
             } else {
                 {
                     char out[100];
                     get_nation_adjective(&nations[nation_id], out, 100, 10);
-                    format_text(text_buffer, g_00a9c218, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, 100, person_name, clubs[buyer_id].short_name, out);
+                    format_text(text_buffer, compose_work_permit_news_text_2, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, 100, person_name, clubs[buyer_id].short_name, out);
                 }
             }
             comp_text->set_text(text_buffer);
             if ((s8)state == 0) {
-                format_text(text_buffer, g_00a9c1dc, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name);
+                format_text(text_buffer, compose_work_permit_news_text_3, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name);
             } else if ((s8)state == 3) {
-                format_text(text_buffer, g_00a9c1dc, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name);
+                format_text(text_buffer, compose_work_permit_news_text_3, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name);
             }
-            if (matches_person_identity(&persons[person_id], value_3, value_2, name_gender, 0) != 0) {
+            if (matches_person_identity(&persons[person_id], first_index, second_index, name_gender, 0) != 0) {
                 comp_text->add_replacement(person_name, 2007, (s32)&persons[person_id]);
             }
         }
@@ -19449,10 +19449,10 @@ void TransferManager::compose_work_permit_news(NewsObject2 *news, s32 full_text,
     } else {
         {
             char short_person_name[300];
-            format_name_by_indexes(value_3, value_2, name_gender, short_person_name, 300, 5, person_id);
-            format_text(text_buffer, g_00a9c180, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
+            format_name_by_indexes(first_index, second_index, name_gender, short_person_name, 300, 5, person_id);
+            format_text(text_buffer, compose_work_permit_news_text_4, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, short_person_name, clubs[buyer_id].short_name);
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[person_id], value_3, value_2, name_gender, 0) != 0) {
+            if (matches_person_identity(&persons[person_id], first_index, second_index, name_gender, 0) != 0) {
                 comp_text->add_replacement(short_person_name, 2007, (s32)&persons[person_id]);
             }
         }
@@ -19480,8 +19480,8 @@ void TransferManager::post_loan_offer_news(TransferOffer *offer, StaffContracts 
         ((NewsObject *)&news)->set_value(2, person->second_name->id);
         ((NewsObject *)&news)->set_value(3, person->common_name->id);
         ((NewsObject *)&news)->set_value(4, (s32)offer->buying_club_id);
-        Club *person_club = (Club *)(s32)club_unless_5(person);
-        ((NewsObject *)&news)->set_value(5, person_club->id);
+        s32 person_club = (s32)club_unless_5(person);
+        ((NewsObject *)&news)->set_value(5, *(s32 *)person_club);
         ((NewsObject *)&news)->set_value(6, (s32)offer->offer_id);
         ((NewsObject *)&news)->set_value(7, (s32)offer->field_24);
         ((NewsObject *)&news)->set_value(8, loan_terms->wage);
@@ -19524,136 +19524,136 @@ char *TransferManager::compose_loan_offer_news(NewsObject2 *a1, s32 a2, CompText
         u8 unused_25c[12];
     } frame;
     char *v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 v5;
-    char *v6;
-    Club *v7;
-    Club *v8;
-    s32 v9;
-    s32 v10;
-    char *v11;
-    Club *v12;
-    Club *v13;
-    s32 v14;
-    s32 v15;
-    s32 v16;
-    s32 v17;
+    s32 person_index_scaled;
+    s32 person_index;
+    s32 person_index_scaled_2;
+    s32 person_index_2;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    s32 club_index_scaled;
+    s32 club_index;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    s32 club_index_scaled_2;
+    s32 club_index_2;
+    s32 club_index_scaled_3;
+    s32 club_index_3;
     s8 v18;
-    s8 v19;
-    TransferOffer *v20;
+    s8 status_2;
+    TransferOffer *offer_record;
     TransferOffer **v21;
-    s32 v22;
-    TransferManager *v23;
+    s32 offer_index;
+    TransferManager *all_transfers_2;
     s32 v24;
     s32 v25;
-    Row475202 *v26;
-    Row475202 *v27;
+    s32 v26;
+    s32 v27;
     s32 v28;
-    Date *v29;
+    Date *o_frame;
     s16 v30;
     s16 v31;
-    Person *v32;
+    Person *person_id;
     v18 = ((NewsObject *)a1)->get_value(9);
     if (v18 == 0) {
-        v22 = ((NewsObject *)a1)->get_value(6);
-        v32 = (Person *)((NewsObject *)a1)->get_value(7);
-        v23 = all_transfers;
-        v21 = (TransferOffer **)v23->offer_records;
-        if (v22 < v23->offer_total) {
-            v21 = &v21[v22];
+        offer_index = ((NewsObject *)a1)->get_value(6);
+        person_id = (Person *)((NewsObject *)a1)->get_value(7);
+        all_transfers_2 = all_transfers;
+        v21 = (TransferOffer **)all_transfers_2->offer_records;
+        if (offer_index < all_transfers_2->offer_total) {
+            v21 = &v21[offer_index];
         }
-        v20 = *v21;
-        if (v20 != 0 && v20->field_24 == v32) {
-            v19 = v20->status;
-            if (v19 != 0) {
-                news_manager->set_news_value((Person *)page_managers[current_page].field_0, a1->news_id, 9, v19, a1);
-                v18 = v19;
+        offer_record = *v21;
+        if (offer_record != 0 && offer_record->field_24 == person_id) {
+            status_2 = offer_record->status;
+            if (status_2 != 0) {
+                news_manager->set_news_value((Person *)page_managers[current_page].field_0, a1->news_id, 9, status_2, a1);
+                v18 = status_2;
             }
         }
     }
     if (a2 != 0) {
-        v5 = ((NewsObject *)a1)->get_value(0);
-        v13 = (Club *)((NewsObject *)a1)->get_value(1);
-        v12 = (Club *)((NewsObject *)a1)->get_value(2);
-        v11 = (char *)((NewsObject *)a1)->get_value(3);
-        v17 = ((NewsObject *)a1)->get_value(4);
-        v15 = ((NewsObject *)a1)->get_value(5);
+        person_index_2 = ((NewsObject *)a1)->get_value(0);
+        first_index = (Club *)((NewsObject *)a1)->get_value(1);
+        second_index = (Club *)((NewsObject *)a1)->get_value(2);
+        common_index = (char *)((NewsObject *)a1)->get_value(3);
+        club_index_3 = ((NewsObject *)a1)->get_value(4);
+        club_index_2 = ((NewsObject *)a1)->get_value(5);
         v25 = ((NewsObject *)a1)->get_value(8);
         v31 = ((NewsObject *)a1)->get_value(10);
         v30 = ((NewsObject *)a1)->get_value(11);
         v24 = ((NewsObject *)a1)->get_value(12);
-        v14 = v15 * 581;
+        club_index_scaled_2 = club_index_2 * 581;
         v26 = page_managers[current_page].field_0;
-        v27 = (Row475202 *)*(s32 *)(v14 + (s32)clubs + 207);
+        v27 = *(s32 *)(club_index_scaled_2 + (s32)clubs + 207);
         if (v27 != 0 && v27 == v26) {
             v28 = 0;
         } else {
             v28 = 1;
         }
-        format_name_by_indexes(v13, v12, v11, frame.text_4, 300, 1, v5);
+        format_name_by_indexes(first_index, second_index, common_index, frame.text_4, 300, 1, person_index_2);
         Search o_frame_8;
         *(s32 *)((u8 *)&o_frame_8 + 12) = v25;
         ((StaffContracts *)&o_frame_8)->format_wage(frame.text_130, 2, 2);
         {
             Date o_frame_0(v31, v30);
-            v29 = (Date *)(u32)&o_frame_0;
-            v29->format_long_weekday_date(frame.text_194, 200, 255);
+            o_frame = (Date *)(u32)&o_frame_0;
+            o_frame->format_long_weekday_date(frame.text_194, 200, 255);
         }
         if (v28 != 0) {
-            format_text(text_buffer, g_00a9c550, clubs[v17].short_name_gender, clubs[v17].short_name_gender, *(s8 *)(v14 + (s32)clubs + 82), *(s8 *)(v14 + (s32)clubs + 82), 100, clubs[v17].short_name, &clubs->short_name[v14], frame.text_4, frame.text_194);
+            format_text(text_buffer, compose_loan_offer_news_text_1, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)(club_index_scaled_2 + (s32)clubs + 82), *(s8 *)(club_index_scaled_2 + (s32)clubs + 82), 100, clubs[club_index_3].short_name, &clubs->short_name[club_index_scaled_2], frame.text_4, frame.text_194);
         } else {
-            format_text(text_buffer, g_00a9c4c0, clubs[v17].short_name_gender, clubs[v17].short_name_gender, 100, clubs[v17].short_name, frame.text_4, frame.text_194);
+            format_text(text_buffer, compose_loan_offer_news_text_2, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, 100, clubs[club_index_3].short_name, frame.text_4, frame.text_194);
         }
-        v16 = v17 * 581;
+        club_index_scaled_3 = club_index_3 * 581;
         a3->set_text(text_buffer);
         if (v27 == v26 && v25 > 0) {
             if (v25 == v24) {
-                format_text(text_buffer, g_00a9c484);
+                format_text(text_buffer, compose_loan_offer_news_text_3);
             } else {
-                format_text(text_buffer, g_00a9c42c, frame.text_130);
+                format_text(text_buffer, compose_loan_offer_news_text_4, frame.text_130);
             }
             a3->append_text(text_buffer);
         }
         if (v18 != 15 && v18 != 8) {
             if (v18 == 2) {
-                format_text(text_buffer, g_00a8f620, *(s8 *)(v14 + (s32)clubs + 82), *(s8 *)(v14 + (s32)clubs + 82), &clubs->short_name[v14]);
+                format_text(text_buffer, compose_offer_news_text_55, *(s8 *)(club_index_scaled_2 + (s32)clubs + 82), *(s8 *)(club_index_scaled_2 + (s32)clubs + 82), &clubs->short_name[club_index_scaled_2]);
             } else if (v18 == 1) {
-                format_text(text_buffer, g_00a8f6a0, *(s8 *)(v14 + (s32)clubs + 55), *(s8 *)(v14 + (s32)clubs + 55), &clubs->name[v14]);
+                format_text(text_buffer, compose_offer_news_text_53, *(s8 *)(club_index_scaled_2 + (s32)clubs + 55), *(s8 *)(club_index_scaled_2 + (s32)clubs + 55), &clubs->name[club_index_scaled_2]);
             } else {
                 text_buffer[0] = 0;
                 goto go_on_2;
             }
         } else {
-            format_text(text_buffer, g_00a8f660, *(s8 *)(v14 + (s32)clubs + 82), *(s8 *)(v14 + (s32)clubs + 82), &clubs->short_name[v14]);
+            format_text(text_buffer, compose_offer_news_text_54, *(s8 *)(club_index_scaled_2 + (s32)clubs + 82), *(s8 *)(club_index_scaled_2 + (s32)clubs + 82), &clubs->short_name[club_index_scaled_2]);
         }
         if (text_buffer[0] != 0) {
             a3->append_text(text_buffer);
         }
     go_on_2:;
-        a3->add_replacement(&clubs->short_name[v16], 2005, (s32)clubs + v16);
-        a3->add_replacement(&clubs->short_name[v14], 2005, v14 + (s32)clubs);
-        v4 = v5 * 110;
-        v1 = (char *)matches_person_identity((Person *)(v4 + (s32)persons), v13, v12, v11, 0);
+        a3->add_replacement(&clubs->short_name[club_index_scaled_3], 2005, (s32)clubs + club_index_scaled_3);
+        a3->add_replacement(&clubs->short_name[club_index_scaled_2], 2005, club_index_scaled_2 + (s32)clubs);
+        person_index_scaled_2 = person_index_2 * 110;
+        v1 = (char *)matches_person_identity((Person *)(person_index_scaled_2 + (s32)persons), first_index, second_index, common_index, 0);
         if (v1 != 0) {
-            v1 = a3->add_replacement(frame.text_4, 2007, v4 + (s32)persons);
+            v1 = a3->add_replacement(frame.text_4, 2007, person_index_scaled_2 + (s32)persons);
         }
     } else {
-        v3 = ((NewsObject *)a1)->get_value(0);
-        v8 = (Club *)((NewsObject *)a1)->get_value(1);
-        v7 = (Club *)((NewsObject *)a1)->get_value(2);
-        v6 = (char *)((NewsObject *)a1)->get_value(3);
-        v10 = ((NewsObject *)a1)->get_value(4);
-        format_name_by_indexes(v8, v7, v6, frame.text_4, 300, 5, v3);
-        v9 = v10 * 581;
-        format_text(text_buffer, g_00a9c3d4, *(s8 *)(v9 + (s32)clubs + 82), *(s8 *)(v9 + (s32)clubs + 82), &clubs->short_name[v9], frame.text_4);
+        person_index = ((NewsObject *)a1)->get_value(0);
+        first_index_2 = (Club *)((NewsObject *)a1)->get_value(1);
+        second_index_2 = (Club *)((NewsObject *)a1)->get_value(2);
+        common_index_2 = (char *)((NewsObject *)a1)->get_value(3);
+        club_index = ((NewsObject *)a1)->get_value(4);
+        format_name_by_indexes(first_index_2, second_index_2, common_index_2, frame.text_4, 300, 5, person_index);
+        club_index_scaled = club_index * 581;
+        format_text(text_buffer, compose_loan_offer_news_text_5, *(s8 *)(club_index_scaled + (s32)clubs + 82), *(s8 *)(club_index_scaled + (s32)clubs + 82), &clubs->short_name[club_index_scaled], frame.text_4);
         a3->set_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[v9], 2005, v9 + (s32)clubs);
-        v2 = v3 * 110;
-        v1 = (char *)matches_person_identity((Person *)(v2 + (s32)persons), v8, v7, v6, 0);
+        a3->add_replacement(&clubs->short_name[club_index_scaled], 2005, club_index_scaled + (s32)clubs);
+        person_index_scaled = person_index * 110;
+        v1 = (char *)matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index_2, second_index_2, common_index_2, 0);
         if (v1 != 0) {
-            v1 = a3->add_replacement(frame.text_4, 2007, v2 + (s32)persons);
+            v1 = a3->add_replacement(frame.text_4, 2007, person_index_scaled + (s32)persons);
         }
     }
     return v1;
@@ -19710,17 +19710,17 @@ void TransferManager::compose_loan_date_news(NewsObject *news, s32 full_text, Co
     char date_text_2[200];
     char person_name[300];
     char *name_text;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     s32 is_other_manager;
     if (full_text != 0) {
         s32 person_id = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
-        value_4 = (char *)news->get_value(3);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         s32 buyer_id = news->get_value(4);
         s32 seller_id = news->get_value(5);
         s16 end_day = news->get_value(8);
@@ -19731,28 +19731,28 @@ void TransferManager::compose_loan_date_news(NewsObject *news, s32 full_text, Co
         } else {
             is_other_manager = 1;
         }
-        format_name_by_indexes(value_6, value_5, value_4, person_name, 300, 1, person_id);
+        format_name_by_indexes(first_index_2, second_index_2, common_index, person_name, 300, 1, person_id);
         ((Date *)(u32)&Date(end_day, end_year))->format_long_weekday_date(date_text_2, 200, 255);
         if (is_other_manager != 0) {
-            format_text(text_buffer, g_00a9c6d8, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name, date_text_2);
+            format_text(text_buffer, compose_loan_date_news_text_1, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, clubs[seller_id].short_name, person_name, clubs[buyer_id].short_name, date_text_2);
         } else {
-            format_text(text_buffer, g_00a9c644, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, person_name, clubs[buyer_id].short_name, date_text_2);
+            format_text(text_buffer, compose_loan_date_news_text_2, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, person_name, clubs[buyer_id].short_name, date_text_2);
         }
         comp_text->set_text(text_buffer);
         comp_text->add_replacement(clubs[buyer_id].short_name, 2005, (s32)&clubs[buyer_id]);
         comp_text->add_replacement(clubs[seller_id].short_name, 2005, (s32)&clubs[seller_id]);
-        if (matches_person_identity(&persons[person_id], value_6, value_5, value_4, 0) != 0) {
+        if (matches_person_identity(&persons[person_id], first_index_2, second_index_2, common_index, 0) != 0) {
             comp_text->add_replacement(person_name, 2007, (s32)&persons[person_id]);
         }
     } else {
         s32 person_index = news->get_value(0);
-        value_3 = (Club *)news->get_value(1);
-        value_2 = (Club *)news->get_value(2);
+        first_index = (Club *)news->get_value(1);
+        second_index = (Club *)news->get_value(2);
         name_text = (char *)news->get_value(3);
-        format_name_by_indexes(value_3, value_2, name_text, person_name, 300, 5, person_index);
-        format_text(text_buffer, g_00a9c604, 100, person_name);
+        format_name_by_indexes(first_index, second_index, name_text, person_name, 300, 5, person_index);
+        format_text(text_buffer, compose_loan_date_news_text_3, 100, person_name);
         comp_text->set_text(text_buffer);
-        if (matches_person_identity(&persons[person_index], value_3, value_2, name_text, 0) != 0) {
+        if (matches_person_identity(&persons[person_index], first_index, second_index, name_text, 0) != 0) {
             comp_text->add_replacement(person_name, 2007, (s32)&persons[person_index]);
         }
     }
@@ -19809,54 +19809,54 @@ void TransferManager::compose_loan_proposal_news(NewsObject *news, s32 full_text
     char *value;
     Club *second_club;
     Club *first_club;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
     s32 is_other_manager;
     if (full_text != 0) {
         s32 person_id = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
-        value_4 = (char *)news->get_value(3);
+        first_index = (Club *)news->get_value(1);
+        second_index = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         s32 buyer_id = news->get_value(4);
         s32 seller_id = news->get_value(5);
         s8 reason = news->get_value(6);
         s32 competition_id = news->get_value(7);
-        if (clubs[seller_id].manager != 0 && (s32)clubs[seller_id].manager == (s32)page_managers[current_page].field_0) {
+        if (clubs[seller_id].manager != 0 && (s32)clubs[seller_id].manager == page_managers[current_page].field_0) {
             is_other_manager = 0;
         } else {
             is_other_manager = 1;
         }
         {
             char person_name[300];
-            format_name_by_indexes(value_6, value_5, value_4, person_name, 300, 1, person_id);
+            format_name_by_indexes(first_index, second_index, common_index, person_name, 300, 1, person_id);
             if (reason == 4) {
                 if (is_other_manager != 0) {
-                    format_text(text_buffer, g_00a9cdc4, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].name, person_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_loan_proposal_news_text_1, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].name, person_name, clubs[buyer_id].short_name, clubs[buyer_id].short_name);
                 } else {
-                    format_text(text_buffer, g_00a9cd04, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[buyer_id].name);
+                    format_text(text_buffer, compose_loan_proposal_news_text_2, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[buyer_id].name);
                 }
             } else {
                 if (reason == 9) {
                     if (is_other_manager != 0) {
-                        format_text(text_buffer, g_00a9cc44, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].name, person_name, clubs[buyer_id].short_name);
+                        format_text(text_buffer, compose_loan_proposal_news_text_3, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].name, person_name, clubs[buyer_id].short_name);
                     } else {
-                        format_text(text_buffer, g_00a9cbac, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name);
+                        format_text(text_buffer, compose_loan_proposal_news_text_4, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name);
                     }
                 } else {
                     if (reason == 38) {
-                        format_text(text_buffer, g_00a9cae0, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[buyer_id].name);
+                        format_text(text_buffer, compose_loan_proposal_news_text_5, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[buyer_id].name);
                     } else {
                         if (reason == 30) {
-                            format_text(text_buffer, g_00a9ca18, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[buyer_id].name);
+                            format_text(text_buffer, compose_loan_proposal_news_text_6, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[buyer_id].name);
                         } else {
                             if (reason == 37) {
-                                format_text(text_buffer, g_00a9c958, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[buyer_id].name);
+                                format_text(text_buffer, compose_loan_proposal_news_text_7, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[buyer_id].name);
                             } else {
                                 if (reason == 29) {
-                                    format_text(text_buffer, g_00a9c888, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, competitions[competition_id].name_gender, person_name, clubs[buyer_id].name, competitions[competition_id].name);
+                                    format_text(text_buffer, compose_loan_proposal_news_text_8, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, competitions[competition_id].name_gender, person_name, clubs[buyer_id].name, competitions[competition_id].name);
                                 } else if (reason == 31) {
-                                    format_text(text_buffer, g_00a9c7c8, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[seller_id].name);
+                                    format_text(text_buffer, compose_loan_proposal_news_text_9, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, person_name, clubs[buyer_id].name, clubs[seller_id].name);
                                 }
                             }
                         }
@@ -19866,7 +19866,7 @@ void TransferManager::compose_loan_proposal_news(NewsObject *news, s32 full_text
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(clubs[buyer_id].name, 2005, (s32)&clubs[buyer_id]);
             comp_text->add_replacement(clubs[seller_id].name, 2005, (s32)&clubs[seller_id]);
-            if (matches_person_identity(&persons[person_id], value_6, value_5, value_4, 0) != 0) {
+            if (matches_person_identity(&persons[person_id], first_index, second_index, common_index, 0) != 0) {
                 comp_text->add_replacement(person_name, 2007, (s32)&persons[person_id]);
                 return;
             }
@@ -19879,7 +19879,7 @@ void TransferManager::compose_loan_proposal_news(NewsObject *news, s32 full_text
         {
             char short_person_name[300];
             format_name_by_indexes(first_club, second_club, value, short_person_name, 300, 5, player_index);
-            format_text(text_buffer, g_00a9c790, short_person_name);
+            format_text(text_buffer, compose_loan_proposal_news_text_10, short_person_name);
             comp_text->set_text(text_buffer);
             if (matches_person_identity(&persons[player_index], first_club, second_club, value, 0) != 0) {
                 comp_text->add_replacement(short_person_name, 2007, (s32)&persons[player_index]);
@@ -19992,61 +19992,61 @@ u32 TransferManager::compose_transfer_blocked_news(NewsObject *news, s32 full_te
     s32 person_offset;
     s32 person_index;
     char *name_table;
-    Club *value_4;
-    Club *value_5;
+    Club *second_index_2;
+    Club *first_index_2;
     s32 other_person_offset;
     s32 other_id;
-    char *value_7;
-    Club *value_8;
-    Club *value_9;
-    s32 value_10;
+    char *common_index_2;
+    Club *second_index_3;
+    Club *first_index_3;
+    s32 person_index_scaled;
     s32 person_id;
-    char *value_11;
-    Club *value_12;
-    Club *value_13;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
     s32 seller_id;
     s32 buyer_offset;
     s32 buyer_id;
-    s32 value_15;
-    s32 value_16;
+    s32 buyer_id_scaled;
+    s32 buyer_id_scaled_2;
     s32 reason;
     if (full_text != 0) {
         char other_name[300];
         person_id = news->get_value(0);
-        value_13 = (Club *)news->get_value(1);
-        value_12 = (Club *)news->get_value(2);
-        value_11 = (char *)news->get_value(3);
+        first_index = (Club *)news->get_value(1);
+        second_index = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         buyer_id = news->get_value(4);
         seller_id = news->get_value(5);
         reason = news->get_value(6);
         blocked_count = news->get_value(7);
         {
             char person_name[300];
-            format_name_by_indexes(value_13, value_12, value_11, person_name, 300, 1, person_id);
+            format_name_by_indexes(first_index, second_index, common_index, person_name, 300, 1, person_id);
             if (blocked_count != 0) {
                 other_id = news->get_value(8);
-                value_9 = (Club *)news->get_value(9);
-                value_8 = (Club *)news->get_value(10);
-                value_7 = (char *)news->get_value(11);
+                first_index_3 = (Club *)news->get_value(9);
+                second_index_3 = (Club *)news->get_value(10);
+                common_index_2 = (char *)news->get_value(11);
                 {
-                    format_name_by_indexes(value_9, value_8, value_7, other_name, 300, 1, other_id);
+                    format_name_by_indexes(first_index_3, second_index_3, common_index_2, other_name, 300, 1, other_id);
                     if (blocked_count == 1 && reason == 0) {
-                        format_text(text_buffer, g_00a9d25c, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, other_name);
+                        format_text(text_buffer, compose_transfer_blocked_news_text_1, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, clubs[seller_id].short_name, clubs[buyer_id].short_name, other_name);
                     } else {
-                        value_15 = buyer_id * 9;
+                        buyer_id_scaled = buyer_id * 9;
                         if (seller_id != -1) {
-                            format_text(text_buffer, g_00a9cfc8, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)(buyer_id * 5 + value_15 * 64 + (s32)clubs + 82), *(s8 *)(buyer_id * 5 + value_15 * 64 + (s32)clubs + 82), person_name, clubs[seller_id].short_name, &clubs->short_name[buyer_id * 5 + value_15 * 64]);
+                            format_text(text_buffer, compose_transfer_blocked_news_text_2, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)(buyer_id * 5 + buyer_id_scaled * 64 + (s32)clubs + 82), *(s8 *)(buyer_id * 5 + buyer_id_scaled * 64 + (s32)clubs + 82), person_name, clubs[seller_id].short_name, &clubs->short_name[buyer_id * 5 + buyer_id_scaled * 64]);
                         } else {
-                            format_text(text_buffer, g_00a9cef4, 100, *(s8 *)(buyer_id * 5 + value_15 * 64 + (s32)clubs + 82), *(s8 *)(buyer_id * 5 + value_15 * 64 + (s32)clubs + 82), person_name, &clubs->short_name[buyer_id * 5 + value_15 * 64]);
+                            format_text(text_buffer, compose_transfer_blocked_news_text_3, 100, *(s8 *)(buyer_id * 5 + buyer_id_scaled * 64 + (s32)clubs + 82), *(s8 *)(buyer_id * 5 + buyer_id_scaled * 64 + (s32)clubs + 82), person_name, &clubs->short_name[buyer_id * 5 + buyer_id_scaled * 64]);
                         }
                     }
                 }
             } else {
-                value_16 = buyer_id * 9;
+                buyer_id_scaled_2 = buyer_id * 9;
                 if (seller_id != -1) {
-                    format_text(text_buffer, g_00a9d17c, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)(buyer_id * 5 + value_16 * 64 + (s32)clubs + 82), *(s8 *)(buyer_id * 5 + value_16 * 64 + (s32)clubs + 82), person_name, clubs[seller_id].short_name, &clubs->short_name[buyer_id * 5 + value_16 * 64]);
+                    format_text(text_buffer, compose_transfer_blocked_news_text_4, 100, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, *(s8 *)(buyer_id * 5 + buyer_id_scaled_2 * 64 + (s32)clubs + 82), *(s8 *)(buyer_id * 5 + buyer_id_scaled_2 * 64 + (s32)clubs + 82), person_name, clubs[seller_id].short_name, &clubs->short_name[buyer_id * 5 + buyer_id_scaled_2 * 64]);
                 } else {
-                    format_text(text_buffer, g_00a9d0cc, 100, *(s8 *)(buyer_id * 5 + value_16 * 64 + (s32)clubs + 82), *(s8 *)(buyer_id * 5 + value_16 * 64 + (s32)clubs + 82), person_name, &clubs->short_name[buyer_id * 5 + value_16 * 64]);
+                    format_text(text_buffer, compose_transfer_blocked_news_text_5, 100, *(s8 *)(buyer_id * 5 + buyer_id_scaled_2 * 64 + (s32)clubs + 82), *(s8 *)(buyer_id * 5 + buyer_id_scaled_2 * 64 + (s32)clubs + 82), person_name, &clubs->short_name[buyer_id * 5 + buyer_id_scaled_2 * 64]);
                 }
             }
             buyer_offset = buyer_id * 581;
@@ -20055,15 +20055,15 @@ u32 TransferManager::compose_transfer_blocked_news(NewsObject *news, s32 full_te
             if (seller_id != -1) {
                 comp_text->add_replacement(clubs[seller_id].short_name, 2005, (s32)&clubs[seller_id]);
             }
-            value_10 = person_id * 110;
-            result_3 = (char *)matches_person_identity((Person *)(value_10 + (s32)persons), value_13, value_12, value_11, 0);
+            person_index_scaled = person_id * 110;
+            result_3 = (char *)matches_person_identity((Person *)(person_index_scaled + (s32)persons), first_index, second_index, common_index, 0);
             if (result_3 != 0) {
-                result_3 = comp_text->add_replacement(person_name, 2007, value_10 + (s32)persons);
+                result_3 = comp_text->add_replacement(person_name, 2007, person_index_scaled + (s32)persons);
             }
         }
         if (blocked_count != 0) {
             other_person_offset = other_id * 110;
-            result_2 = matches_person_identity((Person *)(other_person_offset + (s32)persons), value_9, value_8, value_7, 0);
+            result_2 = matches_person_identity((Person *)(other_person_offset + (s32)persons), first_index_3, second_index_3, common_index_2, 0);
             if (result_2 != 0) {
                 {
                     return (u32)comp_text->add_replacement(other_name, 2007, other_person_offset + (s32)persons);
@@ -20074,16 +20074,16 @@ u32 TransferManager::compose_transfer_blocked_news(NewsObject *news, s32 full_te
         return (u8)blocked_count;
     }
     person_index = news->get_value(0);
-    value_5 = (Club *)news->get_value(1);
-    value_4 = (Club *)news->get_value(2);
+    first_index_2 = (Club *)news->get_value(1);
+    second_index_2 = (Club *)news->get_value(2);
     name_table = (char *)news->get_value(3);
     {
         char short_person_name[300];
-        format_name_by_indexes(value_5, value_4, name_table, short_person_name, 300, 5, person_index);
-        format_text(text_buffer, g_00a9ceac, 100, short_person_name);
+        format_name_by_indexes(first_index_2, second_index_2, name_table, short_person_name, 300, 5, person_index);
+        format_text(text_buffer, compose_transfer_blocked_news_text_6, 100, short_person_name);
         comp_text->set_text(text_buffer);
         person_offset = person_index * 110;
-        result = matches_person_identity((Person *)(person_offset + (s32)persons), value_5, value_4, name_table, 0);
+        result = matches_person_identity((Person *)(person_offset + (s32)persons), first_index_2, second_index_2, name_table, 0);
         if (result != 0) {
             return (u32)comp_text->add_replacement(short_person_name, 2007, person_offset + (s32)persons);
         }
@@ -20131,32 +20131,32 @@ void TransferManager::post_permit_granted_news(Person *person, Club *club, Trans
 void TransferManager::compose_permit_granted_news(NewsObject *news, s32 full_text, CompText *comp_text)
 {
     char *name_text;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     if (full_text != 0) {
         s32 person_id = news->get_value(0);
-        value_6 = (Club *)news->get_value(1);
-        value_5 = (Club *)news->get_value(2);
-        value_4 = (char *)news->get_value(3);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
+        common_index = (char *)news->get_value(3);
         s32 buyer_id = news->get_value(4);
         s32 seller_id = news->get_value(5);
         {
             char person_name[300];
-            format_name_by_indexes(value_6, value_5, value_4, person_name, 300, 1, person_id);
+            format_name_by_indexes(first_index_2, second_index_2, common_index, person_name, 300, 1, person_id);
             if (seller_id != -1) {
                 {
                     char nation_name[100];
                     get_nation_adjective(clubs[buyer_id].nation, nation_name, 100, 8);
-                    format_text(text_buffer, g_00a9d444, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, nation_name, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_permit_granted_news_text_1, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, 100, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[seller_id].short_name, person_name, nation_name, clubs[buyer_id].short_name);
                 }
             } else {
                 {
                     char out[100];
                     get_nation_adjective(clubs[buyer_id].nation, out, 100, 8);
-                    format_text(text_buffer, g_00a9d39c, 100, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, out, clubs[buyer_id].short_name);
+                    format_text(text_buffer, compose_permit_granted_news_text_2, 100, 100, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, person_name, out, clubs[buyer_id].short_name);
                 }
             }
             comp_text->set_text(text_buffer);
@@ -20164,22 +20164,22 @@ void TransferManager::compose_permit_granted_news(NewsObject *news, s32 full_tex
             if (seller_id != -1) {
                 comp_text->add_replacement(clubs[seller_id].short_name, 2005, (s32)&clubs[seller_id]);
             }
-            if (matches_person_identity(&persons[person_id], value_6, value_5, value_4, 0) != 0) {
+            if (matches_person_identity(&persons[person_id], first_index_2, second_index_2, common_index, 0) != 0) {
                 comp_text->add_replacement(person_name, 2007, (s32)&persons[person_id]);
                 return;
             }
         }
     } else {
         s32 person_index = news->get_value(0);
-        value_3 = (Club *)news->get_value(1);
-        value_2 = (Club *)news->get_value(2);
+        first_index = (Club *)news->get_value(1);
+        second_index = (Club *)news->get_value(2);
         name_text = (char *)news->get_value(3);
         {
             char short_person_name[300];
-            format_name_by_indexes(value_3, value_2, name_text, short_person_name, 300, 5, person_index);
-            format_text(text_buffer, g_00a9d364, 100, short_person_name);
+            format_name_by_indexes(first_index, second_index, name_text, short_person_name, 300, 5, person_index);
+            format_text(text_buffer, compose_permit_granted_news_text_3, 100, short_person_name);
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[person_index], value_3, value_2, name_text, 0) != 0) {
+            if (matches_person_identity(&persons[person_index], first_index, second_index, name_text, 0) != 0) {
                 comp_text->add_replacement(short_person_name, 2007, (s32)&persons[person_index]);
             }
         }
@@ -20240,59 +20240,59 @@ char *TransferManager::compose_player_permit_refused_news(NewsObject *news, s32 
     char fee_text[100];
     char *result;
     char *name_gender;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     s32 refused_id = news->get_value(6);
-    value_3 = (Club *)news->get_value(7);
-    value_2 = (Club *)news->get_value(8);
+    first_index = (Club *)news->get_value(7);
+    second_index = (Club *)news->get_value(8);
     name_gender = (char *)news->get_value(9);
     if (full_text != 0) {
         s32 buyer_id = news->get_value(0);
         s32 seller_id = news->get_value(1);
         s32 person_id = news->get_value(2);
-        value_6 = (Club *)news->get_value(3);
-        value_5 = (Club *)news->get_value(4);
-        value_4 = (char *)news->get_value(5);
+        first_index_2 = (Club *)news->get_value(3);
+        second_index_2 = (Club *)news->get_value(4);
+        common_index = (char *)news->get_value(5);
         s32 frame__0 = news->get_value(10);
         s32 old_fee = news->get_value(11);
-        format_name_by_indexes(value_6, value_5, value_4, person_name, 300, 1, person_id);
+        format_name_by_indexes(first_index_2, second_index_2, common_index, person_name, 300, 1, person_id);
         {
-            format_name_by_indexes(value_3, value_2, name_gender, refused_name, 300, 1, refused_id);
+            format_name_by_indexes(first_index, second_index, name_gender, refused_name, 300, 1, refused_id);
             if (frame__0 > old_fee) {
                 Money money(frame__0);
                 format_money_amount(fee_text, 100, ((Cash *)(u8 *)&money)->get_converted_amount(6), 6);
                 {
                     char nation_name[100];
                     get_nation_adjective(clubs[buyer_id].nation, nation_name, 100, 8);
-                    format_text(text_buffer, g_00a9d660, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, 100, clubs[seller_id].short_name, refused_name, clubs[buyer_id].short_name, person_name, nation_name, fee_text);
+                    format_text(text_buffer, compose_player_permit_refused_news_text_1, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, 100, clubs[seller_id].short_name, refused_name, clubs[buyer_id].short_name, person_name, nation_name, fee_text);
                 }
             } else {
                 {
                     char out[100];
                     get_nation_adjective(clubs[buyer_id].nation, out, 100, 8);
-                    format_text(text_buffer, g_00a9d550, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, 100, clubs[seller_id].short_name, refused_name, clubs[buyer_id].short_name, person_name, out);
+                    format_text(text_buffer, compose_player_permit_refused_news_text_2, clubs[seller_id].short_name_gender, clubs[seller_id].short_name_gender, clubs[buyer_id].short_name_gender, clubs[buyer_id].short_name_gender, 100, 100, clubs[seller_id].short_name, refused_name, clubs[buyer_id].short_name, person_name, out);
                 }
             }
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(clubs[buyer_id].short_name, 2005, (s32)&clubs[buyer_id]);
             comp_text->add_replacement(clubs[seller_id].short_name, 2005, (s32)&clubs[seller_id]);
-            if (matches_person_identity(&persons[person_id], value_6, value_5, value_4, 0) != 0) {
+            if (matches_person_identity(&persons[person_id], first_index_2, second_index_2, common_index, 0) != 0) {
                 comp_text->add_replacement(person_name, 2007, (s32)&persons[person_id]);
             }
-            result = (char *)matches_person_identity(&persons[refused_id], value_3, value_2, name_gender, 0);
+            result = (char *)matches_person_identity(&persons[refused_id], first_index, second_index, name_gender, 0);
             if (result != 0) {
                 result = comp_text->add_replacement(refused_name, 2007, (s32)&persons[refused_id]);
             }
         }
     } else {
         {
-            format_name_by_indexes(value_3, value_2, name_gender, refused_name, 300, 5, refused_id);
-            format_text(text_buffer, g_00a9d514, 100, refused_name);
+            format_name_by_indexes(first_index, second_index, name_gender, refused_name, 300, 5, refused_id);
+            format_text(text_buffer, compose_player_permit_refused_news_text_3, 100, refused_name);
             comp_text->set_text(text_buffer);
-            result = (char *)matches_person_identity(&persons[refused_id], value_3, value_2, name_gender, 0);
+            result = (char *)matches_person_identity(&persons[refused_id], first_index, second_index, name_gender, 0);
             if (result != 0) {
                 result = comp_text->add_replacement(refused_name, 2007, (s32)&persons[refused_id]);
             }

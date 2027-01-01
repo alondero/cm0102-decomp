@@ -93,7 +93,7 @@ char *get_folder_name(char *folder_key)
 {
     char *result;
     result = 0;
-    if (here::fn_00945a60((u32)command_line_options, (u32)g_00ad4190) == 0) {
+    if (here::fn_00945a60((u32)command_line_options, (u32)get_folder_name_text_1) == 0) {
         result = fn_00947480(folder_key);
         if (result != 0) {
             return result;
@@ -108,7 +108,7 @@ char *get_folder_name(char *folder_key)
     if (string_length_checked(folder_key, data_folder) == 0) {
         return empty_text;
     }
-    if (string_length_checked(folder_key, g_009b8df0) == 0) {
+    if (string_length_checked(folder_key, get_folder_name_text_2) == 0) {
         return empty_text;
     }
     if (string_length_checked(folder_key, prefs_folder_name) == 0) {
@@ -117,11 +117,11 @@ char *get_folder_name(char *folder_key)
     if (string_length_checked(folder_key, tactics_folder) == 0) {
         return data_folder_name;
     }
-    if (string_length_checked(folder_key, g_00ad4180) == 0) {
-        return g_009898f4;
+    if (string_length_checked(folder_key, get_folder_name_text_3) == 0) {
+        return reset_manager_record_text_3;
     }
     if (string_length_checked(folder_key, history_folder_name) == 0) {
-        return g_00ad4178;
+        return get_folder_name_text_4;
     }
     if (string_length_checked(folder_key, pictures_folder) == 0) {
         return pictures_folder_name;
@@ -129,11 +129,11 @@ char *get_folder_name(char *folder_key)
     if (string_length_checked(folder_key, media_folder) == 0) {
         return sounds_folder_name;
     }
-    if (string_length_checked(folder_key, g_00ad416c) == 0) {
-        return g_00ad4164;
+    if (string_length_checked(folder_key, get_folder_name_text_5) == 0) {
+        return get_folder_name_text_6;
     }
     if (string_length_checked(folder_key, quick_start_folder_key) == 0) {
-        result = g_00ad415c;
+        result = get_folder_name_text_7;
     }
     return result;
 }
@@ -168,7 +168,7 @@ u32 create_user_folder(char *folder_name, char *out_path)
     if (fn_00945bd2(out_path) == 0) {
         return 1;
     }
-    print_to_text(out, g_00ad419c, folder_name);
+    print_to_text(out, user_folder_text_1, folder_name);
     split_path(utils_source, 0, 0, file_name, file_type);
     print_to_text(message_text, error_format, version_text(), file_name, file_type, 652);
     show_message(error_title, message_text, 0);
@@ -367,16 +367,16 @@ s32 format_ordinal(u32 arguments, s8 gender)
             }
         } else if (gender == 2) {
             if (arguments == 1) {
-                print_to_text(number_text, g_00ad421c);
+                print_to_text(number_text, format_ordinal_text_1);
                 return (u32)number_text;
             }
-            print_to_text(number_text, g_00ad4214, arguments);
+            print_to_text(number_text, format_ordinal_text_2, arguments);
             return (u32)number_text;
         } else if (arguments != 1) {
-            print_to_text(number_text, g_00ad4214, arguments);
+            print_to_text(number_text, format_ordinal_text_2, arguments);
             return (u32)number_text;
         }
-        print_to_text(number_text, g_00ad4210);
+        print_to_text(number_text, format_ordinal_text_3);
         return (u32)number_text;
     }
     language = get_current_language();
@@ -385,19 +385,19 @@ s32 format_ordinal(u32 arguments, s8 gender)
         last_digit = arguments % 10;
         if (last_two_digits <= 9 || last_two_digits >= 21) {
             if (last_digit == 1) {
-                format_text(number_text, g_00ad4200, arguments);
+                format_text(number_text, format_ordinal_text_4, arguments);
                 return (u32)number_text;
             }
             if (last_digit == 2) {
-                format_text(number_text, g_00ad41f0, arguments);
+                format_text(number_text, format_ordinal_text_5, arguments);
                 return (u32)number_text;
             }
             if (last_digit == 3) {
-                format_text(number_text, g_00ad41e0, arguments);
+                format_text(number_text, format_ordinal_text_6, arguments);
                 return (u32)number_text;
             }
         }
-        format_text(number_text, g_00ad41d0, arguments);
+        format_text(number_text, format_ordinal_text_7, arguments);
         return (u32)number_text;
     }
     ;
@@ -443,133 +443,133 @@ u32 write_number_word(u32 arguments, s32 out_text, s16 text_size, s32 use_lower_
     if (use_lower_case != 0) {
         switch ((s32)arguments) {
         case 0:
-            format_text((char *)out_text, g_00ad4374);
+            format_text((char *)out_text, number_word_text_1);
             return 1;
         case 1:
-            format_text((char *)out_text, g_00ad4370);
+            format_text((char *)out_text, number_word_text_2);
             return 1;
         case 2:
-            format_text((char *)out_text, g_00ad436c);
+            format_text((char *)out_text, number_word_text_3);
             return 1;
         case 3:
-            format_text((char *)out_text, g_00ad4364);
+            format_text((char *)out_text, number_word_text_4);
             return 1;
         case 4:
-            format_text((char *)out_text, g_00ad435c);
+            format_text((char *)out_text, number_word_text_5);
             return 1;
         case 5:
-            format_text((char *)out_text, g_00ad4354);
+            format_text((char *)out_text, number_word_text_6);
             return 1;
         case 6:
-            format_text((char *)out_text, g_00ad4350);
+            format_text((char *)out_text, number_word_text_7);
             return 1;
         case 7:
-            format_text((char *)out_text, g_00ad4348);
+            format_text((char *)out_text, number_word_text_8);
             return 1;
         case 8:
-            format_text((char *)out_text, g_00ad4340);
+            format_text((char *)out_text, number_word_text_9);
             return 1;
         case 9:
-            format_text((char *)out_text, g_00ad4338);
+            format_text((char *)out_text, number_word_text_10);
             return 1;
         case 10:
-            format_text((char *)out_text, g_00ad4334);
+            format_text((char *)out_text, number_word_text_11);
             return 1;
         case 11:
-            format_text((char *)out_text, g_00ad432c);
+            format_text((char *)out_text, number_word_text_12);
             return 1;
         case 12:
-            format_text((char *)out_text, g_00ad4324);
+            format_text((char *)out_text, number_word_text_13);
             return 1;
         case 13:
-            format_text((char *)out_text, g_00ad4318);
+            format_text((char *)out_text, number_word_text_14);
             return 1;
         case 14:
-            format_text((char *)out_text, g_00ad430c);
+            format_text((char *)out_text, number_word_text_15);
             return 1;
         case 15:
-            format_text((char *)out_text, g_00ad4304);
+            format_text((char *)out_text, number_word_text_16);
             return 1;
         case 16:
-            format_text((char *)out_text, g_00ad42fc);
+            format_text((char *)out_text, number_word_text_17);
             return 1;
         case 17:
-            format_text((char *)out_text, g_00ad42f0);
+            format_text((char *)out_text, number_word_text_18);
             return 1;
         case 18:
-            format_text((char *)out_text, g_00ad42e4);
+            format_text((char *)out_text, number_word_text_19);
             return 1;
         case 19:
-            format_text((char *)out_text, g_00ad42d8);
+            format_text((char *)out_text, number_word_text_20);
             return 1;
         case 20:
-            format_text((char *)out_text, g_00ad42d0);
+            format_text((char *)out_text, number_word_text_21);
             return 1;
         }
     } else {
         switch ((s32)arguments) {
         case 0:
-            format_text((char *)out_text, g_00ad42c8);
+            format_text((char *)out_text, number_word_text_22);
             return 1;
         case 1:
-            format_text((char *)out_text, g_00ad42c4);
+            format_text((char *)out_text, number_word_text_23);
             return 1;
         case 2:
-            format_text((char *)out_text, g_00ad42c0);
+            format_text((char *)out_text, number_word_text_24);
             return 1;
         case 3:
-            format_text((char *)out_text, g_00ad42b8);
+            format_text((char *)out_text, number_word_text_25);
             return 1;
         case 4:
-            format_text((char *)out_text, g_00ad42b0);
+            format_text((char *)out_text, number_word_text_26);
             return 1;
         case 5:
-            format_text((char *)out_text, g_00ad42a8);
+            format_text((char *)out_text, number_word_text_27);
             return 1;
         case 6:
-            format_text((char *)out_text, g_00ad42a4);
+            format_text((char *)out_text, number_word_text_28);
             return 1;
         case 7:
-            format_text((char *)out_text, g_00ad429c);
+            format_text((char *)out_text, number_word_text_29);
             return 1;
         case 8:
-            format_text((char *)out_text, g_00ad4294);
+            format_text((char *)out_text, number_word_text_30);
             return 1;
         case 9:
-            format_text((char *)out_text, g_00ad428c);
+            format_text((char *)out_text, number_word_text_31);
             return 1;
         case 10:
-            format_text((char *)out_text, g_00ad4288);
+            format_text((char *)out_text, number_word_text_32);
             return 1;
         case 11:
-            format_text((char *)out_text, g_00ad4280);
+            format_text((char *)out_text, number_word_text_33);
             return 1;
         case 12:
-            format_text((char *)out_text, g_00ad4278);
+            format_text((char *)out_text, number_word_text_34);
             return 1;
         case 13:
-            format_text((char *)out_text, g_00ad426c);
+            format_text((char *)out_text, number_word_text_35);
             return 1;
         case 14:
-            format_text((char *)out_text, g_00ad4260);
+            format_text((char *)out_text, number_word_text_36);
             return 1;
         case 15:
-            format_text((char *)out_text, g_00ad4258);
+            format_text((char *)out_text, number_word_text_37);
             return 1;
         case 16:
-            format_text((char *)out_text, g_00ad4250);
+            format_text((char *)out_text, number_word_text_38);
             return 1;
         case 17:
-            format_text((char *)out_text, g_00ad4244);
+            format_text((char *)out_text, number_word_text_39);
             return 1;
         case 18:
-            format_text((char *)out_text, g_00ad4238);
+            format_text((char *)out_text, number_word_text_40);
             return 1;
         case 19:
-            format_text((char *)out_text, g_00ad422c);
+            format_text((char *)out_text, number_word_text_41);
             return 1;
         case 20:
-            format_text((char *)out_text, g_00ad4224);
+            format_text((char *)out_text, number_word_text_42);
             return 1;
         }
     }

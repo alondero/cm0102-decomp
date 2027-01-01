@@ -10,15 +10,15 @@ void RbBrazilRegional::get_brazil_regional_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_brazil_regional_source, 190);
         return;
     }
-    format_text(out, g_00a79680);
+    format_text(out, get_brazil_regional_name_text_1);
 }
 
 // fn_007dc700 exact
-RbArgentina *RbArgentina::construct_croatia_rules(League *input)
+RbArgentina *RbArgentina::construct_croatia_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ead4;
+    self->field_0 = construct_croatia_rules_text_1;
     self->field_4 = 0;
     self->field_5 = 0x21;
     self->field_6 = 0xa;

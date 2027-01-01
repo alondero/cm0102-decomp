@@ -22,8 +22,8 @@ void SearchFilters::construct_search_filters()
     self->work_nation_id = (Person *)-1;
     self->work_region_id = -1;
     *(s32 *)((s32)self + 4) = 0x44aaa884;
-    s32 value_2 = (s32)&self->language_mode;
-    *(s8 *)value_2 = 1;
+    s32 language_mode_address = (s32)&self->language_mode;
+    *(s8 *)language_mode_address = 1;
     self->status_filter = 0;
     self->level_filter = 5;
     range = (s8 *)((s32)self + 68);
@@ -707,95 +707,95 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
     s32 v1;
     s8 v2;
     s8 v3;
-    s8 v4;
+    s8 index_2;
     s8 v5;
     s8 v6;
     Nation *v7;
-    s8 v8;
-    Person *v9;
+    s8 staff_attribute;
+    Person *person;
     s8 v10;
     s8 v11;
-    s8 v12;
+    s8 index;
     s8 v13;
     s8 v14;
     s8 *v15;
-    s8 v16;
-    Person *v17;
-    s32 v18;
-    char *v19;
-    Continent *v20;
-    Nation *v21;
-    Club *v22;
-    Nation *v23;
-    Club *v24;
-    Competition *v25;
-    Club *v26;
-    Club *v27;
-    Continent *v28;
-    Nation *v29;
-    Nation *v30;
-    double v31;
+    s8 player_attribute;
+    Person *page_person;
+    s32 extra_filter_flags_2;
+    char *pattern;
+    Continent *continent_2;
+    Nation *nation_2;
+    Club *club_2;
+    Nation *nation_3;
+    Club *club_3;
+    Competition *division_2;
+    Club *club_4;
+    Club *club_5;
+    Continent *continent_3;
+    Nation *nation_4;
+    Nation *nation_5;
+    double interest_rating;
     s8 v32;
-    Club *v33;
-    NonPlayer *v34;
-    Player *v35;
-    s8 v36;
+    Club *club_6;
+    NonPlayer *non_player_2;
+    Player *player_2;
+    s8 injury_state;
     s8 v37;
-    s16 v38;
-    s32 v39;
-    s32 v40;
-    s32 v41;
-    StaffContracts *v42;
+    s16 player_flags;
+    s32 player_flags_2;
+    s32 extra_filter_flags_3;
+    s32 extra_filter_flags_4;
+    StaffContracts *contract;
     s32 v43;
-    s32 v44;
-    s8 v45;
-    s32 v46;
+    s32 filter_flags_2;
+    s8 index_3;
+    s32 filter_flags_3;
     Nation *v47;
-    s32 v48;
-    Club *v49;
+    s32 national_job_nation_2;
+    Club *club_7;
     Nation *v50;
-    s8 v51;
-    s8 v52;
-    s32 v53;
+    s8 third_language_2;
+    s8 second_language_2;
+    s32 filter_flags_4;
     s8 v54;
-    s32 v55;
+    s32 national_job_nation_3;
     s32 v56;
-    s32 v57;
-    Nation *v58;
-    Nation *v59;
-    Nation *v60;
-    Nation *v61;
-    Nation *v62;
-    Nation *v63;
-    Nation *v64;
+    s32 filter_flags_5;
+    Nation *second_nation_2;
+    Nation *nation_6;
+    Nation *second_nation_3;
+    Nation *nation_7;
+    Nation *second_nation_4;
+    Nation *second_nation_5;
+    Nation *nation_8;
     Nation *v65;
     s32 v66;
-    s32 v67;
-    Club *v68;
-    s32 v69;
+    s32 national_job_nation_4;
+    Club *club_8;
+    s32 extra_filter_flags_5;
     Search o_frame_218;
-    v39 = -1;
+    player_flags_2 = -1;
     if (a1 == 0) {
         REPORT_ERROR(search_filters_source, 498);
         v1 = 0;
         return v1;
     }
-    v57 = self->filter_flags;
-    v69 = self->extra_filter_flags;
-    if (v57 != 0x14140081 || v69 != 0x44aaa884) {
-        v17 = (Person *)page_managers[current_page].field_0;
-        if (v17 == 0) {
+    filter_flags_5 = self->filter_flags;
+    extra_filter_flags_5 = self->extra_filter_flags;
+    if (filter_flags_5 != 0x14140081 || extra_filter_flags_5 != 0x44aaa884) {
+        page_person = (Person *)page_managers[current_page].field_0;
+        if (page_person == 0) {
             REPORT_ERROR(search_filters_source, 511);
             v1 = 0;
             return v1;
         }
-        v68 = v17->club;
-        if (v68 == 0 || (v66 = (s32)v68->nation) == 0) {
-            v67 = (s32)v17->national_job_nation;
-            if (v67 != 0) {
-                v66 = *(s32 *)(v67 + 83);
+        club_8 = page_person->club;
+        if (club_8 == 0 || (v66 = (s32)club_8->nation) == 0) {
+            national_job_nation_4 = (s32)page_person->national_job_nation;
+            if (national_job_nation_4 != 0) {
+                v66 = *(s32 *)(national_job_nation_4 + 83);
             } else {
-                v66 = (s32)v17->nation;
+                v66 = (s32)page_person->nation;
             }
         }
         Money o_frame_0(v66);
@@ -804,23 +804,23 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             v1 = 0;
             return v1;
         }
-        v9 = &persons[a1->person_id];
-        if ((v57 & 1) == 0) {
-            v56 = v57 & 2;
+        person = &persons[a1->person_id];
+        if ((filter_flags_5 & 1) == 0) {
+            v56 = filter_flags_5 & 2;
             if (v56 != 0) {
                 v65 = (Nation *)*(s32 *)&o_frame_0;
-                if (v9->nation != v65 && v9->second_nation != v65) {
+                if (person->nation != v65 && person->second_nation != v65) {
                     {
                         v1 = 0;
                         return v1;
                     }
                 }
             }
-            if ((v57 & 4) != 0) {
-                v64 = v9->nation;
-                if (v64 == 0 || v64->group_membership != 2) {
-                    v63 = v9->second_nation;
-                    if (v63 == 0 || v63->group_membership != 2) {
+            if ((filter_flags_5 & 4) != 0) {
+                nation_8 = person->nation;
+                if (nation_8 == 0 || nation_8->group_membership != 2) {
+                    second_nation_5 = person->second_nation;
+                    if (second_nation_5 == 0 || second_nation_5->group_membership != 2) {
                         {
                             v1 = 0;
                             return v1;
@@ -828,20 +828,20 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                     }
                 }
             }
-            if ((v57 & 8) != 0) {
-                v62 = v9->second_nation;
-                if (v62 == 0 || v62->id != PAYS_BASQUE) {
+            if ((filter_flags_5 & 8) != 0) {
+                second_nation_4 = person->second_nation;
+                if (second_nation_4 == 0 || second_nation_4->id != PAYS_BASQUE) {
                     {
                         v1 = 0;
                         return v1;
                     }
                 }
             }
-            if ((v57 & 16) != 0) {
-                v61 = v9->nation;
-                if (v61 == 0 || v61->id != self->field_18) {
-                    v60 = v9->second_nation;
-                    if (v60 == 0 || v60->id != self->field_18) {
+            if ((filter_flags_5 & 16) != 0) {
+                nation_7 = person->nation;
+                if (nation_7 == 0 || nation_7->id != self->field_18) {
+                    second_nation_3 = person->second_nation;
+                    if (second_nation_3 == 0 || second_nation_3->id != self->field_18) {
                         {
                             v1 = 0;
                             return v1;
@@ -849,11 +849,11 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                     }
                 }
             }
-            if ((v57 & 32) != 0) {
-                v59 = v9->nation;
-                if (v59 == 0 || v59->actual_region != self->region) {
-                    v58 = v9->second_nation;
-                    if (v58 == 0 || v58->actual_region != self->region) {
+            if ((filter_flags_5 & 32) != 0) {
+                nation_6 = person->nation;
+                if (nation_6 == 0 || nation_6->actual_region != self->region) {
+                    second_nation_2 = person->second_nation;
+                    if (second_nation_2 == 0 || second_nation_2->actual_region != self->region) {
                         {
                             v1 = 0;
                             return v1;
@@ -861,28 +861,28 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                     }
                 }
             }
-            v55 = (s32)v17->national_job_nation;
-            if (v55 != 0 && v9->player != 0 && (v56 != 0 && *(s32 *)&o_frame_0 == *(s32 *)(v55 + 83) && ((T *)competition_manager)->fn_0076d9b0((s32)v9, (s32)v17) == 0 || (self->filter_flags & 16) != 0 && self->field_18 == ((Nation *)*(s32 *)v17->national_job_nation->code)->id && ((T *)competition_manager)->fn_0076d9b0((s32)v9, (s32)v17) == 0)) {
+            national_job_nation_3 = (s32)page_person->national_job_nation;
+            if (national_job_nation_3 != 0 && person->player != 0 && (v56 != 0 && *(s32 *)&o_frame_0 == *(s32 *)(national_job_nation_3 + 83) && ((T *)competition_manager)->fn_0076d9b0((s32)person, (s32)page_person) == 0 || (self->filter_flags & 16) != 0 && self->field_18 == ((Nation *)*(s32 *)page_person->national_job_nation->code)->id && ((T *)competition_manager)->fn_0076d9b0((s32)person, (s32)page_person) == 0)) {
                 {
                     v1 = 0;
                     return v1;
                 }
             }
         }
-        v53 = self->filter_flags;
-        if ((v53 & 128) == 0) {
-            v54 = *(s8 *)&v9->year_of_birth;
-            if ((v53 & 256) != 0 && v54 > 21 || (v53 & 512) != 0 && (v54 < 19 || v54 > 25) || (v53 & 1024) != 0 && (v54 < 20 || v54 > 30) || (v53 & 2048) != 0 && (v54 < 25 || v54 > 32) || (v53 & 0x1000) != 0 && v54 < 30 || (v53 & 0x2000) != 0 && v54 > 30 || (v53 & 0x4000) != 0 && (v54 < 30 || v54 > 40) || (v53 & 0x8000) != 0 && (v54 < 40 || v54 > 50) || (v53 & 0x10000) != 0 && (v54 < 50 || v54 > 60) || (v53 & 0x20000) != 0 && v54 < 60) {
+        filter_flags_4 = self->filter_flags;
+        if ((filter_flags_4 & 128) == 0) {
+            v54 = *(s8 *)&person->year_of_birth;
+            if ((filter_flags_4 & 256) != 0 && v54 > 21 || (filter_flags_4 & 512) != 0 && (v54 < 19 || v54 > 25) || (filter_flags_4 & 1024) != 0 && (v54 < 20 || v54 > 30) || (filter_flags_4 & 2048) != 0 && (v54 < 25 || v54 > 32) || (filter_flags_4 & 0x1000) != 0 && v54 < 30 || (filter_flags_4 & 0x2000) != 0 && v54 > 30 || (filter_flags_4 & 0x4000) != 0 && (v54 < 30 || v54 > 40) || (filter_flags_4 & 0x8000) != 0 && (v54 < 40 || v54 > 50) || (filter_flags_4 & 0x10000) != 0 && (v54 < 50 || v54 > 60) || (filter_flags_4 & 0x20000) != 0 && v54 < 60) {
                 {
                     v1 = 0;
                     return v1;
                 }
             }
         }
-        if ((v53 & 0x40000) == 0) {
+        if ((filter_flags_4 & 0x40000) == 0) {
             if (self->field_1d == 1) {
                 v50 = (Nation *)*(s32 *)&o_frame_0;
-                if (((T *)player_stats)->get_language_level((s32)v9, 0, v50->first_language, 1) < 4) {
+                if (((T *)player_stats)->get_language_level((s32)person, 0, v50->first_language, 1) < 4) {
                     v1 = 0;
                     return v1;
                 }
@@ -890,8 +890,8 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 v50 = (Nation *)*(s32 *)&o_frame_0;
             }
             if (self->field_1d == 2) {
-                v52 = v50->second_language;
-                if (v52 >= 1 && v52 <= 64 && ((T *)player_stats)->get_language_level((s32)v9, 0, v52, 1) < 4) {
+                second_language_2 = v50->second_language;
+                if (second_language_2 >= 1 && second_language_2 <= 64 && ((T *)player_stats)->get_language_level((s32)person, 0, second_language_2, 1) < 4) {
                     {
                         v1 = 0;
                         return v1;
@@ -899,8 +899,8 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             if (self->field_1d == 3) {
-                v51 = v50->third_language;
-                if (v51 >= 1 && v51 <= 64 && ((T *)player_stats)->get_language_level((s32)v9, 0, v51, 1) < 4) {
+                third_language_2 = v50->third_language;
+                if (third_language_2 >= 1 && third_language_2 <= 64 && ((T *)player_stats)->get_language_level((s32)person, 0, third_language_2, 1) < 4) {
                     v1 = 0;
                     return v1;
                 }
@@ -908,37 +908,37 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
         } else {
             v50 = (Nation *)*(s32 *)&o_frame_0;
         }
-        v46 = self->filter_flags;
-        if ((v46 & 0x100000) == 0) {
-            v49 = v9->club;
-            if (v49 == 0 || (v47 = v49->nation) == 0) {
-                v48 = (s32)v9->national_job_nation;
-                if (v48 != 0 && v9->national_job != 11) {
-                    v47 = (Nation *)*(s32 *)(v48 + 83);
+        filter_flags_3 = self->filter_flags;
+        if ((filter_flags_3 & 0x100000) == 0) {
+            club_7 = person->club;
+            if (club_7 == 0 || (v47 = club_7->nation) == 0) {
+                national_job_nation_2 = (s32)person->national_job_nation;
+                if (national_job_nation_2 != 0 && person->national_job != 11) {
+                    v47 = (Nation *)*(s32 *)(national_job_nation_2 + 83);
                 } else {
-                    v47 = v9->nation;
+                    v47 = person->nation;
                 }
             }
-            if ((v46 & 0x200000) != 0 && v47 != v50 || (v46 & 0x400000) != 0 && v47 == v50 || (v46 & 0x800000) != 0 && (v47 == 0 || v47->id != self->field_1e) || (v46 & 0x1000000) != 0 && (v47 == 0 || v47->actual_region != self->field_22)) {
+            if ((filter_flags_3 & 0x200000) != 0 && v47 != v50 || (filter_flags_3 & 0x400000) != 0 && v47 == v50 || (filter_flags_3 & 0x800000) != 0 && (v47 == 0 || v47->id != self->field_1e) || (filter_flags_3 & 0x1000000) != 0 && (v47 == 0 || v47->actual_region != self->field_22)) {
                 {
                     v1 = 0;
                     return v1;
                 }
             }
         }
-        if ((v46 & 0x4000000) == 0) {
-            v42 = contract_manager_2->find_contract(v9);
-            if ((self->filter_flags & 0x8000000) != 0 && self->field_23 == -1 && v42 != 0 && (v42->is_rolling() == 0 || is_special_rules_nation(clubs[(s32)v42->club_index].nation) == 0)) {
+        if ((filter_flags_3 & 0x4000000) == 0) {
+            contract = contract_manager_2->find_contract(person);
+            if ((self->filter_flags & 0x8000000) != 0 && self->field_23 == -1 && contract != 0 && (contract->is_rolling() == 0 || is_special_rules_nation(clubs[(s32)contract->club_index].nation) == 0)) {
                 {
                     v1 = 0;
                     return v1;
                 }
             }
             if ((self->filter_flags & 0x8000000) != 0) {
-                v45 = self->field_23;
-                if (v45 >= 0 && v45 < 7) {
+                index_3 = self->field_23;
+                if (index_3 >= 0 && index_3 < 7) {
                     Money o_frame_26c(0);
-                    if (v9->value > ((T *)&o_frame_26c)->set_from_preset(v45)) {
+                    if (person->value > ((T *)&o_frame_26c)->set_from_preset(index_3)) {
                         {
                             v1 = 0;
                             return v1;
@@ -948,28 +948,28 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             }
             if ((self->filter_flags & 0x8000000) != 0 && self->field_23 == 7) {
                 Money o_frame_268(0);
-                if (v9->value < ((T *)&o_frame_268)->set_from_preset(6)) {
+                if (person->value < ((T *)&o_frame_268)->set_from_preset(6)) {
                     v1 = 0;
                     return v1;
                 }
             }
         } else {
-            v42 = 0;
+            contract = 0;
         }
-        v44 = self->filter_flags;
-        if (((v44 & 0x10000000) != 0 || ((v44 & 0x20000000) == 0 || has_contract_status_flags(v9, 0) != 0) && ((self->filter_flags & 0x40000000) == 0 || has_contract_status_flags_database(v9, 0) != 0)) && ((self->extra_filter_flags & 0x40000000) != 0 || ((ScoutManager *)*(s32 *)&scout_manager)->has_interest_in(v9, 0, 0) != 0)) {
+        filter_flags_2 = self->filter_flags;
+        if (((filter_flags_2 & 0x10000000) != 0 || ((filter_flags_2 & 0x20000000) == 0 || has_contract_status_flags(person, 0) != 0) && ((self->filter_flags & 0x40000000) == 0 || has_contract_status_flags_database(person, 0) != 0)) && ((self->extra_filter_flags & 0x40000000) != 0 || ((ScoutManager *)*(s32 *)&scout_manager)->has_interest_in(person, 0, 0) != 0)) {
             if ((self->filter_flags & 0x80000000u | self->extra_filter_flags & 3) != 0) {
-                if (v42 == 0) {
-                    v42 = contract_manager_2->find_contract(v9);
+                if (contract == 0) {
+                    contract = contract_manager_2->find_contract(person);
                 }
-                if ((self->extra_filter_flags & 1) != 0 && v42 != 0 && v42->is_rolling() == 0) {
+                if ((self->extra_filter_flags & 1) != 0 && contract != 0 && contract->is_rolling() == 0) {
                     {
                         v1 = 0;
                         return v1;
                     }
                 }
                 v43 = self->extra_filter_flags & 2;
-                if (v43 != 0 && (v9->club == 0 || v42 == 0) || v43 != 0 && v42 != 0 && (v42->is_rolling() != 0 || ((T *)v42)->get_days_until_expiry() >= 365) || (self->filter_flags & 0x80000000u) != 0 && (v42 == 0 || ((Person *)v42)->is_recently_joined(v17->club, 0, 0) != 0)) {
+                if (v43 != 0 && (person->club == 0 || contract == 0) || v43 != 0 && contract != 0 && (contract->is_rolling() != 0 || ((T *)contract)->get_days_until_expiry() >= 365) || (self->filter_flags & 0x80000000u) != 0 && (contract == 0 || ((Person *)contract)->is_recently_joined(page_person->club, 0, 0) != 0)) {
                     {
                         v1 = 0;
                         return v1;
@@ -977,34 +977,34 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             if ((self->extra_filter_flags & 4) == 0) {
-                v39 = here::fn_005b7d20((s32)v9->player);
-                v41 = self->extra_filter_flags;
-                if ((v41 & 8) != 0 && (s8)(v39 & 1) == 0 || (v41 & 16) != 0 && (s8)(v39 & 6) == 0 || (v41 & 32) != 0 && (s8)(v39 & 56) == 0 || (v41 & 64) != 0 && (s8)(v39 & 64) == 0) {
+                player_flags_2 = here::fn_005b7d20((s32)person->player);
+                extra_filter_flags_4 = self->extra_filter_flags;
+                if ((extra_filter_flags_4 & 8) != 0 && (s8)(player_flags_2 & 1) == 0 || (extra_filter_flags_4 & 16) != 0 && (s8)(player_flags_2 & 6) == 0 || (extra_filter_flags_4 & 32) != 0 && (s8)(player_flags_2 & 56) == 0 || (extra_filter_flags_4 & 64) != 0 && (s8)(player_flags_2 & 64) == 0) {
                     {
                         v1 = 0;
                         return v1;
                     }
                 }
             }
-            v38 = v39;
+            player_flags = player_flags_2;
             if ((self->extra_filter_flags & 128) == 0) {
-                if ((s16)v39 == -1) {
-                    v38 = here::fn_005b7d20((s32)v9->player);
+                if ((s16)player_flags_2 == -1) {
+                    player_flags = here::fn_005b7d20((s32)person->player);
                 }
-                v40 = self->extra_filter_flags;
-                if ((v40 & 256) != 0 && (s8)(v38 & 128) == 0 || (v40 & 512) != 0 && (s16)(v38 & 256) == 0 && (s16)(v38 & 512) == 0 && (s16)(v38 & 1024) == 0 || (v40 & 1024) != 0 && (s16)(v38 & 2048) == 0) {
+                extra_filter_flags_3 = self->extra_filter_flags;
+                if ((extra_filter_flags_3 & 256) != 0 && (s8)(player_flags & 128) == 0 || (extra_filter_flags_3 & 512) != 0 && (s16)(player_flags & 256) == 0 && (s16)(player_flags & 512) == 0 && (s16)(player_flags & 1024) == 0 || (extra_filter_flags_3 & 1024) != 0 && (s16)(player_flags & 2048) == 0) {
                     {
                         v1 = 0;
                         return v1;
                     }
                 }
             }
-            if (v9->club != 0) {
-                v32 = v9->club_job;
+            if (person->club != 0) {
+                v32 = person->club_job;
             } else {
-                if (v9->national_job_nation == 0 || (v32 = v9->national_job) == 11) {
+                if (person->national_job_nation == 0 || (v32 = person->national_job) == 11) {
                     if (self->field_24 != 9) {
-                        v32 = v9->club_job;
+                        v32 = person->club_job;
                     } else {
                         v32 = 0;
                     }
@@ -1020,8 +1020,8 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             if ((self->extra_filter_flags & 0x2000) == 0) {
-                v36 = injury_manager->get_injury_state(v9);
-                if ((self->extra_filter_flags & 0x4000) != 0 && (v36 == 2 || v36 == 1)) {
+                injury_state = injury_manager->get_injury_state(person);
+                if ((self->extra_filter_flags & 0x4000) != 0 && (injury_state == 2 || injury_state == 1)) {
                     {
                         v1 = 0;
                         return v1;
@@ -1029,21 +1029,21 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             if ((self->extra_filter_flags & 0x8000) == 0 && (self->extra_filter_flags & 0x10000) != 0) {
-                v33 = v17->club;
-                if (v33 != 0) {
-                    v35 = v9->player;
-                    if (v35 != 0) {
-                        if (v35->world_reputation <= v33->reputation + 0x1388) {
-                            v31 = all_transfers->player_search->rate_player_interest(v9, v33, 1, 0, 1, 0);
+                club_6 = page_person->club;
+                if (club_6 != 0) {
+                    player_2 = person->player;
+                    if (player_2 != 0) {
+                        if (player_2->world_reputation <= club_6->reputation + 0x1388) {
+                            interest_rating = all_transfers->player_search->rate_player_interest(person, club_6, 1, 0, 1, 0);
                         } else {
                             v1 = 0;
                             return v1;
                         }
                     } else {
-                        v34 = v9->non_player;
-                        if (v34 != 0) {
-                            if (v34->world_reputation <= v33->reputation + 0x1388) {
-                                v31 = all_transfers->player_search->rate_staff_job_interest(v9, v33, 1, v32, 0);
+                        non_player_2 = person->non_player;
+                        if (non_player_2 != 0) {
+                            if (non_player_2->world_reputation <= club_6->reputation + 0x1388) {
+                                interest_rating = all_transfers->player_search->rate_staff_job_interest(person, club_6, 1, v32, 0);
                             } else {
                                 {
                                     v1 = 0;
@@ -1054,7 +1054,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                             goto go_on_4;
                         }
                     }
-                    if (v31 < 3.15) {
+                    if (interest_rating < 3.15) {
                         {
                             v1 = 0;
                             return v1;
@@ -1069,42 +1069,42 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             }
         go_on_4:;
             if ((self->extra_filter_flags & 0x200000) == 0) {
-                v19 = (char *)&self->search_text;
-                if (self->search_text != 0 && person_matches_text(v9, v19) == 0) {
-                    v30 = v9->nation;
-                    if (v30 == 0 || nation_matches_text(v30, v19) == 0) {
-                        if (((v29 = v9->nation) == 0 || (v28 = v29->continent) == 0 || continent_matches_text(v28, v19) == 0)
-                        && ((v27 = v9->club) == 0 || club_matches_text(v27, v19) == 0)
-                        && ((v26 = v9->club) == 0 || (v25 = v26->division) == 0 || competition_matches_text(v25, v19) == 0)
-                        && ((v24 = v9->club) == 0 || (v23 = v24->nation) == 0 || nation_matches_text(v23, v19) == 0)
-                        && ((v22 = v9->club) == 0 || (v21 = v22->nation) == 0 || (v20 = v21->continent) == 0 || continent_matches_text(v20, v19) == 0)) {
+                pattern = (char *)&self->search_text;
+                if (self->search_text != 0 && person_matches_text(person, pattern) == 0) {
+                    nation_5 = person->nation;
+                    if (nation_5 == 0 || nation_matches_text(nation_5, pattern) == 0) {
+                        if (((nation_4 = person->nation) == 0 || (continent_3 = nation_4->continent) == 0 || continent_matches_text(continent_3, pattern) == 0)
+                        && ((club_5 = person->club) == 0 || club_matches_text(club_5, pattern) == 0)
+                        && ((club_4 = person->club) == 0 || (division_2 = club_4->division) == 0 || competition_matches_text(division_2, pattern) == 0)
+                        && ((club_3 = person->club) == 0 || (nation_3 = club_3->nation) == 0 || nation_matches_text(nation_3, pattern) == 0)
+                        && ((club_2 = person->club) == 0 || (nation_2 = club_2->nation) == 0 || (continent_2 = nation_2->continent) == 0 || continent_matches_text(continent_2, pattern) == 0)) {
                             v1 = 0;
                             return v1;
                         }
                     }
                 }
             }
-            v18 = self->extra_filter_flags;
-            if ((v18 & 0x800000) == 0) {
-                if ((v18 & 0x1000000) != 0 && a1->field_29 == 0) {
+            extra_filter_flags_2 = self->extra_filter_flags;
+            if ((extra_filter_flags_2 & 0x800000) == 0) {
+                if ((extra_filter_flags_2 & 0x1000000) != 0 && a1->field_29 == 0) {
                     v1 = 0;
                     return v1;
                 }
-                if ((v18 & 0x2000000) != 0 && a1->field_2a == 0) {
+                if ((extra_filter_flags_2 & 0x2000000) != 0 && a1->field_2a == 0) {
                     v1 = 0;
                     return v1;
                 }
             }
-            if ((v18 & 0x20000) == 0) {
-                v12 = 1;
+            if ((extra_filter_flags_2 & 0x20000) == 0) {
+                index = 1;
                 v13 = 0;
                 v11 = 0;
-                while (v12 <= 31) {
-                    v15 = (s8 *)(v12 + (s32)self);
-                    if (*(s8 *)(v12 + (s32)self + 36) > 1 || v15[67] < 20) {
-                        if (here::fn_00543280((s32)v17, (s32)v9, v12) != 0) {
-                            v16 = get_player_attribute(v9, v12);
-                            if (v16 >= v15[36] && v16 <= v15[67]) {
+                while (index <= 31) {
+                    v15 = (s8 *)(index + (s32)self);
+                    if (*(s8 *)(index + (s32)self + 36) > 1 || v15[67] < 20) {
+                        if (here::fn_00543280((s32)page_person, (s32)person, index) != 0) {
+                            player_attribute = get_player_attribute(person, index);
+                            if (player_attribute >= v15[36] && player_attribute <= v15[67]) {
                                 v10 = v11 + 1;
                                 if (v11 != self->field_64 - 1) {
                                     v11 = v10;
@@ -1126,7 +1126,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                             }
                         }
                     }
-                    v12++;
+                    index++;
                     v10 = v11;
                 }
                 if (v10 < self->field_64) {
@@ -1135,14 +1135,14 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             if ((self->extra_filter_flags & 0x80000) == 0) {
-                v4 = 1;
+                index_2 = 1;
                 v5 = 0;
                 v3 = 0;
-                while (v4 <= 12) {
-                    v7 = (Nation *)(v4 + (s32)self);
-                    if (*(s8 *)(v4 + (s32)self + 100) > 1 || v7->nationality[25] < 20) {
-                        v8 = get_staff_attribute(v9, v4);
-                        if (v8 >= v7->nationality[13] && v8 <= v7->nationality[25]) {
+                while (index_2 <= 12) {
+                    v7 = (Nation *)(index_2 + (s32)self);
+                    if (*(s8 *)(index_2 + (s32)self + 100) > 1 || v7->nationality[25] < 20) {
+                        staff_attribute = get_staff_attribute(person, index_2);
+                        if (staff_attribute >= v7->nationality[13] && staff_attribute <= v7->nationality[25]) {
                             v2 = v3 + 1;
                             if (v3 != self->field_7e - 1) {
                                 v3 = v2;
@@ -1158,7 +1158,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                             break;
                         }
                     }
-                    v4++;
+                    index_2++;
                     v2 = v3;
                 }
                 if (v2 >= self->field_7e) {

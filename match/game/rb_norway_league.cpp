@@ -10,7 +10,7 @@ void RbNorwayLeague::get_norway_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_norway_league_source, 167);
         return;
     }
-    format_text(out, g_00a79c30);
+    format_text(out, get_norway_league_name_text_1);
 }
 
 // fn_007e1390 exact
@@ -30,11 +30,11 @@ s32 RbNorwayLeague::is_norway_league_near_ban(s32 record, s32 out_count, s32 out
 }
 
 // fn_007e13d0 exact
-RbArgentina *RbArgentina::construct_asia_rules_rb_norway_league(League *input)
+RbArgentina *RbArgentina::construct_asia_rules_rb_norway_league(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ed74;
+    self->field_0 = construct_asia_rules_rb_norway_league_text_1;
     self->field_4 = 2;
     self->field_5 = 0x23;
     self->field_6 = 0x0a;

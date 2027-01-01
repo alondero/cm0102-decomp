@@ -22,10 +22,10 @@ void draw_apply_confirm_screen_eng_fa_trophy()
     s32 value;
     s32 value_2;
     char *first_arg;
-    s32 value_3 = ENGLISH_FA_CUP;
+    s32 competition_id = ENGLISH_FA_CUP;
     *(s8 *)&local_a = 3;
     *(s8 *)((u8 *)&local_a + 1) = 1;
-    Competition *competition = &competitions[value_3];
+    Competition *competition = &competitions[competition_id];
     set_competition_background(competition, 0, 0);
     draw_menubar(4, 0);
     get_competition_colours(competition, (u32)&value, (u32)&value_2);
@@ -33,7 +33,7 @@ void draw_apply_confirm_screen_eng_fa_trophy()
     screens.draw_title_bar(value_2, value, first_arg);
     format_text(text_buffer, please_confirm_title);
     screens.draw_heading(text_buffer, 1);
-    format_text(text_buffer, g_009c4304, competition->name_gender, competition->name_gender, first_arg);
+    format_text(text_buffer, apply_confirm_screen_eng_fa_trophy_text_1, competition->name_gender, competition->name_gender, first_arg);
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, first_arg, 2000, (s32)competition, 0);
     s32 list = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&local_a, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
@@ -54,15 +54,15 @@ s32 handle_cup_choice_screen(s32 button)
         news_manager->set_news_value(person, news_item, 0, 2, 0);
         return -9;
     }
-    s32 value_2 = row_first_or_usual((u32)&screens, (s16)button);
-    if (value_2 == 2) {
+    s32 row = row_first_or_usual((u32)&screens, (s16)button);
+    if (row == 2) {
         news_manager->set_news_value(person, news_item, 0, 3, 0);
         return -9;
     }
     s32 result = run_menubar_action(button);
     if (result == 0) {
-        s32 result_2 = follow_screen_link(button);
-        return result_2;
+        s32 next_screen = follow_screen_link(button);
+        return next_screen;
     }
     return result;
 }
@@ -343,14 +343,14 @@ u32 EngFaTrophy::select_cup_entrants()
     }
     here::fn_004afbd0((u32)frame.values, lower_count, 10);
     s32 count = 10;
-    s32 value_2 = 0;
+    s32 entrant_offset = 0;
     s32 value_3 = (u32)frame.values;
     do {
         s32 value_4 = value_3 + 4;
-        *(s32 *)(value_2 + self->entrant_slots) = *(s32 *)value_3;
-        *(s8 *)(value_2 + self->entrant_slots + 4) = 0;
-        *(s8 *)(value_2 + self->entrant_slots + 5) = 0;
-        value_2 += 6;
+        *(s32 *)(entrant_offset + self->entrant_slots) = *(s32 *)value_3;
+        *(s8 *)(entrant_offset + self->entrant_slots + 4) = 0;
+        *(s8 *)(entrant_offset + self->entrant_slots + 5) = 0;
+        entrant_offset += 6;
         count--;
         value_3 = value_4;
     } while (count != 0);

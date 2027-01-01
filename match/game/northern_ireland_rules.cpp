@@ -111,7 +111,7 @@ s8 BrazilRules::is_cup_tied_northern_ireland_rules(Person *person, Preferences *
         if (club_id_2 == NORTHERN_IRISH_CUP || club_id_2 == NORTHERN_IRISH_LEAGUE_CUP || club_id_2 == NORTHERN_IRISH_GOLD_CUP) {
             player = person->player;
             if (player != 0) {
-                PlayerCompetitionTally *record = ((League *)((s32 *)competition_objects)[club_id_2])->stats->find_player_record(player);
+                PlayerCompetitionTally *record = ((CompStats *)*(s32 *)(((s32 *)competition_objects)[club_id_2] + 8))->find_player_record(player);
                 if (record != 0) {
                     club = person->club;
                     if (club != 0 && record->club_id != club->id) {

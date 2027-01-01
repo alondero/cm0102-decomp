@@ -52,30 +52,30 @@ u32 on_staff_note_click(s32 widget)
         screens.set_page_value(2, (s8)value_2, 0);
         return -11;
     }
-    s32 value_3 = row_first((u32)&screens, (s16)widget);
-    s16 value_4 = value_3;
-    if ((s16)value_3 == 0) {
-        value_4 = fallback_widget_id;
+    s32 row_3 = row_first((u32)&screens, (s16)widget);
+    s16 widget_id = row_3;
+    if ((s16)row_3 == 0) {
+        widget_id = fallback_widget_id;
     }
-    if (value_4 == 3) {
+    if (widget_id == 3) {
         s32 value_5 = row_second((u32)&screens, (s16)widget);
         screens.set_page_value(3, (s8)value_5, 0);
         return -11;
     }
-    s32 value_6 = row_first((u32)&screens, (s16)widget);
-    s16 value_7 = value_6;
-    if ((s16)value_6 == 0) {
-        value_7 = fallback_widget_id;
+    s32 row_4 = row_first((u32)&screens, (s16)widget);
+    s16 widget_id_2 = row_4;
+    if ((s16)row_4 == 0) {
+        widget_id_2 = fallback_widget_id;
     }
-    if (value_7 == 8) {
+    if (widget_id_2 == 8) {
         return 0;
     }
-    s32 value_8 = row_first((u32)&screens, (s16)widget);
-    s16 value_9 = value_8;
-    if ((s16)value_8 == 0) {
-        value_9 = fallback_widget_id;
+    s32 row_5 = row_first((u32)&screens, (s16)widget);
+    s16 widget_id_3 = row_5;
+    if ((s16)row_5 == 0) {
+        widget_id_3 = fallback_widget_id;
     }
-    if (value_9 == 5) {
+    if (widget_id_3 == 5) {
         if (has_note != 0) {
             if (period == -1 && reminder_date != 0 && made_date != 0) {
                 club = reminder_date[1];
@@ -93,21 +93,21 @@ u32 on_staff_note_click(s32 widget)
         ((T *)staff_note_manager)->add_staff_note((s32)manager, (s32)person, (s32)note_text, period, reason);
         return -9;
     }
-    s32 value_11 = row_first((u32)&screens, (s16)widget);
-    s16 value_12 = value_11;
-    if ((s16)value_11 == 0) {
-        value_12 = fallback_widget_id;
+    s32 row = row_first((u32)&screens, (s16)widget);
+    s16 widget_id_4 = row;
+    if ((s16)row == 0) {
+        widget_id_4 = fallback_widget_id;
     }
-    if (value_12 == 6) {
+    if (widget_id_4 == 6) {
         staff_note_manager->remove_staff_note(manager, person);
         return -9;
     }
-    s32 value_13 = row_first((u32)&screens, (s16)widget);
-    s16 value_14 = value_13;
-    if ((s16)value_13 == 0) {
-        value_14 = fallback_widget_id;
+    s32 row_2 = row_first((u32)&screens, (s16)widget);
+    s16 widget_id_5 = row_2;
+    if ((s16)row_2 == 0) {
+        widget_id_5 = fallback_widget_id;
     }
-    if (value_14 == 4) {
+    if (widget_id_5 == 4) {
         return -9;
     }
     s32 result = run_menubar_action(widget);
@@ -248,28 +248,28 @@ Row65_126 *OceaniaClubChamp::get_round_schedule(s8 stage, s32 round_count, s32 s
             return 0;
         }
         set_round_date((s32)group_rounds, 0, 10, 0, 1, 4, 2, this->year, 1);
-        set_round_draw((Row65_46 *)group_rounds, 0, 2, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 0, 2, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 1, 12, 0, 1, 6, 1, this->year, 1);
-        set_round_draw((Row65_46 *)group_rounds, 1, 2, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 1, 2, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 2, 14, 0, 1, 1, 2, this->year, 1);
-        set_round_draw((Row65_46 *)group_rounds, 2, 2, -1, -1, -1, 0);
+        set_round_draw((s32)group_rounds, 2, 2, -1, -1, -1, 0);
         if (stage != -1) {
             if (stage == 0) {
-                set_round_draw((Row65_46 *)group_rounds, 0, 0, 5, 1, 3, 64);
-                set_round_draw((Row65_46 *)group_rounds, 0, 1, 5, 2, 3, 4);
-                set_round_draw((Row65_46 *)group_rounds, 1, 0, 0, 1, 3, 64);
-                set_round_draw((Row65_46 *)group_rounds, 1, 1, 0, 2, 3, 4);
-                set_round_draw((Row65_46 *)group_rounds, 2, 0, 2, 1, 3, 4);
-                set_round_draw((Row65_46 *)group_rounds, 2, 1, 2, 1, 3, 64);
+                set_round_draw((s32)group_rounds, 0, 0, 5, 1, 3, 64);
+                set_round_draw((s32)group_rounds, 0, 1, 5, 2, 3, 4);
+                set_round_draw((s32)group_rounds, 1, 0, 0, 1, 3, 64);
+                set_round_draw((s32)group_rounds, 1, 1, 0, 2, 3, 4);
+                set_round_draw((s32)group_rounds, 2, 0, 2, 1, 3, 4);
+                set_round_draw((s32)group_rounds, 2, 1, 2, 1, 3, 64);
                 return group_rounds;
             }
         } else {
-            set_round_draw((Row65_46 *)group_rounds, 0, 0, 4, 1, 3, 4);
-            set_round_draw((Row65_46 *)group_rounds, 0, 1, 4, 2, 3, 64);
-            set_round_draw((Row65_46 *)group_rounds, 1, 0, 6, 1, 3, 4);
-            set_round_draw((Row65_46 *)group_rounds, 1, 1, 6, 2, 3, 64);
-            set_round_draw((Row65_46 *)group_rounds, 2, 0, 1, 1, 3, 4);
-            set_round_draw((Row65_46 *)group_rounds, 2, 1, 1, 1, 3, 64);
+            set_round_draw((s32)group_rounds, 0, 0, 4, 1, 3, 4);
+            set_round_draw((s32)group_rounds, 0, 1, 4, 2, 3, 64);
+            set_round_draw((s32)group_rounds, 1, 0, 6, 1, 3, 4);
+            set_round_draw((s32)group_rounds, 1, 1, 6, 2, 3, 64);
+            set_round_draw((s32)group_rounds, 2, 0, 1, 1, 3, 4);
+            set_round_draw((s32)group_rounds, 2, 1, 1, 1, 3, 64);
         }
         return group_rounds;
     }
@@ -355,7 +355,7 @@ s8 ArgSecond::write_outcome_news_oceania_club_champ(Club *club_index, s32 place,
             if (is_short != 0) {
                 result = format_qualification_news((s32)club_index, second_value, this->competition, 6, is_short, text_out);
             } else {
-                format_text(text_buffer, g_00a6a0ac, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
+                format_text(text_buffer, outcome_news_oceania_club_champ_text_1, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
                 text_out->set_text(text_buffer);
                 result = (s32)text_out->add_replacement(clubs[(s32)club_index].short_name, 2005, (s32)&clubs[(s32)club_index]);
             }

@@ -420,7 +420,7 @@ void ItaCup::write_outcome_news(Club *club, char *fate, s8 stage_index, s32 stag
                 format_qualification_news((s32)club, stage_id, this->competition, 6, is_past, text_out);
                 return;
             }
-            format_text(text_buffer, g_009ea270, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name);
+            format_text(text_buffer, ita_cup_write_outcome_news_text_1, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name);
             text_out->set_text(text_buffer);
             text_out->add_replacement(clubs[(s32)club].short_name, 2005, (s32)&clubs[(s32)club]);
             return;
@@ -748,7 +748,7 @@ u32 League::collect_cup_entrants_ita_cup()
     s32 count_4;
     Club *club;
     s8 last_position_3;
-    s32 value_5;
+    s32 last_division_id;
     Competition *last_division_4;
     s8 last_position_4;
     Competition *division_2;
@@ -798,8 +798,8 @@ u32 League::collect_cup_entrants_ita_cup()
                             }
                         }
                         if (last_division_4 != 0) {
-                            value_5 = last_division_4->id;
-                            if (value_5 == ITALIAN_SERIE_C1_A || value_5 == ITALIAN_SERIE_C1_B) {
+                            last_division_id = last_division_4->id;
+                            if (last_division_id == ITALIAN_SERIE_C1_A || last_division_id == ITALIAN_SERIE_C1_B) {
                                 last_position_3 = club->last_position;
                                 if (last_position_3 == 3 || last_position_3 == 4 || last_position_3 == 5) {
                                     count_3 = top_count + 1;
@@ -1035,17 +1035,17 @@ void ItaCup::rank_entrants()
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         s32 count_4 = round_index + 1;
         do {
-            s32 value_5 = round_index;
+            s32 round_index_2 = round_index;
             if (round_index == *(s16 *)&frame.value - 1) {
                 s16 count_5 = 0;
-                value_5 = round_index;
+                round_index_2 = round_index;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)teams)[count++], position);
                         next_position++;
                         count_5++;
                     } while (count_5 < *pointer);
-                    value_5 = round_index;
+                    round_index_2 = round_index;
                     position = next_position;
                 } else {
                     position = next_position;
@@ -1061,28 +1061,28 @@ void ItaCup::rank_entrants()
                     next_position++;
                     count_6++;
                 } while (count_6 < *pointer);
-                value_5 = round_index;
+                round_index_2 = round_index;
             } else {
                 next_position = position;
             }
-            round_index = value_5 - 1;
+            round_index = round_index_2 - 1;
             pointer -= 52;
             count_4--;
         } while (count_4 != 0);
         count_2 = count;
     }
-    s32 value_6 = count_2;
-    if (value_6 < this->entrant_count) {
+    s32 count_8 = count_2;
+    if (count_8 < this->entrant_count) {
         u8 count_7 = next_position;
         do {
-            this->statistics->add_club_result((Club *)((s32 *)teams)[value_6], next_position);
+            this->statistics->add_club_result((Club *)((s32 *)teams)[count_8], next_position);
             count_7++;
             if (count_7 == next_position + 8) {
                 next_position = count_7;
             }
             count_2++;
-            value_6 = count_2;
-        } while (value_6 < this->entrant_count);
+            count_8 = count_2;
+        } while (count_8 < this->entrant_count);
     }
     free_memory(rounds);
     free_memory(teams);

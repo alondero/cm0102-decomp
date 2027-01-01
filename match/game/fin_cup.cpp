@@ -25,7 +25,7 @@ u32 fill_save_game_summary(s32 summary)
                 print_to_text(name, (char *)(staff + 56));
                 first = 0;
             } else {
-                format_text(name, g_009c8134, staff + 56);
+                format_text(name, save_game_summary_text_1, staff + 56);
             }
             strcat((char *)summary, name);
         }
@@ -38,7 +38,7 @@ u32 fill_save_game_summary(s32 summary)
                 print_to_text(name, (char *)(staff + 56));
                 first = 0;
             } else {
-                format_text(name, g_009c8134, staff + 56);
+                format_text(name, save_game_summary_text_1, staff + 56);
             }
             strcat((char *)(summary + 1000), name);
         }
@@ -51,7 +51,7 @@ u32 fill_save_game_summary(s32 summary)
         if (man->classification == 1) {
             format_person_name(man, (char *)(summary + i * 120 + 2020), 200, 1);
             if (man->club != 0 && man->national_job_nation != 0) {
-                format_text((char *)(summary + i * 120 + 2080), g_009c80f4, man->club->short_name, man->national_job_nation->short_name);
+                format_text((char *)(summary + i * 120 + 2080), save_game_summary_text_2, man->club->short_name, man->national_job_nation->short_name);
             } else if (man->club != 0) {
                 strcpy((char *)(summary + i * 120 + 2080), man->club->short_name);
             } else if (man->national_job_nation != 0) {
@@ -67,10 +67,10 @@ u32 fill_save_game_summary(s32 summary)
         char text[8];
         s32 result;
         s32 session_start_time_2;
-        char *result_2;
+        char *version_text_2;
         ((T *)(summary + 3940))->copy_date((u32)text, (u32)&game_date);
-        result_2 = version_text();
-        strcpy((char *)(summary + 2000), result_2);
+        version_text_2 = version_text();
+        strcpy((char *)(summary + 2000), version_text_2);
         session_start_time_2 = fn_00946ebb((u32)&value);
         total_play_time += session_start_time_2 - session_start_time;
         value = session_start_time_2;
@@ -432,16 +432,16 @@ u32 FinCup::select_entrant_clubs()
     s16 club_count_2 = 0;
     s32 team_count = 44;
     if (club_count > 0) {
-        s32 value_5 = 264;
+        s32 entry_offset_2 = 264;
         team_count = 44;
         while (1) {
             division_3 = clubs_4->division;
             if (division_3 != competition && division_3->id == FINNISH_FIRST_DIVISION && team_count < this->team_count) {
                 team_count++;
-                *(s32 *)(value_5 + this->entry_records) = (s32)clubs_4;
-                *(s8 *)(value_5 + this->entry_records + 4) = (s32)competition;
-                *(s8 *)(value_5 + this->entry_records + 5) = (s32)competition;
-                value_5 += 6;
+                *(s32 *)(entry_offset_2 + this->entry_records) = (s32)clubs_4;
+                *(s8 *)(entry_offset_2 + this->entry_records + 4) = (s32)competition;
+                *(s8 *)(entry_offset_2 + this->entry_records + 5) = (s32)competition;
+                entry_offset_2 += 6;
                 if (team_count == this->team_count) {
                     break;
                 }
@@ -459,15 +459,15 @@ u32 FinCup::select_entrant_clubs()
     s16 count_3 = (s32)competition;
     clubs_3 = clubs;
     if (club_count > (s32)competition) {
-        s32 value_6 = team_count * 6;
+        s32 entry_offset_3 = team_count * 6;
         do {
             division_2 = clubs_3->division;
             if (division_2 != competition && division_2->id == FINNISH_PREMIER_DIVISION && clubs_3->last_position > 4 && team_count < this->team_count) {
                 team_count++;
-                *(s32 *)(value_6 + this->entry_records) = (s32)clubs_3;
-                *(s8 *)(value_6 + this->entry_records + 4) = 1;
-                *(s8 *)(value_6 + this->entry_records + 5) = (s32)competition;
-                value_6 += 6;
+                *(s32 *)(entry_offset_3 + this->entry_records) = (s32)clubs_3;
+                *(s8 *)(entry_offset_3 + this->entry_records + 4) = 1;
+                *(s8 *)(entry_offset_3 + this->entry_records + 5) = (s32)competition;
+                entry_offset_3 += 6;
                 if (team_count == this->team_count) {
                     break;
                 }
@@ -478,15 +478,15 @@ u32 FinCup::select_entrant_clubs()
     }
     clubs_2 = clubs;
     if (club_count > (s32)competition) {
-        s32 value_7 = team_count * 6;
+        s32 entry_offset_4 = team_count * 6;
         do {
             division = clubs_2->division;
             if (division != competition && division->id == FINNISH_PREMIER_DIVISION && clubs_2->last_position < 5 && team_count < this->team_count) {
                 team_count++;
-                *(s32 *)(value_7 + this->entry_records) = (s32)clubs_2;
-                *(s8 *)(value_7 + this->entry_records + 4) = 1;
-                *(s8 *)(value_7 + this->entry_records + 5) = (s32)competition;
-                value_7 += 6;
+                *(s32 *)(entry_offset_4 + this->entry_records) = (s32)clubs_2;
+                *(s8 *)(entry_offset_4 + this->entry_records + 4) = 1;
+                *(s8 *)(entry_offset_4 + this->entry_records + 5) = (s32)competition;
+                entry_offset_4 += 6;
                 if (team_count == this->team_count) {
                     break;
                 }

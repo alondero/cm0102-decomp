@@ -432,8 +432,8 @@ void BraCup::pick_entrant_clubs()
     s32 candidate_club;
     s8 count_22;
     s32 club_division;
-    s32 value_17;
-    s32 value_18;
+    s32 entrant_club;
+    s32 competition_id_2;
     s16 i;
     Club *clubs_2;
     s32 reserve_id;
@@ -477,214 +477,214 @@ void BraCup::pick_entrant_clubs()
         nation = clubs_3->nation;
         if (nation != 0 && nation->id == BRAZIL) {
             name = clubs_3->name;
-            if (strcmp(name, g_0098a398) == 0) {
+            if (strcmp(name, pick_qualifying_clubs_text_1) == 0) {
                 *(s32 *)this->entrant_table = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098aa20) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_1) == 0) {
                 *(s32 *)(this->entrant_table + 6) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098aa0c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_2) == 0) {
                 *(s32 *)(this->entrant_table + 12) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a9f4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_3) == 0) {
                 *(s32 *)(this->entrant_table + 18) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a9d4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_4) == 0) {
                 *(s32 *)(this->entrant_table + 24) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a9b8) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_5) == 0) {
                 *(s32 *)(this->entrant_table + 30) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a9a4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_6) == 0) {
                 *(s32 *)(this->entrant_table + 36) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a988) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_7) == 0) {
                 *(s32 *)(this->entrant_table + 42) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a974) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_8) == 0) {
                 *(s32 *)(this->entrant_table + 48) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a954) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_9) == 0) {
                 *(s32 *)(this->entrant_table + 54) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a93c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_10) == 0) {
                 *(s32 *)(this->entrant_table + 60) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a924) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_11) == 0) {
                 *(s32 *)(this->entrant_table + 66) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a8f8) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_12) == 0) {
                 *(s32 *)(this->entrant_table + 72) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a8e0) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_13) == 0) {
                 *(s32 *)(this->entrant_table + 78) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a8b4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_14) == 0) {
                 *(s32 *)(this->entrant_table + 84) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a8a0) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_15) == 0) {
                 *(s32 *)(this->entrant_table + 90) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a880) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_16) == 0) {
                 *(s32 *)(this->entrant_table + 96) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a86c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_17) == 0) {
                 *(s32 *)(this->entrant_table + 102) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a854) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_18) == 0) {
                 *(s32 *)(this->entrant_table + 108) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a830) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_19) == 0) {
                 *(s32 *)(this->entrant_table + 114) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a818) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_20) == 0) {
                 *(s32 *)(this->entrant_table + 120) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a800) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_21) == 0) {
                 *(s32 *)(this->entrant_table + 126) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a7dc) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_22) == 0) {
                 *(s32 *)(this->entrant_table + 132) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a7c0) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_23) == 0) {
                 *(s32 *)(this->entrant_table + 138) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a7a8) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_24) == 0) {
                 *(s32 *)(this->entrant_table + 144) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a790) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_25) == 0) {
                 *(s32 *)(this->entrant_table + 150) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a770) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_26) == 0) {
                 *(s32 *)(this->entrant_table + 156) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a758) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_27) == 0) {
                 *(s32 *)(this->entrant_table + 162) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a73c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_28) == 0) {
                 *(s32 *)(this->entrant_table + 168) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a724) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_29) == 0) {
                 *(s32 *)(this->entrant_table + 174) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a70c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_30) == 0) {
                 *(s32 *)(this->entrant_table + 180) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a6ec) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_31) == 0) {
                 *(s32 *)(this->entrant_table + 186) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a6d0) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_32) == 0) {
                 *(s32 *)(this->entrant_table + 192) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a6b4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_33) == 0) {
                 *(s32 *)(this->entrant_table + 198) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a6a4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_34) == 0) {
                 *(s32 *)(this->entrant_table + 204) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a68c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_35) == 0) {
                 *(s32 *)(this->entrant_table + 210) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a67c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_36) == 0) {
                 *(s32 *)(this->entrant_table + 216) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a664) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_37) == 0) {
                 *(s32 *)(this->entrant_table + 222) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a650) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_38) == 0) {
                 *(s32 *)(this->entrant_table + 228) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a634) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_39) == 0) {
                 *(s32 *)(this->entrant_table + 234) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a61c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_40) == 0) {
                 *(s32 *)(this->entrant_table + 240) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a600) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_41) == 0) {
                 *(s32 *)(this->entrant_table + 246) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a5e4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_42) == 0) {
                 *(s32 *)(this->entrant_table + 252) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a5c4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_43) == 0) {
                 *(s32 *)(this->entrant_table + 258) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a5ac) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_44) == 0) {
                 *(s32 *)(this->entrant_table + 264) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a58c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_45) == 0) {
                 *(s32 *)(this->entrant_table + 270) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a578) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_46) == 0) {
                 *(s32 *)(this->entrant_table + 276) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a560) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_47) == 0) {
                 *(s32 *)(this->entrant_table + 282) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a544) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_48) == 0) {
                 *(s32 *)(this->entrant_table + 288) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a52c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_49) == 0) {
                 *(s32 *)(this->entrant_table + 294) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a510) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_50) == 0) {
                 *(s32 *)(this->entrant_table + 300) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a4f0) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_51) == 0) {
                 *(s32 *)(this->entrant_table + 306) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a4d4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_52) == 0) {
                 *(s32 *)(this->entrant_table + 312) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a4bc) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_53) == 0) {
                 *(s32 *)(this->entrant_table + 318) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a4a4) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_54) == 0) {
                 *(s32 *)(this->entrant_table + 324) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a484) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_55) == 0) {
                 *(s32 *)(this->entrant_table + 330) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a46c) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_56) == 0) {
                 *(s32 *)(this->entrant_table + 336) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a450) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_57) == 0) {
                 *(s32 *)(this->entrant_table + 342) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a344) == 0) {
+            if (strcmp(name, pick_qualifying_clubs_text_4) == 0) {
                 *(s32 *)(this->entrant_table + 348) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a434) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_58) == 0) {
                 *(s32 *)(this->entrant_table + 354) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a420) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_59) == 0) {
                 *(s32 *)(this->entrant_table + 360) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a380) == 0) {
+            if (strcmp(name, pick_qualifying_clubs_text_2) == 0) {
                 *(s32 *)(this->entrant_table + 366) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a364) == 0) {
+            if (strcmp(name, pick_qualifying_clubs_text_3) == 0) {
                 *(s32 *)(this->entrant_table + 372) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a294) == 0) {
+            if (strcmp(name, pick_qualifying_clubs_text_8) == 0) {
                 *(s32 *)(this->entrant_table + 378) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a408) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_60) == 0) {
                 *(s32 *)(this->entrant_table + 384) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a3f0) == 0) {
+            if (strcmp(name, pick_entrant_clubs_text_61) == 0) {
                 *(s32 *)(this->entrant_table + 390) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a328) == 0) {
+            if (strcmp(name, pick_qualifying_clubs_text_5) == 0) {
                 *(s32 *)(this->entrant_table + 396) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a304) == 0) {
+            if (strcmp(name, pick_qualifying_clubs_text_6) == 0) {
                 *(s32 *)(this->entrant_table + 402) = (s32)clubs_3;
             }
             if (strcmp(name, flamengo_name) == 0) {
                 *(s32 *)(this->entrant_table + 408) = (s32)clubs_3;
             }
-            if (strcmp(name, g_0098a2c8) == 0) {
+            if (strcmp(name, pick_qualifying_clubs_text_7) == 0) {
                 *(s32 *)(this->entrant_table + 414) = (s32)clubs_3;
             }
             if (strcmp(name, corinthians_name) == 0) {
@@ -726,99 +726,99 @@ void BraCup::pick_entrant_clubs()
             count_21 = frame.values;
             count_20 = count_5;
             do {
-                value_17 = *count_21;
-                value_18 = *(s32 *)*(s32 *)(value_17 + 96);
-                if (value_18 == BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP) {
+                entrant_club = *count_21;
+                competition_id_2 = *(s32 *)*(s32 *)(entrant_club + 96);
+                if (competition_id_2 == BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP) {
                     if ((s8)value_14 == 0) {
                         value_14 = 1;
-                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = entrant_club;
                         count_2++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP) {
                     if ((s8)value_13 == 0) {
                         value_13 = 1;
-                        *(s32 *)((s32)this->entrant_table + count_3 * 6 + 324) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count_3 * 6 + 324) = entrant_club;
                         count_3++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP) {
                     if ((s8)value_12 == 0) {
                         value_12 = 1;
-                        *(s32 *)((s32)this->entrant_table + count * 6 + 396) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count * 6 + 396) = entrant_club;
                         count++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP) {
                     if ((s8)value_11 == 0) {
                         value_11 = 1;
-                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = entrant_club;
                         count_2++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP) {
                     if ((s8)value_10 == 0) {
                         value_10 = 1;
-                        *(s32 *)((s32)this->entrant_table + count * 6 + 396) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count * 6 + 396) = entrant_club;
                         count++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_NORTH_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_NORTH_STATE_CHAMPIONSHIP) {
                     if ((s8)value_9 == 0) {
                         value_9 = 1;
-                        *(s32 *)((s32)this->entrant_table + count_3 * 6 + 324) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count_3 * 6 + 324) = entrant_club;
                         count_3++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP) {
                     if ((s8)value_8 == 0) {
                         value_8 = 1;
-                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = entrant_club;
                         count_2++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_PARANA_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_PARANA_STATE_CHAMPIONSHIP) {
                     if ((s8)value_7 == 0) {
                         value_7 = 1;
-                        *(s32 *)((s32)this->entrant_table + count * 6 + 396) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count * 6 + 396) = entrant_club;
                         count++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP) {
                     if ((s8)value_6 == 0) {
                         value_6 = 1;
-                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = entrant_club;
                         count_2++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP) {
                     if ((s8)value_5 == 0) {
                         value_5 = 1;
-                        *(s32 *)((s32)this->entrant_table + count * 6 + 396) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count * 6 + 396) = entrant_club;
                         count++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP) {
+                } else if (competition_id_2 == BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP) {
                     if ((s8)value_4 == 0) {
                         value_4 = 1;
-                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = value_17;
+                        *(s32 *)((s32)this->entrant_table + count_2 * 6 + 366) = entrant_club;
                         count_2++;
                     } else {
                         goto go_on;
                     }
-                } else if (value_18 == BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP && (s8)value_2 == 0) {
+                } else if (competition_id_2 == BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP && (s8)value_2 == 0) {
                     value_2 = 1;
-                    *(s32 *)((s32)this->entrant_table + count * 6 + 396) = value_17;
+                    *(s32 *)((s32)this->entrant_table + count * 6 + 396) = entrant_club;
                     count++;
                 } else {
                     goto go_on;

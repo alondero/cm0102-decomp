@@ -42,9 +42,9 @@ void draw_ban_appeal_confirm()
             char out[500];
             print_to_text(out, number_format, match_count);
             if (get_current_language() == 10 && match_count == 1) {
-                print_to_text(text_buffer, g_009c36c0, person_name);
+                print_to_text(text_buffer, ban_appeal_confirm_text_1, person_name);
             } else {
-                format_text(text_buffer, g_009c364c, 100, 100, out, person_name);
+                format_text(text_buffer, ban_appeal_confirm_text_2, 100, 100, out, person_name);
             }
         }
     } else {
@@ -52,10 +52,10 @@ void draw_ban_appeal_confirm()
             {
                 char out_2[500];
                 print_to_text(out_2, number_format, week_count);
-                format_text(text_buffer, g_009c35d8, 100, 100, out_2, person_name);
+                format_text(text_buffer, ban_appeal_confirm_text_3, 100, 100, out_2, person_name);
             }
         } else {
-            format_text(text_buffer, g_009c3584, 100, person_name);
+            format_text(text_buffer, ban_appeal_confirm_text_4, 100, person_name);
         }
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
@@ -185,9 +185,9 @@ fn_0055efe0::~fn_0055efe0()
         free_memory(*(s32 *)self->field_12f529);
         self->field_12f529 = 0;
     }
-    Row475202 *shared_buffer_2 = shared_buffer;
+    s32 shared_buffer_2 = shared_buffer;
     if (shared_buffer_2 != 0) {
-        free_memory((s32)shared_buffer_2);
+        free_memory(shared_buffer_2);
         shared_buffer = 0;
     }
     for (s16 i = 0; i < self->area_count; i++) {
@@ -240,9 +240,9 @@ char *Display::get_scratch_buffer(s16 size)
 {
     char file_type[256];
     char file_name[256];
-    Row475202 *existing = shared_buffer;
+    s32 existing = shared_buffer;
     if (existing == 0) {
-        Row475202 *result = (Row475202 *)allocate_zeroed(0x74042, size);
+        s32 result = allocate_zeroed(0x74042, size);
         shared_buffer = result;
         if (result == 0) {
             split_path(display_source, (char *)result, (char *)result, file_name, file_type);
@@ -263,11 +263,11 @@ namespace here {
     u32 fn_009452ca(u32) throw();
 }
 
-Row475202 *free_scratch_buffer()
+u32 free_scratch_buffer()
 {
-    Row475202 *buffer_block = shared_buffer;
+    u32 buffer_block = shared_buffer;
     if (buffer_block != 0) {
-        buffer_block = (Row475202 *)here::fn_009452ca((u32)buffer_block);
+        buffer_block = here::fn_009452ca(buffer_block);
         shared_buffer = 0;
     }
     return buffer_block;
@@ -276,9 +276,9 @@ Row475202 *free_scratch_buffer()
 // fn_0055f290 exact
 void __stdcall fn_0055f290(u32 index)
 {
-    Row475202 *base = shared_buffer;
+    u32 base = shared_buffer;
     if (base) {
-        base[index].field_74040 = 0;
+        *(u16 *)(base + index * 237601u * 2u + 0x74040u) = 0;
     }
 }
 
@@ -325,7 +325,7 @@ u32 T::draw_screen(s16 left, s16 top, s16 right, s16 bottom)
             strcpy((char *)&((Display *)this)->picture_name, picture_name);
             picture = load_image_file((char *)&((Display *)this)->picture_name, ((Display *)this)->background_picture);
             if (picture == 0) {
-                picture = load_image_file(build_file_path(video_folder, g_009c3720), ((Display *)this)->background_picture);
+                picture = load_image_file(build_file_path(video_folder, draw_screen_text_1), ((Display *)this)->background_picture);
             }
             if (picture != 0 && picture != ((Display *)this)->background_picture) {
                 if (((Display *)this)->background_picture != 0) {
@@ -707,7 +707,7 @@ s16 Display::poll_mouse_over_items()
     s32 value_7;
     s16 *pointer_3;
     s32 value_8;
-    s32 value_9;
+    s32 draw_order_3;
     s32 pass;
     s16 item_3;
     s16 value_10;
@@ -716,7 +716,7 @@ s16 Display::poll_mouse_over_items()
     s32 value_12;
     s16 *pointer_5;
     s32 value_13;
-    s32 value_14;
+    s32 draw_order_2;
     s16 result;
     s16 index;
     s16 j;
@@ -745,7 +745,7 @@ s16 Display::poll_mouse_over_items()
     s32 value_28;
     s32 mouse_y_2;
     s32 mouse_x_3;
-    s32 value_29;
+    s32 message_size;
     clicked = -1;
     pass = 1;
     do {
@@ -753,11 +753,11 @@ s16 Display::poll_mouse_over_items()
             value_15 = (s32)self + index * 2 + 0x12eb96;
             value_22 = (Tcpip *)(self->draw_order[index + 250] * 396 + (s32)self);
             value_21 = value_22;
-            value_29 = value_22->message_sizes[190740];
-            if ((s8)(value_29 & 2) != 0) {
+            message_size = value_22->message_sizes[190740];
+            if ((s8)(message_size & 2) != 0) {
                 value_28 = 1;
                 if ((s16)pass == 1) {
-                    if ((value_29 & 256) != 0) {
+                    if ((message_size & 256) != 0) {
                         right_button_down_3 = right_button_down;
                     } else {
                         right_button_down_3 = left_button_down;
@@ -866,11 +866,11 @@ s16 Display::poll_mouse_over_items()
                                     if (((T *)self)->edit_text_field(item) != 0) {
                                         if (i < self->area_order_count) {
                                             do {
-                                                value_14 = self->draw_order[i];
+                                                draw_order_2 = self->draw_order[i];
                                                 value_11 = (s32)self + i * 2 + 0x12e9a2;
-                                                value_13 = (s32)self + value_14 * 3056;
-                                                pointer_5 = (s16 *)(value_14 + value_13);
-                                                if (*(s32 *)(value_14 + value_13 + 3053) != 0 && pointer_5[265] == -1) {
+                                                value_13 = (s32)self + draw_order_2 * 3056;
+                                                pointer_5 = (s16 *)(draw_order_2 + value_13);
+                                                if (*(s32 *)(draw_order_2 + value_13 + 3053) != 0 && pointer_5[265] == -1) {
                                                     pointer_5[1470] = pointer_5[1469];
                                                     while (1) {
                                                         pointer_4 = (s16 *)(*(s16 *)value_11 * 3057 + (s32)self + 4);
@@ -900,11 +900,11 @@ s16 Display::poll_mouse_over_items()
                                         }
                                         if ((s16)pass == 1 && i < self->area_order_count) {
                                             do {
-                                                value_9 = self->draw_order[i];
+                                                draw_order_3 = self->draw_order[i];
                                                 value_6 = (s32)self + i * 2 + 0x12e9a2;
-                                                value_8 = (s32)self + value_9 * 3056;
-                                                pointer_3 = (s16 *)(value_9 + value_8);
-                                                if (*(s32 *)(value_9 + value_8 + 3053) != 0 && pointer_3[265] == -1) {
+                                                value_8 = (s32)self + draw_order_3 * 3056;
+                                                pointer_3 = (s16 *)(draw_order_3 + value_8);
+                                                if (*(s32 *)(draw_order_3 + value_8 + 3053) != 0 && pointer_3[265] == -1) {
                                                     pointer_3[1470] = pointer_3[1469];
                                                     while (1) {
                                                         pointer_2 = (s16 *)(*(s16 *)value_6 * 3057 + (s32)self + 4);
@@ -1196,44 +1196,44 @@ u32 Display::drag_widget()
     s32 value;
     s32 *pointer;
     s32 value_2;
-    s32 value_3;
-    s32 value_4;
+    s32 hover_right_4;
+    s32 hover_top_4;
     s16 value_5;
     s16 value_6;
     s16 *pointer_2;
     s32 value_7;
-    s32 value_8;
+    s32 count_2;
     s32 value_9;
     s32 value_10;
     Tcpip *value_11;
     s32 mouse_y_2;
     s32 mouse_x_2;
-    s32 value_12;
+    s32 message_size;
     s16 *pointer_3;
     s32 value_13;
-    s32 value_14;
+    s32 draw_order_2;
     s16 index;
-    s32 value_15;
+    s32 hover_bottom_2;
     s32 *pointer_4;
     s32 value_16;
-    s32 value_17;
-    s32 value_18;
-    s16 value_19;
+    s32 hover_right_2;
+    s32 hover_top_2;
+    s16 draw_order_3;
     s32 value_20;
     s32 value_21;
     Tcpip *value_22;
     Tcpip *value_23;
-    s32 value_24;
+    s32 message_size_2;
     char *image;
     char *result;
     s32 bottom;
     s32 delta_y;
-    s32 value_25;
-    s32 value_26;
+    s32 hover_bottom_3;
+    s32 hover_top_3;
     s32 right;
     s32 delta_x;
-    s32 value_27;
-    Block42 *value_28;
+    s32 hover_right_3;
+    Block42 *hover_left_2;
     s32 top;
     s32 left;
     char *image_2;
@@ -1253,21 +1253,21 @@ u32 Display::drag_widget()
                 return 0xffff;
             }
         }
-        value_28 = self->hover_left;
-        if ((s32)value_28 + delta_x < 0) {
-            delta_x = -(s32)value_28;
+        hover_left_2 = self->hover_left;
+        if ((s32)hover_left_2 + delta_x < 0) {
+            delta_x = -(s32)hover_left_2;
         }
-        value_27 = self->hover_right;
-        if (value_27 + delta_x > 799) {
-            delta_x = -value_27 + 799;
+        hover_right_3 = self->hover_right;
+        if (hover_right_3 + delta_x > 799) {
+            delta_x = -hover_right_3 + 799;
         }
-        value_26 = self->hover_top;
-        if (value_26 + delta_y < 0) {
-            delta_y = -value_26;
+        hover_top_3 = self->hover_top;
+        if (hover_top_3 + delta_y < 0) {
+            delta_y = -hover_top_3;
         }
-        value_25 = self->hover_bottom;
-        if (value_25 + delta_y > 599) {
-            delta_y = -value_25 + 599;
+        hover_bottom_3 = self->hover_bottom;
+        if (hover_bottom_3 + delta_y > 599) {
+            delta_y = -hover_bottom_3 + 599;
         }
         if (!(delta_x == 0 && delta_y == 0 && self->drag_background != 0)) {
             image_2 = self->drag_background;
@@ -1306,36 +1306,36 @@ u32 Display::drag_widget()
     }
     *(s16 *)((s32)self + self->dragged_widget_index * 396 + 0xba9dc) = -1;
     for (index = 0; index < self->widget_order_count; index++) {
-        value_19 = self->draw_order[index + 250];
-        value_23 = (Tcpip *)(value_19 * 396 + (s32)self);
-        value_24 = value_23->message_sizes[190740];
+        draw_order_3 = self->draw_order[index + 250];
+        value_23 = (Tcpip *)(draw_order_3 * 396 + (s32)self);
+        message_size_2 = value_23->message_sizes[190740];
         value_22 = value_23;
-        if ((s8)(value_24 & 2) != 0 && (value_24 & 512) == 0 && mouse_x_2 >= value_22->message_sizes[190741] && mouse_x_2 <= value_22->message_sizes[190743] && mouse_y_2 >= value_22->message_sizes[190742] && mouse_y_2 <= value_22->message_sizes[190744]) {
+        if ((s8)(message_size_2 & 2) != 0 && (message_size_2 & 512) == 0 && mouse_x_2 >= value_22->message_sizes[190741] && mouse_x_2 <= value_22->message_sizes[190743] && mouse_y_2 >= value_22->message_sizes[190742] && mouse_y_2 <= value_22->message_sizes[190744]) {
             value_21 = self->dragged_widget_index * 396 + (s32)self;
             value_20 = value_21 + 0xba9dc;
             if (*(s16 *)(value_21 + 0xba9dc) == -1) {
-                *(s16 *)value_20 = value_19;
-                value_18 = self->hover_top;
-                value_17 = self->hover_right;
-                value_15 = self->hover_bottom;
+                *(s16 *)value_20 = draw_order_3;
+                hover_top_2 = self->hover_top;
+                hover_right_2 = self->hover_right;
+                hover_bottom_2 = self->hover_bottom;
                 value_16 = self->dragged_widget_index * 396 + (s32)self;
                 pointer_4 = (s32 *)(value_16 + 0xba9be);
                 *(s32 *)(value_16 + 0xba9be) = (s32)self->hover_left;
-                pointer_4[1] = value_18;
-                pointer_4[2] = value_17;
-                pointer_4[3] = value_15;
+                pointer_4[1] = hover_top_2;
+                pointer_4[2] = hover_right_2;
+                pointer_4[3] = hover_bottom_2;
             }
         }
     }
     if (self->area_order_count > 0) {
         count = 0;
         do {
-            value_8 = (s16)count;
-            value_14 = self->draw_order[value_8];
-            value_7 = (s32)self + value_8 * 2 + 0x12e9a2;
-            value_13 = (s32)self + value_14 * 3056;
-            pointer_3 = (s16 *)(value_14 + value_13);
-            if (*(s32 *)(value_14 + value_13 + 3053) != 0 && pointer_3[265] == -1) {
+            count_2 = (s16)count;
+            draw_order_2 = self->draw_order[count_2];
+            value_7 = (s32)self + count_2 * 2 + 0x12e9a2;
+            value_13 = (s32)self + draw_order_2 * 3056;
+            pointer_3 = (s16 *)(draw_order_2 + value_13);
+            if (*(s32 *)(draw_order_2 + value_13 + 3053) != 0 && pointer_3[265] == -1) {
                 pointer_3[1470] = pointer_3[1469];
                 while (1) {
                     pointer_2 = (s16 *)(*(s16 *)value_7 * 3057 + (s32)self + 4);
@@ -1346,20 +1346,20 @@ u32 Display::drag_widget()
                         if (value_5 != -1) {
                             value_11 = (Tcpip *)((s32)self + value_5 * 396);
                             if (value_11->message_sizes[190746] - *(s32 *)((s32)self + *(s16 *)(*(s16 *)value_7 * 3057 + (s32)self + *(s16 *)(*(s16 *)value_7 * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_7 * 3057 + (s32)self + 2992) - 1) {
-                                value_12 = value_11->message_sizes[190740];
-                                if ((s8)(value_12 & 2) != 0 && (value_12 & 512) == 0 && mouse_x_2 >= value_11->message_sizes[190741] && mouse_x_2 <= value_11->message_sizes[190743] && mouse_y_2 >= value_11->message_sizes[190742] && mouse_y_2 <= value_11->message_sizes[190744]) {
+                                message_size = value_11->message_sizes[190740];
+                                if ((s8)(message_size & 2) != 0 && (message_size & 512) == 0 && mouse_x_2 >= value_11->message_sizes[190741] && mouse_x_2 <= value_11->message_sizes[190743] && mouse_y_2 >= value_11->message_sizes[190742] && mouse_y_2 <= value_11->message_sizes[190744]) {
                                     value_10 = self->dragged_widget_index * 396 + (s32)self;
                                     value_9 = value_10 + 0xba9dc;
                                     if (*(s16 *)(value_10 + 0xba9dc) == -1) {
                                         *(s16 *)value_9 = value_5;
-                                        value_4 = self->hover_top;
-                                        value_3 = self->hover_right;
+                                        hover_top_4 = self->hover_top;
+                                        hover_right_4 = self->hover_right;
                                         value = self->hover_bottom;
                                         value_2 = self->dragged_widget_index * 396 + (s32)self;
                                         pointer = (s32 *)(value_2 + 0xba9be);
                                         *(s32 *)(value_2 + 0xba9be) = (s32)self->hover_left;
-                                        pointer[1] = value_4;
-                                        pointer[2] = value_3;
+                                        pointer[1] = hover_top_4;
+                                        pointer[2] = hover_right_4;
                                         pointer[3] = value;
                                     }
                                 }
@@ -1407,8 +1407,8 @@ u32 Display::edit_text_field(s16 item)
     s32 length;
     s32 insert_at;
     s32 count;
-    Block42 *value_3;
-    s32 value_4;
+    Block42 *message_size;
+    s32 message_size_2;
     s8 hotkey;
     s32 cursor;
     char *zero;
@@ -1602,10 +1602,10 @@ u32 Display::edit_text_field(s16 item)
                             return 0;
                         }
                         length = strlen((char *)&frame.arguments);
-                        print_to_text(frame.out, g_009c375c, &frame.arguments, hotkey);
-                        value_4 = widget->message_sizes[190743];
-                        value_3 = (Block42 *)widget->message_sizes[190741];
-                        if (here::fn_005e5ad0(*(s16 *)((s32)widget + 0xba9d4), (u32)frame.out) <= value_4 - (s32)value_3 - 10) {
+                        print_to_text(frame.out, edit_text_field_text_1, &frame.arguments, hotkey);
+                        message_size_2 = widget->message_sizes[190743];
+                        message_size = (Block42 *)widget->message_sizes[190741];
+                        if (here::fn_005e5ad0(*(s16 *)((s32)widget + 0xba9d4), (u32)frame.out) <= message_size_2 - (s32)message_size - 10) {
                             insert_at = widget->message_sizes[190754];
                             if (insert_at < length) {
                                 count = length - 1;
@@ -1708,11 +1708,11 @@ u32 Display::update_scrollbar(s16 area)
     s32 position = bar->higher_division_id;
     s32 old_position = *(s32 *)&frame.text[28];
     if (position != old_position) {
-        s32 value_5 = bar->lower_division_id;
-        s32 new_position = ((s32)bar->qualified - value_5 - (s32)bar->match_list + 1) * position / bar->average_table + (s32)bar->match_list;
+        s32 lower_division_id_2 = bar->lower_division_id;
+        s32 new_position = ((s32)bar->qualified - lower_division_id_2 - (s32)bar->match_list + 1) * position / bar->average_table + (s32)bar->match_list;
         bar->field_24 = new_position;
         stage_2 = bar->stage;
-        bar->prize_pool = (char *)(new_position + value_5 - 1);
+        bar->prize_pool = (char *)(new_position + lower_division_id_2 - 1);
         if (stage_2 != 0) {
             draw_saved_image(bar->vtable, (s32)bar->competition, stage_2);
             free_image(bar->stage);
@@ -1796,7 +1796,7 @@ void Display::report_screen_send_size(NewTransferRuleScreens *object, u32 arg)
     }
     s32 b = self->widget_count;
     s32 a = self->area_count;
-    print_to_text(text_buffer, g_009c3764, total, first, a, second, b, third, fourth);
+    print_to_text(text_buffer, report_screen_send_size_text_1, total, first, a, second, b, third, fourth);
 }
 
 // fn_00562370 plays alone
@@ -2925,7 +2925,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
     char *whole_frame_5;
     char *packet_cursor_3;
     s16 new_area_count_3;
-    s32 value_8;
+    s32 area_index;
     char *packet_cursor_4;
     s32 buffer_position_43;
     s32 buffer_position_44;
@@ -3285,14 +3285,14 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         packet->buffer_position = buffer_position_70;
                         *(s16 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4) = value_13;
                     }
-                    s32 value_14 = *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8);
-                    ((Area *)((s16)value_14 * 3057 + (s32)this + 4))->free_saved_images();
+                    s32 area_index_2 = *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8);
+                    ((Area *)((s16)area_index_2 * 3057 + (s32)this + 4))->free_saved_images();
                     *(s32 *)&whole_frame[64] = ((T *)this)->draw_text(*(s16 *)&whole_frame[24], *(s16 *)&whole_frame[32], *(s16 *)&whole_frame[40], *(s16 *)&whole_frame[28], *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 4), (u32)*(u8 (*)[32])(s32)&whole_frame[692], *(s32 *)(*(u8 (*)[10])(s32)&whole_frame[104] + 4), (u32)*(u8 (*)[32])(s32)&whole_frame[724], *(s32 *)&whole_frame[36], *(s32 *)&whole_frame[20], *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4));
                     ((ArgPrm *)((s16)*(s32 *)&whole_frame[64] * 3057 + (s32)this + 4))->pick_colour_index(this->screen_colour);
-                    value_8 = value_14 + 1;
+                    area_index = area_index_2 + 1;
                     new_area_count_3 = this->new_area_count;
-                    *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8) = value_8;
-                } while ((s16)value_8 < new_area_count_3);
+                    *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8) = area_index;
+                } while ((s16)area_index < new_area_count_3);
             }
             if (this->is_local_only != 0) {
                 send_reply_byte(network, player, 1);
@@ -3364,8 +3364,8 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                     s32 value_15 = *(s32 *)*(u8 (*)[8])(s32)&whole_frame[12] & 0x100000;
                     *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4) = value_15;
                     if (value_15 != 0) {
-                        s32 value_16 = *(s16 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8) * 396;
-                        ((Guio *)(value_16 + (s32)shared_buffer))->get_widget_properties((u32)*(u8 (*)[6])(s32)&whole_frame[48], (u32)&whole_frame[116], (u32)&whole_frame[124], (u32)&whole_frame[156], (u32)&whole_frame[132], (u32)&whole_frame[148], (u32)&whole_frame[140], (u32)&whole_frame[36], (u32)&whole_frame[20], (u32)&whole_frame[80], (u32)&whole_frame[60], (u32)&whole_frame[114], (u32)&whole_frame[76], (u32)&whole_frame[128], (u32)&whole_frame[120], (u32)&whole_frame[72], (u32)&whole_frame[68], (u32)&whole_frame[64], (u32)&whole_frame[160]);
+                        s32 widget_offset = *(s16 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8) * 396;
+                        ((Guio *)(widget_offset + shared_buffer))->get_widget_properties((u32)*(u8 (*)[6])(s32)&whole_frame[48], (u32)&whole_frame[116], (u32)&whole_frame[124], (u32)&whole_frame[156], (u32)&whole_frame[132], (u32)&whole_frame[148], (u32)&whole_frame[140], (u32)&whole_frame[36], (u32)&whole_frame[20], (u32)&whole_frame[80], (u32)&whole_frame[60], (u32)&whole_frame[114], (u32)&whole_frame[76], (u32)&whole_frame[128], (u32)&whole_frame[120], (u32)&whole_frame[72], (u32)&whole_frame[68], (u32)&whole_frame[64], (u32)&whole_frame[160]);
                         whole_frame_5 = (char *)*(s32 *)&whole_frame[128];
                         *(s32 *)&whole_frame[24] = *(s32 *)&whole_frame[116];
                         *(s32 *)&whole_frame[32] = *(s32 *)&whole_frame[124];
@@ -3373,10 +3373,10 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                         *(s32 *)&whole_frame[28] = *(s32 *)&whole_frame[132];
                         *(s8 *)&whole_frame[7] = *(s8 *)&whole_frame[148];
                         *(s32 *)*(u8 (*)[7])(s32)&whole_frame[84] = *(s32 *)&whole_frame[140];
-                        Row475202 *shared_buffer_2 = shared_buffer;
+                        s32 shared_buffer_2 = shared_buffer;
                         *(s8 *)&whole_frame[5] = *(s8 *)&whole_frame[114];
                         *(s32 *)*(u8 (*)[12])(s32)&whole_frame[92] = *(s32 *)&whole_frame[120];
-                        *(s32 *)&whole_frame[56] = *(s32 *)(value_16 + (s32)shared_buffer_2 + 88);
+                        *(s32 *)&whole_frame[56] = *(s32 *)(widget_offset + shared_buffer_2 + 88);
                         if (whole_frame_5 != 0) {
                             strcpy((char *)(s8 *)*(u8 (*)[256])(s32)&whole_frame[1012], whole_frame_5);
                         } else {
@@ -3787,7 +3787,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                     *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[92] + 8) = value_6;
                 } while ((s16)value_6 < new_widget_count);
             }
-            shared_buffer->field_74040 = this->widget_count;
+            *(s16 *)(shared_buffer + 0x74040) = this->widget_count;
             memcpy((s32 *)shared_buffer, (s32 *)((s32)this + 0xba95e), this->widget_count * 396);
             if (this->is_local_only != 0) {
                 send_reply_byte(network, player, 3);
@@ -4634,12 +4634,12 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         if (result_3 != 0) {
             s16 count = 0;
             if (*(s32 *)(result_3 + 4) > 0) {
-                s32 value_27 = 0;
+                s32 count_2 = 0;
                 do {
-                    free_memory(((s32 *)*(s32 *)this->field_12f529)[value_27]);
+                    free_memory(((s32 *)*(s32 *)this->field_12f529)[count_2]);
                     count++;
-                    value_27 = count;
-                } while (value_27 < *(s32 *)(this->field_12f529 + 4));
+                    count_2 = count;
+                } while (count_2 < *(s32 *)(this->field_12f529 + 4));
             }
             free_memory(*(s32 *)this->field_12f529);
             this->field_12f529 = 0;
@@ -4907,21 +4907,21 @@ void localise_data_path(char *path, s32 check_media)
                         text_4 = (char *)here::fn_00945a60((s32)count_8, (u32)pictures_folder_name);
                     } while (text_4 != 0);
                     if (count_8 != path) {
-                        s8 value_3 = count_8[1];
+                        s8 path_char_2 = count_8[1];
                         count_8++;
                         count_7 = (s8 *)(count_8 + 1);
-                        text[0] = value_3;
-                        if (value_3 != 0) {
+                        text[0] = path_char_2;
+                        if (path_char_2 != 0) {
                             count_9 = (s8 *)&text[1];
                             do {
-                                if (value_3 == 58) {
+                                if (path_char_2 == 58) {
                                     count_9[-1] = 92;
                                 }
-                                value_3 = *count_7;
-                                *count_9 = value_3;
+                                path_char_2 = *count_7;
+                                *count_9 = path_char_2;
                                 count_9++;
                                 count_7++;
-                            } while (value_3 != 0);
+                            } while (path_char_2 != 0);
                         }
                         result = build_file_path(pictures_folder, text);
                         strcpy(path, result);
@@ -4936,21 +4936,21 @@ void localise_data_path(char *path, s32 check_media)
                         text_3 = (char *)here::fn_00945a60((s32)count_5, (u32)sounds_folder_name);
                     } while (text_3 != 0);
                     if (count_5 != path) {
-                        s8 value_2 = count_5[1];
+                        s8 path_char = count_5[1];
                         count_5++;
                         count_4 = (s8 *)(count_5 + 1);
-                        text[0] = value_2;
-                        if (value_2 != 0) {
+                        text[0] = path_char;
+                        if (path_char != 0) {
                             count_6 = (s8 *)&text[1];
                             do {
-                                if (value_2 == 58) {
+                                if (path_char == 58) {
                                     count_6[-1] = 92;
                                 }
-                                value_2 = *count_4;
-                                *count_6 = value_2;
+                                path_char = *count_4;
+                                *count_6 = path_char;
                                 count_6++;
                                 count_4++;
-                            } while (value_2 != 0);
+                            } while (path_char != 0);
                         }
                         result = build_file_path(media_folder, text);
                         strcpy(path, result);

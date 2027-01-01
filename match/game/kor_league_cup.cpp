@@ -294,7 +294,7 @@ void KorLeagueCup::write_outcome_news(Club *club, char *fate, s8 stage_index, s3
                 format_qualification_news((s32)club, stage_id, this->competition, 6, is_past, text_out);
                 return;
             }
-            format_text(text_buffer, g_009a7dac, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name);
+            format_text(text_buffer, con_merc_cup_write_outcome_news_text_1, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name_gender, clubs[(s32)club].short_name);
             text_out->set_text(text_buffer);
             text_out->add_replacement(clubs[(s32)club].short_name, 2005, (s32)&clubs[(s32)club]);
             return;
@@ -460,7 +460,7 @@ u32 League::create_groups(u32 value)
     League *self = this;
     u8 frame[4];
     s32 value_2;
-    s32 value_3;
+    s32 round_dates_2;
     s32 value_4;
     s32 result;
     s32 *count;
@@ -468,7 +468,7 @@ u32 League::create_groups(u32 value)
     *(s8 *)((u8 *)&value_2 + 1) = 0;
     *(s8 *)((u8 *)&value_2 + 2) = 0;
     *(s8 *)((u8 *)&value_2 + 3) = 0;
-    s32 round_dates = ((V3c_0 *)self)->call(0, (u32)&value_4, (u32)&value_3, 0);
+    s32 round_dates = ((V3c_0 *)self)->call(0, (u32)&value_4, (u32)&round_dates_2, 0);
     s32 group_clubs = allocate(20);
     if (group_clubs == 0) {
         REPORT_ERROR(kor_league_cup_source, 581);
@@ -483,7 +483,7 @@ u32 League::create_groups(u32 value)
         *(s32 *)((s32)self->entry_list + entry_offset - 4) = 0;
         count++;
     } while (entry_offset < 40);
-    *(s32 *)self->child_stages = (s32)new fn_0068b100((s32)self, 5, group_clubs, 2, (s32)self->competition, round_dates, value_4, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (u32)&value_2, self->year, 0, value_3, self->field_51, 1, 130, self->field_d9, -1, 0, 2);
+    *(s32 *)self->child_stages = (s32)new fn_0068b100((s32)self, 5, group_clubs, 2, (s32)self->competition, round_dates, value_4, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (u32)&value_2, self->year, 0, round_dates_2, self->field_51, 1, 130, self->field_d9, -1, 0, 2);
     free_memory(group_clubs);
     free_memory(round_dates);
     League *first_group = (League *)*(s32 *)self->child_stages;
@@ -706,24 +706,24 @@ void KorLeagueCup::rank_entrants()
         } while (entry_index < this->entrant_count);
     }
     here::fn_00945333(ranked_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 value_3 = ((V3c_0 *)this)->call(1, (u32)&frame.value, (u32)&frame.part_e, 0);
+    s32 rounds_list = ((V3c_0 *)this)->call(1, (u32)&frame.value, (u32)&frame.part_e, 0);
     s16 last_rank = frame.value - 1;
     if (last_rank >= 0) {
-        s32 value_5 = last_rank;
-        pointer = (s16 *)(value_3 + value_5 * 104 + 26);
-        s32 count_3 = value_5 + 1;
+        s32 round_index = last_rank;
+        pointer = (s16 *)(rounds_list + round_index * 104 + 26);
+        s32 count_3 = round_index + 1;
         do {
-            s32 value_6 = value_5;
-            if (value_5 == *(s16 *)&frame.value - 1) {
+            s32 round_index_2 = round_index;
+            if (round_index == *(s16 *)&frame.value - 1) {
                 s16 count_4 = 0;
-                value_6 = value_5;
+                round_index_2 = round_index;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)ranked_clubs)[next_club++], kind);
                         position++;
                         count_4++;
                     } while (count_4 < *pointer);
-                    value_6 = value_5;
+                    round_index_2 = round_index;
                     kind = position;
                 } else {
                     kind = position;
@@ -739,29 +739,29 @@ void KorLeagueCup::rank_entrants()
                     position++;
                     count_5++;
                 } while (count_5 < *pointer);
-                value_6 = value_5;
+                round_index_2 = round_index;
             } else {
                 position = kind;
             }
-            value_5 = value_6 - 1;
+            round_index = round_index_2 - 1;
             pointer -= 52;
             count_3--;
         } while (count_3 != 0);
         count = next_club;
     }
-    s32 value_7 = count;
-    if (value_7 < this->entrant_count) {
+    s32 count_7 = count;
+    if (count_7 < this->entrant_count) {
         u8 count_6 = position;
         do {
-            this->statistics->add_club_result((Club *)((s32 *)ranked_clubs)[value_7], position);
+            this->statistics->add_club_result((Club *)((s32 *)ranked_clubs)[count_7], position);
             count_6++;
             if (count_6 == position + 2) {
                 position = count_6;
             }
             count++;
-            value_7 = count;
-        } while (value_7 < this->entrant_count);
+            count_7 = count;
+        } while (count_7 < this->entrant_count);
     }
-    free_memory(value_3);
+    free_memory(rounds_list);
     free_memory(ranked_clubs);
 }

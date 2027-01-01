@@ -45,7 +45,7 @@ char *IreLeinsterCup::set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b,
     } else if (mode == 0) {
         s32 division = IRISH_PREMIER_DIVISION;
         if (club->division->id == division) {
-            record = ((League *)*(s32 *)((s32)competition_objects + division * 4))->stats->find_club_record(club);
+            record = ((CompStats *)*(s32 *)(*(s32 *)((s32)competition_objects + division * 4) + 8))->find_club_record(club);
             switch ((u8)code_b) {
             case 2:
                 value = 12;

@@ -20,19 +20,19 @@ s32 click_loan_recall_screen(s32 click)
     }
     if ((s32)row_first_or_usual((u32)&screens, (s16)click) == 2) {
         person = (Person *)screens.get_page_value(0);
-        Club *person_club = (Club *)(s32)club_of(person);
-        Row475202 *manager_record = page_managers[current_page].field_0;
-        club = manager_record->field_39;
+        s32 person_club = (s32)club_of(person);
+        s32 manager_record = page_managers[current_page].field_0;
+        club = (Club *)*(s32 *)(manager_record + 57);
         contract_manager_2->expire_contract_from_club(person, club);
         get_club_colours(club, 1, (u32)&value_2, (u32)&value);
         format_person_name(person, out_2, 400, 5);
         if (club == person->club) {
-            format_text(out, g_00aa17d8, 0, out_2);
+            format_text(out, click_loan_recall_screen_text_1, 0, out_2);
         } else {
-            format_text(out, g_00aa17a4, out_2);
+            format_text(out, click_loan_recall_screen_text_2, out_2);
         }
         format_person_name(person, out_2, 400, 1);
-        format_text(text_buffer, g_00aa1744, person_club->short_name_gender, person_club->short_name_gender, out_2, (s32)person_club->short_name);
+        format_text(text_buffer, click_loan_recall_screen_text_3, *(s8 *)(person_club + 82), *(s8 *)(person_club + 82), out_2, person_club + 56);
         Text text((u32)text_buffer);
         ((CompText *)&text)->add_replacement(out_2, 2007, (s32)person);
         ((CompText *)&text)->add_replacement(club->short_name, 2005, (s32)club);
@@ -119,20 +119,20 @@ fn_008fc5a0::~fn_008fc5a0()
 {
     void *self = (void *)this;
     char *edi_val;
-    CupTie *entrant_list = (CupTie *)((Cup *)self)->entrants;
+    u32 entrant_list = (u32)((Cup *)self)->entrants;
     if (entrant_list != 0) {
-        free_memory((s32)entrant_list);
+        free_memory(entrant_list);
     }
-    entrant_list = (CupTie *)((Cup *)self)->round_table;
+    entrant_list = (u32)((Cup *)self)->round_table;
     if (entrant_list != 0) {
-        free_memory((s32)entrant_list);
+        free_memory(entrant_list);
     }
-    entrant_list = (CupTie *)((Cup *)self)->round_ties;
+    entrant_list = (u32)((Cup *)self)->round_ties;
     if (entrant_list != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            entrant_list = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            entrant_list = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (entrant_list != 0) {
-                free_memory((s32)entrant_list);
+                free_memory(entrant_list);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -318,7 +318,7 @@ u32 TurCup::set_up_teams()
     s16 second_count = 0;
     s16 value = 0;
     s16 first_count = 0;
-    s16 value_2 = 0;
+    s16 first_count_2 = 0;
     s32 other_count = 0;
     this->team_count = 64;
     EntrantList *allocate_2 = (EntrantList *)allocate(384);
@@ -344,9 +344,9 @@ u32 TurCup::set_up_teams()
         }
         club++;
         value = second_count;
-        value_2 = first_count;
+        first_count_2 = first_count;
     }
-    here::fn_00945333((u32)frame.values, value_2, 4, (u32)compare_clubs_by_last_finish);
+    here::fn_00945333((u32)frame.values, first_count_2, 4, (u32)compare_clubs_by_last_finish);
     s32 entry_offset = 0;
     s32 count = 26;
     s32 value_4 = (u32)frame.text;

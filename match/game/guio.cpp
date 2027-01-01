@@ -2,7 +2,7 @@
 #include "game.h"
 
 // fn_005ee4a0 exact
-void Guio::get_widget_properties(s32 flags_out, s32 left_out, s32 top_out, s32 right_out, s32 bottom_out, s32 value_6, s32 value_7, s32 value_8, s32 value_9, s32 value_10, s32 value_11, s32 value_12, s32 value_13, s32 value_14, s32 value_15, s32 value_16, s32 value_17, s32 value_18, s32 value_19)
+void Guio::get_widget_properties(s32 flags_out, s32 left_out, s32 top_out, s32 right_out, s32 bottom_out, s32 value_6, s32 value_7, s32 value_8, s32 value_9, s32 value_10, s32 value_11, s32 value_12, s32 value_13, s32 value_14, s32 value_15, s32 value_16, s32 value_17, s32 linked_widget_2, s32 value_19)
 {
     *(s32 *)flags_out = this->flags;
     *(s32 *)left_out = this->left;
@@ -21,9 +21,9 @@ void Guio::get_widget_properties(s32 flags_out, s32 left_out, s32 top_out, s32 r
     *(s32 *)value_15 = this->field_40;
     *(s32 *)value_16 = this->field_8;
     *(s32 *)value_17 = this->field_48;
-    *(s16 *)value_18 = this->linked_widget;
+    *(s16 *)linked_widget_2 = this->linked_widget;
     *(s32 *)value_19 = (s32)this->field_54;
-    s16 linked_area = *(s16 *)value_18;
+    s16 linked_area = *(s16 *)linked_widget_2;
     if (linked_area != -1 && *(s16 *)(linked_area * 3057 + this->area_table + 526) != -1) {
         *(s32 *)value_14 = (s32)this + 133;
     }
@@ -41,31 +41,31 @@ s32 Guio::draw_widget(s32 reload)
     s32 value;
     s32 value_2;
     s32 result;
-    s32 result_2;
+    s32 flags_2;
     s32 current_font_2;
     s32 value_3;
     s8 value_4;
     s16 black_colour_2;
-    s32 value_5;
-    Block42 *value_6;
-    Block42 *value_7;
-    s32 value_8;
-    Block42 *value_9;
-    Block42 *value_10;
-    Block42 *value_11;
+    s32 y;
+    Block42 *x_3;
+    Block42 *x_4;
+    s32 right_2;
+    Block42 *x_5;
+    Block42 *x;
+    Block42 *x_2;
     char *text;
     s32 value_12;
     char *text_2;
     s32 *pointer;
-    s32 value_13;
-    s32 value_14;
+    s32 area_table_2;
+    s32 area_offset;
     char *text_3;
     s32 value_15;
     char *text_4;
     s16 black_colour_3;
-    s16 value_16;
+    s16 area_index;
     s16 value_17;
-    s32 value_18;
+    s32 style_flags_2;
     char *image;
     char *path;
     char *text_5;
@@ -108,79 +108,79 @@ s32 Guio::draw_widget(s32 reload)
     if (image != 0) {
         draw_saved_image((Block42 *)self->left, self->top, image);
     }
-    value_18 = *(s32 *)&self->style_flags;
+    style_flags_2 = *(s32 *)&self->style_flags;
     value_17 = self->field_72;
     value_3 = 0;
     if (self->is_highlighted != 0) {
         value_17 = self->field_74;
-        if ((s8)(value_18 & 32) != 0 && (s8)(*(s8 *)&self->flags & 4) == 0) {
-            value_18 = value_18 | 64;
+        if ((s8)(style_flags_2 & 32) != 0 && (s8)(*(s8 *)&self->flags & 4) == 0) {
+            style_flags_2 = style_flags_2 | 64;
         }
     }
-    if ((s8)(value_18 & 64) != 0) {
+    if ((s8)(style_flags_2 & 64) != 0) {
         value_3 = 2;
     }
-    here::fn_005e5df0(self->left, self->top, self->right, self->bottom, value_18, value_17, self->field_78);
-    value_16 = self->field_7c;
-    if (value_16 != -1 && (s8)(*(s8 *)&self->flags & 128) == 0) {
-        ((Area *)(value_16 * 3057 + self->area_table))->get_popup_position((u32)&value_2, (u32)&value);
+    here::fn_005e5df0(self->left, self->top, self->right, self->bottom, style_flags_2, value_17, self->field_78);
+    area_index = self->field_7c;
+    if (area_index != -1 && (s8)(*(s8 *)&self->flags & 128) == 0) {
+        ((Area *)(area_index * 3057 + self->area_table))->get_popup_position((u32)&value_2, (u32)&value);
         black_colour_3 = black_colour;
         if (self->field_72 == black_colour_3) {
             black_colour_3 = light_grey_colour;
         }
         *(s16 *)&reload = black_colour_3;
-        value_13 = self->area_table;
-        value_14 = self->field_7c * 3057;
-        pointer = (s32 *)(value_14 + value_13);
+        area_table_2 = self->area_table;
+        area_offset = self->field_7c * 3057;
+        pointer = (s32 *)(area_offset + area_table_2);
         value_15 = value;
-        if (*(s32 *)(value_14 + value_13 + 12) + value_15 - pointer[1] < self->top) {
+        if (*(s32 *)(area_offset + area_table_2 + 12) + value_15 - pointer[1] < self->top) {
             text_4 = (char *)&self->image_path;
             if (text_4 != 0 && strlen(text_4) != 0) {
-                value_11 = (Block42 *)(self->right + value_3 - scroll_up_arrow_mask[0] - 4);
+                x_2 = (Block42 *)(self->right + value_3 - scroll_up_arrow_mask[0] - 4);
             } else {
-                value_11 = (Block42 *)((self->right - scroll_up_arrow_mask[0] - self->left + 1) / 2 + self->left + value_3);
+                x_2 = (Block42 *)((self->right - scroll_up_arrow_mask[0] - self->left + 1) / 2 + self->left + value_3);
             }
-            draw_mask(value_11, (self->bottom - scroll_arrow_height - self->top + 1) / 2 + self->top + value_3, reload, (u32)scroll_up_arrow_mask);
+            draw_mask(x_2, (self->bottom - scroll_arrow_height - self->top + 1) / 2 + self->top + value_3, reload, (u32)scroll_up_arrow_mask);
         } else if (value_15 > self->bottom) {
             text_3 = (char *)&self->image_path;
             if (text_3 != 0 && strlen(text_3) != 0) {
-                value_10 = (Block42 *)(self->right + value_3 - g_009cd6dc[0] - 4);
+                x = (Block42 *)(self->right + value_3 - g_009cd6dc[0] - 4);
             } else {
-                value_10 = (Block42 *)((self->right - g_009cd6dc[0] - self->left + 1) / 2 + self->left + value_3);
+                x = (Block42 *)((self->right - g_009cd6dc[0] - self->left + 1) / 2 + self->left + value_3);
             }
-            draw_mask(value_10, (self->bottom - g_009cd6dd - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd6dc);
+            draw_mask(x, (self->bottom - g_009cd6dd - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd6dc);
         } else {
             value_12 = value_2;
             if (pointer[2] + value_12 - *pointer < self->left) {
                 text_2 = (char *)&self->image_path;
                 if (text_2 != 0 && strlen(text_2) != 0) {
-                    value_9 = (Block42 *)(self->left + value_3 + 4);
+                    x_5 = (Block42 *)(self->left + value_3 + 4);
                 } else {
-                    value_9 = (Block42 *)((self->right - g_009cd67c[0] - self->left + 1) / 2 + self->left + value_3);
+                    x_5 = (Block42 *)((self->right - g_009cd67c[0] - self->left + 1) / 2 + self->left + value_3);
                 }
-                draw_mask(value_9, (self->bottom - g_009cd67d - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd67c);
+                draw_mask(x_5, (self->bottom - g_009cd67d - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd67c);
             } else {
-                value_8 = self->right;
-                if (value_12 > value_8) {
+                right_2 = self->right;
+                if (value_12 > right_2) {
                     text = (char *)&self->image_path;
                     if (text != 0 && strlen(text) != 0) {
-                        value_7 = (Block42 *)(value_8 + value_3 - g_009cd69c[0] - 4);
+                        x_4 = (Block42 *)(right_2 + value_3 - g_009cd69c[0] - 4);
                     } else {
-                        value_7 = (Block42 *)((value_8 - g_009cd69c[0] - self->left + 1) / 2 + self->left + value_3);
+                        x_4 = (Block42 *)((right_2 - g_009cd69c[0] - self->left + 1) / 2 + self->left + value_3);
                     }
-                    draw_mask(value_7, (self->bottom - g_009cd69d - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd69c);
+                    draw_mask(x_4, (self->bottom - g_009cd69d - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd69c);
                 }
             }
         }
     }
     if ((self->flags & 0x2000) != 0) {
-        value_6 = (Block42 *)(self->left + value_3 + 4);
+        x_3 = (Block42 *)(self->left + value_3 + 4);
         black_colour_2 = black_colour;
-        value_5 = (self->bottom - g_009cd6fd - self->top + 1) / 2 + self->top + value_3;
+        y = (self->bottom - g_009cd6fd - self->top + 1) / 2 + self->top + value_3;
         if (self->field_72 == black_colour_2) {
             black_colour_2 = light_grey_colour;
         }
-        draw_mask(value_6, value_5, black_colour_2, (u32)g_009cd6fc);
+        draw_mask(x_3, y, black_colour_2, (u32)g_009cd6fc);
     }
     if ((self->flags & 0x4000) != 0) {
         current_font_2 = -1;
@@ -209,9 +209,9 @@ s32 Guio::draw_widget(s32 reload)
             draw_mask((Block42 *)(self->right + value_3 - g_009cd7bc[0] - 4), (self->bottom - g_009cd7bd - self->top + 1) / 2 + self->top + value_3, red_colour, (u32)g_009cd7bc);
         }
     }
-    result_2 = self->flags;
-    if ((result_2 & 1024) == 0) {
-        if ((result_2 & 2048) != 0) {
+    flags_2 = self->flags;
+    if ((flags_2 & 1024) == 0) {
+        if ((flags_2 & 2048) != 0) {
             value_4 = self->image_path;
             if (value_4 != 1) {
                 result = 0;
@@ -237,7 +237,7 @@ s32 Guio::draw_widget(s32 reload)
         }
         return result;
     }
-    return result_2;
+    return flags_2;
 }
 
 // fn_005eec20 exact
@@ -294,7 +294,7 @@ char *Guio::set_widget_text(char *text, s32 redraw)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009cdc60, 0, 0, file_name, file_type);
+            split_path(set_widget_text_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 559);
             result_2 = (char *)show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -323,8 +323,8 @@ char *Guio::set_widget_text(char *text, s32 redraw)
         }
         saved_image = 0;
     }
-    s32 result_3 = current_page * 768;
-    if (*(s32 *)(*(s32 *)((u32)page_displays + result_3) + 0x12f545) != (s32)saved_image) {
+    s32 page_offset = current_page * 768;
+    if (*(s32 *)(*(s32 *)((u32)page_displays + page_offset) + 0x12f545) != (s32)saved_image) {
         if (redraw != (s32)saved_image) {
             saved_image_2 = this->saved_image;
             if (saved_image_2 != saved_image) {
@@ -337,7 +337,7 @@ char *Guio::set_widget_text(char *text, s32 redraw)
             return result;
         }
     }
-    return (char *)result_3;
+    return (char *)page_offset;
 }
 
 // fn_005eef00 exact

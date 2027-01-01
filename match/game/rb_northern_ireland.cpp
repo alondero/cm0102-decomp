@@ -57,11 +57,11 @@ void RbNorthernIreland::reset_northern_ireland_points()
 }
 
 // fn_007e0ef0 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_northern_ireland(League *input)
+RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_northern_ireland(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ed34;
+    self->field_0 = construct_finnish_cup_rules_rb_northern_ireland_text_1;
     self->field_4 = 1;
     self->field_5 = 0x16;
     self->field_6 = 0x0a;

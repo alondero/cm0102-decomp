@@ -5,7 +5,7 @@
 void ArgSecond::describe_placing_news(s32 club_index, s32 round, s32 stage, s32 place, s32 match, s32 extra, s32 other, s32 leg, s32 is_board, CompText *comp_text)
 {
     if ((s8)stage == -1 && (s8)round == 3 && is_board != 0) {
-        format_text(text_buffer, g_00987420, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
+        format_text(text_buffer, arg_second_describe_placing_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
         comp_text->set_text(text_buffer);
         comp_text->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
         comp_text->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
@@ -165,75 +165,75 @@ RoundSchedule3 *ArgSecond::build_round_schedule(s8 stage, s32 team_total, s32 na
             return 0;
         }
         set_round_date((s32)rounds, 0, 7, 7, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 0, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 0, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 0, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 14, 7, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 1, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 1, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 1, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 21, 7, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 2, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 2, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 2, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 3, 24, 7, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 3, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 4, 28, 7, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 4, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 4, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 4, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 4, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 4, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 5, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 5, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 5, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 5, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 6, 11, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 6, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 6, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 6, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 6, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 7, 14, 8, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 7, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 7, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 8, 18, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 8, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 8, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 8, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 8, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 9, 25, 8, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 9, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 9, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 9, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 9, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 10, 29, 8, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 10, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 10, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 11, 2, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 11, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 11, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 11, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 11, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 12, 9, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 12, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 12, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 12, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 12, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 13, 12, 9, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 13, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 13, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 14, 16, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 14, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 14, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 14, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 14, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 15, 23, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 15, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 15, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 15, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 15, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 16, 26, 9, 0, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 16, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 16, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 17, 30, 9, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 17, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 17, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 17, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 17, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 18, 6, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 18, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 18, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 18, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 18, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 19, 13, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 19, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 19, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 19, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 19, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 20, 20, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 20, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 20, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 20, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 20, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 21, 27, 10, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 21, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 21, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 21, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 21, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 22, 4, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 22, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 22, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 22, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 22, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 23, 11, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 23, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 23, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 23, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 23, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds, 24, 18, 11, 0, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 24, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds, 24, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 24, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds, 24, 1, -1, -1, -1, 0);
         return rounds;
     }
     if (stage < 3) {
@@ -249,42 +249,42 @@ RoundSchedule3 *ArgSecond::build_round_schedule(s8 stage, s32 team_total, s32 na
             return 0;
         }
         set_round_date((s32)rounds_2, 0, 2, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 0, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 0, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 0, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 0, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 1, 9, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 1, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 1, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 1, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 1, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 2, 12, 1, 1, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 2, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 3, 16, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 3, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 3, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 3, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 3, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 4, 23, 1, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 4, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 4, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 4, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 4, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 5, 2, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 5, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 5, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 5, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 5, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 6, 9, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 6, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 6, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 6, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 6, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 7, 12, 2, 1, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 7, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 7, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 8, 16, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 8, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 8, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 8, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 8, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 9, 23, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 9, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 9, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 9, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 9, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 10, 30, 2, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 10, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 10, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 11, 2, 3, 1, 1, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 11, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 11, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 12, 6, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 12, 0, 6, 1, 1, 0);
-        set_round_draw((Row65_46 *)rounds_2, 12, 1, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 12, 0, 6, 1, 1, 0);
+        set_round_draw((s32)rounds_2, 12, 1, -1, -1, -1, 0);
         set_round_date((s32)rounds_2, 13, 13, 3, 1, 5, 1, this->year, 0);
-        set_round_draw((Row65_46 *)rounds_2, 13, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds_2, 13, 0, -1, -1, -1, 0);
         return rounds_2;
     }
     if (stage == 3) {
@@ -799,7 +799,7 @@ void League::create_playoff_cups()
         return;
     }
     ((V34_0 *)((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION])->call(0);
-    *pair = &clubs[*(s32 *)(((League *)((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION])->average_table + 323)];
+    *pair = &clubs[*(s32 *)(*(s32 *)(((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION] + 24) + 323)];
     for (i = 0; i < cup->team_count; i++) {
         if (*(s8 *)((s32)cup->entrants + i * 6 + 5) == 2) {
             pair[1] = (Club *)*(s32 *)((s32)cup->entrants + i * 6);
@@ -815,7 +815,7 @@ void League::create_playoff_cups()
     }
     ((Cup *)*(s32 *)(this->child_stages + 16))->advance_to_round(0);
     free_memory(fixtures);
-    *pair = &clubs[*(s32 *)(((League *)((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION])->average_table + 304)];
+    *pair = &clubs[*(s32 *)(*(s32 *)(((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION] + 24) + 304)];
     sort_column_2 = 2;
     here::fn_00945333(this->average_table, this->average_count, 19, (u32)compare_by_sort_column);
     for (place = 0; place < this->average_count; place++) {
@@ -879,8 +879,8 @@ s32 League::award_placing_news(Club *club, s32 round, s32 stage, s32 prize, s32 
         return 0;
     }
     entry_main = ((League *)((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION])->find_table_row(club, 0);
-    entry_first = ((League *)*(s32 *)((League *)((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION])->child_stages)->find_table_row(club, 0);
-    entry_second = ((League *)*(s32 *)((s32)((League *)((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION])->child_stages + 4))->find_table_row(club, 0);
+    entry_first = ((League *)*(s32 *)*(s32 *)(((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION] + 12))->find_table_row(club, 0);
+    entry_second = ((League *)*(s32 *)(*(s32 *)(((s32 *)competition_objects)[ARGENTINE_PREMIER_DIVISION] + 12) + 4))->find_table_row(club, 0);
     if (entry_main != 0 && entry_first != 0 && entry_second != 0) {
         if ((s8)round == 2) {
             entry_main[55] = 3;
@@ -949,20 +949,20 @@ void ArgSecond::describe_placing_news_2(s32 club_index, s32 round, s32 stage, s3
     if ((s8)stage < 3) {
         if ((s8)round == 6) {
             if (is_board != 0) {
-                format_text(text_buffer, g_00987880, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
+                format_text(text_buffer, placing_news_2_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
             } else {
-                format_text(text_buffer, g_0098783c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+                format_text(text_buffer, placing_news_2_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
             }
         } else {
             if (!((s8)round != 3)) {
                 if (is_board != 0) {
                     if (competition_id == 1) {
-                        format_text(text_buffer, g_00987420, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
+                        format_text(text_buffer, arg_second_describe_placing_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
                     } else {
-                        format_text(text_buffer, g_009877b8, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
+                        format_text(text_buffer, placing_news_2_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
                     }
                 } else {
-                    format_text(text_buffer, g_00987784, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+                    format_text(text_buffer, placing_news_2_text_4, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
                 }
             }
         }
@@ -974,9 +974,9 @@ void ArgSecond::describe_placing_news_2(s32 club_index, s32 round, s32 stage, s3
     if ((s8)stage == 3) {
         if ((s8)round == 1) {
             if (is_board != 0) {
-                format_text(text_buffer, g_00987704, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[ARGENTINE_PREMIER_DIVISION].short_name_gender, competitions[ARGENTINE_PREMIER_DIVISION].short_name_gender, clubs[club_index].short_name, competitions[ARGENTINE_PREMIER_DIVISION].short_name);
+                format_text(text_buffer, placing_news_2_text_5, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[ARGENTINE_PREMIER_DIVISION].short_name_gender, competitions[ARGENTINE_PREMIER_DIVISION].short_name_gender, clubs[club_index].short_name, competitions[ARGENTINE_PREMIER_DIVISION].short_name);
             } else {
-                format_text(text_buffer, g_009876cc, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+                format_text(text_buffer, placing_news_2_text_6, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
             }
             text_out->set_text(text_buffer);
             text_out->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
@@ -985,9 +985,9 @@ void ArgSecond::describe_placing_news_2(s32 club_index, s32 round, s32 stage, s3
         }
         if ((s8)round == 2) {
             if (is_board != 0) {
-                format_text(text_buffer, g_0098760c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
+                format_text(text_buffer, placing_news_2_text_7, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
             } else {
-                format_text(text_buffer, g_009875c8, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+                format_text(text_buffer, placing_news_2_text_8, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
             }
             text_out->set_text(text_buffer);
             text_out->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
@@ -1012,7 +1012,7 @@ void ArgSecond::describe_placing_news_2(s32 club_index, s32 round, s32 stage, s3
         format_text(text_buffer, placing_news_format, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
     } else {
         if ((s8)round == 1) {
-            format_text(text_buffer, g_009876cc, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+            format_text(text_buffer, placing_news_2_text_6, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
         } else {
             format_text(text_buffer, promotion_miss_news_format, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
         }
@@ -1238,53 +1238,53 @@ void ArgSecond::update_average_table(s32 keep_year)
     ArgSecond *self = this;
     s16 count;
     s16 value;
-    s32 value_2;
+    s32 entry_offset;
     s16 count_2;
-    s32 value_3;
+    s32 entry_offset_2;
     s16 i;
-    s32 value_4;
-    s16 value_5;
-    s32 value_6;
-    s32 value_7;
-    s8 value_8;
+    s32 average_entry;
+    s16 average_count_2;
+    s32 club_id_2;
+    s32 table_entry;
+    s8 entry_status;
     s32 value_9;
-    s32 value_10;
-    s32 value_11;
+    s32 average_entry_2;
+    s32 total_count;
     s32 value_12;
-    s32 value_13;
+    s32 average_entry_3;
     s32 value_14;
     s32 value_15;
-    s32 value_16;
+    s32 average_entry_4;
     s32 value_17;
     s16 j;
-    s32 value_18;
+    s32 stage;
     s16 count_3;
     NewsObject2 *news_object2;
-    s32 value_19;
-    s32 value_20;
+    s32 entry_offset_3;
+    s32 entry_offset_4;
     s16 club_index;
-    s32 value_21;
-    s32 value_22;
+    s32 club_offset;
+    s32 entry_offset_5;
     s16 count_4;
     char *text;
-    s32 value_23;
-    s32 value_24;
+    s32 club_offset_2;
+    s32 entry_offset_6;
     s16 count_5;
-    s32 value_25;
+    s32 table_entry_2;
     char *text_2;
-    s32 value_26;
+    s32 club_id_3;
     for (club_index = 0; club_index < self->team_count; club_index++) {
         count_5 = 0;
         if (self->average_count > 0) {
-            value_23 = club_index * 59;
+            club_offset_2 = club_index * 59;
             text_2 = (char *)self->average_table;
-            value_25 = self->table + value_23;
-            value_26 = *(s32 *)*(s32 *)value_25;
+            table_entry_2 = self->table + club_offset_2;
+            club_id_3 = *(s32 *)*(s32 *)table_entry_2;
             do {
-                if (((AverageTableEntry *)text_2)[count_5].club_id == value_26) {
-                    value_24 = count_5 * 19;
-                    *(s16 *)((s32)text_2 + value_24 + 16) = *(s16 *)(value_25 + 25);
-                    *(s8 *)(value_24 + (s32)self->average_table + 18) = *(s8 *)(value_23 + self->table + 17);
+                if (((AverageTableEntry *)text_2)[count_5].club_id == club_id_3) {
+                    entry_offset_6 = count_5 * 19;
+                    *(s16 *)((s32)text_2 + entry_offset_6 + 16) = *(s16 *)(table_entry_2 + 25);
+                    *(s8 *)(entry_offset_6 + (s32)self->average_table + 18) = *(s8 *)(club_offset_2 + self->table + 17);
                     break;
                 }
                 count_5++;
@@ -1298,11 +1298,11 @@ void ArgSecond::update_average_table(s32 keep_year)
             text = (char *)self->average_table;
             do {
                 if (((AverageTableEntry *)text)[count_4].club_id == -1) {
-                    value_21 = club_index * 59;
-                    value_22 = count_4 * 19;
-                    *(s32 *)((s32)text + value_22) = *(s32 *)*(s32 *)(value_21 + self->table);
-                    *(s16 *)(value_22 + (s32)self->average_table + 16) = *(s16 *)(value_21 + self->table + 25);
-                    *(s8 *)(value_22 + (s32)self->average_table + 18) = *(s8 *)(value_21 + self->table + 17);
+                    club_offset = club_index * 59;
+                    entry_offset_5 = count_4 * 19;
+                    *(s32 *)((s32)text + entry_offset_5) = *(s32 *)*(s32 *)(club_offset + self->table);
+                    *(s16 *)(entry_offset_5 + (s32)self->average_table + 16) = *(s16 *)(club_offset + self->table + 25);
+                    *(s8 *)(entry_offset_5 + (s32)self->average_table + 18) = *(s8 *)(club_offset + self->table + 17);
                     break;
                 }
                 count_4++;
@@ -1310,16 +1310,16 @@ void ArgSecond::update_average_table(s32 keep_year)
         }
     }
     for (j = 0; j < self->current_stage; j++) {
-        value_18 = ((s32 *)self->stages)[j];
+        stage = ((s32 *)self->stages)[j];
         count_3 = 0;
-        if (*(s16 *)(value_18 + 62) > 0) {
+        if (*(s16 *)(stage + 62) > 0) {
             do {
-                news_object2 = (NewsObject2 *)(count_3 * 59 + *(s32 *)(value_18 + 177));
+                news_object2 = (NewsObject2 *)(count_3 * 59 + *(s32 *)(stage + 177));
                 for (j = 0; j < self->average_count; j++) {
                     if (self->average_table[j].club_id == *(s32 *)news_object2->news_type) {
-                        value_20 = j * 19;
-                        *(s16 *)((s32)self->average_table + value_20 + 16) += news_object2->field_19;
-                        *(s8 *)(value_20 + (s32)self->average_table + 18) += news_object2->field_11;
+                        entry_offset_4 = j * 19;
+                        *(s16 *)((s32)self->average_table + entry_offset_4 + 16) += news_object2->field_19;
+                        *(s8 *)(entry_offset_4 + (s32)self->average_table + 18) += news_object2->field_11;
                         break;
                     }
                 }
@@ -1327,16 +1327,16 @@ void ArgSecond::update_average_table(s32 keep_year)
                     j = 0;
                     for (j = 0; j < self->average_count; j++) {
                         if (self->average_table[j].club_id == -1) {
-                            value_19 = j * 19;
-                            *(s32 *)((s32)self->average_table + value_19) = *(s32 *)news_object2->news_type;
-                            *(s16 *)(value_19 + (s32)self->average_table + 16) = news_object2->field_19;
-                            *(s8 *)(value_19 + (s32)self->average_table + 18) = news_object2->field_11;
+                            entry_offset_3 = j * 19;
+                            *(s32 *)((s32)self->average_table + entry_offset_3) = *(s32 *)news_object2->news_type;
+                            *(s16 *)(entry_offset_3 + (s32)self->average_table + 16) = news_object2->field_19;
+                            *(s8 *)(entry_offset_3 + (s32)self->average_table + 18) = news_object2->field_11;
                             break;
                         }
                     }
                 }
                 count_3++;
-            } while (count_3 < *(s16 *)(value_18 + 62));
+            } while (count_3 < *(s16 *)(stage + 62));
         }
     }
     count_2 = 0;
@@ -1344,29 +1344,29 @@ void ArgSecond::update_average_table(s32 keep_year)
         value_9 = 0;
         do {
             if (keep_year != value_9) {
-                value_2 = count_2 * 19;
-                value_16 = (s32)self->average_table + value_2;
-                value_15 = value_16 + 13;
-                value_17 = value_16 + 10;
+                entry_offset = count_2 * 19;
+                average_entry_4 = (s32)self->average_table + entry_offset;
+                value_15 = average_entry_4 + 13;
+                value_17 = average_entry_4 + 10;
                 *(s16 *)value_17 = *(s16 *)value_15;
                 *(s8 *)(value_17 + 2) = *(s8 *)(value_15 + 2);
-                value_13 = (s32)self->average_table + value_2;
-                value_12 = value_13 + 16;
-                value_14 = value_13 + 13;
+                average_entry_3 = (s32)self->average_table + entry_offset;
+                value_12 = average_entry_3 + 16;
+                value_14 = average_entry_3 + 13;
                 *(s16 *)value_14 = *(s16 *)value_12;
                 *(s8 *)(value_14 + 2) = *(s8 *)(value_12 + 2);
                 value_9 = 0;
-                *(s16 *)(value_2 + (s32)self->average_table + 16) = 0;
-                *(s8 *)(value_2 + (s32)self->average_table + 18) = 0;
-                *(s16 *)(value_2 + (s32)self->average_table + 8) += 1;
-                value = *(s16 *)(value_2 + (s32)self->average_table + 8);
+                *(s16 *)(entry_offset + (s32)self->average_table + 16) = 0;
+                *(s8 *)(entry_offset + (s32)self->average_table + 18) = 0;
+                *(s16 *)(entry_offset + (s32)self->average_table + 8) += 1;
+                value = *(s16 *)(entry_offset + (s32)self->average_table + 8);
             }
-            value_10 = (s32)&self->average_table[count_2];
-            value_11 = *(s8 *)(value_10 + 18) + *(s8 *)(value_10 + 15) + *(s8 *)(value_10 + 12);
-            if (value_11 > value_9) {
-                *(float *)(value_10 + 4) = (double)(*(s16 *)(value_10 + 16) + *(s16 *)(value_10 + 13) + *(s16 *)(value_10 + 10)) / (double)value_11;
+            average_entry_2 = (s32)&self->average_table[count_2];
+            total_count = *(s8 *)(average_entry_2 + 18) + *(s8 *)(average_entry_2 + 15) + *(s8 *)(average_entry_2 + 12);
+            if (total_count > value_9) {
+                *(float *)(average_entry_2 + 4) = (double)(*(s16 *)(average_entry_2 + 16) + *(s16 *)(average_entry_2 + 13) + *(s16 *)(average_entry_2 + 10)) / (double)total_count;
             } else {
-                *(s32 *)(value_10 + 4) = value_9;
+                *(s32 *)(average_entry_2 + 4) = value_9;
             }
             count_2++;
         } while (count_2 < self->average_count);
@@ -1378,23 +1378,23 @@ void ArgSecond::update_average_table(s32 keep_year)
         count = 0;
         if (self->team_count > (s16)value_9) {
             do {
-                value_7 = count * 59 + self->table;
-                value_8 = *(s8 *)(value_7 + 55);
-                if (value_8 == 3 || *(s32 *)(*(s32 *)value_7 + 87) != (s32)self->competition || value_8 == 0) {
-                    value_5 = self->average_count;
-                    value_6 = *(s32 *)*(s32 *)value_7;
-                    for (i = 0; i < value_5; i++) {
-                        if (self->average_table[i].club_id == value_6) {
-                            value_3 = i * 19;
-                            value_4 = (s32)self->average_table + value_3;
-                            *(s32 *)value_4 = 0;
-                            *(s32 *)(value_4 + 4) = 0;
-                            *(s32 *)(value_4 + 8) = 0;
-                            *(s32 *)(value_4 + 12) = 0;
-                            *(s16 *)(value_4 + 16) = 0;
-                            *(s8 *)(value_4 + 18) = 0;
-                            *(s32 *)(value_3 + (s32)self->average_table) = -1;
-                            *(s16 *)(value_3 + (s32)self->average_table + 8) = value;
+                table_entry = count * 59 + self->table;
+                entry_status = *(s8 *)(table_entry + 55);
+                if (entry_status == 3 || *(s32 *)(*(s32 *)table_entry + 87) != (s32)self->competition || entry_status == 0) {
+                    average_count_2 = self->average_count;
+                    club_id_2 = *(s32 *)*(s32 *)table_entry;
+                    for (i = 0; i < average_count_2; i++) {
+                        if (self->average_table[i].club_id == club_id_2) {
+                            entry_offset_2 = i * 19;
+                            average_entry = (s32)self->average_table + entry_offset_2;
+                            *(s32 *)average_entry = 0;
+                            *(s32 *)(average_entry + 4) = 0;
+                            *(s32 *)(average_entry + 8) = 0;
+                            *(s32 *)(average_entry + 12) = 0;
+                            *(s16 *)(average_entry + 16) = 0;
+                            *(s8 *)(average_entry + 18) = 0;
+                            *(s32 *)(entry_offset_2 + (s32)self->average_table) = -1;
+                            *(s16 *)(entry_offset_2 + (s32)self->average_table + 8) = value;
                             break;
                         }
                     }

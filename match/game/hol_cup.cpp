@@ -26,8 +26,8 @@ s32 respond_history_index_input(s32 widget)
             return -11;
         }
     }
-    s32 value_4 = row_first_or_usual((u32)&screens, (s16)widget);
-    if (value_4 == 2) {
+    s32 row = row_first_or_usual((u32)&screens, (s16)widget);
+    if (row == 2) {
         name = (char *)row_second((u32)&screens, (s16)widget);
         fn_009466d0(text, name, 260);
         text[259] = 0;
@@ -210,11 +210,11 @@ Row65_55 *HolCup::build_round_schedule(s8 stage, s32 round_count, s32 prize_code
             return 0;
         }
         set_round_date((s32)rounds, 0, 4, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 0, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 11, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 1, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 18, 7, 0, 2, 2, this->year, 0);
-        set_round_draw((Row65_46 *)rounds, 2, 0, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
         return rounds;
     }
     if (stage == 19) {
@@ -624,7 +624,7 @@ void HolCup::create_first_knockout_round()
     Cup *cup;
     s32 *top_teams;
     s32 top_slot;
-    s32 value_2;
+    s32 top_team_2;
     s32 top_team;
     s32 *pointer;
     s32 *count;
@@ -665,15 +665,15 @@ void HolCup::create_first_knockout_round()
     *(s32 *)value_6 = ((s32 *)this->entrant_clubs)[this->entrant_count - 7];
     pointer = (s32 *)pairs;
     for (s32 left = 20; left != 0; left--) {
-        s16 result_2 = random_below(20);
+        s16 team_index = random_below(20);
         s32 count_4 = random_below(20) + 20;
-        if (top_teams[result_2] == 0) {
+        if (top_teams[team_index] == 0) {
             do {
-                result_2++;
-                if (result_2 > 19) {
-                    result_2 = 0;
+                team_index++;
+                if (team_index > 19) {
+                    team_index = 0;
                 }
-            } while (top_teams[result_2] == 0);
+            } while (top_teams[team_index] == 0);
         }
         if (top_teams[(s16)count_4] == 0) {
             do {
@@ -684,20 +684,20 @@ void HolCup::create_first_knockout_round()
             } while (top_teams[(s16)count_4] == 0);
         }
         if (random_below(2) != 0) {
-            top_slot = (s32)&top_teams[result_2];
-            *pointer = top_teams[result_2];
+            top_slot = (s32)&top_teams[team_index];
+            *pointer = top_teams[team_index];
             s32 slot_index = (s16)count_4;
             top_team = top_teams[slot_index];
-            value_2 = (s32)&top_teams[slot_index];
+            top_team_2 = (s32)&top_teams[slot_index];
         } else {
-            s32 value_8 = (s16)count_4;
-            value_2 = (s32)&top_teams[value_8];
-            *pointer = top_teams[value_8];
-            top_team = top_teams[result_2];
-            top_slot = (s32)&top_teams[result_2];
+            s32 count_6 = (s16)count_4;
+            top_team_2 = (s32)&top_teams[count_6];
+            *pointer = top_teams[count_6];
+            top_team = top_teams[team_index];
+            top_slot = (s32)&top_teams[team_index];
         }
         pointer[1] = top_team;
-        *(s32 *)value_2 = 0;
+        *(s32 *)top_team_2 = 0;
         *(s32 *)top_slot = 0;
         pointer += 2;
     }
@@ -1007,21 +1007,21 @@ void HolCup::record_group_final_positions()
     s32 rounds = ((V3c_0 *)this)->call(19, (u32)&frame.value, (u32)&frame.part_e, 0);
     s16 last_rank = frame.value - 1;
     if (last_rank >= 0) {
-        s32 value_4 = last_rank;
-        pointer = (s16 *)(rounds + value_4 * 104 + 26);
-        s32 count_4 = value_4 + 1;
+        s32 round_index = last_rank;
+        pointer = (s16 *)(rounds + round_index * 104 + 26);
+        s32 count_4 = round_index + 1;
         do {
-            s32 value_5 = value_4;
-            if (value_4 == *(s16 *)&frame.value - 1) {
+            s32 round_index_2 = round_index;
+            if (round_index == *(s16 *)&frame.value - 1) {
                 s16 count_5 = 0;
-                value_5 = value_4;
+                round_index_2 = round_index;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)teams)[count++], position);
                         next_position++;
                         count_5++;
                     } while (count_5 < *pointer);
-                    value_5 = value_4;
+                    round_index_2 = round_index;
                     position = next_position;
                 } else {
                     position = next_position;
@@ -1037,28 +1037,28 @@ void HolCup::record_group_final_positions()
                     next_position++;
                     count_6++;
                 } while (count_6 < *pointer);
-                value_5 = value_4;
+                round_index_2 = round_index;
             } else {
                 next_position = position;
             }
-            value_4 = value_5 - 1;
+            round_index = round_index_2 - 1;
             pointer -= 52;
             count_4--;
         } while (count_4 != 0);
         count_2 = count;
     }
-    s32 value_6 = count_2;
-    if (value_6 < this->entrant_count) {
+    s32 count_8 = count_2;
+    if (count_8 < this->entrant_count) {
         u8 count_7 = next_position;
         do {
-            this->statistics->add_club_result((Club *)((s32 *)teams)[value_6], next_position);
+            this->statistics->add_club_result((Club *)((s32 *)teams)[count_8], next_position);
             count_7++;
             if (count_7 == next_position + 20) {
                 next_position = count_7;
             }
             count_2++;
-            value_6 = count_2;
-        } while (value_6 < this->entrant_count);
+            count_8 = count_2;
+        } while (count_8 < this->entrant_count);
     }
     free_memory(rounds);
     free_memory(teams);

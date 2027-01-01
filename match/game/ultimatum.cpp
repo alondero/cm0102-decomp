@@ -14,74 +14,74 @@ u32 T::send_europe_qualifiers_news()
 {
     Club *local_96c__0[600];
     Club *v1;
-    Nation *v4;
-    Club *v5;
+    Nation *nation_3;
+    Club *listed_club;
     Club **v6;
-    Club *v12;
-    Continent *v14;
-    Nation *v15;
-    v12 = clubs;
+    Club *clubs_2;
+    Continent *continent_2;
+    Nation *nation_2;
+    clubs_2 = clubs;
     s32 v11 = club_count - nation_count * 2;
-    s16 v3 = 0;
-    v4 = 0;
-    s8 v7 = 0;
-    s8 v9 = 0;
-    s8 v8 = 0;
-    v3 = 0;
+    s16 count_2 = 0;
+    nation_3 = 0;
+    s8 count_3 = 0;
+    s8 index = 0;
+    s8 count_4 = 0;
+    count_2 = 0;
     if (v11 > 0) {
-        s32 v13 = EUROPE;
+        s32 europe = EUROPE;
         do {
-            v15 = v12->nation;
-            if (v15 != 0 && v12->euro_flag != -1 && v15->league_selected != 0) {
-                v14 = v15->continent;
-                if (v14 != 0 && v14->id == v13) {
-                    local_96c__0[v3++] = v12;
+            nation_2 = clubs_2->nation;
+            if (nation_2 != 0 && clubs_2->euro_flag != -1 && nation_2->league_selected != 0) {
+                continent_2 = nation_2->continent;
+                if (continent_2 != 0 && continent_2->id == europe) {
+                    local_96c__0[count_2++] = clubs_2;
                 }
             }
-            v12++;
+            clubs_2++;
             v11--;
         } while (v11 != 0);
     }
-    s32 v2 = v3;
-    here::fn_00945333((u32)local_96c__0, v2, 4, (u32)compare_qualifier_clubs);
+    s32 count = count_2;
+    here::fn_00945333((u32)local_96c__0, count, 4, (u32)compare_qualifier_clubs);
     Message o_frame(47, 0);
     v1 = (Club *)((NewsObject *)&o_frame)->set_value(30, (u16)game_year);
-    if (v2 > 0) {
+    if (count > 0) {
         v6 = local_96c__0;
         do {
-            v5 = *v6;
-            if (v5->nation != v4) {
-                if (v4 != 0) {
-                    ((NewsObject *)&o_frame)->set_value(v9, -1);
-                    ((NewsObject *)&o_frame)->set_value((s8)(v8 + 10), -1);
-                    ((NewsObject *)&o_frame)->set_value((s8)(v7 + 20), -1);
-                    news_manager->send_to_nation_clubs((char *)&o_frame, v4);
-                    v9 = 0;
-                    v8 = 0;
-                    v7 = 0;
+            listed_club = *v6;
+            if (listed_club->nation != nation_3) {
+                if (nation_3 != 0) {
+                    ((NewsObject *)&o_frame)->set_value(index, -1);
+                    ((NewsObject *)&o_frame)->set_value((s8)(count_4 + 10), -1);
+                    ((NewsObject *)&o_frame)->set_value((s8)(count_3 + 20), -1);
+                    news_manager->send_to_nation_clubs((char *)&o_frame, nation_3);
+                    index = 0;
+                    count_4 = 0;
+                    count_3 = 0;
                 }
-                v4 = v5->nation;
-                ((NewsObject *)&o_frame)->set_value(31, v4->id);
+                nation_3 = listed_club->nation;
+                ((NewsObject *)&o_frame)->set_value(31, nation_3->id);
             }
-            s32 v10 = v5->euro_flag;
-            if (v10 == EUROPEAN_CHAMPIONS_CUP) {
-                ((NewsObject *)&o_frame)->set_value(v9++, v5->id);
-            } else if (v10 == UEFA_CUP) {
-                ((NewsObject *)&o_frame)->set_value((s8)(v8 + 10), v5->id);
-                v8++;
-            } else if (v10 == INTER_TOTO_CUP) {
-                ((NewsObject *)&o_frame)->set_value((s8)(v7 + 20), v5->id);
-                v7++;
+            s32 euro_flag_2 = listed_club->euro_flag;
+            if (euro_flag_2 == EUROPEAN_CHAMPIONS_CUP) {
+                ((NewsObject *)&o_frame)->set_value(index++, listed_club->id);
+            } else if (euro_flag_2 == UEFA_CUP) {
+                ((NewsObject *)&o_frame)->set_value((s8)(count_4 + 10), listed_club->id);
+                count_4++;
+            } else if (euro_flag_2 == INTER_TOTO_CUP) {
+                ((NewsObject *)&o_frame)->set_value((s8)(count_3 + 20), listed_club->id);
+                count_3++;
             }
             v6++;
-            v2--;
-        } while (v2 != 0);
-        v1 = (Club *)v2;
-        if (v4 != 0) {
-            ((NewsObject *)&o_frame)->set_value(v9, -1);
-            ((NewsObject *)&o_frame)->set_value((s8)(v8 + 10), -1);
-            ((NewsObject *)&o_frame)->set_value((s8)(v7 + 20), -1);
-            v1 = news_manager->send_to_nation_clubs((char *)&o_frame, v4);
+            count--;
+        } while (count != 0);
+        v1 = (Club *)count;
+        if (nation_3 != 0) {
+            ((NewsObject *)&o_frame)->set_value(index, -1);
+            ((NewsObject *)&o_frame)->set_value((s8)(count_4 + 10), -1);
+            ((NewsObject *)&o_frame)->set_value((s8)(count_3 + 20), -1);
+            v1 = news_manager->send_to_nation_clubs((char *)&o_frame, nation_3);
         }
     }
     return (u32)v1;
@@ -97,7 +97,7 @@ void UefaSeeding::compose_europe_qualifiers_news(NewsObject *news, u32 full_text
     s32 *competition_id;
     if (full_text == 0) {
         u16 year = news->get_value(30);
-        format_text(text_buffer, g_00aa1b50, year, (year + 1) % 100);
+        format_text(text_buffer, compose_europe_qualifiers_news_text_1, year, (year + 1) % 100);
         ((CompText *)*(s32 *)(&full_text + 1))->set_text(text_buffer);
         return;
     }
@@ -109,7 +109,7 @@ void UefaSeeding::compose_europe_qualifiers_news(NewsObject *news, u32 full_text
     *(s8 *)&full_text = 0;
     *(s8 *)((u8 *)&full_text + 1) = 10;
     *(s8 *)((u8 *)&full_text + 2) = 20;
-    format_text(text_buffer, g_00aa1b04);
+    format_text(text_buffer, compose_europe_qualifiers_news_text_2);
     body = (CompText *)*(s32 *)(&full_text + 1);
     body->set_text(text_buffer);
     slot = (s8 *)&full_text;
@@ -118,7 +118,7 @@ void UefaSeeding::compose_europe_qualifiers_news(NewsObject *news, u32 full_text
         s8 index = *slot;
         if (news->get_value(index) != -1) {
             s32 offset = *competition_id * 107;
-            format_text(text_buffer, g_00aa1ae4, *(s8 *)(offset + (s32)competitions + 82), *(s8 *)(offset + (s32)competitions + 82), &competitions->short_name[offset]);
+            format_text(text_buffer, compose_europe_qualifiers_news_text_3, *(s8 *)(offset + (s32)competitions + 82), *(s8 *)(offset + (s32)competitions + 82), &competitions->short_name[offset]);
             body->append_text(text_buffer);
             body->add_replacement(&competitions->short_name[offset], 2000, offset + (s32)competitions);
             s32 end_index = index + 10;
@@ -131,23 +131,23 @@ void UefaSeeding::compose_europe_qualifiers_news(NewsObject *news, u32 full_text
                     if (news->get_value(*(s32 *)(&full_text + 1)) == -1) {
                         s32 club_index = news->get_value(index);
                         s32 short_name = (s32)clubs[club_index].short_name;
-                        s32 value_2 = news->get_value(index);
-                        s8 short_name_gender = clubs[value_2].short_name_gender;
-                        s32 value_3 = news->get_value(index);
-                        format_text(text_buffer, g_00aa1acc, clubs[value_3].short_name_gender, short_name_gender, short_name);
+                        s32 club_index_2 = news->get_value(index);
+                        s8 short_name_gender = clubs[club_index_2].short_name_gender;
+                        s32 club_index_3 = news->get_value(index);
+                        format_text(text_buffer, compose_europe_qualifiers_news_text_4, clubs[club_index_3].short_name_gender, short_name_gender, short_name);
                     } else {
-                        s32 value_4 = news->get_value(index);
-                        s32 short_name_2 = (s32)clubs[value_4].short_name;
-                        s32 value_5 = news->get_value(index);
-                        s8 short_name_gender_2 = clubs[value_5].short_name_gender;
-                        s32 value_6 = news->get_value(index);
-                        format_text(text_buffer, g_00aa1ab4, clubs[value_6].short_name_gender, short_name_gender_2, short_name_2);
+                        s32 club_index_4 = news->get_value(index);
+                        s32 short_name_2 = (s32)clubs[club_index_4].short_name;
+                        s32 club_index_5 = news->get_value(index);
+                        s8 short_name_gender_2 = clubs[club_index_5].short_name_gender;
+                        s32 club_index_6 = news->get_value(index);
+                        format_text(text_buffer, compose_europe_qualifiers_news_text_5, clubs[club_index_6].short_name_gender, short_name_gender_2, short_name_2);
                     }
                     body->append_text(text_buffer);
-                    s32 value_7 = news->get_value(index);
-                    club = &clubs[value_7];
-                    s32 value_8 = news->get_value(index);
-                    body->add_replacement(clubs[value_8].short_name, 2005, (s32)club);
+                    s32 club_index_7 = news->get_value(index);
+                    club = &clubs[club_index_7];
+                    s32 club_index_8 = news->get_value(index);
+                    body->add_replacement(clubs[club_index_8].short_name, 2005, (s32)club);
                     index++;
                     *(s8 *)(&full_text + 1) += 1;
                 } while (index < end_index);
@@ -221,16 +221,16 @@ void draw_ultimatum_screen()
     screens.draw_heading(text_buffer, 1);
     switch (kind) {
     default:
-        format_text(text_buffer, g_00aa1e94, club_base[club_id].short_name_gender, club_base[club_id].short_name_gender, club_base[club_id].short_name);
+        format_text(text_buffer, ultimatum_screen_text_1, club_base[club_id].short_name_gender, club_base[club_id].short_name_gender, club_base[club_id].short_name);
         break;
     case 3:
-        format_text(text_buffer, g_00aa1da0, club_base[club_id].short_name_gender, club_base[club_id].short_name_gender, club_base[club_id].short_name);
+        format_text(text_buffer, ultimatum_screen_text_2, club_base[club_id].short_name_gender, club_base[club_id].short_name_gender, club_base[club_id].short_name);
         break;
     case 2:
-        format_text(text_buffer, g_00aa1ca8, club_base[club_id].short_name_gender, club_base[club_id].short_name_gender, club_base[club_id].short_name);
+        format_text(text_buffer, ultimatum_screen_text_3, club_base[club_id].short_name_gender, club_base[club_id].short_name_gender, club_base[club_id].short_name);
         break;
     case 1:
-        format_text(text_buffer, g_00aa1bbc, club_base[club_id].short_name_gender, club_base[club_id].short_name_gender, club_base[club_id].short_name);
+        format_text(text_buffer, ultimatum_screen_text_4, club_base[club_id].short_name_gender, club_base[club_id].short_name_gender, club_base[club_id].short_name);
         break;
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);

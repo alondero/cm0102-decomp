@@ -10,7 +10,7 @@ void RbSwedenLeague::get_sweden_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_sweden_league_source, 188);
         return;
     }
-    format_text(out, g_00a79f30);
+    format_text(out, get_sweden_league_name_text_1);
 }
 
 // fn_007e39c0 exact
@@ -29,11 +29,11 @@ s32 RbSwedenLeague::is_sweden_league_near_ban(s32 record, s32 out_count, s32 out
 }
 
 // fn_007e3a10 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_sweden_league(League *input)
+RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_sweden_league(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096eed4;
+    self->field_0 = construct_finnish_cup_rules_rb_sweden_league_text_1;
     self->field_4 = 1;
     self->field_5 = 0x26;
     self->field_6 = 0x0a;

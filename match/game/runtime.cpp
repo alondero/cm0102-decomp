@@ -771,11 +771,11 @@ extern "C" s32 allocate_zeroed(s32 value, s32 value_2)
     u32 small_block_threshold_2 = value * value_2;
     u32 rounded_size = small_block_threshold_2;
     if (small_block_threshold_2 <= 0xffffffe0u) {
-        s32 value_4 = small_block_threshold_2;
+        s32 small_block_threshold_3 = small_block_threshold_2;
         if (small_block_threshold_2 == 0) {
-            value_4 = 1;
+            small_block_threshold_3 = 1;
         }
-        rounded_size = value_4 + 15 & 0xfffffff0u;
+        rounded_size = small_block_threshold_3 + 15 & 0xfffffff0u;
     }
     while (1) {
         result = 0;
@@ -1162,22 +1162,22 @@ extern "C" u32 close_file(s32 value)
 {
     Person *person;
     s32 result = -1;
-    s32 file_flags = (s32)((League *)value)->child_stages;
+    s32 file_flags = *(s32 *)(value + 12);
     if (file_flags & 64) {
-        ((League *)value)->child_stages = 0;
+        *(s32 *)(value + 12) = 0;
         return -1;
     }
     if (file_flags & 131) {
         result = fn_0094af9e(value);
         fn_0094af38(value);
-        if (here::fn_0094ae85((s32)((League *)value)->match_list) < 0) {
+        if (here::fn_0094ae85(*(s32 *)(value + 16)) < 0) {
             result = -1;
-        } else if ((person = (Person *)((League *)value)->higher_division_id) != 0) {
+        } else if ((person = (Person *)*(s32 *)(value + 28)) != 0) {
             free_memory((s32)person);
-            ((League *)value)->higher_division_id = 0;
+            *(s32 *)(value + 28) = 0;
         }
     }
-    ((League *)value)->child_stages = 0;
+    *(s32 *)(value + 12) = 0;
     return result;
 }
 
@@ -1343,7 +1343,7 @@ extern "C" u32 read_file(s32 count, s32 value, s32 result, char *text)
         result = 0;
     } else {
         if ((s16)(*(s16 *)(text + 12) & 268) != 0) {
-            block_size = ((Block43 *)text)->field_18;
+            block_size = *(s32 *)(text + 24);
             count_2 = total_size;
         } else {
             block_size = 0x1000;
@@ -1351,15 +1351,15 @@ extern "C" u32 read_file(s32 count, s32 value, s32 result, char *text)
         }
         do {
             if ((s16)(*(s16 *)(text + 12) & 268) != 0) {
-                buffer_size = ((Block43 *)text)->field_4;
+                buffer_size = *(s32 *)(text + 4);
                 if (buffer_size != 0) {
                     if (count_2 < buffer_size) {
                         buffer_size = count_2;
                     }
-                    here::fn_0094ab50(count, ((Block43 *)text)->field_0, buffer_size);
+                    here::fn_0094ab50(count, *(s32 *)text, buffer_size);
                     count_2 -= buffer_size;
-                    ((Block43 *)text)->field_4 -= buffer_size;
-                    ((Block43 *)text)->field_0 += buffer_size;
+                    *(s32 *)(text + 4) -= buffer_size;
+                    *(s32 *)text += buffer_size;
                     count += buffer_size;
                     continue;
                 }
@@ -1369,24 +1369,24 @@ extern "C" u32 read_file(s32 count, s32 value, s32 result, char *text)
                 if (block_size != 0) {
                     aligned_size = count_2 - count_2 % block_size;
                 }
-                bytes_read = fn_0094b3e0(((Block43 *)text)->field_10, (void *)count, aligned_size);
+                bytes_read = fn_0094b3e0(*(s32 *)(text + 16), (void *)count, aligned_size);
                 if (bytes_read != 0) {
                     if (bytes_read != -1) {
                         count_2 -= bytes_read;
                         count += bytes_read;
                     } else {
-                        ((Block43 *)text)->field_c = ((Block43 *)text)->field_c | 32;
+                        *(s32 *)(text + 12) = *(s32 *)(text + 12) | 32;
                         return (total_size - count_2) / (u32)value;
                     }
                 } else {
-                    ((Block43 *)text)->field_c = ((Block43 *)text)->field_c | 16;
+                    *(s32 *)(text + 12) = *(s32 *)(text + 12) | 16;
                     return (total_size - count_2) / (u32)value;
                 }
             } else {
                 next_char = fn_0094b307((s32)text);
                 if (next_char != -1) {
                     *(s8 *)count = next_char;
-                    block_size = ((Block43 *)text)->field_18;
+                    block_size = *(s32 *)(text + 24);
                     count++;
                     count_2--;
                 } else {
@@ -1419,23 +1419,23 @@ extern "C" u32 write_file(s32 count, s32 value, s32 result, char *text)
         result = 0;
     } else {
         if ((s16)(*(s16 *)(text + 12) & 268) != 0) {
-            block_size = ((League *)text)->average_table;
+            block_size = *(s32 *)(text + 24);
             count_2 = total_bytes;
         } else {
             block_size = 0x1000;
             count_2 = total_bytes;
         }
         do {
-            value_7 = (s32)((League *)text)->child_stages & 264;
+            value_7 = *(s32 *)(text + 12) & 264;
             if (value_7 != 0) {
-                chunk_size = (u32)((League *)text)->competition;
+                chunk_size = *(s32 *)(text + 4);
                 if (chunk_size != 0) {
                     if (count_2 < chunk_size) {
                         chunk_size = count_2;
                     }
-                    here::fn_0094ab50((s32)((League *)text)->vtable, count, chunk_size);
-                    *(s32 *)&((League *)text)->competition -= chunk_size;
-                    *(s32 *)&((League *)text)->vtable += chunk_size;
+                    here::fn_0094ab50(*(s32 *)text, count, chunk_size);
+                    *(s32 *)(text + 4) -= chunk_size;
+                    *(s32 *)text += chunk_size;
                     count_2 -= chunk_size;
                     count += chunk_size;
                     continue;
@@ -1450,22 +1450,22 @@ extern "C" u32 write_file(s32 count, s32 value, s32 result, char *text)
                 } else {
                     aligned_size = count_2;
                 }
-                chunk_written = fn_0094b5d6((s32)((League *)text)->match_list, (char *)count, aligned_size);
+                chunk_written = fn_0094b5d6(*(s32 *)(text + 16), (char *)count, aligned_size);
                 if (chunk_written != -1) {
                     count += chunk_written;
                     count_2 -= chunk_written;
                     if (chunk_written < aligned_size) {
-                        ((League *)text)->child_stages = (char *)((s32)((League *)text)->child_stages | 32);
+                        *(s32 *)(text + 12) = *(s32 *)(text + 12) | 32;
                         return (total_bytes - count_2) / (u32)value;
                     }
                 } else {
-                    ((League *)text)->child_stages = (char *)((s32)((League *)text)->child_stages | 32);
+                    *(s32 *)(text + 12) = *(s32 *)(text + 12) | 32;
                     return (total_bytes - count_2) / (u32)value;
                 }
             } else {
                 if (here::fn_00947b52(*(s8 *)count, (s32)text) != -1) {
                     count++;
-                    block_size = ((League *)text)->average_table;
+                    block_size = *(s32 *)(text + 24);
                     count_2--;
                     if (block_size <= 0) {
                         block_size = 1;
@@ -5048,7 +5048,7 @@ extern "C" u32 fn_0094929e(s32 value)
 {
     s32 *pointer;
     s32 *pointer_2;
-    s32 *pointer_3;
+    s32 *block_base_2;
     s32 heap_base = ((s32 *)value)[4];
     s32 free_map = ((s32 *)value)[2];
     s32 result = 0;
@@ -5057,11 +5057,11 @@ extern "C" u32 fn_0094929e(s32 value)
         result++;
     }
     s32 block_base = result * 516 + heap_base + 324;
-    pointer_3 = (s32 *)block_base;
+    block_base_2 = (s32 *)block_base;
     for (s32 left = 63; left != 0; left--) {
-        pointer_3[2] = (s32)pointer_3;
-        pointer_3[1] = (s32)pointer_3;
-        pointer_3 += 2;
+        block_base_2[2] = (s32)block_base_2;
+        block_base_2[1] = (s32)block_base_2;
+        block_base_2 += 2;
     }
     u32 region_start = result * 0x8000 + ((s32 *)value)[3];
     if ((*(s32 (__stdcall **)(s32, s32, s32, s32))g_00967108)(region_start, 0x8000, 0x1000, 4) == 0) {
@@ -8622,7 +8622,7 @@ extern "C" s32 fn_0094cc21(TM *tb)
 }
 
 // fn_0094cdcd plays
-extern "C" void fn_0094cdcd(s32 value, s32 value_2, s32 value_3, s32 value_4, s32 value_5, s32 value_6, s32 value_7, s32 value_8, s32 value_9, s32 value_10, s32 value_11)
+extern "C" void fn_0094cdcd(s32 value, s32 value_2, s32 year, s32 month_index, s32 week_index, s32 target_weekday, s32 value_7, s32 value_8, s32 value_9, s32 value_10, s32 value_11)
 {
     s32 dst_start_day_2;
     s32 month_start;
@@ -8634,21 +8634,21 @@ extern "C" void fn_0094cdcd(s32 value, s32 value_2, s32 value_3, s32 value_4, s3
     s32 table_offset;
     s32 year_mod4;
     if (value_2 == 1) {
-        year_mod4 = value_3 & 3;
+        year_mod4 = year & 3;
         if (year_mod4 == 0) {
-            value_15 = ((s32 *)g_00ad9824)[value_4];
+            value_15 = ((s32 *)g_00ad9824)[month_index];
         } else {
-            value_15 = ((s32 *)month_day_offsets)[value_4];
+            value_15 = ((s32 *)month_day_offsets)[month_index];
         }
-        table_offset = value_4 * 4;
+        table_offset = month_index * 4;
         value_14 = value_15 + 1;
-        weekday = (value_3 * 365 + value_14 + (value_3 - 1 >> 2) - 0x63db) % 7;
-        if (weekday <= value_6) {
-            dst_start_day_2 = value_14 + value_5 * 7 + value_6 - weekday - 7;
+        weekday = (year * 365 + value_14 + (year - 1 >> 2) - 0x63db) % 7;
+        if (weekday <= target_weekday) {
+            dst_start_day_2 = value_14 + week_index * 7 + target_weekday - weekday - 7;
         } else {
-            dst_start_day_2 = value_14 + value_5 * 7 + value_6 - weekday;
+            dst_start_day_2 = value_14 + week_index * 7 + target_weekday - weekday;
         }
-        if (value_5 == 5) {
+        if (week_index == 5) {
             if (year_mod4 == 0) {
                 value_16 = *(s32 *)((u32)g_00ad9828 + table_offset);
             } else {
@@ -8659,16 +8659,16 @@ extern "C" void fn_0094cdcd(s32 value, s32 value_2, s32 value_3, s32 value_4, s3
             }
         }
     } else {
-        if ((s8)(value_3 & 3) == 0) {
-            month_start = ((s32 *)g_00ad9824)[value_4];
+        if ((s8)(year & 3) == 0) {
+            month_start = ((s32 *)g_00ad9824)[month_index];
         } else {
-            month_start = ((s32 *)month_day_offsets)[value_4];
+            month_start = ((s32 *)month_day_offsets)[month_index];
         }
         dst_start_day_2 = month_start + value_7;
     }
     if (value == 1) {
         dst_start_day = dst_start_day_2;
-        cached_year_1 = value_3;
+        cached_year_1 = year;
         g_00ad9298 = value_8 * 0x36ee80 + value_9 * 0xea60 + value_10 * 1000 + value_11;
     } else {
         dst_end_day = dst_start_day_2;
@@ -8681,7 +8681,7 @@ extern "C" void fn_0094cdcd(s32 value, s32 value_2, s32 value_3, s32 value_4, s3
             dst_transition_ms = dst_transition_ms_2 - 0x5265c00;
             dst_end_day = dst_start_day_2 + 1;
         }
-        cached_year_2 = value_3;
+        cached_year_2 = year;
     }
 }
 
@@ -9688,8 +9688,8 @@ extern "C" char *fn_0094e159(char *text, char *text_2, u32 value)
 {
     char *allocate_2;
     char *text_3;
-    s32 value_2 = (s32)text_2;
-    if (value_2 != 0 && *(s8 *)value_2 != 0) {
+    s32 text_4 = (s32)text_2;
+    if (text_4 != 0 && *(s8 *)text_4 != 0) {
         allocate_2 = text;
         if (text == 0) {
             allocate_2 = (char *)allocate(260);
@@ -9699,7 +9699,7 @@ extern "C" char *fn_0094e159(char *text, char *text_2, u32 value)
             }
             value = 260;
         }
-        text_3 = (char *)GetFullPathNameA(value_2, value, (s32)allocate_2, (u32)&text_2);
+        text_3 = (char *)GetFullPathNameA(text_4, value, (s32)allocate_2, (u32)&text_2);
         if ((u32)text_3 >= value) {
             if (text == 0) {
                 free_memory((s32)allocate_2);
@@ -11292,12 +11292,12 @@ extern "C" void fn_0094fba8(s32 value, s32 value_2)
     s16 raw_high = *(s16 *)(value_2 + 6);
     s16 sign_bit = raw_high & 0x8000;
     u16 exponent = (u32)raw_high >> 4 & 2047;
-    s32 value_8 = exponent;
+    s32 exponent_2 = exponent;
     u32 raw_low = *(u32 *)value_2;
     s32 raw_mantissa = *(s32 *)(value_2 + 4) & 0xfffff;
     if (exponent != 0) {
         if (exponent != 2047) {
-            value_3 = value_8 + 0x3c00;
+            value_3 = exponent_2 + 0x3c00;
             value_4 = 0x80000000u;
         } else {
             value_3 = 0x7fff;
@@ -11310,7 +11310,7 @@ extern "C" void fn_0094fba8(s32 value, s32 value_2)
             *(s16 *)(value + 8) = 0;
             return;
         }
-        value_3 = value_8 + 0x3c01;
+        value_3 = exponent_2 + 0x3c01;
         value_4 = 0;
     }
     s16 count = value_3;
@@ -12305,7 +12305,7 @@ namespace here {
     void fn_0094c3a0(s32, s32) throw();
 }
 
-extern "C" u32 fn_00951552(s32 value, s32 value_2, s32 value_3, s32 value_4)
+extern "C" u32 fn_00951552(s32 value, s32 value_2, s32 allocate_4, s32 allocate_5)
 {
     char *count;
     s32 total_length;
@@ -12341,9 +12341,9 @@ extern "C" u32 fn_00951552(s32 value, s32 value_2, s32 value_3, s32 value_4)
         }
     }
     allocate_3 = (char *)allocate(pair_size);
-    *(s32 *)value_3 = (s32)allocate_3;
+    *(s32 *)allocate_4 = (s32)allocate_3;
     if (allocate_3 == 0) {
-        *(s32 *)value_4 = 0;
+        *(s32 *)allocate_5 = 0;
     } else {
         value_9 = 2;
         count_2 = (char **)value_2;
@@ -12391,21 +12391,21 @@ extern "C" u32 fn_00951552(s32 value, s32 value_2, s32 value_3, s32 value_4)
                 }
             }
             allocate_2 = (char *)allocate(entry_length + value_9 - total_length);
-            *(s32 *)value_4 = (s32)allocate_2;
+            *(s32 *)allocate_5 = (s32)allocate_2;
             if (allocate_2 == 0) {
-                free_memory(*(s32 *)value_3);
-                *(s32 *)value_3 = 0;
+                free_memory(*(s32 *)allocate_4);
+                *(s32 *)allocate_4 = 0;
                 error_number = 12;
                 dos_error_code = 8;
                 return -1;
             }
         } else {
-            *(s32 *)value_4 = 0;
-            total_length = value_4;
-            entry_length = value_4;
+            *(s32 *)allocate_5 = 0;
+            total_length = allocate_5;
+            entry_length = allocate_5;
         }
         text_5 = (char *)*(s32 *)value;
-        text_3 = (char *)*(s32 *)value_3;
+        text_3 = (char *)*(s32 *)allocate_4;
         if (text_5 != 0) {
             here::fn_0094c3a0((s32)text_3, (s32)text_5);
             value_8 = value + 4;
@@ -12424,7 +12424,7 @@ extern "C" u32 fn_00951552(s32 value, s32 value_2, s32 value_3, s32 value_4)
         }
         text_2[-1] = 0;
         *text_2 = 0;
-        count = (char *)*(s32 *)value_4;
+        count = (char *)*(s32 *)allocate_5;
         if (value_2 != 0) {
             here::fn_0094ab50((s32)count, (s32)g_00de2ff8 + total_length, entry_length - total_length);
             count = (char *)((s32)count + entry_length - total_length);
@@ -12441,7 +12441,7 @@ extern "C" u32 fn_00951552(s32 value, s32 value_2, s32 value_3, s32 value_4)
             }
         }
         if (count != 0) {
-            if ((s32)count == *(s32 *)value_4) {
+            if ((s32)count == *(s32 *)allocate_5) {
                 *count = 0;
                 count++;
             }
@@ -13061,14 +13061,14 @@ extern "C" E3 *fn_00951f42(s32 code)
 // fn_00951f87 exact
 #pragma optimize("s", on)
 
-extern "C" u32 fn_00951f87(s32 value, s32 value_2, s32 value_3)
+extern "C" u32 fn_00951f87(s32 value, s32 value_2, s32 sum_value_2)
 {
     s32 result = 0;
     u32 sum_value = value + value_2;
     if (sum_value < value || sum_value < value_2) {
         result = 1;
     }
-    *(s32 *)value_3 = sum_value;
+    *(s32 *)sum_value_2 = sum_value;
     return result;
 }
 
@@ -14101,7 +14101,7 @@ extern "C" u32 fn_00952f86(s32 destination, s32 operand)
     value_6 = (u16)*(s16 *)(operand + 10);
     ((Block164 *)sum)->field_0 = 0;
     *(s32 *)(sum + 4) = 0;
-    ((Block55 *)sum)->field_8 = 0;
+    *(s32 *)(sum + 8) = 0;
     value_4 = *(u16 *)(destination + 10);
     result = value_4 & 0x7fff;
     value_5 = value_6 & 0x7fff;
@@ -14174,13 +14174,13 @@ extern "C" u32 fn_00952f86(s32 destination, s32 operand)
                         count_4--;
                     } while (count_4 != 0);
                     if (count_3 != 0) {
-                        ((Block55 *)sum)->field_0 = ((Block55 *)sum)->field_0 | 1;
+                        *(s8 *)sum = *(s8 *)sum | 1;
                     }
                 }
             }
             if (*(u16 *)sum > 0x8000 || (((Block164 *)sum)->field_0 & 0x1ffff) == 0x18000) {
-                if (((Block55 *)sum)->field_2 == -1) {
-                    ((Block55 *)sum)->field_2 = 0;
+                if (*(s32 *)(sum + 2) == -1) {
+                    *(s32 *)(sum + 2) = 0;
                     if (((Block164 *)sum)->field_6 == -1) {
                         ((Block164 *)sum)->field_6 = 0;
                         if (((Block164 *)sum)->field_a == -1) {
@@ -14193,14 +14193,14 @@ extern "C" u32 fn_00952f86(s32 destination, s32 operand)
                         ((Block164 *)sum)->field_6 += 1;
                     }
                 } else {
-                    ((Block55 *)sum)->field_2 += 1;
+                    *(s32 *)(sum + 2) += 1;
                 }
             }
             if ((u16)result < 0x7fff) {
                 result = result | sign_bit;
                 *(s16 *)destination = *(s16 *)(sum + 2);
                 *(s32 *)(destination + 2) = *(s32 *)(sum + 4);
-                *(s32 *)(destination + 6) = ((Block55 *)sum)->field_8;
+                *(s32 *)(destination + 6) = *(s32 *)(sum + 8);
             } else {
                 ((Block232 *)destination)->field_4 = 0;
                 ((Block232 *)destination)->field_0 = 0;

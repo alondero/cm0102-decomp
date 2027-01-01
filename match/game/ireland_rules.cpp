@@ -135,7 +135,7 @@ s8 BrazilRules::is_cup_tied(Person *person, Preferences *rules)
         if (club_id_2 == IRISH_LEAGUE_CUP || club_id_2 == IRISH_SENIOR_CHALLENGE_CUP || club_id_2 == IRISH_SUPER_CUP) {
             player = person->player;
             if (player != 0) {
-                PlayerCompetitionTally *record = ((League *)((s32 *)competition_objects)[club_id_2])->stats->find_player_record(player);
+                PlayerCompetitionTally *record = ((CompStats *)*(s32 *)(((s32 *)competition_objects)[club_id_2] + 8))->find_player_record(player);
                 if (record != 0) {
                     club = person->club;
                     if (club != 0 && record->club_id != club->id) {
@@ -156,7 +156,7 @@ u32 IrelandRules::can_loan_player(Club *club, Person *person, char *reason_text,
     Person *contract_2;
     if (*(s8 *)(club->id * 16 + (s32)all_transfers->club_transfer_table) >= 5) {
         if (reason_text != 0) {
-            format_text(reason_text, g_009c4534, club->short_name_gender, club->short_name_gender, club->short_name);
+            format_text(reason_text, italy_rules_can_loan_player_text_2, club->short_name_gender, club->short_name_gender, club->short_name);
         }
         if (reason_code != 0) {
             *(s16 *)reason_code = 30;
@@ -175,7 +175,7 @@ u32 IrelandRules::can_loan_player(Club *club, Person *person, char *reason_text,
         }
         if (club->division == owner_club->division) {
             if (reason_text != 0) {
-                format_text(reason_text, g_009ea168, this->nation->name_gender, this->nation->name_gender, this->nation->name);
+                format_text(reason_text, ireland_rules_can_loan_player_text_1, this->nation->name_gender, this->nation->name_gender, this->nation->name);
             }
             if (reason_code != 0) {
                 *(s16 *)reason_code = 29;

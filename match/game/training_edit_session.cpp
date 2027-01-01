@@ -9,8 +9,8 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
     Club *clubs_2;
     char *text_cursor;
     char *name_table;
-    Club *value_2;
-    Club *value_3;
+    Club *news_club;
+    Club *news_club_2;
     u16 first_year = news->get_value(2);
     u16 last_year = news->get_value(3);
     s8 player_count_2 = news->get_value(4);
@@ -19,20 +19,20 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
         s8 value_index = 6;
         if (player_count_2 > 0) {
             s32 count = player_count_2;
-            s32 value_4 = 0;
+            s32 list_offset = 0;
             text_cursor = (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[120];
             do {
-                Club *value_5 = (Club *)news->get_value(value_index);
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[32] + value_4) = (s32)value_5;
-                value_3 = (Club *)news->get_value((s8)(value_index + 1));
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[56] + value_4) = (s32)value_3;
-                value_2 = (Club *)news->get_value((s8)(value_index + 2));
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[44] + value_4) = (s32)value_2;
+                Club *news_club_3 = (Club *)news->get_value(value_index);
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[32] + list_offset) = (s32)news_club_3;
+                news_club_2 = (Club *)news->get_value((s8)(value_index + 1));
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[56] + list_offset) = (s32)news_club_2;
+                news_club = (Club *)news->get_value((s8)(value_index + 2));
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[44] + list_offset) = (s32)news_club;
                 s8 value_6 = value_index + 4;
                 name_table = (char *)news->get_value((s8)(value_index + 3));
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[20] + value_4) = (s32)name_table;
-                format_name_by_indexes(value_3, value_2, name_table, text_cursor, 200, 1, (s32)value_5);
-                value_4 += 4;
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[20] + list_offset) = (s32)name_table;
+                format_name_by_indexes(news_club_2, news_club, name_table, text_cursor, 200, 1, (s32)news_club_3);
+                list_offset += 4;
                 text_cursor += 200;
                 count--;
                 value_index = value_6;
@@ -46,18 +46,18 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
             print_to_text((char *)whole_frame, number_format, first_year);
         }
         if (player_count_2 == 1) {
-            format_text(text_buffer, g_00a8cbcc, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], this->field_5 + 4, whole_frame);
+            format_text(text_buffer, team_award_news_text_1, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], this->field_5 + 4, whole_frame);
         } else if (player_count_2 == 2) {
-            format_text(text_buffer, g_00a8cae0, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], (u32)*(u8 (*)[200])(s32)&whole_frame[320], this->field_5 + 4, whole_frame);
+            format_text(text_buffer, team_award_news_text_2, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], (u32)*(u8 (*)[200])(s32)&whole_frame[320], this->field_5 + 4, whole_frame);
         } else if (player_count_2 == 3) {
-            format_text(text_buffer, g_00a8c9c8, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], (u32)*(u8 (*)[200])(s32)&whole_frame[320], (u32)*(u8 (*)[200])(s32)&whole_frame[520], this->field_5 + 4, whole_frame);
+            format_text(text_buffer, team_award_news_text_3, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], (u32)*(u8 (*)[200])(s32)&whole_frame[320], (u32)*(u8 (*)[200])(s32)&whole_frame[520], this->field_5 + 4, whole_frame);
         } else {
             write_number_word(player_count_2, (char *)(u32)*(u8 (*)[52])(s32)&whole_frame[68], 50, 1);
             s8 initial_letter = fold_character(*(s32 *)*(u8 (*)[52])(s32)&whole_frame[68]);
             clubs_2 = clubs;
-            s32 value_7 = club_id * 144;
+            s32 club_id_scaled = club_id * 144;
             *(s8 *)*(u8 (*)[52])(s32)&whole_frame[68] = initial_letter;
-            format_text(text_buffer, g_00a8c8ec, *(s8 *)((s32)clubs_2 + club_id * 5 + value_7 * 4 + 82), *(s8 *)((s32)clubs_2 + club_id * 5 + value_7 * 4 + 82), *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[52])(s32)&whole_frame[68], (s32)clubs_2 + club_id * 5 + value_7 * 4 + 56, this->field_5 + 4, whole_frame);
+            format_text(text_buffer, team_award_news_text_4, *(s8 *)((s32)clubs_2 + club_id * 5 + club_id_scaled * 4 + 82), *(s8 *)((s32)clubs_2 + club_id * 5 + club_id_scaled * 4 + 82), *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[52])(s32)&whole_frame[68], (s32)clubs_2 + club_id * 5 + club_id_scaled * 4 + 56, this->field_5 + 4, whole_frame);
         }
         comp_text->set_text(text_buffer);
         if (player_count_2 <= 3) {
@@ -79,7 +79,7 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
             comp_text->add_replacement(clubs[club_id].short_name, 2005, (s32)&clubs[club_id]);
         }
     } else {
-        format_text(text_buffer, g_00a8c8b0, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), this->field_5 + 4);
+        format_text(text_buffer, team_award_news_text_5, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), this->field_5 + 4);
         comp_text->set_text(text_buffer);
     }
     return comp_text->add_replacement((char *)(this->field_5 + 4), 2004, this->field_5);
@@ -244,7 +244,7 @@ u32 TrainingEditSession::set_priority(s8 priority)
         this->current_schedule = priority;
         return 1;
     }
-    split_path(g_00a8cc88, 0, 0, file_name, file_type);
+    split_path(training_edit_session_set_priority_text_1, 0, 0, file_name, file_type);
     print_to_text(message_text, error_format, version_text(), file_name, file_type, 103);
     show_message(error_title, message_text, 0);
     left_button_down = 0;

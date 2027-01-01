@@ -246,33 +246,33 @@ s32 IreChalCup::draw_cup_entrants()
     } frame;
     IreChalCup *self = this;
     s32 entry_offset;
-    s32 value_2;
+    s32 entrants_4;
     s32 value_3;
     s32 result;
     s32 entrant;
     s16 pool_size;
     s16 pool_count;
     s32 value_5;
-    s32 value_6;
+    s32 entrants_5;
     s32 value_7;
-    s32 result_2;
-    s32 value_8;
+    s32 pool_index;
+    s32 pool_club;
     s32 value_9;
-    s32 value_10;
+    s32 entrants_2;
     s32 value_11;
-    s32 result_3;
-    s32 value_12;
+    s32 pool_index_2;
+    s32 pool_club_2;
     s32 value_13;
-    s32 value_14;
+    s32 entrants_3;
     s32 value_15;
-    s32 result_4;
-    s32 value_16;
+    s32 pool_index_3;
+    s32 pool_club_3;
     s32 index;
     s32 seeded_offset;
     Club *club;
     s32 division_id;
     Competition *division;
-    s32 value_18;
+    s32 division_id_2;
     s32 allocate_2;
     pool_count = 0;
     pool_size = 0;
@@ -290,7 +290,7 @@ s32 IreChalCup::draw_cup_entrants()
         do {
             division = club->division;
             if (division != 0) {
-                if (pool_count < 200 && ((value_18 = division->id) == IRISH_MUNSTER_SENIOR_LEAGUE || value_18 == IRISH_LEINSTER_SENIOR_LEAGUE || value_18 == IRISH_CONNACHT_SENIOR_LEAGUE || value_18 == IRISH_ULSTER_SENIOR_LEAGUE)) {
+                if (pool_count < 200 && ((division_id_2 = division->id) == IRISH_MUNSTER_SENIOR_LEAGUE || division_id_2 == IRISH_LEINSTER_SENIOR_LEAGUE || division_id_2 == IRISH_CONNACHT_SENIOR_LEAGUE || division_id_2 == IRISH_ULSTER_SENIOR_LEAGUE)) {
                     frame.values[pool_count++] = (s32)club;
                 } else if (division != 0) {
                     division_id = division->id;
@@ -309,14 +309,14 @@ s32 IreChalCup::draw_cup_entrants()
     }
     value_13 = 0;
     while (1) {
-        result_4 = random_below(pool_size);
-        value_16 = frame.values[result_4];
-        if (value_16 != 0 && *(s32 *)*(s32 *)(value_16 + 87) == IRISH_MUNSTER_SENIOR_LEAGUE) {
-            value_15 = (s32)&frame.values[result_4];
-            *(s32 *)(value_13 + self->entrants) = frame.values[result_4];
-            value_14 = self->entrants;
+        pool_index_3 = random_below(pool_size);
+        pool_club_3 = frame.values[pool_index_3];
+        if (pool_club_3 != 0 && *(s32 *)*(s32 *)(pool_club_3 + 87) == IRISH_MUNSTER_SENIOR_LEAGUE) {
+            value_15 = (s32)&frame.values[pool_index_3];
+            *(s32 *)(value_13 + self->entrants) = frame.values[pool_index_3];
+            entrants_3 = self->entrants;
             *(s32 *)value_15 = 0;
-            *(s8 *)(value_13 + value_14 + 5) = 0;
+            *(s8 *)(value_13 + entrants_3 + 5) = 0;
             value_13 += 6;
             if (value_13 >= 30) {
                 break;
@@ -325,14 +325,14 @@ s32 IreChalCup::draw_cup_entrants()
     }
     value_9 = 0;
     while (1) {
-        result_3 = random_below(pool_size);
-        value_12 = frame.values[result_3];
-        if (value_12 != 0 && *(s32 *)*(s32 *)(value_12 + 87) == IRISH_LEINSTER_SENIOR_LEAGUE) {
-            value_11 = (s32)&frame.values[result_3];
-            *(s32 *)(value_9 + self->entrants + 30) = frame.values[result_3];
-            value_10 = self->entrants;
+        pool_index_2 = random_below(pool_size);
+        pool_club_2 = frame.values[pool_index_2];
+        if (pool_club_2 != 0 && *(s32 *)*(s32 *)(pool_club_2 + 87) == IRISH_LEINSTER_SENIOR_LEAGUE) {
+            value_11 = (s32)&frame.values[pool_index_2];
+            *(s32 *)(value_9 + self->entrants + 30) = frame.values[pool_index_2];
+            entrants_2 = self->entrants;
             *(s32 *)value_11 = 0;
-            *(s8 *)(value_9 + value_10 + 35) = 0;
+            *(s8 *)(value_9 + entrants_2 + 35) = 0;
             value_9 += 6;
             if (value_9 >= 30) {
                 break;
@@ -341,14 +341,14 @@ s32 IreChalCup::draw_cup_entrants()
     }
     value_5 = 0;
     while (1) {
-        result_2 = random_below(pool_size);
-        value_8 = frame.values[result_2];
-        if (value_8 != 0 && *(s32 *)*(s32 *)(value_8 + 87) == IRISH_ULSTER_SENIOR_LEAGUE) {
-            value_7 = (s32)&frame.values[result_2];
-            *(s32 *)(value_5 + self->entrants + 60) = frame.values[result_2];
-            value_6 = self->entrants;
+        pool_index = random_below(pool_size);
+        pool_club = frame.values[pool_index];
+        if (pool_club != 0 && *(s32 *)*(s32 *)(pool_club + 87) == IRISH_ULSTER_SENIOR_LEAGUE) {
+            value_7 = (s32)&frame.values[pool_index];
+            *(s32 *)(value_5 + self->entrants + 60) = frame.values[pool_index];
+            entrants_5 = self->entrants;
             *(s32 *)value_7 = 0;
-            *(s8 *)(value_5 + value_6 + 65) = 0;
+            *(s8 *)(value_5 + entrants_5 + 65) = 0;
             value_5 += 6;
             if (value_5 >= 30) {
                 break;
@@ -362,9 +362,9 @@ s32 IreChalCup::draw_cup_entrants()
         if (entrant != 0 && *(s32 *)*(s32 *)(entrant + 87) == IRISH_CONNACHT_SENIOR_LEAGUE) {
             value_3 = (s32)&frame.values[result];
             *(s32 *)(entry_offset + self->entrants + 90) = frame.values[result];
-            value_2 = self->entrants;
+            entrants_4 = self->entrants;
             *(s32 *)value_3 = 0;
-            *(s8 *)(entry_offset + value_2 + 95) = 0;
+            *(s8 *)(entry_offset + entrants_4 + 95) = 0;
             entry_offset += 6;
             if (entry_offset >= 30) {
                 break;

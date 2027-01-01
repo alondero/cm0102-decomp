@@ -144,44 +144,44 @@ ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_tota
             return 0;
         }
         set_round_date((s32)rounds, 0, 8, 1, 0, 6, 1, this->year, 1);
-        set_round_draw((Row65_46 *)rounds, 0, 2, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 0, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 1, 12, 1, 0, 3, 1, this->year, 1);
-        set_round_draw((Row65_46 *)rounds, 1, 2, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 1, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 2, 16, 1, 0, 0, 1, this->year, 1);
-        set_round_draw((Row65_46 *)rounds, 2, 2, -1, -1, -1, 0);
+        set_round_draw((s32)rounds, 2, 2, -1, -1, -1, 0);
         u32 group_index = stage + 1;
         switch ((s32)group_index) {
         case 0:
-            set_round_draw((Row65_46 *)rounds, 0, 0, 5, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 0, 1, 6, 1, 3, 64);
-            set_round_draw((Row65_46 *)rounds, 1, 0, 2, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 1, 1, 2, 2, 3, 64);
-            set_round_draw((Row65_46 *)rounds, 2, 0, 6, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 2, 1, 6, 1, 3, 64);
+            set_round_draw((s32)rounds, 0, 0, 5, 1, 3, 4);
+            set_round_draw((s32)rounds, 0, 1, 6, 1, 3, 64);
+            set_round_draw((s32)rounds, 1, 0, 2, 1, 3, 4);
+            set_round_draw((s32)rounds, 1, 1, 2, 2, 3, 64);
+            set_round_draw((s32)rounds, 2, 0, 6, 1, 3, 4);
+            set_round_draw((s32)rounds, 2, 1, 6, 1, 3, 64);
             break;
         case 1:
-            set_round_draw((Row65_46 *)rounds, 0, 0, 0, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 0, 1, 0, 2, 3, 64);
-            set_round_draw((Row65_46 *)rounds, 1, 0, 3, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 1, 1, 3, 2, 3, 64);
-            set_round_draw((Row65_46 *)rounds, 2, 0, 0, 1, 3, 4);
-            set_round_draw((Row65_46 *)rounds, 2, 1, 0, 1, 3, 64);
+            set_round_draw((s32)rounds, 0, 0, 0, 1, 3, 4);
+            set_round_draw((s32)rounds, 0, 1, 0, 2, 3, 64);
+            set_round_draw((s32)rounds, 1, 0, 3, 1, 3, 4);
+            set_round_draw((s32)rounds, 1, 1, 3, 2, 3, 64);
+            set_round_draw((s32)rounds, 2, 0, 0, 1, 3, 4);
+            set_round_draw((s32)rounds, 2, 1, 0, 1, 3, 64);
             break;
         case 2:
-            set_round_draw((Row65_46 *)rounds, 0, 0, 6, 1, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 0, 1, 6, 2, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 1, 0, 2, 2, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 1, 1, 3, 2, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 2, 0, 0, 2, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 2, 1, 0, 2, 3, 64);
+            set_round_draw((s32)rounds, 0, 0, 6, 1, 3, 128);
+            set_round_draw((s32)rounds, 0, 1, 6, 2, 3, 128);
+            set_round_draw((s32)rounds, 1, 0, 2, 2, 3, 128);
+            set_round_draw((s32)rounds, 1, 1, 3, 2, 3, 128);
+            set_round_draw((s32)rounds, 2, 0, 0, 2, 3, 128);
+            set_round_draw((s32)rounds, 2, 1, 0, 2, 3, 64);
             break;
         case 3:
-            set_round_draw((Row65_46 *)rounds, 0, 0, 0, 2, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 0, 1, 1, 2, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 1, 0, 4, 1, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 1, 1, 4, 2, 3, 128);
-            set_round_draw((Row65_46 *)rounds, 2, 0, 1, 1, 3, 64);
-            set_round_draw((Row65_46 *)rounds, 2, 1, 1, 1, 3, 128);
+            set_round_draw((s32)rounds, 0, 0, 0, 2, 3, 128);
+            set_round_draw((s32)rounds, 0, 1, 1, 2, 3, 128);
+            set_round_draw((s32)rounds, 1, 0, 4, 1, 3, 128);
+            set_round_draw((s32)rounds, 1, 1, 4, 2, 3, 128);
+            set_round_draw((s32)rounds, 2, 0, 1, 1, 3, 64);
+            set_round_draw((s32)rounds, 2, 1, 1, 1, 3, 128);
             break;
         }
         return rounds;
@@ -664,12 +664,12 @@ s8 League::update_on_date(s32 date, NewsObject2 *news)
     Date date_2(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 year = date_2.year;
     *(Words2 *)&date_value = *(Words2 *)date;
-    s32 value_2 = *(s32 *)&date_2;
+    s32 packed_date = *(s32 *)&date_2;
     if (date_earlier((u32)&date_value, (u32)&date_2) != 0) {
         return (s8)0;
     }
     *(Words2 *)&date_value = *(Words2 *)date;
-    if (*(s16 *)((u8 *)&date_value + 2) == year && (s16)date_value == (s16)value_2 && this->is_stage_created == 0) {
+    if (*(s16 *)((u8 *)&date_value + 2) == year && (s16)date_value == (s16)packed_date && this->is_stage_created == 0) {
         draw_groups();
         ((V5c_0 *)this)->call();
         if (create_table_entries() == 0) {
@@ -795,9 +795,9 @@ void AfricanNationsCup::set_up_area(s32 left_edge, s32 top_edge, s16 width_id, u
     u8 column_width_count;
     s32 value_4;
     s32 value_5;
-    s32 value_6;
-    s16 value_7;
-    s8 value_8;
+    s32 average_table_2;
+    s16 font_2;
+    s8 flags_2;
     s8 column_total;
     s32 bottom_value;
     s32 right_value;
@@ -839,28 +839,28 @@ void AfricanNationsCup::set_up_area(s32 left_edge, s32 top_edge, s16 width_id, u
     self->competition = (s32)top_value > 0 ? top_value : 0;
     bottom_value = bottom;
     self->statistics = (CompStats *)right_value;
-    value_8 = *(s8 *)(&bottom + 1);
+    flags_2 = *(s8 *)(&bottom + 1);
     self->stages = bottom_value;
     self->field_bac = column_total;
-    self->field_bab = value_8;
+    self->field_bab = flags_2;
     self->field_10 = 0x7fffffff;
     self->field_14 = 0;
     memset((s32 *)((s32)self + 2938), 0, 49);
-    value_7 = *(s16 *)(&bottom + 6);
+    font_2 = *(s16 *)(&bottom + 6);
     self->field_20e = *(s16 *)(&bottom + 7);
     self->field_204 = left_edge;
     self->field_208 = top_edge;
     self->field_b72 = width_id;
-    value_6 = *(s32 *)(&bottom + 5);
-    self->field_20c = value_7;
+    average_table_2 = *(s32 *)(&bottom + 5);
+    self->field_20c = font_2;
     self->field_bed = 0;
-    value_5 = value_6 & 0x80000;
+    value_5 = average_table_2 & 0x80000;
     self->field_200 = 0;
     self->field_ba6 = 0;
     self->field_210 = -1;
     self->field_be9 = 1;
     self->field_b76 = -1;
-    self->average_table = value_6;
+    self->average_table = average_table_2;
     self->field_1fc = -1;
     if (value_5 == 0) {
         value_4 = *(s32 *)(&bottom + 2);

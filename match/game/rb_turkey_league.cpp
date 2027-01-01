@@ -10,7 +10,7 @@ void RbTurkeyLeague::get_turkey_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_turkey_league_source, 183);
         return;
     }
-    format_text(out, g_00a79fc8);
+    format_text(out, get_turkey_league_name_text_1);
 }
 
 // fn_007e40b0 exact
@@ -26,11 +26,11 @@ s32 RbTurkeyLeague::is_greece_near_ban(s32 record, s32 out_count, s32 out_extra,
 }
 
 // fn_007e40f0 exact
-RbArgentina *RbArgentina::construct_usa_rules(League *input)
+RbArgentina *RbArgentina::construct_usa_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ef14;
+    self->field_0 = construct_usa_rules_text_1;
     self->field_4 = 0;
     self->field_5 = 0x1e;
     self->field_6 = 10;
@@ -70,9 +70,9 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
     s32 weight;
     s8 suspended;
     s8 final_reason;
-    s8 value_2;
+    s8 reason_2;
     s32 reason;
-    s8 value_3;
+    s8 reason_3;
     s8 i;
     s8 offence;
     ban_matches = 0;
@@ -92,8 +92,8 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
     } else {
         weight = (s32)card;
     }
-    value_2 = reason;
-    value_3 = reason;
+    reason_2 = reason;
+    reason_3 = reason;
     final_reason = reason;
     for (i = 0; i < card->field_2c; i++) {
         if (i == 0) {
@@ -118,10 +118,10 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
         }
         *(s16 *)(record + 8) = points - 11;
     } else {
-        final_reason = value_3;
+        final_reason = reason_3;
         if (points >= 21) {
             ban_matches++;
-            final_reason = value_2;
+            final_reason = reason_2;
             if (ban_matches == 1) {
                 final_reason = 0;
                 weight = 21;

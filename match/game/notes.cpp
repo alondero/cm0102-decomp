@@ -14,7 +14,7 @@ void AsiaClubChamp::write_deadline_news(NewsObject *news_item, s32 part, CompTex
         {
             char out[100];
             get_nation_adjective(&nations[nation_index], out, 100, 2);
-            format_text(text_buffer, g_00a69974, 100, 100, out);
+            format_text(text_buffer, deadline_news_text_1, 100, 100, out);
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(out, 2005, (s32)get_national_team(&nations[nation_index]));
         }
@@ -24,7 +24,7 @@ void AsiaClubChamp::write_deadline_news(NewsObject *news_item, s32 part, CompTex
         {
             char out_2[100];
             get_nation_adjective(&nations[nation_index], out_2, 100, 2);
-            format_text(text_buffer, g_00a698f8, 100, 100, out_2);
+            format_text(text_buffer, deadline_news_text_2, 100, 100, out_2);
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(out_2, 2005, (s32)get_national_team(&nations[nation_index]));
         }
@@ -34,7 +34,7 @@ void AsiaClubChamp::write_deadline_news(NewsObject *news_item, s32 part, CompTex
         {
             char out_3[100];
             get_nation_adjective(&nations[nation_index], out_3, 100, 14);
-            format_text(text_buffer, g_00a698a8, 100, 100, out_3);
+            format_text(text_buffer, deadline_news_text_3, 100, 100, out_3);
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(out_3, 2005, (s32)get_national_team(&nations[nation_index]));
         }
@@ -106,7 +106,7 @@ u8 Notes::load_notes(char *save_file)
     char *result;
     s32 out;
     if (save_file == 0) return 0;
-    result = open_zip_entry(save_file, g_00a69a40, 0, 22, 4);
+    result = open_zip_entry(save_file, load_notes_text_1, 0, 22, 4);
     if (result == 0) return 0;
     {
         {
@@ -157,7 +157,7 @@ u8 Notes::save_notes(char *save_file)
         REPORT_ERROR(notes_source, 178);
         return 0;
     }
-    BufferedFile *file = (BufferedFile *)open_zip_entry(save_file, g_00a69a40, 1, 22, 4);
+    BufferedFile *file = (BufferedFile *)open_zip_entry(save_file, load_notes_text_1, 1, 22, 4);
     if (file == 0) {
         REPORT_ERROR(notes_source, 186);
         return 0;
@@ -464,13 +464,13 @@ char *Notes::format_staff_note(Person *manager, Person *person, char *out_text)
                                 frame.text_dc[0] = 0;
                             } else {
                                 reminder_date->format_numeric_date(frame.arguments_2, 100, 255);
-                                format_text(frame.text_dc, g_00a69a64, frame.arguments_2);
+                                format_text(frame.text_dc, staff_note_text_1, frame.arguments_2);
                                 if (frame.text_dc[0] != 0) {
                                     if (frame.arguments[0] == 0) {
                                         print_to_text(out_text, two_text_format_3, note + 4, frame.text_dc);
                                         return out_text;
                                     }
-                                    print_to_text(out_text, g_00a69a4c, frame.arguments, note + 4, frame.text_dc);
+                                    print_to_text(out_text, staff_note_text_2, frame.arguments, note + 4, frame.text_dc);
                                     return out_text;
                                 }
                             }
@@ -479,7 +479,7 @@ char *Notes::format_staff_note(Person *manager, Person *person, char *out_text)
                                 out_text[254] = 0;
                                 return out_text;
                             }
-                            print_to_text(out_text, g_00a69a5c, frame.arguments, note + 4);
+                            print_to_text(out_text, staff_note_text_3, frame.arguments, note + 4);
                             return out_text;
                         }
                     } else {
@@ -569,13 +569,13 @@ char *Notes::format_reminder_period(char *out_text, s32 out_size, s8 period)
     }
     switch (period) {
     case 2:
-        format_text(out_text, g_00a69aa4);
+        format_text(out_text, reminder_period_text_1);
         break;
     case 1:
-        format_text(out_text, g_00a69a98);
+        format_text(out_text, reminder_period_text_2);
         break;
     case 0:
-        format_text(out_text, g_00a69a8c);
+        format_text(out_text, reminder_period_text_3);
         break;
     }
     return out_text;
@@ -598,19 +598,19 @@ char *Notes::format_reminder_reason(char *out_text, s32 out_size, s8 reason, s8 
         u32 reason_case = reason - 1;
         switch ((s32)reason_case) {
         case 3:
-            format_text(out_text, g_00a69cac);
+            format_text(out_text, reminder_reason_text_1);
             return out_text;
         case 0:
-            format_text(out_text, g_00a69c98);
+            format_text(out_text, reminder_reason_text_2);
             return out_text;
         case 1:
-            format_text(out_text, g_00a69c84);
+            format_text(out_text, reminder_reason_text_3);
             return out_text;
         case 2:
-            format_text(out_text, g_00a69c70);
+            format_text(out_text, reminder_reason_text_4);
             return out_text;
         default:
-            format_text(out_text, g_00a69c38, empty_text);
+            format_text(out_text, reminder_reason_text_5, empty_text);
             return out_text;
         }
     } else {
@@ -618,38 +618,38 @@ char *Notes::format_reminder_reason(char *out_text, s32 out_size, s8 reason, s8 
             u32 value_2 = reason - 1;
             switch ((s32)value_2) {
             case 3:
-                format_text(out_text, g_00a69c1c);
+                format_text(out_text, reminder_reason_text_6);
                 return out_text;
             case 0:
-                format_text(out_text, g_00a69bf8);
+                format_text(out_text, reminder_reason_text_7);
                 return out_text;
             case 1:
-                format_text(out_text, g_00a69bd4);
+                format_text(out_text, reminder_reason_text_8);
                 return out_text;
             case 2:
-                format_text(out_text, g_00a69bb4);
+                format_text(out_text, reminder_reason_text_9);
                 return out_text;
             default:
-                format_text(out_text, g_00a69b9c);
+                format_text(out_text, reminder_reason_text_10);
                 return out_text;
             }
         } else {
             u32 value_3 = reason - 1;
             switch ((s32)value_3) {
             case 3:
-                format_text(out_text, g_00a69b74, empty_text);
+                format_text(out_text, reminder_reason_text_11, empty_text);
                 return out_text;
             case 0:
-                format_text(out_text, g_00a69b44, empty_text);
+                format_text(out_text, reminder_reason_text_12, empty_text);
                 return out_text;
             case 1:
-                format_text(out_text, g_00a69b10, empty_text);
+                format_text(out_text, reminder_reason_text_13, empty_text);
                 return out_text;
             case 2:
-                format_text(out_text, g_00a69adc, empty_text);
+                format_text(out_text, reminder_reason_text_14, empty_text);
                 return out_text;
             default:
-                format_text(out_text, g_00a69ab0, empty_text);
+                format_text(out_text, reminder_reason_text_15, empty_text);
                 return out_text;
             }
         }
@@ -730,19 +730,19 @@ void Notes::write_reminder_news(NewsObject *news_item, s32 part, CompText *comp_
     u32 reason_case = reason - 1;
     switch ((s32)reason_case) {
     case 3:
-        format_text(text_buffer, g_00a69f14, 100, arguments);
+        format_text(text_buffer, reminder_news_text_1, 100, arguments);
         break;
     case 0:
-        format_text(text_buffer, g_00a69e4c, 100, arguments);
+        format_text(text_buffer, reminder_news_text_2, 100, arguments);
         break;
     case 1:
-        format_text(text_buffer, g_00a69d9c, arguments);
+        format_text(text_buffer, reminder_news_text_3, arguments);
         break;
     case 2:
-        format_text(text_buffer, g_00a69d24, 100, arguments);
+        format_text(text_buffer, reminder_news_text_4, 100, arguments);
         break;
     default:
-        format_text(text_buffer, g_00a69cbc, arguments);
+        format_text(text_buffer, reminder_news_text_5, arguments);
         break;
     }
     comp_text->set_text(text_buffer);
@@ -921,28 +921,28 @@ void draw_staff_note_page()
     format_person_name(person, frame.out, 500, 1);
     screens.draw_title_bar(frame.value_3, frame.value_4, frame.out);
     if (frame.row[6] != 0) {
-        format_text(text_buffer, g_00a6a058);
+        format_text(text_buffer, staff_note_page_text_1);
     } else {
-        format_text(text_buffer, g_00a6a044);
+        format_text(text_buffer, staff_note_page_text_2);
     }
     screens.draw_heading(text_buffer, 1);
     frame.row[8] = 405 / here::fn_005e5cd0(3);
     s32 line_count = *(s32 *)&frame.row[8];
     s32 text_area = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.row_data_3, line_count, 0, 2, 0, -1);
-    format_text(text_buffer, g_00a69fec, 100, frame.out);
+    format_text(text_buffer, staff_note_page_text_3, 100, frame.out);
     ((CompText *)&intro_text)->set_text(text_buffer);
     ((CompText *)&intro_text)->add_replacement(frame.out, 2007, (s32)person);
     s16 light_grey_colour_2 = light_grey_colour;
     *(s32 *)frame.row = 0;
     ((T *)&intro_text)->draw_wrapped_text(text_area, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
-    s32 value_7 = current_page * 3;
+    s32 current_page_scaled = current_page * 3;
     *(s32 *)frame.row += 2;
-    s16 result = ((T *)*(s32 *)((u32)page_displays + value_7 * 256))->draw_text(110, 140, 780, 545, 3, (u32)frame.row_data, line_count, 0, 1, 0, -1);
-    format_text(text_buffer, g_00a69fe4);
+    s16 result = ((T *)*(s32 *)((u32)page_displays + current_page_scaled * 256))->draw_text(110, 140, 780, 545, 3, (u32)frame.row_data, line_count, 0, 1, 0, -1);
+    format_text(text_buffer, staff_note_page_text_4);
     ((SearchEditSession *)&screens)->add_label(result, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer);
     ((Display *)page_displays[current_page].display)->draw_text_box(0x80018, 0, 0, 0, 0, 2, *(s32 *)frame.row, 1, 0, 0, 1, 3, pale_cyan_colour, draft, 254, 8, 0, result);
     *(s32 *)frame.row += 2;
-    format_text(text_buffer, g_00a69fd0);
+    format_text(text_buffer, staff_note_page_text_5);
     ((SearchEditSession *)&screens)->add_button(text_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
     *(s32 *)frame.row += 2;
     s16 reason_area = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (u32)&frame.value, line_count, 0, 1, 0, -1);
@@ -970,12 +970,12 @@ void draw_staff_note_page()
         }
     }
     *(s32 *)frame.row += 2;
-    format_text(text_buffer, g_00a69fbc);
+    format_text(text_buffer, staff_note_page_text_6);
     ((SearchEditSession *)&screens)->add_button(text_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
-    s32 value_8 = *(s32 *)frame.row + 2;
+    s32 row_2 = *(s32 *)frame.row + 2;
     s8 count_3 = 0;
     frame.row[8] = 0;
-    *(s32 *)frame.row = value_8;
+    *(s32 *)frame.row = row_2;
     s32 count_4 = 0;
     do {
         s32 reason_2 = *(s32 *)&frame.row[8];
@@ -1003,10 +1003,10 @@ void draw_staff_note_page()
         format_text(text_buffer, confirm_label);
         ((SearchEditSession *)&screens)->add_button(table, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
     } else {
-        s16 result_2 = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.value_2, 1, 0, 1, colour, -1);
+        s16 table_2 = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.value_2, 1, 0, 1, colour, -1);
         format_text(text_buffer, cancel_label);
-        ((SearchEditSession *)&screens)->add_button(result_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
+        ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, confirm_label);
-        ((SearchEditSession *)&screens)->add_button(result_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
+        ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
     }
 }

@@ -26,11 +26,11 @@ s32 RbRussia::is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s32 
 }
 
 // fn_007e21a0 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_russia(League *input)
+RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_russia(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096edf4;
+    self->field_0 = construct_finnish_cup_rules_rb_russia_text_1;
     self->field_4 = 1;
     self->field_5 = 0x19;
     self->field_6 = 0x05;

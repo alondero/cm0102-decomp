@@ -62,7 +62,7 @@ char *SwePrm::set_club_status(Club *club, s8 stage, u8 first_level, u8 second_le
     } else if (stage == 0) {
         s32 competition_id = SWEDISH_PREMIER_DIVISION;
         if (club->division->id == competition_id) {
-            record = ((League *)*(s32 *)((s32)competition_objects + competition_id * 4))->stats->find_club_record(club);
+            record = ((CompStats *)*(s32 *)(*(s32 *)((s32)competition_objects + competition_id * 4) + 8))->find_club_record(club);
             switch (second_level) {
             case 2:
                 record[116] = 13;
@@ -218,7 +218,7 @@ fn_0088fe20::~fn_0088fe20()
 }
 
 // fn_0088feb0 exact
-Row65_46 *SwePrm::get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league)
+s32 SwePrm::get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league)
 {
     char unused[256];
     char unused_2[256];
@@ -228,61 +228,61 @@ Row65_46 *SwePrm::get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32
         }
         *(s16 *)round_count = 26;
         *(s16 *)name_id = 0;
-        Row65_46 *rounds = (Row65_46 *)allocate(1690);
+        s32 rounds = allocate(1690);
         if (rounds == 0) {
             REPORT_ERROR(swe_prm_source, 219);
         } else {
-            set_round_date((s32)rounds, 0, 6, 3, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 0, 6, 3, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 0, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 1, 13, 3, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 1, 13, 3, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 1, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 2, 20, 3, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 2, 20, 3, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 2, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 3, 27, 3, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 3, 27, 3, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 3, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 4, 4, 4, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 4, 4, 4, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 4, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 5, 11, 4, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 5, 11, 4, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 5, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 6, 18, 4, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 6, 18, 4, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 6, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 7, 2, 5, 0, 1, 2, this->year, 0);
+            set_round_date(rounds, 7, 2, 5, 0, 1, 2, this->year, 0);
             set_round_draw(rounds, 7, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 8, 7, 5, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 8, 7, 5, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 8, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 9, 15, 5, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 9, 15, 5, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 9, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 10, 22, 5, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 10, 22, 5, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 10, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 11, 29, 5, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 11, 29, 5, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 11, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 12, 19, 6, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 12, 19, 6, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 12, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 13, 2, 7, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 13, 2, 7, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 13, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 14, 9, 7, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 14, 9, 7, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 14, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 15, 16, 7, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 15, 16, 7, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 15, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 16, 23, 7, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 16, 23, 7, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 16, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 17, 30, 7, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 17, 30, 7, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 17, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 18, 13, 8, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 18, 13, 8, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 18, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 19, 20, 8, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 19, 20, 8, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 19, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 20, 27, 8, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 20, 27, 8, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 20, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 21, 4, 9, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 21, 4, 9, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 21, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 22, 18, 9, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 22, 18, 9, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 22, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 23, 25, 9, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 23, 25, 9, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 23, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 24, 31, 9, 0, 5, 1, this->year, 0);
+            set_round_date(rounds, 24, 31, 9, 0, 5, 1, this->year, 0);
             set_round_draw(rounds, 24, 0, -1, -1, -1, 0);
-            set_round_date((s32)rounds, 25, 8, 10, 0, 6, 1, this->year, 0);
+            set_round_date(rounds, 25, 8, 10, 0, 6, 1, this->year, 0);
             set_round_draw(rounds, 25, 0, -1, -1, -1, 0);
             return rounds;
         }
@@ -410,7 +410,7 @@ void League::start_new_season_swe_prm()
         return;
     }
     ((V8_2 *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION])->call();
-    League *other_league = (League *)((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION];
+    s32 other_league = ((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION];
     if (other_league != 0) {
         ((V8_2 *)other_league)->call();
     }
@@ -427,15 +427,15 @@ void League::link_divisions_swe_prm(s32 value)
     ((Va4_0 *)((s32 *)competition_objects)[SWEDISH_PREMIER_DIVISION])->call();
     ((Va4_0 *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION])->call();
     swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_PREMIER_DIVISION], (League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], 1, 1, -1, -1);
-    League *other_league = (League *)((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION];
+    s32 other_league = ((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION];
     if (other_league != 0) {
         ((Va4_0 *)other_league)->call();
         swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION], 1, 1, -1, -1);
-        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)((League *)((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION])->child_stages, 1, 1, -1, -1);
-        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)((s32)((League *)((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION])->child_stages + 4), 1, 1, -1, -1);
-        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)((s32)((League *)((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION])->child_stages + 8), 1, 1, -1, -1);
-        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)((s32)((League *)((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION])->child_stages + 12), 1, 1, -1, -1);
-        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)((s32)((League *)((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION])->child_stages + 16), 1, 1, -1, -1);
+        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)*(s32 *)(((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION] + 12), 1, 1, -1, -1);
+        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)(*(s32 *)(((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION] + 12) + 4), 1, 1, -1, -1);
+        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)(*(s32 *)(((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION] + 12) + 8), 1, 1, -1, -1);
+        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)(*(s32 *)(((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION] + 12) + 12), 1, 1, -1, -1);
+        swap_promoted_clubs((League *)((s32 *)competition_objects)[SWEDISH_FIRST_DIVISION], (League *)*(s32 *)(*(s32 *)(((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION] + 12) + 16), 1, 1, -1, -1);
     }
 }
 
@@ -557,62 +557,62 @@ void League::reorganise_swedish_regions()
     s32 k;
     s32 m;
     s32 n;
-    s32 value_2;
+    s32 club_3;
     s32 region_b;
     s32 club_b;
     s32 region_a;
     s32 club_a;
     s32 club_c_region;
     s32 region_c;
-    s32 value_3;
-    s32 value_4;
+    s32 club_b_region;
+    s32 k_2;
     s32 first;
     s32 value_5;
-    s32 value_6;
+    s32 second_new_region;
     s32 second;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
-    s32 value_12;
+    s32 second_club;
+    s32 new_region;
+    s32 list_offset;
+    s32 second_old_region;
+    s32 second_new_region_2;
+    s32 old_region;
     s32 count_2;
     s16 count_3;
     Competition *competition;
     Competition *all_competitions;
-    s32 value_13;
-    s32 value_14;
+    s32 competition_slot;
+    s32 competition_slot_2;
     s32 count_4;
     s16 count_5;
     Competition *competition_2;
-    s32 value_15;
-    s32 value_16;
+    s32 competition_slot_3;
+    s32 competition_slot_4;
     s32 count_6;
     s16 count_7;
     Competition *competition_3;
-    s32 value_17;
-    s32 value_18;
+    s32 competition_slot_5;
+    s32 competition_slot_6;
     s32 count_8;
     s16 count_9;
     Competition *competition_4;
-    s32 value_19;
-    s32 value_20;
+    s32 competition_slot_7;
+    s32 competition_slot_8;
     s32 count_10;
     s16 count_11;
     Competition *competition_5;
-    s32 value_21;
-    s32 value_22;
+    s32 competition_slot_9;
+    s32 competition_slot_10;
     s32 count_12;
     s16 count_13;
     Competition *competition_6;
-    s32 value_23;
-    s32 value_24;
+    s32 competition_slot_11;
+    s32 competition_slot_12;
     s32 count_14;
     s8 i;
     s32 count_15;
     s32 *count_16;
-    s32 value_25;
-    s32 value_26;
+    s32 next_club;
+    s32 placed_clubs;
     s8 city_count_3;
     s32 count_17;
     s32 *count_18;
@@ -705,8 +705,8 @@ void League::reorganise_swedish_regions()
                     }
                 } while (count_18++, --count_17 != 0);
             }
-            value_26 = count_13 + count_9 + count_7 + count_5 + count_3 + count_11;
-            if (city_count_3 != value_26 && value_26 != 72) {
+            placed_clubs = count_13 + count_9 + count_7 + count_5 + count_3 + count_11;
+            if (city_count_3 != placed_clubs && placed_clubs != 72) {
                 result -= 10;
             } else {
                 break;
@@ -717,20 +717,20 @@ void League::reorganise_swedish_regions()
                 count_16 = frame.values_7;
                 count_15 = group_count;
                 do {
-                    value_25 = *count_16;
-                    if (value_25 != 0) {
-                        if ((i == 1 || *(s32 *)(value_25 + 96) == (s32)competition_6) && count_13 < 12) {
-                            frame.values[count_13++] = value_25;
-                        } else if ((i == 1 || *(s32 *)(value_25 + 96) == (s32)competition_5) && count_11 < 12) {
-                            frame.values_2[count_11++] = value_25;
-                        } else if ((i == 1 || *(s32 *)(value_25 + 96) == (s32)competition_3) && count_7 < 12) {
-                            frame.values_5[count_7++] = value_25;
-                        } else if ((i == 1 || *(s32 *)(value_25 + 96) == (s32)competition_4) && count_9 < 12) {
-                            frame.values_6[count_9++] = value_25;
-                        } else if ((i == 1 || *(s32 *)(value_25 + 96) == (s32)competition) && count_3 < 12) {
-                            frame.values_3[count_3++] = value_25;
-                        } else if ((i == 1 || *(s32 *)(value_25 + 96) == (s32)competition_2) && count_5 < 12) {
-                            frame.values_4[count_5++] = value_25;
+                    next_club = *count_16;
+                    if (next_club != 0) {
+                        if ((i == 1 || *(s32 *)(next_club + 96) == (s32)competition_6) && count_13 < 12) {
+                            frame.values[count_13++] = next_club;
+                        } else if ((i == 1 || *(s32 *)(next_club + 96) == (s32)competition_5) && count_11 < 12) {
+                            frame.values_2[count_11++] = next_club;
+                        } else if ((i == 1 || *(s32 *)(next_club + 96) == (s32)competition_3) && count_7 < 12) {
+                            frame.values_5[count_7++] = next_club;
+                        } else if ((i == 1 || *(s32 *)(next_club + 96) == (s32)competition_4) && count_9 < 12) {
+                            frame.values_6[count_9++] = next_club;
+                        } else if ((i == 1 || *(s32 *)(next_club + 96) == (s32)competition) && count_3 < 12) {
+                            frame.values_3[count_3++] = next_club;
+                        } else if ((i == 1 || *(s32 *)(next_club + 96) == (s32)competition_2) && count_5 < 12) {
+                            frame.values_4[count_5++] = next_club;
                         } else {
                             continue;
                         }
@@ -747,81 +747,81 @@ void League::reorganise_swedish_regions()
         }
         count_12 = count_13;
         if (count_12 > 0) {
-            value_23 = (u32)frame.values;
+            competition_slot_11 = (u32)frame.values;
             do {
-                value_24 = value_23 + 4;
+                competition_slot_12 = competition_slot_11 + 4;
                 count_12--;
-                *(s32 *)(*(s32 *)value_23 + 96) = (s32)competition_6;
-                value_23 = value_24;
+                *(s32 *)(*(s32 *)competition_slot_11 + 96) = (s32)competition_6;
+                competition_slot_11 = competition_slot_12;
             } while (count_12 != 0);
         }
         count_10 = count_11;
         if (count_10 > 0) {
-            value_21 = (u32)frame.values_2;
+            competition_slot_9 = (u32)frame.values_2;
             do {
-                value_22 = value_21 + 4;
+                competition_slot_10 = competition_slot_9 + 4;
                 count_10--;
-                *(s32 *)(*(s32 *)value_21 + 96) = (s32)competition_5;
-                value_21 = value_22;
+                *(s32 *)(*(s32 *)competition_slot_9 + 96) = (s32)competition_5;
+                competition_slot_9 = competition_slot_10;
             } while (count_10 != 0);
         }
         count_8 = count_9;
         if (count_8 > 0) {
-            value_19 = (u32)frame.values_6;
+            competition_slot_7 = (u32)frame.values_6;
             do {
-                value_20 = value_19 + 4;
+                competition_slot_8 = competition_slot_7 + 4;
                 count_8--;
-                *(s32 *)(*(s32 *)value_19 + 96) = (s32)competition_4;
-                value_19 = value_20;
+                *(s32 *)(*(s32 *)competition_slot_7 + 96) = (s32)competition_4;
+                competition_slot_7 = competition_slot_8;
             } while (count_8 != 0);
         }
         count_6 = count_7;
         if (count_6 > 0) {
-            value_17 = (u32)frame.values_5;
+            competition_slot_5 = (u32)frame.values_5;
             do {
-                value_18 = value_17 + 4;
+                competition_slot_6 = competition_slot_5 + 4;
                 count_6--;
-                *(s32 *)(*(s32 *)value_17 + 96) = (s32)competition_3;
-                value_17 = value_18;
+                *(s32 *)(*(s32 *)competition_slot_5 + 96) = (s32)competition_3;
+                competition_slot_5 = competition_slot_6;
             } while (count_6 != 0);
         }
         count_4 = count_5;
         if (count_4 > 0) {
-            value_15 = (u32)frame.values_4;
+            competition_slot_3 = (u32)frame.values_4;
             do {
-                value_16 = value_15 + 4;
+                competition_slot_4 = competition_slot_3 + 4;
                 count_4--;
-                *(s32 *)(*(s32 *)value_15 + 96) = (s32)competition_2;
-                value_15 = value_16;
+                *(s32 *)(*(s32 *)competition_slot_3 + 96) = (s32)competition_2;
+                competition_slot_3 = competition_slot_4;
             } while (count_4 != 0);
         }
         count_2 = count_3;
         if (count_2 > 0) {
-            value_13 = (u32)frame.values_3;
+            competition_slot = (u32)frame.values_3;
             do {
-                value_14 = value_13 + 4;
+                competition_slot_2 = competition_slot + 4;
                 count_2--;
-                *(s32 *)(*(s32 *)value_13 + 96) = (s32)competition;
-                value_13 = value_14;
+                *(s32 *)(*(s32 *)competition_slot + 96) = (s32)competition;
+                competition_slot = competition_slot_2;
             } while (count_2 != 0);
         }
         if (group_count - 1 > 0) {
             first = 1;
-            value_9 = 0;
+            list_offset = 0;
             while (1) {
-                value_8 = *(s32 *)((u32)frame.values_7 + value_9);
-                value_12 = *(s32 *)(*(s32 *)((u32)frame.values + value_9) + 96);
-                if (value_12 != value_8) {
+                new_region = *(s32 *)((u32)frame.values_7 + list_offset);
+                old_region = *(s32 *)(*(s32 *)((u32)frame.values + list_offset) + 96);
+                if (old_region != new_region) {
                     second = first;
                     if (first < group_count) {
                         do {
-                            value_10 = *(s32 *)(frame.values[second] + 96);
-                            value_11 = frame.values_7[second];
-                            if (value_10 != value_11 && value_12 == value_11 && value_10 == value_8) {
-                                value_7 = frame.values[second];
-                                value_6 = frame.values_7[second];
-                                *(s32 *)(*(s32 *)((u32)frame.values + value_9) + 96) = value_8;
-                                *(s32 *)(value_7 + 96) = value_6;
+                            second_old_region = *(s32 *)(frame.values[second] + 96);
+                            second_new_region_2 = frame.values_7[second];
+                            if (second_old_region != second_new_region_2 && old_region == second_new_region_2 && second_old_region == new_region) {
+                                second_club = frame.values[second];
+                                second_new_region = frame.values_7[second];
+                                *(s32 *)(*(s32 *)((u32)frame.values + list_offset) + 96) = new_region;
+                                *(s32 *)(second_club + 96) = second_new_region;
                                 break;
                             }
                             second++;
@@ -829,7 +829,7 @@ void League::reorganise_swedish_regions()
                     }
                 }
                 value_5 = first + 1;
-                value_9 += 4;
+                list_offset += 4;
                 if (first >= group_count - 1) {
                     break;
                 }
@@ -840,25 +840,25 @@ void League::reorganise_swedish_regions()
             club_a = frame.values[k];
             region_a = frame.values_7[k];
             if (*(s32 *)(club_a + 96) != region_a) {
-                value_4 = k;
+                k_2 = k;
                 for (m = 0; m < group_count; m++) {
-                    if (value_4 != m) {
+                    if (k_2 != m) {
                         club_b = frame.values[m];
                         region_b = frame.values_7[m];
-                        value_3 = *(s32 *)(club_b + 96);
-                        if (value_3 != region_b) {
+                        club_b_region = *(s32 *)(club_b + 96);
+                        if (club_b_region != region_b) {
                             n = 0;
                             if (group_count > 0) {
                                 while (1) {
-                                    if (n != value_4 && n != m) {
+                                    if (n != k_2 && n != m) {
                                         club_c_region = *(s32 *)(frame.values[n] + 96);
                                         region_c = frame.values_7[n];
                                         if (club_c_region != region_c && *(s32 *)(club_a + 96) == region_b) {
-                                            if (value_3 == region_c && club_c_region == region_a) {
+                                            if (club_b_region == region_c && club_c_region == region_a) {
                                                 *(s32 *)(club_a + 96) = region_a;
-                                                value_2 = frame.values[n];
+                                                club_3 = frame.values[n];
                                                 *(s32 *)(club_b + 96) = region_b;
-                                                *(s32 *)(value_2 + 96) = frame.values_7[n];
+                                                *(s32 *)(club_3 + 96) = frame.values_7[n];
                                                 m = group_count;
                                                 break;
                                             }
@@ -868,12 +868,12 @@ void League::reorganise_swedish_regions()
                                     if (n >= group_count) {
                                         break;
                                     }
-                                    value_4 = k;
+                                    k_2 = k;
                                 }
                             }
                         }
                     }
-                    value_4 = k;
+                    k_2 = k;
                 }
             }
         }

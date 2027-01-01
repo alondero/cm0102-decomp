@@ -22,16 +22,16 @@ s32 on_news_page_click(s32 widget)
     s8 selected_row;
     Person *manager;
     s32 news_row;
-    s32 value_2;
+    s32 row;
     s32 callback;
     s32 news_item;
-    s32 value_3;
+    s32 row_2;
     s32 has_more;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
+    s32 row_3;
+    s32 row_4;
+    s32 row_5;
+    s32 row_6;
+    s32 row_7;
     s32 second_row;
     s32 action;
     s32 shown_count;
@@ -58,23 +58,23 @@ s32 on_news_page_click(s32 widget)
                 return -11;
             }
         }
-        value_8 = row_first_or_usual((u32)&screens, (s16)widget);
-        if (value_8 == 2) {
+        row_7 = row_first_or_usual((u32)&screens, (s16)widget);
+        if (row_7 == 2) {
             screens.set_page_value(row_widget, row_second((u32)&screens, (s16)widget), 0);
             return -11;
         }
-        value_7 = row_first_or_usual((u32)&screens, (s16)widget);
-        if (value_7 == 9) {
+        row_6 = row_first_or_usual((u32)&screens, (s16)widget);
+        if (row_6 == 9) {
             screens.set_page_value(row_widget, 0, 0);
             return -11;
         }
-        value_6 = row_first_or_usual((u32)&screens, (s16)widget);
-        if (value_6 != 5
-            && (value_5 = row_first_or_usual((u32)&screens, (s16)widget)) != 1001
-            && !((value_4 = row_first_or_usual((u32)&screens, (s16)widget)) == 1000
+        row_5 = row_first_or_usual((u32)&screens, (s16)widget);
+        if (row_5 != 5
+            && (row_4 = row_first_or_usual((u32)&screens, (s16)widget)) != 1001
+            && !((row_3 = row_first_or_usual((u32)&screens, (s16)widget)) == 1000
                 && (has_more = news_manager->has_waiting_news(manager, 0)) != 0)) {
-            value_3 = row_first_or_usual((u32)&screens, (s16)widget);
-            if (value_3 == 3) {
+            row_2 = row_first_or_usual((u32)&screens, (s16)widget);
+            if (row_2 == 3) {
                 callback = row_second((u32)&screens, (s16)widget);
                 ((void (*)(s32, s32))callback)((s32)manager, *(s32 *)(news_item + 214));
                 return -4;
@@ -85,8 +85,8 @@ s32 on_news_page_click(s32 widget)
             }
             return result;
         }
-        value_2 = row_first_or_usual((u32)&screens, (s16)widget);
-        if (value_2 == 1000) {
+        row = row_first_or_usual((u32)&screens, (s16)widget);
+        if (row == 1000) {
             if (screens.get_page_value(59) != 0) {
                 result = run_menubar_action(widget);
                 if (result == 0) {
@@ -196,16 +196,16 @@ void draw_message_page()
     draw_menubar(4, 0);
     if (recipient != 0) {
         format_person_name(recipient, name, 200, 1);
-        format_text(text_buffer, g_00a695c0, name);
+        format_text(text_buffer, message_page_text_1, name);
     } else {
-        format_text(text_buffer, g_00a695ac);
+        format_text(text_buffer, message_page_text_2);
     }
     screens.draw_heading(text_buffer, 1);
     ((T *)page_displays[current_page].display)->draw_text_box(0x10018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, (s32)message_text_2, 100, 6, 0, -1);
     s32 button_area = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&button_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
     ((T *)&screens)->add_button(button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 7, 0);
-    format_text(text_buffer, g_00a695a4);
+    format_text(text_buffer, message_page_text_3);
     switch (strlen(message_text_2) + 1) {
     default:
         ((T *)&screens)->add_button(button_area, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 8, 0);

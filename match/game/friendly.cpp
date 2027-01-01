@@ -25,7 +25,7 @@ s8 AsiaClubChamp::fill_transfer_restriction_text(NewsObject *message, s32 is_don
             } else if (phase == 2) {
                 {
                     get_nation_adjective(&nations[nation_index], out, 100, 2);
-                    format_text(text_buffer, g_009ccf60, 100, 100, out);
+                    format_text(text_buffer, transfer_restriction_text_text_1, 100, 100, out);
                 }
             }
         } else {
@@ -33,12 +33,12 @@ s8 AsiaClubChamp::fill_transfer_restriction_text(NewsObject *message, s32 is_don
                 if (phase == 0) {
                     {
                         get_nation_adjective(&nations[nation_index], out, 100, 2);
-                        format_text(text_buffer, g_009ccee0, 100, 100, out);
+                        format_text(text_buffer, transfer_restriction_text_text_2, 100, 100, out);
                     }
                 } else if (phase == 2) {
                     {
                         get_nation_adjective(&nations[nation_index], out, 100, 2);
-                        format_text(text_buffer, g_009cce90, 100, 100, out);
+                        format_text(text_buffer, transfer_restriction_text_text_3, 100, 100, out);
                     }
                 }
                 comp_text->set_text(text_buffer);
@@ -50,12 +50,12 @@ s8 AsiaClubChamp::fill_transfer_restriction_text(NewsObject *message, s32 is_don
                 if (phase == 0) {
                     {
                         get_nation_adjective(&nations[nation_index], out, 100, 2);
-                        format_text(text_buffer, g_009cce30, 100, 100, out);
+                        format_text(text_buffer, transfer_restriction_text_text_4, 100, 100, out);
                     }
                 } else if (phase == 2) {
                     {
                         get_nation_adjective(&nations[nation_index], out, 100, 2);
-                        format_text(text_buffer, g_009ccde0, 100, 100, out);
+                        format_text(text_buffer, transfer_restriction_text_text_5, 100, 100, out);
                     }
                 }
                 comp_text->set_text(text_buffer);
@@ -67,12 +67,12 @@ s8 AsiaClubChamp::fill_transfer_restriction_text(NewsObject *message, s32 is_don
                 if (phase == 0) {
                     {
                         get_nation_adjective(&nations[nation_index], out, 100, 2);
-                        format_text(text_buffer, g_009ccd80, 100, 100, out);
+                        format_text(text_buffer, transfer_restriction_text_text_6, 100, 100, out);
                     }
                 } else if (phase == 2) {
                     {
                         get_nation_adjective(&nations[nation_index], out, 100, 2);
-                        format_text(text_buffer, g_009ccd2c, 100, 100, out);
+                        format_text(text_buffer, transfer_restriction_text_text_7, 100, 100, out);
                     }
                 }
             } else {
@@ -370,7 +370,7 @@ s8 Friendly::update_friendly_day(Date *date, s32 active)
             }
         }
         FriendlyTournament *record_2 = (FriendlyTournament *)((s32)this + 177);
-        for (s32 left_2 = 127; left_2 != 0; left_2--) {
+        for (s32 count_2 = 127; count_2 != 0; count_2--) {
             if (record_2->host_club != 0 && record_2->cup == 0) {
                 s32 leap_2 = date->leap;
                 *(s32 *)((u8 *)&frame__28 + 8) = *(s32 *)date;
@@ -388,7 +388,7 @@ s8 Friendly::update_friendly_day(Date *date, s32 active)
             if (item_4 != 0) {
                 do {
                     s32 value_2 = item_4 + 21;
-                    for (s32 left_3 = 10; left_3 != 0; left_3--) {
+                    for (s32 count_3 = 10; count_3 != 0; count_3--) {
                         s32 leap_3 = date->leap;
                         *(s32 *)&frame__28 = *(s32 *)date;
                         *(s32 *)((u8 *)&frame__28 + 4) = leap_3;
@@ -476,7 +476,7 @@ u32 Friendly::build_friendly_club_list()
                 comp_screens->delete_all_items();
                 delete_object((s32)comp_screens);
             }
-            CompScreens *list_screens = (CompScreens *)((Block51 *)entry_address)->field_0;
+            CompScreens *list_screens = (CompScreens *)*(s32 *)entry_address;
             if (list_screens != 0) {
                 list_screens->delete_all_items();
                 delete_object((s32)list_screens);
@@ -564,9 +564,9 @@ u32 Friendly::play_due_friendlies()
                             s32 extra_club_offset = extra_club_id * 581;
                             if (check_friendly_clash((Club *)(extra_club_offset + (s32)clubs), &date_2, (u32)&frame.part_c, (u32)&frame.value_2, (u32)&frame.value, 0, 0, 0, 1) == 1) {
                                 if (home_club_id == away_club_id) {
-                                    result = add_friendly_match(&clubs[home_club_id], (Date *)((s32)this->release_dates + this->next_release_index * 20), (Club *)(extra_club_offset + (s32)clubs), 1);
+                                    result = add_friendly_match(&clubs[home_club_id], (s32)this->release_dates + this->next_release_index * 20, (Club *)(extra_club_offset + (s32)clubs), 1);
                                 } else {
-                                    result = add_friendly_match(&clubs[home_club_id], (Date *)((s32)this->release_dates + this->next_release_index * 20), (Club *)(away_club_offset + (s32)clubs), 0);
+                                    result = add_friendly_match(&clubs[home_club_id], (s32)this->release_dates + this->next_release_index * 20, (Club *)(away_club_offset + (s32)clubs), 0);
                                 }
                                 if (result != 0) {
                                     queue_friendly_news((u32)result);
@@ -1526,7 +1526,7 @@ u32 Friendly::schedule_friendly_match(FriendlyClub *match, FriendlyClub *club_a,
     if (earliest_day >= latest_day) {
         return 0;
     } else {
-        Date result_2 = ((T *)((s32)this + 167))->add_days_to_date((earliest_day += random_below(latest_day - earliest_day), found = 0, earliest_day));
+        Date match_date = ((T *)((s32)this + 167))->add_days_to_date((earliest_day += random_below(latest_day - earliest_day), found = 0, earliest_day));
         while (found == 0) {
             if (attempts == 5) {
                 if (found == 0) {
@@ -1535,20 +1535,20 @@ u32 Friendly::schedule_friendly_match(FriendlyClub *match, FriendlyClub *club_a,
                 }
                 break;
             }
-            if (has_friendly_on_date(club_a, (u32)&result_2) == 0 && has_friendly_on_date(club_b, (u32)&result_2) == 0) {
+            if (has_friendly_on_date(club_a, (u32)&match_date) == 0 && has_friendly_on_date(club_b, (u32)&match_date) == 0) {
                 found = 1;
             }
             attempts = attempts + 1;
         }
-        add_friendly_entry(match, club_a, club_b, &result_2);
+        add_friendly_entry(match, club_a, club_b, &match_date);
         if (club_a->field_12 == 0) {
             club_a->field_12 = (LinkedList *)new fn_0068d020();
         }
         if (club_b->field_12 == 0) {
             club_b->field_12 = (LinkedList *)new fn_0068d020();
         }
-        club_a->field_12->append_item((u32)&result_2, 8);
-        club_b->field_12->append_item((u32)&result_2, 8);
+        club_a->field_12->append_item((u32)&match_date, 8);
+        club_b->field_12->append_item((u32)&match_date, 8);
         if (club_a->opponents == 0) {
             club_a->opponents = (LinkedList *)new fn_0068d020();
         }
@@ -1681,8 +1681,8 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
     FriendlyClub *match;
     s8 range_days;
     s8 value_6;
-    s32 value_7;
-    s32 value_8;
+    s32 club_record;
+    s32 club_record_2;
     s32 club_id_2;
     s32 value_10;
     Club *clubs_3;
@@ -1691,7 +1691,7 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
     s32 value_11;
     Club *club;
     Nation **nation_season_table_2;
-    s32 value_12;
+    s32 nation_id;
     Nation *club_b;
     s32 date;
     s32 day;
@@ -1738,10 +1738,10 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
                     entry_cursor = here::fn_00946464((u32)&frame.value, (u32)entries, count, 4, (u32)compare_friendly_by_nation);
                     if (entry_cursor != 0) {
                         if (entry_cursor > (u32)entries) {
-                            value_12 = *(s32 *)*nation_season_table_2;
+                            nation_id = *(s32 *)*nation_season_table_2;
                             do {
                                 previous_entry = entry_cursor - 4;
-                                if (*(s32 *)(*(s32 *)(entry_cursor - 4) + 6) != value_12) {
+                                if (*(s32 *)(*(s32 *)(entry_cursor - 4) + 6) != nation_id) {
                                     goto go_on;
                                 }
                                 entry_cursor = previous_entry;
@@ -1760,15 +1760,15 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
                                         if (clubs_3[match->club_id].euro_flag != INTER_TOTO_CUP) {
                                             club_id_2 = match->club_id;
                                             value_10 = (s32)clubs_3 + club_id_2;
-                                            value_8 = club_id_2 * 580 + value_10;
-                                            value_11 = *(s32 *)(value_8 + 87);
-                                            value_7 = value_8;
+                                            club_record_2 = club_id_2 * 580 + value_10;
+                                            value_11 = *(s32 *)(club_record_2 + 87);
+                                            club_record = club_record_2;
                                             if (value_11 != 0 && *(s32 *)((s32)competition_objects + *(s32 *)value_11 * 4) != 0) {
                                                 value_6 = random_below(3) + 1;
                                                 if (value_6 == 3 && random_below(4) == 0) {
                                                     value_6 = 2;
                                                 }
-                                                range_days = *(s16 *)(value_7 + 128) / 500 + value_6;
+                                                range_days = *(s16 *)(club_record + 128) / 500 + value_6;
                                                 wanted_friendlies = random_below(3) + 4;
                                                 count_2 = 0;
                                                 if (match->friendly_count < wanted_friendlies) {
@@ -2010,9 +2010,9 @@ FriendlyClub *Friendly::find_friendly_opponent_in_nation(FriendlyClub *club, cha
     s32 item;
     LinkedList *opponent_list;
     s32 nation_id;
-    s32 value_7;
+    s32 nation_id_2;
     club_3 = &clubs[club->club_id];
-    value_7 = nation->id;
+    nation_id_2 = nation->id;
     *(s32 *)frame.text = 0;
     frame.text[4] = 0;
     *(s32 *)&frame.text[10] = 0;
@@ -2020,7 +2020,7 @@ FriendlyClub *Friendly::find_friendly_opponent_in_nation(FriendlyClub *club, cha
     *(s16 *)&frame.text[16] = 0;
     *(s32 *)&frame.text[18] = 0;
     frame.text[5] = -1;
-    *(s32 *)&frame.text[6] = value_7;
+    *(s32 *)&frame.text[6] = nation_id_2;
     frame.value = (u32)frame.text;
     found_entry = here::fn_00946464((u32)&frame.value, (u32)entries, count, 4, (u32)compare_friendly_by_nation);
     if (found_entry != 0) {
@@ -2265,8 +2265,8 @@ void Friendly::schedule_friendly_clubs(FriendlyTournament *entry, s32 allowed, C
     s32 can_play_friendly_on_date_2;
     Club *club_3;
     s8 count_2;
-    s16 value_9;
-    s16 value_10;
+    s16 team_count_3;
+    s16 team_count_2;
     s8 slot;
     s8 slot_b;
     s8 value_11;
@@ -2398,14 +2398,14 @@ void Friendly::schedule_friendly_clubs(FriendlyTournament *entry, s32 allowed, C
             }
         go_on_3:;
             slot++;
-            value_10 = entry->team_count;
+            team_count_2 = entry->team_count;
             frame.text_2[0] = slot;
-        } while (slot < value_10);
+        } while (slot < team_count_2);
     }
-    value_9 = entry->team_count;
-    if (score == value_9 - 1 && (s32)entry->cup == index) {
+    team_count_3 = entry->team_count;
+    if (score == team_count_3 - 1 && (s32)entry->cup == index) {
         count = 0;
-        if (value_9 > (s16)index) {
+        if (team_count_3 > (s16)index) {
             do {
                 count_2 = 0;
                 if (entry->team_count > (s16)index) {
@@ -2446,7 +2446,7 @@ void Friendly::schedule_friendly_clubs(FriendlyTournament *entry, s32 allowed, C
         *(s32 *)&frame.text_2[4] = (s32)competition->name;
         strcpy((char *)*(s32 *)&frame.text_2[4], text_4);
         strcpy(competition->short_name, entry_short_name);
-        strcpy(competition->code, g_009cd0f0);
+        strcpy(competition->code, schedule_friendly_clubs_text_1);
         competition->id = *(s16 *)(*(s32 *)&frame.text[4] + 175) + entry->competition_offset;
         continent = (Continent *)*(s32 *)&frame.text[8];
         competition->continent = continent;
@@ -2931,19 +2931,19 @@ Row25 *Friendly::find_news_item_for_page()
     if (!list) {
         return 0;
     }
-    Row475202 *current = (Row475202 *)(s32)(s16)current_page;
-    current = page_managers[(u32)current].field_0;
+    u32 current = (u32)(s32)(s16)current_page;
+    current = page_managers[current].field_0;
     if (!current) {
         return 0;
     }
-    Club *target = current->field_39;
+    u32 target = *(u32 *)(current + 0x39);
     if (!target) {
         return 0;
     }
     list->current_node = list->head_node;
     item = (u32 *)self->friendly_records->next_item();
     while (item) {
-        if (item[3] == (u32)target && item[2]) {
+        if (item[3] == target && item[2]) {
             return (Row25 *)item;
         }
         item = (u32 *)self->friendly_records->next_item();
@@ -2960,19 +2960,19 @@ Row25 *Friendly::find_fixture_for_page()
     if (!list) {
         return 0;
     }
-    Row475202 *current = (Row475202 *)(s32)(s16)current_page;
-    current = page_managers[(u32)current].field_0;
+    u32 current = (u32)(s32)(s16)current_page;
+    current = page_managers[current].field_0;
     if (!current) {
         return 0;
     }
-    Club *target = current->field_39;
+    u32 target = *(u32 *)(current + 0x39);
     if (!target) {
         return 0;
     }
     list->current_node = list->head_node;
     u32 item = self->day_list->next_item();
     while (item) {
-        if (*(u32 *)item == (u32)target && *(u32 *)(item + 0x103)) {
+        if (*(u32 *)item == target && *(u32 *)(item + 0x103)) {
             return (Row25 *)item;
         }
         item = self->day_list->next_item();
@@ -2992,12 +2992,12 @@ void Friendly::assign_club_to_friendly_slot(Club *club, s32 add)
     Club *club_2;
     s32 record_address;
     s32 competition;
-    Row475202 *table;
+    s32 table;
     s32 slot;
     table = page_managers[current_page].field_0;
     free_index_2 = -1;
     if (table != 0) {
-        competition = (s32)table->field_39;
+        competition = *(s32 *)(table + 57);
         if (competition != 0) {
             count = 0;
             while (count < 127) {
@@ -3212,7 +3212,7 @@ struct fn_0054a110 { u8 body[0x19]; fn_0054a110(); };
 struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
 void before() {}
 
-ClubRecords2 *Friendly::add_friendly_match(Club *home, Date *date, Club *away, s32 is_home)
+ClubRecords2 *Friendly::add_friendly_match(Club *home, s32 date, Club *away, s32 is_home)
 {
     ClubRecords2 *result;
     ClubRecords2 *record;
@@ -3234,19 +3234,19 @@ ClubRecords2 *Friendly::add_friendly_match(Club *home, Date *date, Club *away, s
     }
     if (is_home != 0) {
         stadium = home->stadium;
-        if (stadium != 0 && fixture_manager->is_stadium_booked(stadium, date->day, date->year, -1) != 0) {
+        if (stadium != 0 && fixture_manager->is_stadium_booked(stadium, ((Date *)date)->day, ((Date *)date)->year, -1) != 0) {
             result = 0;
             return result;
         }
     } else if (away != 0) {
         stadium_b = away->stadium;
-        if (stadium_b != 0 && fixture_manager->is_stadium_booked(stadium_b, date->day, date->year, -1) != 0) {
+        if (stadium_b != 0 && fixture_manager->is_stadium_booked(stadium_b, ((Date *)date)->day, ((Date *)date)->year, -1) != 0) {
             result = 0;
             return result;
         }
     }
     record->field_c = home;
-    record->copy_date(date);
+    record->copy_date((Date *)date);
     record->matches = 1;
     record->person_id = 0;
     if (is_home != 0) {
@@ -4034,7 +4034,7 @@ void Friendly::cancel_friendly_match(FriendlyTournament *record, s32 notify)
 }
 
 // fn_005c85d0 exact
-u32 Friendly::free_friendly_day_list(Block30 *list)
+u32 Friendly::free_friendly_day_list(s32 list)
 {
     s32 result;
     Date *record;
@@ -4049,13 +4049,13 @@ u32 Friendly::free_friendly_day_list(Block30 *list)
         }
     } else {
         s8 index = 0;
-        if (list->field_8 > 0) {
+        if (*(s8 *)(list + 8) > 0) {
             do {
                 s32 day_offset = index * 5;
-                Date date = *(Date *)(day_offset + ((s32)list + day_offset * 4) + 9);
+                Date date = *(Date *)(day_offset + (list + day_offset * 4) + 9);
                 {
                     List club_fixtures;
-                    fixture_manager->collect_club_fixtures(*(s32 *)&date, *(s32 *)&date.year, *(s32 *)&date, *(s32 *)&date.year, list->field_0->id, (LinkedList *)&club_fixtures, -1, -2, -1);
+                    fixture_manager->collect_club_fixtures(*(s32 *)&date, *(s32 *)&date.year, *(s32 *)&date, *(s32 *)&date.year, ((Club *)*(s32 *)list)->id, (LinkedList *)&club_fixtures, -1, -2, -1);
                     *(s32 *)((u8 *)&club_fixtures + 10) = *(s32 *)((u8 *)&club_fixtures + 2);
                     MatchFixture *entry = (MatchFixture *)((LinkedList *)&club_fixtures)->next_item();
                     if (entry != 0) {
@@ -4066,13 +4066,13 @@ u32 Friendly::free_friendly_day_list(Block30 *list)
                             entry = (MatchFixture *)((LinkedList *)&club_fixtures)->next_item();
                         } while (entry != 0);
                     }
-                    record = (Date *)find_friendly_record((u32)&date, list->field_0);
+                    record = (Date *)find_friendly_record((u32)&date, (Club *)*(s32 *)list);
                     if (record != 0) {
                         remove_friendly_record(record, 0);
                     }
                 }
                 index++;
-            } while (index < list->field_8);
+            } while (index < *(s8 *)(list + 8));
         }
         result = this->day_list->remove_matching_item((char *)list);
     }
@@ -4234,7 +4234,7 @@ s32 Friendly::load_friendly_state(s32 flag)
     Held0t19 o_frame_c;
     {
         fn_00645800_005a53c0 o_local_377[10];
-        file = open_file(build_file_path(data_folder, g_009cd0f4), binary_read_mode);
+        file = open_file(build_file_path(data_folder, load_friendly_state_text_1), binary_read_mode);
         if (file != 0) {
             read_file(self + 167, 8, 1, file);
             read_file((s32)&((Friendly *)self)->first_friendly_competition_id, 2, 1, file);
@@ -4259,19 +4259,19 @@ s32 Friendly::load_friendly_state(s32 flag)
             s32 count_3 = 0;
             frame.values[0] = 127;
             do {
-                s32 value_19 = *(s32 *)value_16;
-                if (value_19 != -1) {
-                    *(s32 *)value_16 = (s32)&clubs[value_19];
+                s32 club_index_7 = *(s32 *)value_16;
+                if (club_index_7 != -1) {
+                    *(s32 *)value_16 = (s32)&clubs[club_index_7];
                 } else {
                     *(s32 *)value_16 = 0;
                 }
                 if (*(s32 *)value_16 != 0) {
                     club_2 = (Club **)(value_16 + 21);
                     for (s32 left = 4; left != 0; left--) {
-                        s32 value_18 = (s32)*club_2;
-                        if (value_18 != -1) {
+                        s32 club_index_6 = (s32)*club_2;
+                        if (club_index_6 != -1) {
                             self = *(s32 *)&frame__0;
-                            *club_2 = &clubs[value_18];
+                            *club_2 = &clubs[club_index_6];
                         } else {
                             *club_2 = 0;
                         }
@@ -4311,22 +4311,22 @@ s32 Friendly::load_friendly_state(s32 flag)
                     ((Friendly *)self)->friendly_records = linked_list_7;
                     for (s32 m = 0; m < frame.value; m++) {
                         read_file((u32)&o_frame_c, 25, 1, file);
-                        s32 value_12 = *(s32 *)((u8 *)&o_frame_c + 12);
+                        s32 club_index_5 = *(s32 *)((u8 *)&o_frame_c + 12);
                         clubs_3 = clubs;
-                        if (value_12 != -1) {
-                            *(s32 *)((u8 *)&o_frame_c + 12) = (s32)&clubs_3[value_12];
+                        if (club_index_5 != -1) {
+                            *(s32 *)((u8 *)&o_frame_c + 12) = (s32)&clubs_3[club_index_5];
                         } else {
                             *(s32 *)((u8 *)&o_frame_c + 12) = 0;
                         }
-                        s32 value_11 = *(s32 *)((u8 *)&o_frame_c + 16);
-                        if (value_11 != -1) {
-                            *(s32 *)((u8 *)&o_frame_c + 16) = (s32)&clubs_3[value_11];
+                        s32 club_index_4 = *(s32 *)((u8 *)&o_frame_c + 16);
+                        if (club_index_4 != -1) {
+                            *(s32 *)((u8 *)&o_frame_c + 16) = (s32)&clubs_3[club_index_4];
                         } else {
                             *(s32 *)((u8 *)&o_frame_c + 16) = 0;
                         }
-                        s32 value_10 = *(s32 *)((u8 *)&o_frame_c + 20);
-                        if (value_10 != -1) {
-                            *(s32 *)((u8 *)&o_frame_c + 20) = (s32)&clubs_3[value_10];
+                        s32 club_index_3 = *(s32 *)((u8 *)&o_frame_c + 20);
+                        if (club_index_3 != -1) {
+                            *(s32 *)((u8 *)&o_frame_c + 20) = (s32)&clubs_3[club_index_3];
                         } else {
                             *(s32 *)((u8 *)&o_frame_c + 20) = 0;
                         }
@@ -4379,9 +4379,9 @@ s32 Friendly::load_friendly_state(s32 flag)
                             for (s32 j = 0; j < frame.value; j++) {
                                 read_file((u32)(u8 *)&date_2, 8, 1, file);
                                 read_file((u32)frame.values, 4, 1, file);
-                                s32 value_6 = frame.values[0];
-                                if (value_6 != -1) {
-                                    club = &clubs[value_6];
+                                s32 club_index_2 = frame.values[0];
+                                if (club_index_2 != -1) {
+                                    club = &clubs[club_index_2];
                                 } else {
                                     club = 0;
                                 }
@@ -4412,16 +4412,16 @@ s32 Friendly::load_friendly_state(s32 flag)
                         if (frame.value > (s32)linked_list) {
                             while (1) {
                                 read_file((u32)(u8 *)(u8 (*)[776])(s32)&text[8], 263, 1, file);
-                                s32 value_4 = *(s32 *)(u8 (*)[776])(s32)&text[8];
+                                s32 club_index = *(s32 *)(u8 (*)[776])(s32)&text[8];
                                 clubs_2 = clubs;
-                                if (value_4 != -1) {
-                                    *(s32 *)(u8 (*)[776])(s32)&text[8] = (s32)&clubs_2[value_4];
+                                if (club_index != -1) {
+                                    *(s32 *)(u8 (*)[776])(s32)&text[8] = (s32)&clubs_2[club_index];
                                 } else {
                                     *(s32 *)(u8 (*)[776])(s32)&text[8] = (s32)linked_list;
                                 }
-                                s32 value_3 = *(s32 *)((u8 *)(u8 (*)[776])(s32)&text[8] + 4);
-                                if (value_3 != -1) {
-                                    *(s32 *)((u8 *)(u8 (*)[776])(s32)&text[8] + 4) = (s32)&nations[value_3];
+                                s32 nation_index_2 = *(s32 *)((u8 *)(u8 (*)[776])(s32)&text[8] + 4);
+                                if (nation_index_2 != -1) {
+                                    *(s32 *)((u8 *)(u8 (*)[776])(s32)&text[8] + 4) = (s32)&nations[nation_index_2];
                                 } else {
                                     *(s32 *)((u8 *)(u8 (*)[776])(s32)&text[8] + 4) = (s32)linked_list;
                                 }
@@ -4543,7 +4543,7 @@ void Friendly::save_friendly_state(s32 arg)
     s32 *pointer;
     char *list;
     frame.count = 0;
-    file = open_file(build_file_path(data_folder, g_009cd0f4), binary_write_mode);
+    file = open_file(build_file_path(data_folder, load_friendly_state_text_1), binary_write_mode);
     if (file == 0) {
         REPORT_ERROR(friendly_source, 0x135b);
         return;
@@ -4656,21 +4656,21 @@ void Friendly::save_friendly_state(s32 arg)
                     item_4[5] = value;
                 }
                 write_file((s32)item_4, 25, 1, file);
-                s32 value_2 = item_4[3];
-                if (value_2 != -1) {
-                    item_4[3] = (s32)&clubs[value_2];
+                s32 club_index_2 = item_4[3];
+                if (club_index_2 != -1) {
+                    item_4[3] = (s32)&clubs[club_index_2];
                 } else {
                     item_4[3] = (s32)null_marker;
                 }
-                s32 value_3 = item_4[4];
-                if (value_3 != -1) {
-                    item_4[4] = (s32)&clubs[value_3];
+                s32 club_index_3 = item_4[4];
+                if (club_index_3 != -1) {
+                    item_4[4] = (s32)&clubs[club_index_3];
                 } else {
                     item_4[4] = (s32)null_marker;
                 }
-                s32 value_4 = item_4[5];
-                if (value_4 != -1) {
-                    item_4[5] = (s32)&clubs[value_4];
+                s32 club_index_4 = item_4[5];
+                if (club_index_4 != -1) {
+                    item_4[5] = (s32)&clubs[club_index_4];
                 } else {
                     item_4[5] = (s32)null_marker;
                 }
@@ -4764,9 +4764,9 @@ void Friendly::save_friendly_state(s32 arg)
                 }
                 write_file(item_record, 8, 1, file);
                 write_file(value_8, 4, 1, file);
-                s32 value_9 = *(s32 *)value_8;
-                if (value_9 != -1) {
-                    *(s32 *)value_8 = (s32)&clubs[value_9];
+                s32 club_index_5 = *(s32 *)value_8;
+                if (club_index_5 != -1) {
+                    *(s32 *)value_8 = (s32)&clubs[club_index_5];
                 } else {
                     *(s32 *)value_8 = (s32)null_marker;
                 }
@@ -4850,9 +4850,9 @@ void Friendly::save_friendly_state(s32 arg)
                 } else {
                     item_5->field_0 = null_marker;
                 }
-                Club *value_12 = item_5->field_4;
-                if ((s32)value_12 != disliked_club_3) {
-                    item_5->field_4 = (Club *)&nations[(s32)value_12];
+                Club *nation_index = item_5->field_4;
+                if ((s32)nation_index != disliked_club_3) {
+                    item_5->field_4 = (Club *)&nations[(s32)nation_index];
                 } else {
                     item_5->field_4 = null_marker;
                 }
@@ -5073,7 +5073,7 @@ u32 Friendly::check_friendly_competition_date(Club *club, FriendlyTournament *re
             if (date_later((u32)frame.text, (s32)date) == 0) {
                 if (can_play_friendly_on_date(date, club, record->friendly_type) == 0) {
                     if (out != 0) {
-                        format_text(out, g_009cd188, club->short_name_gender, club->short_name_gender, club->short_name);
+                        format_text(out, check_friendly_competition_date_text_1, club->short_name_gender, club->short_name_gender, club->short_name);
                     }
                     return 0;
                 }
@@ -5081,7 +5081,7 @@ u32 Friendly::check_friendly_competition_date(Club *club, FriendlyTournament *re
             }
         }
         if (out != 0) {
-            format_text(out, g_009cd1d4);
+            format_text(out, check_friendly_competition_date_text_2);
         }
         return 0;
     }
@@ -5204,849 +5204,849 @@ void Friendly::init_friendly_schedule_table()
     slot_g->field_c = id_g;
     slot_g->field_10 = (MatchFixture *)-1;
     s32 value = AFRICA;
-    Friendly *value_2 = (Friendly *)(this->friendly_schedule + 7);
-    value_2->field_0 = 2;
-    value_2->field_1 = 9;
-    value_2->field_2 = 5;
-    value_2->field_b = 1;
-    value_2->field_c = value;
-    value_2->field_10 = (MatchFixture *)-1;
-    s32 value_3 = AFRICA;
-    Friendly *value_4 = (Friendly *)(this->friendly_schedule + 8);
-    value_4->field_0 = 6;
-    value_4->field_1 = 24;
-    value_4->field_2 = 6;
-    value_4->field_b = 1;
-    value_4->field_c = value_3;
-    value_4->field_10 = (MatchFixture *)-1;
-    s32 value_5 = AFRICA;
-    Friendly *value_6 = (Friendly *)(this->friendly_schedule + 9);
-    value_6->field_0 = 2;
-    value_6->field_1 = 18;
-    value_6->field_2 = 7;
-    value_6->field_b = 1;
-    value_6->field_c = value_5;
-    value_6->field_10 = (MatchFixture *)-1;
-    s32 value_7 = AFRICA;
-    Friendly *value_8 = (Friendly *)(this->friendly_schedule + 10);
-    value_8->field_0 = 5;
-    value_8->field_1 = 9;
-    value_8->field_2 = 9;
-    value_8->field_b = 1;
-    value_8->field_c = value_7;
-    value_8->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_9 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
-    Friendly *value_10 = (Friendly *)(this->friendly_schedule + 11);
-    value_10->field_c = AFRICA;
-    value_10->field_0 = 5;
-    value_10->field_1 = 1;
-    value_10->field_2 = 5;
-    value_10->field_b = 2;
-    value_10->field_10 = value_9;
-    MatchFixture *value_11 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record = (Friendly *)(this->friendly_schedule + 7);
+    friendly_record->field_0 = 2;
+    friendly_record->field_1 = 9;
+    friendly_record->field_2 = 5;
+    friendly_record->field_b = 1;
+    friendly_record->field_c = value;
+    friendly_record->field_10 = (MatchFixture *)-1;
+    s32 continent = AFRICA;
+    Friendly *friendly_record_2 = (Friendly *)(this->friendly_schedule + 8);
+    friendly_record_2->field_0 = 6;
+    friendly_record_2->field_1 = 24;
+    friendly_record_2->field_2 = 6;
+    friendly_record_2->field_b = 1;
+    friendly_record_2->field_c = continent;
+    friendly_record_2->field_10 = (MatchFixture *)-1;
+    s32 continent_2 = AFRICA;
+    Friendly *friendly_record_3 = (Friendly *)(this->friendly_schedule + 9);
+    friendly_record_3->field_0 = 2;
+    friendly_record_3->field_1 = 18;
+    friendly_record_3->field_2 = 7;
+    friendly_record_3->field_b = 1;
+    friendly_record_3->field_c = continent_2;
+    friendly_record_3->field_10 = (MatchFixture *)-1;
+    s32 continent_3 = AFRICA;
+    Friendly *friendly_record_4 = (Friendly *)(this->friendly_schedule + 10);
+    friendly_record_4->field_0 = 5;
+    friendly_record_4->field_1 = 9;
+    friendly_record_4->field_2 = 9;
+    friendly_record_4->field_b = 1;
+    friendly_record_4->field_c = continent_3;
+    friendly_record_4->field_10 = (MatchFixture *)-1;
+    MatchFixture *african_qualifying = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_5 = (Friendly *)(this->friendly_schedule + 11);
+    friendly_record_5->field_c = AFRICA;
+    friendly_record_5->field_0 = 5;
+    friendly_record_5->field_1 = 1;
+    friendly_record_5->field_2 = 5;
+    friendly_record_5->field_b = 2;
+    friendly_record_5->field_10 = african_qualifying;
+    MatchFixture *african_qualifying_2 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_14 = (s32 *)this->friendly_schedule;
     friendly_schedule_14[63] = AFRICA;
-    Friendly *value_12 = (Friendly *)(friendly_schedule_14 + 60);
-    value_12->field_10 = value_11;
-    value_12->field_0 = 5;
-    value_12->field_1 = 15;
-    value_12->field_2 = 5;
-    value_12->field_b = 2;
-    MatchFixture *value_13 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_6 = (Friendly *)(friendly_schedule_14 + 60);
+    friendly_record_6->field_10 = african_qualifying_2;
+    friendly_record_6->field_0 = 5;
+    friendly_record_6->field_1 = 15;
+    friendly_record_6->field_2 = 5;
+    friendly_record_6->field_b = 2;
+    MatchFixture *african_qualifying_3 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_15 = (s32 *)this->friendly_schedule;
     friendly_schedule_15[68] = AFRICA;
-    Friendly *value_14 = (Friendly *)(friendly_schedule_15 + 65);
-    value_14->field_0 = 6;
-    value_14->field_1 = 1;
-    value_14->field_2 = 9;
-    value_14->field_b = 2;
-    value_14->field_10 = value_13;
-    MatchFixture *value_15 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_7 = (Friendly *)(friendly_schedule_15 + 65);
+    friendly_record_7->field_0 = 6;
+    friendly_record_7->field_1 = 1;
+    friendly_record_7->field_2 = 9;
+    friendly_record_7->field_b = 2;
+    friendly_record_7->field_10 = african_qualifying_3;
+    MatchFixture *african_qualifying_4 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_16 = (s32 *)this->friendly_schedule;
     friendly_schedule_16[73] = AFRICA;
-    Friendly *value_16 = (Friendly *)(friendly_schedule_16 + 70);
-    value_16->field_0 = 6;
-    value_16->field_1 = 10;
-    value_16->field_2 = 10;
-    value_16->field_b = 2;
-    value_16->field_10 = value_15;
-    MatchFixture *value_17 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_8 = (Friendly *)(friendly_schedule_16 + 70);
+    friendly_record_8->field_0 = 6;
+    friendly_record_8->field_1 = 10;
+    friendly_record_8->field_2 = 10;
+    friendly_record_8->field_b = 2;
+    friendly_record_8->field_10 = african_qualifying_4;
+    MatchFixture *african_qualifying_5 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_17 = (s32 *)this->friendly_schedule;
     friendly_schedule_17[78] = AFRICA;
-    Friendly *value_18 = (Friendly *)(friendly_schedule_17 + 75);
-    value_18->field_0 = 6;
-    value_18->field_1 = 12;
-    value_18->field_2 = 0;
-    value_18->field_b = 3;
-    value_18->field_10 = value_17;
-    MatchFixture *value_19 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_9 = (Friendly *)(friendly_schedule_17 + 75);
+    friendly_record_9->field_0 = 6;
+    friendly_record_9->field_1 = 12;
+    friendly_record_9->field_2 = 0;
+    friendly_record_9->field_b = 3;
+    friendly_record_9->field_10 = african_qualifying_5;
+    MatchFixture *african_qualifying_6 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_18 = (s32 *)this->friendly_schedule;
     friendly_schedule_18[83] = AFRICA;
-    Friendly *value_20 = (Friendly *)(friendly_schedule_18 + 80);
-    value_20->field_0 = 6;
-    value_20->field_1 = 24;
-    value_20->field_2 = 1;
-    value_20->field_b = 3;
-    value_20->field_10 = value_19;
-    MatchFixture *value_21 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_10 = (Friendly *)(friendly_schedule_18 + 80);
+    friendly_record_10->field_0 = 6;
+    friendly_record_10->field_1 = 24;
+    friendly_record_10->field_2 = 1;
+    friendly_record_10->field_b = 3;
+    friendly_record_10->field_10 = african_qualifying_6;
+    MatchFixture *african_qualifying_7 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_19 = (s32 *)this->friendly_schedule;
     friendly_schedule_19[88] = AFRICA;
-    Friendly *value_22 = (Friendly *)(friendly_schedule_19 + 85);
-    value_22->field_0 = 5;
-    value_22->field_1 = 5;
-    value_22->field_2 = 3;
-    value_22->field_b = 3;
-    value_22->field_10 = value_21;
-    MatchFixture *value_23 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_11 = (Friendly *)(friendly_schedule_19 + 85);
+    friendly_record_11->field_0 = 5;
+    friendly_record_11->field_1 = 5;
+    friendly_record_11->field_2 = 3;
+    friendly_record_11->field_b = 3;
+    friendly_record_11->field_10 = african_qualifying_7;
+    MatchFixture *african_qualifying_8 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_20 = (s32 *)this->friendly_schedule;
     friendly_schedule_20[93] = AFRICA;
-    Friendly *value_24 = (Friendly *)(friendly_schedule_20 + 90);
-    value_24->field_0 = 6;
-    value_24->field_1 = 27;
-    value_24->field_2 = 3;
-    value_24->field_b = 3;
-    value_24->field_10 = value_23;
-    MatchFixture *value_25 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_12 = (Friendly *)(friendly_schedule_20 + 90);
+    friendly_record_12->field_0 = 6;
+    friendly_record_12->field_1 = 27;
+    friendly_record_12->field_2 = 3;
+    friendly_record_12->field_b = 3;
+    friendly_record_12->field_10 = african_qualifying_8;
+    MatchFixture *african_qualifying_9 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_21 = (s32 *)this->friendly_schedule;
     friendly_schedule_21[98] = AFRICA;
-    Friendly *value_26 = (Friendly *)(friendly_schedule_21 + 95);
-    value_26->field_0 = 5;
-    value_26->field_1 = 7;
-    value_26->field_2 = 5;
-    value_26->field_b = 3;
-    value_26->field_10 = value_25;
-    MatchFixture *value_27 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_13 = (Friendly *)(friendly_schedule_21 + 95);
+    friendly_record_13->field_0 = 5;
+    friendly_record_13->field_1 = 7;
+    friendly_record_13->field_2 = 5;
+    friendly_record_13->field_b = 3;
+    friendly_record_13->field_10 = african_qualifying_9;
+    MatchFixture *african_qualifying_10 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_22 = (s32 *)this->friendly_schedule;
     friendly_schedule_22[103] = AFRICA;
-    Friendly *value_28 = (Friendly *)(friendly_schedule_22 + 100);
-    value_28->field_0 = 6;
-    value_28->field_1 = 24;
-    value_28->field_2 = 6;
-    value_28->field_b = 3;
-    value_28->field_10 = value_27;
-    MatchFixture *value_29 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_14 = (Friendly *)(friendly_schedule_22 + 100);
+    friendly_record_14->field_0 = 6;
+    friendly_record_14->field_1 = 24;
+    friendly_record_14->field_2 = 6;
+    friendly_record_14->field_b = 3;
+    friendly_record_14->field_10 = african_qualifying_10;
+    MatchFixture *african_qualifying_11 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_23 = (s32 *)this->friendly_schedule;
     friendly_schedule_23[108] = AFRICA;
-    Friendly *value_30 = (Friendly *)(friendly_schedule_23 + 105);
-    value_30->field_0 = 6;
-    value_30->field_1 = 17;
-    value_30->field_2 = 7;
-    value_30->field_b = 3;
-    value_30->field_10 = value_29;
-    MatchFixture *value_31 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
-    s32 value_32 = AFRICA;
+    Friendly *friendly_record_15 = (Friendly *)(friendly_schedule_23 + 105);
+    friendly_record_15->field_0 = 6;
+    friendly_record_15->field_1 = 17;
+    friendly_record_15->field_2 = 7;
+    friendly_record_15->field_b = 3;
+    friendly_record_15->field_10 = african_qualifying_11;
+    MatchFixture *african_qualifying_12 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    s32 continent_4 = AFRICA;
     friendly_schedule_13 = (char *)this->friendly_schedule;
     friendly_schedule_13[440] = 6;
-    Friendly *value_33 = (Friendly *)(friendly_schedule_13 + 440);
-    value_33->field_1 = 28;
-    value_33->field_2 = 8;
-    value_33->field_c = value_32;
-    value_33->field_b = 3;
-    value_33->field_10 = value_31;
-    MatchFixture *value_34 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
-    Friendly *value_35 = (Friendly *)(this->friendly_schedule + 23);
-    value_35->field_c = AFRICA;
-    value_35->field_0 = 5;
-    value_35->field_1 = 20;
-    value_35->field_2 = 9;
-    value_35->field_b = 3;
-    value_35->field_10 = value_34;
-    s32 value_36 = SOUTH_AMERICA;
-    Friendly *value_37 = (Friendly *)(this->friendly_schedule + 24);
-    value_37->field_0 = 2;
-    value_37->field_1 = 16;
-    value_37->field_2 = 7;
-    value_37->field_b = 0;
-    value_37->field_c = value_36;
-    value_37->field_10 = (MatchFixture *)-1;
-    s32 value_38 = SOUTH_AMERICA;
-    Friendly *value_39 = (Friendly *)(this->friendly_schedule + 25);
-    value_39->field_0 = 2;
-    value_39->field_1 = 6;
-    value_39->field_2 = 8;
-    value_39->field_b = 0;
-    value_39->field_c = value_38;
-    value_39->field_10 = (MatchFixture *)-1;
-    s32 value_40 = SOUTH_AMERICA;
-    Friendly *value_41 = (Friendly *)(this->friendly_schedule + 26);
-    value_41->field_0 = 2;
-    value_41->field_1 = 7;
-    value_41->field_2 = 9;
-    value_41->field_b = 0;
-    value_41->field_c = value_40;
-    value_41->field_10 = (MatchFixture *)-1;
-    s32 value_42 = SOUTH_AMERICA;
-    Friendly *value_43 = (Friendly *)(this->friendly_schedule + 27);
-    value_43->field_0 = 2;
-    value_43->field_1 = 15;
-    value_43->field_2 = 10;
-    value_43->field_b = 0;
-    value_43->field_c = value_42;
-    value_43->field_10 = (MatchFixture *)-1;
-    s32 value_44 = SOUTH_AMERICA;
-    Friendly *value_45 = (Friendly *)(this->friendly_schedule + 28);
-    value_45->field_0 = 2;
-    value_45->field_1 = 29;
-    value_45->field_2 = 2;
-    value_45->field_b = 1;
-    value_45->field_c = value_44;
-    value_45->field_10 = (MatchFixture *)-1;
-    s32 value_46 = SOUTH_AMERICA;
-    Friendly *value_47 = (Friendly *)(this->friendly_schedule + 29);
-    value_47->field_0 = 2;
-    value_47->field_1 = 26;
-    value_47->field_2 = 3;
-    value_47->field_b = 1;
-    value_47->field_c = value_46;
-    value_47->field_10 = (MatchFixture *)-1;
-    s32 value_48 = SOUTH_AMERICA;
-    Friendly *value_49 = (Friendly *)(this->friendly_schedule + 30);
-    value_49->field_0 = 2;
-    value_49->field_1 = 16;
-    value_49->field_2 = 7;
-    value_49->field_b = 1;
-    value_49->field_c = value_48;
-    value_49->field_10 = (MatchFixture *)-1;
-    Friendly *value_50 = (Friendly *)(this->friendly_schedule + 31);
-    value_50->field_c = SOUTH_AMERICA;
-    value_50->field_0 = 2;
-    value_50->field_1 = 6;
-    value_50->field_2 = 8;
-    value_50->field_b = 1;
-    value_50->field_10 = (MatchFixture *)-1;
-    s32 value_51 = SOUTH_AMERICA;
-    Friendly *value_52 = (Friendly *)(this->friendly_schedule + 32);
-    value_52->field_0 = 2;
-    value_52->field_1 = 7;
-    value_52->field_2 = 9;
-    value_52->field_b = 1;
-    value_52->field_c = value_51;
-    value_52->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_53 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
-    Friendly *value_54 = (Friendly *)(this->friendly_schedule + 33);
-    value_54->field_c = SOUTH_AMERICA;
-    value_54->field_0 = 2;
-    value_54->field_1 = 26;
-    value_54->field_2 = 3;
-    value_54->field_b = 2;
-    value_54->field_10 = value_53;
-    MatchFixture *value_55 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_16 = (Friendly *)(friendly_schedule_13 + 440);
+    friendly_record_16->field_1 = 28;
+    friendly_record_16->field_2 = 8;
+    friendly_record_16->field_c = continent_4;
+    friendly_record_16->field_b = 3;
+    friendly_record_16->field_10 = african_qualifying_12;
+    MatchFixture *african_qualifying_13 = WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_17 = (Friendly *)(this->friendly_schedule + 23);
+    friendly_record_17->field_c = AFRICA;
+    friendly_record_17->field_0 = 5;
+    friendly_record_17->field_1 = 20;
+    friendly_record_17->field_2 = 9;
+    friendly_record_17->field_b = 3;
+    friendly_record_17->field_10 = african_qualifying_13;
+    s32 continent_5 = SOUTH_AMERICA;
+    Friendly *friendly_record_18 = (Friendly *)(this->friendly_schedule + 24);
+    friendly_record_18->field_0 = 2;
+    friendly_record_18->field_1 = 16;
+    friendly_record_18->field_2 = 7;
+    friendly_record_18->field_b = 0;
+    friendly_record_18->field_c = continent_5;
+    friendly_record_18->field_10 = (MatchFixture *)-1;
+    s32 continent_6 = SOUTH_AMERICA;
+    Friendly *friendly_record_19 = (Friendly *)(this->friendly_schedule + 25);
+    friendly_record_19->field_0 = 2;
+    friendly_record_19->field_1 = 6;
+    friendly_record_19->field_2 = 8;
+    friendly_record_19->field_b = 0;
+    friendly_record_19->field_c = continent_6;
+    friendly_record_19->field_10 = (MatchFixture *)-1;
+    s32 continent_7 = SOUTH_AMERICA;
+    Friendly *friendly_record_20 = (Friendly *)(this->friendly_schedule + 26);
+    friendly_record_20->field_0 = 2;
+    friendly_record_20->field_1 = 7;
+    friendly_record_20->field_2 = 9;
+    friendly_record_20->field_b = 0;
+    friendly_record_20->field_c = continent_7;
+    friendly_record_20->field_10 = (MatchFixture *)-1;
+    s32 continent_8 = SOUTH_AMERICA;
+    Friendly *friendly_record_21 = (Friendly *)(this->friendly_schedule + 27);
+    friendly_record_21->field_0 = 2;
+    friendly_record_21->field_1 = 15;
+    friendly_record_21->field_2 = 10;
+    friendly_record_21->field_b = 0;
+    friendly_record_21->field_c = continent_8;
+    friendly_record_21->field_10 = (MatchFixture *)-1;
+    s32 continent_9 = SOUTH_AMERICA;
+    Friendly *friendly_record_22 = (Friendly *)(this->friendly_schedule + 28);
+    friendly_record_22->field_0 = 2;
+    friendly_record_22->field_1 = 29;
+    friendly_record_22->field_2 = 2;
+    friendly_record_22->field_b = 1;
+    friendly_record_22->field_c = continent_9;
+    friendly_record_22->field_10 = (MatchFixture *)-1;
+    s32 continent_10 = SOUTH_AMERICA;
+    Friendly *friendly_record_23 = (Friendly *)(this->friendly_schedule + 29);
+    friendly_record_23->field_0 = 2;
+    friendly_record_23->field_1 = 26;
+    friendly_record_23->field_2 = 3;
+    friendly_record_23->field_b = 1;
+    friendly_record_23->field_c = continent_10;
+    friendly_record_23->field_10 = (MatchFixture *)-1;
+    s32 continent_11 = SOUTH_AMERICA;
+    Friendly *friendly_record_24 = (Friendly *)(this->friendly_schedule + 30);
+    friendly_record_24->field_0 = 2;
+    friendly_record_24->field_1 = 16;
+    friendly_record_24->field_2 = 7;
+    friendly_record_24->field_b = 1;
+    friendly_record_24->field_c = continent_11;
+    friendly_record_24->field_10 = (MatchFixture *)-1;
+    Friendly *friendly_record_25 = (Friendly *)(this->friendly_schedule + 31);
+    friendly_record_25->field_c = SOUTH_AMERICA;
+    friendly_record_25->field_0 = 2;
+    friendly_record_25->field_1 = 6;
+    friendly_record_25->field_2 = 8;
+    friendly_record_25->field_b = 1;
+    friendly_record_25->field_10 = (MatchFixture *)-1;
+    s32 continent_12 = SOUTH_AMERICA;
+    Friendly *friendly_record_26 = (Friendly *)(this->friendly_schedule + 32);
+    friendly_record_26->field_0 = 2;
+    friendly_record_26->field_1 = 7;
+    friendly_record_26->field_2 = 9;
+    friendly_record_26->field_b = 1;
+    friendly_record_26->field_c = continent_12;
+    friendly_record_26->field_10 = (MatchFixture *)-1;
+    MatchFixture *south_american_qualifying = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_27 = (Friendly *)(this->friendly_schedule + 33);
+    friendly_record_27->field_c = SOUTH_AMERICA;
+    friendly_record_27->field_0 = 2;
+    friendly_record_27->field_1 = 26;
+    friendly_record_27->field_2 = 3;
+    friendly_record_27->field_b = 2;
+    friendly_record_27->field_10 = south_american_qualifying;
+    MatchFixture *south_american_qualifying_2 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_24 = (s32 *)this->friendly_schedule;
     friendly_schedule_24[173] = SOUTH_AMERICA;
-    Friendly *value_56 = (Friendly *)(friendly_schedule_24 + 170);
-    value_56->field_0 = 6;
-    value_56->field_1 = 26;
-    value_56->field_2 = 6;
-    value_56->field_b = 2;
-    value_56->field_10 = value_55;
-    MatchFixture *value_57 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_28 = (Friendly *)(friendly_schedule_24 + 170);
+    friendly_record_28->field_0 = 6;
+    friendly_record_28->field_1 = 26;
+    friendly_record_28->field_2 = 6;
+    friendly_record_28->field_b = 2;
+    friendly_record_28->field_10 = south_american_qualifying_2;
+    MatchFixture *south_american_qualifying_3 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_25 = (s32 *)this->friendly_schedule;
     friendly_schedule_25[178] = SOUTH_AMERICA;
-    Friendly *value_58 = (Friendly *)(friendly_schedule_25 + 175);
-    value_58->field_0 = 2;
-    value_58->field_1 = 6;
-    value_58->field_2 = 8;
-    value_58->field_b = 2;
-    value_58->field_10 = value_57;
-    MatchFixture *value_59 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_29 = (Friendly *)(friendly_schedule_25 + 175);
+    friendly_record_29->field_0 = 2;
+    friendly_record_29->field_1 = 6;
+    friendly_record_29->field_2 = 8;
+    friendly_record_29->field_b = 2;
+    friendly_record_29->field_10 = south_american_qualifying_3;
+    MatchFixture *south_american_qualifying_4 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_26 = (s32 *)this->friendly_schedule;
     friendly_schedule_26[183] = SOUTH_AMERICA;
-    Friendly *value_60 = (Friendly *)(friendly_schedule_26 + 180);
-    value_60->field_0 = 5;
-    value_60->field_1 = 7;
-    value_60->field_2 = 9;
-    value_60->field_b = 2;
-    value_60->field_10 = value_59;
-    MatchFixture *value_61 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_30 = (Friendly *)(friendly_schedule_26 + 180);
+    friendly_record_30->field_0 = 5;
+    friendly_record_30->field_1 = 7;
+    friendly_record_30->field_2 = 9;
+    friendly_record_30->field_b = 2;
+    friendly_record_30->field_10 = south_american_qualifying_4;
+    MatchFixture *south_american_qualifying_5 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_27 = (s32 *)this->friendly_schedule;
     friendly_schedule_27[188] = SOUTH_AMERICA;
-    Friendly *value_62 = (Friendly *)(friendly_schedule_27 + 185);
-    value_62->field_0 = 2;
-    value_62->field_1 = 15;
-    value_62->field_2 = 10;
-    value_62->field_b = 2;
-    value_62->field_10 = value_61;
-    MatchFixture *value_63 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
-    Friendly *value_64 = (Friendly *)(this->friendly_schedule + 38);
-    value_64->field_c = SOUTH_AMERICA;
-    value_64->field_10 = value_63;
-    value_64->field_0 = 2;
-    value_64->field_1 = 26;
-    value_64->field_2 = 3;
-    value_64->field_b = 3;
-    MatchFixture *value_65 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_31 = (Friendly *)(friendly_schedule_27 + 185);
+    friendly_record_31->field_0 = 2;
+    friendly_record_31->field_1 = 15;
+    friendly_record_31->field_2 = 10;
+    friendly_record_31->field_b = 2;
+    friendly_record_31->field_10 = south_american_qualifying_5;
+    MatchFixture *south_american_qualifying_6 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_32 = (Friendly *)(this->friendly_schedule + 38);
+    friendly_record_32->field_c = SOUTH_AMERICA;
+    friendly_record_32->field_10 = south_american_qualifying_6;
+    friendly_record_32->field_0 = 2;
+    friendly_record_32->field_1 = 26;
+    friendly_record_32->field_2 = 3;
+    friendly_record_32->field_b = 3;
+    MatchFixture *south_american_qualifying_7 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_28 = (s32 *)this->friendly_schedule;
     friendly_schedule_28[198] = SOUTH_AMERICA;
-    Friendly *value_66 = (Friendly *)(friendly_schedule_28 + 195);
-    value_66->field_0 = 6;
-    value_66->field_1 = 4;
-    value_66->field_2 = 5;
-    value_66->field_b = 3;
-    value_66->field_10 = value_65;
-    MatchFixture *value_67 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_33 = (Friendly *)(friendly_schedule_28 + 195);
+    friendly_record_33->field_0 = 6;
+    friendly_record_33->field_1 = 4;
+    friendly_record_33->field_2 = 5;
+    friendly_record_33->field_b = 3;
+    friendly_record_33->field_10 = south_american_qualifying_7;
+    MatchFixture *south_american_qualifying_8 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_29 = (s32 *)this->friendly_schedule;
     friendly_schedule_29[203] = SOUTH_AMERICA;
-    Friendly *value_68 = (Friendly *)(friendly_schedule_29 + 200);
-    value_68->field_0 = 6;
-    value_68->field_1 = 26;
-    value_68->field_2 = 6;
-    value_68->field_b = 3;
-    value_68->field_10 = value_67;
-    MatchFixture *value_69 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_34 = (Friendly *)(friendly_schedule_29 + 200);
+    friendly_record_34->field_0 = 6;
+    friendly_record_34->field_1 = 26;
+    friendly_record_34->field_2 = 6;
+    friendly_record_34->field_b = 3;
+    friendly_record_34->field_10 = south_american_qualifying_8;
+    MatchFixture *south_american_qualifying_9 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_30 = (s32 *)this->friendly_schedule;
     friendly_schedule_30[208] = SOUTH_AMERICA;
-    Friendly *value_70 = (Friendly *)(friendly_schedule_30 + 205);
-    value_70->field_0 = 2;
-    value_70->field_1 = 16;
-    value_70->field_2 = 7;
-    value_70->field_b = 3;
-    value_70->field_10 = value_69;
-    MatchFixture *value_71 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_35 = (Friendly *)(friendly_schedule_30 + 205);
+    friendly_record_35->field_0 = 2;
+    friendly_record_35->field_1 = 16;
+    friendly_record_35->field_2 = 7;
+    friendly_record_35->field_b = 3;
+    friendly_record_35->field_10 = south_american_qualifying_9;
+    MatchFixture *south_american_qualifying_10 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_31 = (s32 *)this->friendly_schedule;
     friendly_schedule_31[213] = SOUTH_AMERICA;
-    Friendly *value_72 = (Friendly *)(friendly_schedule_31 + 210);
-    value_72->field_0 = 2;
-    value_72->field_1 = 6;
-    value_72->field_2 = 8;
-    value_72->field_b = 3;
-    value_72->field_10 = value_71;
-    MatchFixture *value_73 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_36 = (Friendly *)(friendly_schedule_31 + 210);
+    friendly_record_36->field_0 = 2;
+    friendly_record_36->field_1 = 6;
+    friendly_record_36->field_2 = 8;
+    friendly_record_36->field_b = 3;
+    friendly_record_36->field_10 = south_american_qualifying_10;
+    MatchFixture *south_american_qualifying_11 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_32 = (s32 *)this->friendly_schedule;
     friendly_schedule_32[218] = SOUTH_AMERICA;
-    Friendly *value_74 = (Friendly *)(friendly_schedule_32 + 215);
-    value_74->field_0 = 2;
-    value_74->field_1 = 7;
-    value_74->field_2 = 9;
-    value_74->field_b = 3;
-    value_74->field_10 = value_73;
-    MatchFixture *value_75 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_37 = (Friendly *)(friendly_schedule_32 + 215);
+    friendly_record_37->field_0 = 2;
+    friendly_record_37->field_1 = 7;
+    friendly_record_37->field_2 = 9;
+    friendly_record_37->field_b = 3;
+    friendly_record_37->field_10 = south_american_qualifying_11;
+    MatchFixture *south_american_qualifying_12 = (MatchFixture *)WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_33 = (s32 *)this->friendly_schedule;
     friendly_schedule_33[223] = SOUTH_AMERICA;
-    Friendly *value_76 = (Friendly *)(friendly_schedule_33 + 220);
-    value_76->field_0 = 2;
-    value_76->field_1 = 15;
-    value_76->field_2 = 10;
-    value_76->field_b = 3;
-    value_76->field_10 = value_75;
-    s32 value_77 = OCEANIA;
-    Friendly *value_78 = (Friendly *)(this->friendly_schedule + 45);
-    value_78->field_0 = 5;
-    value_78->field_1 = 10;
-    value_78->field_2 = 9;
-    value_78->field_b = 0;
-    value_78->field_c = value_77;
-    value_78->field_10 = (MatchFixture *)-1;
-    s32 value_79 = OCEANIA;
-    Friendly *value_80 = (Friendly *)(this->friendly_schedule + 46);
-    value_80->field_0 = 2;
-    value_80->field_1 = 18;
-    value_80->field_2 = 10;
-    value_80->field_b = 0;
-    value_80->field_c = value_79;
-    value_80->field_10 = (MatchFixture *)-1;
-    s32 value_81 = OCEANIA;
-    Friendly *value_82 = (Friendly *)(this->friendly_schedule + 47);
-    value_82->field_0 = 6;
-    value_82->field_1 = 15;
-    value_82->field_2 = 11;
-    value_82->field_b = 0;
-    value_82->field_c = value_81;
-    value_82->field_10 = (MatchFixture *)-1;
-    s32 value_83 = OCEANIA;
-    Friendly *value_84 = (Friendly *)(this->friendly_schedule + 48);
-    value_84->field_0 = 6;
-    value_84->field_1 = 10;
-    value_84->field_2 = 0;
-    value_84->field_b = 1;
-    value_84->field_c = value_83;
-    value_84->field_10 = (MatchFixture *)-1;
-    s32 value_85 = OCEANIA;
-    Friendly *value_86 = (Friendly *)(this->friendly_schedule + 49);
-    value_86->field_0 = 2;
-    value_86->field_1 = 24;
-    value_86->field_2 = 2;
-    value_86->field_b = 1;
-    value_86->field_c = value_85;
-    value_86->field_10 = (MatchFixture *)-1;
-    s32 value_87 = OCEANIA;
-    Friendly *value_88 = (Friendly *)(this->friendly_schedule + 50);
-    value_88->field_0 = 6;
-    value_88->field_1 = 25;
-    value_88->field_2 = 6;
-    value_88->field_b = 1;
-    value_88->field_c = value_87;
-    value_88->field_10 = (MatchFixture *)-1;
-    s32 value_89 = OCEANIA;
-    Friendly *value_90 = (Friendly *)(this->friendly_schedule + 51);
-    value_90->field_0 = 1;
-    value_90->field_1 = 7;
-    value_90->field_2 = 8;
-    value_90->field_b = 1;
-    value_90->field_c = value_89;
-    value_90->field_10 = (MatchFixture *)-1;
-    s32 value_91 = OCEANIA;
-    Friendly *value_92 = (Friendly *)(this->friendly_schedule + 52);
-    value_92->field_0 = 5;
-    value_92->field_1 = 9;
-    value_92->field_2 = 9;
-    value_92->field_b = 1;
-    value_92->field_c = value_91;
-    value_92->field_10 = (MatchFixture *)-1;
-    s32 value_93 = OCEANIA;
-    Friendly *value_94 = (Friendly *)(this->friendly_schedule + 53);
-    value_94->field_0 = 2;
-    value_94->field_1 = 17;
-    value_94->field_2 = 10;
-    value_94->field_b = 1;
-    value_94->field_c = value_93;
-    value_94->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_95 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
-    Friendly *value_96 = (Friendly *)(this->friendly_schedule + 54);
-    value_96->field_c = OCEANIA;
-    value_96->field_10 = value_95;
-    value_96->field_0 = 6;
-    value_96->field_1 = 10;
-    value_96->field_2 = 11;
-    value_96->field_b = 2;
-    MatchFixture *value_97 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    Friendly *friendly_record_38 = (Friendly *)(friendly_schedule_33 + 220);
+    friendly_record_38->field_0 = 2;
+    friendly_record_38->field_1 = 15;
+    friendly_record_38->field_2 = 10;
+    friendly_record_38->field_b = 3;
+    friendly_record_38->field_10 = south_american_qualifying_12;
+    s32 continent_13 = OCEANIA;
+    Friendly *friendly_record_39 = (Friendly *)(this->friendly_schedule + 45);
+    friendly_record_39->field_0 = 5;
+    friendly_record_39->field_1 = 10;
+    friendly_record_39->field_2 = 9;
+    friendly_record_39->field_b = 0;
+    friendly_record_39->field_c = continent_13;
+    friendly_record_39->field_10 = (MatchFixture *)-1;
+    s32 continent_14 = OCEANIA;
+    Friendly *friendly_record_40 = (Friendly *)(this->friendly_schedule + 46);
+    friendly_record_40->field_0 = 2;
+    friendly_record_40->field_1 = 18;
+    friendly_record_40->field_2 = 10;
+    friendly_record_40->field_b = 0;
+    friendly_record_40->field_c = continent_14;
+    friendly_record_40->field_10 = (MatchFixture *)-1;
+    s32 continent_15 = OCEANIA;
+    Friendly *friendly_record_41 = (Friendly *)(this->friendly_schedule + 47);
+    friendly_record_41->field_0 = 6;
+    friendly_record_41->field_1 = 15;
+    friendly_record_41->field_2 = 11;
+    friendly_record_41->field_b = 0;
+    friendly_record_41->field_c = continent_15;
+    friendly_record_41->field_10 = (MatchFixture *)-1;
+    s32 continent_16 = OCEANIA;
+    Friendly *friendly_record_42 = (Friendly *)(this->friendly_schedule + 48);
+    friendly_record_42->field_0 = 6;
+    friendly_record_42->field_1 = 10;
+    friendly_record_42->field_2 = 0;
+    friendly_record_42->field_b = 1;
+    friendly_record_42->field_c = continent_16;
+    friendly_record_42->field_10 = (MatchFixture *)-1;
+    s32 continent_17 = OCEANIA;
+    Friendly *friendly_record_43 = (Friendly *)(this->friendly_schedule + 49);
+    friendly_record_43->field_0 = 2;
+    friendly_record_43->field_1 = 24;
+    friendly_record_43->field_2 = 2;
+    friendly_record_43->field_b = 1;
+    friendly_record_43->field_c = continent_17;
+    friendly_record_43->field_10 = (MatchFixture *)-1;
+    s32 continent_18 = OCEANIA;
+    Friendly *friendly_record_44 = (Friendly *)(this->friendly_schedule + 50);
+    friendly_record_44->field_0 = 6;
+    friendly_record_44->field_1 = 25;
+    friendly_record_44->field_2 = 6;
+    friendly_record_44->field_b = 1;
+    friendly_record_44->field_c = continent_18;
+    friendly_record_44->field_10 = (MatchFixture *)-1;
+    s32 continent_19 = OCEANIA;
+    Friendly *friendly_record_45 = (Friendly *)(this->friendly_schedule + 51);
+    friendly_record_45->field_0 = 1;
+    friendly_record_45->field_1 = 7;
+    friendly_record_45->field_2 = 8;
+    friendly_record_45->field_b = 1;
+    friendly_record_45->field_c = continent_19;
+    friendly_record_45->field_10 = (MatchFixture *)-1;
+    s32 continent_20 = OCEANIA;
+    Friendly *friendly_record_46 = (Friendly *)(this->friendly_schedule + 52);
+    friendly_record_46->field_0 = 5;
+    friendly_record_46->field_1 = 9;
+    friendly_record_46->field_2 = 9;
+    friendly_record_46->field_b = 1;
+    friendly_record_46->field_c = continent_20;
+    friendly_record_46->field_10 = (MatchFixture *)-1;
+    s32 continent_21 = OCEANIA;
+    Friendly *friendly_record_47 = (Friendly *)(this->friendly_schedule + 53);
+    friendly_record_47->field_0 = 2;
+    friendly_record_47->field_1 = 17;
+    friendly_record_47->field_2 = 10;
+    friendly_record_47->field_b = 1;
+    friendly_record_47->field_c = continent_21;
+    friendly_record_47->field_10 = (MatchFixture *)-1;
+    MatchFixture *oceania_qualifying = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    Friendly *friendly_record_48 = (Friendly *)(this->friendly_schedule + 54);
+    friendly_record_48->field_c = OCEANIA;
+    friendly_record_48->field_10 = oceania_qualifying;
+    friendly_record_48->field_0 = 6;
+    friendly_record_48->field_1 = 10;
+    friendly_record_48->field_2 = 11;
+    friendly_record_48->field_b = 2;
+    MatchFixture *oceania_qualifying_2 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     s32 *friendly_schedule_34 = (s32 *)this->friendly_schedule;
     friendly_schedule_34[278] = OCEANIA;
-    Friendly *value_98 = (Friendly *)(friendly_schedule_34 + 275);
-    value_98->field_0 = 6;
-    value_98->field_1 = 1;
-    value_98->field_2 = 1;
-    value_98->field_b = 3;
-    value_98->field_10 = value_97;
-    MatchFixture *value_99 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    Friendly *friendly_record_49 = (Friendly *)(friendly_schedule_34 + 275);
+    friendly_record_49->field_0 = 6;
+    friendly_record_49->field_1 = 1;
+    friendly_record_49->field_2 = 1;
+    friendly_record_49->field_b = 3;
+    friendly_record_49->field_10 = oceania_qualifying_2;
+    MatchFixture *oceania_qualifying_3 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     s32 *friendly_schedule_35 = (s32 *)this->friendly_schedule;
     friendly_schedule_35[283] = OCEANIA;
-    Friendly *value_100 = (Friendly *)(friendly_schedule_35 + 280);
-    value_100->field_0 = 5;
-    value_100->field_1 = 10;
-    value_100->field_2 = 3;
-    value_100->field_b = 3;
-    value_100->field_10 = value_99;
-    MatchFixture *value_101 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    Friendly *friendly_record_50 = (Friendly *)(friendly_schedule_35 + 280);
+    friendly_record_50->field_0 = 5;
+    friendly_record_50->field_1 = 10;
+    friendly_record_50->field_2 = 3;
+    friendly_record_50->field_b = 3;
+    friendly_record_50->field_10 = oceania_qualifying_3;
+    MatchFixture *oceania_qualifying_4 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     s32 *friendly_schedule_36 = (s32 *)this->friendly_schedule;
     friendly_schedule_36[288] = OCEANIA;
-    Friendly *value_102 = (Friendly *)(friendly_schedule_36 + 285);
-    value_102->field_10 = value_101;
-    value_102->field_0 = 5;
-    value_102->field_1 = 15;
-    value_102->field_2 = 3;
-    value_102->field_b = 3;
-    MatchFixture *value_103 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    Friendly *friendly_record_51 = (Friendly *)(friendly_schedule_36 + 285);
+    friendly_record_51->field_10 = oceania_qualifying_4;
+    friendly_record_51->field_0 = 5;
+    friendly_record_51->field_1 = 15;
+    friendly_record_51->field_2 = 3;
+    friendly_record_51->field_b = 3;
+    MatchFixture *oceania_qualifying_5 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     s32 *friendly_schedule_37 = (s32 *)this->friendly_schedule;
     friendly_schedule_37[293] = OCEANIA;
-    Friendly *value_104 = (Friendly *)(friendly_schedule_37 + 290);
-    value_104->field_0 = 5;
-    value_104->field_1 = 10;
-    value_104->field_2 = 6;
-    value_104->field_b = 3;
-    value_104->field_10 = value_103;
-    MatchFixture *value_105 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    Friendly *friendly_record_52 = (Friendly *)(friendly_schedule_37 + 290);
+    friendly_record_52->field_0 = 5;
+    friendly_record_52->field_1 = 10;
+    friendly_record_52->field_2 = 6;
+    friendly_record_52->field_b = 3;
+    friendly_record_52->field_10 = oceania_qualifying_5;
+    MatchFixture *oceania_qualifying_6 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     s32 *friendly_schedule_38 = (s32 *)this->friendly_schedule;
     friendly_schedule_38[298] = OCEANIA;
-    Friendly *value_106 = (Friendly *)(friendly_schedule_38 + 295);
-    value_106->field_0 = 5;
-    value_106->field_1 = 17;
-    value_106->field_2 = 8;
-    value_106->field_b = 3;
-    value_106->field_10 = value_105;
-    MatchFixture *value_107 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    Friendly *friendly_record_53 = (Friendly *)(friendly_schedule_38 + 295);
+    friendly_record_53->field_0 = 5;
+    friendly_record_53->field_1 = 17;
+    friendly_record_53->field_2 = 8;
+    friendly_record_53->field_b = 3;
+    friendly_record_53->field_10 = oceania_qualifying_6;
+    MatchFixture *oceania_qualifying_7 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     s32 *friendly_schedule_39 = (s32 *)this->friendly_schedule;
     friendly_schedule_39[303] = OCEANIA;
-    Friendly *value_108 = (Friendly *)(friendly_schedule_39 + 300);
-    value_108->field_0 = 5;
-    value_108->field_1 = 29;
-    value_108->field_2 = 9;
-    value_108->field_b = 3;
-    value_108->field_10 = value_107;
-    MatchFixture *value_109 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    Friendly *friendly_record_54 = (Friendly *)(friendly_schedule_39 + 300);
+    friendly_record_54->field_0 = 5;
+    friendly_record_54->field_1 = 29;
+    friendly_record_54->field_2 = 9;
+    friendly_record_54->field_b = 3;
+    friendly_record_54->field_10 = oceania_qualifying_7;
+    MatchFixture *oceania_qualifying_8 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     s32 *friendly_schedule_40 = (s32 *)this->friendly_schedule;
     friendly_schedule_40[308] = OCEANIA;
-    Friendly *value_110 = (Friendly *)(friendly_schedule_40 + 305);
-    value_110->field_10 = value_109;
-    value_110->field_0 = 5;
-    value_110->field_1 = 29;
-    value_110->field_2 = 10;
-    value_110->field_b = 3;
-    s32 value_111 = EUROPE;
-    Friendly *value_112 = (Friendly *)(this->friendly_schedule + 62);
-    value_112->field_0 = 5;
-    value_112->field_1 = 24;
-    value_112->field_2 = 2;
-    value_112->field_b = 0;
-    value_112->field_c = value_111;
-    value_112->field_10 = (MatchFixture *)-1;
-    s32 value_113 = EUROPE;
-    Friendly *value_114 = (Friendly *)(this->friendly_schedule + 63);
-    value_114->field_0 = 2;
-    value_114->field_1 = 25;
-    value_114->field_2 = 3;
-    value_114->field_b = 0;
-    value_114->field_c = value_113;
-    value_114->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_115 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
-    Friendly *value_116 = (Friendly *)(this->friendly_schedule + 64);
-    value_116->field_c = EUROPE;
-    value_116->field_0 = 5;
-    value_116->field_1 = 2;
-    value_116->field_2 = 8;
-    value_116->field_b = 0;
-    value_116->field_10 = value_115;
-    s32 value_117 = EUROPE;
-    Friendly *value_118 = (Friendly *)(this->friendly_schedule + 65);
-    value_118->field_0 = 2;
-    value_118->field_1 = 15;
-    value_118->field_2 = 10;
-    value_118->field_b = 0;
-    value_118->field_c = value_117;
-    value_118->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_119 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
-    Friendly *value_120 = (Friendly *)(this->friendly_schedule + 66);
-    value_120->field_c = EUROPE;
-    value_120->field_0 = 5;
-    value_120->field_1 = 7;
-    value_120->field_2 = 9;
-    value_120->field_b = 0;
-    value_120->field_10 = value_119;
-    s32 value_121 = EUROPE;
-    Friendly *value_122 = (Friendly *)(this->friendly_schedule + 67);
-    value_122->field_0 = 2;
-    value_122->field_1 = 15;
-    value_122->field_2 = 10;
-    value_122->field_b = 1;
-    value_122->field_c = value_121;
-    value_122->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_123 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
-    s32 value_124 = EUROPE;
-    Friendly *value_125 = (Friendly *)(this->friendly_schedule + 68);
-    value_125->field_0 = 5;
-    value_125->field_1 = 24;
-    value_125->field_2 = 2;
-    value_125->field_c = value_124;
-    value_125->field_b = 1;
-    value_125->field_10 = value_123;
-    MatchFixture *value_126 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
-    Friendly *value_127 = (Friendly *)(this->friendly_schedule + 69);
-    value_127->field_c = EUROPE;
-    value_127->field_0 = 2;
-    value_127->field_1 = 25;
-    value_127->field_2 = 3;
-    value_127->field_b = 1;
-    value_127->field_10 = value_126;
-    MatchFixture *value_128 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+    Friendly *friendly_record_55 = (Friendly *)(friendly_schedule_40 + 305);
+    friendly_record_55->field_10 = oceania_qualifying_8;
+    friendly_record_55->field_0 = 5;
+    friendly_record_55->field_1 = 29;
+    friendly_record_55->field_2 = 10;
+    friendly_record_55->field_b = 3;
+    s32 continent_22 = EUROPE;
+    Friendly *friendly_record_56 = (Friendly *)(this->friendly_schedule + 62);
+    friendly_record_56->field_0 = 5;
+    friendly_record_56->field_1 = 24;
+    friendly_record_56->field_2 = 2;
+    friendly_record_56->field_b = 0;
+    friendly_record_56->field_c = continent_22;
+    friendly_record_56->field_10 = (MatchFixture *)-1;
+    s32 continent_23 = EUROPE;
+    Friendly *friendly_record_57 = (Friendly *)(this->friendly_schedule + 63);
+    friendly_record_57->field_0 = 2;
+    friendly_record_57->field_1 = 25;
+    friendly_record_57->field_2 = 3;
+    friendly_record_57->field_b = 0;
+    friendly_record_57->field_c = continent_23;
+    friendly_record_57->field_10 = (MatchFixture *)-1;
+    MatchFixture *european_championship = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+    Friendly *friendly_record_58 = (Friendly *)(this->friendly_schedule + 64);
+    friendly_record_58->field_c = EUROPE;
+    friendly_record_58->field_0 = 5;
+    friendly_record_58->field_1 = 2;
+    friendly_record_58->field_2 = 8;
+    friendly_record_58->field_b = 0;
+    friendly_record_58->field_10 = european_championship;
+    s32 continent_24 = EUROPE;
+    Friendly *friendly_record_59 = (Friendly *)(this->friendly_schedule + 65);
+    friendly_record_59->field_0 = 2;
+    friendly_record_59->field_1 = 15;
+    friendly_record_59->field_2 = 10;
+    friendly_record_59->field_b = 0;
+    friendly_record_59->field_c = continent_24;
+    friendly_record_59->field_10 = (MatchFixture *)-1;
+    MatchFixture *european_championship_2 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+    Friendly *friendly_record_60 = (Friendly *)(this->friendly_schedule + 66);
+    friendly_record_60->field_c = EUROPE;
+    friendly_record_60->field_0 = 5;
+    friendly_record_60->field_1 = 7;
+    friendly_record_60->field_2 = 9;
+    friendly_record_60->field_b = 0;
+    friendly_record_60->field_10 = european_championship_2;
+    s32 continent_25 = EUROPE;
+    Friendly *friendly_record_61 = (Friendly *)(this->friendly_schedule + 67);
+    friendly_record_61->field_0 = 2;
+    friendly_record_61->field_1 = 15;
+    friendly_record_61->field_2 = 10;
+    friendly_record_61->field_b = 1;
+    friendly_record_61->field_c = continent_25;
+    friendly_record_61->field_10 = (MatchFixture *)-1;
+    MatchFixture *european_championship_3 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+    s32 continent_26 = EUROPE;
+    Friendly *friendly_record_62 = (Friendly *)(this->friendly_schedule + 68);
+    friendly_record_62->field_0 = 5;
+    friendly_record_62->field_1 = 24;
+    friendly_record_62->field_2 = 2;
+    friendly_record_62->field_c = continent_26;
+    friendly_record_62->field_b = 1;
+    friendly_record_62->field_10 = european_championship_3;
+    MatchFixture *european_championship_4 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+    Friendly *friendly_record_63 = (Friendly *)(this->friendly_schedule + 69);
+    friendly_record_63->field_c = EUROPE;
+    friendly_record_63->field_0 = 2;
+    friendly_record_63->field_1 = 25;
+    friendly_record_63->field_2 = 3;
+    friendly_record_63->field_b = 1;
+    friendly_record_63->field_10 = european_championship_4;
+    MatchFixture *european_championship_5 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
     s32 *friendly_schedule_41 = (s32 *)this->friendly_schedule;
     friendly_schedule_41[353] = EUROPE;
-    Friendly *value_129 = (Friendly *)(friendly_schedule_41 + 350);
-    value_129->field_0 = 2;
-    value_129->field_1 = 6;
-    value_129->field_2 = 5;
-    value_129->field_b = 1;
-    value_129->field_10 = value_128;
-    MatchFixture *value_130 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+    Friendly *friendly_record_64 = (Friendly *)(friendly_schedule_41 + 350);
+    friendly_record_64->field_0 = 2;
+    friendly_record_64->field_1 = 6;
+    friendly_record_64->field_2 = 5;
+    friendly_record_64->field_b = 1;
+    friendly_record_64->field_10 = european_championship_5;
+    MatchFixture *european_championship_6 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
     s32 *friendly_schedule_42 = (s32 *)this->friendly_schedule;
     friendly_schedule_42[358] = EUROPE;
-    Friendly *value_131 = (Friendly *)(friendly_schedule_42 + 355);
-    value_131->field_0 = 5;
-    value_131->field_1 = 2;
-    value_131->field_2 = 8;
-    value_131->field_b = 1;
-    value_131->field_10 = value_130;
-    MatchFixture *value_132 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+    Friendly *friendly_record_65 = (Friendly *)(friendly_schedule_42 + 355);
+    friendly_record_65->field_0 = 5;
+    friendly_record_65->field_1 = 2;
+    friendly_record_65->field_2 = 8;
+    friendly_record_65->field_b = 1;
+    friendly_record_65->field_10 = european_championship_6;
+    MatchFixture *european_championship_7 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
     s32 *friendly_schedule_43 = (s32 *)this->friendly_schedule;
     friendly_schedule_43[363] = EUROPE;
-    Friendly *value_133 = (Friendly *)(friendly_schedule_43 + 360);
-    value_133->field_0 = 2;
-    value_133->field_1 = 6;
-    value_133->field_2 = 8;
-    value_133->field_b = 1;
-    value_133->field_10 = value_132;
-    s32 value_134 = EUROPE;
-    Friendly *value_135 = (Friendly *)(this->friendly_schedule + 73);
-    value_135->field_0 = 5;
-    value_135->field_1 = 24;
-    value_135->field_2 = 2;
-    value_135->field_b = 2;
-    value_135->field_c = value_134;
-    value_135->field_10 = (MatchFixture *)-1;
-    s32 value_136 = EUROPE;
-    Friendly *value_137 = (Friendly *)(this->friendly_schedule + 74);
-    value_137->field_0 = 2;
-    value_137->field_1 = 25;
-    value_137->field_2 = 3;
-    value_137->field_b = 2;
-    value_137->field_c = value_136;
-    value_137->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_138 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
-    Friendly *value_139 = (Friendly *)(this->friendly_schedule + 75);
-    value_139->field_c = EUROPE;
-    value_139->field_0 = 5;
-    value_139->field_1 = 7;
-    value_139->field_2 = 9;
-    value_139->field_b = 2;
-    value_139->field_10 = value_138;
-    Friendly *value_140 = (Friendly *)(this->friendly_schedule + 76);
-    value_140->field_c = EUROPE;
-    value_140->field_0 = 2;
-    value_140->field_1 = 15;
-    value_140->field_2 = 10;
-    value_140->field_b = 2;
-    value_140->field_10 = (MatchFixture *)-1;
-    s32 value_141 = EUROPE;
-    Friendly *value_142 = (Friendly *)(this->friendly_schedule + 77);
-    value_142->field_0 = 2;
-    value_142->field_1 = 15;
-    value_142->field_2 = 10;
-    value_142->field_b = 3;
-    value_142->field_c = value_141;
-    value_142->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_143 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
-    Friendly *value_144 = (Friendly *)(this->friendly_schedule + 78);
-    value_144->field_c = EUROPE;
-    value_144->field_0 = 5;
-    value_144->field_1 = 7;
-    value_144->field_2 = 9;
-    value_144->field_b = 2;
-    value_144->field_10 = value_143;
-    MatchFixture *value_145 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_66 = (Friendly *)(friendly_schedule_43 + 360);
+    friendly_record_66->field_0 = 2;
+    friendly_record_66->field_1 = 6;
+    friendly_record_66->field_2 = 8;
+    friendly_record_66->field_b = 1;
+    friendly_record_66->field_10 = european_championship_7;
+    s32 continent_27 = EUROPE;
+    Friendly *friendly_record_67 = (Friendly *)(this->friendly_schedule + 73);
+    friendly_record_67->field_0 = 5;
+    friendly_record_67->field_1 = 24;
+    friendly_record_67->field_2 = 2;
+    friendly_record_67->field_b = 2;
+    friendly_record_67->field_c = continent_27;
+    friendly_record_67->field_10 = (MatchFixture *)-1;
+    s32 continent_28 = EUROPE;
+    Friendly *friendly_record_68 = (Friendly *)(this->friendly_schedule + 74);
+    friendly_record_68->field_0 = 2;
+    friendly_record_68->field_1 = 25;
+    friendly_record_68->field_2 = 3;
+    friendly_record_68->field_b = 2;
+    friendly_record_68->field_c = continent_28;
+    friendly_record_68->field_10 = (MatchFixture *)-1;
+    MatchFixture *european_championship_8 = (MatchFixture *)EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+    Friendly *friendly_record_69 = (Friendly *)(this->friendly_schedule + 75);
+    friendly_record_69->field_c = EUROPE;
+    friendly_record_69->field_0 = 5;
+    friendly_record_69->field_1 = 7;
+    friendly_record_69->field_2 = 9;
+    friendly_record_69->field_b = 2;
+    friendly_record_69->field_10 = european_championship_8;
+    Friendly *friendly_record_70 = (Friendly *)(this->friendly_schedule + 76);
+    friendly_record_70->field_c = EUROPE;
+    friendly_record_70->field_0 = 2;
+    friendly_record_70->field_1 = 15;
+    friendly_record_70->field_2 = 10;
+    friendly_record_70->field_b = 2;
+    friendly_record_70->field_10 = (MatchFixture *)-1;
+    s32 continent_29 = EUROPE;
+    Friendly *friendly_record_71 = (Friendly *)(this->friendly_schedule + 77);
+    friendly_record_71->field_0 = 2;
+    friendly_record_71->field_1 = 15;
+    friendly_record_71->field_2 = 10;
+    friendly_record_71->field_b = 3;
+    friendly_record_71->field_c = continent_29;
+    friendly_record_71->field_10 = (MatchFixture *)-1;
+    MatchFixture *european_qualifying = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_72 = (Friendly *)(this->friendly_schedule + 78);
+    friendly_record_72->field_c = EUROPE;
+    friendly_record_72->field_0 = 5;
+    friendly_record_72->field_1 = 7;
+    friendly_record_72->field_2 = 9;
+    friendly_record_72->field_b = 2;
+    friendly_record_72->field_10 = european_qualifying;
+    MatchFixture *european_qualifying_2 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_44 = (s32 *)this->friendly_schedule;
     friendly_schedule_44[398] = EUROPE;
-    Friendly *value_146 = (Friendly *)(friendly_schedule_44 + 395);
-    value_146->field_10 = value_145;
-    value_146->field_0 = 5;
-    value_146->field_1 = 24;
-    value_146->field_2 = 2;
-    value_146->field_b = 3;
-    MatchFixture *value_147 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_73 = (Friendly *)(friendly_schedule_44 + 395);
+    friendly_record_73->field_10 = european_qualifying_2;
+    friendly_record_73->field_0 = 5;
+    friendly_record_73->field_1 = 24;
+    friendly_record_73->field_2 = 2;
+    friendly_record_73->field_b = 3;
+    MatchFixture *european_qualifying_3 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_45 = (s32 *)this->friendly_schedule;
     friendly_schedule_45[403] = EUROPE;
-    Friendly *value_148 = (Friendly *)(friendly_schedule_45 + 400);
-    value_148->field_0 = 2;
-    value_148->field_1 = 25;
-    value_148->field_2 = 3;
-    value_148->field_b = 3;
-    value_148->field_10 = value_147;
-    MatchFixture *value_149 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
+    Friendly *friendly_record_74 = (Friendly *)(friendly_schedule_45 + 400);
+    friendly_record_74->field_0 = 2;
+    friendly_record_74->field_1 = 25;
+    friendly_record_74->field_2 = 3;
+    friendly_record_74->field_b = 3;
+    friendly_record_74->field_10 = european_qualifying_3;
+    MatchFixture *european_qualifying_4 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
     s32 *friendly_schedule_46 = (s32 *)this->friendly_schedule;
     friendly_schedule_46[408] = EUROPE;
-    Friendly *value_150 = (Friendly *)(friendly_schedule_46 + 405);
-    value_150->field_0 = 2;
-    value_150->field_1 = 6;
-    value_150->field_2 = 5;
-    value_150->field_b = 3;
-    value_150->field_10 = value_149;
-    MatchFixture *value_151 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
-    s32 value_152 = EUROPE;
+    Friendly *friendly_record_75 = (Friendly *)(friendly_schedule_46 + 405);
+    friendly_record_75->field_0 = 2;
+    friendly_record_75->field_1 = 6;
+    friendly_record_75->field_2 = 5;
+    friendly_record_75->field_b = 3;
+    friendly_record_75->field_10 = european_qualifying_4;
+    MatchFixture *european_qualifying_5 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
+    s32 continent_30 = EUROPE;
     friendly_schedule_12 = (char *)this->friendly_schedule;
     friendly_schedule_12[1640] = 5;
-    Friendly *value_153 = (Friendly *)(friendly_schedule_12 + 1640);
-    value_153->field_1 = 2;
-    value_153->field_2 = 8;
-    value_153->field_b = 3;
-    value_153->field_c = value_152;
-    value_153->field_10 = value_151;
-    MatchFixture *value_154 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
-    s32 value_155 = EUROPE;
-    Friendly *value_156 = (Friendly *)(this->friendly_schedule + 83);
-    value_156->field_0 = 2;
-    value_156->field_1 = 6;
-    value_156->field_2 = 8;
-    value_156->field_b = 3;
-    value_156->field_c = value_155;
-    value_156->field_10 = value_154;
-    MatchFixture *value_157 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
-    s32 value_158 = EUROPE;
+    Friendly *friendly_record_76 = (Friendly *)(friendly_schedule_12 + 1640);
+    friendly_record_76->field_1 = 2;
+    friendly_record_76->field_2 = 8;
+    friendly_record_76->field_b = 3;
+    friendly_record_76->field_c = continent_30;
+    friendly_record_76->field_10 = european_qualifying_5;
+    MatchFixture *european_qualifying_6 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
+    s32 continent_31 = EUROPE;
+    Friendly *friendly_record_77 = (Friendly *)(this->friendly_schedule + 83);
+    friendly_record_77->field_0 = 2;
+    friendly_record_77->field_1 = 6;
+    friendly_record_77->field_2 = 8;
+    friendly_record_77->field_b = 3;
+    friendly_record_77->field_c = continent_31;
+    friendly_record_77->field_10 = european_qualifying_6;
+    MatchFixture *european_qualifying_7 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
+    s32 continent_32 = EUROPE;
     friendly_schedule_11 = (char *)this->friendly_schedule;
     friendly_schedule_11[1680] = 5;
-    Friendly *value_159 = (Friendly *)(friendly_schedule_11 + 1680);
-    value_159->field_1 = 7;
-    value_159->field_2 = 9;
-    value_159->field_b = 3;
-    value_159->field_c = value_158;
-    value_159->field_10 = value_157;
-    s32 value_160 = NORTH_AMERICA;
-    Friendly *value_161 = (Friendly *)(this->friendly_schedule + 85);
-    value_161->field_0 = 5;
-    value_161->field_1 = 25;
-    value_161->field_2 = 7;
-    value_161->field_b = 0;
-    value_161->field_c = value_160;
-    value_161->field_10 = (MatchFixture *)-1;
-    s32 value_162 = NORTH_AMERICA;
-    Friendly *value_163 = (Friendly *)(this->friendly_schedule + 86);
-    value_163->field_0 = 2;
-    value_163->field_1 = 18;
-    value_163->field_2 = 10;
-    value_163->field_b = 0;
-    value_163->field_c = value_162;
-    value_163->field_10 = (MatchFixture *)-1;
-    s32 value_164 = NORTH_AMERICA;
-    Friendly *value_165 = (Friendly *)(this->friendly_schedule + 87);
-    value_165->field_0 = 6;
-    value_165->field_1 = 15;
-    value_165->field_2 = 11;
-    value_165->field_b = 0;
-    value_165->field_c = value_164;
-    value_165->field_10 = (MatchFixture *)-1;
-    s32 value_166 = NORTH_AMERICA;
-    Friendly *value_167 = (Friendly *)(this->friendly_schedule + 88);
-    value_167->field_0 = 6;
-    value_167->field_1 = 10;
-    value_167->field_2 = 0;
-    value_167->field_b = 1;
-    value_167->field_c = value_166;
-    value_167->field_10 = (MatchFixture *)-1;
-    s32 value_168 = NORTH_AMERICA;
-    Friendly *value_169 = (Friendly *)(this->friendly_schedule + 89);
-    value_169->field_0 = 6;
-    value_169->field_1 = 23;
-    value_169->field_2 = 1;
-    value_169->field_b = 1;
-    value_169->field_c = value_168;
-    value_169->field_10 = (MatchFixture *)-1;
-    s32 value_170 = NORTH_AMERICA;
-    Friendly *value_171 = (Friendly *)(this->friendly_schedule + 90);
-    value_171->field_0 = 2;
-    value_171->field_1 = 24;
-    value_171->field_2 = 2;
-    value_171->field_b = 1;
-    value_171->field_c = value_170;
-    value_171->field_10 = (MatchFixture *)-1;
-    s32 value_172 = NORTH_AMERICA;
-    Friendly *value_173 = (Friendly *)(this->friendly_schedule + 91);
-    value_173->field_0 = 2;
-    value_173->field_1 = 28;
-    value_173->field_2 = 3;
-    value_173->field_b = 1;
-    value_173->field_c = value_172;
-    value_173->field_10 = (MatchFixture *)-1;
-    s32 value_174 = NORTH_AMERICA;
-    Friendly *value_175 = (Friendly *)(this->friendly_schedule + 92);
-    value_175->field_0 = 1;
-    value_175->field_1 = 7;
-    value_175->field_2 = 8;
-    value_175->field_b = 1;
-    value_175->field_c = value_174;
-    value_175->field_10 = (MatchFixture *)-1;
-    s32 value_176 = NORTH_AMERICA;
-    Friendly *value_177 = (Friendly *)(this->friendly_schedule + 93);
-    value_177->field_0 = 5;
-    value_177->field_1 = 9;
-    value_177->field_2 = 9;
-    value_177->field_b = 1;
-    value_177->field_c = value_176;
-    value_177->field_10 = (MatchFixture *)-1;
-    MatchFixture *value_178 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_179 = NORTH_AMERICA;
-    Friendly *value_180 = (Friendly *)(this->friendly_schedule + 94);
-    value_180->field_0 = 5;
-    value_180->field_1 = 25;
-    value_180->field_2 = 6;
-    value_180->field_b = 2;
-    value_180->field_c = value_179;
-    value_180->field_10 = value_178;
-    MatchFixture *value_181 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_182 = NORTH_AMERICA;
+    Friendly *friendly_record_78 = (Friendly *)(friendly_schedule_11 + 1680);
+    friendly_record_78->field_1 = 7;
+    friendly_record_78->field_2 = 9;
+    friendly_record_78->field_b = 3;
+    friendly_record_78->field_c = continent_32;
+    friendly_record_78->field_10 = european_qualifying_7;
+    s32 continent_33 = NORTH_AMERICA;
+    Friendly *friendly_record_79 = (Friendly *)(this->friendly_schedule + 85);
+    friendly_record_79->field_0 = 5;
+    friendly_record_79->field_1 = 25;
+    friendly_record_79->field_2 = 7;
+    friendly_record_79->field_b = 0;
+    friendly_record_79->field_c = continent_33;
+    friendly_record_79->field_10 = (MatchFixture *)-1;
+    s32 continent_34 = NORTH_AMERICA;
+    Friendly *friendly_record_80 = (Friendly *)(this->friendly_schedule + 86);
+    friendly_record_80->field_0 = 2;
+    friendly_record_80->field_1 = 18;
+    friendly_record_80->field_2 = 10;
+    friendly_record_80->field_b = 0;
+    friendly_record_80->field_c = continent_34;
+    friendly_record_80->field_10 = (MatchFixture *)-1;
+    s32 continent_35 = NORTH_AMERICA;
+    Friendly *friendly_record_81 = (Friendly *)(this->friendly_schedule + 87);
+    friendly_record_81->field_0 = 6;
+    friendly_record_81->field_1 = 15;
+    friendly_record_81->field_2 = 11;
+    friendly_record_81->field_b = 0;
+    friendly_record_81->field_c = continent_35;
+    friendly_record_81->field_10 = (MatchFixture *)-1;
+    s32 continent_36 = NORTH_AMERICA;
+    Friendly *friendly_record_82 = (Friendly *)(this->friendly_schedule + 88);
+    friendly_record_82->field_0 = 6;
+    friendly_record_82->field_1 = 10;
+    friendly_record_82->field_2 = 0;
+    friendly_record_82->field_b = 1;
+    friendly_record_82->field_c = continent_36;
+    friendly_record_82->field_10 = (MatchFixture *)-1;
+    s32 continent_37 = NORTH_AMERICA;
+    Friendly *friendly_record_83 = (Friendly *)(this->friendly_schedule + 89);
+    friendly_record_83->field_0 = 6;
+    friendly_record_83->field_1 = 23;
+    friendly_record_83->field_2 = 1;
+    friendly_record_83->field_b = 1;
+    friendly_record_83->field_c = continent_37;
+    friendly_record_83->field_10 = (MatchFixture *)-1;
+    s32 continent_38 = NORTH_AMERICA;
+    Friendly *friendly_record_84 = (Friendly *)(this->friendly_schedule + 90);
+    friendly_record_84->field_0 = 2;
+    friendly_record_84->field_1 = 24;
+    friendly_record_84->field_2 = 2;
+    friendly_record_84->field_b = 1;
+    friendly_record_84->field_c = continent_38;
+    friendly_record_84->field_10 = (MatchFixture *)-1;
+    s32 continent_39 = NORTH_AMERICA;
+    Friendly *friendly_record_85 = (Friendly *)(this->friendly_schedule + 91);
+    friendly_record_85->field_0 = 2;
+    friendly_record_85->field_1 = 28;
+    friendly_record_85->field_2 = 3;
+    friendly_record_85->field_b = 1;
+    friendly_record_85->field_c = continent_39;
+    friendly_record_85->field_10 = (MatchFixture *)-1;
+    s32 continent_40 = NORTH_AMERICA;
+    Friendly *friendly_record_86 = (Friendly *)(this->friendly_schedule + 92);
+    friendly_record_86->field_0 = 1;
+    friendly_record_86->field_1 = 7;
+    friendly_record_86->field_2 = 8;
+    friendly_record_86->field_b = 1;
+    friendly_record_86->field_c = continent_40;
+    friendly_record_86->field_10 = (MatchFixture *)-1;
+    s32 continent_41 = NORTH_AMERICA;
+    Friendly *friendly_record_87 = (Friendly *)(this->friendly_schedule + 93);
+    friendly_record_87->field_0 = 5;
+    friendly_record_87->field_1 = 9;
+    friendly_record_87->field_2 = 9;
+    friendly_record_87->field_b = 1;
+    friendly_record_87->field_c = continent_41;
+    friendly_record_87->field_10 = (MatchFixture *)-1;
+    MatchFixture *concacaf_qualifying = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_42 = NORTH_AMERICA;
+    Friendly *friendly_record_88 = (Friendly *)(this->friendly_schedule + 94);
+    friendly_record_88->field_0 = 5;
+    friendly_record_88->field_1 = 25;
+    friendly_record_88->field_2 = 6;
+    friendly_record_88->field_b = 2;
+    friendly_record_88->field_c = continent_42;
+    friendly_record_88->field_10 = concacaf_qualifying;
+    MatchFixture *concacaf_qualifying_2 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_43 = NORTH_AMERICA;
     friendly_schedule_10 = (char *)this->friendly_schedule;
     friendly_schedule_10[1900] = 5;
-    Friendly *value_183 = (Friendly *)(friendly_schedule_10 + 1900);
-    value_183->field_1 = 25;
-    value_183->field_2 = 7;
-    value_183->field_b = 2;
-    value_183->field_c = value_182;
-    value_183->field_10 = value_181;
-    MatchFixture *value_184 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_185 = NORTH_AMERICA;
+    Friendly *friendly_record_89 = (Friendly *)(friendly_schedule_10 + 1900);
+    friendly_record_89->field_1 = 25;
+    friendly_record_89->field_2 = 7;
+    friendly_record_89->field_b = 2;
+    friendly_record_89->field_c = continent_43;
+    friendly_record_89->field_10 = concacaf_qualifying_2;
+    MatchFixture *concacaf_qualifying_3 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_44 = NORTH_AMERICA;
     friendly_schedule_9 = (char *)this->friendly_schedule;
     friendly_schedule_9[1920] = 6;
-    Friendly *value_186 = (Friendly *)(friendly_schedule_9 + 1920);
-    value_186->field_1 = 17;
-    value_186->field_2 = 10;
-    value_186->field_b = 2;
-    value_186->field_c = value_185;
-    value_186->field_10 = value_184;
-    MatchFixture *value_187 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_188 = NORTH_AMERICA;
+    Friendly *friendly_record_90 = (Friendly *)(friendly_schedule_9 + 1920);
+    friendly_record_90->field_1 = 17;
+    friendly_record_90->field_2 = 10;
+    friendly_record_90->field_b = 2;
+    friendly_record_90->field_c = continent_44;
+    friendly_record_90->field_10 = concacaf_qualifying_3;
+    MatchFixture *concacaf_qualifying_4 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_45 = NORTH_AMERICA;
     friendly_schedule_8 = (char *)this->friendly_schedule;
     friendly_schedule_8[1940] = 6;
-    Friendly *value_189 = (Friendly *)(friendly_schedule_8 + 1940);
-    value_189->field_1 = 26;
-    value_189->field_2 = 0;
-    value_189->field_b = 3;
-    value_189->field_c = value_188;
-    value_189->field_10 = value_187;
-    MatchFixture *value_190 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_191 = NORTH_AMERICA;
+    Friendly *friendly_record_91 = (Friendly *)(friendly_schedule_8 + 1940);
+    friendly_record_91->field_1 = 26;
+    friendly_record_91->field_2 = 0;
+    friendly_record_91->field_b = 3;
+    friendly_record_91->field_c = continent_45;
+    friendly_record_91->field_10 = concacaf_qualifying_4;
+    MatchFixture *concacaf_qualifying_5 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_46 = NORTH_AMERICA;
     friendly_schedule_7 = (char *)this->friendly_schedule;
     friendly_schedule_7[1960] = 6;
-    Friendly *value_192 = (Friendly *)(friendly_schedule_7 + 1960);
-    value_192->field_1 = 23;
-    value_192->field_2 = 1;
-    value_192->field_b = 3;
-    value_192->field_c = value_191;
-    value_192->field_10 = value_190;
-    MatchFixture *value_193 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_194 = NORTH_AMERICA;
+    Friendly *friendly_record_92 = (Friendly *)(friendly_schedule_7 + 1960);
+    friendly_record_92->field_1 = 23;
+    friendly_record_92->field_2 = 1;
+    friendly_record_92->field_b = 3;
+    friendly_record_92->field_c = continent_46;
+    friendly_record_92->field_10 = concacaf_qualifying_5;
+    MatchFixture *concacaf_qualifying_6 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_47 = NORTH_AMERICA;
     friendly_schedule_6 = (char *)this->friendly_schedule;
     friendly_schedule_6[1980] = 6;
-    Friendly *value_195 = (Friendly *)(friendly_schedule_6 + 1980);
-    value_195->field_1 = 2;
-    value_195->field_2 = 2;
-    value_195->field_b = 3;
-    value_195->field_c = value_194;
-    value_195->field_10 = value_193;
-    MatchFixture *value_196 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_197 = NORTH_AMERICA;
+    Friendly *friendly_record_93 = (Friendly *)(friendly_schedule_6 + 1980);
+    friendly_record_93->field_1 = 2;
+    friendly_record_93->field_2 = 2;
+    friendly_record_93->field_b = 3;
+    friendly_record_93->field_c = continent_47;
+    friendly_record_93->field_10 = concacaf_qualifying_6;
+    MatchFixture *concacaf_qualifying_7 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_48 = NORTH_AMERICA;
     friendly_schedule_5 = (char *)this->friendly_schedule;
     friendly_schedule_5[2000] = 5;
-    Friendly *value_198 = (Friendly *)(friendly_schedule_5 + 2000);
-    value_198->field_1 = 15;
-    value_198->field_2 = 2;
-    value_198->field_b = 3;
-    value_198->field_c = value_197;
-    value_198->field_10 = value_196;
-    MatchFixture *value_199 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_200 = NORTH_AMERICA;
+    Friendly *friendly_record_94 = (Friendly *)(friendly_schedule_5 + 2000);
+    friendly_record_94->field_1 = 15;
+    friendly_record_94->field_2 = 2;
+    friendly_record_94->field_b = 3;
+    friendly_record_94->field_c = continent_48;
+    friendly_record_94->field_10 = concacaf_qualifying_7;
+    MatchFixture *concacaf_qualifying_8 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_49 = NORTH_AMERICA;
     friendly_schedule_4 = (char *)this->friendly_schedule;
     friendly_schedule_4[2020] = 6;
-    Friendly *value_201 = (Friendly *)(friendly_schedule_4 + 2020);
-    value_201->field_1 = 20;
-    value_201->field_2 = 3;
-    value_201->field_b = 3;
-    value_201->field_c = value_200;
-    value_201->field_10 = value_199;
-    MatchFixture *value_202 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_203 = NORTH_AMERICA;
+    Friendly *friendly_record_95 = (Friendly *)(friendly_schedule_4 + 2020);
+    friendly_record_95->field_1 = 20;
+    friendly_record_95->field_2 = 3;
+    friendly_record_95->field_b = 3;
+    friendly_record_95->field_c = continent_49;
+    friendly_record_95->field_10 = concacaf_qualifying_8;
+    MatchFixture *concacaf_qualifying_9 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_50 = NORTH_AMERICA;
     friendly_schedule_3 = (char *)this->friendly_schedule;
     friendly_schedule_3[2040] = 6;
-    Friendly *value_204 = (Friendly *)(friendly_schedule_3 + 2040);
-    value_204->field_1 = 29;
-    value_204->field_2 = 5;
-    value_204->field_b = 3;
-    value_204->field_c = value_203;
-    value_204->field_10 = value_202;
-    MatchFixture *value_205 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_206 = NORTH_AMERICA;
+    Friendly *friendly_record_96 = (Friendly *)(friendly_schedule_3 + 2040);
+    friendly_record_96->field_1 = 29;
+    friendly_record_96->field_2 = 5;
+    friendly_record_96->field_b = 3;
+    friendly_record_96->field_c = continent_50;
+    friendly_record_96->field_10 = concacaf_qualifying_9;
+    MatchFixture *concacaf_qualifying_10 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_51 = NORTH_AMERICA;
     friendly_schedule_2 = (char *)this->friendly_schedule;
     friendly_schedule_2[2060] = 2;
-    Friendly *value_207 = (Friendly *)(friendly_schedule_2 + 2060);
-    value_207->field_1 = 9;
-    value_207->field_2 = 8;
-    value_207->field_b = 3;
-    value_207->field_c = value_206;
-    value_207->field_10 = value_205;
-    MatchFixture *value_208 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
-    s32 value_209 = NORTH_AMERICA;
+    Friendly *friendly_record_97 = (Friendly *)(friendly_schedule_2 + 2060);
+    friendly_record_97->field_1 = 9;
+    friendly_record_97->field_2 = 8;
+    friendly_record_97->field_b = 3;
+    friendly_record_97->field_c = continent_51;
+    friendly_record_97->field_10 = concacaf_qualifying_10;
+    MatchFixture *concacaf_qualifying_11 = WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
+    s32 continent_52 = NORTH_AMERICA;
     friendly_schedule = (char *)this->friendly_schedule;
     friendly_schedule[2080] = 2;
-    Friendly *value_210 = (Friendly *)(friendly_schedule + 2080);
-    value_210->field_1 = 1;
-    value_210->field_2 = 9;
-    value_210->field_b = 3;
-    value_210->field_c = value_209;
-    value_210->field_10 = value_208;
+    Friendly *friendly_record_98 = (Friendly *)(friendly_schedule + 2080);
+    friendly_record_98->field_1 = 1;
+    friendly_record_98->field_2 = 9;
+    friendly_record_98->field_b = 3;
+    friendly_record_98->field_c = continent_52;
+    friendly_record_98->field_10 = concacaf_qualifying_11;
     s32 index_1 = 105;
     ((Friendly *)&this->friendly_schedule[index_1++])->set_friendly_slot(6, 16, 10, 3, NORTH_AMERICA, (u32)WORLD_CUP_CONCACAF_QUALIFYING_SECTION);
     ((Friendly *)&this->friendly_schedule[index_1++])->set_friendly_slot(2, 9, 5, 1, ASIA, -1);
@@ -6169,7 +6169,7 @@ void Friendly::update_friendly_schedule_day()
             } while (((u16)day_value - 2) % 4 != 0);
         }
         s32 index_b = self->schedule_count;
-        s32 value_2 = 0;
+        s32 index_b_2 = 0;
         if (index_b > 0) {
             s32 friendly_offset = 0;
             do {
@@ -6180,9 +6180,9 @@ void Friendly::update_friendly_schedule_day()
                 }
                 friendly_entry->friendly_day_offset(days);
                 schedule_total = self->schedule_count;
-                index_b = value_2 + 1;
+                index_b = index_b_2 + 1;
                 friendly_offset += 20;
-                value_2 = index_b;
+                index_b_2 = index_b;
             } while (index_b < schedule_total);
             count = 0;
         }
@@ -6631,7 +6631,7 @@ u32 init_game_objects(char *config_path)
     hall_of_fame = (HallOfFame *)new fn_005ef0b0();
     is_game_running = 1;
     if (command_line_options != 0 && command_line_options[0] != 0) {
-        text = (char *)here::fn_00945a60((u32)command_line_options, (u32)g_009cd238);
+        text = (char *)here::fn_00945a60((u32)command_line_options, (u32)init_game_objects_text_1);
         if (text == 0) {
             is_memory_check_enabled = text;
         }
@@ -6717,7 +6717,7 @@ void run_game_days_until_now()
         fixture_manager->run_fixture_day();
         staff_records->roll_monthly_records((DbFiles *)&game_date);
         for (s32 index_c = 0; index_c < competition_count; index_c++) {
-            League *competition = (League *)*(s32 *)((s32)competition_objects + index_c * 4);
+            s32 competition = *(s32 *)((s32)competition_objects + index_c * 4);
             if (competition != 0) {
                 ((V14_0 *)competition)->call((u32)&game_date, 0);
             }
@@ -6735,7 +6735,7 @@ void run_game_days_until_now()
                 person->year_of_birth = get_age_on_date(person, (u32)&game_date);
             }
             match_weather->update_city_weather();
-            format_text((char *)&text_buffer, (char *)&g_009cd244);
+            format_text((char *)&text_buffer, (char *)&run_game_days_until_now_text_1);
             (&screens)->send_message_packet((char *)&text_buffer, index, day_count, -1);
             index++;
             discipline_manager->update_ruling_bodies(&game_date);
@@ -6743,7 +6743,7 @@ void run_game_days_until_now()
             uefa_seeding_2->update_uefa_seeding(1);
             award_manager->run_daily_updates(&game_date);
             for (s32 index_e = 0; index_e < competition_count; index_e++) {
-                League *competition_b = (League *)*(s32 *)((s32)competition_objects + index_e * 4);
+                s32 competition_b = *(s32 *)((s32)competition_objects + index_e * 4);
                 if (competition_b != 0) {
                     ((V14_0 *)competition_b)->call((u32)&game_date, 1);
                 }

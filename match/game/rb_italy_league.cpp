@@ -10,7 +10,7 @@ void RbItalyLeague::get_italy_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_italy_league_source, 210);
         return;
     }
-    format_text(out, g_00a79a7c);
+    format_text(out, get_italy_league_name_text_1);
 }
 
 // fn_007e0160 exact
@@ -29,11 +29,11 @@ s32 RbItalyLeague::is_italy_league_near_ban(s32 record, s32 out_count, s32 out_e
 }
 
 // fn_007e01b0 exact
-RbArgentina *RbArgentina::construct_japan_cup_rules(League *input)
+RbArgentina *RbArgentina::construct_japan_cup_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ecb4;
+    self->field_0 = construct_japan_cup_rules_text_1;
     self->field_4 = 1;
     self->field_5 = 0x14;
     self->field_6 = 0xa;

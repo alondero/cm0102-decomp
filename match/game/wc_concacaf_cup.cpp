@@ -138,7 +138,7 @@ fn_00914cc0::~fn_00914cc0()
 }
 
 // fn_00914de0 exact
-Row65_46 *WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
+u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     WcConcacafCup *self = this;
     char unused[256];
@@ -224,7 +224,7 @@ Row65_46 *WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_na
         *(s32 *)((s32)first_stage + 300) = 0;
         *(s32 *)((s32)first_stage + 304) = 0;
         *(s32 *)((s32)first_stage + 308) = 0;
-        return (Row65_46 *)first_stage;
+        return (s32)first_stage;
     }
     if (stage < 2) {
         s8 format = self->central_host_count;
@@ -239,23 +239,23 @@ Row65_46 *WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_na
         }
         *(s16 *)out_rounds = rounds;
         *(s16 *)out_name_id = stage != 0 ? 1140 : 1139;
-        Row65_46 *central_groups = (Row65_46 *)allocate((s16)rounds * 65);
+        s32 central_groups = allocate((s16)rounds * 65);
         if (central_groups == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 310);
             return 0;
         }
-        set_round_date((s32)central_groups, 0, 5, 2, 0, 6, 1, self->year, 0);
+        set_round_date(central_groups, 0, 5, 2, 0, 6, 1, self->year, 0);
         set_round_draw(central_groups, 0, 0, -1, -1, -1, 0);
-        set_round_date((s32)central_groups, 1, 19, 2, 0, 6, 1, self->year, 0);
+        set_round_date(central_groups, 1, 19, 2, 0, 6, 1, self->year, 0);
         set_round_draw(central_groups, 1, 0, -1, -1, -1, 0);
         if ((s16)rounds > 2) {
-            set_round_date((s32)central_groups, 2, 2, 3, 0, 6, 1, self->year, 0);
+            set_round_date(central_groups, 2, 2, 3, 0, 6, 1, self->year, 0);
             set_round_draw(central_groups, 2, 0, -1, -1, -1, 0);
-            set_round_date((s32)central_groups, 3, 16, 3, 0, 6, 1, self->year, 0);
+            set_round_date(central_groups, 3, 16, 3, 0, 6, 1, self->year, 0);
             set_round_draw(central_groups, 3, 0, -1, -1, -1, 0);
-            set_round_date((s32)central_groups, 4, 7, 4, 0, 6, 1, self->year, 0);
+            set_round_date(central_groups, 4, 7, 4, 0, 6, 1, self->year, 0);
             set_round_draw(central_groups, 4, 0, -1, -1, -1, 0);
-            set_round_date((s32)central_groups, 5, 19, 4, 0, 6, 1, self->year, 0);
+            set_round_date(central_groups, 5, 19, 4, 0, 6, 1, self->year, 0);
             set_round_draw(central_groups, 5, 0, -1, -1, -1, 0);
         }
         return central_groups;
@@ -290,7 +290,7 @@ Row65_46 *WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_na
         playoff->field_5c = 0;
         playoff->field_60 = 0;
         playoff->field_64 = 0;
-        return (Row65_46 *)playoff;
+        return (s32)playoff;
     }
     if (stage < 6) {
         value = 0;
@@ -299,22 +299,22 @@ Row65_46 *WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_na
         }
         *(s16 *)out_rounds = 6;
         *(s16 *)out_name_id = stage + 1033;
-        Row65_46 *semi_groups = (Row65_46 *)allocate(390);
+        s32 semi_groups = allocate(390);
         if (semi_groups == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 396);
             return 0;
         }
-        set_round_date((s32)semi_groups, 0, 12, 6, 0, 2, 2, self->year, 0);
+        set_round_date(semi_groups, 0, 12, 6, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 0, 0, -1, -1, -1, 0);
-        set_round_date((s32)semi_groups, 1, 26, 6, 0, 2, 2, self->year, 0);
+        set_round_date(semi_groups, 1, 26, 6, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 1, 0, -1, -1, -1, 0);
-        set_round_date((s32)semi_groups, 2, 16, 7, 0, 2, 2, self->year, 0);
+        set_round_date(semi_groups, 2, 16, 7, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 2, 0, -1, -1, -1, 0);
-        set_round_date((s32)semi_groups, 3, 2, 8, 0, 5, 1, self->year, 0);
+        set_round_date(semi_groups, 3, 2, 8, 0, 5, 1, self->year, 0);
         set_round_draw(semi_groups, 3, 0, -1, -1, -1, 0);
-        set_round_date((s32)semi_groups, 4, 11, 9, 0, 2, 2, self->year, 0);
+        set_round_date(semi_groups, 4, 11, 9, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 4, 0, -1, -1, -1, 0);
-        set_round_date((s32)semi_groups, 5, 15, 10, 0, 2, 2, self->year, 0);
+        set_round_date(semi_groups, 5, 15, 10, 0, 2, 2, self->year, 0);
         set_round_draw(semi_groups, 5, 0, -1, -1, -1, 0);
         return semi_groups;
     }
@@ -325,30 +325,30 @@ Row65_46 *WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_na
         }
         *(s16 *)out_rounds = 10;
         *(s16 *)out_name_id = 150;
-        Row65_46 *final_group = (Row65_46 *)allocate(650);
+        s32 final_group = allocate(650);
         if (final_group == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 437);
             return 0;
         }
-        set_round_date((s32)final_group, 0, 2, 2, 1, 6, 1, self->year, 0);
+        set_round_date(final_group, 0, 2, 2, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 0, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 1, 16, 2, 1, 6, 1, self->year, 0);
+        set_round_date(final_group, 1, 16, 2, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 1, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 2, 23, 2, 1, 6, 1, self->year, 0);
+        set_round_date(final_group, 2, 23, 2, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 2, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 3, 20, 3, 1, 6, 1, self->year, 0);
+        set_round_date(final_group, 3, 20, 3, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 3, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 4, 29, 5, 1, 6, 1, self->year, 0);
+        set_round_date(final_group, 4, 29, 5, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 4, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 5, 9, 8, 1, 2, 1, self->year, 0);
+        set_round_date(final_group, 5, 9, 8, 1, 2, 1, self->year, 0);
         set_round_draw(final_group, 5, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 6, 1, 9, 1, 2, 2, self->year, 0);
+        set_round_date(final_group, 6, 1, 9, 1, 2, 2, self->year, 0);
         set_round_draw(final_group, 6, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 7, 2, 10, 1, 6, 1, self->year, 0);
+        set_round_date(final_group, 7, 2, 10, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 7, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 8, 9, 10, 1, 6, 1, self->year, 0);
+        set_round_date(final_group, 8, 9, 10, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 8, 0, -1, -1, -1, 0);
-        set_round_date((s32)final_group, 9, 16, 10, 1, 6, 1, self->year, 0);
+        set_round_date(final_group, 9, 16, 10, 1, 6, 1, self->year, 0);
         set_round_draw(final_group, 9, 0, -1, -1, -1, 0);
         return final_group;
     }
@@ -452,10 +452,10 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
         if (name_id >= 1036 && name_id <= 1038) {
             if ((s8)(s32)outcome == 6) {
                 if (is_history != 0) {
-                    format_text(text_buffer, g_00ad4974, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
                 } else {
                     offset = club_index * 581;
-                    format_text(text_buffer, g_00ad4940, *(s8 *)(offset + (s32)clubs + 82), *(s8 *)(offset + (s32)clubs + 82), &clubs->short_name[offset]);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_2, *(s8 *)(offset + (s32)clubs + 82), *(s8 *)(offset + (s32)clubs + 82), &clubs->short_name[offset]);
                     news->set_text(text_buffer);
                     return (s32)news->add_replacement(&clubs->short_name[offset], 2005, (s32)clubs + offset);
                 }
@@ -468,10 +468,10 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
         } else if (name_id == 150) {
             if ((s8)(s32)outcome == 7) {
                 if (is_history != 0) {
-                    format_text(text_buffer, g_00ad48d4, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
                 } else {
                     club_offset = club_index * 581;
-                    format_text(text_buffer, g_00ad4890, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[FIFA_WORLD_CUP].short_name);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_4, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[FIFA_WORLD_CUP].short_name);
                     news->set_text(text_buffer);
                     news->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
                     return (s32)news->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
@@ -490,7 +490,7 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
         return (s32)news->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
     }
     last_offset = club_index * 581;
-    format_text(text_buffer, g_00ad49e4, *(s8 *)(last_offset + (s32)clubs + 82), *(s8 *)(last_offset + (s32)clubs + 82), &clubs->short_name[last_offset]);
+    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_5, *(s8 *)(last_offset + (s32)clubs + 82), *(s8 *)(last_offset + (s32)clubs + 82), &clubs->short_name[last_offset]);
     news->set_text(text_buffer);
     return (s32)news->add_replacement(&clubs->short_name[last_offset], 2005, (s32)clubs + last_offset);
 }
@@ -801,18 +801,18 @@ void WcConcacafCup::describe_stage(char *out_text, s32 size, s16 name_id, s16 ro
             return;
         }
         if (name_id >= 1139 && name_id <= 1140) {
-            format_text(out_text, g_00ad4a4c);
+            format_text(out_text, wc_concacaf_cup_describe_stage_text_1);
         } else {
             if (round_value == 370) {
-                format_text(out_text, g_009a6d94);
+                format_text(out_text, stage_name_text_137);
                 return;
             }
             if (name_id >= 1036 && name_id <= 1038) {
                 if (outcome == 6) {
-                    format_text(out_text, g_00ad4634, *(s8 *)(record + 55), empty_text);
+                    format_text(out_text, wc_african_cup_describe_stage_text_1, *(s8 *)(record + 55), empty_text);
                     return;
                 }
-                format_text(out_text, g_00ad4a34);
+                format_text(out_text, wc_concacaf_cup_describe_stage_text_2);
                 return;
             }
             if (name_id == 150) {
@@ -820,7 +820,7 @@ void WcConcacafCup::describe_stage(char *out_text, s32 size, s16 name_id, s16 ro
                     format_text(out_text, stage_name_format_7, *(s8 *)(record + 55), empty_text);
                     return;
                 }
-                format_text(out_text, g_00ad4a20);
+                format_text(out_text, wc_concacaf_cup_describe_stage_text_3);
             }
         }
     }

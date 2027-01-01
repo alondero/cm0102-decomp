@@ -299,20 +299,20 @@ u32 T::run_game(s32 instance, u32 previous_instance, s32 command_line, u32 show_
     arguments[0] = 0;
     instance_mutex = (*(s32 (__stdcall **)(s32, s32, s32))g_00967080)(0, 0, (u32)g_009f183c);
     if ((*(s32 (**)())g_009670e8)() == 183) {
-        show_message(g_009f17e8, g_009f17f8, 0);
+        show_message(run_game_text_1, run_game_text_2, 0);
         fn_00945934(-1);
     }
     set_cursor_hiding(1);
     if ((*(s32 (__stdcall **)(s32, s32, s32, s32, s32))g_00967000)(-0x7ffffffe, (u32)g_009f17ac, 0, 0xf003f, (u32)&value) == 0 && (*(s32 (__stdcall **)(s32, s32, s32, s32, s32, s32))g_00967004)(value, (u32)g_009f17a0, 0, (u32)&value_3, (u32)arguments, (u32)&value_2) == 0) {
         if (fn_00953344((u32)arguments) == 0) {
-            print_to_text(text_buffer, g_009f1780, arguments);
+            print_to_text(text_buffer, run_game_text_3, arguments);
         } else {
-            print_to_text(text_buffer, g_009f175c, arguments);
+            print_to_text(text_buffer, run_game_text_4, arguments);
         }
     }
     s32 started = init_game_objects((char *)command_line);
     if (started == 0) {
-        REPORT_ERROR(g_009f1734, 214);
+        REPORT_ERROR(run_game_text_5, 214);
         return -1;
     }
     if (run_startup_sequence() != 0) {
@@ -321,9 +321,9 @@ u32 T::run_game(s32 instance, u32 previous_instance, s32 command_line, u32 show_
         } while (run_startup_sequence() != 0);
     }
     shut_down_game();
-    s32 value_4 = instance_mutex;
-    if (value_4 != 0) {
-        (*(void (__stdcall **)(s32))g_009670ec)(value_4);
+    s32 instance_mutex_2 = instance_mutex;
+    if (instance_mutex_2 != 0) {
+        (*(void (__stdcall **)(s32))g_009670ec)(instance_mutex_2);
         instance_mutex = 0;
     }
     return 0;
@@ -443,8 +443,8 @@ s32 LinkedList::handle_window_message(s32 window, u32 message, u32 word_param, u
                 pressed_hotkey = word_param;
                 return 0;
             case 10:
-                format_text(frame.out_2, g_009f186c);
-                format_text(frame.out, g_009f1864);
+                format_text(frame.out_2, handle_window_message_text_1);
+                format_text(frame.out, handle_window_message_text_2);
                 show_message(frame.out, frame.out_2, 0);
                 return 0;
             case 9:

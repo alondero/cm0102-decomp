@@ -238,14 +238,14 @@ u32 GerLgeCup::select_league_cup_entrants()
     } frame;
     GerLgeCup *self = this;
     s32 value;
-    s32 value_2;
-    s32 value_3;
+    s32 entry_offset;
+    s32 index_2;
     Club *club;
     Club **club_2;
     char *result;
-    s32 value_4;
+    s32 index_3;
     Club *clubs_2;
-    s32 value_5;
+    s32 index_4;
     s32 *pointer;
     Competition *top_division;
     Competition *competitions_2;
@@ -288,7 +288,7 @@ u32 GerLgeCup::select_league_cup_entrants()
         char file_type[256];
         split_path(ger_lge_cup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 285);
-        value_4 = 0;
+        index_3 = 0;
         show_message(error_title, message_text, 0);
         clubs_2 = clubs;
         left_button_down = 0;
@@ -299,21 +299,21 @@ u32 GerLgeCup::select_league_cup_entrants()
                 }
                 nation = clubs_2->nation;
                 if (nation != 0 && nation->id == GERMANY && clubs_2->last_division == top_division && clubs_2->last_position > 6) {
-                    value_5 = 0;
+                    index_4 = 0;
                     pointer = frame.values;
-                    while (value_5 < 6) {
+                    while (index_4 < 6) {
                         if (*pointer == 0) {
-                            frame.values[value_5] = (s32)clubs_2;
+                            frame.values[index_4] = (s32)clubs_2;
                             break;
                         }
-                        value_5++;
+                        index_4++;
                         pointer++;
                     }
                     found_count++;
                 }
-                value_4++;
+                index_3++;
                 clubs_2++;
-            } while (value_4 < club_count);
+            } while (index_3 < club_count);
         }
     }
     result = (char *)allocate_zeroed(self->team_count, 6);
@@ -327,22 +327,22 @@ u32 GerLgeCup::select_league_cup_entrants()
         REPORT_ERROR(ger_lge_cup_source, 326);
         return 0;
     }
-    value_2 = 24;
+    entry_offset = 24;
     do {
-        value_3 = 0;
+        index_2 = 0;
         club_2 = (Club **)frame.values;
-        while (value_3 < 6) {
+        while (index_2 < 6) {
             club = *club_2;
             if (club != 0 && (s32)club != *(s32 *)((s32)self->entry_records + 30)) {
-                *(s32 *)((s32)self->entry_records + value_2) = frame.values[value_3];
-                frame.values[value_3] = 0;
+                *(s32 *)((s32)self->entry_records + entry_offset) = frame.values[index_2];
+                frame.values[index_2] = 0;
                 break;
             }
-            value_3++;
+            index_2++;
             club_2++;
         }
-        value_2 -= 6;
-    } while (value_2 >= 0);
+        entry_offset -= 6;
+    } while (entry_offset >= 0);
     value = 0;
     do {
         *(s8 *)((s32)self->entry_records + value + 4) = 0;

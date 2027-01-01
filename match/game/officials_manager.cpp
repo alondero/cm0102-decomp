@@ -211,7 +211,7 @@ L9_l:;
                     self->officials[i].field_f = 0;
                     self->officials[i].mark_total = 0;
                     self->officials[i].field_8 = 0;
-                    strictness = ((OfficialListEntry *)officials)[i].field_25;
+                    strictness = *(s8 *)(i * 43 + (s32)officials + 37);
                     if (strictness > 18) {
                         self->officials[i].field_e = 1;
                     } else {
@@ -241,7 +241,7 @@ L9_l:;
             self->officials[j].mark_total = 0;
             self->officials[j].field_8 = 0;
             self->officials[j].last_mark = -1;
-            other_strictness = ((OfficialListEntry *)officials)[j].field_25;
+            other_strictness = *(s8 *)(j * 43 + (s32)officials + 37);
             if (other_strictness > 18) {
                 self->officials[j].field_e = 1;
             } else {
@@ -308,7 +308,7 @@ u8 OfficialsManager::load_officials(char *save_file)
     } frame;
     s32 *self = (s32 *)this;
     if (save_file != 0) {
-        frame.part_4 = (s32)open_zip_entry(save_file, g_00a6a260, 0, 22, 4);
+        frame.part_4 = (s32)open_zip_entry(save_file, load_officials_text_1, 0, 22, 4);
         if (frame.part_4 != 0) {
             if (here::fn_00932c30((u32)&frame.part_8, 4, 1, frame.part_4) != 1) {
                 flush_buffered((u32)&frame.part_4);
@@ -324,12 +324,12 @@ u8 OfficialsManager::load_officials(char *save_file)
                         return 0;
                     }
                     s32 buffered = here::fn_00932c30(old_records, 16, frame.part_8, frame.part_4);
-                    s32 value_2 = frame.part_8;
-                    if (buffered != value_2) {
+                    s32 record_count = frame.part_8;
+                    if (buffered != record_count) {
                         flush_buffered((u32)&frame.part_4);
                         return 0;
                     }
-                    s32 memory = allocate(value_2 * 17);
+                    s32 memory = allocate(record_count * 17);
                     *self = memory;
                     if (memory == 0) {
                         flush_buffered((u32)&frame.part_4);
@@ -337,30 +337,30 @@ u8 OfficialsManager::load_officials(char *save_file)
                     }
                     s32 count = 0;
                     if (frame.part_8 > 0) {
-                        s32 value_3 = 0;
+                        s32 record_offset = 0;
                         s32 value_4 = old_records + 10;
                         do {
                             count++;
                             s32 value_5 = value_4 + 16;
-                            *(s32 *)(value_3 + *self) = *(s32 *)(value_4 - 10);
-                            *(s32 *)(value_3 + *self + 4) = *(s32 *)(value_5 - 22);
-                            *(s16 *)(value_3 + *self + 10) = *(s16 *)value_4;
-                            *(s16 *)(value_3 + *self + 12) = *(s16 *)(value_5 - 14);
-                            *(s8 *)(value_3 + *self + 14) = *(s8 *)(value_5 - 12);
-                            *(s8 *)(value_3 + *self + 15) = *(s8 *)(value_5 - 11);
-                            *(s16 *)(value_3 + *self + 8) = *(s16 *)(value_5 - 18);
-                            *(s8 *)(value_3 + *self + 16) = -1;
-                            value_3 += 17;
+                            *(s32 *)(record_offset + *self) = *(s32 *)(value_4 - 10);
+                            *(s32 *)(record_offset + *self + 4) = *(s32 *)(value_5 - 22);
+                            *(s16 *)(record_offset + *self + 10) = *(s16 *)value_4;
+                            *(s16 *)(record_offset + *self + 12) = *(s16 *)(value_5 - 14);
+                            *(s8 *)(record_offset + *self + 14) = *(s8 *)(value_5 - 12);
+                            *(s8 *)(record_offset + *self + 15) = *(s8 *)(value_5 - 11);
+                            *(s16 *)(record_offset + *self + 8) = *(s16 *)(value_5 - 18);
+                            *(s8 *)(record_offset + *self + 16) = -1;
+                            record_offset += 17;
                             value_4 = value_5;
                         } while (count < frame.part_8);
                     }
                     free_memory(old_records);
                 } else {
                     s32 memory_2 = allocate(value * 17);
-                    ZipArchive *value_6 = (ZipArchive *)frame.part_4;
+                    ZipArchive *zip_archive = (ZipArchive *)frame.part_4;
                     s32 count_2 = frame.part_8;
                     *self = memory_2;
-                    s32 buffered_2 = here::fn_00932c30(memory_2, 17, count_2, (s32)value_6);
+                    s32 buffered_2 = here::fn_00932c30(memory_2, 17, count_2, (s32)zip_archive);
                     if (buffered_2 != frame.part_8) {
                         flush_buffered((u32)&frame.part_4);
                         return 0;
@@ -371,10 +371,10 @@ u8 OfficialsManager::load_officials(char *save_file)
                     return 0;
                 }
                 s32 nation_table = allocate(frame.part_c * 258);
-                ZipArchive *value_7 = (ZipArchive *)frame.part_4;
+                ZipArchive *zip_archive_2 = (ZipArchive *)frame.part_4;
                 s32 count_3 = frame.part_c;
                 self[3] = nation_table;
-                s32 buffered_3 = here::fn_00932c30(nation_table, 258, count_3, (s32)value_7);
+                s32 buffered_3 = here::fn_00932c30(nation_table, 258, count_3, (s32)zip_archive_2);
                 if (buffered_3 == frame.part_c) {
                     s32 used_flags = allocate_zeroed(self[1], 1);
                     self[2] = used_flags;
@@ -414,7 +414,7 @@ u8 OfficialsManager::save_officials(char *save_file)
         left_button_down = 0;
         return 0;
     }
-    file = open_zip_entry(save_file, g_00a6a260, 1, 22, 4);
+    file = open_zip_entry(save_file, load_officials_text_1, 1, 22, 4);
     BufferedFile *file_handle = (BufferedFile *)file;
     if (file == 0) {
         {
@@ -553,19 +553,19 @@ void T::prepare_officials()
     repair_official_records();
     here::fn_00945333((s32)officials, official_count, 43, (u32)compare_officials_best_first);
     s32 keep_flags = allocate_zeroed(official_count, 1);
-    OfficialListEntry *value = (OfficialListEntry *)officials;
+    s32 value = (s32)officials;
     s32 kept_count = 0;
-    s32 last_nation = value->nation;
-    s32 value_2 = (s32)&value->nation;
+    s32 last_nation = *(s32 *)(value + 22);
+    s32 value_2 = value + 22;
     s32 nation_total = 0;
     kept_count = 0;
     for (s32 i = 0; i < official_count; i = i + 1, value_2 = value_2 + 43) {
-        s32 value_3 = *(s32 *)value_2;
-        if (value_3 == last_nation) {
-            if (value_3 == 0) {
-                *(s8 *)(i + keep_flags) = value_3;
+        s32 official_nation = *(s32 *)value_2;
+        if (official_nation == last_nation) {
+            if (official_nation == 0) {
+                *(s8 *)(i + keep_flags) = official_nation;
             } else {
-                if (*(s8 *)(value_3 + 284) == 0) {
+                if (*(s8 *)(official_nation + 284) == 0) {
                     if (nation_total > 5) {
                         *(s8 *)(i + keep_flags) = 0;
                         nation_total++;
@@ -582,7 +582,7 @@ void T::prepare_officials()
             }
         } else {
             nation_total = 0;
-            last_nation = value_3;
+            last_nation = official_nation;
         }
     }
     OfficialsManager *kept_records = (OfficialsManager *)allocate_zeroed(kept_count, 43);
@@ -592,7 +592,7 @@ void T::prepare_officials()
         do {
             if (*(s8 *)(count + keep_flags) != 0) {
                 OfficialsManager *value_5 = (OfficialsManager *)((s32)value_4 + 43);
-                ((T *)value_4)->copy_official_record((s32)&((OfficialListEntry *)officials)[count]);
+                ((T *)value_4)->copy_official_record(count * 43 + (s32)officials);
                 value_4 = value_5;
             }
             count++;
@@ -602,9 +602,9 @@ void T::prepare_officials()
     officials = (char *)kept_records;
     s32 value_6 = nation_count * 129;
     official_count = kept_count;
-    Row258 *memory = (Row258 *)allocate(value_6 * 2);
+    s32 memory = allocate(value_6 * 2);
     s32 value_7 = 0;
-    self[3] = (s32)memory;
+    self[3] = memory;
     if (memory == 0) {
         REPORT_ERROR(officials_manager_source, 511);
         shut_down_game();
@@ -614,20 +614,20 @@ void T::prepare_officials()
     s32 nation_index = 0;
     if (nation_count > 0) {
         while (1) {
-            ((Row258 *)self[3])[nation_index].field_10 = value_7;
-            ((Row258 *)self[3])[nation_index].field_4 = value_7;
-            ((Row258 *)self[3])[nation_index].field_8 = 0xf4240;
-            ((Row258 *)self[3])[nation_index].field_c = value_7;
+            *(s16 *)(nation_index * 258 + self[3] + 16) = value_7;
+            *(s32 *)(nation_index * 258 + self[3] + 4) = value_7;
+            *(s32 *)(nation_index * 258 + self[3] + 8) = 0xf4240;
+            *(s32 *)(nation_index * 258 + self[3] + 12) = value_7;
             s32 count_2 = 15;
-            ((Row258 *)self[3])[nation_index].field_0 = nation_index;
-            s32 value_8 = nation_index * 258;
+            *(s32 *)(nation_index * 258 + self[3]) = nation_index;
+            s32 nation_entry_offset = nation_index * 258;
             do {
-                value_8 += 16;
+                nation_entry_offset += 16;
                 count_2--;
-                *(s32 *)(value_8 + self[3] + 2) = 0xf4240;
-                *(s32 *)(value_8 + self[3] + 6) = 0;
-                *(s32 *)(value_8 + self[3] + 10) = 0;
-                *(s32 *)(value_8 + self[3] + 14) = -1;
+                *(s32 *)(nation_entry_offset + self[3] + 2) = 0xf4240;
+                *(s32 *)(nation_entry_offset + self[3] + 6) = 0;
+                *(s32 *)(nation_entry_offset + self[3] + 10) = 0;
+                *(s32 *)(nation_entry_offset + self[3] + 14) = -1;
             } while (count_2 != 0);
             nation_index++;
             if (nation_index >= nation_count) {
@@ -640,51 +640,51 @@ void T::prepare_officials()
         if (*(s32 *)((s32)competition_objects + competition_id * 4) != 0 && has_club_league_table(competition_id) != 0 && ((T *)friendly_manager)->is_friendly_club_valid((s32)&competitions[competition_id]) == 0) {
             Nation *nation = competitions[competition_id].nation;
             if (nation != 0) {
-                Row258 *value_9 = (Row258 *)self[3];
-                s32 value_10 = nation->id * 258;
-                s32 value_11 = *(s16 *)(value_10 + (s32)value_9 + 16) * 16 + value_10;
-                *(s32 *)(value_11 + (s32)value_9 + 30) = competition_id;
-                *(s32 *)(value_11 + self[3] + 26) = ((League *)*(s32 *)((s32)competition_objects + competition_id * 4))->team_count / 2 + 10;
-                Row258 *value_12 = (Row258 *)self[3];
-                s32 value_13 = *(s32 *)(value_11 + (s32)value_12 + 26);
-                if (value_13 > *(s32 *)(value_10 + (s32)value_12 + 12)) {
-                    *(s32 *)(value_10 + (s32)value_12 + 12) = value_13;
+                s32 value_9 = self[3];
+                s32 nation_entry_offset_2 = nation->id * 258;
+                s32 competition_entry_offset = *(s16 *)(nation_entry_offset_2 + value_9 + 16) * 16 + nation_entry_offset_2;
+                *(s32 *)(competition_entry_offset + value_9 + 30) = competition_id;
+                *(s32 *)(competition_entry_offset + self[3] + 26) = *(s16 *)(*(s32 *)((s32)competition_objects + competition_id * 4) + 62) / 2 + 10;
+                s32 value_12 = self[3];
+                s32 value_13 = *(s32 *)(competition_entry_offset + value_12 + 26);
+                if (value_13 > *(s32 *)(nation_entry_offset_2 + value_12 + 12)) {
+                    *(s32 *)(nation_entry_offset_2 + value_12 + 12) = value_13;
                 }
-                *(s16 *)(value_10 + self[3] + 16) += 1;
+                *(s16 *)(nation_entry_offset_2 + self[3] + 16) += 1;
             }
         }
     }
     s32 count_3 = 0;
     if (official_count > 0) {
-        s32 value_14 = (s32)&((OfficialListEntry *)officials)->nation;
+        s32 value_14 = (s32)(officials + 22);
         do {
             s32 value_15 = value_14 + 43;
             count_3++;
-            ((Row258 *)self[3])[*(s32 *)*(s32 *)value_14].field_4 += 1;
+            *(s32 *)(self[3] + *(s32 *)*(s32 *)value_14 * 258 + 4) += 1;
             value_14 = value_15;
         } while (count_3 < official_count);
     }
     for (s32 j = 0; j < nation_count; j++) {
-        Row258 *value_16 = (Row258 *)self[3];
-        s32 *value_17 = (s32 *)&value_16[j];
-        s16 value_18 = value_16[j].field_10;
-        if (value_18 > 0) {
-            value_17[3] = value_18 * value_17[3];
-            Row258 *value_19 = (Row258 *)self[3];
-            s32 value_20 = value_19[j].field_c;
-            s32 value_21 = value_19[j].field_4;
+        s32 value_16 = self[3];
+        s32 *value_17 = (s32 *)(value_16 + j * 258);
+        s16 entry_count = *(s16 *)(value_16 + j * 258 + 16);
+        if (entry_count > 0) {
+            value_17[3] = entry_count * value_17[3];
+            s32 value_19 = self[3];
+            s32 value_20 = *(s32 *)(value_19 + j * 258 + 12);
+            s32 value_21 = *(s32 *)(value_19 + j * 258 + 4);
             if (value_20 > value_21) {
                 ((OfficialsManager *)self)->add_random_officials(value_20 - value_21, &nations[j]);
-                ((Row258 *)self[3])[j].field_4 = ((Row258 *)self[3])[j].field_c;
+                *(s32 *)(self[3] + j * 258 + 4) = *(s32 *)(self[3] + j * 258 + 12);
             }
         } else if (value_17[1] < 5) {
-            Nation *value_22 = nations;
-            if (value_22[j].reputation == 0) {
-                value_22[j].reputation = 1;
+            Nation *nations_2 = nations;
+            if (nations_2[j].reputation == 0) {
+                nations_2[j].reputation = 1;
             }
-            Nation *value_23 = nations;
-            s16 value_24 = value_23[j].reputation;
-            Nation *nation_2 = &value_23[j];
+            Nation *nations_3 = nations;
+            s16 value_24 = nations_3[j].reputation;
+            Nation *nation_2 = &nations_3[j];
             s32 count_4 = value_24;
             if (value_24 >= 5) {
                 count_4 = 5;
@@ -695,7 +695,7 @@ void T::prepare_officials()
             if (value_25 >= 5) {
                 value_26 = 5;
             }
-            ((Row258 *)self[3])[j].field_4 = value_26;
+            *(s32 *)(self[3] + j * 258 + 4) = value_26;
         }
     }
     s32 value_27 = 0;
@@ -703,42 +703,42 @@ void T::prepare_officials()
         value_27 += 43;
         *(s32 *)(value_27 + (s32)officials - 43) = k;
     }
-    OfficialListEntry *value_28 = (OfficialListEntry *)officials;
-    for (s32 m = 0; m < official_count; m = m + 1, value_28 = value_28 + 1) {
-        Row258 *value_29 = (Row258 *)self[3];
-        s32 value_30 = (s32)&value_29[*(s32 *)value_28->nation];
-        s32 value_31 = value_30 + 8;
-        Row43_70 *value_32 = value_28->field_0;
-        if ((s32)value_32 < *(s32 *)(value_30 + 8)) {
-            *(s32 *)value_31 = (s32)value_32;
+    s32 officials_3 = (s32)officials;
+    for (s32 m = 0; m < official_count; m = m + 1, officials_3 = officials_3 + 43) {
+        s32 value_29 = self[3];
+        s32 nation_entry = *(s32 *)*(s32 *)(officials_3 + 22) * 258 + value_29;
+        s32 value_31 = nation_entry + 8;
+        s32 value_32 = *(s32 *)officials_3;
+        if (value_32 < *(s32 *)(nation_entry + 8)) {
+            *(s32 *)value_31 = value_32;
         }
     }
     for (s32 n = 0; n < nation_count; n++) {
-        Row258 *value_33 = (Row258 *)self[3];
-        s32 value_34 = (s32)&value_33[n];
-        s16 value_35 = value_33[n].field_10;
-        if (value_35 != 0) {
-            here::fn_00945333(value_34 + 18, value_35, 16, (u32)compare_competition_entries);
-            Row258 *value_36 = (Row258 *)self[3];
+        s32 value_33 = self[3];
+        s32 value_34 = value_33 + n * 258;
+        s16 entry_count_2 = *(s16 *)(value_33 + n * 258 + 16);
+        if (entry_count_2 != 0) {
+            here::fn_00945333(value_34 + 18, entry_count_2, 16, (u32)compare_competition_entries);
+            s32 value_36 = self[3];
             s32 count_5 = 0;
-            s32 value_37 = value_36[n].field_10;
-            s32 value_38 = (s32)&value_36[n];
-            if (value_37 > 0) {
-                s32 value_39 = n * 258;
+            s32 entry_count_3 = *(s16 *)(value_36 + n * 258 + 16);
+            s32 value_38 = value_36 + n * 258;
+            if (entry_count_3 > 0) {
+                s32 nation_entry_offset_3 = n * 258;
                 do {
-                    *(s32 *)(self[3] + value_39 + 22) = *(s32 *)(value_38 + 4) / value_37;
-                    *(s32 *)(self[3] + value_39 + 18) = ((Row258 *)self[3])[n].field_4 * count_5++ / ((Row258 *)self[3])[n].field_10 + ((Row258 *)self[3])[n].field_8;
-                    Row258 *value_40 = (Row258 *)self[3];
-                    value_39 += 16;
-                    value_37 = value_40[n].field_10;
-                    value_38 = (s32)&value_40[n];
-                } while (count_5 < value_37);
+                    *(s32 *)(self[3] + nation_entry_offset_3 + 22) = *(s32 *)(value_38 + 4) / entry_count_3;
+                    *(s32 *)(self[3] + nation_entry_offset_3 + 18) = *(s32 *)(self[3] + n * 258 + 4) * count_5++ / *(s16 *)(self[3] + n * 258 + 16) + *(s32 *)(self[3] + n * 258 + 8);
+                    s32 value_40 = self[3];
+                    nation_entry_offset_3 += 16;
+                    entry_count_3 = *(s16 *)(value_40 + n * 258 + 16);
+                    value_38 = value_40 + n * 258;
+                } while (count_5 < entry_count_3);
             }
         }
     }
-    s32 value_41 = official_count;
-    self[1] = value_41;
-    s32 result = allocate_zeroed(value_41, 1);
+    s32 official_count_2 = official_count;
+    self[1] = official_count_2;
+    s32 result = allocate_zeroed(official_count_2, 1);
     self[2] = result;
     if (result == 0) {
         REPORT_ERROR(officials_manager_source, 733);
@@ -794,7 +794,7 @@ void T::add_random_officials(s32 count, s32 nation)
 {
     u8 whole_frame[512];
     if (nation == 0 || ((Nation *)nation)->continent != 0) {
-        OfficialListEntry *records = (OfficialListEntry *)fn_00945667((s32)officials, official_count * 43 + count * 43);
+        s32 records = fn_00945667((s32)officials, official_count * 43 + count * 43);
         officials = (char *)records;
         if (records == 0) {
             REPORT_ERROR(officials_manager_source, 834);
@@ -802,34 +802,34 @@ void T::add_random_officials(s32 count, s32 nation)
             do_nothing_finland_awards();
             fn_00945934(-1);
         }
-        s32 new_records = (s32)&records[official_count];
+        s32 new_records = records + official_count * 43;
         if (count > 0) {
             s32 value = new_records + 8;
             s32 count_2 = count;
             do {
                 *(s32 *)(value - 4) = (s32)random_first_name((Nation *)nation);
-                ((Block33 *)value)->field_0 = random_second_name((Nation *)nation);
-                ((Block33 *)value)->field_e = (Nation *)nation;
-                ((Block33 *)value)->field_1a = (s8)(random_below(80) + 1);
-                ((Block33 *)value)->field_16 = (s8)(random_below(80) + 40);
-                ((Block33 *)value)->field_18 = (s8)(random_below(80) + 40);
-                ((Block33 *)value)->field_1c = random_below(10) + 5;
-                ((Block33 *)value)->field_1d = random_below(10) + 5;
-                ((Block33 *)value)->field_1e = random_below(10) + 5;
-                ((Block33 *)value)->field_1f = random_below(10) + 7;
-                ((Block33 *)value)->field_20 = random_below(10) + 7;
-                ((Block33 *)value)->field_21 = random_below(10) + 7;
-                ((Block33 *)value)->field_22 = random_below(10) + 7;
-                ((Block33 *)value)->field_12 = 0;
-                ((Block33 *)value)->field_6 = random_below(10) + 1960;
-                ((Block33 *)value)->field_4 = random_below(300) + 1;
+                *(s32 *)value = (s32)random_second_name((Nation *)nation);
+                *(s32 *)(value + 14) = nation;
+                *(s16 *)(value + 26) = (s8)(random_below(80) + 1);
+                *(s16 *)(value + 22) = (s8)(random_below(80) + 40);
+                *(s16 *)(value + 24) = (s8)(random_below(80) + 40);
+                *(s8 *)(value + 28) = random_below(10) + 5;
+                *(s8 *)(value + 29) = random_below(10) + 5;
+                *(s8 *)(value + 30) = random_below(10) + 5;
+                *(s8 *)(value + 31) = random_below(10) + 7;
+                *(s8 *)(value + 32) = random_below(10) + 7;
+                *(s8 *)(value + 33) = random_below(10) + 7;
+                *(s8 *)(value + 34) = random_below(10) + 7;
+                *(s32 *)(value + 18) = 0;
+                *(s16 *)(value + 6) = random_below(10) + 1960;
+                *(s16 *)(value + 4) = random_below(300) + 1;
                 value += 43;
                 count_2--;
             } while (count_2 != 0);
-            records = (OfficialListEntry *)officials;
+            records = (s32)officials;
         }
         s32 new_total = official_count += count;
-        here::fn_00945333((s32)records, new_total, 43, (u32)compare_officials_by_nation);
+        here::fn_00945333(records, new_total, 43, (u32)compare_officials_by_nation);
     }
 }
 
@@ -851,7 +851,7 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
     double number;
     s32 *nation_block;
     s32 nation_count_2;
-    s32 result_2;
+    s32 random_nation_index;
     char *nation_officials;
     s32 home_block;
     s32 home_nation;
@@ -880,8 +880,8 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
     s32 found;
     s32 count;
     s32 disliked_club_2;
-    s32 value_3;
-    League *competition_object;
+    s32 competition_type;
+    s32 competition_object;
     Club *competition;
     found = 0;
     if (fixture->fixture_type == -2) {
@@ -893,10 +893,10 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
             nation_id = ((Nation *)*(s32 *)((s32)((Preferences *)fixture)->favourite_staff[0] + 83))->id;
         } else {
             disliked_club = (Block150 *)((Preferences *)fixture)->disliked_clubs[1];
-            competition_object = (League *)*(s32 *)((s32)competition_objects + disliked_club->field_0 * 4);
+            competition_object = *(s32 *)((s32)competition_objects + disliked_club->field_0 * 4);
             if (competition_object != 0) {
-                value_3 = competition_object->field_42;
-                switch (value_3) {
+                competition_type = *(s8 *)(competition_object + 66);
+                switch (competition_type) {
                 default:
                     nation_5 = disliked_club->nation;
                     if (nation_5 != 0) {
@@ -948,9 +948,9 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
                     } else {
                         continent_id = random_below(continent_count);
                     }
-                    result_2 = random_below(nation_count);
+                    random_nation_index = random_below(nation_count);
                     nation_9 = nations;
-                    nation_count_2 = result_2;
+                    nation_count_2 = random_nation_index;
                     do {
                         nation_8 = &nation_9[nation_count_2];
                         continent_4 = nation_8->continent;
@@ -968,8 +968,8 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
                         if (nation_count_2 >= nation_count) {
                             nation_count_2 = 0;
                         }
-                    } while (nation_count_2 != result_2);
-                    nation_count_2 = result_2;
+                    } while (nation_count_2 != random_nation_index);
+                    nation_count_2 = random_nation_index;
                 go_on_2:;
                     nation_officials = (char *)this->nation_officials;
                     nation_block = (s32 *)(nation_count_2 * 258 + (s32)nation_officials);
@@ -1067,7 +1067,7 @@ void repair_official_records()
     s16 value_18;
     s16 value_19;
     s16 age_field;
-    s32 result_3;
+    s32 nation_index;
     s32 value_20;
     s32 value_21;
     records = officials;
@@ -1076,15 +1076,15 @@ void repair_official_records()
         if (official->nation == 0) {
             value_20 = official->field_4;
             if (*(s32 *)(value_20 + 55) >= 0) {
-                result_3 = *(s32 *)(value_20 + 55);
-                official->nation = (s32)&nations[result_3];
+                nation_index = *(s32 *)(value_20 + 55);
+                official->nation = (s32)&nations[nation_index];
             } else {
                 value_21 = official->field_8;
                 if (*(s32 *)(value_21 + 55) >= 0) {
                     official->nation = (s32)&nations[*(s32 *)(value_21 + 55)];
                 } else {
-                    result_3 = random_below(nation_count);
-                    official->nation = (s32)&nations[result_3];
+                    nation_index = random_below(nation_count);
+                    official->nation = (s32)&nations[nation_index];
                 }
             }
         }
@@ -1244,15 +1244,15 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
     s8 found;
     s32 count;
     s32 competition_id;
-    s8 value_5;
-    League *competition_object;
+    s8 competition_type;
+    s32 competition_object;
     found = 0;
     if (competition != 0) {
         competition_id = competition->id;
-        competition_object = (League *)*(s32 *)((s32)competition_objects + competition_id * 4);
+        competition_object = *(s32 *)((s32)competition_objects + competition_id * 4);
         if (competition_object != 0) {
-            value_5 = competition_object->field_42;
-            if (value_5 != 4 && value_5 != 2 && has_club_league_table(competition_id) != 0) {
+            competition_type = *(s8 *)(competition_object + 66);
+            if (competition_type != 4 && competition_type != 2 && has_club_league_table(competition_id) != 0) {
                 nation = competition->nation;
                 if (nation != 0) {
                     nation_id = nation->id;
@@ -1382,15 +1382,15 @@ u16 OfficialsManager::copy_competition_officials(Competition *competition, s32 o
     s8 found;
     s32 count;
     s32 competition_id;
-    s8 value_7;
-    League *competition_object;
+    s8 competition_type;
+    s32 competition_object;
     found = 0;
     if (competition != 0) {
         competition_id = competition->id;
-        competition_object = (League *)*(s32 *)((s32)competition_objects + competition_id * 4);
+        competition_object = *(s32 *)((s32)competition_objects + competition_id * 4);
         if (competition_object != 0) {
-            value_7 = competition_object->field_42;
-            if (value_7 != 4 && value_7 != 2 && has_club_league_table(competition_id) != 0) {
+            competition_type = *(s8 *)(competition_object + 66);
+            if (competition_type != 4 && competition_type != 2 && has_club_league_table(competition_id) != 0) {
                 nation_2 = competition->nation;
                 if (nation_2 != 0) {
                     nation_id = nation_2->id;

@@ -122,7 +122,7 @@ TeamAward *TeamAward::construct_team_award_2(s32 first_value, s32 second_value, 
     self->field_25 = extra_flag;
     self->substitute_count = 3;
     self->field_25c = formation;
-    self->field_0 = g_009703f0;
+    self->field_0 = construct_team_award_2_text_1;
     self->field_4 = 0;
     self->field_254 = (Club *)-1;
     self->field_258 = (Club *)-1;
@@ -159,7 +159,7 @@ TeamAward *TeamAward::delete_team_award(u32 flags)
 void TeamAward::destroy_team_award()
 {
     u32 *dst = (u32 *)this;
-    *dst = (u32)g_009703f0;
+    *dst = (u32)construct_team_award_2_text_1;
     ((AwardManager2 *)dst)->reset_vtable();
 }
 
@@ -172,7 +172,7 @@ u32 TeamAward::load_from_file(char *file)
             {
                 char file_name[256];
                 split_path(team_award_source, 0, 0, file_name, file_type);
-                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 105, g_00a8c844);
+                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 105, team_award_load_from_file_text_1);
             }
         }
     } else {
@@ -182,7 +182,7 @@ u32 TeamAward::load_from_file(char *file)
                 {
                     char file_type_2[256];
                     split_path(team_award_source, 0, 0, file_name_2, file_type_2);
-                    print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 112, g_00a8c80c);
+                    print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 112, team_award_load_from_file_text_2);
                 }
             }
         } else {
@@ -192,7 +192,7 @@ u32 TeamAward::load_from_file(char *file)
                     {
                         char file_type_3[256];
                         split_path(team_award_source, 0, 0, file_name_3, file_type_3);
-                        print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 119, g_00a8c7d8);
+                        print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 119, team_award_load_from_file_text_3);
                     }
                 }
             } else {
@@ -202,7 +202,7 @@ u32 TeamAward::load_from_file(char *file)
                         {
                             char file_type_4[256];
                             split_path(team_award_source, 0, 0, file_name_4, file_type_4);
-                            print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_4, 126, g_00a8c798);
+                            print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_4, 126, team_award_load_from_file_text_4);
                         }
                     }
                 } else {
@@ -212,7 +212,7 @@ u32 TeamAward::load_from_file(char *file)
                             {
                                 char file_type_5[256];
                                 split_path(team_award_source, 0, 0, file_name_5, file_type_5);
-                                print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 133, g_00a8c758);
+                                print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 133, team_award_load_from_file_text_5);
                             }
                         }
                     } else {

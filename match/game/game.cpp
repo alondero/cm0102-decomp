@@ -160,7 +160,7 @@ void drift_ai_squad_players()
     s32 result;
     s8 score;
     s8 roll;
-    s32 result_2;
+    s32 random_roll;
     s8 wage_value;
     Club *player_contract;
     s32 leader_total;
@@ -214,8 +214,8 @@ void drift_ai_squad_players()
                         roll = random_below(weighted_total * 2 / (player->player->leadership + leader_total));
                         score = roll + random_below(wage_value / 12);
                         if (score < 0) {
-                            result_2 = random_below(score);
-                            if (result_2 < random_below(-5)) {
+                            random_roll = random_below(score);
+                            if (random_roll < random_below(-5)) {
                                 adjust_player_morale(player, -1, 1);
                             }
                         } else if (score > 0) {
@@ -4700,29 +4700,29 @@ void update_match_attendance(ScheduledMatch *fixture)
     ClubForm *value;
     s32 attendance;
     s32 attendance_2;
-    s16 value_2;
-    s32 value_3;
+    s16 reputation_3;
+    s32 min_attendance_address;
     s32 attendance_3;
     double number;
-    s32 value_4;
-    s16 value_5;
+    s32 max_attendance_address;
+    s16 reputation_7;
     u8 value_6;
     double number_2;
     s32 value_7;
     s16 value_8;
-    s32 value_9;
-    s16 value_10;
+    s32 reputation_8;
+    s16 reputation_2;
     s32 attendance_4;
-    s32 value_11;
-    s32 value_12;
+    s32 min_attendance_address_2;
+    s32 club_attendance;
     s32 limit;
     s32 value_13;
     s16 value_14;
     s32 *pointer;
-    s32 value_15;
+    s32 away_club_2;
     char *text;
     s32 attendance_5;
-    s32 value_16;
+    s32 min_attendance_address_3;
     s16 value_17;
     u8 value_18;
     double number_3;
@@ -4732,51 +4732,51 @@ void update_match_attendance(ScheduledMatch *fixture)
     s32 value_21;
     s16 value_22;
     u8 value_23;
-    s32 value_24;
+    s32 reputation_4;
     s32 value_25;
-    s32 result_2;
+    s32 random_roll;
     s8 value_26;
     double number_4;
     s16 value_27;
     s32 value_28;
-    s32 value_29;
+    s32 home_club_2;
     s32 attendance_6;
-    s32 value_30;
+    s32 max_attendance_address_2;
     s32 limit_2;
     s16 value_31;
     double number_5;
     s16 value_32;
     u8 value_33;
-    s32 value_34;
+    s32 reputation_5;
     s16 value_35;
-    s32 value_36;
+    s32 reputation_6;
     CompStats *comp_stats;
-    s32 value_38;
-    Competition *value_40;
+    s32 nation_id;
+    Competition *fixture_club;
     text = (char *)competition_objects;
-    value_29 = (s32)fixture->home_club;
-    if (value_29 != -1) {
-        value_28 = ((s32 *)text)[value_29];
+    home_club_2 = (s32)fixture->home_club;
+    if (home_club_2 != -1) {
+        value_28 = ((s32 *)text)[home_club_2];
     } else {
         value_28 = 0;
     }
-    value_15 = (s32)fixture->away_club;
-    if (value_15 != -1) {
-        pointer = (s32 *)((s32 *)text)[value_15];
+    away_club_2 = (s32)fixture->away_club;
+    if (away_club_2 != -1) {
+        pointer = (s32 *)((s32 *)text)[away_club_2];
     } else {
         pointer = 0;
     }
-    value_40 = fixture->field_4;
+    fixture_club = fixture->field_4;
     comp_stats = fixture->field_8;
-    if (value_40 != 0 && value_40->nation != 0) {
-        value_38 = value_40->nation->id;
-        if (value_38 == WALES || value_38 == REPUBLIC_OF_IRELAND || value_38 == NORTHERN_IRELAND || value_38 == AUSTRALIA) {
+    if (fixture_club != 0 && fixture_club->nation != 0) {
+        nation_id = fixture_club->nation->id;
+        if (nation_id == WALES || nation_id == REPUBLIC_OF_IRELAND || nation_id == NORTHERN_IRELAND || nation_id == AUSTRALIA) {
             *(s32 *)&out_count[12] = -0x66666666;
             *(s32 *)&out_count[16] = 0x3fb99999;
-        } else if (value_38 == DENMARK || value_38 == FINLAND || value_38 == NORWAY || value_38 == SWEDEN || value_38 == UNITED_STATES) {
+        } else if (nation_id == DENMARK || nation_id == FINLAND || nation_id == NORWAY || nation_id == SWEDEN || nation_id == UNITED_STATES) {
             *(s32 *)&out_count[12] = 0;
             *(s32 *)&out_count[16] = 0x3fd00000;
-        } else if (value_38 == SCOTLAND) {
+        } else if (nation_id == SCOTLAND) {
             *(s32 *)&out_count[12] = 0;
             *(s32 *)&out_count[16] = 0x3fe00000;
         } else {
@@ -4797,11 +4797,11 @@ void update_match_attendance(ScheduledMatch *fixture)
                 if (value_35 < 0) {
                     value_35 = 0;
                 }
-                value_36 = fixture->field_4->reputation;
+                reputation_6 = fixture->field_4->reputation;
                 if (club->owns_stadium != 0) {
-                    number_5 = (double)(value_36 * 200 + value_35 * 200);
+                    number_5 = (double)(reputation_6 * 200 + value_35 * 200);
                 } else {
-                    number_5 = (double)(value_36 * 100 + value_35 * 100);
+                    number_5 = (double)(reputation_6 * 100 + value_35 * 100);
                 }
             } else {
                 if (((V98_0 *)fixture)->call() == 0) {
@@ -4811,12 +4811,12 @@ void update_match_attendance(ScheduledMatch *fixture)
                         if (value_32 < 0) {
                             value_32 = 0;
                         }
-                        value_34 = fixture->field_4->reputation;
+                        reputation_5 = fixture->field_4->reputation;
                         if (club->owns_stadium != 0) {
-                            number_5 = (double)(value_34 * 125 + value_32 * 125);
+                            number_5 = (double)(reputation_5 * 125 + value_32 * 125);
                             goto go_on_5;
                         }
-                        number_5 = (double)(value_34 * 65 + value_32 * 65);
+                        number_5 = (double)(reputation_5 * 65 + value_32 * 65);
                         goto go_on_5;
                     }
                 }
@@ -4849,9 +4849,9 @@ void update_match_attendance(ScheduledMatch *fixture)
                                 goto go_on_6;
                             }
                         }
-                        value_30 = (s32)&club->max_attendance;
+                        max_attendance_address_2 = (s32)&club->max_attendance;
                         club->attendance = attendance_6;
-                        if (attendance_6 > *(s32 *)value_30) {
+                        if (attendance_6 > *(s32 *)max_attendance_address_2) {
                             club->max_attendance = attendance_6;
                         }
                         goto go_on_6;
@@ -4865,16 +4865,16 @@ void update_match_attendance(ScheduledMatch *fixture)
                         value_22 = value->field_72 - value_23;
                         if (value_22 > 0) {
                             value_21 = value_22;
-                            value_24 = fixture->field_4->reputation;
+                            reputation_4 = fixture->field_4->reputation;
                             if (club->owns_stadium != 0) {
-                                *(s32 *)&out_count[8] = value_24 * value_21 * 75;
-                                result_2 = random_below((s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]));
+                                *(s32 *)&out_count[8] = reputation_4 * value_21 * 75;
+                                random_roll = random_below((s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]));
                                 *(s32 *)&out_count[8] = fixture->field_4->reputation * value_21 * 75;
                                 value_25 = *(s32 *)&out_count[8];
-                                *(s32 *)&out_count[8] = result_2;
+                                *(s32 *)&out_count[8] = random_roll;
                                 club->attendance += *(s32 *)&out_count[8] + (s32)((double)value_25 * *(double *)&out_count[12]);
                             } else {
-                                *(s32 *)&out_count[8] = value_24 * value_21 * 25;
+                                *(s32 *)&out_count[8] = reputation_4 * value_21 * 25;
                                 result = random_below((s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]));
                                 *(s32 *)&out_count[8] = fixture->field_4->reputation * value_21 * 10;
                                 value_20 = *(s32 *)&out_count[8];
@@ -4916,15 +4916,15 @@ void update_match_attendance(ScheduledMatch *fixture)
                         if (pointer[8] == -1) {
                             limit = limit * 2 - random_below(750) - 250;
                         }
-                        value_12 = club->attendance += random_below(limit) + limit;
+                        club_attendance = club->attendance += random_below(limit) + limit;
                         value_14 = *(s16 *)(pointer[1] + 105);
                         if (value_14 > 7) {
                             *(s32 *)&out_count[8] = value_14 * 3000;
                             attendance_5 = (s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]);
-                            if (value_12 > attendance_5) {
-                                value_16 = (s32)&club->min_attendance;
+                            if (club_attendance > attendance_5) {
+                                min_attendance_address_3 = (s32)&club->min_attendance;
                                 club->attendance = attendance_5;
-                                if (attendance_5 < *(s32 *)value_16) {
+                                if (attendance_5 < *(s32 *)min_attendance_address_3) {
                                     club->min_attendance = attendance_5;
                                 }
                                 goto go_on_6;
@@ -4932,10 +4932,10 @@ void update_match_attendance(ScheduledMatch *fixture)
                         } else {
                             *(s32 *)&out_count[8] = value_14 * 2000;
                             attendance_4 = (s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]);
-                            if (value_12 > attendance_4) {
-                                value_11 = (s32)&club->min_attendance;
+                            if (club_attendance > attendance_4) {
+                                min_attendance_address_2 = (s32)&club->min_attendance;
                                 club->attendance = attendance_4;
-                                if (attendance_4 < *(s32 *)value_11) {
+                                if (attendance_4 < *(s32 *)min_attendance_address_2) {
                                     club->min_attendance = attendance_4;
                                 }
                                 goto go_on_6;
@@ -4947,20 +4947,20 @@ void update_match_attendance(ScheduledMatch *fixture)
                 }
                 value_8 = value->field_72 - value->field_73 + 1;
                 if (value_8 <= 0) {
-                    value_10 = fixture->field_4->reputation;
-                    if (club->reputation <= (s16)(value_10 * 500)) {
-                        *(s32 *)&out_count[8] = value_10 * value_8 * 5;
+                    reputation_2 = fixture->field_4->reputation;
+                    if (club->reputation <= (s16)(reputation_2 * 500)) {
+                        *(s32 *)&out_count[8] = reputation_2 * value_8 * 5;
                         number_2 = (double)*(s32 *)&out_count[8];
                         goto go_on_3;
                     }
                 }
-                value_9 = fixture->field_4->reputation;
+                reputation_8 = fixture->field_4->reputation;
                 value_7 = value_8;
                 if (club->owns_stadium != 0) {
-                    *(s32 *)&out_count[8] = value_9 * value_7 * 10;
+                    *(s32 *)&out_count[8] = reputation_8 * value_7 * 10;
                     number_2 = (double)*(s32 *)&out_count[8];
                 } else {
-                    *(s32 *)&out_count[8] = value_9 * value_7 * 5;
+                    *(s32 *)&out_count[8] = reputation_8 * value_7 * 5;
                     number_2 = (double)*(s32 *)&out_count[8];
                 }
             go_on_3:;
@@ -4970,16 +4970,16 @@ void update_match_attendance(ScheduledMatch *fixture)
                     *(s32 *)&out_count[8] = value->field_6 / value_6 + club->attendance * 4;
                     club->attendance = (s32)((double)*(s32 *)&out_count[8] * 0.2);
                 }
-                value_5 = fixture->field_4->reputation;
-                if (value_5 < 5) {
-                    *(s32 *)&out_count[8] = value_5 * 250;
+                reputation_7 = fixture->field_4->reputation;
+                if (reputation_7 < 5) {
+                    *(s32 *)&out_count[8] = reputation_7 * 250;
                     attendance_3 = (s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]);
                     if (club->attendance < attendance_3) {
                     } else {
                         goto go_on_4;
                     }
                 } else {
-                    *(s32 *)&out_count[8] = value_5 * 750 - 3000;
+                    *(s32 *)&out_count[8] = reputation_7 * 750 - 3000;
                     number = (double)*(s32 *)&out_count[8] * *(double *)&out_count[12];
                     if (club->attendance < (s32)number + 1000) {
                         attendance_3 = (s32)(number + 1000.0);
@@ -4987,24 +4987,24 @@ void update_match_attendance(ScheduledMatch *fixture)
                         goto go_on_4;
                     }
                 }
-                value_4 = (s32)&club->max_attendance;
+                max_attendance_address = (s32)&club->max_attendance;
                 club->attendance = attendance_3;
-                if (attendance_3 > *(s32 *)value_4) {
+                if (attendance_3 > *(s32 *)max_attendance_address) {
                     club->max_attendance = attendance_3;
                 }
             go_on_4:;
-                value_2 = fixture->field_4->reputation;
-                if (value_2 > 12) {
-                    attendance_2 = value_2 * 0x1388;
-                } else if (value_2 > 7) {
-                    attendance_2 = value_2 * 3000;
+                reputation_3 = fixture->field_4->reputation;
+                if (reputation_3 > 12) {
+                    attendance_2 = reputation_3 * 0x1388;
+                } else if (reputation_3 > 7) {
+                    attendance_2 = reputation_3 * 3000;
                 } else {
-                    attendance_2 = value_2 * 2000;
+                    attendance_2 = reputation_3 * 2000;
                 }
                 if (club->attendance > attendance_2) {
-                    value_3 = (s32)&club->min_attendance;
+                    min_attendance_address = (s32)&club->min_attendance;
                     club->attendance = attendance_2;
-                    if (attendance_2 < *(s32 *)value_3) {
+                    if (attendance_2 < *(s32 *)min_attendance_address) {
                         club->min_attendance = attendance_2;
                     }
                 }

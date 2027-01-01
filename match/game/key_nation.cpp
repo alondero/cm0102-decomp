@@ -100,13 +100,13 @@ u32 set_up_nation_seasons()
     g_00b63e29.copy_date((Date *)(u32)&Date(20, 4, o_frame_370__own, -1));
     g_00b63e07 = 1;
     g_00b63e05 = *(s16 *)(u32)&Date(21, 5, 2001, -1);
-    s32 value_2 = EUROPE * 33;
+    s32 continent_offset = EUROPE * 33;
     *(s32 *)g_00b63e38 = 0;
     g_00b63e40 = (u32)create_european_club_comps;
-    s32 value_3 = (s32)continents + value_2 * 6;
+    s32 continent_3 = (s32)continents + continent_offset * 6;
     s16 o_frame_378__own = game_year;
     s32 o_frame_378__own_2 = o_frame_378__own;
-    g_00b63e3c = value_3;
+    g_00b63e3c = continent_3;
     g_00b63e62.copy_date((Date *)(u32)&Date(23, 5, o_frame_378__own_2, -1));
     s16 o_frame_380__own = game_year;
     g_00b63e71.copy_date((Date *)(u32)&Date(20, 4, o_frame_380__own, -1));
@@ -124,16 +124,16 @@ u32 set_up_nation_seasons()
     g_00b63eb9.copy_date((Date *)(u32)&Date(1, 6, o_frame_390__own, -1));
     g_00b63e97 = 1;
     g_00b63e95 = *(s16 *)(u32)&Date(21, 1, 2001, -1);
-    s32 value_4 = CONCACAF_CHAMPIONS_CUP;
+    s32 competition_id = CONCACAF_CHAMPIONS_CUP;
     g_00b63ec8 = 0;
-    s32 value_5 = value_4 * 3;
+    s32 value_5 = competition_id * 3;
     g_00b63ed0 = (u32)create_south_american_club_comps;
-    s32 value_6 = SOUTH_AMERICA * 33;
-    g_00b63e9e = value_5 * 36 + (s32)competitions - value_4;
-    s32 value_7 = (s32)continents + value_6 * 6;
+    s32 continent_offset_2 = SOUTH_AMERICA * 33;
+    g_00b63e9e = value_5 * 36 + (s32)competitions - competition_id;
+    s32 continent_4 = (s32)continents + continent_offset_2 * 6;
     s16 o_frame_398__own = game_year;
     s32 o_frame_398__own_2 = o_frame_398__own;
-    g_00b63ecc = value_7;
+    g_00b63ecc = continent_4;
     g_00b63ef2.copy_date((Date *)(u32)&Date(1, 6, o_frame_398__own_2, -1));
     s16 o_frame_3a0__own = game_year;
     g_00b63f01.copy_date((Date *)(u32)&Date(1, 6, o_frame_3a0__own, -1));
@@ -150,13 +150,13 @@ u32 set_up_nation_seasons()
     g_00b63f49.copy_date((Date *)(u32)&Date(1, 6, o_frame_3b0__own, -1));
     g_00b63f27 = 1;
     g_00b63f25 = *(s16 *)(u32)&Date(21, 1, 2001, -1);
-    s32 value_9 = OCEANIA * 33;
+    s32 continent_offset_3 = OCEANIA * 33;
     g_00b63f58 = 0;
     g_00b63f60 = (u32)create_oceanian_club_comps;
-    s32 value_10 = (s32)continents + value_9 * 6;
+    s32 continent_2 = (s32)continents + continent_offset_3 * 6;
     s16 o_frame_3b8__own = game_year;
     s32 o_frame_3b8__own_2 = o_frame_3b8__own;
-    g_00b63f5c = value_10;
+    g_00b63f5c = continent_2;
     g_00b63f82.copy_date((Date *)(u32)&Date(1, 6, o_frame_3b8__own_2, -1));
     s16 o_frame_3c0__own = game_year;
     g_00b63f91.copy_date((Date *)(u32)&Date(1, 6, o_frame_3c0__own, -1));
@@ -207,15 +207,15 @@ u32 set_up_nation_seasons()
     g_00b640b1.copy_date((Date *)(u32)&Date(14, 11, (s16)(o_frame_400__own + 1), -1));
     g_00b6408f = 0;
     g_00b6408d = *(s16 *)(u32)&Date(1, 0, 2001, -1);
-    s32 value_12 = CROATIA;
-    s32 value_13 = value_12 * 9;
+    s32 nation_id = CROATIA;
+    s32 value_13 = nation_id * 9;
     g_00b64096 = &competitions[BRAZILIAN_CUP];
-    s32 value_14 = value_13 * 16 + value_12;
+    s32 nation_offset = value_13 * 16 + nation_id;
     g_00b640c4 = 0;
-    s32 value_15 = (s32)nations + value_14 * 2;
+    s32 nation_15 = (s32)nations + nation_offset * 2;
     s16 o_frame_408__own = game_year;
     s32 o_frame_408__own_2 = o_frame_408__own;
-    g_00b640c0 = value_15;
+    g_00b640c0 = nation_15;
     g_00b640c8 = (u32)create_croatian_comps;
     g_00b640ea.copy_date((Date *)(u32)&Date(24, 6, o_frame_408__own_2, 5));
     s16 o_frame_410__own = game_year;
@@ -234,68 +234,68 @@ u32 set_up_nation_seasons()
     g_00b64141.copy_date((Date *)(u32)&Date(14, 5, o_frame_420__own, -1));
     g_00b6411f = 1;
     g_00b6411d = *(s16 *)(u32)&Date(20, 5, 2001, -1);
-    s32 value_16 = DANISH_CUP;
+    s32 competition_id_2 = DANISH_CUP;
     g_00b64154 = 0;
-    s32 value_17 = value_16 * 3;
+    s32 value_17 = competition_id_2 * 3;
     g_00b64158 = (u32)create_english_comps;
-    s32 value_18 = ENGLAND;
-    s32 value_19 = value_18 * 9;
-    g_00b64126 = value_17 * 36 + (s32)competitions - value_16;
-    s32 value_20 = (s32)nations + value_19 * 32 + value_18 * 2;
+    s32 nation_id_2 = ENGLAND;
+    s32 value_19 = nation_id_2 * 9;
+    g_00b64126 = value_17 * 36 + (s32)competitions - competition_id_2;
+    s32 nation_16 = (s32)nations + value_19 * 32 + nation_id_2 * 2;
     s16 o_frame_428__own = game_year;
     s32 o_frame_428__own_2 = o_frame_428__own;
-    g_00b64150 = value_20;
+    g_00b64150 = nation_16;
     g_00b6417a.copy_date((Date *)(u32)&Date(10, 7, o_frame_428__own_2, 5));
     s16 o_frame_430__own = game_year;
     g_00b64189.copy_date((Date *)(u32)&Date(31, 4, o_frame_430__own, -1));
     g_00b64167 = 1;
     Date o_frame_1f0(20, 5, 2001, -1);
-    s32 value_21 = (u32)&o_frame_1f0;
+    s32 o_frame_1f0_2 = (u32)&o_frame_1f0;
     competitions_3 = competitions;
-    g_00b64165 = *(s16 *)value_21;
-    s32 value_22 = ENGLISH_FA_CUP;
+    g_00b64165 = *(s16 *)o_frame_1f0_2;
+    s32 competition_id_3 = ENGLISH_FA_CUP;
     g_00b6419c = 0;
-    s32 value_23 = value_22 * 3;
+    s32 value_23 = competition_id_3 * 3;
     g_00b641a0 = (u32)create_finnish_comps;
-    g_00b6416e = value_23 * 36 + (s32)competitions_3 - value_22;
-    s32 value_24 = FINLAND;
-    s32 value_25 = value_24 * 9;
+    g_00b6416e = value_23 * 36 + (s32)competitions_3 - competition_id_3;
+    s32 nation_id_3 = FINLAND;
+    s32 value_25 = nation_id_3 * 9;
     g_00b64172 = &competitions_3[ENGLISH_LEAGUE_CUP];
-    s32 value_26 = (s32)nations + value_25 * 32 + value_24 * 2;
+    s32 nation_17 = (s32)nations + value_25 * 32 + nation_id_3 * 2;
     s16 o_frame_438__own = game_year;
     s16 value_27 = o_frame_438__own + 1;
-    g_00b64198 = value_26;
+    g_00b64198 = nation_17;
     g_00b641c2.copy_date((Date *)(u32)&Date(29, 3, value_27, 5));
     s16 o_frame_440__own = game_year;
     g_00b641d1.copy_date((Date *)(u32)&Date(12, 10, (s16)(o_frame_440__own + 1), -1));
     g_00b641af = 0;
     g_00b641ad = *(s16 *)(u32)&Date(27, 11, 2001, -1);
-    s32 value_28 = FRANCE;
+    s32 nation_id_4 = FRANCE;
     g_00b641b6 = &competitions[FINNISH_CUP];
-    s32 value_29 = value_28 * 9;
+    s32 value_29 = nation_id_4 * 9;
     g_00b641ba = 0;
-    s32 value_30 = value_29 * 16 + value_28;
+    s32 nation_offset_2 = value_29 * 16 + nation_id_4;
     g_00b641e4 = 0;
     g_00b641e8 = (u32)create_french_comps;
-    s32 value_31 = (s32)nations + value_30 * 2;
+    s32 nation_18 = (s32)nations + nation_offset_2 * 2;
     s16 o_frame_448__own = game_year;
     s32 o_frame_448__own_2 = o_frame_448__own;
-    g_00b641e0 = value_31;
+    g_00b641e0 = nation_18;
     g_00b6420a.copy_date((Date *)(u32)&Date(9, 7, o_frame_448__own_2, 5));
     s16 o_frame_450__own = game_year;
     g_00b64219.copy_date((Date *)(u32)&Date(24, 4, o_frame_450__own, -1));
     g_00b641f7 = 1;
     Date o_frame_1c0(20, 5, 2001, -1);
-    s32 value_32 = (u32)&o_frame_1c0;
+    s32 o_frame_1c0_2 = (u32)&o_frame_1c0;
     competitions_2 = competitions;
-    g_00b641f5 = *(s16 *)value_32;
+    g_00b641f5 = *(s16 *)o_frame_1c0_2;
     g_00b6422c = 0;
     g_00b64230 = (u32)create_german_comps;
     g_00b641fe = &competitions_2[FRENCH_CUP];
-    s32 value_33 = GERMANY;
-    s32 value_34 = value_33 * 9;
+    s32 nation_id_5 = GERMANY;
+    s32 value_34 = nation_id_5 * 9;
     g_00b64202 = &competitions_2[FRENCH_LEAGUE_CUP];
-    g_00b64228 = (s32)nations + value_34 * 32 + value_33 * 2;
+    g_00b64228 = (s32)nations + value_34 * 32 + nation_id_5 * 2;
     s16 o_frame_458__own = game_year;
     g_00b64252.copy_date((Date *)(u32)&Date(29, 6, o_frame_458__own, 5));
     s16 o_frame_460__own = game_year;
@@ -314,17 +314,17 @@ u32 set_up_nation_seasons()
     g_00b642a9.copy_date((Date *)(u32)&Date(21, 4, o_frame_470__own, -1));
     g_00b64287 = 1;
     g_00b64285 = *(s16 *)(u32)&Date(20, 5, 2001, -1);
-    s32 value_35 = GREEK_CUP;
+    s32 competition_id_4 = GREEK_CUP;
     g_00b642bc = 0;
-    s32 value_36 = value_35 * 3;
+    s32 value_36 = competition_id_4 * 3;
     g_00b642c0 = (u32)create_croatian_comps_3;
-    s32 value_37 = HOLLAND;
-    s32 value_38 = value_37 * 9;
-    g_00b6428e = value_36 * 36 + (s32)competitions - value_35;
-    s32 value_39 = (s32)nations + value_38 * 32 + value_37 * 2;
+    s32 nation_id_6 = HOLLAND;
+    s32 value_38 = nation_id_6 * 9;
+    g_00b6428e = value_36 * 36 + (s32)competitions - competition_id_4;
+    s32 nation_19 = (s32)nations + value_38 * 32 + nation_id_6 * 2;
     s16 o_frame_478__own = game_year;
     s32 o_frame_478__own_2 = o_frame_478__own;
-    g_00b642b8 = value_39;
+    g_00b642b8 = nation_19;
     g_00b642e2.copy_date((Date *)(u32)&Date(16, 7, o_frame_478__own_2, 5));
     s16 o_frame_480__own = game_year;
     g_00b642f1.copy_date((Date *)(u32)&Date(7, 5, o_frame_480__own, -1));
@@ -344,13 +344,13 @@ u32 set_up_nation_seasons()
     g_00b64315 = *(s16 *)(u32)&Date(20, 5, 2001, -1);
     g_00b6434c = 0;
     g_00b64350 = (u32)create_italian_comps;
-    s32 value_40 = ITALY;
-    s32 value_41 = value_40 * 9;
+    s32 nation_id_7 = ITALY;
+    s32 value_41 = nation_id_7 * 9;
     g_00b6431e = &competitions[IRISH_SENIOR_CHALLENGE_CUP];
-    s32 value_42 = (s32)nations + value_41 * 32 + value_40 * 2;
+    s32 nation_20 = (s32)nations + value_41 * 32 + nation_id_7 * 2;
     s16 o_frame_498__own = game_year;
     s32 o_frame_498__own_2 = o_frame_498__own;
-    g_00b64348 = value_42;
+    g_00b64348 = nation_20;
     g_00b64372.copy_date((Date *)(u32)&Date(25, 7, o_frame_498__own_2, 6));
     s16 o_frame_4a0__own = game_year;
     g_00b64381.copy_date((Date *)(u32)&Date(8, 5, o_frame_4a0__own, -1));
@@ -368,26 +368,26 @@ u32 set_up_nation_seasons()
     g_00b643c9.copy_date((Date *)(u32)&Date(28, 10, o_frame_4b0__own, -1));
     g_00b643a7 = 0;
     g_00b643a5 = *(s16 *)(u32)&Date(25, 0, 2001, -1);
-    s32 value_44 = NORTHERN_IRELAND;
+    s32 nation_id_8 = NORTHERN_IRELAND;
     g_00b643dc = 0;
-    s32 value_45 = value_44 * 9;
+    s32 value_45 = nation_id_8 * 9;
     g_00b643e0 = (u32)create_northern_irish_comps;
-    s32 value_46 = (s32)nations + value_45 * 32 + value_44 * 2;
+    s32 nation_21 = (s32)nations + value_45 * 32 + nation_id_8 * 2;
     s16 o_frame_4b8__own = game_year;
     s32 o_frame_4b8__own_2 = o_frame_4b8__own;
-    g_00b643d8 = value_46;
+    g_00b643d8 = nation_21;
     g_00b64402.copy_date((Date *)(u32)&Date(12, 7, o_frame_4b8__own_2, 5));
     s16 o_frame_4c0__own = game_year;
     g_00b64411.copy_date((Date *)(u32)&Date(8, 4, o_frame_4c0__own, -1));
     g_00b643ef = 1;
     g_00b643ed = *(s16 *)(u32)&Date(20, 5, 2001, -1);
     g_00b643f6 = &competitions[NORTHERN_IRISH_CUP];
-    s32 value_47 = NORWAY * 145;
+    s32 nation_offset_3 = NORWAY * 145;
     g_00b64424 = 0;
-    s32 value_48 = (s32)nations + value_47 * 2;
+    s32 nation_22 = (s32)nations + nation_offset_3 * 2;
     s16 o_frame_4c8__own = game_year;
     s16 value_49 = o_frame_4c8__own + 1;
-    g_00b64420 = value_48;
+    g_00b64420 = nation_22;
     g_00b64428 = (u32)create_finnish_comps_setup;
     g_00b6444a.copy_date((Date *)(u32)&Date(12, 3, value_49, 6));
     s16 o_frame_4d0__own = game_year;
@@ -406,17 +406,17 @@ u32 set_up_nation_seasons()
     g_00b644a1.copy_date((Date *)(u32)&Date(5, 5, o_frame_4e0__own, -1));
     g_00b6447f = 1;
     g_00b6447d = *(s16 *)(u32)&Date(20, 5, 2001, -1);
-    s32 value_50 = POLISH_FA_CUP;
+    s32 competition_id_5 = POLISH_FA_CUP;
     g_00b644b4 = 0;
-    s32 value_51 = value_50 * 3;
+    s32 value_51 = competition_id_5 * 3;
     g_00b644b8 = (u32)create_portuguese_comps;
-    s32 value_52 = PORTUGAL;
-    s32 value_53 = value_52 * 9;
-    g_00b64486 = value_51 * 36 + (s32)competitions - value_50;
-    s32 value_54 = (s32)nations + value_53 * 32 + value_52 * 2;
+    s32 nation_id_9 = PORTUGAL;
+    s32 value_53 = nation_id_9 * 9;
+    g_00b64486 = value_51 * 36 + (s32)competitions - competition_id_5;
+    s32 nation_23 = (s32)nations + value_53 * 32 + nation_id_9 * 2;
     s16 o_frame_4e8__own = game_year;
     s32 o_frame_4e8__own_2 = o_frame_4e8__own;
-    g_00b644b0 = value_54;
+    g_00b644b0 = nation_23;
     g_00b644da.copy_date((Date *)(u32)&Date(25, 7, o_frame_4e8__own_2, 6));
     s16 o_frame_4f0__own = game_year;
     g_00b644e9.copy_date((Date *)(u32)&Date(8, 5, o_frame_4f0__own, -1));
@@ -435,13 +435,13 @@ u32 set_up_nation_seasons()
     g_00b6450f = 0;
     g_00b6450d = *(s16 *)(u32)&Date(27, 11, 2001, -1);
     g_00b64516 = &competitions[RUSSIAN_CUP];
-    s32 value_56 = SCOTLAND * 145;
+    s32 nation_offset_4 = SCOTLAND * 145;
     g_00b64544 = 0;
     g_00b64548 = (u32)create_scottish_comps;
-    s32 value_57 = (s32)nations + value_56 * 2;
+    s32 nation_24 = (s32)nations + nation_offset_4 * 2;
     s16 o_frame_508__own = game_year;
     s32 o_frame_508__own_2 = o_frame_508__own;
-    g_00b64540 = value_57;
+    g_00b64540 = nation_24;
     g_00b6456a.copy_date((Date *)(u32)&Date(2, 7, o_frame_508__own_2, 5));
     s16 o_frame_510__own = game_year;
     g_00b64579.copy_date((Date *)(u32)&Date(24, 4, o_frame_510__own, -1));
@@ -459,17 +459,17 @@ u32 set_up_nation_seasons()
     g_00b645c1.copy_date((Date *)(u32)&Date(25, 10, (s16)(o_frame_520__own + 1), -1));
     g_00b6459f = 0;
     g_00b6459d = *(s16 *)(u32)&Date(20, 0, 2001, -1);
-    s32 value_59 = SOUTH_KOREA_FA_CUP;
+    s32 competition_id_6 = SOUTH_KOREA_FA_CUP;
     g_00b645d4 = 0;
-    s32 value_60 = value_59 * 3;
+    s32 value_60 = competition_id_6 * 3;
     g_00b645d8 = (u32)create_spanish_comps;
-    s32 value_61 = SPAIN;
-    s32 value_62 = value_61 * 9;
-    g_00b645a6 = value_60 * 36 + (s32)competitions - value_59;
-    s32 value_63 = (s32)nations + value_62 * 32 + value_61 * 2;
+    s32 nation_id_10 = SPAIN;
+    s32 value_62 = nation_id_10 * 9;
+    g_00b645a6 = value_60 * 36 + (s32)competitions - competition_id_6;
+    s32 nation_25 = (s32)nations + value_62 * 32 + nation_id_10 * 2;
     s16 o_frame_528__own = game_year;
     s32 o_frame_528__own_2 = o_frame_528__own;
-    g_00b645d0 = value_63;
+    g_00b645d0 = nation_25;
     g_00b645fa.copy_date((Date *)(u32)&Date(1, 8, o_frame_528__own_2, 6));
     s16 o_frame_530__own = game_year;
     g_00b64609.copy_date((Date *)(u32)&Date(14, 5, o_frame_530__own, -1));
@@ -511,14 +511,14 @@ u32 set_up_nation_seasons()
     g_00b646e1.copy_date((Date *)(u32)&Date(6, 0, (s16)(o_frame_560__own + 1), -1));
     g_00b646bf = 0;
     g_00b646bd = *(s16 *)(u32)&Date(20, 1, 2001, -1);
-    s32 value_66 = WALES;
+    s32 nation_id_11 = WALES;
     g_00b646f4 = 0;
-    s32 value_67 = value_66 * 9;
+    s32 value_67 = nation_id_11 * 9;
     g_00b646f8 = (u32)create_welsh_comps;
-    s32 value_68 = (s32)nations + value_67 * 32 + value_66 * 2;
+    s32 nation_26 = (s32)nations + value_67 * 32 + nation_id_11 * 2;
     s16 o_frame_568__own = game_year;
     s32 o_frame_568__own_2 = o_frame_568__own;
-    g_00b646f0 = value_68;
+    g_00b646f0 = nation_26;
     g_00b6471a.copy_date((Date *)(u32)&Date(19, 7, o_frame_568__own_2, 5));
     s16 o_frame_0__own = game_year;
     g_00b64729.copy_date((Date *)(u32)&Date(6, 4, o_frame_0__own, -1));
@@ -670,12 +670,12 @@ u8 get_club_nation_slot(Club *club)
     }
     if (is_human_club(club) == 0) {
         nation = club->nation;
-        s8 result_2 = 0;
-        while (result_2 < 35) {
-            if (nation != 0 && *(s32 *)((u32)nation_slot_continents + result_2 * 72) == (s32)nation->continent) {
-                return result_2;
+        s8 index = 0;
+        while (index < 35) {
+            if (nation != 0 && *(s32 *)((u32)nation_slot_continents + index * 72) == (s32)nation->continent) {
+                return index;
             }
-            result_2++;
+            index++;
         }
         return 3;
     }
@@ -710,18 +710,18 @@ s8 get_competition_nation_slot(Competition *competition)
     if (is_group_one_competition((u32 *)competition) != 0) {
         return 1;
     }
-    s32 value_2 = competition->id;
-    if (value_2 != WORLD_CLUB_CUP && value_2 != FIFA_CLUB_WORLD_CHAMPIONSHIP) {
-        s8 result_2 = 0;
-        while (result_2 < 35) {
-            s32 slot_offset = result_2 * 72;
+    s32 competition_id_2 = competition->id;
+    if (competition_id_2 != WORLD_CLUB_CUP && competition_id_2 != FIFA_CLUB_WORLD_CHAMPIONSHIP) {
+        s8 index = 0;
+        while (index < 35) {
+            s32 slot_offset = index * 72;
             if (*(s32 *)((u32)nation_season_table + slot_offset) == 0) {
                 continent = competition->continent;
                 if (continent != 0 && (s32)continent == *(s32 *)((u32)nation_slot_continents + slot_offset)) {
-                    return result_2;
+                    return index;
                 }
             }
-            result_2++;
+            index++;
         }
         return 3;
     }
@@ -796,7 +796,7 @@ u32 format_club_season(u16 year, s32 club, s32 out, s32 size)
                     year--;
                 }
             }
-            print_to_text((char *)out, g_009eb024, year, (year + 1) % 10);
+            print_to_text((char *)out, club_season_text_1, year, (year + 1) % 10);
             return 1;
         }
     }
@@ -972,27 +972,27 @@ u32 get_club_season_dates(Club *club, ClubRecords2 *start_out, ClubRecords2 *end
             count++;
         }
     }
-    s16 value_6 = *(s16 *)(season_entry + 42);
+    s16 start_day = *(s16 *)(season_entry + 42);
     s16 value_7 = *(s16 *)&season_dates;
     game_date_2 = (Club *)*(s32 *)&game_date;
-    if (value_6 > value_7) {
-        if ((s16)(s32)game_date_2 > value_6) {
+    if (start_day > value_7) {
+        if ((s16)(s32)game_date_2 > start_day) {
             if (start_out != 0) {
-                start_out->copy_date((Date *)(u32)&Date(value_6, game_year));
+                start_out->copy_date((Date *)(u32)&Date(start_day, game_year));
             }
             if (end_out != 0) {
                 end_out->copy_date((Date *)(u32)&Date(*(s32 *)&season_dates, (s16)(game_year + 1)));
             }
         } else if ((s16)(s32)game_date_2 < value_7) {
             if (start_out != 0) {
-                start_out->copy_date((Date *)(u32)&Date(value_6, (s16)(game_year - 1)));
+                start_out->copy_date((Date *)(u32)&Date(start_day, (s16)(game_year - 1)));
             }
             if (end_out != 0) {
                 end_out->copy_date((Date *)(u32)&Date(*(s32 *)&season_dates, game_year));
             }
         } else {
             if (start_out != 0) {
-                start_out->copy_date((Date *)(u32)&Date(value_6, game_year));
+                start_out->copy_date((Date *)(u32)&Date(start_day, game_year));
             }
             if (end_out != 0) {
                 end_out->copy_date((Date *)(u32)&Date(*(s32 *)&season_dates, game_year));
@@ -1000,9 +1000,9 @@ u32 get_club_season_dates(Club *club, ClubRecords2 *start_out, ClubRecords2 *end
             return 0;
         }
     } else {
-        if ((s16)(s32)game_date_2 < value_6) {
+        if ((s16)(s32)game_date_2 < start_day) {
             if (start_out != 0) {
-                start_out->copy_date((Date *)(u32)&Date(value_6, game_year));
+                start_out->copy_date((Date *)(u32)&Date(start_day, game_year));
             }
             if (end_out != 0) {
                 end_out->copy_date((Date *)(u32)&Date(*(s32 *)&season_dates, game_year));
@@ -1011,14 +1011,14 @@ u32 get_club_season_dates(Club *club, ClubRecords2 *start_out, ClubRecords2 *end
         }
         if ((s16)(s32)game_date_2 > value_7) {
             if (start_out != 0) {
-                start_out->copy_date((Date *)(u32)&Date(value_6, (s16)(game_year + 1)));
+                start_out->copy_date((Date *)(u32)&Date(start_day, (s16)(game_year + 1)));
             }
             if (end_out != 0) {
                 end_out->copy_date((Date *)(u32)&Date(*(s32 *)&season_dates, (s16)(game_year + 1)));
             }
         } else {
             if (start_out != 0) {
-                start_out->copy_date((Date *)(u32)&Date(value_6, game_year));
+                start_out->copy_date((Date *)(u32)&Date(start_day, game_year));
             }
             if (end_out != 0) {
                 end_out->copy_date((Date *)(u32)&Date(*(s32 *)&season_dates, game_year));
@@ -1040,25 +1040,25 @@ u32 format_lower_division_name(s32 competition, char *out, s32 size)
             s32 competition_id = *(s32 *)competition;
             if (competition_id == ENGLAND) {
                 if (out != 0) {
-                    format_text(out, g_009eb078, empty_text);
+                    format_text(out, lower_division_name_text_1, empty_text);
                     return 1;
                 }
             } else {
                 if (competition_id == GERMANY) {
                     if (out != 0) {
-                        format_text(out, g_009eb064);
+                        format_text(out, lower_division_name_text_2);
                         return 1;
                     }
                 } else {
                     if (competition_id == ITALY) {
                         if (out != 0) {
-                            format_text(out, g_009eb050);
+                            format_text(out, lower_division_name_text_3);
                             return 1;
                         }
                     } else {
                         if ((competition_id != PORTUGAL && competition_id != SPAIN) == 0) {
                             if (out != 0) {
-                                format_text(out, g_009eb03c);
+                                format_text(out, lower_division_name_text_4);
                                 return 1;
                             }
                         } else {
@@ -1066,7 +1066,7 @@ u32 format_lower_division_name(s32 competition, char *out, s32 size)
                                 return 0;
                             }
                             if (out != 0) {
-                                format_text(out, g_009eb02c);
+                                format_text(out, lower_division_name_text_5);
                             }
                         }
                     }
@@ -1197,7 +1197,7 @@ KeyNation *KeyNation::init_nation_group(s32 main_only, s32 slots, s32 use_short_
         nation_season_table_2 += 18;
     }
     self->nation_count = total;
-    for (s32 left_2 = 35; left_2 != 0; left_2--) {
+    for (s32 count = 35; count != 0; count--) {
         if (nation_season_table[*(s8 *)slots].nation != 0) {
             nation = nation_season_table[*(s8 *)slots].nation;
             s8 league_selected = nation->league_selected;
@@ -1240,7 +1240,7 @@ char *KeyNation::format_nation_group_label(char *out, s32 size, u32 is_second)
         return ret_005e8290;
     }
     if ((u8)is_second == 0) {
-        return format_text(out, g_009eb0cc, (u32)(s32)self->group_letter);
+        return format_text(out, nation_group_label_text_1, (u32)(s32)self->group_letter);
     }
-    return format_text(out, g_009eb0b0, (u32)((s32)self->group_letter + 1));
+    return format_text(out, nation_group_label_text_2, (u32)((s32)self->group_letter + 1));
 }

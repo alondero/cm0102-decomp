@@ -248,21 +248,21 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
     Person *manager_person;
     s32 count;
     Person *person;
-    s8 value_2;
-    s8 value_3;
-    s8 value_4;
-    s8 value_5;
-    s8 value_6;
-    s8 value_7;
-    s8 value_8;
-    s8 value_9;
-    s8 value_10;
-    s8 value_11;
-    s8 value_12;
-    s8 value_13;
-    s8 value_14;
-    s8 value_15;
-    s8 value_16;
+    s8 manager_9;
+    s8 manager_10;
+    s8 manager_11;
+    s8 manager_12;
+    s8 manager_13;
+    s8 manager_14;
+    s8 manager_15;
+    s8 manager_16;
+    s8 manager_2;
+    s8 manager_3;
+    s8 manager_4;
+    s8 manager_5;
+    s8 manager_6;
+    s8 manager_7;
+    s8 manager_8;
     Club *club;
     s8 scope;
     s32 value_17;
@@ -289,100 +289,100 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
         manager_person = &person[person_count - count - 1];
         manager = manager_person;
         manager_byte = (s32)manager;
-        value_2 = (s32)manager;
-        value_3 = (s32)manager;
-        value_4 = (s32)manager;
-        value_5 = (s32)manager;
-        value_6 = (s32)manager;
-        value_7 = (s32)manager;
-        value_8 = (s32)manager;
-        value_9 = (s32)manager;
-        value_10 = (s32)manager;
-        value_11 = (s32)manager;
-        value_12 = (s32)manager;
-        value_13 = (s32)manager;
-        value_14 = (s32)manager;
-        value_15 = (s32)manager;
-        value_16 = (s32)manager;
+        manager_9 = (s32)manager;
+        manager_10 = (s32)manager;
+        manager_11 = (s32)manager;
+        manager_12 = (s32)manager;
+        manager_13 = (s32)manager;
+        manager_14 = (s32)manager;
+        manager_15 = (s32)manager;
+        manager_16 = (s32)manager;
+        manager_2 = (s32)manager;
+        manager_3 = (s32)manager;
+        manager_4 = (s32)manager;
+        manager_5 = (s32)manager;
+        manager_6 = (s32)manager;
+        manager_7 = (s32)manager;
+        manager_8 = (s32)manager;
         result = (s32)manager;
         if (manager_person->classification != 0) {
             scope = this->scope;
             if (scope == 0) {
                 club_4 = manager->club;
-                result = value_16;
+                result = manager_8;
                 if (club_4 == 0) {
                     continue;
                 }
                 division = club_4->division;
-                result = value_15;
+                result = manager_7;
                 if (division == 0) {
                     continue;
                 }
                 if (division->id != this->division_id) {
-                    result = value_14;
+                    result = manager_6;
                     continue;
                 }
             } else {
                 if (scope == 1) {
                     club_3 = manager->club;
-                    result = value_13;
+                    result = manager_5;
                     if (club_3 == 0) {
                         continue;
                     }
                     nation_2 = club_3->nation;
-                    result = value_12;
+                    result = manager_4;
                     if (nation_2 == 0) {
                         continue;
                     }
                     if (nation_2->id != this->nation_id) {
-                        result = value_11;
+                        result = manager_3;
                         continue;
                     }
                 } else {
                     if (scope == 2) {
                         club_2 = manager->club;
-                        result = value_10;
+                        result = manager_2;
                         if (club_2 == 0) {
                             continue;
                         }
                         nation = club_2->nation;
-                        result = value_9;
+                        result = manager_16;
                         if (nation == 0) {
                             continue;
                         }
                         continent = nation->continent;
-                        result = value_8;
+                        result = manager_15;
                         if (continent == 0) {
                             continue;
                         }
                         if (continent->id != this->continent_id) {
-                            result = value_7;
+                            result = manager_14;
                             continue;
                         }
                     } else {
                         if (scope == 3) {
                             national_job_nation = (s32)manager->national_job_nation;
-                            result = value_6;
+                            result = manager_13;
                             if (national_job_nation == 0) {
                                 continue;
                             }
                             value_18 = *(s32 *)(national_job_nation + 83);
-                            result = value_5;
+                            result = manager_12;
                             if (value_18 == 0) {
                                 continue;
                             }
                             value_17 = *(s32 *)(value_18 + 113);
-                            result = value_4;
+                            result = manager_11;
                             if (value_17 == 0) {
                                 continue;
                             }
                             if (*(s32 *)value_17 != this->continent_id) {
-                                result = value_3;
+                                result = manager_10;
                                 continue;
                             }
                         } else {
                             if (scope == 4) {
-                                result = value_2;
+                                result = manager_9;
                                 if (manager->club == 0) {
                                     continue;
                                 }
@@ -459,8 +459,8 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
             do {
                 division = clubs_4->division;
                 if (division != 0 && division->id == self->division_id && is_managed_by_human(clubs_4, 0, 1, 0, 0) == 0) {
-                    s16 result_2 = random_below(limit_7);
-                    self->nominees[result_2].field_c += 1;
+                    s16 vote_index = random_below(limit_7);
+                    self->nominees[vote_index].field_c += 1;
                     limit_7++;
                     if (limit_7 >= self->nominee_count) {
                         limit_7 = 0;
@@ -476,8 +476,8 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
             do {
                 nation_3 = clubs_3->nation;
                 if (nation_3 != 0 && nation_3->id == self->nation_id && is_managed_by_human(clubs_3, 0, 1, 0, 0) == 0) {
-                    s16 result_3 = random_below(limit_6);
-                    self->nominees[result_3].field_c += 1;
+                    s16 vote_index_2 = random_below(limit_6);
+                    self->nominees[vote_index_2].field_c += 1;
                     limit_6++;
                     if (limit_6 >= self->nominee_count) {
                         limit_6 = 0;
@@ -495,8 +495,8 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
                 if (nation_2 != 0) {
                     continent_2 = nation_2->continent;
                     if (continent_2 != 0 && continent_2->id == self->continent_id && is_managed_by_human(clubs_2, 0, 1, 0, 0) == 0) {
-                        s16 result_4 = random_below(limit_5);
-                        self->nominees[result_4].field_c += 1;
+                        s16 vote_index_3 = random_below(limit_5);
+                        self->nominees[vote_index_3].field_c += 1;
                         limit_5++;
                         if (limit_5 >= self->nominee_count) {
                             limit_5 = 0;
@@ -515,8 +515,8 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
                 if (nation != 0) {
                     continent = nation->continent;
                     if (continent != 0 && continent->id == self->continent_id && is_managed_by_human(club, 0, 1, 0, 0) == 0) {
-                        s16 result_5 = random_below(limit_4);
-                        self->nominees[result_5].field_c += 1;
+                        s16 vote_index_4 = random_below(limit_4);
+                        self->nominees[vote_index_4].field_c += 1;
                         limit_4++;
                         if (limit_4 >= self->nominee_count) {
                             limit_4 = 0;
@@ -530,8 +530,8 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
     } else if (scope_code == 4) {
         if (club_total > 0) {
             do {
-                s16 result_6 = random_below(limit_3);
-                self->nominees[result_6].field_c += 1;
+                s16 vote_index_5 = random_below(limit_3);
+                self->nominees[vote_index_5].field_c += 1;
                 limit_3++;
                 if (limit_3 >= self->nominee_count) {
                     limit_3 = 0;
@@ -542,8 +542,8 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
     } else if (scope_code == 5) {
         if (club_total < club_count - nation_count) {
             do {
-                s16 result_7 = random_below(limit_2);
-                self->nominees[result_7].field_c += 1;
+                s16 vote_index_6 = random_below(limit_2);
+                self->nominees[vote_index_6].field_c += 1;
                 limit_2++;
                 if (limit_2 >= self->nominee_count) {
                     limit_2 = 0;
@@ -553,8 +553,8 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
         }
     } else if (scope_code == 6) {
         for (s32 i = 0; i < club_count; i++) {
-            s16 result_8 = random_below(limit);
-            self->nominees[result_8].field_c += 1;
+            s16 vote_index_7 = random_below(limit);
+            self->nominees[vote_index_7].field_c += 1;
             limit++;
             if (limit >= self->nominee_count) {
                 limit = 0;
@@ -563,16 +563,16 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
     }
     here::fn_00945333((s32)self->nominees, self->nominee_count, 14, (u32)compare_nominee_votes);
     s32 count = 0;
-    s16 result_9 = 0;
+    s16 count_2 = 0;
     if (winner_count > 0) {
         do {
             if (count >= self->nominee_count) {
-                return result_9;
+                return count_2;
             }
             count++;
-            ((s32 *)winners)[result_9++] = (s32)&persons[(s32)self->nominees[count - 1].ratings];
+            ((s32 *)winners)[count_2++] = (s32)&persons[(s32)self->nominees[count - 1].ratings];
         } while (count < winner_count);
-        return result_9;
+        return count_2;
     }
     return 0;
 }

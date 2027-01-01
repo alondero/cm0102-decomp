@@ -283,14 +283,14 @@ void FifaRankings::update_rankings_for_date(Date *date)
         for (s32 nation = 0; nation < nation_count; nation++) {
             s8 rank_index = *(s8 *)((s32)this->nation_rankings + nation * 44 + 10) - 1;
             if (rank_index >= 0) {
-                s32 value_3 = rank_index;
-                s32 value_4 = value_3 * 5;
-                s32 count = value_3 + 1;
+                s32 rank_index_2 = rank_index;
+                s32 record_offset = rank_index_2 * 5;
+                s32 count = rank_index_2 + 1;
                 do {
                     text = (char *)this->nation_rankings;
                     s32 results_base = ((NationRankingHistory *)text)[nation].results;
                     s32 history_entry = (s32)&((NationRankingHistory *)text)[nation];
-                    s32 value_7 = value_4 + results_base;
+                    s32 value_7 = record_offset + results_base;
                     values[0] = *(u16 *)(value_7 + 3) + 1;
                     s32 value_8 = *(u16 *)(date_ptr + 2);
                     s32 value_9 = values[0];
@@ -301,7 +301,7 @@ void FifaRankings::update_rankings_for_date(Date *date)
                         this->nation_rankings[nation].result_count -= 1;
                     }
                     date_ptr = (s32)date;
-                    value_4 -= 5;
+                    record_offset -= 5;
                     count--;
                 } while (count != 0);
             }
@@ -414,7 +414,7 @@ u32 FifaRankings::load_fifa_rankings(char *save_name)
     char unused[256];
     char unused_2[256];
     char *allocate_2;
-    ZipArchive *file = (ZipArchive *)open_zip_entry(save_name, g_009c752c, 0, 22, 4);
+    ZipArchive *file = (ZipArchive *)open_zip_entry(save_name, load_fifa_rankings_text_1, 0, 22, 4);
     if (file == 0) {
         REPORT_ERROR(fifa_rankings_source, 570);
         return 0;
@@ -466,7 +466,7 @@ void FifaRankings::save_fifa_rankings(char *save_name)
 {
     char unused[256];
     char unused_2[256];
-    BufferedFile *file = (BufferedFile *)open_zip_entry(save_name, g_009c752c, 1, 22, 4);
+    BufferedFile *file = (BufferedFile *)open_zip_entry(save_name, load_fifa_rankings_text_1, 1, 22, 4);
     if (file == 0) {
         REPORT_ERROR(fifa_rankings_source, 665);
         return;
@@ -511,7 +511,7 @@ void FifaRankings::init_fifa_rankings()
     s32 nation_count_2;
     char *result;
     result = (char *)allocate_zeroed(nation_count, 44);
-    s32 value_2 = 0;
+    s32 nation_rank_offset = 0;
     self->nation_rankings = (NationRankingHistory *)result;
     if (result == 0) {
         REPORT_ERROR(fifa_rankings_source, 730);
@@ -522,9 +522,9 @@ void FifaRankings::init_fifa_rankings()
         frame.value = 0;
         do {
             s32 nation_offset = frame.value;
-            *(s32 *)(value_2 + (s32)self->nation_rankings) = index;
+            *(s32 *)(nation_rank_offset + (s32)self->nation_rankings) = index;
             double points = *(double *)(nation_offset + (s32)nations + 168) * 0.028571428571428574;
-            s32 rank_offset = value_2 + 20;
+            s32 rank_offset = nation_rank_offset + 20;
             s32 count = 6;
             do {
                 rank_offset += 4;
@@ -532,9 +532,9 @@ void FifaRankings::init_fifa_rankings()
                 *(s32 *)(rank_offset + (s32)self->nation_rankings - 4) = (s32)(points * 1000.0);
             } while (count != 0);
             index++;
-            *(float *)(value_2 + (s32)self->nation_rankings + 12) = points;
+            *(float *)(nation_rank_offset + (s32)self->nation_rankings + 12) = points;
             nation_count_2 = nation_count;
-            value_2 += 44;
+            nation_rank_offset += 44;
             frame.value += 290;
         } while (index < nation_count_2);
     }
@@ -641,8 +641,8 @@ void FifaRankings::recalculate_ranking_ratings()
                 }
             }
         }
-        s32 value_2 = rank_offset + 44;
+        s32 nation_rank_offset = rank_offset + 44;
         *(float *)((s32)this->nation_rankings + rank_offset + 12) = (double)(*(s32 *)((s32)this->nation_rankings + rank_offset + 40) / 6 + *(s32 *)((s32)this->nation_rankings + rank_offset + 24) * 5 / 6 + *(s32 *)((s32)this->nation_rankings + rank_offset + 28) * 4 / 6 + *(s32 *)((s32)this->nation_rankings + rank_offset + 32) * 3 / 6 + *(s32 *)((s32)this->nation_rankings + rank_offset + 36) * 2 / 6 + *(s32 *)((s32)this->nation_rankings + rank_offset + 20)) * 0.001;
-        rank_offset = value_2;
+        rank_offset = nation_rank_offset;
     }
 }

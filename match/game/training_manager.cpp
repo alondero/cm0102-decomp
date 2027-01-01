@@ -124,7 +124,7 @@ u32 TrainingManager::load_training(char *path)
         left_button_down = 0;
         return 0;
     }
-    file = open_zip_entry(path, g_00a8ccc0, 0, 22, 4);
+    file = open_zip_entry(path, load_training_text_1, 0, 22, 4);
     ZipArchive *archive = (ZipArchive *)file;
     if (file == 0) {
         {
@@ -274,7 +274,7 @@ u32 TrainingManager::save_training(char *path)
         left_button_down = 0;
         return 0;
     }
-    file = open_zip_entry(path, g_00a8ccc0, 1, 22, 4);
+    file = open_zip_entry(path, load_training_text_1, 1, 22, 4);
     BufferedFile *buffered_file = (BufferedFile *)file;
     if (file == 0) {
         {
@@ -420,15 +420,15 @@ s32 T::update_player_training(s32 person, s16 force)
     PersonContract *contract;
     TrainingManager *schedule;
     s32 person_count_2;
-    PersonContract *value_2;
+    PersonContract *learning_record_count_2;
     s32 i;
-    s32 value_3;
+    s32 learning_record_count_3;
     char *text;
     s32 *pointer;
     s32 learning_records;
     s8 count;
     s32 count_2;
-    u16 value_4;
+    u16 weeks_2;
     u16 weeks;
     Block156 *state;
     Player *player;
@@ -437,18 +437,18 @@ s32 T::update_player_training(s32 person, s16 force)
     s8 value_7;
     s8 mood;
     StaffContracts *contract_2;
-    s32 value_8;
+    s32 new_mood;
     Injury *injury;
     s8 limit;
     s8 position_aptitude;
     s8 value_9;
     s32 value_10;
     s8 value_11;
-    s16 value_12;
+    s16 force_2;
     s8 duty;
     s32 count_3;
     s8 value_13;
-    s32 value_14;
+    s32 duty_address;
     s8 value_15;
     s8 value_16;
     s8 value_17;
@@ -459,30 +459,30 @@ s32 T::update_player_training(s32 person, s16 force)
     s32 value_20;
     s32 value_21;
     s32 value_22;
-    s8 value_23;
+    s8 determination_2;
     Club *club;
     s8 value_24;
     s32 value_25;
     s32 learning_records_2;
-    s32 value_26;
+    s32 count_5;
     s8 count_4;
-    s32 value_27;
+    s32 player_id;
     Player *player_2;
-    s32 value_28;
-    s32 value_29;
+    s32 person_club;
+    s32 person_club_2;
     TrainingManager *training_manager_2;
-    s32 value_30;
+    s32 manager_index;
     Person *manager;
     Club *club_2;
-    s8 value_31;
+    s8 schedule_2;
     s32 general_schedule;
-    s32 value_32;
-    s32 value_33;
-    s8 value_34;
-    s32 value_35;
-    s32 value_36;
-    s8 value_37;
-    s32 value_38;
+    s32 training_entry;
+    s32 manager_index_2;
+    s8 i_3;
+    s32 training_entry_2;
+    s32 manager_index_3;
+    s8 i_4;
+    s32 person_club_3;
     PersonContract *result_3;
     value_25 = 0;
     general_schedule = 255;
@@ -536,42 +536,42 @@ s32 T::update_player_training(s32 person, s16 force)
                 if (contract != 0) {
                     contract = (PersonContract *)(s32)club_of((Person *)person);
                     if (contract->field_cf != 0) {
-                        value_38 = (s32)club_of((Person *)person);
+                        person_club_3 = (s32)club_of((Person *)person);
                         contract = (PersonContract *)(person_count - 16);
-                        if (*(s32 *)*(s32 *)(value_38 + 207) >= (s32)contract) {
+                        if (*(s32 *)*(s32 *)(person_club_3 + 207) >= (s32)contract) {
                             club_2 = (Club *)(s32)club_of((Person *)person);
                             manager = club_2->manager;
                             i_2 = 0;
                             state->field_5 = state->field_5 | 32;
                             while (i_2 < 10) {
-                                value_36 = person_count - manager->id - 1;
-                                if (value_36 < 0 || value_36 >= 16) {
+                                manager_index_3 = person_count - manager->id - 1;
+                                if (manager_index_3 < 0 || manager_index_3 >= 16) {
                                     REPORT_ERROR(training_manager_source, 1679);
-                                    value_35 = 0;
+                                    training_entry_2 = 0;
                                 } else {
                                     if (i_2 >= 0 && i_2 < 10) {
-                                        value_37 = i_2;
+                                        i_4 = i_2;
                                     } else {
-                                        value_37 = 1;
+                                        i_4 = 1;
                                     }
-                                    value_35 = value_37 * 155 + value_36 * 1550 + (s32)self + 1085;
+                                    training_entry_2 = i_4 * 155 + manager_index_3 * 1550 + (s32)self + 1085;
                                 }
-                                if (*(s8 *)(value_35 + 21) == 6) {
+                                if (*(s8 *)(training_entry_2 + 21) == 6) {
                                     keeper_schedule = (u8)i_2;
                                 } else {
-                                    value_33 = person_count - manager->id - 1;
-                                    if (value_33 < 0 || value_33 >= 16) {
+                                    manager_index_2 = person_count - manager->id - 1;
+                                    if (manager_index_2 < 0 || manager_index_2 >= 16) {
                                         REPORT_ERROR(training_manager_source, 1679);
-                                        value_32 = 0;
+                                        training_entry = 0;
                                     } else {
                                         if (i_2 >= 0 && i_2 < 10) {
-                                            value_34 = i_2;
+                                            i_3 = i_2;
                                         } else {
-                                            value_34 = 1;
+                                            i_3 = 1;
                                         }
-                                        value_32 = value_34 * 155 + value_33 * 1550 + (s32)self + 1085;
+                                        training_entry = i_3 * 155 + manager_index_2 * 1550 + (s32)self + 1085;
                                     }
-                                    if (*(s8 *)(value_32 + 21) == 1) {
+                                    if (*(s8 *)(training_entry + 21) == 1) {
                                         general_schedule = (u8)i_2;
                                     }
                                 }
@@ -584,16 +584,16 @@ s32 T::update_player_training(s32 person, s16 force)
                             } else {
                                 state->schedule = 1;
                             }
-                            value_31 = state->schedule;
-                            value_30 = person_count - manager->id - 1;
-                            if (value_30 < 0 || value_30 >= 16) {
+                            schedule_2 = state->schedule;
+                            manager_index = person_count - manager->id - 1;
+                            if (manager_index < 0 || manager_index >= 16) {
                                 REPORT_ERROR(training_manager_source, 1679);
                                 training_manager_2 = 0;
                             } else {
-                                if (value_31 < 0 || value_31 >= 10) {
-                                    value_31 = 1;
+                                if (schedule_2 < 0 || schedule_2 >= 10) {
+                                    schedule_2 = 1;
                                 }
-                                training_manager_2 = (TrainingManager *)(value_31 * 155 + value_30 * 1550 + (s32)self + 1085);
+                                training_manager_2 = (TrainingManager *)(schedule_2 * 155 + manager_index * 1550 + (s32)self + 1085);
                             }
                             contract = (PersonContract *)((T *)injury_manager)->set_injury_record_level(person, training_manager_2->get_total_workload());
                         }
@@ -607,25 +607,25 @@ s32 T::update_player_training(s32 person, s16 force)
             return (s32)contract;
         }
         if ((s8)(state->field_5 & 32) != 0) {
-            if (!(club_of((Person *)person) != 0 && ((((((((((value_29 = (s32)club_of((Person *)person)))))))))), *(s32 *)(value_29 + 207) != 0) && ((((((((((value_28 = (s32)club_of((Person *)person)))))))))), *(s32 *)*(s32 *)(value_28 + 207) >= person_count - 16))) {
+            if (!(club_of((Person *)person) != 0 && (person_club_2 = (s32)club_of((Person *)person), *(s32 *)(person_club_2 + 207) != 0) && (person_club = (s32)club_of((Person *)person), *(s32 *)*(s32 *)(person_club + 207) >= person_count - 16))) {
                 state->field_5 = state->field_5 & 223;
                 ((T *)injury_manager)->set_injury_record_level(person, 50);
                 player_2 = ((Person *)person)->player;
-                value_27 = player_2->id;
+                player_id = player_2->id;
                 if (player_2->goalkeeper >= 15) {
-                    *(s8 *)((s32)self->player_schedules + value_27 * 6) = 6;
+                    *(s8 *)((s32)self->player_schedules + player_id * 6) = 6;
                 } else {
-                    *(s8 *)((s32)self->player_schedules + value_27 * 6) = 1;
+                    *(s8 *)((s32)self->player_schedules + player_id * 6) = 1;
                 }
                 learning_records_2 = ((T *)self)->find_learning_records(person, (u32)&frame.value);
                 count_4 = 0;
                 if (learning_records_2 > 0) {
-                    value_26 = 0;
+                    count_5 = 0;
                     do {
-                        ((T *)self)->set_learning_progress_rate(frame.value + value_26 * 8, 0);
+                        ((T *)self)->set_learning_progress_rate(frame.value + count_5 * 8, 0);
                         count_4++;
-                        value_26 = count_4;
-                    } while (value_26 < learning_records_2);
+                        count_5 = count_4;
+                    } while (count_5 < learning_records_2);
                 }
                 value_25 = 0;
             }
@@ -652,7 +652,7 @@ s32 T::update_player_training(s32 person, s16 force)
                     value_20 = value_21;
                 }
             }
-            value_23 = ((Person *)person)->determination;
+            determination_2 = ((Person *)person)->determination;
             value_19 = ((Person *)person)->professionalism / 3 - 6;
             if (duty == 0) {
                 value_18 = state->field_3;
@@ -675,9 +675,9 @@ s32 T::update_player_training(s32 person, s16 force)
             }
             if (weeks > 0) {
                 count_3 = weeks;
-                value_14 = (u32)frame.text_c + duty;
+                duty_address = (u32)frame.text_c + duty;
                 do {
-                    value_15 = value_16 + *(s8 *)value_14;
+                    value_15 = value_16 + *(s8 *)duty_address;
                     if (((Person *)person)->player->goalkeeper > 18) {
                         if (duty == 4) {
                             if (random_below(2) == 0) {
@@ -688,18 +688,18 @@ s32 T::update_player_training(s32 person, s16 force)
                             continue;
                         }
                     }
-                    if ((s16)value_20 > 100 && random_below(-(s16)value_20 + 210) < 20 && value_15 < (s8)(value_23 / 3)) {
+                    if ((s16)value_20 > 100 && random_below(-(s16)value_20 + 210) < 20 && value_15 < (s8)(determination_2 / 3)) {
                         if (random_below(abs(value_15) * 2 + 14) < 10) {
-                            value_13 = *(s8 *)value_14 + 1;
+                            value_13 = *(s8 *)duty_address + 1;
                         } else {
                             continue;
                         }
                     } else if ((s16)value_20 < 110 && random_below((s16)value_20 + 60) < 20 && value_15 > -7 && value_15 > value_19 && random_below(abs(value_15) * 2 + 14) < 10) {
-                        value_13 = *(s8 *)value_14 - 1;
+                        value_13 = *(s8 *)duty_address - 1;
                     } else {
                         continue;
                     }
-                    *(s8 *)value_14 = value_13;
+                    *(s8 *)duty_address = value_13;
                 } while (--count_3 != 0);
             }
             duty++;
@@ -708,25 +708,25 @@ s32 T::update_player_training(s32 person, s16 force)
             weeks = 1;
         } else {
             contract_2 = 0;
-            value_12 = force;
+            force_2 = force;
             if (weeks == 0) {
                 goto go_on_6;
             }
         }
         contract_2 = (StaffContracts *)contract_manager_2->find_contract_with_club((Person *)person, ((Person *)person)->club);
-        value_12 = force;
+        force_2 = force;
     go_on_6:;
         count = 0;
         result_2 = 0;
         if (learning_records > 0) {
             value_5 = frame.value + 7;
             result_2 = 0;
-            value_4 = weeks;
+            weeks_2 = weeks;
             do {
-                if (value_4 > 0) {
-                    count_2 = value_4;
+                if (weeks_2 > 0) {
+                    count_2 = weeks_2;
                     do {
-                        if ((value_12 == 0 || *(s16 *)(value_5 - 3) != value_12) && (value_7 = *(s8 *)value_5) <= 0) {
+                        if ((force_2 == 0 || *(s16 *)(value_5 - 3) != force_2) && (value_7 = *(s8 *)value_5) <= 0) {
                             if (value_7 < 0 && random_below(abs(value_7)) < 5) {
                                 value_6 = *(s8 *)(value_5 - 1) -= 2;
                                 if (value_6 < 1) {
@@ -755,10 +755,10 @@ s32 T::update_player_training(s32 person, s16 force)
                                         if (injury != 0 && injury->get_injury_state((Person *)person) == 0) {
                                             contract_2->add_complaint(0x8000, 0);
                                             mood = contract_2->mood;
-                                            value_8 = mood - 5;
-                                            if (value_8 > 100) {
+                                            new_mood = mood - 5;
+                                            if (new_mood > 100) {
                                                 contract_2->mood = 100;
-                                            } else if (value_8 < -100) {
+                                            } else if (new_mood < -100) {
                                                 contract_2->mood = -100;
                                             } else {
                                                 contract_2->mood = mood - 5;
@@ -771,10 +771,10 @@ s32 T::update_player_training(s32 person, s16 force)
                             }
                         }
                         count_2--;
-                        value_12 = force;
+                        force_2 = force;
                     } while (count_2 != 0);
-                    value_4 = weeks;
-                    value_12 = force;
+                    weeks_2 = weeks;
+                    force_2 = force;
                 }
                 count++;
                 value_5 += 8;
@@ -782,19 +782,19 @@ s32 T::update_player_training(s32 person, s16 force)
         }
         ((T *)self)->apply_training_changes(person, (u32)frame.text_c);
         if (result_2 != 0) {
-            value_2 = (PersonContract *)self->learning_record_count;
+            learning_record_count_2 = (PersonContract *)self->learning_record_count;
             for (i = 0; i < self->learning_record_count; i++) {
-                value_3 = self->learning_record_count;
+                learning_record_count_3 = self->learning_record_count;
                 text = self->learning_records;
                 pointer = (s32 *)((s32)text + i * 8);
                 if (*(s8 *)((s32)text + i * 8 + 7) == 0) {
-                    *pointer = *(s32 *)((s32)text + value_3 * 8 - 8);
-                    pointer[1] = *(s32 *)((s32)text + value_3 * 8 - 4);
+                    *pointer = *(s32 *)((s32)text + learning_record_count_3 * 8 - 8);
+                    pointer[1] = *(s32 *)((s32)text + learning_record_count_3 * 8 - 4);
                     self->learning_record_count--;
                 }
             }
             result = (PersonContract *)self->learning_record_count;
-            if (value_2 != result) {
+            if (learning_record_count_2 != result) {
                 return here::fn_00945333((s32)self->learning_records, (s32)result, 8, (u32)compare_person_ids);
             }
             return (s32)result;
@@ -1018,13 +1018,13 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
         s32 out_list[5];
     } frame;
     s8 value;
-    s8 value_5;
+    s8 next_coach_index;
     CoachAssignment *coaches;
     Person *coach;
     Person *club_manager;
     CoachAssignment *entry;
     s8 *count_2;
-    CoachAssignment *value_6;
+    CoachAssignment *coaches_2;
     NonPlayer *abilities;
     s8 tactics_rating;
     s8 *count_4;
@@ -1048,7 +1048,7 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
         club_manager = get_assistant_manager(club);
         s32 staff_count = get_club_coaches(club, (u32)frame.out_list);
         entry = coaches;
-        for (s32 left_4 = 6; left_4 != 0; left_4--) {
+        for (s32 count_7 = 6; count_7 != 0; count_7--) {
             s32 coach_id = entry->coach_id;
             if (coach_id != -1) {
                 staff_count = coach_id * 55;
@@ -1116,10 +1116,10 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
                                         *(s8 *)(non_player + 4) = 1;
                                         break;
                                     }
-                                    value_5 = coach_index + 1;
-                                    non_player = (u8)value_5;
-                                    coach_index = value_5;
-                                } while (value_5 < 6);
+                                    next_coach_index = coach_index + 1;
+                                    non_player = (u8)next_coach_index;
+                                    coach_index = next_coach_index;
+                                } while (next_coach_index < 6);
                             }
                             break;
                         }
@@ -1144,15 +1144,15 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
                     s8 duties = 0;
                     count_2 = &coaches->field_4;
                     count_4 = count_2;
-                    for (s32 left_3 = 5; left_3 != 0; left_3--) {
+                    for (s32 count_6 = 5; count_6 != 0; count_6--) {
                         if (*count_4 != 0) {
                             duties++;
                         }
                         count_4++;
                     }
                     u32 count_3 = 0;
-                    value_6 = coaches;
-                    for (s32 left_2 = 5; left_2 != 0; left_2--) {
+                    coaches_2 = coaches;
+                    for (s32 count_5 = 5; count_5 != 0; count_5--) {
                         s8 average_ability = rating;
                         if (*count_2 != 0) {
                             switch ((s32)count_3) {
@@ -1181,12 +1181,12 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
                                 rating = 20;
                             }
                             *count_2 = rating;
-                            value_6 = coaches;
+                            coaches_2 = coaches;
                         }
                         count_3++;
                         count_2++;
                     }
-                    coaches = value_6;
+                    coaches = coaches_2;
                 }
             }
             coaches++;
@@ -1230,15 +1230,15 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
         if (target != 0) {
             s8 delta = (target + (state[4] >> 4)) / 2 - (state[4] >> 4) / 2;
             if (delta != 0) {
-                s32 value_21 = delta;
-                s32 corners = player->corners + value_21;
+                s32 delta_2 = delta;
+                s32 corners = player->corners + delta_2;
                 if (corners < 1) {
                     corners = 1;
                 } else if (corners > 20) {
                     corners = 20;
                 }
                 player->corners = corners;
-                s32 value_20 = value_21 * 6;
+                s32 value_20 = delta_2 * 6;
                 s32 crossing = player->crossing + value_20;
                 if (crossing < -125) {
                     crossing = -125;
@@ -1253,7 +1253,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
                     dribbling = 125;
                 }
                 player->dribbling = dribbling;
-                s32 free_kicks = player->free_kicks + value_21;
+                s32 free_kicks = player->free_kicks + delta_2;
                 if (free_kicks < 1) {
                     free_kicks = 1;
                 } else if (free_kicks > 20) {
@@ -1281,7 +1281,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
                     tackling = 125;
                 }
                 player->tackling = tackling;
-                s32 technique = player->technique + value_21;
+                s32 technique = player->technique + delta_2;
                 if (technique < 1) {
                     technique = 1;
                 } else if (technique > 20) {
@@ -1302,59 +1302,59 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
         if (fitness_target != 0) {
             s8 fitness_delta = (fitness_target + ((s8)(state[3] * 16) >> 4)) / 2 - ((s8)(state[3] * 16) >> 4) / 2;
             if (fitness_delta != 0) {
-                s32 value_16 = fitness_delta;
-                s32 acceleration = player->acceleration + value_16;
+                s32 fitness_delta_2 = fitness_delta;
+                s32 acceleration = player->acceleration + fitness_delta_2;
                 if (acceleration < 1) {
                     acceleration = 1;
                 } else if (acceleration > 20) {
                     acceleration = 20;
                 }
                 player->acceleration = acceleration;
-                s32 agility = player->agility + value_16;
+                s32 agility = player->agility + fitness_delta_2;
                 if (agility < 1) {
                     agility = 1;
                 } else if (agility > 20) {
                     agility = 20;
                 }
-                s32 value_19 = (s32)&player->jumping;
+                s32 jumping_address = (s32)&player->jumping;
                 player->agility = agility;
-                s32 jumping = *(s8 *)value_19 + value_16;
+                s32 jumping = *(s8 *)jumping_address + fitness_delta_2;
                 if (jumping < 1) {
                     jumping = 1;
                 } else if (jumping > 20) {
                     jumping = 20;
                 }
                 player->jumping = jumping;
-                s32 natural_fitness = player->natural_fitness + value_16;
+                s32 natural_fitness = player->natural_fitness + fitness_delta_2;
                 if (natural_fitness < 1) {
                     natural_fitness = 1;
                 } else if (natural_fitness > 20) {
                     natural_fitness = 20;
                 }
-                s32 value_18 = (s32)&player->pace;
+                s32 pace_address = (s32)&player->pace;
                 player->natural_fitness = natural_fitness;
-                s32 pace = *(s8 *)value_18 + value_16;
+                s32 pace = *(s8 *)pace_address + fitness_delta_2;
                 if (pace < 1) {
                     pace = 1;
                 } else if (pace > 20) {
                     pace = 20;
                 }
-                s32 value_17 = (s32)&player->reflexes;
+                s32 reflexes_address = (s32)&player->reflexes;
                 player->pace = pace;
-                s32 reflexes = *(s8 *)value_17 + value_16 * 6;
+                s32 reflexes = *(s8 *)reflexes_address + fitness_delta_2 * 6;
                 if (reflexes < -125) {
                     reflexes = -125;
                 } else if (reflexes > 125) {
                     reflexes = 125;
                 }
                 player->reflexes = reflexes;
-                s32 stamina = player->stamina + value_16;
+                s32 stamina = player->stamina + fitness_delta_2;
                 if (stamina < 1) {
                     stamina = 1;
                 } else if (stamina > 20) {
                     stamina = 20;
                 }
-                s32 strength = value_16 + player->strength;
+                s32 strength = fitness_delta_2 + player->strength;
                 player->stamina = stamina;
                 if (strength < 1) {
                     strength = 1;
@@ -1369,23 +1369,23 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
         if (other_target != 0) {
             s8 other_delta = (other_target + ((s8)(state[4] * 16) >> 4)) / 2 - ((s8)(state[4] * 16) >> 4) / 2;
             if (other_delta != 0) {
-                s32 value_14 = other_delta * 6;
-                s32 finishing = player->finishing + value_14;
+                s32 other_delta_scaled = other_delta * 6;
+                s32 finishing = player->finishing + other_delta_scaled;
                 if (finishing < -125) {
                     finishing = -125;
                 } else if (finishing > 125) {
                     finishing = 125;
                 }
-                s32 value_15 = (s32)&player->long_shots;
+                s32 long_shots_address = (s32)&player->long_shots;
                 player->finishing = finishing;
-                s32 long_shots = *(s8 *)value_15 + value_14;
+                s32 long_shots = *(s8 *)long_shots_address + other_delta_scaled;
                 if (long_shots < -125) {
                     long_shots = -125;
                 } else if (long_shots > 125) {
                     long_shots = 125;
                 }
                 player->long_shots = long_shots;
-                s32 penalties = value_14 + player->penalties;
+                s32 penalties = other_delta_scaled + player->penalties;
                 if (penalties < -125) {
                     penalties = -125;
                 } else if (penalties > 125) {
@@ -1499,9 +1499,9 @@ void TrainingManager::apply_training_changes(Person *person, s32 changes)
             count_2 = 0;
         }
         for (s32 i = 0; i < learning_records; i++) {
-            s32 value_4 = frame.value;
-            s32 value_3 = *(s16 *)(value_4 + i * 8 + 4);
-            if (*(s8 *)(value_4 + i * 8 + 6) >= 15) {
+            s32 change_list = frame.value;
+            s32 value_3 = *(s16 *)(change_list + i * 8 + 4);
+            if (*(s8 *)(change_list + i * 8 + 6) >= 15) {
                 if (value_3 <= 32) {
                     if (value_3 != 32) {
                         u32 value_6 = value_3 - 1;
@@ -1869,11 +1869,11 @@ Player *TrainingManager::reset_player_training()
     char file_name[256];
     Player *player;
     Player *result;
-    char *result_2;
-    result_2 = (char *)allocate_zeroed(player_count, 6);
-    this->player_schedules = result_2;
-    if (result_2 == 0) {
-        split_path(training_manager_source, result_2, result_2, file_name, file_type);
+    char *player_schedules_2;
+    player_schedules_2 = (char *)allocate_zeroed(player_count, 6);
+    this->player_schedules = player_schedules_2;
+    if (player_schedules_2 == 0) {
+        split_path(training_manager_source, player_schedules_2, player_schedules_2, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1763);
         result = (Player *)show_message(error_title, message_text, 0);
         left_button_down = 0;
@@ -2255,7 +2255,7 @@ u32 TrainingManager::get_position_aptitude(Person *person, s16 position)
     Player *player;
     s32 aptitude_total;
     s8 movement_skill;
-    s32 value_4;
+    s32 skill_total;
     s8 tackling_skill;
     s8 positioning_skill;
     player = person->player;
@@ -2269,8 +2269,8 @@ u32 TrainingManager::get_position_aptitude(Person *person, s16 position)
             case 1:
             case 3:
                 tackling_skill = here::fn_00544380((s32)player, player->tackling);
-                value_4 = tackling_skill + here::fn_00544380((s32)player, player->positioning);
-                return (person->adaptability + value_4 + here::fn_00544380((s32)player, player->marking)) / 4;
+                skill_total = tackling_skill + here::fn_00544380((s32)player, player->positioning);
+                return (person->adaptability + skill_total + here::fn_00544380((s32)player, player->marking)) / 4;
             case 7:
             case 15:
                 break;
@@ -2346,9 +2346,9 @@ s32 TrainingManager::add_learning_record(s32 record)
         }
         *(Pair *)((s32)this->learning_records + this->learning_record_count++ * 8) = *(Pair *)record;
         here::fn_00945333((s32)this->learning_records, this->learning_record_count, 8, (u32)compare_person_ids);
-        s32 result_2 = (s32)this->player_schedules + persons[*(s32 *)record].player->id * 6 + 5;
-        *(s8 *)result_2 = *(s8 *)result_2 | 16;
-        return result_2;
+        s32 schedule_flag_address = (s32)this->player_schedules + persons[*(s32 *)record].player->id * 6 + 5;
+        *(s8 *)schedule_flag_address = *(s8 *)schedule_flag_address | 16;
+        return schedule_flag_address;
     }
     return positions;
 }
@@ -2624,45 +2624,45 @@ void TrainingManager::set_standard_schedule_name()
         char out[100];
         if (kind == -1) {
             {
-                format_text(out, g_00a8ce94, empty_text);
+                format_text(out, set_standard_schedule_name_text_1, empty_text);
             }
         } else {
             if (kind == 0) {
                 {
-                    format_text(out, g_00a8ce64, empty_text);
+                    format_text(out, set_standard_schedule_name_text_2, empty_text);
                 }
             } else {
                 if (kind == 1) {
                     {
-                        format_text(out, g_00a8ce1c, empty_text);
+                        format_text(out, set_standard_schedule_name_text_3, empty_text);
                     }
                 } else if (kind == 2) {
                     {
-                        format_text(out, g_00a8cdf0, empty_text);
+                        format_text(out, set_standard_schedule_name_text_4, empty_text);
                     }
                 } else {
                     if (kind == 3) {
                         {
-                            format_text(out, g_00a8cdc4, empty_text);
+                            format_text(out, set_standard_schedule_name_text_5, empty_text);
                         }
                     } else {
                         if (kind == 4) {
                             {
-                                format_text(out, g_00a8cd9c, empty_text);
+                                format_text(out, set_standard_schedule_name_text_6, empty_text);
                             }
                         } else if (kind == 5) {
                             {
-                                format_text(out, g_00a8cd70, empty_text);
+                                format_text(out, set_standard_schedule_name_text_7, empty_text);
                             }
                         } else {
                             if (kind == 6) {
                                 {
-                                    format_text(out, g_00a8cd48, empty_text);
+                                    format_text(out, set_standard_schedule_name_text_8, empty_text);
                                 }
                             } else {
                                 if (kind == 7) {
                                     {
-                                        format_text(out, g_00a8cd04, empty_text);
+                                        format_text(out, set_standard_schedule_name_text_9, empty_text);
                                     }
                                 } else if (kind == 8) {
                                     return;

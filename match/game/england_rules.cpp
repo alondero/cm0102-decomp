@@ -196,13 +196,13 @@ s32 ItalyRules::can_loan_player(Club *club, Person *person, char *reason_text, s
     Competition *division;
     s8 loan_count = 0;
     if (club_of(person) != 0) {
-        Club *person_club = (Club *)(s32)club_of(person);
+        s32 person_club = (s32)club_of(person);
         division = club->division;
-        if (division == person_club->division && division != 0) {
+        if ((s32)division == *(s32 *)(person_club + 87) && division != 0) {
             s32 premier_division_id = ENGLISH_PREMIER_DIVISION;
             if (division->id == premier_division_id) {
                 if (reason_text != 0) {
-                    format_text(reason_text, g_009c4590, competitions[premier_division_id].name_gender, competitions[premier_division_id].name_gender, competitions[premier_division_id].name);
+                    format_text(reason_text, italy_rules_can_loan_player_text_1, competitions[premier_division_id].name_gender, competitions[premier_division_id].name_gender, competitions[premier_division_id].name);
                 }
                 if (reason_code != 0) {
                     *(s16 *)reason_code = 29;
@@ -212,7 +212,7 @@ s32 ItalyRules::can_loan_player(Club *club, Person *person, char *reason_text, s
         }
         if (*(s8 *)(club->id * 16 + (s32)all_transfers->club_transfer_table) >= 5) {
             if (reason_text != 0) {
-                format_text(reason_text, g_009c4534, club->short_name_gender, club->short_name_gender, club->short_name);
+                format_text(reason_text, italy_rules_can_loan_player_text_2, club->short_name_gender, club->short_name_gender, club->short_name);
             }
             if (reason_code != 0) {
                 *(s16 *)reason_code = 30;
@@ -232,7 +232,7 @@ s32 ItalyRules::can_loan_player(Club *club, Person *person, char *reason_text, s
         }
         if (loan_count > 1) {
             if (reason_text != 0) {
-                format_text(reason_text, g_009c44d4, club->short_name_gender, club->short_name_gender, club->short_name);
+                format_text(reason_text, italy_rules_can_loan_player_text_3, club->short_name_gender, club->short_name_gender, club->short_name);
             }
             if (reason_code != 0) {
                 *(s16 *)reason_code = 38;

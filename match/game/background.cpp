@@ -18,8 +18,8 @@ PersonContract *Awol::check_return_fitness(Person *person)
 {
     PersonContract *result;
     Club *club;
-    Club *result_2;
-    Club *result_3;
+    Club *loyalty_roll;
+    Club *loyalty_roll_2;
     Held4td held4td;
     if (person != 0) {
         result = (PersonContract *)person->player;
@@ -36,15 +36,15 @@ PersonContract *Awol::check_return_fitness(Person *person)
                             StaffContracts *contract = contract_manager_2->find_contract(person);
                             if (contract != 0 && contract->mood <= -100) {
                                 if ((contract->field_45 & 0x2000) != 0 && random_below(person->professionalism + 10) == 0) {
-                                    result_3 = (Club *)random_below(person->loyalty + 10);
-                                    if (result_3 == 0) {
-                                        return (PersonContract *)((T *)this)->send_person_awol((s32)person, (s32)result_3, (s32)result_3);
+                                    loyalty_roll_2 = (Club *)random_below(person->loyalty + 10);
+                                    if (loyalty_roll_2 == 0) {
+                                        return (PersonContract *)((T *)this)->send_person_awol((s32)person, (s32)loyalty_roll_2, (s32)loyalty_roll_2);
                                     }
                                 }
                                 if ((contract->field_45 & 2048) != 0 && random_below(person->professionalism + 10) == 0) {
-                                    result_2 = (Club *)random_below(person->loyalty + 10);
-                                    if (result_2 == 0) {
-                                        return (PersonContract *)((T *)this)->send_person_awol((s32)person, (s32)result_2, (s32)result_2);
+                                    loyalty_roll = (Club *)random_below(person->loyalty + 10);
+                                    if (loyalty_roll == 0) {
+                                        return (PersonContract *)((T *)this)->send_person_awol((s32)person, (s32)loyalty_roll, (s32)loyalty_roll);
                                     }
                                 }
                             }
@@ -55,8 +55,8 @@ PersonContract *Awol::check_return_fitness(Person *person)
                             *(s8 *)fitness_slot += random_below(10);
                             s64 match_fitness = ((T *)injury_manager)->get_match_fitness((s32)person, 0);
                             s32 limit = -((u16)person->player->natural_fitness * 25) + 525;
-                            s32 result_4 = random_below((s16)limit);
-                            injury_manager->add_player_fatigue(person, (s32)match_fitness - limit - result_4 - 100, 0);
+                            s32 fatigue_roll = random_below((s16)limit);
+                            injury_manager->add_player_fatigue(person, (s32)match_fitness - limit - fatigue_roll - 100, 0);
                             NEVER_SET(held4td.rest[0], 0x90);
                             *(s32 *)&held4td = person->id;
                             ((ClubRecords2 *)((u8 *)&held4td + 4))->copy_date(&game_date);
@@ -69,8 +69,8 @@ PersonContract *Awol::check_return_fitness(Person *person)
                                     if (value_4 != 0) {
                                         PersonContract *result_5 = (PersonContract *)random_below(value_4->field_14);
                                         if (result_5 != 0) {
-                                            s32 result_6 = random_below(here::fn_00544410((s32)result->field_cf->field_69, ((NonPlayer *)result->field_cf->field_69)->man_handling));
-                                            if (result_6 > random_below(5)) {
+                                            s32 handling_roll = random_below(here::fn_00544410((s32)result->field_cf->field_69, ((NonPlayer *)result->field_cf->field_69)->man_handling));
+                                            if (handling_roll > random_below(5)) {
                                                 result = (PersonContract *)((T *)fine_manager)->process_contract_change((s32)person, 1, 1);
                                             } else {
                                                 result = (PersonContract *)((T *)fine_manager)->process_contract_change((s32)person, 2, 1);
@@ -174,109 +174,109 @@ char *Awol::describe_unfit_news(NewsObject *news, s32 is_board, CompText *comp_t
         char arguments_2[400];
     } frame;
     char *result;
-    char *value_3;
-    Club *value_4;
-    Club *value_5;
-    char *value_11;
-    Club *value_12;
-    Club *value_13;
-    char *value_16;
-    Club *value_17;
-    Club *value_18;
-    Club *value_21;
+    char *common_index_3;
+    Club *second_index_3;
+    Club *first_index_3;
+    char *common_index;
+    Club *second_index;
+    Club *first_index;
+    char *common_index_2;
+    Club *second_index_2;
+    Club *first_index_2;
+    s32 value_21;
     if (is_board != 0) {
-        s32 value_15 = news->get_value(0);
-        value_18 = (Club *)news->get_value(1);
-        value_17 = (Club *)news->get_value(2);
-        value_16 = (char *)news->get_value(3);
-        s32 value_8 = news->get_value(4);
+        s32 person_index_2 = news->get_value(0);
+        first_index_2 = (Club *)news->get_value(1);
+        second_index_2 = (Club *)news->get_value(2);
+        common_index_2 = (char *)news->get_value(3);
+        s32 club_index = news->get_value(4);
         s32 value_20 = news->get_value(5);
         news->get_value(6);
-        s32 value_10 = news->get_value(7);
-        value_13 = (Club *)news->get_value(8);
-        value_12 = (Club *)news->get_value(9);
-        value_11 = (char *)news->get_value(10);
+        s32 second_person_index = news->get_value(7);
+        first_index = (Club *)news->get_value(8);
+        second_index = (Club *)news->get_value(9);
+        common_index = (char *)news->get_value(10);
         {
-            format_name_by_indexes(value_18, value_17, value_16, frame.arguments, 400, 1, value_15);
-            if (value_10 != -1) {
-                format_name_by_indexes(value_13, value_12, value_11, frame.arguments_2, 400, 1, value_10);
+            format_name_by_indexes(first_index_2, second_index_2, common_index_2, frame.arguments, 400, 1, person_index_2);
+            if (second_person_index != -1) {
+                format_name_by_indexes(first_index, second_index, common_index, frame.arguments_2, 400, 1, second_person_index);
             } else {
                 frame.arguments_2[0] = 0;
             }
-            Row475202 *value_22 = page_managers[current_page].field_0;
-            if (value_22 != 0 && (value_21 = value_22->field_39) != 0 && value_8 == value_21->id) {
+            s32 page_manager = page_managers[current_page].field_0;
+            if (page_manager != 0 && (value_21 = *(s32 *)(page_manager + 57)) != 0 && club_index == *(s32 *)value_21) {
                 switch (value_20) {
                 default:
-                    if (value_10 == -1) {
-                        format_text(text_buffer, g_0098942c, frame.arguments);
+                    if (second_person_index == -1) {
+                        format_text(text_buffer, unfit_news_text_1, frame.arguments);
                     } else {
-                        format_text(text_buffer, g_009893a8, frame.arguments_2, frame.arguments);
+                        format_text(text_buffer, unfit_news_text_2, frame.arguments_2, frame.arguments);
                     }
                     break;
                 case 1:
-                    if (value_10 == -1) {
-                        format_text(text_buffer, g_0098933c, frame.arguments);
+                    if (second_person_index == -1) {
+                        format_text(text_buffer, unfit_news_text_3, frame.arguments);
                     } else {
-                        format_text(text_buffer, g_009892c0, frame.arguments_2, frame.arguments);
+                        format_text(text_buffer, unfit_news_text_4, frame.arguments_2, frame.arguments);
                     }
                     break;
                 case 0:
-                    if (value_10 == -1) {
-                        format_text(text_buffer, g_00989250, frame.arguments);
+                    if (second_person_index == -1) {
+                        format_text(text_buffer, unfit_news_text_5, frame.arguments);
                     } else {
-                        format_text(text_buffer, g_009891d0, frame.arguments_2, frame.arguments);
+                        format_text(text_buffer, unfit_news_text_6, frame.arguments_2, frame.arguments);
                     }
                     break;
                 }
             } else {
-                if (value_10 != -1) {
+                if (second_person_index != -1) {
                     if (value_20 != 0) {
-                        s32 value_19 = value_8 * 9;
+                        s32 club_offset = club_index * 9;
                         if (value_20 != 1) {
-                            format_text(text_buffer, g_00989100, *(s8 *)((s32)clubs + value_8 * 5 + value_19 * 64 + 82), *(s8 *)((s32)clubs + value_8 * 5 + value_19 * 64 + 82), (s32)clubs + value_8 * 5 + value_19 * 64 + 56, frame.arguments_2, frame.arguments);
+                            format_text(text_buffer, unfit_news_text_7, *(s8 *)((s32)clubs + club_index * 5 + club_offset * 64 + 82), *(s8 *)((s32)clubs + club_index * 5 + club_offset * 64 + 82), (s32)clubs + club_index * 5 + club_offset * 64 + 56, frame.arguments_2, frame.arguments);
                         } else {
-                            format_text(text_buffer, g_00989030, *(s8 *)((s32)clubs + value_8 * 5 + value_19 * 64 + 82), *(s8 *)((s32)clubs + value_8 * 5 + value_19 * 64 + 82), (s32)clubs + value_8 * 5 + value_19 * 64 + 56, frame.arguments_2, frame.arguments);
+                            format_text(text_buffer, unfit_news_text_8, *(s8 *)((s32)clubs + club_index * 5 + club_offset * 64 + 82), *(s8 *)((s32)clubs + club_index * 5 + club_offset * 64 + 82), (s32)clubs + club_index * 5 + club_offset * 64 + 56, frame.arguments_2, frame.arguments);
                         }
                     } else {
-                        format_text(text_buffer, g_00988f6c, clubs[value_8].short_name_gender, clubs[value_8].short_name_gender, 100, clubs[value_8].short_name, frame.arguments_2, frame.arguments);
+                        format_text(text_buffer, unfit_news_text_9, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, frame.arguments_2, frame.arguments);
                     }
                 } else {
-                    format_text(text_buffer, g_00988ed0, clubs[value_8].short_name_gender, clubs[value_8].short_name_gender, 100, clubs[value_8].short_name, frame.arguments);
+                    format_text(text_buffer, unfit_news_text_10, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, frame.arguments);
                 }
             }
             comp_text->set_text(text_buffer);
-            s32 value_14 = value_15 * 110;
-            if (matches_person_identity((Person *)(value_14 + (s32)persons), value_18, value_17, value_16, 0) != 0) {
-                comp_text->add_replacement(frame.arguments, 2010, value_14 + (s32)persons);
+            s32 person_offset_2 = person_index_2 * 110;
+            if (matches_person_identity((Person *)(person_offset_2 + (s32)persons), first_index_2, second_index_2, common_index_2, 0) != 0) {
+                comp_text->add_replacement(frame.arguments, 2010, person_offset_2 + (s32)persons);
             }
         }
-        if (value_10 != -1) {
-            s32 value_9 = value_10 * 110;
-            if (matches_person_identity((Person *)(value_9 + (s32)persons), value_13, value_12, value_11, 0) != 0) {
-                comp_text->add_replacement(frame.arguments_2, 2010, value_9 + (s32)persons);
+        if (second_person_index != -1) {
+            s32 person_offset = second_person_index * 110;
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), first_index, second_index, common_index, 0) != 0) {
+                comp_text->add_replacement(frame.arguments_2, 2010, person_offset + (s32)persons);
             }
         }
-        return comp_text->add_replacement(clubs[value_8].name, 2005, (s32)&clubs[value_8]);
+        return comp_text->add_replacement(clubs[club_index].name, 2005, (s32)&clubs[club_index]);
     }
-    s32 value_2 = news->get_value(0);
-    value_5 = (Club *)news->get_value(1);
-    value_4 = (Club *)news->get_value(2);
-    value_3 = (char *)news->get_value(3);
+    s32 person_index = news->get_value(0);
+    first_index_3 = (Club *)news->get_value(1);
+    second_index_3 = (Club *)news->get_value(2);
+    common_index_3 = (char *)news->get_value(3);
     s32 value_6 = news->get_value(5);
     s32 value_7 = news->get_value(6);
     {
         char arguments_3[400];
-        format_name_by_indexes(value_5, value_4, value_3, arguments_3, 400, 5, value_2);
+        format_name_by_indexes(first_index_3, second_index_3, common_index_3, arguments_3, 400, 5, person_index);
         if (value_7 != 0) {
-            format_text(text_buffer, g_00988e98, arguments_3);
+            format_text(text_buffer, unfit_news_text_11, arguments_3);
         } else if (value_6 == 0) {
-            format_text(text_buffer, g_00988e54, arguments_3);
+            format_text(text_buffer, unfit_news_text_12, arguments_3);
         } else {
-            format_text(text_buffer, g_00988e20, arguments_3);
+            format_text(text_buffer, unfit_news_text_13, arguments_3);
         }
         comp_text->set_text(text_buffer);
-        s32 value = value_2 * 110;
-        result = (char *)matches_person_identity((Person *)(value + (s32)persons), value_5, value_4, value_3, 0);
+        s32 value = person_index * 110;
+        result = (char *)matches_person_identity((Person *)(value + (s32)persons), first_index_3, second_index_3, common_index_3, 0);
         if (result != 0) {
             return comp_text->add_replacement(arguments_3, 2010, value + (s32)persons);
         }
@@ -339,8 +339,8 @@ void Awol::record_discipline_offence(Person *person, Club *club)
                 if (non_player != 0) {
                     s32 result = random_below(non_player->discipline);
                     if (result > random_below(10)) {
-                        s32 result_2 = random_below(here::fn_00544410((s32)club->manager->non_player, club->manager->non_player->man_handling));
-                        if (result_2 > random_below(5)) {
+                        s32 handling_roll = random_below(here::fn_00544410((s32)club->manager->non_player, club->manager->non_player->man_handling));
+                        if (handling_roll > random_below(5)) {
                             ((FinlandAwards *)fine_manager)->process_contract_change(person, 1, 1);
                         } else {
                             ((FinlandAwards *)fine_manager)->process_contract_change(person, 2, 1);
@@ -356,40 +356,40 @@ void Awol::record_discipline_offence(Person *person, Club *club)
 void Awol::describe_fitness_news(NewsObject *news, s32 is_board, CompText *comp_text)
 {
     char *name_table;
-    Club *value_2;
-    Club *value_3;
-    char *value_4;
-    Club *value_5;
-    Club *value_6;
+    Club *second_index;
+    Club *first_index;
+    char *common_index;
+    Club *second_index_2;
+    Club *first_index_2;
     s32 person_index = news->get_value(0);
     s32 club_index = news->get_value(1);
     s32 has_extra = news->get_value(2);
-    value_6 = (Club *)news->get_value(3);
-    value_5 = (Club *)news->get_value(4);
-    value_4 = (char *)news->get_value(5);
+    first_index_2 = (Club *)news->get_value(3);
+    second_index_2 = (Club *)news->get_value(4);
+    common_index = (char *)news->get_value(5);
     s32 person_offset = news->get_value(6);
-    value_3 = (Club *)news->get_value(7);
-    value_2 = (Club *)news->get_value(8);
+    first_index = (Club *)news->get_value(7);
+    second_index = (Club *)news->get_value(8);
     name_table = (char *)news->get_value(9);
     {
         char out[5000];
         if (is_board == 0) {
             {
                 char arguments[1000];
-                format_name_by_indexes(value_6, value_5, value_4, arguments, 400, 5, person_index);
+                format_name_by_indexes(first_index_2, second_index_2, common_index, arguments, 400, 5, person_index);
                 if (has_extra != 0) {
                     {
-                        format_text(out, g_00989820, 100, arguments);
+                        format_text(out, fitness_news_text_1, 100, arguments);
                     }
                 } else {
                     {
-                        format_text(out, g_009897ec, arguments);
+                        format_text(out, fitness_news_text_2, arguments);
                     }
                 }
                 {
                     comp_text->set_text(out);
                 }
-                if (matches_person_identity(&persons[person_index], value_6, value_5, value_4, 0) != 0) {
+                if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index, 0) != 0) {
                     comp_text->add_replacement(arguments, 2010, (s32)&persons[person_index]);
                     return;
                 }
@@ -398,40 +398,40 @@ void Awol::describe_fitness_news(NewsObject *news, s32 is_board, CompText *comp_
             char text[1000];
             {
                 char fitness_text[1000];
-                format_name_by_indexes(value_6, value_5, value_4, fitness_text, 400, 1, person_index);
+                format_name_by_indexes(first_index_2, second_index_2, common_index, fitness_text, 400, 1, person_index);
                 if (person_offset > -1) {
                     {
-                        format_name_by_indexes(value_3, value_2, name_table, text, 400, 1, person_offset);
+                        format_name_by_indexes(first_index, second_index, name_table, text, 400, 1, person_offset);
                         if (has_extra != 0) {
                             {
-                                format_text(out, g_00989718, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, text, fitness_text);
+                                format_text(out, fitness_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, text, fitness_text);
                             }
                         } else {
                             {
-                                format_text(out, g_0098963c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name, text, fitness_text);
+                                format_text(out, fitness_news_text_4, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name, text, fitness_text);
                             }
                         }
                     }
                 } else {
                     if (has_extra != 0) {
                         {
-                            format_text(out, g_0098956c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, fitness_text);
+                            format_text(out, fitness_news_text_5, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, 100, clubs[club_index].short_name, fitness_text);
                         }
                     } else {
                         {
-                            format_text(out, g_0098949c, 100, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, fitness_text, clubs[club_index].short_name);
+                            format_text(out, fitness_news_text_6, 100, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, fitness_text, clubs[club_index].short_name);
                         }
                     }
                 }
                 {
                     comp_text->set_text(out);
                 }
-                if (matches_person_identity(&persons[person_index], value_6, value_5, value_4, 0) != 0) {
+                if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index, 0) != 0) {
                     comp_text->add_replacement(fitness_text, 2010, (s32)&persons[person_index]);
                 }
             }
             comp_text->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
-            if (person_offset > -1 && matches_person_identity(&persons[person_offset], value_3, value_2, name_table, 0) != 0) {
+            if (person_offset > -1 && matches_person_identity(&persons[person_offset], first_index, second_index, name_table, 0) != 0) {
                 {
                     comp_text->add_replacement(text, 2010, (s32)&persons[person_offset]);
                 }
@@ -672,7 +672,7 @@ char *add_picture_file(CharacterMap *entry, char *file_name, s32 is_second_list)
     s32 new_index;
     GlyphHinter *hint_table;
     GlyphHinter *grown_table;
-    GlyphHinter *value_4;
+    GlyphHinter *file_name_list;
     char *result;
     u32 name_length;
     s32 value_6;
@@ -685,21 +685,21 @@ char *add_picture_file(CharacterMap *entry, char *file_name, s32 is_second_list)
         memcpy((s32 *)value_7, (s32 *)value_6, name_length & 3);
         result = open_file(build_file_path(pictures_folder, out), text_read_mode);
         if (result == 0) {
-            fn_00945b13(out, result, g_00989a78, file_name, result);
+            fn_00945b13(out, result, picture_file_text_1, file_name, result);
             result = open_file(build_file_path(pictures_folder, out), text_read_mode);
             if (result == 0) {
-                fn_00945b13(out, result, g_00989a74, file_name, result);
+                fn_00945b13(out, result, picture_file_text_2, file_name, result);
                 result = open_file(build_file_path(pictures_folder, out), text_read_mode);
                 if (result == 0) {
                     if (*file_name != 95) {
-                        print_to_text(out, g_00989a70, file_name);
+                        print_to_text(out, picture_file_text_3, file_name);
                         name_length = strlen(out) + 1;
                         memcpy((s32 *)file_name, (s32 *)out, (name_length >> 2) * 4);
                         value_6 = (u32)out + (name_length >> 2) * 4;
                         value_7 = (s32)file_name + (name_length >> 2) * 4;
                     } else {
                         if (here::fn_00945a60((u32)command_line_options, (u32)picture_file_extension) != 0) {
-                            print_to_text(text_buffer, g_00989a38, file_name);
+                            print_to_text(text_buffer, picture_file_text_4, file_name);
                             show_message(error_title, text_buffer, 0);
                         }
                         return 0;
@@ -717,10 +717,10 @@ char *add_picture_file(CharacterMap *entry, char *file_name, s32 is_second_list)
     close_file((s32)result);
     if (is_second_list != 0) {
         new_index = entry->field_6;
-        value_4 = (GlyphHinter *)fn_00945667((s32)entry->field_c, new_index * 4 + 4);
-        if (value_4 != 0) {
+        file_name_list = (GlyphHinter *)fn_00945667((s32)entry->field_c, new_index * 4 + 4);
+        if (file_name_list != 0) {
             entry->field_6++;
-            entry->field_c = value_4;
+            entry->field_c = file_name_list;
             ((s32 *)entry->field_c)[new_index] = (s32)fn_00952f5b(out);
             hint_table = entry->field_c;
         } else {
@@ -770,16 +770,16 @@ void free_picture_lists()
                     *(s32 *)(picture_lists[j].pictures + i * 16 + 8) = 0;
                     *(s16 *)(picture_lists[j].pictures + i * 16 + 4) = 0;
                 }
-                s32 value_2 = picture_lists[j].pictures + i * 16;
+                s32 picture_entry_2 = picture_lists[j].pictures + i * 16;
                 if (*(s32 *)(picture_lists[j].pictures + i * 16 + 12) != 0) {
                     s16 count_2 = 0;
-                    if (*(s16 *)(value_2 + 6) > 0) {
+                    if (*(s16 *)(picture_entry_2 + 6) > 0) {
                         do {
-                            if (((s32 *)*(s32 *)(value_2 + 12))[count_2] != 0) {
+                            if (((s32 *)*(s32 *)(picture_entry_2 + 12))[count_2] != 0) {
                                 free_memory(((s32 *)*(s32 *)(picture_lists[j].pictures + i * 16 + 12))[count_2]);
                             }
                             count_2++;
-                            value_2 = picture_lists[j].pictures + i * 16;
+                            picture_entry_2 = picture_lists[j].pictures + i * 16;
                         } while (count_2 < *(s16 *)(picture_lists[j].pictures + i * 16 + 6));
                     }
                     free_memory(*(s32 *)(picture_lists[j].pictures + i * 16 + 12));
@@ -933,11 +933,11 @@ void show_random_background()
             s16 result = random_below(6);
             while (count < 6) {
                 if (picture_lists[result].pictures != 0 && result != 2) {
-                    s16 result_2 = random_below(*(s16 *)((u32)section_picture_counts + result * 10));
-                    if (*(s32 *)((s32)picture_lists[result].pictures + result_2 * 16 + 8) != 0) {
-                        s16 result_3 = random_below(*(s16 *)((s32)picture_lists[result].pictures + result_2 * 16 + 4));
-                        if (((s32 *)*(s32 *)((s32)picture_lists[result].pictures + result_2 * 16 + 8))[result_3] != 0) {
-                            screens.set_page_caption(build_file_path(pictures_folder, (char *)((s32 *)*(s32 *)((s32)picture_lists[result].pictures + result_2 * 16 + 8))[result_3]));
+                    s16 picture_index = random_below(*(s16 *)((u32)section_picture_counts + result * 10));
+                    if (*(s32 *)(picture_lists[result].pictures + picture_index * 16 + 8) != 0) {
+                        s16 file_index = random_below(*(s16 *)(picture_lists[result].pictures + picture_index * 16 + 4));
+                        if (((s32 *)*(s32 *)(picture_lists[result].pictures + picture_index * 16 + 8))[file_index] != 0) {
+                            screens.set_page_caption(build_file_path(pictures_folder, (char *)((s32 *)*(s32 *)(picture_lists[result].pictures + picture_index * 16 + 8))[file_index]));
                             return;
                         }
                     }

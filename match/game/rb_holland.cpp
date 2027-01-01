@@ -26,7 +26,7 @@ s32 RbHolland::is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007df180 exact
-RbArgentina *RbArgentina::construct_international_rules(League *file)
+RbArgentina *RbArgentina::construct_international_rules(s32 file)
 {
     RbArgentina *self = this;
     self->construct_rule_book(file);
@@ -34,7 +34,7 @@ RbArgentina *RbArgentina::construct_international_rules(League *file)
     self->continent_id = -1;
     *(s8 *)&self->field_1f = -1;
     *(s8 *)&self->field_20 = -1;
-    self->field_0 = g_0096ec34;
+    self->field_0 = construct_international_rules_text_1;
     self->field_4 = 3;
     self->field_5 = 0;
     *(s8 *)&self->field_21 = -1;

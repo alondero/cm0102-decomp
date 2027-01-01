@@ -189,19 +189,19 @@ fn_004210e0::~fn_004210e0()
 {
     u8 *self = (u8 *)this;
     char *child;
-    CupTie *value = (CupTie *)((Cup *)self)->entrants;
+    u32 value = (u32)((Cup *)self)->entrants;
     if (value != 0) {
-        free_memory((s32)value);
+        free_memory(value);
     }
-    value = (CupTie *)((Cup *)self)->round_table;
+    value = (u32)((Cup *)self)->round_table;
     if (value != 0) {
-        free_memory((s32)value);
+        free_memory(value);
     }
     if (((Cup *)self)->round_ties != 0) {
         for (s32 index = 0; index < ((Cup *)self)->round_count; index++) {
-            value = (CupTie *)((u32 *)((Cup *)self)->round_ties)[index];
+            value = ((u32 *)((Cup *)self)->round_ties)[index];
             if (value != 0) {
-                free_memory((s32)value);
+                free_memory(value);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -324,9 +324,9 @@ u32 BelSuper::create_table_entries()
     this->entry_records->field_b = 0;
     if (this->year == 2001) {
         EntrantList *entry_records_2 = this->entry_records;
-        Club *value_2 = entry_records_2->club;
+        Club *club_2 = entry_records_2->club;
         entry_records_2->club = entry_records_2->second_club;
-        this->entry_records->second_club = value_2;
+        this->entry_records->second_club = club_2;
     }
     return 1;
 }

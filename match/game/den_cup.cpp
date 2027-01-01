@@ -366,15 +366,15 @@ u32 DenCup::pick_den_cup_clubs()
     clubs_2 = clubs;
     s16 count_2 = 0;
     if (club_count > 0) {
-        s32 value_2 = club_total * 6;
+        s32 entrant_offset = club_total * 6;
         do {
             division = clubs_2->division;
             if (division != 0 && division->id == DANISH_PREMIER_DIVISION && club_total < self->team_count) {
                 club_total++;
-                *(s32 *)(value_2 + self->entrant_list) = (s32)clubs_2;
-                *(s8 *)(value_2 + self->entrant_list + 4) = 0;
-                *(s8 *)(value_2 + self->entrant_list + 5) = 0;
-                value_2 += 6;
+                *(s32 *)(entrant_offset + self->entrant_list) = (s32)clubs_2;
+                *(s8 *)(entrant_offset + self->entrant_list + 4) = 0;
+                *(s8 *)(entrant_offset + self->entrant_list + 5) = 0;
+                entrant_offset += 6;
                 if (club_total == self->team_count) {
                     break;
                 }

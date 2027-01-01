@@ -18,7 +18,7 @@ u32 open_news_page(Person *manager, s32 news_index)
             {
                 char file_name[256];
                 char file_type[256];
-                split_path(g_00a694ac, page_text, page_text, file_name, file_type);
+                split_path(open_news_page_text_1, page_text, page_text, file_name, file_type);
                 print_to_text(message_text, error_format, version_text(), file_name, file_type, 102);
                 answer = show_message(error_title, message_text, (s32)page_text);
                 left_button_down = (s32)page_text;
@@ -32,7 +32,7 @@ u32 open_news_page(Person *manager, s32 news_index)
                 *(s8 *)(i + (s32)page_text) = 32;
             }
         }
-        print_to_text(page_text, g_00a6949c);
+        print_to_text(page_text, open_news_page_text_2);
         ((T *)&screens)->set_value_on_pages((s32)manager, 0, news_index, 0);
         ((T *)&screens)->set_value_on_pages((s32)manager, 1, 0, 0);
         ((T *)&screens)->set_value_on_pages((s32)manager, 2, 0, 0);
@@ -111,7 +111,7 @@ void draw_news_page()
     s16 result_2;
     s16 table;
     s32 row_widget;
-    s32 value_4;
+    s32 found_count_2;
     s32 page_entry;
     s32 page_value;
     s32 page_value_2;
@@ -123,18 +123,18 @@ void draw_news_page()
     s32 next_row;
     s32 kind;
     s16 silver_colour_2;
-    s32 value_10;
-    s32 value_11;
+    s32 columns_2;
+    s32 index;
     s32 news_id;
     s32 news_id_2;
     Date *match_date;
     Date *match_date_2;
     char *pattern;
     s32 count;
-    s8 value_12;
-    s32 value_13;
+    s8 urgent_2;
+    s32 urgent_3;
     u8 urgent;
-    s32 result_3;
+    s32 list;
     Display *display;
     u32 letter_index;
     s32 club;
@@ -157,11 +157,11 @@ void draw_news_page()
     *(s32 *)frame.found_count = ((T *)&screens)->get_page_value(3);
     reload_wanted = ((T *)&screens)->get_page_value(4);
     *(s32 *)&frame.found_count[4] = ((T *)&screens)->get_page_value(8);
-    if (here::fn_00945a60(*(s32 *)&frame.found_count[4], (u32)g_00a6949c) != 0) {
+    if (here::fn_00945a60(*(s32 *)&frame.found_count[4], (u32)open_news_page_text_2) != 0) {
         print_to_text((char *)*(s32 *)&frame.found_count[4], empty_text);
     }
-    value_4 = frame.found_count[8];
-    row_widget = value_4 * 3 + 9;
+    found_count_2 = frame.found_count[8];
+    row_widget = found_count_2 * 3 + 9;
     news_id = ((T *)&screens)->get_page_value(row_widget);
     if (close_wanted != 0) {
         if (news_manager->has_waiting_news(manager, 1) == 0 && screens.get_person_ready_flag(manager) == 0) {
@@ -214,42 +214,42 @@ void draw_news_page()
         case 46:
         case 52:
         case 56:
-            print_to_text(text_buffer, g_00a69598, frame.arguments);
+            print_to_text(text_buffer, news_page_text_1, frame.arguments);
             break;
         default:
-            print_to_text(text_buffer, g_00a6958c, frame.arguments);
+            print_to_text(text_buffer, news_page_text_2, frame.arguments);
             break;
         }
     } else {
-        format_text(text_buffer, g_00a69560, frame.arguments);
+        format_text(text_buffer, news_page_text_3, frame.arguments);
     }
     ((CompText *)&headline)->set_text(text_buffer);
     ((CompText *)&headline)->add_replacement(frame.arguments, 2007, (s32)manager);
     ((T *)page_displays[current_page].display)->draw_text(100, 10, 790, 70, 1, 0, 1, 0, 48, frame.colour, -1);
     display = (Display *)page_displays[current_page].display;
     frame.row = 0;
-    result_3 = ((T *)display)->draw_text(100, 25, 790, 55, 1, 0, 1, 0, 1, frame.colour, -1);
-    ((T *)&headline)->draw_wrapped_text(result_3, 100, 790, (u32)&frame.row, 7, frame.colour_2, 3, 0);
+    list = ((T *)display)->draw_text(100, 25, 790, 55, 1, 0, 1, 0, 1, frame.colour, -1);
+    ((T *)&headline)->draw_wrapped_text(list, 100, 790, (u32)&frame.row, 7, frame.colour_2, 3, 0);
     screens.draw_title_bar(frame.colour, frame.colour_2, text_buffer);
-    format_text((char *)((u8 *)&o_frame_1f8 + 4), g_00a69538, empty_text);
+    format_text((char *)((u8 *)&o_frame_1f8 + 4), news_page_text_4, empty_text);
     *(s32 *)((u8 *)&o_frame_1f8 + 204) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 208) = 0;
-    format_text((char *)((u8 *)&o_frame_1f8 + 216), g_00a6952c);
+    format_text((char *)((u8 *)&o_frame_1f8 + 216), news_page_text_5);
     *(s32 *)((u8 *)&o_frame_1f8 + 416) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 420) = 1;
     format_text((char *)((u8 *)&o_frame_1f8 + 428), competitions_label);
     *(s32 *)((u8 *)&o_frame_1f8 + 628) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 632) = 2;
-    format_text((char *)((u8 *)&o_frame_1f8 + 640), g_00a69518);
+    format_text((char *)((u8 *)&o_frame_1f8 + 640), news_page_text_6);
     *(s32 *)((u8 *)&o_frame_1f8 + 840) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 844) = 3;
-    format_text((char *)((u8 *)&o_frame_1f8 + 852), g_00a69504);
+    format_text((char *)((u8 *)&o_frame_1f8 + 852), news_page_text_7);
     *(s32 *)((u8 *)&o_frame_1f8 + 1052) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 1056) = 4;
     format_text((char *)((u8 *)&o_frame_1f8 + 1064), transfers_label);
     *(s32 *)((u8 *)&o_frame_1f8 + 1264) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 1268) = 5;
-    format_text((char *)((u8 *)&o_frame_1f8 + 1276), g_00a694fc);
+    format_text((char *)((u8 *)&o_frame_1f8 + 1276), news_page_text_8);
     *(s32 *)((u8 *)&o_frame_1f8 + 1476) = 1;
     *(s32 *)((u8 *)&o_frame_1f8 + 1480) = 6;
     format_text((char *)((u8 *)&o_frame_1f8 + 1488), records_tab_label);
@@ -257,7 +257,7 @@ void draw_news_page()
     *(s32 *)((u8 *)&o_frame_1f8 + 1692) = 7;
     *(s32 *)frame.text = 80;
     frame.value_3 = 545;
-    here::fn_005ed780((u32)&o_frame_1f8, 8, value_4, (u32)frame.text, (u32)&frame.value_3, 1);
+    here::fn_005ed780((u32)&o_frame_1f8, 8, found_count_2, (u32)frame.text, (u32)&frame.value_3, 1);
     columns = 90 / here::fn_005e5cd0(2);
     table = ((T *)page_displays[current_page].display)->draw_text(110, *(s32 *)frame.text, 780, *(s32 *)frame.text + 90, 2, (u32)&frame.value_2, columns, 0, 1, 0, -1);
     frame.row = 0;
@@ -266,12 +266,12 @@ void draw_news_page()
     screens.set_page_value(5, 0, 0);
     if (news_item != 0) {
         if (news_id == 0) {
-            value_12 = 0;
+            urgent_2 = 0;
             *(s32 *)&frame.found_count[8] = 0;
             count = 0;
             if (*(s32 *)frame.found_count > 0) {
                 do {
-                    value_13 = 255;
+                    urgent_3 = 255;
                     switch (strlen((char *)*(s32 *)&frame.found_count[4]) + 1) {
                     default:
                         news_item->format_news_text(manager, (CompText *)&headline, 0, 0);
@@ -293,21 +293,21 @@ void draw_news_page()
                     if (news_item->is_read == 0) {
                         if (((T *)&screens)->get_page_value(8) == 0) {
                             urgent = news_item->is_urgent;
-                            value_13 = urgent;
+                            urgent_3 = urgent;
                             if (urgent == 0 && news_item->get_news_action(manager, text_buffer, 2000, (u32)&frame.param_c) == 2) {
-                                value_13 = 1;
+                                urgent_3 = 1;
                             }
                         } else {
-                            value_13 = 1;
+                            urgent_3 = 1;
                         }
                     }
                     if (news_item->get_news_action(manager, text_buffer, 2000, (u32)&frame.param_c) == 2) {
-                        value_13 = 1;
+                        urgent_3 = 1;
                     }
-                    if ((s8)value_13 >= value_12) {
+                    if ((s8)urgent_3 >= urgent_2) {
                         news_id = news_item->news_id;
                         screens.set_page_value(row_widget, news_id, 0);
-                        value_12 = value_13;
+                        urgent_2 = urgent_3;
                         *(s32 *)&frame.found_count[8] = count;
                     }
                 next_round:;
@@ -372,18 +372,18 @@ void draw_news_page()
                         screens.set_page_value(4, 1, 0);
                     }
                     screens.set_page_value(5, (s32)news_item, 0);
-                    value_11 = row_widget + 1;
-                    if (((T *)&screens)->get_page_value(value_11) > frame.row) {
+                    index = row_widget + 1;
+                    if (((T *)&screens)->get_page_value(index) > frame.row) {
                         do {
-                            screens.set_page_value(value_11, ((T *)&screens)->get_page_value(value_11) - 1, 0);
-                        } while (((T *)&screens)->get_page_value(value_11) > frame.row);
+                            screens.set_page_value(index, ((T *)&screens)->get_page_value(index) - 1, 0);
+                        } while (((T *)&screens)->get_page_value(index) > frame.row);
                     }
-                    value_10 = columns;
+                    columns_2 = columns;
                     shown_item = news_item;
-                    if (((T *)&screens)->get_page_value(value_11) + value_10 - 1 < frame.row) {
+                    if (((T *)&screens)->get_page_value(index) + columns_2 - 1 < frame.row) {
                         do {
-                            screens.set_page_value(value_11, ((T *)&screens)->get_page_value(value_11) + 1, 0);
-                        } while (((T *)&screens)->get_page_value(value_11) + value_10 - 1 < frame.row);
+                            screens.set_page_value(index, ((T *)&screens)->get_page_value(index) + 1, 0);
+                        } while (((T *)&screens)->get_page_value(index) + columns_2 - 1 < frame.row);
                         shown_item = news_item;
                     }
                 } else {
@@ -433,10 +433,10 @@ void draw_news_page()
     bottom = top + 20;
     *(s32 *)frame.text = top;
     result_2 = ((T *)page_displays[current_page].display)->draw_text(405, top, 655, bottom, 2, (u32)&frame.value, 1, 0, 2, 0, -1);
-    format_text(text_buffer, g_00a694e8);
+    format_text(text_buffer, news_page_text_9);
     ((SearchEditSession *)&screens)->add_label(result_2, 0, 0, 1, 0, 12, 1, light_grey_colour, text_buffer);
     ((Display *)page_displays[current_page].display)->draw_text_box(0x80008, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, pale_cyan_colour, (char *)*(s32 *)&frame.found_count[4], 25, 9, 0, result_2);
-    format_text(text_buffer, g_00a694dc);
+    format_text(text_buffer, news_page_text_10);
     if (news_manager->count_unread_news(manager, 0) != 0) {
         screens.draw_button(655, *(s32 *)frame.text, 780, *(s32 *)frame.text + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 5, 0);
     } else {

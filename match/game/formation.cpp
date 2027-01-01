@@ -189,12 +189,12 @@ Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
             if ((s16)char_code == object->char_code && font == object->font_id && (s8)((*(s8 *)((s32)object + 28) ^ flags) & 31) == 0) {
                 if (count_2 > 0) {
                     s32 count_3 = count_2;
-                    s32 value_2 = count_3 * 4;
+                    s32 glyph_offset = count_3 * 4;
                     do {
-                        s32 value_3 = value_2 - 4;
+                        s32 previous_glyph_offset = glyph_offset - 4;
                         count_3--;
-                        *(s32 *)(table->glyphs + value_2) = *(s32 *)(table->glyphs + value_2 - 4);
-                        value_2 = value_3;
+                        *(s32 *)(table->glyphs + glyph_offset) = *(s32 *)(table->glyphs + glyph_offset - 4);
+                        glyph_offset = previous_glyph_offset;
                     } while (count_3 != 0);
                 }
                 *(s32 *)table->glyphs = (s32)object;
@@ -221,12 +221,12 @@ Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
     s16 value_6 = *(s16 *)((s32)table + 31) - 1;
     if (value_6 > 0) {
         s32 count_4 = value_6;
-        s32 value_7 = count_4 * 4;
+        s32 glyph_offset_2 = count_4 * 4;
         do {
-            s32 value_8 = value_7 - 4;
+            s32 previous_glyph_offset_2 = glyph_offset_2 - 4;
             count_4--;
-            *(s32 *)(table->glyphs + value_7) = *(s32 *)(table->glyphs + value_7 - 4);
-            value_7 = value_8;
+            *(s32 *)(table->glyphs + glyph_offset_2) = *(s32 *)(table->glyphs + glyph_offset_2 - 4);
+            glyph_offset_2 = previous_glyph_offset_2;
         } while (count_4 != 0);
     }
     *(s32 *)table->glyphs = (s32)object;
@@ -253,7 +253,7 @@ Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
                 s16 count_6 = 0;
                 if (value_11 > 0) {
                     s32 value_12 = count_5 - 2;
-                    s16 value_13 = count_5;
+                    s16 count_9 = count_5;
                     do {
                         s32 count_7 = -2;
                         s16 pixel_total = 0;
@@ -286,10 +286,10 @@ Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
                                     count_7++;
                                     value_16 = (s16)count_7 + count_5;
                                     if (value_16 < 0) {
-                                        value_13 = count_5;
+                                        count_9 = count_5;
                                         break;
                                     }
-                                    value_13 = count_5;
+                                    count_9 = count_5;
                                 } else {
                                     break;
                                 }
@@ -300,7 +300,7 @@ Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
                         object_3++;
                         value_11 = pointer[2];
                     } while (count_6 < value_11);
-                    count_5 = value_13;
+                    count_5 = count_9;
                 }
                 count_5++;
             } while (count_5 < pointer[4]);
@@ -423,10 +423,10 @@ void get_font_name(Person *font, char *text, s32 size)
             *text = 0;
             return;
         }
-        format_text(text_buffer, g_009cc33c, empty_text);
+        format_text(text_buffer, get_font_name_text_1, empty_text);
         fn_009466d0(text, text_buffer, size);
     } else {
-        format_text(text_buffer, g_009cc318, empty_text);
+        format_text(text_buffer, get_font_name_text_2, empty_text);
         fn_009466d0(text, text_buffer, size);
     }
     *(s8 *)((s32)text + size - 1) = 0;
@@ -451,7 +451,7 @@ u32 load_font_list()
     u16 count_3;
     s32 font_offset;
     char *text;
-    fn_00945b13((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, g_009cc360, 0);
+    fn_00945b13((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, load_font_list_text_1, 0);
     if (find_first_matching_file((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], (FileSearch *)(u32)*(u8 (*)[276])(s32)&whole_frame[147], 0) == 0) {
         do {
             text = fn_00952f5b((char *)(*(u8 (*)[276])(s32)&whole_frame[147] + 16));
@@ -460,7 +460,7 @@ u32 load_font_list()
                 fn_00945b13((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, text, 0);
                 while (1) {
                     split_path((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, 0, 0, (char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82]);
-                    if ((string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], g_009cc2e0) == 0 || string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], g_009cc2d8) == 0 || string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], g_009cc2d0) == 0) && count_3 <= 0) {
+                    if ((string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], load_font_2_text_5) == 0 || string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], load_font_2_text_6) == 0 || string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], load_font_2_text_7) == 0) && count_3 <= 0) {
                         whole_frame_2 = open_file((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], binary_read_mode);
                         *whole_frame = (s32)whole_frame_2;
                         if (whole_frame_2 != 0) {
@@ -485,12 +485,12 @@ u32 load_font_list()
                                         if (font_total > 0) {
                                             *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12) = 12;
                                             do {
-                                                if (read_bytes_at((League *)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12), (char *)(u32)*(u8 (*)[16])(s32)&whole_frame[9], 16) != 0 && ((Formation *)(u32)*(u8 (*)[16])(s32)&whole_frame[9])->swap_header_words() != 0 && *(s32 *)*(u8 (*)[16])(s32)&whole_frame[9] == 0x6e616d65 && read_bytes_at((League *)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8), (char *)(u32)*(u8 (*)[8])(s32)&whole_frame[6], 6) != 0 && ((Formation2 *)(u32)*(u8 (*)[8])(s32)&whole_frame[6])->swap_table_header_words() != 0) {
+                                                if (read_bytes_at((u32)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12), (char *)(u32)*(u8 (*)[16])(s32)&whole_frame[9], 16) != 0 && ((Formation *)(u32)*(u8 (*)[16])(s32)&whole_frame[9])->swap_header_words() != 0 && *(s32 *)*(u8 (*)[16])(s32)&whole_frame[9] == 0x6e616d65 && read_bytes_at((u32)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8), (char *)(u32)*(u8 (*)[8])(s32)&whole_frame[6], 6) != 0 && ((Formation2 *)(u32)*(u8 (*)[8])(s32)&whole_frame[6])->swap_table_header_words() != 0) {
                                                     offset = (u16)*(s32 *)(*(u8 (*)[8])(s32)&whole_frame[6] + 4) + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8);
                                                     count_2 = 0;
                                                     if (*(u16 *)(*(u8 (*)[8])(s32)&whole_frame[6] + 2) > 0) {
                                                         do {
-                                                            if (read_bytes_at((League *)whole_frame, count_2 * 12 + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8) + 6, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[13], 12) != 0 && ((Formation2 *)(u32)*(u8 (*)[12])(s32)&whole_frame[13])->swap_name_record_words() != 0 && read_name_string((League *)whole_frame, (u32)*(u8 (*)[12])(s32)&whole_frame[13], 4, offset, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216], 255) != 0) {
+                                                            if (read_bytes_at((u32)whole_frame, count_2 * 12 + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8) + 6, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[13], 12) != 0 && ((Formation2 *)(u32)*(u8 (*)[12])(s32)&whole_frame[13])->swap_name_record_words() != 0 && read_name_string((u32)whole_frame, (u32)*(u8 (*)[12])(s32)&whole_frame[13], 4, offset, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216], 255) != 0) {
                                                                 *(s32 *)((u32)&whole_frame[281] + (u16)font_count * 10) = (s32)fn_00952f5b((char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216]);
                                                                 whole_frame_2 = (char *)*whole_frame;
                                                                 goto go_on;
@@ -576,7 +576,7 @@ u32 Formation2::swap_name_record_words()
 }
 
 // fn_005b26e0 plays
-u32 read_name_string(League *file, s32 record, s16 platform, s32 offset, char *text, s32 max_length)
+u32 read_name_string(s32 file, s32 record, s16 platform, s32 offset, char *text, s32 max_length)
 {
     char *file_ptr;
     if (*(u16 *)(record + 6) == platform) {
@@ -587,9 +587,9 @@ u32 read_name_string(League *file, s32 record, s16 platform, s32 offset, char *t
         }
         if (length > 0) {
             s32 position = *(u16 *)(record + 10) + offset;
-            file_ptr = (char *)file->vtable;
+            file_ptr = (char *)*(s32 *)file;
             if (file_ptr != 0 && fn_00946a22((s32)file_ptr, position, 0) == 0) {
-                switch (read_file((s32)text, length, 1, (char *)file->vtable)) {
+                switch (read_file((s32)text, length, 1, (char *)*(s32 *)file)) {
                 case 1:
                     *(s8 *)(length + (s32)text) = 0;
                     if (*text != 0) {
@@ -604,17 +604,17 @@ u32 read_name_string(League *file, s32 record, s16 platform, s32 offset, char *t
 }
 
 // fn_005b2770 exact
-s32 read_bytes_at(League *file, s32 offset, char *text, s32 length)
+s32 read_bytes_at(s32 file, s32 offset, char *text, s32 length)
 {
     char *result;
-    result = (char *)file->vtable;
+    result = (char *)*(s32 *)file;
     if (result == 0) {
         return (s32)result;
     }
     if (fn_00946a22((s32)result, offset, 0) != 0) {
         return 0;
     }
-    return read_file((s32)text, length, 1, (char *)file->vtable) - 1 == 0;
+    return read_file((s32)text, length, 1, (char *)*(s32 *)file) - 1 == 0;
 }
 
 // fn_005b27c0 plays
@@ -626,7 +626,7 @@ Formation *Formation::reset_formation()
     s32 *pointer;
     memset((s32 *)this, 0, 0x18e3);
     PlayerRatingTally *rating_tally = (PlayerRatingTally *)&this->slot_positions[11];
-    strcpy((char *)this, g_009cc3a8);
+    strcpy((char *)this, reset_formation_text_1);
     this->formation_name = 0;
     this->field_65 = 0;
     rating_tally->person_id = 0;
@@ -684,7 +684,7 @@ Formation *Formation::load_formation_for_side(Fixture *match, s8 side)
     } else {
         club_index = match->field_0;
     }
-    format_text((char *)this, g_009cc3b8, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
+    format_text((char *)this, load_formation_for_side_text_1, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
     PlayerRatingTally *text_pos = (PlayerRatingTally *)&this->slot_positions[11];
     this->formation_name = 0;
     this->field_65 = 0;
@@ -1450,7 +1450,7 @@ u32 Formation::find_man_at_place(s8 half, u32 point, u32 place)
         u8 unused_2[512];
     } frame;
     s32 result;
-    s32 result_2 = 0;
+    s32 index = 0;
     if (half < 0 || half > 1) {
         {
             char file_name[256];
@@ -1469,12 +1469,12 @@ u32 Formation::find_man_at_place(s8 half, u32 point, u32 place)
                 s32 place_high = place >> 16;
                 if ((s16)place_high >= 0 && (s16)place_high <= 35) {
                     do {
-                        ((T *)this)->fn_005b3c70(result_2, half, point, (u32)&frame.value);
+                        ((T *)this)->fn_005b3c70(index, half, point, (u32)&frame.value);
                         if (*(s16 *)&frame.value == (s16)place && *(s16 *)((u8 *)&frame.value + 2) == (s16)(place >> 16)) {
-                            return (u8)result_2;
+                            return (u8)index;
                         }
-                        result_2++;
-                    } while (result_2 < 11);
+                        index++;
+                    } while (index < 11);
                     return 255;
                 }
             }
@@ -1553,7 +1553,7 @@ u32 Formation::assign_places_by_role(s8 half, u32 point)
     s32 *count;
     s16 *count_2;
     s32 slot_index;
-    s32 value_2;
+    s32 count_6;
     s16 *slot_positions;
     s16 *pointer;
     *(s16 *)text = 1;
@@ -1591,13 +1591,13 @@ u32 Formation::assign_places_by_role(s8 half, u32 point)
                         s16 value_6 = *(s16 *)((u32)role_table + count_4 * 4);
                         if (value_6 < value_5) {
                             *(s32 *)&text[16] = count_4;
-                            slot_index = value_2;
+                            slot_index = count_6;
                             value_5 = value_6;
                         }
                         if (value_6 > value_4) {
                             slot_index = count_4;
                             value_4 = value_6;
-                            value_2 = count_4;
+                            count_6 = count_4;
                         }
                     }
                     count_4++;
@@ -2162,7 +2162,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (path == 0) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc79c, 0);
+            print_to_text(message, load_formation_text_1, 0);
             REPORT_ERROR(formation_source, 2264);
         }
         return 0;
@@ -2171,7 +2171,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (file == 0) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc76c, path);
+            print_to_text(message, load_formation_text_2, path);
             REPORT_ERROR(formation_source, 2272);
         }
         return 0;
@@ -2180,7 +2180,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (read_file((u32)&id, 4, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc730, path);
+            print_to_text(message, load_formation_text_3, path);
             REPORT_ERROR(formation_source, 2282);
         }
         close_file((s32)file);
@@ -2195,16 +2195,16 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if ((s32)id < (s32)g_0098ec54 || (s32)id > (s32)g_0098ec5e) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc408, path);
+            print_to_text(message, load_formation_text_4, path);
             REPORT_ERROR(formation_source, 2295);
         }
         close_file((s32)file);
         return 0;
     }
-    if ((s32)id < (s32)g_0098ec59) {
+    if ((s32)id < (s32)load_formation_text_5) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc6f0, path);
+            print_to_text(message, load_formation_text_6, path);
             REPORT_ERROR(formation_source, 2304);
         }
         close_file((s32)file);
@@ -2213,7 +2213,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (read_file((s32)&self->formation_name, 50, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc6b8, path);
+            print_to_text(message, load_formation_text_7, path);
             REPORT_ERROR(formation_source, 2313);
         }
         close_file((s32)file);
@@ -2225,17 +2225,17 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (read_file((s32)&self->field_65, 200, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc680, path);
+            print_to_text(message, load_formation_text_8, path);
             REPORT_ERROR(formation_source, 2325);
         }
         close_file((s32)file);
         return 0;
     }
-    if ((s32)id >= (s32)g_0098ec5a) {
+    if ((s32)id >= (s32)load_formation_text_9) {
         if (read_file((s32)&self->position_mask, 4, 1, file) != 1) {
             if (quiet == 0) {
                 char message[200];
-                print_to_text(message, g_009cc640, path);
+                print_to_text(message, load_formation_text_10, path);
                 REPORT_ERROR(formation_source, 2336);
             }
             close_file((s32)file);
@@ -2250,7 +2250,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (read_file((s32)self->slot_positions, 22, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc600, path);
+            print_to_text(message, load_formation_text_11, path);
             REPORT_ERROR(formation_source, 2352);
         }
         close_file((s32)file);
@@ -2264,7 +2264,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
         if (read_file((s32)self + 323, 11, 1, file) != 1) {
             if (quiet == 0) {
                 char message[200];
-                print_to_text(message, g_009cc5c4, path);
+                print_to_text(message, load_formation_text_12, path);
                 REPORT_ERROR(formation_source, 2368);
             }
             close_file((s32)file);
@@ -2276,7 +2276,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (read_file((s32)self + 334, 22, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc57c, path);
+            print_to_text(message, load_formation_text_13, path);
             REPORT_ERROR(formation_source, 2383);
         }
         close_file((s32)file);
@@ -2288,7 +2288,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (read_file((s32)self + 356, 1056, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc53c, path);
+            print_to_text(message, load_formation_text_14, path);
             REPORT_ERROR(formation_source, 2393);
         }
         close_file((s32)file);
@@ -2297,12 +2297,12 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (!same) {
         swap_bytes_in_words((u16 *)((s32)self + 356), 528);
     }
-    if (id == g_0098ec59 || id == g_0098ec5a) {
+    if (id == load_formation_text_5 || id == load_formation_text_9) {
         char changed[264];
         if (read_file((u32)changed, 264, 1, file) != 1) {
             if (quiet == 0) {
                 char message[200];
-                print_to_text(message, g_009cc4fc, path);
+                print_to_text(message, load_formation_text_15, path);
                 REPORT_ERROR(formation_source, 2408);
             }
             close_file((s32)file);
@@ -2315,7 +2315,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (read_file((s32)&self->tactic_flags, 4, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc4bc, path);
+            print_to_text(message, load_formation_text_16, path);
             REPORT_ERROR(formation_source, 2417);
         }
     } else if (!same) {
@@ -2326,7 +2326,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
         if (read_file((u32)old, 44, 1, file) != 1) {
             if (quiet == 0) {
                 char message[200];
-                print_to_text(message, g_009cc478, path);
+                print_to_text(message, load_formation_text_17, path);
                 REPORT_ERROR(formation_source, 2427);
             }
         } else if (!same) {
@@ -2339,7 +2339,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
         if (read_file((s32)(self + 1), 88, 1, file) != 1) {
             if (quiet == 0) {
                 char message[200];
-                print_to_text(message, g_009cc478, path);
+                print_to_text(message, load_formation_text_17, path);
                 REPORT_ERROR(formation_source, 2440);
             }
         } else if (!same) {
@@ -2349,7 +2349,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (read_file((s32)&self->field_5b4, 11, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
-            print_to_text(message, g_009cc43c, path);
+            print_to_text(message, load_formation_text_18, path);
             REPORT_ERROR(formation_source, 2447);
         }
     }
@@ -2410,7 +2410,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
     if (file == 0) {
         if (quiet == 0) {
             {
-                print_to_text(frame.out, g_009cca70, path);
+                print_to_text(frame.out, save_formation_text_1, path);
             }
             REPORT_ERROR(formation_source, 2548);
             return 0;
@@ -2424,7 +2424,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
         if (quiet == 0) {
             {
                 char out_2[200];
-                print_to_text(out_2, g_009cca34, path);
+                print_to_text(out_2, save_formation_text_2, path);
             }
             REPORT_ERROR(formation_source, 2563);
             close_file((s32)file);
@@ -2470,7 +2470,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
             if (quiet == 0) {
                 {
                     char out_3[200];
-                    print_to_text(out_3, g_009cc9fc, path);
+                    print_to_text(out_3, save_formation_text_3, path);
                 }
                 REPORT_ERROR(formation_source, 2582);
                 close_file((s32)file);
@@ -2500,7 +2500,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
             if (quiet == 0) {
                 {
                     char out_4[200];
-                    print_to_text(out_4, g_009cc9c4, path);
+                    print_to_text(out_4, save_formation_text_4, path);
                 }
                 REPORT_ERROR(formation_source, 2598);
                 close_file((s32)file);
@@ -2511,7 +2511,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                 if (quiet == 0) {
                     {
                         char out_5[200];
-                        print_to_text(out_5, g_009cc984, path);
+                        print_to_text(out_5, save_formation_text_5, path);
                     }
                     REPORT_ERROR(formation_source, 2611);
                     close_file((s32)file);
@@ -2522,7 +2522,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                     if (quiet == 0) {
                         {
                             char out_6[200];
-                            print_to_text(out_6, g_009cc944, path);
+                            print_to_text(out_6, save_formation_text_6, path);
                         }
                         REPORT_ERROR(formation_source, 2624);
                         close_file((s32)file);
@@ -2533,7 +2533,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                         if (quiet == 0) {
                             {
                                 char out_7[200];
-                                print_to_text(out_7, g_009cc908, path);
+                                print_to_text(out_7, save_formation_text_7, path);
                             }
                             REPORT_ERROR(formation_source, 2637);
                             close_file((s32)file);
@@ -2544,7 +2544,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                             if (quiet == 0) {
                                 {
                                     char out_8[200];
-                                    print_to_text(out_8, g_009cc8c0, path);
+                                    print_to_text(out_8, save_formation_text_8, path);
                                 }
                                 REPORT_ERROR(formation_source, 2650);
                                 close_file((s32)file);
@@ -2555,7 +2555,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                                 if (quiet == 0) {
                                     {
                                         char out_9[200];
-                                        print_to_text(out_9, g_009cc880, path);
+                                        print_to_text(out_9, save_formation_text_9, path);
                                     }
                                     REPORT_ERROR(formation_source, 2663);
                                     close_file((s32)file);
@@ -2566,7 +2566,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                                     if (quiet == 0) {
                                         {
                                             char out_10[200];
-                                            print_to_text(out_10, g_009cc840, path);
+                                            print_to_text(out_10, save_formation_text_10, path);
                                         }
                                         REPORT_ERROR(formation_source, 2676);
                                     }
@@ -2574,14 +2574,14 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                                 if (write_file((s32)(this + 1), 88, 1, file) != 1 && quiet == 0) {
                                     {
                                         char out_11[200];
-                                        print_to_text(out_11, g_009cc7fc, path);
+                                        print_to_text(out_11, save_formation_text_11, path);
                                     }
                                     REPORT_ERROR(formation_source, 2687);
                                 }
                                 if (write_file((s32)&this->field_5b4, 11, 1, file) != 1 && quiet == 0) {
                                     {
                                         char out_12[200];
-                                        print_to_text(out_12, g_009cc7c0, path);
+                                        print_to_text(out_12, save_formation_text_12, path);
                                     }
                                     REPORT_ERROR(formation_source, 2698);
                                 }
@@ -2789,13 +2789,13 @@ u32 describe_position_mask(s16 mask, char *out, s32 size, s32 strict)
         format_text(side_text, left_position_label);
     } else {
         if ((s16)(mask & 256) != 0) {
-            format_text(side_text, g_009ccacc);
+            format_text(side_text, position_mask_text_1);
         } else {
             if ((s16)(mask & 512) != 0) {
                 format_text(side_text, centre_position_label);
             } else {
                 if ((s16)(mask & 1024) != 0) {
-                    format_text(side_text, g_009ccaa0);
+                    format_text(side_text, position_mask_text_2);
                 } else {
                     if ((s16)(mask & 2048) != 0) {
                         format_text(side_text, right_position_label);
@@ -2809,7 +2809,7 @@ u32 describe_position_mask(s16 mask, char *out, s32 size, s32 strict)
             }
         }
     }
-    format_text(out, g_009ccab0, role_text, side_text);
+    format_text(out, position_mask_text_3, role_text, side_text);
     return 1;
 }
 
@@ -2826,26 +2826,26 @@ u32 format_short_position(s16 mask, char *out, s32 size, s32 with_side)
     }
     *out = 0;
     if ((s8)(mask & 1) != 0) {
-        format_text(out, g_009b7610, empty_text);
+        format_text(out, player_position_text_1, empty_text);
         return 1;
     }
     if ((s8)(mask & 2) != 0) {
-        format_text(role_text, g_009b75e4, empty_text);
+        format_text(role_text, player_position_text_3, empty_text);
     } else {
         if ((s8)(mask & 4) != 0) {
-            format_text(role_text, g_009b75c0, empty_text);
+            format_text(role_text, player_position_text_4, empty_text);
         } else {
             if ((s8)(mask & 8) != 0) {
-                format_text(role_text, g_009b7588, empty_text);
+                format_text(role_text, player_position_text_6, empty_text);
             } else {
                 if ((s8)(mask & 16) != 0) {
-                    format_text(role_text, g_009b7508, empty_text);
+                    format_text(role_text, player_position_text_9, empty_text);
                 } else {
                     if ((s8)(mask & 32) != 0) {
                         format_text(role_text, attacking_midfielder_short_label, empty_text);
                     } else {
                         if ((s8)(mask & 64) != 0) {
-                            format_text(role_text, g_009b74b4, empty_text);
+                            format_text(role_text, player_position_text_14, empty_text);
                         } else {
                             REPORT_ERROR(formation_source, 3399);
                             return 0;
@@ -2860,7 +2860,7 @@ u32 format_short_position(s16 mask, char *out, s32 size, s32 with_side)
         return 1;
     }
     if ((s8)(mask & 128) != 0) {
-        format_text(side_text, g_009b744c, empty_text);
+        format_text(side_text, player_position_text_17, empty_text);
     } else {
         if ((s16)(mask & 256) != 0) {
             format_text(side_text, centre_short_label, empty_text);
@@ -2872,7 +2872,7 @@ u32 format_short_position(s16 mask, char *out, s32 size, s32 with_side)
                     format_text(side_text, centre_short_label, empty_text);
                 } else {
                     if ((s16)(mask & 2048) != 0) {
-                        format_text(side_text, g_009b746c, empty_text);
+                        format_text(side_text, player_position_text_16, empty_text);
                     } else {
                         REPORT_ERROR(formation_source, 3449);
                         return 0;
@@ -2928,7 +2928,7 @@ u32 describe_single_position(s16 position, char *out, s32 size)
             return 1;
         }
         if (position == 256) {
-            format_text(out, g_009ccacc);
+            format_text(out, position_mask_text_1);
             return 1;
         }
         if (position == 512) {
@@ -2936,7 +2936,7 @@ u32 describe_single_position(s16 position, char *out, s32 size)
             return 1;
         }
         if (position == 1024) {
-            format_text(out, g_009ccaa0);
+            format_text(out, position_mask_text_2);
             return 1;
         }
         if (position == 2048) {
@@ -2944,7 +2944,7 @@ u32 describe_single_position(s16 position, char *out, s32 size)
             return 1;
         }
         if (position == 0x1000) {
-            format_text(out, g_009ccad8);
+            format_text(out, single_position_text_1);
             return 1;
         }
         strcpy(out, empty_text);
@@ -3365,7 +3365,7 @@ u32 read_formation_header(char *path, char *name, char *description, s32 encoded
                 if (encoded != 0) {
                     header_word = magic - 0x75bcd15;
                 }
-                if (header_word >= (s32)g_0098ec59 && read_file((s32)name, 50, 1, file) == 1) {
+                if (header_word >= (s32)load_formation_text_5 && read_file((s32)name, 50, 1, file) == 1) {
                     u32 count = 0;
                     if (strlen(name) != 0) {
                         do {

@@ -138,31 +138,31 @@ void Weather::format_pitch_condition(char *out_text, s8 condition)
 {
     switch (condition) {
     case 0:
-        format_text(out_text, g_00ad4fb4, empty_text);
+        format_text(out_text, pitch_condition_text_1, empty_text);
         return;
     case 1:
-        format_text(out_text, g_00ad4fac);
+        format_text(out_text, pitch_condition_text_2);
         return;
     case 2:
-        format_text(out_text, g_00ad4fa4);
+        format_text(out_text, pitch_condition_text_3);
         return;
     case 4:
-        format_text(out_text, g_00ad4f20);
+        format_text(out_text, format_weather_text_6);
         return;
     case 8:
-        format_text(out_text, g_00ad4f94);
+        format_text(out_text, pitch_condition_text_4);
         return;
     case 16:
-        format_text(out_text, g_00ad4f8c);
+        format_text(out_text, pitch_condition_text_5);
         return;
     case 32:
-        format_text(out_text, g_00ad4f84);
+        format_text(out_text, pitch_condition_text_6);
         return;
     case 64:
-        format_text(out_text, g_00ad4f5c, empty_text);
+        format_text(out_text, pitch_condition_text_7, empty_text);
         return;
     default:
-        format_text(out_text, g_00ad4fb4, empty_text);
+        format_text(out_text, pitch_condition_text_1, empty_text);
         return;
     }
 }
@@ -196,7 +196,7 @@ void Weather::format_postponement_news(NewsObject *message, s32 is_body, CompTex
         s32 home_index = message->get_value(0);
         s32 away_index = message->get_value(1);
         s32 comp_index = message->get_value(2);
-        format_text(text_buffer, g_00ad5220, clubs[home_index].short_name_gender, clubs[home_index].short_name_gender, clubs[away_index].short_name_gender, clubs[away_index].short_name_gender, competitions[comp_index].name_gender, competitions[comp_index].name_gender, clubs[home_index].short_name, clubs[away_index].short_name, competitions[comp_index].name);
+        format_text(text_buffer, postponement_news_text_1, clubs[home_index].short_name_gender, clubs[home_index].short_name_gender, clubs[away_index].short_name_gender, clubs[away_index].short_name_gender, competitions[comp_index].name_gender, competitions[comp_index].name_gender, clubs[home_index].short_name, clubs[away_index].short_name, competitions[comp_index].name);
         news->set_text(text_buffer);
         return;
     }
@@ -205,13 +205,13 @@ void Weather::format_postponement_news(NewsObject *message, s32 is_body, CompTex
     s32 comp = message->get_value(2);
     s8 reason = message->get_value(3);
     if ((s8)(reason & 4) != 0) {
-        format_text(text_buffer, g_00ad5164, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
+        format_text(text_buffer, postponement_news_text_2, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
     } else {
         if ((s8)(reason & 8) != 0) {
-            format_text(text_buffer, g_00ad50a0, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
+            format_text(text_buffer, postponement_news_text_3, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
         } else {
             if (!((s8)(reason & 16) == 0)) {
-                format_text(text_buffer, g_00ad4fdc, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
+                format_text(text_buffer, postponement_news_text_4, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
             }
         }
     }
@@ -249,7 +249,7 @@ void Weather::format_match_off_news(NewsObject *message, s32 is_body, CompText *
         s32 home_index = message->get_value(0);
         s32 away_index = message->get_value(1);
         s32 comp_index = message->get_value(2);
-        format_text(text_buffer, g_00ad55f4, clubs[home_index].short_name_gender, clubs[home_index].short_name_gender, clubs[away_index].short_name_gender, clubs[away_index].short_name_gender, competitions[comp_index].name_gender, competitions[comp_index].name_gender, clubs[home_index].short_name, clubs[away_index].short_name, competitions[comp_index].name);
+        format_text(text_buffer, match_off_news_text_1, clubs[home_index].short_name_gender, clubs[home_index].short_name_gender, clubs[away_index].short_name_gender, clubs[away_index].short_name_gender, competitions[comp_index].name_gender, competitions[comp_index].name_gender, clubs[home_index].short_name, clubs[away_index].short_name, competitions[comp_index].name);
         news->set_text(text_buffer);
         return;
     }
@@ -258,13 +258,13 @@ void Weather::format_match_off_news(NewsObject *message, s32 is_body, CompText *
     s32 comp = message->get_value(2);
     s8 reason = message->get_value(3);
     if ((s8)(reason & 16) != 0) {
-        format_text(text_buffer, g_00ad5520, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
+        format_text(text_buffer, match_off_news_text_2, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
     } else if ((s8)(reason & 4) != 0) {
-        format_text(text_buffer, g_00ad544c, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
+        format_text(text_buffer, match_off_news_text_3, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
     } else if ((s8)(reason & 8) != 0) {
-        format_text(text_buffer, g_00ad5378, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
+        format_text(text_buffer, match_off_news_text_4, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
     } else {
-        format_text(text_buffer, g_00ad52b0, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
+        format_text(text_buffer, match_off_news_text_5, competitions[comp].name_gender, competitions[comp].name_gender, clubs[home].name_gender, clubs[home].name_gender, clubs[away].name_gender, clubs[away].name_gender, competitions[comp].name, clubs[home].name, clubs[away].name);
     }
     news->set_text(text_buffer);
     news->add_replacement(clubs[home].name, 2005, (s32)&clubs[home]);

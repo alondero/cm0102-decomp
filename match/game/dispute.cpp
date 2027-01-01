@@ -93,7 +93,7 @@ void Display::animate_widgets()
                     s16 value_6 = widget->field_72;
                     widget->field_72 = widget->field_78;
                     widget->field_78 = value_6;
-                    if (*(s32 *)((s32)page_displays[current_page].display + 0x12f545) != 0) {
+                    if (*(s32 *)(page_displays[current_page].display + 0x12f545) != 0) {
                         draw_screen(widget->left, widget->top, widget->right, widget->bottom);
                     }
                 }
@@ -180,7 +180,7 @@ u8 Dispute::load_dispute_file(char *save_name)
     s32 frame__0_2;
     Held8t11 dispute_record;
     if (abs(save_version) >= 0x3e046 && save_name != 0) {
-        result = (ZipArchive *)open_zip_entry(save_name, g_009c384c, 0, 22, 4);
+        result = (ZipArchive *)open_zip_entry(save_name, load_dispute_file_text_1, 0, 22, 4);
         if (result != 0) {
             if (read_buffered((char *)&frame__0, 4, 1, result) == 1) {
                 frame__0_2 = *(s32 *)&frame__0;
@@ -226,7 +226,7 @@ u8 Dispute::save_dispute_file(char *save_name)
         REPORT_ERROR(dispute_source, 233);
         return 0;
     }
-    BufferedFile *file = (BufferedFile *)open_zip_entry(save_name, g_009c384c, 1, 22, 4);
+    BufferedFile *file = (BufferedFile *)open_zip_entry(save_name, load_dispute_file_text_1, 1, 22, 4);
     if (file == 0) {
         REPORT_ERROR(dispute_source, 241);
         return 0;

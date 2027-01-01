@@ -78,7 +78,7 @@ fn_0090ead0::fn_0090ead0(u32 input)
     result = (MonthRatings *)new fn_00767af0(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
-        split_path(g_00ad43cc, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
+        split_path(load_wales_awards_text_1, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
         print_to_text(message_text, error_format, version_text(), (u8 *)&scratch__108, (u8 *)&scratch__8, 0x49);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
@@ -108,7 +108,7 @@ MonthAward *WalesAwards::load_wales_awards(char *file)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_00ad43cc, 0, 0, file_name, file_type);
+            split_path(load_wales_awards_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 113);
             result = (MonthAward *)show_message(error_title, message_text, 0);
             left_button_down = 0;

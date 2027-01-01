@@ -33,13 +33,13 @@ void Cup::send_next_round_opponent_news(s16 round, s16 tie)
     Club *home_two;
     s16 home_index;
     Club *away_one;
-    s16 value_5;
+    s16 entrant_index;
     s16 *next_tie_record;
-    s16 value_6;
+    s16 next_round;
     Club *known_club;
     s16 known_index;
     Club *home_one;
-    s16 value_8;
+    s16 entrant_index_2;
     s32 round_offset;
     round_ties = this->round_ties;
     known_club = 0;
@@ -49,19 +49,19 @@ void Cup::send_next_round_opponent_news(s16 round, s16 tie)
         round_offset = round * 104;
         if (*(s16 *)((s32)this->round_table + round_offset + 26) >= 2) {
             if (known_index == -1) {
-                value_6 = tie_record[7];
-                if (value_6 != -1) {
-                    next_tie_record = (s16 *)(tie_record[5] * 53 + ((s32 *)round_ties)[value_6]);
-                    value_8 = *next_tie_record;
-                    if (value_8 != -1) {
-                        value_5 = next_tie_record[1];
-                        if (value_5 != -1) {
+                next_round = tie_record[7];
+                if (next_round != -1) {
+                    next_tie_record = (s16 *)(tie_record[5] * 53 + ((s32 *)round_ties)[next_round]);
+                    entrant_index_2 = *next_tie_record;
+                    if (entrant_index_2 != -1) {
+                        entrant_index = next_tie_record[1];
+                        if (entrant_index != -1) {
                             entrants = (char *)this->entrants;
-                            home_one = (Club *)*(s32 *)((s32)entrants + value_8 * 6);
+                            home_one = (Club *)*(s32 *)((s32)entrants + entrant_index_2 * 6);
                             if (home_one == 0) {
                                 home_one = 0;
                             }
-                            away_one = (Club *)*(s32 *)((s32)entrants + value_5 * 6);
+                            away_one = (Club *)*(s32 *)((s32)entrants + entrant_index * 6);
                             if (away_one == 0) {
                                 away_one = 0;
                             }
@@ -390,7 +390,7 @@ void Cup2::destruct_cup_stage()
     Cup2 *self = this;
     char *value;
     value = (char *)self->entry_records;
-    self->field_0 = g_00969468;
+    self->field_0 = destruct_cup_stage_text_1;
     if (value != 0) {
         free_memory((s32)value);
     }

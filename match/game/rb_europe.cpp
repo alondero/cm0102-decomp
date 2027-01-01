@@ -69,11 +69,11 @@ void RbEurope::get_europe_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007dd660 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules(League *input)
+RbArgentina *RbArgentina::construct_finnish_cup_rules(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096eb54;
+    self->field_0 = construct_finnish_cup_rules_text_1;
     self->field_4 = 1;
     self->field_5 = 0x0b;
     self->field_6 = 7;

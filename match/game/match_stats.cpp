@@ -421,7 +421,7 @@ u32 MatchStats::write_match_record_2(MatchFixture *fixture, char *record, s32 ev
         REPORT_ERROR(match_stats_source, 358);
         return 0;
     }
-    Block48 *highlight = (Block48 *)(record + 3433);
+    s32 highlight = (s32)(record + 3433);
     memset((void *)highlight, 0, 13);
     ((MatchEvents *)events)->save_highlight_events(highlight, is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[0], 1, 1, 0, 0) || is_managed_by_human((Club *)((Preferences *)fixture)->favourite_staff[1], 1, 1, 0, 0));
     file = open_file(build_file_path(data_folder, match_stats_file_name), file_write_mode);
@@ -642,15 +642,15 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     Person *person;
     s32 value_4;
     s32 value_5;
-    s32 value_6;
+    s32 person_id;
     Person *person_2;
     Club *club;
-    s32 value_7;
+    s32 squad_number_2;
     s32 value_8;
     s16 value_9;
     s16 *pointer;
     s32 value_10;
-    s32 value_11;
+    s32 count_11;
     s32 value_12;
     s32 value_13;
     s32 slot;
@@ -674,17 +674,17 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     s32 value_19;
     MatchEng2 *commentary;
     s32 count_8;
-    CommentaryEvent *value_20;
+    CommentaryEvent *commentary_event;
     s8 *pointer_4;
     s8 *pointer_5;
     s8 *pointer_6;
     s8 *pointer_7;
-    s32 value_21;
+    s32 message_code_2;
     u32 value_22;
     s8 match_period;
-    s32 value_23;
+    s32 referee_2;
     Player *player;
-    s32 value_24;
+    s32 man_of_match_2;
     s32 count_9;
     s16 *pointer_8;
     s16 *pointer_9;
@@ -724,16 +724,16 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         pointer_9 = pointer_8;
     } while (count_9 != 0);
     record->gate_takings = 0;
-    value_24 = match->man_of_match;
-    if (value_24 > -1 && (player = persons[value_24].player) != 0) {
+    man_of_match_2 = match->man_of_match;
+    if (man_of_match_2 > -1 && (player = persons[man_of_match_2].player) != 0) {
         record->field_3c = player->id;
     } else {
         record->field_3c = -1;
     }
-    value_23 = match->referee;
-    if (value_23 != 0 && *(s32 *)value_23 > -1) {
-        if (value_23 != 0) {
-            record->field_40 = *(s32 *)value_23;
+    referee_2 = match->referee;
+    if (referee_2 != 0 && *(s32 *)referee_2 > -1) {
+        if (referee_2 != 0) {
+            record->field_40 = *(s32 *)referee_2;
         } else {
             record->field_40 = -1;
         }
@@ -763,35 +763,35 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         count_8 = 0;
         do {
             if ((s16)count_8 >= 0 && (s16)count_8 < commentary->field_6) {
-                value_20 = (CommentaryEvent *)((s32)commentary + (s16)count_8 * 14 + 1824);
+                commentary_event = (CommentaryEvent *)((s32)commentary + (s16)count_8 * 14 + 1824);
             } else {
-                value_20 = 0;
+                commentary_event = 0;
             }
-            value_21 = value_20->message_code;
-            if (value_21 <= 0x1ff8) {
-                if (value_21 < 0x1ff5) {
-                    value_22 = value_21 - 0x1f56;
+            message_code_2 = commentary_event->message_code;
+            if (message_code_2 <= 0x1ff8) {
+                if (message_code_2 < 0x1ff5) {
+                    value_22 = message_code_2 - 0x1f56;
                     switch ((s32)value_22) {
                     case 120:
                         if (count_6 != 50) {
-                            *pointer_7 = value_20->squad_index != 0 | (count_6 + 1) * 2;
-                            *pointer_6 = value_20->team_side;
+                            *pointer_7 = commentary_event->squad_index != 0 | (count_6 + 1) * 2;
+                            *pointer_6 = commentary_event->team_side;
                             *pointer_5 = 4;
                             goto go_on_2;
                         }
                         goto next_round;
                     case 121:
                         if (count_6 != 50) {
-                            *pointer_7 = value_20->squad_index != 0 | (count_6 + 1) * 2;
-                            *pointer_6 = value_20->team_side;
+                            *pointer_7 = commentary_event->squad_index != 0 | (count_6 + 1) * 2;
+                            *pointer_6 = commentary_event->team_side;
                             *pointer_5 = 3;
                             goto go_on_2;
                         }
                         goto next_round;
                     case 119:
                         if (count_6 != 50) {
-                            *pointer_7 = value_20->squad_index != 0 | (count_6 + 1) * 2;
-                            *pointer_6 = value_20->team_side;
+                            *pointer_7 = commentary_event->squad_index != 0 | (count_6 + 1) * 2;
+                            *pointer_6 = commentary_event->team_side;
                             *pointer_5 = 2;
                             goto go_on_2;
                         }
@@ -799,8 +799,8 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
                     case 0:
                     case 1:
                         if (count_6 != 50) {
-                            *pointer_7 = value_20->squad_index != 0 | (count_6 + 1) * 2;
-                            *pointer_6 = value_20->team_side;
+                            *pointer_7 = commentary_event->squad_index != 0 | (count_6 + 1) * 2;
+                            *pointer_6 = commentary_event->team_side;
                             *pointer_5 = 6;
                             goto go_on_2;
                         }
@@ -812,21 +812,21 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
                     }
                 } else {
                     if (count_6 != 50) {
-                        *pointer_7 = value_20->squad_index != 0 | (count_6 + 1) * 2;
-                        *pointer_6 = value_20->team_side;
+                        *pointer_7 = commentary_event->squad_index != 0 | (count_6 + 1) * 2;
+                        *pointer_6 = commentary_event->team_side;
                         *pointer_5 = 5;
                         goto go_on_2;
                     }
                     goto next_round;
                 }
-            } else if (value_21 <= 0x201b) {
-                if (value_21 < 0x2013) {
-                    switch (value_21) {
+            } else if (message_code_2 <= 0x201b) {
+                if (message_code_2 < 0x2013) {
+                    switch (message_code_2) {
                     case 8200:
                         if (count_6 != 50) {
                             record->field_53 = 1;
-                            *pointer_7 = value_20->squad_index != 0 | (count_6 + 1) * 2;
-                            *pointer_6 = value_20->team_side;
+                            *pointer_7 = commentary_event->squad_index != 0 | (count_6 + 1) * 2;
+                            *pointer_6 = commentary_event->team_side;
                             *pointer_5 = 8;
                             *pointer_4 = count_6;
                             goto go_on_3;
@@ -835,8 +835,8 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
                     case 8192:
                         if (count_6 != 50) {
                             record->field_53 = 1;
-                            *pointer_7 = value_20->squad_index != 0 | (count_6 + 1) * 2;
-                            *pointer_6 = value_20->team_side;
+                            *pointer_7 = commentary_event->squad_index != 0 | (count_6 + 1) * 2;
+                            *pointer_6 = commentary_event->team_side;
                             *pointer_5 = 7;
                             *pointer_4 = count_6;
                             goto go_on_3;
@@ -846,18 +846,18 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
                         goto next_round;
                     }
                 }
-            } else if (value_21 != 0x2114) {
+            } else if (message_code_2 != 0x2114) {
                 goto next_round;
             }
             if (count_6 != 50) {
-                *pointer_7 = value_20->squad_index != 0 | (count_6 + 1) * 2;
-                *pointer_6 = value_20->team_side;
+                *pointer_7 = commentary_event->squad_index != 0 | (count_6 + 1) * 2;
+                *pointer_6 = commentary_event->team_side;
                 *pointer_5 = 1;
             } else {
                 goto next_round;
             }
         go_on_2:;
-            *pointer_4 = value_20->field_4;
+            *pointer_4 = commentary_event->field_4;
         go_on_3:;
             count_6++;
             pointer_6 += 4;
@@ -967,10 +967,10 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         } else {
             value_3->field_34 = value_14->field_11;
         }
-        value_11 = (s8)count;
+        count_11 = (s8)count;
         slot = 0;
         count_3 = (s16 *)((s32)value_3 + 75);
-        value_13 = (s32)match + value_11 * 0x18e3;
+        value_13 = (s32)match + count_11 * 0x18e3;
         do {
             count_3[-11] = ((Formation *)(value_13 + 0xc3a8))->get_slot_player(slot, 0);
             *count_3 = ((Formation *)(value_13 + 0xc3a8))->get_slot_player(slot, 1);
@@ -978,7 +978,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
             count_3++;
         } while (slot < 11);
         value_3->field_61 = *(s32 *)(value_13 + 0xc92c);
-        value_10 = value_11 * 208;
+        value_10 = count_11 * 208;
         pointer = (s16 *)(value_10 + (s32)match);
         value_12 = *(s32 *)(value_10 + (s32)match + 0x904d);
         if (value_12 != 0) {
@@ -1000,9 +1000,9 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         while (count_2 < 20) {
             if ((s8)value_8 != 0) {
                 if (((Block66 *)value)->field_4 != 0) {
-                    value_7 = abs(((T *)squad_numbers)->fn_0085a760((s32)((Block66 *)value)->field_0, (s32)club));
-                    ((MatchReportPlayer *)value_2)->squad_number = value_7;
-                    if ((s8)value_7 == 0) {
+                    squad_number_2 = abs(((T *)squad_numbers)->fn_0085a760((s32)((Block66 *)value)->field_0, (s32)club));
+                    ((MatchReportPlayer *)value_2)->squad_number = squad_number_2;
+                    if ((s8)squad_number_2 == 0) {
                         squad_numbers->give_free_squad_number(club, ((Block66 *)value)->field_0);
                         ((MatchReportPlayer *)value_2)->squad_number = abs(((T *)squad_numbers)->fn_0085a760((s32)((Block66 *)value)->field_0, (s32)club));
                     }
@@ -1016,11 +1016,11 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
             }
             person_2 = ((Block66 *)value)->field_0;
             if (person_2 != 0) {
-                value_6 = person_2->id;
+                person_id = person_2->id;
             } else {
-                value_6 = -1;
+                person_id = -1;
             }
-            *(s32 *)(value_2 - 28) = value_6;
+            *(s32 *)(value_2 - 28) = person_id;
             ((MatchReportPlayer *)value_2)->field_1 = *(s8 *)(value - 80);
             ((MatchReportPlayer *)value_2)->field_2 = *(s8 *)(value - 79);
             if (*(s32 *)(value_2 - 28) > -1) {
@@ -1112,7 +1112,7 @@ u32 MatchStats::load_match_stats_index(char *save_name)
         left_button_down = 0;
         return 0;
     }
-    file = open_zip_entry(save_name, g_00a17bd0, 0, 22, 4);
+    file = open_zip_entry(save_name, load_match_stats_index_text_1, 0, 22, 4);
     ZipArchive *archive = (ZipArchive *)file;
     if (file == 0) {
         {
@@ -1240,7 +1240,7 @@ u32 MatchStats::save_match_stats_index(char *save_name)
         left_button_down = 0;
         return 0;
     }
-    BufferedFile *file = (BufferedFile *)open_zip_entry(save_name, g_00a17bd0, 1, 22, 4);
+    BufferedFile *file = (BufferedFile *)open_zip_entry(save_name, load_match_stats_index_text_1, 1, 22, 4);
     BufferedFile *value = file;
     if (file == 0) {
         {

@@ -134,7 +134,7 @@ void HostCountry::set_default_hosts()
     date.set_day_month_year(20, 6, 1997, -1);
     HostedTournament *euro_host = this->hosts + 8;
     s32 euro_year = 2000;
-    for (s32 left_2 = 8; left_2 != 0; left_2--) {
+    for (s32 count_2 = 8; count_2 != 0; count_2--) {
         euro_host->competition_id = (MatchFixture *)EUROPEAN_FOOTBALL_CHAMPIONSHIP;
         euro_host->year = euro_year;
         euro_host->announcement_day = date.day;
@@ -201,7 +201,7 @@ void HostCountry::set_default_hosts()
     date.set_day_month_year(20, 6, 1997, -1);
     HostedTournament *afcon_host = this->hosts + 16;
     s32 afcon_year = 2000;
-    for (s32 left_3 = 8; left_3 != 0; left_3--) {
+    for (s32 count_3 = 8; count_3 != 0; count_3--) {
         afcon_host->competition_id = (MatchFixture *)AFRICAN_CUP_OF_NATIONS;
         afcon_host->year = afcon_year;
         afcon_host->announcement_day = date.day;
@@ -236,7 +236,7 @@ void HostCountry::set_default_hosts()
     date.set_day_month_year(20, 6, 1997, -1);
     HostedTournament *olympic_host = this->hosts + 24;
     s32 olympic_year = 2000;
-    for (s32 left_4 = 8; left_4 != 0; left_4--) {
+    for (s32 count_4 = 8; count_4 != 0; count_4--) {
         olympic_host->competition_id = (MatchFixture *)FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES;
         olympic_host->year = olympic_year;
         olympic_host->announcement_day = date.day;
@@ -278,7 +278,7 @@ void HostCountry::set_default_hosts()
     date.set_day_month_year(20, 6, 1997, -1);
     HostedTournament *copa_host = this->hosts + 33;
     s32 copa_year = 1999;
-    for (s32 left_5 = 6; left_5 != 0; left_5--) {
+    for (s32 count_5 = 6; count_5 != 0; count_5--) {
         copa_host->competition_id = (MatchFixture *)COPA_AMERICA;
         copa_host->year = copa_year;
         copa_host->announcement_day = date.day;
@@ -349,7 +349,7 @@ void HostCountry::set_default_hosts()
     date.set_day_month_year(20, 6, 1997, -1);
     HostedTournament *inter_american_host = this->hosts + 45;
     s32 count = 1999;
-    for (s32 left_6 = 6; left_6 != 0; left_6--) {
+    for (s32 count_6 = 6; count_6 != 0; count_6--) {
         inter_american_host->competition_id = (MatchFixture *)INTER_AMERICAN_CUP;
         inter_american_host->year = count;
         inter_american_host->announcement_day = date.day;
@@ -378,7 +378,7 @@ void HostCountry::set_default_hosts()
     date.set_day_month_year(20, 8, 1997, -1);
     HostedTournament *asian_host = this->hosts + 51;
     s32 asian_year = 2000;
-    for (s32 left_7 = 5; left_7 != 0; left_7--) {
+    for (s32 count_7 = 5; count_7 != 0; count_7--) {
         asian_host->competition_id = (MatchFixture *)ASIAN_CUP;
         asian_host->year = asian_year;
         asian_host->announcement_day = date.day;
@@ -628,14 +628,14 @@ void HostCountry::update_host_bids(Date *date)
         *(s16 *)&frame.text_2[4] = date->year;
         if (host_count_2 > 0) {
             do {
-                s32 value_16 = count * 34;
-                s32 value_17 = (s32)this->hosts + value_16;
-                u16 value_18 = *(u16 *)(value_17 + 4);
+                s32 host_offset = count * 34;
+                s32 host_entry = (s32)this->hosts + host_offset;
+                u16 value_18 = *(u16 *)(host_entry + 4);
                 if (value_18 < *(u16 *)&frame.text_2[4] && value_18 != 0) {
-                    *(s16 *)(value_17 + 4) = *(s8 *)(value_17 + 33) + value_18;
+                    *(s16 *)(host_entry + 4) = *(s8 *)(host_entry + 33) + value_18;
                     text_3 = (char *)this->hosts;
-                    s32 value_19 = value_16 + (s32)text_3 + 30;
-                    if (*(s8 *)(value_16 + (s32)text_3 + 30) != -3) {
+                    s32 value_19 = host_offset + (s32)text_3 + 30;
+                    if (*(s8 *)(host_offset + (s32)text_3 + 30) != -3) {
                         *(s8 *)value_19 = -2;
                     }
                 }
@@ -681,14 +681,14 @@ void HostCountry::pick_random_hosts()
     if (candidate_count >= 1) {
         HostedTournament *host_entry = this->hosts;
         for (s32 j = 0; j < this->host_count; j = j + 1, host_entry = host_entry + 1) {
-            MatchFixture *value_5 = host_entry->competition_id;
-            if ((s32)value_5 != FIFA_CLUB_WORLD_CHAMPIONSHIP && (s32)value_5 != CONFEDERATIONS_CUP) {
-                if (value_5 == WORLD_CUP_OCEANIA_QUALIFYING_SECTION) {
-                    s32 value_6 = AUSTRALIA;
-                    if (host_entry->first_bid_nation == value_6) {
+            MatchFixture *competition_id_2 = host_entry->competition_id;
+            if ((s32)competition_id_2 != FIFA_CLUB_WORLD_CHAMPIONSHIP && (s32)competition_id_2 != CONFEDERATIONS_CUP) {
+                if (competition_id_2 == WORLD_CUP_OCEANIA_QUALIFYING_SECTION) {
+                    s32 first_bid_nation_2 = AUSTRALIA;
+                    if (host_entry->first_bid_nation == first_bid_nation_2) {
                         picked_nation = NEW_ZEALAND;
                     } else {
-                        host_entry->first_bid_nation = value_6;
+                        host_entry->first_bid_nation = first_bid_nation_2;
                         continue;
                     }
                 } else {
@@ -736,7 +736,7 @@ HostedTournament *HostCountry::choose_stadium_nation_hosts()
     Nation *nation_2;
     s32 nation_slot;
     s32 value_3;
-    s8 result_2;
+    s8 random_roll;
     HostedTournament *result_3;
     s32 nation_count_2;
     s32 i;
@@ -787,12 +787,12 @@ HostedTournament *HostCountry::choose_stadium_nation_hosts()
         nation_slot = (u32)nation;
         count_2 = limit;
         while (count_2 != 0) {
-            result_2 = random_below(limit);
+            random_roll = random_below(limit);
             nation_2 = (Nation *)*(s32 *)nation_slot;
             value_3 = nation_slot + 4;
             count_2--;
-            *(s32 *)nation_slot = (s32)nation[result_2];
-            nation[result_2] = nation_2;
+            *(s32 *)nation_slot = (s32)nation[random_roll];
+            nation[random_roll] = nation_2;
             nation_slot = value_3;
         }
     }
@@ -843,13 +843,13 @@ void HostCountry::announce_hosts(LinkedList *entries)
                         {
                             Message o_frame_e0(5, 0);
                             HostedTournament *hosted_entry = (HostedTournament *)*(s32 *)item;
-                            s8 value_5 = hosted_entry->winning_bid_index;
-                            if (value_5 == -3) {
-                                value_5 = 0;
+                            s8 winning_bid_index_2 = hosted_entry->winning_bid_index;
+                            if (winning_bid_index_2 == -3) {
+                                winning_bid_index_2 = 0;
                             }
                             ((NewsObject *)&o_frame_e0)->set_value(0, (s32)hosted_entry->competition_id);
                             ((NewsObject *)&o_frame_e0)->set_value(1, (u16)((HostedTournament *)*(s32 *)item)->year);
-                            s32 bid_offset = value_5 * 8;
+                            s32 bid_offset = winning_bid_index_2 * 8;
                             ((NewsObject *)&o_frame_e0)->set_value(2, *(s32 *)(*(s32 *)item + bid_offset + 6));
                             ((NewsObject *)&o_frame_e0)->set_value(3, *(s32 *)(*(s32 *)item + bid_offset + 10));
                             continent = competitions[(s32)((HostedTournament *)*(s32 *)item)->competition_id].continent;
@@ -876,7 +876,7 @@ u32 HostCountry::load_host_countries()
     char unused_2[256];
     char *file;
     char *allocate_2;
-    file = open_file(build_file_path(data_folder, g_009cf10c), binary_read_mode);
+    file = open_file(build_file_path(data_folder, load_host_countries_text_1), binary_read_mode);
     if (file != 0) {
         s32 value = (s32)&self->host_count;
         if (read_file(value, 2, 1, file) != 1) {
@@ -911,7 +911,7 @@ void HostCountry::save_host_countries()
     char file_type[256];
     char file_name[256];
     char *file;
-    file = open_file(build_file_path(data_folder, g_009cf10c), binary_write_mode);
+    file = open_file(build_file_path(data_folder, load_host_countries_text_1), binary_write_mode);
     if (file == 0) {
         split_path(host_country_source, file, file, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1141);

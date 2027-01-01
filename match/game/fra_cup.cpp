@@ -390,17 +390,17 @@ u32 FraCup::select_fra_cup_clubs()
     clubs_6 = clubs;
     s16 count = 0;
     if (club_count > 0) {
-        s32 value_2 = selected_count * 6;
+        s32 entrant_offset = selected_count * 6;
         do {
             division_4 = clubs_6->division;
             if (division_4 != 0 && division_4->id == A_LOWER_DIVISION) {
                 reserve_division = clubs_6->reserve_division;
                 if (reserve_division != 0 && reserve_division->id == FRENCH_CFA && selected_count < ((s16)(self->year - 2001) != 0 ? 182 : 184)) {
                     selected_count++;
-                    *(s32 *)(value_2 + self->entrant_list) = (s32)clubs_6;
-                    *(s8 *)(value_2 + self->entrant_list + 4) = 0;
-                    *(s8 *)(value_2 + self->entrant_list + 5) = 0;
-                    value_2 += 6;
+                    *(s32 *)(entrant_offset + self->entrant_list) = (s32)clubs_6;
+                    *(s8 *)(entrant_offset + self->entrant_list + 4) = 0;
+                    *(s8 *)(entrant_offset + self->entrant_list + 5) = 0;
+                    entrant_offset += 6;
                     if (selected_count == self->team_count) {
                         break;
                     }
@@ -413,17 +413,17 @@ u32 FraCup::select_fra_cup_clubs()
     clubs_5 = clubs;
     s16 count_2 = 0;
     if (club_count > 0) {
-        s32 value_3 = selected_count * 6;
+        s32 entrant_offset_2 = selected_count * 6;
         do {
             nation = clubs_5->nation;
             if (nation != 0 && nation->id == FRANCE) {
                 division_3 = clubs_5->division;
                 if (division_3 != 0 && division_3->id == A_LOWER_DIVISION && clubs_5->reserve_division == 0 && selected_count < ((s16)(self->year - 2001) != 0 ? 182 : 184)) {
                     selected_count++;
-                    *(s32 *)(value_3 + self->entrant_list) = (s32)clubs_5;
-                    *(s8 *)(value_3 + self->entrant_list + 4) = 0;
-                    *(s8 *)(value_3 + self->entrant_list + 5) = 0;
-                    value_3 += 6;
+                    *(s32 *)(entrant_offset_2 + self->entrant_list) = (s32)clubs_5;
+                    *(s8 *)(entrant_offset_2 + self->entrant_list + 4) = 0;
+                    *(s8 *)(entrant_offset_2 + self->entrant_list + 5) = 0;
+                    entrant_offset_2 += 6;
                     if (selected_count == self->team_count) {
                         break;
                     }
@@ -436,15 +436,15 @@ u32 FraCup::select_fra_cup_clubs()
     clubs_4 = clubs;
     s16 count_3 = 0;
     if (club_count - nation_count * 2 > 0) {
-        s32 value_4 = selected_count * 6;
+        s32 entrant_offset_3 = selected_count * 6;
         do {
             if (clubs_4->nation != 0) {
                 if (is_human_club(clubs_4) == 0 && clubs_4->division == 0 && clubs_4->nation->id == FRANCE && selected_count < ((s16)(self->year - 2001) != 0 ? 182 : 184)) {
                     selected_count++;
-                    *(s32 *)(self->entrant_list + value_4) = (s32)clubs_4;
-                    *(s8 *)(self->entrant_list + value_4 + 4) = 0;
-                    *(s8 *)(self->entrant_list + value_4 + 5) = 0;
-                    value_4 += 6;
+                    *(s32 *)(self->entrant_list + entrant_offset_3) = (s32)clubs_4;
+                    *(s8 *)(self->entrant_list + entrant_offset_3 + 4) = 0;
+                    *(s8 *)(self->entrant_list + entrant_offset_3 + 5) = 0;
+                    entrant_offset_3 += 6;
                     if (selected_count == self->team_count) {
                         break;
                     }
@@ -457,15 +457,15 @@ u32 FraCup::select_fra_cup_clubs()
     clubs_3 = clubs;
     s16 count_4 = 0;
     if (club_count > 0) {
-        s32 value_5 = selected_count * 6;
+        s32 entrant_offset_4 = selected_count * 6;
         do {
             division_2 = clubs_3->division;
             if (division_2 != 0 && division_2->id == FRENCH_SECOND_DIVISION && selected_count < self->team_count) {
                 selected_count++;
-                *(s32 *)(value_5 + self->entrant_list) = (s32)clubs_3;
-                *(s8 *)(value_5 + self->entrant_list + 4) = 0;
-                *(s8 *)(value_5 + self->entrant_list + 5) = 0;
-                value_5 += 6;
+                *(s32 *)(entrant_offset_4 + self->entrant_list) = (s32)clubs_3;
+                *(s8 *)(entrant_offset_4 + self->entrant_list + 4) = 0;
+                *(s8 *)(entrant_offset_4 + self->entrant_list + 5) = 0;
+                entrant_offset_4 += 6;
                 if (selected_count == self->team_count) {
                     break;
                 }
@@ -477,15 +477,15 @@ u32 FraCup::select_fra_cup_clubs()
     clubs_2 = clubs;
     s16 count_5 = 0;
     if (club_count > 0) {
-        s32 value_6 = selected_count * 6;
+        s32 entrant_offset_5 = selected_count * 6;
         do {
             division = clubs_2->division;
             if (division != 0 && division->id == FRENCH_FIRST_DIVISION && selected_count < self->team_count) {
                 selected_count++;
-                *(s32 *)(value_6 + self->entrant_list) = (s32)clubs_2;
-                *(s8 *)(value_6 + self->entrant_list + 4) = 0;
-                *(s8 *)(value_6 + self->entrant_list + 5) = 0;
-                value_6 += 6;
+                *(s32 *)(entrant_offset_5 + self->entrant_list) = (s32)clubs_2;
+                *(s8 *)(entrant_offset_5 + self->entrant_list + 4) = 0;
+                *(s8 *)(entrant_offset_5 + self->entrant_list + 5) = 0;
+                entrant_offset_5 += 6;
                 if (selected_count == self->team_count) {
                     break;
                 }

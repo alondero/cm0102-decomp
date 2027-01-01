@@ -10,7 +10,7 @@ void RbScotlandCup::get_scottish_cup_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_scotland_cup_source, 183);
         return;
     }
-    format_text(out, g_00a79d6c);
+    format_text(out, get_scottish_cup_name_text_1);
 }
 
 // fn_007e2440 exact
@@ -26,11 +26,11 @@ s32 RbScotlandCup::is_scottish_cup_near_ban(s32 record, s32 out_count, s32 out_e
 }
 
 // fn_007e2470 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules_rb_scotland_cup(League *input)
+RbArgentina *RbArgentina::construct_brazil_national_rules_rb_scotland_cup(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ee14;
+    self->field_0 = construct_brazil_national_rules_rb_scotland_cup_text_1;
     self->field_4 = 0;
     self->field_5 = 0x18;
     self->field_6 = 5;
@@ -141,9 +141,9 @@ u32 RuleBook::record_scottish_league_cards(PlayerCardTally *card, MatchFixture *
         s8 high_bits = flags >> 3 & 7;
         s8 low_bits = flags & 7;
         do {
-            s8 value_2 = record->field_b;
-            if ((u8)(value_2 & 7) < 7) {
-                ((Bits0_3 *)&record->field_b)->field = value_2 + 1;
+            s8 card_count_2 = record->field_b;
+            if ((u8)(card_count_2 & 7) < 7) {
+                ((Bits0_3 *)&record->field_b)->field = card_count_2 + 1;
             }
             s32 value_3 = (s32)&record->field_b;
             record->disciplinary_points -= 16;

@@ -14,11 +14,11 @@ void RbAsia::get_asia_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007db5b0 exact
-RbArgentina *RbArgentina::construct_argentina_rules_rb_asia(League *input)
+RbArgentina *RbArgentina::construct_argentina_rules_rb_asia(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ea34;
+    self->field_0 = construct_argentina_rules_rb_asia_text_1;
     self->field_4 = 0;
     self->field_5 = 0x22;
     self->field_6 = 0x0a;

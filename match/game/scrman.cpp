@@ -127,17 +127,17 @@ u8 Scrman::run_screen_loop()
     s32 level;
     Person *value_3;
     s32 *value_4;
-    s32 value_5;
+    s32 seat_offset_2;
     s32 *value_6;
     s32 value_7;
-    s32 value_8;
+    s32 seat_address;
     Person *value_9;
     s32 *value_10;
-    s32 value_11;
+    s32 seat_offset_3;
     s32 current_seat;
     s32 *value_12;
     s32 value_13;
-    s32 value_14;
+    s32 seat_address_2;
     s32 left;
     s32 result;
     s16 client_number;
@@ -150,84 +150,84 @@ u8 Scrman::run_screen_loop()
     s32 buffer_position_2;
     s32 buffer_position_3;
     s32 buffer_position_4;
-    s32 left_2;
+    s32 person_12;
     Person *person;
     char *reason;
     Person *person_2;
-    s32 left_3;
+    s32 count_2;
     Person **person_3;
     s16 *page_depths_2;
     s32 result_2;
     Person *person_4;
-    s32 value_17;
+    s32 seat_offset_4;
     s32 *pointer_2;
-    s32 value_18;
+    s32 seat_offset_5;
     s32 value_19;
     Person *person_5;
     Person *person_6;
     Person *person_7;
-    s32 value_20;
+    s32 seat_address_3;
     Person *person_8;
     Person *person_9;
     s16 count;
     s32 current_seat_2;
     s32 value_21;
     s32 value_22;
-    s32 value_23;
-    s32 value_24;
+    s32 seat_address_4;
+    s32 seat_offset_6;
     s32 current_seat_3;
     s32 *value_25;
-    s32 value_26;
+    s32 seat_address_5;
     s32 value_27;
     s32 *pointer_3;
-    s32 value_28;
-    s32 value_29;
+    s32 seat_offset_7;
+    s32 seat_offset_8;
     s32 value_30;
-    s32 value_31;
+    s32 current_seat_scaled;
     s32 *pointer_4;
-    s32 value_32;
-    s32 left_4;
+    s32 seat_offset_9;
+    s32 count_3;
     char *text;
     char **pointer_5;
-    s32 value_33;
+    s32 seat_address_6;
     s32 value_34;
     Person *person_10;
     s32 current_seat_4;
-    s32 value_35;
+    s32 current_seat_scaled_2;
     s32 *pointer_6;
-    s32 value_36;
-    s32 value_37;
-    s32 left_5;
+    s32 seat_offset_10;
+    s32 seat_offset_11;
+    s32 count_4;
     char *text_2;
     char **pointer_7;
     s32 *value_38;
-    s32 value_39;
+    s32 seat_address_7;
     s32 value_40;
     Person *person_11;
     u32 value_41;
     s8 free_sound_slot;
     SpaCup *sound_manager_2;
-    s32 value_42;
-    s32 value_43;
+    s32 seat_address_8;
+    s32 seat_offset_12;
     char *text_3;
     s16 value_44;
-    s32 value_45;
+    s32 row;
     s32 value_46;
     s32 value_47;
     s16 current_seat_5;
     s16 current_seat_6;
-    s32 value_48;
+    s32 seat_offset_13;
     s16 i;
     s32 sender;
     s32 connection;
     s16 joining_seat;
-    s32 value_49;
-    s32 value_50;
+    s32 seat_address_9;
+    s32 seat_offset_14;
     s16 player;
     s16 seat;
     s32 value_51;
-    s32 value_52;
-    s32 value_53;
+    s32 seat_offset_15;
+    s32 depth_slot_2;
     s16 *depth_slot;
     s16 depth;
     ScreenPage *page;
@@ -246,9 +246,9 @@ u8 Scrman::run_screen_loop()
     depth_slot = this->page_depths;
     seat_row = (s32)this + 2004;
     visible = 1;
-    for (left_2 = 16; left_2 != 0; left_2--) {
+    for (person_12 = 16; person_12 != 0; person_12--) {
         depth = 0;
-        value_53 = (s32)depth_slot;
+        depth_slot_2 = (s32)depth_slot;
         if (*depth_slot > 0) {
             do {
                 page = (ScreenPage *)(depth * 48 + seat_offset * 48 + (s32)this);
@@ -263,12 +263,12 @@ u8 Scrman::run_screen_loop()
                     if (*(s32 *)(seat_row + 26) == 1) {
                         copy_page_row(seat_row, (s32)page + 2004, 48);
                         visible = 1;
-                        value_53 = (s32)depth_slot;
+                        depth_slot_2 = (s32)depth_slot;
                     }
                 }
                 depth++;
-            } while (depth < *(s16 *)value_53);
-            depth_slot = (s16 *)value_53;
+            } while (depth < *(s16 *)depth_slot_2);
+            depth_slot = (s16 *)depth_slot_2;
         }
         depth_slot++;
         seat_offset += 16;
@@ -289,9 +289,9 @@ u8 Scrman::run_screen_loop()
             this->current_seat = 0;
             do {
                 seat = this->current_seat;
-                value_52 = seat * 768;
-                value_51 = value_52 + (s32)this + 2026;
-                if (*(s32 *)(value_52 + (s32)this + 2026) != 0) {
+                seat_offset_15 = seat * 768;
+                value_51 = seat_offset_15 + (s32)this + 2026;
+                if (*(s32 *)(seat_offset_15 + (s32)this + 2026) != 0) {
                     if (this->page_depths[seat] <= 0) {
                         *(s32 *)value_51 = 0;
                     } else {
@@ -305,13 +305,13 @@ u8 Scrman::run_screen_loop()
                         ((void (*)())((s32 *)*(s32 *)(this->current_seat * 768 + (s32)this + 2018))[0])();
                         ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->field_12f53d = 0;
                         ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->field_12f4fa = 0;
-                        value_50 = this->current_seat * 768;
-                        value_49 = value_50 + (s32)this;
-                        player = *(s16 *)(value_50 + (s32)this + 2004);
+                        seat_offset_14 = this->current_seat * 768;
+                        seat_address_9 = seat_offset_14 + (s32)this;
+                        player = *(s16 *)(seat_offset_14 + (s32)this + 2004);
                         if (player == 0) {
-                            ((Display *)*(s32 *)(value_49 + 2044))->draw_screen(-1, -1, -1, -1);
+                            ((Display *)*(s32 *)(seat_address_9 + 2044))->draw_screen(-1, -1, -1, -1);
                         } else {
-                            ((Display *)*(s32 *)(value_49 + 2044))->report_screen_send_size(this->connection, player);
+                            ((Display *)*(s32 *)(seat_address_9 + 2044))->report_screen_send_size(this->connection, player);
                         }
                     }
                 }
@@ -320,10 +320,10 @@ u8 Scrman::run_screen_loop()
             pump_messages();
             joining_seat = this->joining_seat;
             if (joining_seat != -1) {
-                reason = g_00a7de30;
+                reason = run_screen_loop_text_1;
                 if (this->page_depths[joining_seat] <= 0) {
                     this->joining_seat = -1;
-                    left_2 = 0;
+                    person_12 = 0;
                 } else {
                     break;
                 }
@@ -338,14 +338,14 @@ u8 Scrman::run_screen_loop()
                                 this->current_seat = i;
                                 exit_code = 0;
                                 if (i < 16) {
-                                    value_48 = i * 768;
-                                    if (*(s32 *)(value_48 + (s32)this + 2030) == 0) {
-                                        result_2 = ((Display *)*(s32 *)(value_48 + (s32)this + 2044))->receive_screen_message(this->connection, *(s16 *)sender, (Display *)&this->packet_buffer);
-                                        reason = g_00a7de24;
+                                    seat_offset_13 = i * 768;
+                                    if (*(s32 *)(seat_offset_13 + (s32)this + 2030) == 0) {
+                                        result_2 = ((Display *)*(s32 *)(seat_offset_13 + (s32)this + 2044))->receive_screen_message(this->connection, *(s16 *)sender, (Display *)&this->packet_buffer);
+                                        reason = run_screen_loop_text_2;
                                         goto go_on_2;
                                     }
                                     result_2 = -1;
-                                    reason = g_00a7de24;
+                                    reason = run_screen_loop_text_2;
                                     goto go_on_2;
                                 }
                                 goto next_round;
@@ -404,14 +404,14 @@ u8 Scrman::run_screen_loop()
                     goto go_on_3;
                 }
             }
-            value_43 = this->current_seat * 768;
-            value_42 = value_43 + (s32)this;
-            if (*(s32 *)(value_43 + (s32)this + 2030) == 0) {
+            seat_offset_12 = this->current_seat * 768;
+            seat_address_8 = seat_offset_12 + (s32)this;
+            if (*(s32 *)(seat_offset_12 + (s32)this + 2030) == 0) {
                 text_3 = this->field_37ee;
                 if (text_3 != 0) {
-                    value_45 = row_first((s32)this, (s16)result_2);
-                    value_44 = value_45;
-                    if ((s16)value_45 == 0) {
+                    row = row_first((s32)this, (s16)result_2);
+                    value_44 = row;
+                    if ((s16)row == 0) {
                         value_44 = this->field_26278e;
                     }
                     if (this->field_37f2 == value_44) {
@@ -420,7 +420,7 @@ u8 Scrman::run_screen_loop()
                         goto go_on_3;
                     }
                 }
-                exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(value_42 + 2018) + 8))(result_2);
+                exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(seat_address_8 + 2018) + 8))(result_2);
             }
         go_on_3:;
             sound_manager_2 = sound_manager;
@@ -451,16 +451,16 @@ u8 Scrman::run_screen_loop()
                     if (person_11 != person) {
                         ((void (*)())(s32)person_11)();
                     }
-                    value_37 = this->current_seat * 768;
-                    pointer_6 = (s32 *)*(s32 *)(value_37 + (s32)this + 2014);
-                    value_39 = value_37 + (s32)this;
+                    seat_offset_11 = this->current_seat * 768;
+                    pointer_6 = (s32 *)*(s32 *)(seat_offset_11 + (s32)this + 2014);
+                    seat_address_7 = seat_offset_11 + (s32)this;
                     value_40 = 0;
                     if ((s32)pointer_6 != (s32)person) {
                         while (1) {
                             if (value_40 == 0) {
                                 value_40 = pointer_6[4];
                                 if (value_40 != 0) {
-                                    *(s16 *)(value_39 + 2022) -= 1;
+                                    *(s16 *)(seat_address_7 + 2022) -= 1;
                                 }
                                 value_38 = (s32 *)pointer_6[125];
                                 current_seat_4 = this->current_seat;
@@ -469,7 +469,7 @@ u8 Scrman::run_screen_loop()
                                     *(s32 *)(current_seat_4 * 768 + (s32)this + 2018) = (s32)value_38;
                                     *(s32 *)(this->current_seat * 768 + (s32)this + 2014) = *(s32 *)(this->current_seat * 768 + (s32)this + 2018);
                                     ((s32 *)*(s32 *)(this->current_seat * 768 + (s32)this + 2014))[126] = 0;
-                                    for (left_5 = 60; left_5 != 0; left_5--) {
+                                    for (count_4 = 60; count_4 != 0; count_4--) {
                                         text_2 = *pointer_7;
                                         if (text_2 != 0 && pointer_7[1] != 0) {
                                             delete_object((s32)text_2);
@@ -478,9 +478,9 @@ u8 Scrman::run_screen_loop()
                                     }
                                     delete_object((s32)pointer_6);
                                     *(s16 *)(this->current_seat * 768 + (s32)this + 2024) -= 1;
-                                    value_36 = this->current_seat * 768;
-                                    pointer_6 = (s32 *)*(s32 *)(value_36 + (s32)this + 2014);
-                                    value_39 = value_36 + (s32)this;
+                                    seat_offset_10 = this->current_seat * 768;
+                                    pointer_6 = (s32 *)*(s32 *)(seat_offset_10 + (s32)this + 2014);
+                                    seat_address_7 = seat_offset_10 + (s32)this;
                                     if (pointer_6 == 0) {
                                         break;
                                     }
@@ -495,9 +495,9 @@ u8 Scrman::run_screen_loop()
                             }
                         }
                     }
-                    value_35 = this->current_seat * 3;
+                    current_seat_scaled_2 = this->current_seat * 3;
                     this->field_3834 = (Person *)1;
-                    exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(value_35 * 256 + (s32)this + 2018) + 8))(-1);
+                    exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(current_seat_scaled_2 * 256 + (s32)this + 2018) + 8))(-1);
                     person = 0;
                     this->field_3834 = 0;
                     if (exit_code == 0) {
@@ -510,20 +510,20 @@ u8 Scrman::run_screen_loop()
                     if (person_10 != person) {
                         ((void (*)())(s32)person_10)();
                     }
-                    value_32 = this->current_seat * 768;
-                    pointer_4 = (s32 *)*(s32 *)(value_32 + (s32)this + 2014);
-                    value_33 = value_32 + (s32)this;
+                    seat_offset_9 = this->current_seat * 768;
+                    pointer_4 = (s32 *)*(s32 *)(seat_offset_9 + (s32)this + 2014);
+                    seat_address_6 = seat_offset_9 + (s32)this;
                     if ((s32)pointer_4 != (s32)person) {
                         do {
                             if (pointer_4[4] != (s32)person) {
                                 value_34 = pointer_4[125];
                                 if (value_34 == (s32)person || *(s32 *)(value_34 + 16) == (s32)person) {
-                                    if ((s32)pointer_4 == *(s32 *)(value_33 + 2010)) {
+                                    if ((s32)pointer_4 == *(s32 *)(seat_address_6 + 2010)) {
                                         exit_code = -5;
-                                        *(s16 *)(value_33 + 2022) = (s32)person;
+                                        *(s16 *)(seat_address_6 + 2022) = (s32)person;
                                         goto again;
                                     }
-                                    *(s32 *)(value_33 + 2014) = pointer_4[125];
+                                    *(s32 *)(seat_address_6 + 2014) = pointer_4[125];
                                     *(s32 *)(pointer_4[125] + 504) = (s32)person;
                                     if ((s32)pointer_4 != (s32)person) {
                                         while (1) {
@@ -532,7 +532,7 @@ u8 Scrman::run_screen_loop()
                                             }
                                             pointer_5 = (char **)(pointer_4 + 5);
                                             *(s32 *)(this->current_seat * 768 + (s32)this + 2018) = pointer_4[126];
-                                            for (left_4 = 60; left_4 != 0; left_4--) {
+                                            for (count_3 = 60; count_3 != 0; count_3--) {
                                                 text = *pointer_5;
                                                 if (text != 0 && pointer_5[1] != 0) {
                                                     delete_object((s32)text);
@@ -556,9 +556,9 @@ u8 Scrman::run_screen_loop()
                             pointer_4 = (s32 *)pointer_4[125];
                         } while ((s32)pointer_4 != (s32)person);
                     }
-                    value_31 = this->current_seat * 3;
+                    current_seat_scaled = this->current_seat * 3;
                     this->field_3834 = (Person *)1;
-                    exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(value_31 * 256 + (s32)this + 2018) + 8))(-1);
+                    exit_code = ((s32 (*)(s32))*(s32 *)(*(s32 *)(current_seat_scaled * 256 + (s32)this + 2018) + 8))(-1);
                     this->field_3834 = person;
                     if (exit_code == (s32)person) {
                         *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
@@ -570,13 +570,13 @@ u8 Scrman::run_screen_loop()
                 case 7:
                 case 8:
                 again_2:;
-                    value_26 = this->current_seat * 768 + (s32)this;
-                    value_25 = (s32 *)*(s32 *)(value_26 + 2018);
-                    if (*(s16 *)(value_26 + 2022) > (s16)(s32)person) {
-                        *(s32 *)(value_26 + 2018) = *(s32 *)(value_26 + 2014);
-                        value_29 = this->current_seat * 768;
-                        value_30 = value_29 + (s32)this + 2018;
-                        pointer_3 = (s32 *)*(s32 *)(value_29 + (s32)this + 2018);
+                    seat_address_5 = this->current_seat * 768 + (s32)this;
+                    value_25 = (s32 *)*(s32 *)(seat_address_5 + 2018);
+                    if (*(s16 *)(seat_address_5 + 2022) > (s16)(s32)person) {
+                        *(s32 *)(seat_address_5 + 2018) = *(s32 *)(seat_address_5 + 2014);
+                        seat_offset_8 = this->current_seat * 768;
+                        value_30 = seat_offset_8 + (s32)this + 2018;
+                        pointer_3 = (s32 *)*(s32 *)(seat_offset_8 + (s32)this + 2018);
                         value_27 = 0;
                         if ((s32)pointer_3 != (s32)person) {
                             do {
@@ -586,9 +586,9 @@ u8 Scrman::run_screen_loop()
                                     goto go_on_4;
                                 }
                                 *(s32 *)value_30 = pointer_3[125];
-                                value_28 = this->current_seat * 768;
-                                pointer_3 = (s32 *)*(s32 *)(value_28 + (s32)this + 2018);
-                                value_30 = value_28 + (s32)this + 2018;
+                                seat_offset_7 = this->current_seat * 768;
+                                pointer_3 = (s32 *)*(s32 *)(seat_offset_7 + (s32)this + 2018);
+                                value_30 = seat_offset_7 + (s32)this + 2018;
                             } while ((s32)pointer_3 != (s32)person);
                             value_27 = 0;
                         }
@@ -605,10 +605,10 @@ u8 Scrman::run_screen_loop()
                         *(s32 *)(current_seat_3 * 768 + (s32)this + 2034) = 1;
                         *(s32 *)(this->current_seat * 768 + (s32)this + 2030) = 1;
                     } else {
-                        value_24 = current_seat_3 * 768;
-                        value_23 = value_24 + (s32)this;
-                        if (*(s32 *)(value_24 + (s32)this + 2030) == (s32)person) {
-                            *(s32 *)(value_23 + 2034) = *(s32 *)(value_23 + 2034) == (s32)person;
+                        seat_offset_6 = current_seat_3 * 768;
+                        seat_address_4 = seat_offset_6 + (s32)this;
+                        if (*(s32 *)(seat_offset_6 + (s32)this + 2030) == (s32)person) {
+                            *(s32 *)(seat_address_4 + 2034) = *(s32 *)(seat_address_4 + 2034) == (s32)person;
                         }
                     }
                     count = 0;
@@ -649,10 +649,10 @@ u8 Scrman::run_screen_loop()
                     if (person_8 != person) {
                         ((void (*)())(s32)person_8)();
                     }
-                    value_20 = this->current_seat * 768 + (s32)this;
-                    person_7 = (Person *)*(s32 *)(value_20 + 2010);
+                    seat_address_3 = this->current_seat * 768 + (s32)this;
+                    person_7 = (Person *)*(s32 *)(seat_address_3 + 2010);
                     if (person_7 != person) {
-                        *(s32 *)(value_20 + 2018) = (s32)person_7;
+                        *(s32 *)(seat_address_3 + 2018) = (s32)person_7;
                         *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                     }
                     goto go_on_6;
@@ -661,9 +661,9 @@ u8 Scrman::run_screen_loop()
                     if (person_6 != person) {
                         ((void (*)())(s32)person_6)();
                     }
-                    value_18 = this->current_seat * 768;
-                    pointer_2 = (s32 *)*(s32 *)(value_18 + (s32)this + 2018);
-                    value_19 = value_18 + (s32)this + 2018;
+                    seat_offset_5 = this->current_seat * 768;
+                    pointer_2 = (s32 *)*(s32 *)(seat_offset_5 + (s32)this + 2018);
+                    value_19 = seat_offset_5 + (s32)this + 2018;
                     person_4 = (Person *)pointer_2[125];
                     if (person_4 != person && pointer_2[4] == (s32)person) {
                         goto otherwise;
@@ -674,9 +674,9 @@ u8 Scrman::run_screen_loop()
                     if (person_5 != person) {
                         ((void (*)())(s32)person_5)();
                     }
-                    value_17 = this->current_seat * 768;
-                    value_19 = value_17 + (s32)this + 2018;
-                    person_4 = (Person *)*(s32 *)(*(s32 *)(value_17 + (s32)this + 2018) + 504);
+                    seat_offset_4 = this->current_seat * 768;
+                    value_19 = seat_offset_4 + (s32)this + 2018;
+                    person_4 = (Person *)*(s32 *)(*(s32 *)(seat_offset_4 + (s32)this + 2018) + 504);
                     if (person_4 != person) {
                         goto otherwise;
                     }
@@ -693,12 +693,12 @@ u8 Scrman::run_screen_loop()
             *(s32 *)value_19 = (s32)person_4;
             *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
         go_on_6:;
-            left_2 = 1;
+            person_12 = 1;
             person_3 = (Person **)((s32)this + 2034);
             page_depths_2 = this->page_depths;
-            for (left_3 = 16; left_3 != 0; left_3--) {
+            for (count_2 = 16; count_2 != 0; count_2--) {
                 if (*page_depths_2 != (s16)(s32)person && *person_3 == person) {
-                    left_2 = (s32)person;
+                    person_12 = (s32)person;
                 }
                 page_depths_2++;
                 person_3 += 192;
@@ -708,13 +708,13 @@ u8 Scrman::run_screen_loop()
                 ((void (*)())(s32)person_2)();
             }
         } else {
-            print_to_text(text_buffer, g_00a7dde4, reason);
+            print_to_text(text_buffer, run_screen_loop_text_3, reason);
             REPORT_ERROR(scrman_source_2, 455);
             exit_code = 0;
         }
     next_round:;
-    } while (left_2 == 0 && exit_code != -7);
-    format_text(text_buffer, g_00a7dda0);
+    } while (person_12 == 0 && exit_code != -7);
+    format_text(text_buffer, run_screen_loop_text_4);
     packet_buffer = (Display *)&this->packet_buffer;
     this->field_3802 = 0;
     buffer_position_4 = packet_buffer->buffer_position;
@@ -768,11 +768,11 @@ u8 Scrman::run_screen_loop()
     do {
         current_seat = this->current_seat;
         if (this->page_depths[current_seat] != 0) {
-            value_11 = current_seat * 768;
-            value_10 = (s32 *)*(s32 *)(value_11 + (s32)this + 2018);
-            value_14 = value_11 + (s32)this;
+            seat_offset_3 = current_seat * 768;
+            value_10 = (s32 *)*(s32 *)(seat_offset_3 + (s32)this + 2018);
+            seat_address_2 = seat_offset_3 + (s32)this;
             if (value_10 != 0) {
-                *(s32 *)(value_14 + 2018) = *(s32 *)(value_14 + 2010);
+                *(s32 *)(seat_address_2 + 2018) = *(s32 *)(seat_address_2 + 2010);
                 value_12 = (s32 *)*(s32 *)(this->current_seat * 768 + (s32)this + 2018);
                 if (value_12 != 0) {
                     do {
@@ -799,11 +799,11 @@ u8 Scrman::run_screen_loop()
             if (this->page_depths[closing_seat] > 1) {
                 do {
                     copy_page_row(closing_seat * 768 + (s32)this + 2004, closing_seat * 768 + (s16)level * 48 + (s32)this + 2004, 48);
-                    value_5 = this->current_seat * 768;
-                    value_4 = (s32 *)*(s32 *)(value_5 + (s32)this + 2018);
-                    value_8 = value_5 + (s32)this;
+                    seat_offset_2 = this->current_seat * 768;
+                    value_4 = (s32 *)*(s32 *)(seat_offset_2 + (s32)this + 2018);
+                    seat_address = seat_offset_2 + (s32)this;
                     if (value_4 != 0) {
-                        *(s32 *)(value_8 + 2018) = *(s32 *)(value_8 + 2010);
+                        *(s32 *)(seat_address + 2018) = *(s32 *)(seat_address + 2010);
                         value_6 = (s32 *)*(s32 *)(this->current_seat * 768 + (s32)this + 2018);
                         if (value_6 != 0) {
                             do {
@@ -984,7 +984,7 @@ void Scrman::run_network_client()
                 }
                 if (self->field_3838 != left_button_down_2) {
                     draw_box(10, 550, 80, 590, 16, black_colour);
-                    format_text(text_buffer, g_00a7de44);
+                    format_text(text_buffer, run_network_client_text_1);
                     draw_text_in_box(10, 550, 80, 590, 12, 1, yellow_colour, text_buffer, -1);
                     present_screen_area(10, 550, 80, 590);
                 }
@@ -1294,7 +1294,7 @@ u32 T::is_newest_page()
 {
     char file_type[256];
     char file_name[256];
-    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         split_path(scrman_source_2, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1486);
@@ -1304,7 +1304,7 @@ u32 T::is_newest_page()
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    return page[126] == 0;
+    return *(s32 *)(page + 504) == 0;
 }
 
 // fn_007fec60 exact
@@ -1343,7 +1343,7 @@ u32 T::is_page_modal()
 {
     char file_type[256];
     char file_name[256];
-    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         split_path(scrman_source_2, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1525);
@@ -1353,7 +1353,7 @@ u32 T::is_page_modal()
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    return page[4];
+    return *(s32 *)(page + 16);
 }
 
 // fn_007fedd0 exact
@@ -1366,7 +1366,7 @@ u32 T::has_page_enter_callback()
 {
     char file_type[256];
     char file_name[256];
-    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         split_path(scrman_source_2, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 1544);
@@ -1376,7 +1376,7 @@ u32 T::has_page_enter_callback()
         do_nothing_finland_awards();
         fn_00945934(-1);
     }
-    return page[3] != 0;
+    return *(s32 *)(page + 12) != 0;
 }
 
 // fn_007fee80 exact
@@ -1443,7 +1443,7 @@ extern "C" __declspec(noreturn) void fn_00945934(s32);
 
 u32 T::get_page_value(s32 index)
 {
-    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         {
             char file_type[256];
@@ -1460,7 +1460,7 @@ u32 T::get_page_value(s32 index)
         fn_00945934(-1);
     }
     if (index >= 0 && index <= 59) {
-        return page[index * 2 + 5];
+        return *(s32 *)(page + index * 8 + 20);
     }
     {
         char file_name_2[256];
@@ -1533,7 +1533,7 @@ u32 T::set_page_value(s32 index, s32 value, s32 kind)
     char unused_2[256];
     s32 result;
     s32 result_2;
-    s32 *page = (s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
+    s32 page = *(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018);
     if (page == 0) {
         REPORT_ERROR(scrman_source_2, 1754);
         shut_down_game();
@@ -1551,14 +1551,14 @@ u32 T::set_page_value(s32 index, s32 value, s32 kind)
         }
         return result;
     }
-    if (page[index * 2 + 6] != 0) {
-        delete_object(page[index * 2 + 5]);
-        ((s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018))[index * 2 + 6] = 0;
+    if (*(s32 *)(page + index * 8 + 24) != 0) {
+        delete_object(*(s32 *)(page + index * 8 + 20));
+        *(s32 *)(*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018) + index * 8 + 24) = 0;
     }
     if (value != 0 && kind != 0) {
         s32 length = strlen((char *)value) + 1;
-        ((s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018))[index * 2 + 5] = (s32)allocate_object(length);
-        Row475202 *drive = (Row475202 *)((s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018))[index * 2 + 5];
+        *(s32 *)(*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018) + index * 8 + 20) = (s32)allocate_object(length);
+        s32 drive = *(s32 *)(*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018) + index * 8 + 20);
         if (drive == 0) {
             {
                 char file_name_3[256];
@@ -1575,9 +1575,9 @@ u32 T::set_page_value(s32 index, s32 value, s32 kind)
         *(s32 *)(*(s32 *)(offset + (s32)this + 2018) + index * 8 + 24) = 1;
         return offset;
     }
-    ((s32 *)*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018))[index * 2 + 5] = value;
+    *(s32 *)(*(s32 *)(((Scrman *)this)->current_seat * 768 + (s32)this + 2018) + index * 8 + 20) = value;
     s16 seat = ((Scrman *)this)->current_seat;
-    ((s32 *)*(s32 *)(seat * 768 + (s32)this + 2018))[index * 2 + 6] = 0;
+    *(s32 *)(*(s32 *)(seat * 768 + (s32)this + 2018) + index * 8 + 24) = 0;
     return seat;
 }
 
@@ -1883,7 +1883,7 @@ s32 T::close_player_seat(s32 person, s16 seat)
         g_00b74c32 = 0;
         seat_modal_page_counts->field_0 = 0;
         g_00b74c38 = 0;
-        page_displays->display = (Row396 *)g_00b77c94;
+        page_displays->display = (u32)g_00b77c94;
         g_00b74c3e = 0;
         g_00b74c46 = -1;
         g_00b74c48 = 0;
@@ -3474,9 +3474,9 @@ u32 Scrman::close_back_to_modal()
                     return 0;
                 }
                 *(s32 *)slot = page[125];
-                s32 value_2 = this->current_seat * 768;
-                page = (s32 *)*(s32 *)(value_2 + (s32)this + 2018);
-                slot = value_2 + (s32)this + 2018;
+                s32 seat_offset_2 = this->current_seat * 768;
+                page = (s32 *)*(s32 *)(seat_offset_2 + (s32)this + 2018);
+                slot = seat_offset_2 + (s32)this + 2018;
             } while (page != 0);
         }
     }

@@ -151,21 +151,21 @@ char *get_time_of_day_name(u8 time_of_day_2, s32 is_capitalised)
             format_text(long_date_buffer, time_of_day_text_3);
             return long_date_buffer;
         }
-        format_text(long_date_buffer, g_009b8cb0);
+        format_text(long_date_buffer, get_time_of_day_name_text_1);
         return long_date_buffer;
     case 1:
         if (is_capitalised != 0) {
             format_text(long_date_buffer, time_of_day_text_2);
             return long_date_buffer;
         }
-        format_text(long_date_buffer, g_009b8ca4);
+        format_text(long_date_buffer, get_time_of_day_name_text_2);
         return long_date_buffer;
     case 0:
         if (is_capitalised != 0) {
             format_text(long_date_buffer, time_of_day_text);
             return long_date_buffer;
         }
-        format_text(long_date_buffer, g_009b8c9c);
+        format_text(long_date_buffer, get_time_of_day_name_text_3);
         return long_date_buffer;
     }
 }
@@ -228,40 +228,40 @@ char *get_short_month_name(s8 month_index_2)
 {
     switch (month_index_2) {
     case 0:
-        format_text(short_month_name_buffer, g_009b8d2c);
+        format_text(short_month_name_buffer, get_short_month_name_text_1);
         return short_month_name_buffer;
     case 1:
-        format_text(short_month_name_buffer, g_009b8d28);
+        format_text(short_month_name_buffer, get_short_month_name_text_2);
         return short_month_name_buffer;
     case 2:
-        format_text(short_month_name_buffer, g_009b8d00, empty_text);
+        format_text(short_month_name_buffer, get_short_month_name_text_3, empty_text);
         return short_month_name_buffer;
     case 3:
-        format_text(short_month_name_buffer, g_009b8cfc);
+        format_text(short_month_name_buffer, get_short_month_name_text_4);
         return short_month_name_buffer;
     case 4:
-        format_text(short_month_name_buffer, g_009b8cf8);
+        format_text(short_month_name_buffer, get_short_month_name_text_5);
         return short_month_name_buffer;
     case 5:
-        format_text(short_month_name_buffer, g_009b8cf4);
+        format_text(short_month_name_buffer, get_short_month_name_text_6);
         return short_month_name_buffer;
     case 6:
-        format_text(short_month_name_buffer, g_009b8cf0);
+        format_text(short_month_name_buffer, get_short_month_name_text_7);
         return short_month_name_buffer;
     case 7:
-        format_text(short_month_name_buffer, g_009b8cec);
+        format_text(short_month_name_buffer, get_short_month_name_text_8);
         return short_month_name_buffer;
     case 8:
-        format_text(short_month_name_buffer, g_009b8ce8);
+        format_text(short_month_name_buffer, get_short_month_name_text_9);
         return short_month_name_buffer;
     case 9:
-        format_text(short_month_name_buffer, g_009b8ce4);
+        format_text(short_month_name_buffer, get_short_month_name_text_10);
         return short_month_name_buffer;
     case 10:
-        format_text(short_month_name_buffer, g_009b8ce0);
+        format_text(short_month_name_buffer, get_short_month_name_text_11);
         return short_month_name_buffer;
     case 11:
-        format_text(short_month_name_buffer, g_009b8cb8, empty_text);
+        format_text(short_month_name_buffer, get_short_month_name_text_12, empty_text);
         return short_month_name_buffer;
     default:
         strcpy(short_month_name_buffer, empty_text);
@@ -274,40 +274,40 @@ char *get_month_name(s8 month_index_2)
 {
     switch (month_index_2) {
     case 0:
-        format_text(month_name_buffer, g_009b8db8);
+        format_text(month_name_buffer, get_month_name_text_1);
         return month_name_buffer;
     case 1:
-        format_text(month_name_buffer, g_009b8dac);
+        format_text(month_name_buffer, get_month_name_text_2);
         return month_name_buffer;
     case 2:
-        format_text(month_name_buffer, g_009b8da4);
+        format_text(month_name_buffer, get_month_name_text_3);
         return month_name_buffer;
     case 3:
-        format_text(month_name_buffer, g_009b8d9c);
+        format_text(month_name_buffer, get_month_name_text_4);
         return month_name_buffer;
     case 4:
-        format_text(month_name_buffer, g_009b8d74, empty_text);
+        format_text(month_name_buffer, get_month_name_text_5, empty_text);
         return month_name_buffer;
     case 5:
-        format_text(month_name_buffer, g_009b8d6c);
+        format_text(month_name_buffer, get_month_name_text_6);
         return month_name_buffer;
     case 6:
-        format_text(month_name_buffer, g_009b8d64);
+        format_text(month_name_buffer, get_month_name_text_7);
         return month_name_buffer;
     case 7:
-        format_text(month_name_buffer, g_009b8d5c);
+        format_text(month_name_buffer, get_month_name_text_8);
         return month_name_buffer;
     case 8:
-        format_text(month_name_buffer, g_009b8d50);
+        format_text(month_name_buffer, get_month_name_text_9);
         return month_name_buffer;
     case 9:
-        format_text(month_name_buffer, g_009b8d48);
+        format_text(month_name_buffer, get_month_name_text_10);
         return month_name_buffer;
     case 10:
-        format_text(month_name_buffer, g_009b8d3c);
+        format_text(month_name_buffer, get_month_name_text_11);
         return month_name_buffer;
     case 11:
-        format_text(month_name_buffer, g_009b8d30);
+        format_text(month_name_buffer, get_month_name_text_12);
         return month_name_buffer;
     default:
         strcpy(month_name_buffer, empty_text);
@@ -546,7 +546,7 @@ u32 read_club_records(char *stream, s32 is_buffered, Club *records, CompStats *f
         }
         return 1;
     case 1:
-        return read_old_club_records(stream, is_buffered, records, count);
+        return read_old_club_records(stream, is_buffered, (u32)records, count);
     }
 }
 

@@ -10,12 +10,12 @@ u32 WcOceaniaLeague::find_unqualified_club()
     s16 i = 0;
     if (*(s16 *)(runners_table + 62) > 0) {
         s16 playoff_count = *(s16 *)(playoff + 62);
-        s32 value_2 = playoff;
+        s32 playoff_2 = playoff;
         while (1) {
             s16 j = 0;
             j = 0;
             if (playoff_count > 0) {
-                s32 qualified_list = *(s32 *)(value_2 + 167);
+                s32 qualified_list = *(s32 *)(playoff_2 + 167);
                 s32 runner_club = *(s32 *)(i * 59 + *(s32 *)(runners_table + 177));
                 while (1) {
                     if (runner_club != *(s32 *)(qualified_list + j * 6)) {
@@ -27,7 +27,7 @@ u32 WcOceaniaLeague::find_unqualified_club()
                         break;
                     }
                 }
-                value_2 = playoff;
+                playoff_2 = playoff;
             }
             if (j != playoff_count) {
                 i++;
@@ -169,7 +169,7 @@ fn_0091e200::~fn_0091e200()
 }
 
 // fn_0091e2e0 exact
-Row65_46 *WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
+s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     char unused[256];
     char unused_2[256];
@@ -181,20 +181,20 @@ Row65_46 *WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
         }
         *(s16 *)out_rounds = 5;
         *(s16 *)out_name_id = stage != -1 ? 1001 : 1000;
-        Row65_46 *group_rounds = (Row65_46 *)allocate(325);
+        s32 group_rounds = allocate(325);
         if (group_rounds == 0) {
             REPORT_ERROR(wc_oceania_league_source, 193);
             return 0;
         }
-        set_round_date((s32)group_rounds, 0, 7, 3, 1, 5, 1, this->year, 1);
+        set_round_date(group_rounds, 0, 7, 3, 1, 5, 1, this->year, 1);
         set_round_draw(group_rounds, 0, 2, -1, -1, -1, 0);
-        set_round_date((s32)group_rounds, 1, 9, 3, 1, 0, 2, this->year, 1);
+        set_round_date(group_rounds, 1, 9, 3, 1, 0, 2, this->year, 1);
         set_round_draw(group_rounds, 1, 2, -1, -1, -1, 0);
-        set_round_date((s32)group_rounds, 2, 11, 3, 1, 2, 2, this->year, 1);
+        set_round_date(group_rounds, 2, 11, 3, 1, 2, 2, this->year, 1);
         set_round_draw(group_rounds, 2, 2, -1, -1, -1, 0);
-        set_round_date((s32)group_rounds, 3, 14, 3, 1, 5, 1, this->year, 1);
+        set_round_date(group_rounds, 3, 14, 3, 1, 5, 1, this->year, 1);
         set_round_draw(group_rounds, 3, 2, -1, -1, -1, 0);
-        set_round_date((s32)group_rounds, 4, 16, 3, 1, 0, 2, this->year, 1);
+        set_round_date(group_rounds, 4, 16, 3, 1, 0, 2, this->year, 1);
         set_round_draw(group_rounds, 4, 2, -1, -1, -1, 0);
         if (stage == -1) {
             set_round_draw(group_rounds, 0, 0, 5, 1, 3, 128);
@@ -251,7 +251,7 @@ Row65_46 *WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
         final_round->field_5c = 0;
         final_round->field_60 = 0;
         final_round->field_64 = 0;
-        return (Row65_46 *)final_round;
+        return (s32)final_round;
     }
     if (stage == 2) {
         value = 0;
@@ -283,7 +283,7 @@ Row65_46 *WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
         playoff->field_5c = 0;
         playoff->field_60 = 0;
         playoff->field_64 = 0;
-        return (Row65_46 *)playoff;
+        return (s32)playoff;
     }
     return 0;
 }
@@ -339,12 +339,12 @@ s8 WcOceaniaLeague::write_outcome_news(s32 club_index, s32 outcome, s8 stage, s1
         if ((s8)outcome == 6) {
             if (is_history != 0) {
                 s32 offset = club_index * 581;
-                format_text(text_buffer, g_00ad4c48, *(s8 *)(offset + (s32)clubs + 82), *(s8 *)(offset + (s32)clubs + 82), this->competition->short_name_gender, this->competition->short_name_gender, &clubs->short_name[offset], this->competition->name);
+                format_text(text_buffer, wc_oceania_league_write_outcome_news_text_1, *(s8 *)(offset + (s32)clubs + 82), *(s8 *)(offset + (s32)clubs + 82), this->competition->short_name_gender, this->competition->short_name_gender, &clubs->short_name[offset], this->competition->name);
                 news->set_text(text_buffer);
                 news->add_replacement(&clubs->short_name[offset], 2005, offset + (s32)clubs);
                 return (s32)news->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
             }
-            format_text(text_buffer, g_00ad4c0c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+            format_text(text_buffer, wc_oceania_league_write_outcome_news_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
         } else {
             if ((s8)outcome == -2) {
                 return format_qualification_news(club_index, name_id, this->competition, -2, is_history, news);
@@ -357,9 +357,9 @@ s8 WcOceaniaLeague::write_outcome_news(s32 club_index, s32 outcome, s8 stage, s1
         }
         s32 scaled_index = club_index * 9;
         if ((s8)outcome == 1) {
-            format_text(text_buffer, g_00ad4be0, *(s8 *)(club_index * 5 + scaled_index * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + scaled_index * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + scaled_index * 64]);
+            format_text(text_buffer, wc_oceania_league_write_outcome_news_text_3, *(s8 *)(club_index * 5 + scaled_index * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + scaled_index * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + scaled_index * 64]);
         } else {
-            format_text(text_buffer, g_00ad4ba4, *(s8 *)(club_index * 5 + scaled_index * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + scaled_index * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + scaled_index * 64]);
+            format_text(text_buffer, wc_oceania_league_write_outcome_news_text_4, *(s8 *)(club_index * 5 + scaled_index * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + scaled_index * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + scaled_index * 64]);
         }
     } else if (name_id == 160) {
         if (is_history != 0) {
@@ -367,9 +367,9 @@ s8 WcOceaniaLeague::write_outcome_news(s32 club_index, s32 outcome, s8 stage, s1
         }
         s32 scaled_index_two = club_index * 9;
         if ((s8)outcome == 1) {
-            format_text(text_buffer, g_00ad4b78, *(s8 *)(club_index * 5 + scaled_index_two * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + scaled_index_two * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + scaled_index_two * 64]);
+            format_text(text_buffer, wc_oceania_league_write_outcome_news_text_5, *(s8 *)(club_index * 5 + scaled_index_two * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + scaled_index_two * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + scaled_index_two * 64]);
         } else {
-            format_text(text_buffer, g_00ad4b40, *(s8 *)(club_index * 5 + scaled_index_two * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + scaled_index_two * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + scaled_index_two * 64]);
+            format_text(text_buffer, wc_oceania_league_write_outcome_news_text_6, *(s8 *)(club_index * 5 + scaled_index_two * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + scaled_index_two * 64 + (s32)clubs + 82), &clubs->short_name[club_index * 5 + scaled_index_two * 64]);
         }
     } else {
         return stage;
@@ -445,14 +445,14 @@ void WcOceaniaLeague::describe_stage(char *out_text, s32 size, s16 name_id, s32 
     } else {
         if (name_id == 0) {
             if (outcome == 1) {
-                format_text(out_text, g_00ad4cb4, *(s8 *)(record + 55), empty_text);
+                format_text(out_text, wc_oceania_league_describe_stage_text_1, *(s8 *)(record + 55), empty_text);
                 return;
             }
             if (outcome == 2) {
                 format_text(out_text, stage_name_format_4);
                 return;
             }
-            format_text(out_text, g_009a5cd8);
+            format_text(out_text, stage_name_text_214);
             return;
         }
         if (name_id == 160) {
@@ -631,7 +631,7 @@ s8 League::update_for_date_wc_oceania_league(Date *date, NewsObject2 *news)
                 entry_index = j;
             } while (entry_index < *(s32 *)((s32)this + 243));
         }
-        Row475202 *made = make_fixture_list();
+        s32 made = make_fixture_list();
         if (made == 0) {
             REPORT_ERROR(wc_oceania_league_source, 932);
             return (s8)0;
@@ -692,8 +692,8 @@ void WcAsiaLeague::build_intercontinental_playoff()
     Cup *stage_object;
     s32 found;
     s32 j;
-    LeagueTableEntry4 *other_entries;
-    League *other_table;
+    s32 other_entries;
+    s32 other_table;
     s32 other_count;
     s8 *other_status;
     s32 i;
@@ -702,7 +702,7 @@ void WcAsiaLeague::build_intercontinental_playoff()
     s32 count;
     s8 *status_byte;
     value = 0;
-    other_table = (League *)*(s32 *)((s32)competition_objects + WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION * 4);
+    other_table = *(s32 *)((s32)competition_objects + WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION * 4);
     teams = (s32 *)allocate(8);
     if (teams == 0) {
         REPORT_ERROR(wc_oceania_league_source, 1027);
@@ -726,14 +726,14 @@ void WcAsiaLeague::build_intercontinental_playoff()
         } while (i < count);
     }
     j = 0;
-    other_count = other_table->team_count;
+    other_count = *(s16 *)(other_table + 62);
     if (other_count > 0) {
-        other_entries = other_table->table_entries;
-        other_status = &other_entries->outcome;
+        other_entries = *(s32 *)(other_table + 177);
+        other_status = (s8 *)(other_entries + 55);
         do {
             if (*other_status == 1) {
                 found++;
-                teams[found - 1] = (s32)other_entries[j].club;
+                teams[found - 1] = *(s32 *)(other_entries + j * 59);
                 break;
             }
             j++;

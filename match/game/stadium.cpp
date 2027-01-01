@@ -150,7 +150,7 @@ u32 StadiumObject::load()
     char *file;
     char *grounds;
     char *bookings;
-    file = open_file(build_file_path(data_folder, g_00a835e0), binary_read_mode);
+    file = open_file(build_file_path(data_folder, stadium_object_load_text_1), binary_read_mode);
     if (file == 0) {
         return 0;
     }
@@ -250,7 +250,7 @@ void StadiumObject::save()
     char unused_2[256];
     char *file;
     s32 i;
-    file = open_file(build_file_path(data_folder, g_00a835e0), binary_write_mode);
+    file = open_file(build_file_path(data_folder, stadium_object_load_text_1), binary_write_mode);
     s32 value = 0;
     if (file == 0) {
         REPORT_ERROR(stadium_source, 377);
@@ -291,8 +291,8 @@ void StadiumObject::save()
                 *(s32 *)((s32)this->stadium_entries + i * 16 + 12) = -1;
             }
         }
-        s32 result_2 = write_file((s32)this->stadium_entries, 16, this->entry_count, file);
-        if (result_2 != this->entry_count) {
+        s32 items_written = write_file((s32)this->stadium_entries, 16, this->entry_count, file);
+        if (items_written != this->entry_count) {
             REPORT_ERROR(stadium_source, 446);
             return;
         }
@@ -357,21 +357,21 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
     s32 value_4;
     s32 value_5;
     s32 stadium_2;
-    Club *value_6;
+    Club *stadium_id_2;
     Stadium *stadium_3;
     Stadium *home_stadium;
     s32 nation_id;
     Nation *nation_3;
     Club *host_club;
     Stadium *national_stadium;
-    s32 value_9;
+    s32 finland;
     Club *home_club;
     Nation *home_nation;
     Stadium *stadium_4;
     Nation *competition_nation;
-    Competition *value_11;
+    Competition *competition_3;
     Stadium *stadium_5;
-    s32 value_12;
+    s32 as_monaco;
     ((Date *)frame)->init_default_date_2();
     stadium_2 = 0;
     if (fixture == 0) {
@@ -381,9 +381,9 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
         fixture->stadium_id = (Club *)-1;
         ((T *)frame)->copy_date((u32)&frame[32], ((T *)&frame[20])->init_year_day(fixture->match_day, fixture->match_year));
         if (choice == 0x8000) {
-            value_12 = AS_MONACO;
-            if (fixture->home_club->id != value_12 && fixture->away_club->id != value_12) {
-                stadium_5 = clubs[value_12].stadium;
+            as_monaco = AS_MONACO;
+            if (fixture->home_club->id != as_monaco && fixture->away_club->id != as_monaco) {
+                stadium_5 = clubs[as_monaco].stadium;
                 fixture->stadium = stadium_5;
                 fixture->stadium_id = (Club *)stadium_5->id;
                 return;
@@ -397,9 +397,9 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
                 home_club = fixture->home_club;
                 home_nation = home_club->nation;
                 if (home_nation != 0) {
-                    value_9 = FINLAND;
-                    if (home_nation->id == value_9 && fixture->field_42 != -1 && fixture->fixture_type == EUROPEAN_CHAMPIONS_CUP && home_club->stadium != 0) {
-                        national_stadium = nations[value_9].national_stadium;
+                    finland = FINLAND;
+                    if (home_nation->id == finland && fixture->field_42 != -1 && fixture->fixture_type == EUROPEAN_CHAMPIONS_CUP && home_club->stadium != 0) {
+                        national_stadium = nations[finland].national_stadium;
                         ((Date *)&frame[24])->init_default_date_2();
                         if (this->bookings != 0) {
                             *(s32 *)&frame[20] = national_stadium->id;
@@ -412,9 +412,9 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
                             fixture->field_3c = 1;
                             stadium_3 = nations[FINLAND].national_stadium;
                             fixture->stadium = stadium_3;
-                            value_6 = (Club *)stadium_3->id;
+                            stadium_id_2 = (Club *)stadium_3->id;
                             fixture->field_3c = 1;
-                            fixture->stadium_id = value_6;
+                            fixture->stadium_id = stadium_id_2;
                             book_stadium(fixture->stadium, (Date *)frame);
                             return;
                         }
@@ -449,9 +449,9 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
             }
             goto otherwise_3;
         }
-        value_11 = fixture->competition;
-        if (value_11 != 0) {
-            competition_nation = value_11->nation;
+        competition_3 = fixture->competition;
+        if (competition_3 != 0) {
+            competition_nation = competition_3->nation;
             if (competition_nation != 0 && competition_nation->id == ENGLAND && is_human_club(fixture->home_club) == 0 && *(s32 *)special_stadium_index != -1) {
                 fixture->field_3c = 1;
                 stadium_4 = nations[WALES].national_stadium;
@@ -754,13 +754,13 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
     s32 value_15;
     s32 value_16;
     CompStats *comp_stats;
-    League *value_17;
+    s32 value_17;
     Competition *division_2;
     Club *favourite_staff_5;
     Competition *disliked_club_6;
     s8 side;
     s32 value_18;
-    s32 value_19;
+    s32 side_2;
     s8 value_20;
     s16 disliked_staff;
     s16 value_21;
@@ -768,17 +768,17 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
     s16 disliked_staff_2;
     double number_7;
     double number_8;
-    s16 value_23;
+    s16 reputation_3;
     Competition *ambition;
-    s16 value_24;
+    s16 reputation_4;
     Competition *ambition_2;
-    s8 value_25;
+    s8 away_stars_2;
     s32 away_stars;
     s8 away_rating;
     double number_9;
     double number_10;
     s8 *pointer;
-    s8 value_26;
+    s8 home_stars_2;
     RecordUtils *reserve_fixture_manager_2;
     Competition *disliked_club_7;
     char *text;
@@ -802,17 +802,17 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
     for (; side < 2; side++) {
         competition = (Competition *)((Preferences *)fixture)->disliked_clubs[1];
         if (competition != 0) {
-            value_19 = side;
+            side_2 = side;
             reputation_2 = (double)competition->reputation;
-            value_18 = (u32)support + value_19 * 8;
+            value_18 = (u32)support + side_2 * 8;
             *(double *)value_18 = reputation_2;
             if (reputation_2 < 1.0) {
             } else {
                 goto go_on;
             }
         } else {
-            value_19 = side;
-            value_18 = (u32)support + value_19 * 8;
+            side_2 = side;
+            value_18 = (u32)support + side_2 * 8;
         }
         *(s32 *)value_18 = 0;
         *(s32 *)(value_18 + 4) = 0x3ff00000;
@@ -847,51 +847,51 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
     go_on_2:;
         number_9 = number_10 + *(double *)value_18;
         *(double *)value_18 = number_9;
-        switch (value_19) {
+        switch (side_2) {
         case 1:
             if ((s8)away_stars != 0) {
-                value_26 = home_stars;
-                if ((s8)away_stars < 15 || (s8)away_stars < value_26) {
-                    *(double *)value_18 = ((double)value_26 / (double)(s8)away_stars) * number_9;
+                home_stars_2 = home_stars;
+                if ((s8)away_stars < 15 || (s8)away_stars < home_stars_2) {
+                    *(double *)value_18 = ((double)home_stars_2 / (double)(s8)away_stars) * number_9;
                 }
             } else {
-                value_26 = home_stars;
+                home_stars_2 = home_stars;
             }
-            if (value_26 > 17) {
+            if (home_stars_2 > 17) {
                 *(double *)value_18 = *(double *)value_18 * 1.1;
             }
-            if (value_26 > 12 && (s8)away_stars < 14) {
+            if (home_stars_2 > 12 && (s8)away_stars < 14) {
                 *(double *)value_18 = *(double *)value_18 * 1.25;
             }
             ambition_2 = (Competition *)*(s32 *)&((Preferences *)fixture)->favourite_staff[1]->ambition;
             if (ambition_2 != 0) {
-                value_24 = ambition_2->reputation;
-                if (value_24 != 0) {
-                    number_7 = *(double *)value_18 / (double)value_24;
+                reputation_4 = ambition_2->reputation;
+                if (reputation_4 != 0) {
+                    number_7 = *(double *)value_18 / (double)reputation_4;
                     goto go_on_3;
                 }
             }
             break;
         case 0:
             if ((s8)home_stars != 0) {
-                value_25 = away_stars;
-                if ((s8)home_stars < 15 || (s8)home_stars < value_25) {
-                    *(double *)value_18 = ((double)value_25 / (double)(s8)home_stars) * number_9;
+                away_stars_2 = away_stars;
+                if ((s8)home_stars < 15 || (s8)home_stars < away_stars_2) {
+                    *(double *)value_18 = ((double)away_stars_2 / (double)(s8)home_stars) * number_9;
                 }
             } else {
-                value_25 = away_stars;
+                away_stars_2 = away_stars;
             }
-            if (value_25 > 17) {
+            if (away_stars_2 > 17) {
                 *(double *)value_18 = *(double *)value_18 * 1.1;
             }
-            if (value_25 > 12 && (s8)home_stars < 14) {
+            if (away_stars_2 > 12 && (s8)home_stars < 14) {
                 *(double *)value_18 = *(double *)value_18 * 1.25;
             }
             ambition = (Competition *)*(s32 *)&((Preferences *)fixture)->favourite_staff[0]->ambition;
             if (ambition != 0) {
-                value_23 = ambition->reputation;
-                if (value_23 != 0) {
-                    number_7 = *(double *)value_18 / (double)value_23;
+                reputation_3 = ambition->reputation;
+                if (reputation_3 != 0) {
+                    number_7 = *(double *)value_18 / (double)reputation_3;
                     goto go_on_3;
                 }
             }
@@ -1095,9 +1095,9 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
             if (favourite_staff_5 != 0) {
                 division_2 = favourite_staff_5->division;
                 if (disliked_club_6 == division_2) {
-                    value_17 = (League *)*(s32 *)((s32)competition_objects + division_2->id * 4);
+                    value_17 = *(s32 *)((s32)competition_objects + division_2->id * 4);
                     if (value_17 != 0) {
-                        comp_stats = value_17->stats;
+                        comp_stats = (CompStats *)*(s32 *)(value_17 + 8);
                         if (comp_stats != 0) {
                             club_record = (ClubForm *)comp_stats->find_club_record(favourite_staff_5);
                             if (club_record != 0) {
@@ -1642,7 +1642,7 @@ u32 StadiumObject::build_stadium_list()
             nation = (Nation *)*(s32 *)&stadium->city->name[27];
         }
         if (stadium->city != 0 && nation != 0 && nation->continent != 0) {
-            if (strcmp(stadium->name, g_00a835ec) != 0 && (nation->league_selected == 0 || stadium->capacity >= 0x1388)) {
+            if (strcmp(stadium->name, stadium_list_text_1) != 0 && (nation->league_selected == 0 || stadium->capacity >= 0x1388)) {
                 for (s8 j = 0; j < excluded_count; j++) {
                     if (nation->id == (&excluded_nations)[j] && stadium->capacity < 0x1388) {
                         break;

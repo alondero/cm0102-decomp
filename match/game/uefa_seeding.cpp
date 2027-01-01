@@ -752,7 +752,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
     s32 value_10;
     Nation *nation_2;
     s32 nation_count_5;
-    s32 value_11;
+    s32 nation_id_3;
     Nation *nation_3;
     Club *nation_club;
     s32 value_12;
@@ -767,7 +767,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
     Competition *competition;
     s8 nation_slot_key_nation;
     Nation *nation_4;
-    s8 value_16;
+    s8 text_2;
     s32 nation_count_6;
     s32 nation_5;
     s32 value_17;
@@ -775,17 +775,17 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
     s8 euro_seeding_3;
     Nation *nation_6;
     Club *club_4;
-    s32 value_19;
+    s32 club_index;
     s32 count_6;
     Club *club_5;
-    s32 value_20;
+    s32 club_index_2;
     s32 value_21;
     s32 *pointer;
-    s32 value_22;
+    s32 nation_id_2;
     s8 nation_slot_key_nation_2;
     Nation *nation_7;
     s8 value_23;
-    Row475202 *drive;
+    s32 drive;
     s8 nation_slot_key_nation_3;
     Nation *nation_8;
     s8 value_24;
@@ -796,7 +796,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
     s8 nation_count_8;
     s8 second_random;
     s8 third_random;
-    s8 value_25;
+    s8 text_3;
     s8 nation_count_9;
     s8 nation_count_10;
     s8 first_random;
@@ -808,16 +808,16 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
     s32 euro_flag_4;
     Competition *cup;
     Competition *competitions_2;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    value_27 = UEFA_CUP;
+    s32 competition_offset;
+    s32 uefa_cup;
+    s32 competition_index_scaled;
+    uefa_cup = UEFA_CUP;
     competitions_2 = competitions;
-    value_28 = value_27 * 3;
+    competition_index_scaled = uefa_cup * 3;
     frame.text[7] = 1;
-    value_26 = value_28 * 36 - value_27;
+    competition_offset = competition_index_scaled * 36 - uefa_cup;
     *(s32 *)&frame.text[12] = 0;
-    cup = (Competition *)(value_26 + (s32)competitions_2);
+    cup = (Competition *)(competition_offset + (s32)competitions_2);
     frame.text[44] = 0;
     frame.text[45] = 3;
     frame.text[60] = 0;
@@ -875,9 +875,9 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
     frame.text[18] = second_random;
     third_random = random_below(nation_count_9);
     while (1) {
-        value_25 = frame.text[19];
+        text_3 = frame.text[19];
         frame.text[17] = third_random;
-        if (value_25 != second_random && value_25 != third_random && second_random != third_random) {
+        if (text_3 != second_random && text_3 != third_random && second_random != third_random) {
             break;
         }
         second_random = random_below(this->nation_count);
@@ -924,7 +924,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
             if (rank == frame.text[19] || rank == frame.text[18] || rank == frame.text[17]) {
                 frame.text[2]++;
             }
-            value_16 = 0;
+            text_2 = 0;
             club_2 = 0;
             count_4 = 1;
             frame.text[6] = 0;
@@ -938,12 +938,12 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                 if (value_24 > 0) {
                     frame.text[10] = count_4;
                     do {
-                        if (value_16 == 0) {
+                        if (text_2 == 0) {
                             nation_8 = (Nation *)row[1];
                             if (nation_8->league_selected != 0) {
                                 nation_slot_key_nation_3 = find_nation_slot_key_nation(nation_8);
-                                drive = (Row475202 *)*(s32 *)((u32)nation_slot_competitions + nation_slot_key_nation_3 * 72);
-                                *(s32 *)&frame.text[20] = (s32)drive;
+                                drive = *(s32 *)((u32)nation_slot_competitions + nation_slot_key_nation_3 * 72);
+                                *(s32 *)&frame.text[20] = drive;
                                 if (drive == 0) {
                                     {
                                         char file_name[256];
@@ -956,7 +956,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                     }
                                     frame.text[8] = value_23;
                                     value_14 = frame.text[8] += 1;
-                                    value_16 = frame.text[6];
+                                    text_2 = frame.text[6];
                                     continue;
                                 }
                                 nation_club_2 = get_latest_placed_club((Competition *)*(s32 *)&frame.text[20], 0);
@@ -973,20 +973,20 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                             nation_7 = (Nation *)row[1];
                                             *(s32 *)&frame.text[20] = *(s32 *)*(s32 *)&frame.text[20];
                                             nation_slot_key_nation_2 = find_nation_slot_key_nation(nation_7);
-                                            if (((League *)*(s32 *)((s32)competition_objects + *(s32 *)&frame.text[20] * 4))->year != *(u16 *)((u32)g_00b63d7b + nation_slot_key_nation_2 * 72)) {
-                                                value_22 = ((Nation *)row[1])->id;
-                                                if (value_22 != SPAIN && value_22 != BELGIUM) {
+                                            if (*(s16 *)(*(s32 *)((s32)competition_objects + *(s32 *)&frame.text[20] * 4) + 64) != *(u16 *)((u32)g_00b63d7b + nation_slot_key_nation_2 * 72)) {
+                                                nation_id_2 = ((Nation *)row[1])->id;
+                                                if (nation_id_2 != SPAIN && nation_id_2 != BELGIUM) {
                                                     club_5 = 0;
                                                     value_21 = *(s32 *)&frame.text[20];
-                                                    value_19 = -1;
+                                                    club_index = -1;
                                                     count_6 = 0;
                                                     pointer = (s32 *)(this + 1);
                                                     while (count_6 < 50) {
                                                         if (*pointer == value_21) {
-                                                            value_20 = *(s32 *)((s32)this + count_6 * 12 + 1092);
-                                                            value_19 = *(s32 *)((s32)this + count_6 * 12 + 1096);
-                                                            if (value_20 != -1) {
-                                                                club_5 = &clubs[value_20];
+                                                            club_index_2 = *(s32 *)((s32)this + count_6 * 12 + 1092);
+                                                            club_index = *(s32 *)((s32)this + count_6 * 12 + 1096);
+                                                            if (club_index_2 != -1) {
+                                                                club_5 = &clubs[club_index_2];
                                                                 break;
                                                             }
                                                             break;
@@ -995,8 +995,8 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                                         pointer += 3;
                                                     }
                                                     *(s32 *)&frame.text[28] = (s32)club_5;
-                                                    if (value_19 != -1) {
-                                                        club_4 = &clubs[value_19];
+                                                    if (club_index != -1) {
+                                                        club_4 = &clubs[club_index];
                                                     } else {
                                                         club_4 = 0;
                                                     }
@@ -1020,7 +1020,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                             } else {
                                 nation_club_2 = find_nation_club(list, count, *row, 1, 1, 0);
                             }
-                        } else if (value_16 == 1) {
+                        } else if (text_2 == 1) {
                             nation_4 = (Nation *)row[1];
                             if (nation_4->league_selected == 0) {
                                 nation_club_2 = find_nation_club(list, count, *row, 1, 1, 0);
@@ -1074,7 +1074,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                             }
                         }
                         value_14 = frame.text[8] += 1;
-                        value_16 = frame.text[6];
+                        text_2 = frame.text[6];
                     } while (value_14 < frame.text[27]);
                     count_4 = frame.text[9];
                     club_2 = (Club *)*(s32 *)&frame.text[28];
@@ -1102,10 +1102,10 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                     nation_count_5 = this->nation_count;
                                     count_3 = 0;
                                     if (nation_count_5 > 0) {
-                                        value_11 = nation_3->id;
+                                        nation_id_3 = nation_3->id;
                                         value_12 = (s32)this;
                                         do {
-                                            if (*(s32 *)value_12 == value_11) {
+                                            if (*(s32 *)value_12 == nation_id_3) {
                                                 value_4 = count_3;
                                                 value = (s32)this + value_4 * 18 + 17;
                                                 goto go_on_6;
@@ -1219,8 +1219,8 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
 void UefaSeeding::fill_intertoto_places(char *list, s32 count)
 {
     s16 entered;
-    Block40 *record;
-    Block40 *row_address;
+    s32 record;
+    s32 row_address;
     s32 index;
     s8 i;
     s8 place;
@@ -1252,12 +1252,12 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
             i = 0;
         }
         index = i;
-        row_address = (Block40 *)(index * 18 + (s32)this);
+        row_address = index * 18 + (s32)this;
         record = row_address;
-        if ((s32)row_address->field_0 == ENGLAND) {
+        if (*(s32 *)row_address == ENGLAND) {
             first_club = pick_fair_play_club();
             if (first_club == 0) {
-                first_club = find_nation_club(list, count, (s32)record->field_0, 1, 1, 1);
+                first_club = find_nation_club(list, count, *(s32 *)record, 1, 1, 1);
             }
             if (first_club != 0 && first_club->nation != 0 && first_club->euro_flag == -1) {
                 first_club->euro_flag = INTER_TOTO_CUP;
@@ -1286,10 +1286,10 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
                 *(s8 *)((s32)this + holder_index * 18 + 17) += 1;
             }
 
-            if (record->field_e == 2) {
+            if (*(s8 *)(record + 14) == 2) {
                 extra_club = pick_fair_play_club();
                 if (extra_club == 0) {
-                    extra_club = find_nation_club(list, count, (s32)record->field_0, 1, 1, 1);
+                    extra_club = find_nation_club(list, count, *(s32 *)record, 1, 1, 1);
                 }
                 if (extra_club != 0 && extra_club->nation != 0 && extra_club->euro_flag == -1) {
                     extra_club->euro_flag = INTER_TOTO_CUP;
@@ -1316,11 +1316,11 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
                 this->shortlist_count = 0;
             }
         } else {
-            for (place = 0; place < record->field_e; place++) {
+            for (place = 0; place < *(s8 *)(record + 14); place++) {
                 if (entered >= 60) {
                     break;
                 }
-                club = find_nation_club(list, count, (s32)record->field_0, 1, 1, 0);
+                club = find_nation_club(list, count, *(s32 *)record, 1, 1, 0);
                 if (club != 0) {
                     nation = club->nation;
                     if (nation != 0 && club->euro_flag == -1) {
@@ -1437,7 +1437,7 @@ u32 UefaCup::load_uefa_seeding()
     char *list;
     char *old_list;
     char *count;
-    file = open_file(build_file_path(data_folder, g_00aa1a50), binary_read_mode);
+    file = open_file(build_file_path(data_folder, load_uefa_seeding_text_1), binary_read_mode);
     zero = 0;
     if (file != 0) {
         count = (char *)&this->field_438;
@@ -1493,7 +1493,7 @@ void UefaSeeding::save_uefa_seeding()
     char *file;
     char *count_field;
     char *count;
-    file = open_file(build_file_path(data_folder, g_00aa1a50), binary_write_mode);
+    file = open_file(build_file_path(data_folder, load_uefa_seeding_text_1), binary_write_mode);
     if (file == 0) {
         {
             char file_type[256];
@@ -1692,7 +1692,7 @@ void UefaSeeding::apply_euro_config(char *list, s16 count)
     s16 value_3;
     s32 value_4;
     last_entry = (u32)list + count * 12 - 12;
-    file = open_file(build_file_path(extra_data_folder, g_00aa1a64), text_read_mode);
+    file = open_file(build_file_path(extra_data_folder, apply_euro_config_text_1), text_read_mode);
     if (file != 0) {
         has_line = read_text_line(file, text_buffer);
         if (has_line != 0) {
@@ -1853,7 +1853,7 @@ void check_euro_config()
     Club *club;
     s32 j;
     s32 i;
-    file = open_file(build_file_path(extra_data_folder, g_00aa1a64), text_read_mode);
+    file = open_file(build_file_path(extra_data_folder, apply_euro_config_text_1), text_read_mode);
     if (file != 0) {
         has_line = read_text_line(file, out_line);
         if (has_line != 0) {
@@ -1880,7 +1880,7 @@ void check_euro_config()
                                         } while (j < club_count);
                                     }
                                     if (club == 0) {
-                                        print_to_text(text_buffer, g_00aa1a70, out_line);
+                                        print_to_text(text_buffer, check_euro_config_text_1, out_line);
                                         show_message(error_title, text_buffer, 0);
                                     }
                                     has_line = read_text_line(file, out_line);
@@ -1895,7 +1895,7 @@ void check_euro_config()
                             return;
                         }
                     }
-                    print_to_text(text_buffer, g_00aa1a90, out_line);
+                    print_to_text(text_buffer, check_euro_config_text_2, out_line);
                     show_message(error_title, text_buffer, 0);
                     has_line = read_text_line(file, out_line);
                 }

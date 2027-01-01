@@ -10,15 +10,15 @@ void RbJapanLeague::get_japan_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_japan_league_source, 183);
         return;
     }
-    format_text(out, g_00a79b18);
+    format_text(out, get_japan_league_name_text_1);
 }
 
 // fn_007e0730 exact
-RbArgentina *RbArgentina::construct_argentina_rules_rb_japan_league(League *input)
+RbArgentina *RbArgentina::construct_argentina_rules_rb_japan_league(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ecf4;
+    self->field_0 = construct_argentina_rules_rb_japan_league_text_1;
     self->field_4 = 0;
     self->field_5 = 0x2a;
     self->field_6 = 8;

@@ -10,15 +10,15 @@ void RbTurkeyCup::get_turkey_cup_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_turkey_cup_source, 183);
         return;
     }
-    format_text(out, g_00a79f80);
+    format_text(out, get_turkey_cup_name_text_1);
 }
 
 // fn_007e3d60 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules_rb_turkey_cup(League *input)
+RbArgentina *RbArgentina::construct_brazil_national_rules_rb_turkey_cup(u32 input)
 {
     RbArgentina *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096eef4;
+    self->field_0 = construct_brazil_national_rules_rb_turkey_cup_text_1;
     self->field_4 = 0;
     self->field_5 = 0x25;
     self->field_6 = 7;

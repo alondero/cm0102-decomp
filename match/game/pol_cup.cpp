@@ -104,20 +104,20 @@ fn_007c7f70::~fn_007c7f70()
 {
     void *self = (void *)this;
     char *edi_val;
-    CupTie *round_tie_entry = (CupTie *)((Cup *)self)->entrants;
+    u32 round_tie_entry = (u32)((Cup *)self)->entrants;
     if (round_tie_entry != 0) {
-        free_memory((s32)round_tie_entry);
+        free_memory(round_tie_entry);
     }
-    round_tie_entry = (CupTie *)((Cup *)self)->round_table;
+    round_tie_entry = (u32)((Cup *)self)->round_table;
     if (round_tie_entry != 0) {
-        free_memory((s32)round_tie_entry);
+        free_memory(round_tie_entry);
     }
-    round_tie_entry = (CupTie *)((Cup *)self)->round_ties;
+    round_tie_entry = (u32)((Cup *)self)->round_ties;
     if (round_tie_entry != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            round_tie_entry = (CupTie *)((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            round_tie_entry = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
             if (round_tie_entry != 0) {
-                free_memory((s32)round_tie_entry);
+                free_memory(round_tie_entry);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -380,33 +380,33 @@ u32 PolCup::pick_cup_entrants()
     }
     s32 count_4 = 0;
     if (entrant_count < 36) {
-        s32 value_3 = entrant_count * 6;
+        s32 entrant_offset_2 = entrant_count * 6;
         s32 value_4 = (u32)frame.values;
         do {
             if (count_4 >= (s16)team_count) {
                 break;
             }
             s32 value_5 = value_4 + 4;
-            *(s32 *)(value_3 + this->entry_records) = *(s32 *)value_4;
-            *(s8 *)(value_3 + this->entry_records + 5) = 0;
-            *(s8 *)(value_3 + this->entry_records + 4) = 3;
+            *(s32 *)(entrant_offset_2 + this->entry_records) = *(s32 *)value_4;
+            *(s8 *)(entrant_offset_2 + this->entry_records + 5) = 0;
+            *(s8 *)(entrant_offset_2 + this->entry_records + 4) = 3;
             entrant_count++;
-            value_3 += 6;
+            entrant_offset_2 += 6;
             count_4++;
             value_4 = value_5;
-        } while (value_3 < 216);
+        } while (entrant_offset_2 < 216);
     }
     other_club = clubs;
     s32 count_5 = 0;
     if (club_count - nation_count * 2 > 0) {
-        s32 value_6 = entrant_count * 6;
+        s32 entrant_offset_3 = entrant_count * 6;
         do {
             last_division = other_club->last_division;
-            if (last_division != 0 && value_6 < 312 && last_division->id == POLISH_FIRST_DIVISION) {
-                value_6 += 6;
-                *(s32 *)(value_6 + this->entry_records - 6) = (s32)other_club;
-                *(s8 *)(value_6 + this->entry_records - 1) = 0;
-                *(s8 *)(value_6 + this->entry_records - 2) = 1;
+            if (last_division != 0 && entrant_offset_3 < 312 && last_division->id == POLISH_FIRST_DIVISION) {
+                entrant_offset_3 += 6;
+                *(s32 *)(entrant_offset_3 + this->entry_records - 6) = (s32)other_club;
+                *(s8 *)(entrant_offset_3 + this->entry_records - 1) = 0;
+                *(s8 *)(entrant_offset_3 + this->entry_records - 2) = 1;
             }
             count_5++;
             other_club++;
