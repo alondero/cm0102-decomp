@@ -622,8 +622,6 @@ void T::schedule_friendly_slots(u32 entries, s32 count)
 {
     u8 whole_frame[112];
     Friendly *self = (Friendly *)((s32)this);
-
-
     s32 count_2;
     u32 value;
     u32 value_2;
@@ -658,8 +656,6 @@ void T::schedule_friendly_slots(u32 entries, s32 count)
                     ((T *)(u32)(u8 *)&values)->copy_date((u32)&(Date(*(s16 *)(*(s32 *)(club + 163) + 3), *(s8 *)(*(s32 *)(club + 163) + 5))));
                     value_16 = *(s32 *)(club + 163);
                     if (*(s8 *)(value_16 + 33) == 2) {
-                        ;
-                        ;
                         ((T *)(u32)(u8 *)&values)->copy_date((u32)&(((Plain *)(u32)&(Date(*(s16 *)(value_16 + 3), *(s8 *)(value_16 + 5))))->fn_0054c5b0(*(s8 *)(*(s32 *)(club + 163) + 34))));
                     }
                     value_10 = *(s32 *)(club + 167);
@@ -672,15 +668,17 @@ void T::schedule_friendly_slots(u32 entries, s32 count)
                     value_9 = *(s32 *)(value_10 + 6);
                     if (value_9 != 0) {
                         value_8 = *(s32 *)value_9;
-                        goto go_on;
+                    } else {
+                        value_8 = -1;
                     }
+                } else {
+                    value_12 = -1;
                     value_8 = -1;
-                    goto go_on;
                 }
+            } else {
+                value_12 = -1;
+                value_8 = -1;
             }
-            value_12 = -1;
-            value_8 = -1;
-        go_on:;
             Date date = ((T *)(nation_table + 42))->fn_0054cab0(1);
             value_5 = (u16)(*(s16 *)((u8 *)&date + 2) - game_year) * 365 + *(s32 *)&date - game_date;
             value_6 = value_5 - 18;
@@ -709,7 +707,7 @@ void T::schedule_friendly_slots(u32 entries, s32 count)
                     } while (value_4 > entries);
                     value_3 = value_4;
                 }
-            go_on_2:;
+                go_on_2:;
                 value = entries + count * 4 - 4;
                 if (value_3 < value) {
                     do {
@@ -3519,7 +3517,8 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
                 if (*(s32 *)(value_48 + count_6 * 4 + self + 198) == club) {
                     value_50 = *(s8 *)(value_48 + self + 189);
                     switch ((s32)value_50) {
-                    case 1: case 10:
+                    case 1:
+                    case 10:
                         value_46 = 2;
                         break;
                     case 2:
@@ -3541,7 +3540,10 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
                         }
                         value_46 = 1;
                         break;
-                    case 0: case 3: case 4: case 11:
+                    case 0:
+                    case 3:
+                    case 4:
+                    case 11:
                         value_46 = 1;
                         break;
                     }
@@ -3579,7 +3581,8 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
                         if (*(s32 *)(value_44 + self + 198) == club) {
                             value_45 = *(s8 *)(value_41 + self + 189);
                             switch ((s32)value_45) {
-                            case 1: case 10:
+                            case 1:
+                            case 10:
                                 value_42 = 2;
                                 break;
                             case 2:
@@ -3601,12 +3604,16 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
                                 }
                                 value_42 = 1;
                                 break;
-                            case 0: case 3: case 4: case 11:
+                            case 0:
+                            case 3:
+                            case 4:
+                            case 11:
                                 value_42 = 1;
                                 break;
                             }
                             switch (kind) {
-                            case 1: case 10:
+                            case 1:
+                            case 10:
                                 value_43 = 2;
                                 break;
                             case 2:
@@ -3628,7 +3635,10 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
                                 }
                                 value_43 = 1;
                                 break;
-                            case 0: case 3: case 4: case 11:
+                            case 0:
+                            case 3:
+                            case 4:
+                            case 11:
                                 value_43 = 1;
                                 break;
                             }
@@ -3664,7 +3674,11 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
                                             club_2 = value_33;
                                         }
                                     } else {
-                                        goto go_on_4;
+                                        item_2 = ((T *)*(s32 *)(self + 0x34c8))->next_item();
+                                        if (item_2 == 0) {
+                                            break;
+                                        }
+                                        continue;
                                     }
                                 }
                                 value_38 = *(s32 *)item_2;
@@ -3712,7 +3726,6 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
                                 self = *&value;
                             }
                         }
-                    go_on_4:;
                         item_2 = ((T *)*(s32 *)(self + 0x34c8))->next_item();
                         if (item_2 == 0) {
                             break;
@@ -3828,7 +3841,7 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
                         break;
                     }
                 }
-            loop_done:;
+                loop_done:;
                 Date date_9 = ((T *)date)->fn_0054c8e0(1);
                 Date result_2 = ((T *)date)->fn_0054c5b0(1);
                 count_2 = 0;
@@ -3905,19 +3918,11 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 result_slot, s32 slot_b, s32 
             }
             result = 2;
             return result;
-            ;
-            result = 1;
-            return result;
-            result = 2;
-            return result;
         }
     }
     value_3 = *(s16 *)text_5 * 105 + self;
     *(s32 *)result_slot = value_3 + 177;
     result = *(s32 *)(value_3 + 278) == 0 ? 3 : 2;
-    return result;
-    ;
-    result = 4;
     return result;
 }
 
@@ -7101,8 +7106,7 @@ void fn_005cccd0()
     if (logo != 0) {
         if (random_below(20) != 0) {
             eidos = load_image_file(build_file_path((u32)video_folder, (u32)g_009cd28c), 0);
-            if (eidos != 0) {
-            } else {
+            if (eidos == 0) {
                 goto go_on_2;
             }
         } else {
@@ -7180,7 +7184,7 @@ void fn_005cccd0()
                 ((T *)sound_c)->release_all_sounds();
             }
             fade_in_screen_area(logo_x, logo_y, logo_end_x, logo_end_y, -50);
-        go_on:;
+            go_on:;
             kio_w = *(s32 *)kio;
             kio_h = *(s32 *)(kio + 4);
             kio_y = (screen_height - kio_h) / 2;
@@ -7211,7 +7215,7 @@ void fn_005cccd0()
             free_image(kio);
         }
     }
-go_on_2:;
+    go_on_2:;
     g_00ca71c9 = 1;
     if (run_game_setup() == 0) {
         close_all_screens(1);
@@ -7266,7 +7270,7 @@ go_on_2:;
                             }
                         }
                     }
-                next_round:;
+                    next_round:;
                     count_4++;
                 } while (count_4 < *(s32 *)person_count);
             }
@@ -7407,22 +7411,24 @@ go_on_2:;
                                                             }
                                                         }
                                                         *(s8 *)(club_season_states + value_18 + 4) = (s32)((double)(value_28 - value_22) * number);
-                                                        if (value_22 >= 3 && (((V98_1 *)*(s32 *)(competition_objects + *(s32 *)*(s32 *)(club_2 + 87) * 4))->call() == 0 || value_22 >= 5)) {
-                                                            goto go_on_3;
+                                                        if (!(value_22 >= 3 && (((V98_1 *)*(s32 *)(competition_objects + *(s32 *)*(s32 *)(club_2 + 87) * 4))->call() == 0 || value_22 >= 5))) {
+                                                            value_21 = club_season_states;
+                                                            if (*(s8 *)(value_21 + value_18 + 4) < -1) {
+                                                                *(s8 *)(value_21 + value_18 + 4) = -1;
+                                                            }
                                                         }
-                                                        value_21 = club_season_states;
-                                                        if (*(s8 *)(value_21 + value_18 + 4) < -1) {
-                                                            *(s8 *)(value_21 + value_18 + 4) = -1;
-                                                        }
-                                                        goto go_on_3;
+                                                    } else {
+                                                        *(s8 *)(club_season_states + value_18 + 4) = 0;
                                                     }
+                                                } else {
                                                     *(s8 *)(club_season_states + value_18 + 4) = 0;
-                                                    goto go_on_3;
                                                 }
+                                            } else {
+                                                *(s8 *)(club_season_states + value_18 + 4) = 0;
                                             }
+                                        } else {
+                                            *(s8 *)(club_season_states + value_18 + 4) = 0;
                                         }
-                                        *(s8 *)(club_season_states + value_18 + 4) = 0;
-                                    go_on_3:;
                                         value_12 = club_2 + 215;
                                         count_2 = 50;
                                         *(s8 *)(club_season_states + value_18 + 5) = 0;
@@ -7453,7 +7459,9 @@ go_on_2:;
                                                                 }
                                                             }
                                                         } else {
-                                                            goto next_round_2;
+                                                            value_12 += 4;
+                                                            count_2--;
+                                                            continue;
                                                         }
                                                     }
                                                 }
@@ -7462,13 +7470,14 @@ go_on_2:;
                                                         limit = *(s8 *)(person + 89);
                                                         if (limit + value_13 > 15 || value_13 > 2 || *(s8 *)(club_season_states + *(s32 *)club_2 * 6 + 4) > 0 || random_below(limit) > 5) {
                                                             ((T *)(s32)contract)->clear_complaint(0x10000000);
-                                                            goto next_round_2;
+                                                        } else {
+                                                            ((T *)manager_manager)->adjust_club_rating(club_2, -5);
                                                         }
+                                                    } else {
+                                                        ((T *)manager_manager)->adjust_club_rating(club_2, -5);
                                                     }
-                                                    ((T *)manager_manager)->adjust_club_rating(club_2, -5);
                                                 }
                                             }
-                                        next_round_2:;
                                             value_12 += 4;
                                             count_2--;
                                         }

@@ -862,7 +862,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                 } else {
                     i_2 = -1;
                 }
-            go_on:;
+                go_on:;
                 *(s8 *)((s32)this + i_2 * 18 + 17) += 1;
                 nation_9 = holder->nation;
             }
@@ -897,23 +897,21 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
             } else if (rank < 8) {
                 places = 0;
                 *(s16 *)frame.text = *(s16 *)&frame.text[60];
+            } else if (rank < 15) {
+                *(s16 *)frame.text = *(s16 *)&frame.text[56];
+                places = 1;
+            } else if (rank < 17) {
+                places = 2;
+                *(s16 *)frame.text = *(s16 *)&frame.text[64];
+            } else if (rank < 21) {
+                *(s16 *)frame.text = *(s16 *)&frame.text[48];
+                places = 3;
+            } else if (rank < 48) {
+                places = frame.text[34];
+                *(s16 *)frame.text = *(s16 *)&frame.text[32];
             } else {
-                if (rank < 15) {
-                    *(s16 *)frame.text = *(s16 *)&frame.text[56];
-                    places = 1;
-                } else if (rank < 17) {
-                    places = 2;
-                    *(s16 *)frame.text = *(s16 *)&frame.text[64];
-                } else if (rank < 21) {
-                    *(s16 *)frame.text = *(s16 *)&frame.text[48];
-                    places = 3;
-                } else if (rank < 48) {
-                    places = frame.text[34];
-                    *(s16 *)frame.text = *(s16 *)&frame.text[32];
-                } else {
-                    *(s16 *)frame.text = *(s16 *)&frame.text[52];
-                    places = 1;
-                }
+                *(s16 *)frame.text = *(s16 *)&frame.text[52];
+                places = 1;
             }
             frame.text[2] = places;
             *(s32 *)&frame.text[36] = rank;
@@ -1109,17 +1107,22 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                             if (*(s32 *)value_12 == nation_id_3) {
                                                 value_4 = count_3;
                                                 value = (s32)this + value_4 * 18 + 17;
-                                                goto go_on_6;
+                                                *(s8 *)value += 1;
+                                                goto go_on_7;
                                             }
                                             count_3++;
                                             value_12 += 18;
                                         } while (count_3 < nation_count_5);
                                         value = (s32)this + value_4 * 18 + 17;
-                                        goto go_on_6;
+                                        *(s8 *)value += 1;
+                                    } else {
+                                        value = (s32)this + value_4 * 18 + 17;
+                                        *(s8 *)value += 1;
                                     }
+                                } else {
+                                    value = (s32)this + value_4 * 18 + 17;
+                                    *(s8 *)value += 1;
                                 }
-                                value = (s32)this + value_4 * 18 + 17;
-                                goto go_on_6;
                             }
                         }
                         goto go_on_7;
@@ -1166,17 +1169,22 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                             if (*(s32 *)value_7 == nation) {
                                                 value_3 = count_2;
                                                 value = (s32)this + value_3 * 18 + 17;
-                                                goto go_on_6;
+                                                *(s8 *)value += 1;
+                                                goto go_on_7;
                                             }
                                             count_2++;
                                             value_7 += 18;
                                         } while (count_2 < nation_count_3);
                                         value = (s32)this + value_3 * 18 + 17;
-                                        goto go_on_6;
+                                        *(s8 *)value += 1;
+                                    } else {
+                                        value = (s32)this + value_3 * 18 + 17;
+                                        *(s8 *)value += 1;
                                     }
+                                } else {
+                                    value = (s32)this + value_3 * 18 + 17;
+                                    *(s8 *)value += 1;
                                 }
-                                value = (s32)this + value_3 * 18 + 17;
-                                goto go_on_6;
                             }
                             goto go_on_7;
                         }
@@ -1202,14 +1210,11 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                             }
                         }
                         value = (s32)this + value_2 * 18 + 17;
-                    } else {
-                        goto go_on_7;
+                        *(s8 *)value += 1;
                     }
-                go_on_6:;
-                    *(s8 *)value += 1;
                 }
             }
-        go_on_7:;
+            go_on_7:;
             nation_count_2 = this->nation_count;
             rank = frame.text[11] += 1;
         } while (rank < nation_count_2);

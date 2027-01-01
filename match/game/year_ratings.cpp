@@ -345,10 +345,20 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                         if (club != 0) {
                                             nation_of_club = club->nation;
                                             if (nation_of_club == 0 || nation_of_club->id != club_nation) {
-                                                goto go_on;
+                                                i++;
+                                                offset += 21;
+                                                if (i >= this->candidate_count) {
+                                                    break;
+                                                }
+                                                continue;
                                             }
                                         } else {
-                                            goto go_on;
+                                            i++;
+                                            offset += 21;
+                                            if (i >= this->candidate_count) {
+                                                break;
+                                            }
+                                            continue;
                                         }
                                     }
                                     if (excluded_nation == -1 || entry[1] != excluded_nation) {
@@ -357,10 +367,20 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                             if (home_club != 0) {
                                                 home_club_nation = home_club->nation;
                                                 if (home_club_nation == 0 || home_club_nation->id != home_nation || entry[1] != home_nation) {
-                                                    goto go_on;
+                                                    i++;
+                                                    offset += 21;
+                                                    if (i >= this->candidate_count) {
+                                                        break;
+                                                    }
+                                                    continue;
                                                 }
                                             } else {
-                                                goto go_on;
+                                                i++;
+                                                offset += 21;
+                                                if (i >= this->candidate_count) {
+                                                    break;
+                                                }
+                                                continue;
                                             }
                                         }
                                         if (max_age == -1 || *(s8 *)((s32)persons + *entry * 110 + 24) <= max_age) {
@@ -369,10 +389,20 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                                 if (div_club != 0) {
                                                     division = div_club->division;
                                                     if (division == 0 || division->id != club_division) {
-                                                        goto go_on;
+                                                        i++;
+                                                        offset += 21;
+                                                        if (i >= this->candidate_count) {
+                                                            break;
+                                                        }
+                                                        continue;
                                                     }
                                                 } else {
-                                                    goto go_on;
+                                                    i++;
+                                                    offset += 21;
+                                                    if (i >= this->candidate_count) {
+                                                        break;
+                                                    }
+                                                    continue;
                                                 }
                                             }
                                             count++;
@@ -382,7 +412,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                     }
                                 }
                             }
-                        go_on:;
+                            go_on:;
                             i++;
                             offset += 21;
                             if (i >= this->candidate_count) {
@@ -474,18 +504,38 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                         if (nation != 0) {
                                             continent_of_nation = nation->continent;
                                             if (continent_of_nation == 0 || continent_of_nation->id != continent) {
-                                                goto go_on_2;
+                                                i++;
+                                                offset += 21;
+                                                if (i >= this->rated_player_count) {
+                                                    break;
+                                                }
+                                                continue;
                                             }
                                         } else {
-                                            goto go_on_2;
+                                            i++;
+                                            offset += 21;
+                                            if (i >= this->rated_player_count) {
+                                                break;
+                                            }
+                                            continue;
                                         }
                                     } else {
-                                        goto go_on_2;
+                                        i++;
+                                        offset += 21;
+                                        if (i >= this->rated_player_count) {
+                                            break;
+                                        }
+                                        continue;
                                     }
                                 }
                                 nation_index = *(s32 *)(entry + 4);
                                 if (nation_index > -1 && nations[nation_index].continent != &continents[continent]) {
-                                    goto go_on_2;
+                                    i++;
+                                    offset += 21;
+                                    if (i >= this->rated_player_count) {
+                                        break;
+                                    }
+                                    continue;
                                 }
                             }
                             if (position_mask != 0) {
@@ -493,7 +543,12 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                 person = &people[*(s32 *)entry];
                                 candidate = person;
                                 if (person->player != 0 && (s16)(get_position_flags(candidate) & position_mask) == 0) {
-                                    goto go_on_2;
+                                    i++;
+                                    offset += 21;
+                                    if (i >= this->rated_player_count) {
+                                        break;
+                                    }
+                                    continue;
                                 }
                             }
                             if (excluded != 0) {
@@ -512,7 +567,7 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                             *out_slot = offset + this->rated_players;
                             out_slot++;
                         }
-                    go_on_2:;
+                        go_on_2:;
                         i++;
                         offset += 21;
                         if (i >= this->rated_player_count) {

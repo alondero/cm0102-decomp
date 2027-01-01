@@ -841,6 +841,39 @@ u32 extract_matching_files(char *zip_path, char *out_folder, char *pattern)
         header = (s32 *)allocate_object(0x416ec);
         if (header == 0) {
             REPORT_ERROR(zipdir_source, 642);
+            go_on:;
+            j = 0;
+            found = 0;
+            current = names;
+            while (1) {
+                if (match_wildcard(pattern, current) != 0) {
+                    frame.result = (s32)open_zip_entry(zip_path, current, 0, 21, 4);
+                    if (frame.result != 0) {
+                        found = 1;
+                        fn_00945b13(frame.text, 0, out_folder, current, 0);
+                        out_file = open_file(frame.text, binary_write_mode);
+                        if (out_file != 0) {
+                            read_count = read_buffered((char *)(frame.result + 0x72445), 1, 0x30d40, (ZipArchive *)(char *)frame.result);
+                            if (read_count > 0) {
+                                do {
+                                    write_file(frame.result + 0x72445, 1, read_count, out_file);
+                                    read_count = read_buffered((char *)(frame.result + 0x72445), 1, 0x30d40, (ZipArchive *)(char *)frame.result);
+                                } while (read_count > 0);
+                            }
+                            close_file((s32)out_file);
+                            flush_buffered((u32)&frame.result);
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                j++;
+                current += 260;
+                if (j >= 1000) {
+                    free_memory((s32)names);
+                    return found;
+                }
+            }
         } else {
             file = open_file(zip_path, binary_read_mode);
             if (file != 0) {
@@ -878,42 +911,7 @@ u32 extract_matching_files(char *zip_path, char *out_folder, char *pattern)
                 }
             }
             delete_object((s32)header);
-            goto loop_done;
         }
-    go_on:;
-        j = 0;
-        found = 0;
-        current = names;
-        while (1) {
-            if (match_wildcard(pattern, current) != 0) {
-                frame.result = (s32)open_zip_entry(zip_path, current, 0, 21, 4);
-                if (frame.result != 0) {
-                    found = 1;
-                    fn_00945b13(frame.text, 0, out_folder, current, 0);
-                    out_file = open_file(frame.text, binary_write_mode);
-                    if (out_file != 0) {
-                        read_count = read_buffered((char *)(frame.result + 0x72445), 1, 0x30d40, (ZipArchive *)(char *)frame.result);
-                        if (read_count > 0) {
-                            do {
-                                write_file(frame.result + 0x72445, 1, read_count, out_file);
-                                read_count = read_buffered((char *)(frame.result + 0x72445), 1, 0x30d40, (ZipArchive *)(char *)frame.result);
-                            } while (read_count > 0);
-                        }
-                        close_file((s32)out_file);
-                        flush_buffered((u32)&frame.result);
-                    } else {
-                        break;
-                    }
-                }
-            }
-            j++;
-            current += 260;
-            if (j >= 1000) {
-                free_memory((s32)names);
-                return found;
-            }
-        }
-    loop_done:;
         free_memory((s32)names);
         zero = 0;
         zero = 0;
@@ -2384,24 +2382,22 @@ u32 fn_00935140(s32 hinter)
                     }
                 } while (following_index != point);
                 current_copy = current;
-            go_on:;
+                go_on:;
                 if (current_copy > *(s16 *)(following + following + x_coords)) {
                     if (current <= before) {
-                        if (current >= after) {
-                            goto go_on_3;
+                        if (!(current >= after)) {
+                            if (!(current >= before)) {
+                                *(s8 *)(flag_table + point * 2) = *(s8 *)(flag_table + point * 2) | 4;
+                            }
                         }
                     } else {
-                        goto go_on_2;
+                        *(s8 *)(flag_table + point * 2) = *(s8 *)(flag_table + point * 2) | 4;
                     }
-                } else if (current_copy >= *(s16 *)(following + following + x_coords)) {
-                    goto go_on_3;
+                } else if (!(current_copy >= *(s16 *)(following + following + x_coords))) {
+                    if (!(current >= before)) {
+                        *(s8 *)(flag_table + point * 2) = *(s8 *)(flag_table + point * 2) | 4;
+                    }
                 }
-                if (current >= before) {
-                    goto go_on_3;
-                }
-            go_on_2:;
-                *(s8 *)(flag_table + point * 2) = *(s8 *)(flag_table + point * 2) | 4;
-            go_on_3:;
                 before = current;
                 current = after;
                 if (following_index <= point) {
@@ -2441,24 +2437,22 @@ u32 fn_00935140(s32 hinter)
                     }
                 } while (following_index_y != point_y);
                 current_copy_y = current_y;
-            go_on_4:;
+                go_on_4:;
                 if (current_copy_y > *(s16 *)(following_y + following_y + y_coords)) {
                     if (current_y <= before_y) {
-                        if (current_y >= after_y) {
-                            goto go_on_6;
+                        if (!(current_y >= after_y)) {
+                            if (!(current_y >= before_y)) {
+                                *(s8 *)(flag_table + point_y * 2) = *(s8 *)(flag_table + point_y * 2) | 8;
+                            }
                         }
                     } else {
-                        goto go_on_5;
+                        *(s8 *)(flag_table + point_y * 2) = *(s8 *)(flag_table + point_y * 2) | 8;
                     }
-                } else if (current_copy_y >= *(s16 *)(following_y + following_y + y_coords)) {
-                    goto go_on_6;
+                } else if (!(current_copy_y >= *(s16 *)(following_y + following_y + y_coords))) {
+                    if (!(current_y >= before_y)) {
+                        *(s8 *)(flag_table + point_y * 2) = *(s8 *)(flag_table + point_y * 2) | 8;
+                    }
                 }
-                if (current_y >= before_y) {
-                    goto go_on_6;
-                }
-            go_on_5:;
-                *(s8 *)(flag_table + point_y * 2) = *(s8 *)(flag_table + point_y * 2) | 8;
-            go_on_6:;
                 before_y = current_y;
                 current_y = after_y;
                 if (following_index_y <= point_y) {
@@ -2605,16 +2599,12 @@ u32 fn_00935140(s32 hinter)
                             if (value_71 < 0) {
                                 value_71 = -value_71;
                             }
-                            if (value_71 >= value_65) {
-                                goto go_on_8;
+                            if (!(value_71 >= value_65)) {
+                                go_on_7:;
+                                *(s16 *)(flags + count_4 * 2) = value_70 | 512;
                             }
-                        } else {
-                            goto go_on_8;
                         }
-                    go_on_7:;
-                        *(s16 *)(flags + count_4 * 2) = value_70 | 512;
                     }
-                go_on_8:;
                     value_64 = *(s16 *)(flags + count_4 * 2);
                     if ((s8)(value_64 & 8) != 0) {
                         if (*(s8 *)(on_curve + value_69) == 0) {
@@ -2631,18 +2621,14 @@ u32 fn_00935140(s32 hinter)
                             if (value_66 < 0) {
                                 value_66 = -value_66;
                             }
-                            if (value_66 >= value_65) {
-                                goto next_round;
+                            if (!(value_66 >= value_65)) {
+                                go_on_9:;
+                                *(s16 *)(flags + count_4 * 2) = value_64 | 1024;
                             }
-                        } else {
-                            goto next_round;
                         }
-                    go_on_9:;
-                        *(s16 *)(flags + count_4 * 2) = value_64 | 1024;
                     }
                 }
             }
-        next_round:;
             count_4--;
         } while (count_4 >= 0);
     }
@@ -2762,7 +2748,7 @@ u32 fn_00935140(s32 hinter)
                     }
                 }
                 goto next_round_2;
-            otherwise:;
+                otherwise:;
                 if (walk_end <= value_62) {
                     value_60 = value_20 >= 0 ? 1 : -1;
                     value_11 = walk_end;
@@ -2827,11 +2813,12 @@ u32 fn_00935140(s32 hinter)
                                 value_11 = walk;
                                 value_12 = value_9;
                                 value_60 = value_61;
-                                goto go_on_10;
+                            } else {
+                                value_21 = value_20;
                             }
+                        } else {
+                            value_21 = value_20;
                         }
-                        value_21 = value_20;
-                    go_on_10:;
                         value_20 = value_21;
                         if (((Bits0_1 *)(value_5 + walk * 2 + 1))->field != 0) {
                             value_20 = 0;
@@ -2844,7 +2831,7 @@ u32 fn_00935140(s32 hinter)
                     } while (walk != walk_end);
                 }
             }
-        next_round_2:;
+            next_round_2:;
             j++;
         } while (j < ((AutoHinter *)hinter)->contour_count);
         extreme_bit = 1;
@@ -8699,7 +8686,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
             round_point_if_set(hinter, outline, 1, side_point);
             set_stem_width_x(hinter, outline, -1, 0, 0, 1, 71, 114, side_point, (s16)(last_point + 2));
             has_stems = 1;
-        go_on:;
+            go_on:;
             get_largest_width((u32)hinter);
             coords = (s16 *)hinter->font_unit_x;
             cross_coords = hinter->font_unit_y;
@@ -8935,42 +8922,34 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                 value_40 = *(s16 *)(value_41 + cross_coords);
                 if (*(s16 *)(value_43 + (s32)coords) != *(s16 *)(value_41 + (s32)coords)) {
                     if (value_42 > value_40) {
-                        if (i * 4 != 0 && i != count_12 - 1) {
-                            goto otherwise;
-                        }
-                    } else {
-                        if (i_3 != 0) {
-                            if (i_3 == count_12 - 1) {
-                                goto go_on_3;
+                        if (!(i * 4 != 0 && i != count_12 - 1)) {
+                            go_on_2:;
+                            pointer_4[6] = pointer_4[6] | pointer_5[6];
+                            value_46 = (GlyphStemLink *)((s32 *)link_slots)[i];
+                            if (value_46->field_4 < 0) {
+                                value_46->field_4 = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->field_4;
                             }
+                            value_44 = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->field_8;
+                            if (value_44 >= 0) {
+                                value_45 = (GlyphStemLink *)((s32 *)link_slots)[i];
+                                if (value_45->field_8 < 0) {
+                                    value_45->field_8 = value_44;
+                                }
+                            }
+                            ((GlyphStemLink *)((s32 *)link_slots)[i_3])->flags = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->flags | 1;
+                            i_3 = i;
+                            continue;
+                        } else if (value_42 <= value_40) {
                             goto go_on_2;
                         }
-                        goto go_on_3;
+                    } else if (i_3 != 0) {
+                        if (i_3 != count_12 - 1) {
+                            goto go_on_2;
+                        }
                     }
-                } else {
-                    goto otherwise;
+                } else if (value_42 <= value_40) {
+                    goto go_on_2;
                 }
-            again:;
-            go_on_2:;
-                pointer_4[6] = pointer_4[6] | pointer_5[6];
-                value_46 = (GlyphStemLink *)((s32 *)link_slots)[i];
-                if (value_46->field_4 < 0) {
-                    value_46->field_4 = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->field_4;
-                }
-                value_44 = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->field_8;
-                if (value_44 >= 0) {
-                    value_45 = (GlyphStemLink *)((s32 *)link_slots)[i];
-                    if (value_45->field_8 < 0) {
-                        value_45->field_8 = value_44;
-                    }
-                }
-                ((GlyphStemLink *)((s32 *)link_slots)[i_3])->flags = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->flags | 1;
-                goto go_on_4;
-            otherwise:;
-                if (value_42 <= value_40) {
-                    goto again;
-                }
-            go_on_3:;
                 pointer_5[6] = pointer_5[6] | pointer_4[6];
                 value_39 = (GlyphStemLink *)((s32 *)link_slots)[i_3];
                 if (value_39->field_4 < 0) {
@@ -8986,7 +8965,6 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                 ((GlyphStemLink *)((s32 *)link_slots)[i])->flags = ((GlyphStemLink *)((s32 *)link_slots)[i])->flags | 1;
                 continue;
             }
-        go_on_4:;
             i_3 = i;
         }
         count = 0;
@@ -10082,21 +10060,21 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
                 }
                 wants_strike = 0;
                 flags = flags & 0xff7f;
-                goto go_on;
+            } else {
+                wants_strike = 0;
+                flags = flags | 1;
             }
+        } else {
+            wants_strike = 0;
+            flags = flags | 1;
         }
-        wants_strike = 0;
-        flags = flags | 1;
-    go_on:;
         glyph_flags = flags;
     }
     use_hints = 1;
-    if ((flags & 641) != 0) {
-        goto go_on_3;
+    if ((flags & 641) == 0) {
+        go_on_2:;
+        use_hints = 0;
     }
-go_on_2:;
-    use_hints = 0;
-go_on_3:;
     hint_mode = (flags & 512) != 0 ? 3 : 0;
     if ((u8)grey_mode > 5) {
         raise_font_error((Finance *)scaler->field_4, 0x2713);
@@ -10212,7 +10190,7 @@ go_on_3:;
             }
             scaler->is_identity_matrix = is_identity;
             child_glyph = 1;
-        go_on_4:;
+            go_on_4:;
             build_glyph_bitmap(scaler, child_index, depth++, origin_x, origin_y, 0, child_flags);
             if (child_glyph != 0) {
                 scaler->matrix_xx = matrix_xx;
@@ -10391,7 +10369,7 @@ go_on_3:;
             }
         }
     }
-go_on_5:;
+    go_on_5:;
     value_21 = frame.value_3;
     scaler->scaled_matrix_xx = (u16)frame.value * 0x10000;
     scaled_matrix_yy_2 = (u16)value_21 * 0x10000;
@@ -10556,7 +10534,7 @@ go_on_5:;
                             y_points = (s32 *)dest_2;
                         }
                         value_9 = 0;
-                    go_on_7:;
+                        go_on_7:;
                         if (glyph_code_2 < 2048) {
                             if ((s8)(*(s8 *)((glyph_code_2 >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (glyph_code_2 & 7)) == 0) {
                                 y_points = (s32 *)dest_2;
@@ -10568,7 +10546,7 @@ go_on_5:;
                     }
                 }
             }
-        go_on_8:;
+            go_on_8:;
             raster = (GlyphRasterizer *)here::fn_0093fd10((s32)scaler->field_4, glyph->contour_count, glyph->contour_starts, glyph->contour_ends, (s32)y_points, (s32)dest, glyph->on_curve_flags, grey_mode, *(s8 *)((s32)glyph + 50), value_9, value_8, scaler->field_122);
             here::fn_009409b0((s32)raster, value_7, (s8)(glyph_flags & 32));
             scaler->bitmap_width = raster->output_max_x - raster->output_min_x;

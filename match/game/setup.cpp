@@ -2122,16 +2122,6 @@ struct T {
 s32 fn_0081bd70(s32 widget)
 {
     u8 whole_frame[3848];
-
-
-
-
-
-
-
-
-
-
     s32 result;
     s32 zero;
     s16 sites_choice;
@@ -2243,8 +2233,7 @@ s32 fn_0081bd70(s32 widget)
                         break;
                     }
                 }
-            } else {
-                goto go_on;
+                *(s8 *)(out - 1) = 0;
             }
         } else {
             plain_source = cursor + 1;
@@ -2264,14 +2253,11 @@ s32 fn_0081bd70(s32 widget)
                         break;
                     }
                 }
-            } else {
-                goto go_on;
+                *(s8 *)(out - 1) = 0;
             }
         }
-        *(s8 *)(out - 1) = 0;
-    go_on:;
+        go_on:;
         {
-
             split_path((u32)&(*(s8 *)(whole_frame + 4)), 0, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 772)));
             if (fn_00945a60((u32)(*(u8 (*)[256])(whole_frame + 772)), (u32)save_file_extension) != 0) {
                 file_kind = 5;
@@ -2308,9 +2294,7 @@ s32 fn_0081bd70(s32 widget)
                 return -4;
             }
             {
-
                 {
-
                     split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 1304)), (u32)(*(u8 (*)[256])(whole_frame + 1820)));
                     print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 1304)), (u32)(*(u8 (*)[256])(whole_frame + 1820)), 0x1b71);
                 }
@@ -2336,7 +2320,7 @@ s32 fn_0081bd70(s32 widget)
         }
         return -5;
     }
-go_on_2:;
+    go_on_2:;
     if (does_file_exist((u32)quick_start_file_name) != 0) {
         if ((u32)quick_start_file_name == 0) {
             {
@@ -2375,9 +2359,7 @@ go_on_2:;
                                         print_to_text((u32)text_buffer, (u32)g_00a80350, (u32)(*(u8 (*)[260])(whole_frame + 2076)));
                                         value_15 = 0;
                                         {
-
                                             {
-
                                                 split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 260)), (u32)(*(u8 (*)[256])(whole_frame + 516)));
                                                 print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 260)), (u32)(*(u8 (*)[256])(whole_frame + 516)), 0x1bdd);
                                             }
@@ -2403,7 +2385,7 @@ go_on_2:;
             }
         }
         *(s32 *)left_button_down = 0;
-    go_on_3:;
+        go_on_3:;
         {
             u8 file_type_4[256];
             {
@@ -2414,7 +2396,7 @@ go_on_2:;
         }
         show_message((u32)error_title, (u32)message_text, status);
         *(s32 *)left_button_down = status;
-    go_on_4:;
+        go_on_4:;
         if (does_file_exist((u32)auto_setup_file_name) != 0) {
             if (load_setup_file((u32)auto_setup_file_name, status) == 0) {
                 {
@@ -2441,7 +2423,7 @@ go_on_2:;
     } else {
         if (does_file_exist((u32)auto_setup_file_name) != 0) {
             if (load_setup_file((u32)auto_setup_file_name, 0) != 0) {
-                goto done;
+                return -5;
             }
             {
                 u8 unused_5[256];
@@ -2555,7 +2537,7 @@ go_on_2:;
                                 }
                                 return -4;
                             }
-                            goto done;
+                            return -5;
                         }
                     }
                     if (((T *)(u32)screens)->open_page((u32)draw_manager_status, (u32)run_manager_status_input, 0, 0, 0) != 0) {
@@ -2593,10 +2575,7 @@ go_on_2:;
             }
         } else {
             zero = 0;
-            goto go_on_5;
-            return -4;
         }
-    go_on_5:;
         value_11 = row_first((u32)screens, (s16)widget);
         value_10 = value_11;
         if ((s16)value_11 == (s16)zero) {
@@ -2731,7 +2710,6 @@ go_on_2:;
         return result;
     }
     *(s32 *)left_button_down = status;
-done:;
     return -5;
 }
 
@@ -5574,15 +5552,8 @@ struct T {
 s16 fn_00823950()
 {
     u8 whole_frame[264];
-
     u8 frame_cols[7];
     u8 *row_data = frame_cols + 2;
-
-
-
-
-
-
     s32 row;
     s32 row_2;
     s16 table;
@@ -5722,13 +5693,14 @@ s16 fn_00823950()
                         has_language_file = fn_00535930(language);
                         if (has_language_file == 0) {
                             ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 33, 1, black_colour, (u32)(*(u8 (*)[200])(whole_frame + 64)), has_language_file, has_language_file, has_language_file, result_2);
-                            goto next_round;
+                        } else {
+                            ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)(*(u8 (*)[200])(whole_frame + 64)), 0, 42, language, result_2);
                         }
+                    } else {
+                        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)(*(u8 (*)[200])(whole_frame + 64)), 0, 42, language, result_2);
                     }
-                    ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)(*(u8 (*)[200])(whole_frame + 64)), 0, 42, language, result_2);
                 }
             }
-        next_round:;
             language++;
             value_2 += 4;
         }
@@ -5786,7 +5758,7 @@ s16 fn_00823950()
             }
         }
     }
-go_on:;
+    go_on:;
     row_2++;
     table_5 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(170, top_2, 719, bottom, 5, (u32)(*(u8 (*)[5])(whole_frame + 0)), row_count, (u32)(*(u8 (*)[16])(whole_frame + 28)), 1, 0, -1);
     format_text((u32)text_buffer, (u32)g_00a80db0);
@@ -7327,19 +7299,6 @@ u32 fn_00828110(u32 silent)
 {
     u8 whole_frame[2864];
     u8 dates[16];
-
-
-
-
-
-
-
-
-
-
-
-
-
     s32 first;
     s32 drive_path;
     s32 value;
@@ -7455,7 +7414,7 @@ u32 fn_00828110(u32 silent)
                                 if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 1532)), (u32)(*(u8 (*)[276])(whole_frame + 2052)), 0) != 0) {
                                     close_file_search((u32)(*(u8 (*)[276])(whole_frame + 2052)));
                                 } else {
-                                again:;
+                                    again:;
                                     if (nations == 0) {
                                         data_folder = build_file_path((u32)extra_data_folder, (u32)empty_text);
                                         strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 2328)), (s8 *)data_folder);
@@ -7563,11 +7522,12 @@ u32 fn_00828110(u32 silent)
                                                 if (*(u8 *)(memory_2 + 10) > value_63) {
                                                     *(s8 *)(memory_2 + 10) = value_63;
                                                 }
-                                                goto go_on;
+                                            } else {
+                                                *(s8 *)(memory_2 + 10) = 0;
                                             }
+                                        } else {
+                                            *(s8 *)(memory_2 + 10) = 0;
                                         }
-                                        *(s8 *)(memory_2 + 10) = 0;
-                                    go_on:;
                                         dates_2 = *(s32 *)game_start_date;
                                         value_62 = game_start_date_second_word;
                                         *(s32 *)dates = dates_2;
@@ -8384,17 +8344,15 @@ u32 fn_00828110(u32 silent)
                                                                                                                                     value_20 = *(s16 *)(club + 128);
                                                                                                                                     if (is_human_club_3 != 0) {
                                                                                                                                         value_19 = value_20 * value_20 / 1000;
-                                                                                                                                        if (value_19 >= 250) {
-                                                                                                                                            goto go_on_2;
+                                                                                                                                        if (!(value_19 >= 250)) {
+                                                                                                                                            value_19 = 250;
                                                                                                                                         }
                                                                                                                                     } else {
                                                                                                                                         value_19 = value_20 * value_20 / 2000;
-                                                                                                                                        if (value_19 >= 250) {
-                                                                                                                                            goto go_on_2;
+                                                                                                                                        if (!(value_19 >= 250)) {
+                                                                                                                                            value_19 = 250;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    value_19 = 250;
-                                                                                                                                go_on_2:;
                                                                                                                                     *(s32 *)(club + 115) = value_19;
                                                                                                                                 }
                                                                                                                                 if (*(s32 *)(club + 119) <= 0) {
@@ -8796,19 +8754,6 @@ u32 fn_00828110(u32 silent)
                                         }
                                     }
                                     return first;
-                                    ;
-                                    is_disk_full = first;
-                                    first = 0;
-                                    return first;
-                                    is_out_of_memory = first;
-                                    first = 0;
-                                    return first;
-                                    is_disk_full = value;
-                                    first = 0;
-                                    return first;
-                                    is_out_of_memory = value;
-                                    first = 0;
-                                    return first;
                                 }
                             }
                             value_70 += 4;
@@ -9084,15 +9029,6 @@ struct Saved {
 u32 fn_0082a9c0(s32 path)
 {
     u8 whole_frame[5728];
-
-
-
-
-
-
-
-
-
     s32 result;
     s32 value;
     s8 value_2;
@@ -9234,7 +9170,7 @@ u32 fn_0082a9c0(s32 path)
                                 if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)(*(u8 (*)[276])(whole_frame + 1224)), 0) != 0) {
                                     close_file_search((u32)(*(u8 (*)[276])(whole_frame + 1224)));
                                 } else {
-                                again:;
+                                    again:;
                                     if (path == 0) {
                                         {
                                             u8 file_name[256];
@@ -9414,7 +9350,12 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                         } else {
                                                                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                                                             print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2434, (u32)staff_runtime_read_error);
-                                                                                                                            goto otherwise_4;
+                                                                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                                            show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            result = 0;
+                                                                                                                            return result;
                                                                                                                         }
                                                                                                                     }
                                                                                                                 } else if (value_55 < 0x3e038) {
@@ -9476,7 +9417,12 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                         } else {
                                                                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                                                             print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2468, (u32)staff_runtime_read_error);
-                                                                                                                            goto otherwise_7;
+                                                                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                                            show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            result = 0;
+                                                                                                                            return result;
                                                                                                                         }
                                                                                                                     }
                                                                                                                 } else if (value_55 < 0x3e034) {
@@ -9530,7 +9476,12 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                         } else {
                                                                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                                                             print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2499, (u32)staff_runtime_read_error);
-                                                                                                                            goto otherwise_7;
+                                                                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                                            show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            result = 0;
+                                                                                                                            return result;
                                                                                                                         }
                                                                                                                     }
                                                                                                                 } else if (value_55 < 0x3e045) {
@@ -9594,7 +9545,12 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                         } else {
                                                                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                                                             print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x24c2, (u32)staff_runtime_read_error);
-                                                                                                                            goto otherwise_7;
+                                                                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                                            show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            result = 0;
+                                                                                                                            return result;
                                                                                                                         }
                                                                                                                     }
                                                                                                                 } else {
@@ -10858,62 +10814,122 @@ u32 fn_0082a9c0(s32 path)
                                                                                                         } else {
                                                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                                             print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2420, (u32)g_00a81450);
-                                                                                                            goto otherwise_5;
+                                                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                            show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                            result = 0;
+                                                                                                            return result;
                                                                                                         }
                                                                                                     } else {
                                                                                                         split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                                         print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2417, (u32)g_00a81490);
-                                                                                                        goto otherwise_4;
+                                                                                                        format_text((u32)message_title, (u32)load_error_title);
+                                                                                                        format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                        show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                        result = 0;
+                                                                                                        return result;
                                                                                                     }
                                                                                                 } else {
                                                                                                     split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                                     print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x240f, (u32)g_00a814cc);
-                                                                                                    goto otherwise_6;
+                                                                                                    format_text((u32)message_title, (u32)load_error_title);
+                                                                                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                    show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                    result = 0;
+                                                                                                    return result;
                                                                                                 }
                                                                                             } else {
                                                                                                 split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                                 print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2407, (u32)g_00a8151c);
-                                                                                                goto otherwise_5;
+                                                                                                format_text((u32)message_title, (u32)load_error_title);
+                                                                                                format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                                show_message((u32)message_title, (u32)message_body, 0);
+                                                                                                flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                result = 0;
+                                                                                                return result;
                                                                                             }
                                                                                         } else {
                                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                             print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ff, (u32)g_00a81560);
-                                                                                            goto otherwise_4;
+                                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                            show_message((u32)message_title, (u32)message_body, 0);
+                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                            result = 0;
+                                                                                            return result;
                                                                                         }
                                                                                     } else {
                                                                                         split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                         print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23f7, (u32)g_00a8159c);
-                                                                                        goto otherwise_6;
+                                                                                        format_text((u32)message_title, (u32)load_error_title);
+                                                                                        format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                        show_message((u32)message_title, (u32)message_body, 0);
+                                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                        result = 0;
+                                                                                        return result;
                                                                                     }
                                                                                 } else {
                                                                                     split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                     print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ef, (u32)g_00a815d0);
-                                                                                    goto otherwise_5;
+                                                                                    format_text((u32)message_title, (u32)load_error_title);
+                                                                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                    show_message((u32)message_title, (u32)message_body, 0);
+                                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                    result = 0;
+                                                                                    return result;
                                                                                 }
                                                                             } else {
                                                                                 split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                                 print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23e7, (u32)g_00a81604);
-                                                                                goto otherwise_4;
+                                                                                format_text((u32)message_title, (u32)load_error_title);
+                                                                                format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                                show_message((u32)message_title, (u32)message_body, 0);
+                                                                                flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                result = 0;
+                                                                                return result;
                                                                             }
                                                                         } else {
                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                             print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23df, (u32)g_00a81604);
-                                                                            goto otherwise_6;
+                                                                            format_text((u32)message_title, (u32)load_error_title);
+                                                                            format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                            show_message((u32)message_title, (u32)message_body, 0);
+                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                            result = 0;
+                                                                            return result;
                                                                         }
                                                                     } else {
                                                                         split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                         print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23d7, (u32)g_00a81634);
-                                                                        goto otherwise_5;
+                                                                        format_text((u32)message_title, (u32)load_error_title);
+                                                                        format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                        show_message((u32)message_title, (u32)message_body, 0);
+                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                        result = 0;
+                                                                        return result;
                                                                     }
                                                                 } else {
                                                                     split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                     print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23cf, (u32)g_00a8166c);
-                                                                    goto otherwise_4;
+                                                                    format_text((u32)message_title, (u32)load_error_title);
+                                                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                    show_message((u32)message_title, (u32)message_body, 0);
+                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                    result = 0;
+                                                                    return result;
                                                                 }
                                                             } else {
                                                                 split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
                                                                 print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x239e, (u32)g_00a816e0);
-                                                                goto otherwise_4;
+                                                                format_text((u32)message_title, (u32)load_error_title);
+                                                                format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
+                                                                show_message((u32)message_title, (u32)message_body, 0);
+                                                                flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                result = 0;
+                                                                return result;
                                                             }
                                                         } else {
                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
@@ -10980,7 +10996,7 @@ u32 fn_0082a9c0(s32 path)
                                             }
                                         }
                                     }
-                                go_on:;
+                                    go_on:;
                                     if (does_file_exist((u32)auto_setup_file_name) == 0 && GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 764))) != 0) {
                                         value_2 = 0;
                                         if (*(s8 *)&(*(u8 (*)[200])(whole_frame + 764)) != 0) {
@@ -11004,50 +11020,6 @@ u32 fn_0082a9c0(s32 path)
                                         }
                                     }
                                     result = 1;
-                                    return result;
-                                    is_disk_full = 1;
-                                    result = 0;
-                                    return result;
-                                    is_out_of_memory = 1;
-                                    result = 0;
-                                    return result;
-                                    result = 0;
-                                    return result;
-                                otherwise_4:;
-                                    format_text((u32)message_title, (u32)load_error_title);
-                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
-                                    show_message((u32)message_title, (u32)message_body, 0);
-                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                    result = 0;
-                                    return result;
-                                otherwise_5:;
-                                    format_text((u32)message_title, (u32)load_error_title);
-                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
-                                    show_message((u32)message_title, (u32)message_body, 0);
-                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                    result = 0;
-                                    return result;
-                                otherwise_6:;
-                                    format_text((u32)message_title, (u32)load_error_title);
-                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
-                                    show_message((u32)message_title, (u32)message_body, 0);
-                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                    result = 0;
-                                    return result;
-                                otherwise_7:;
-                                    format_text((u32)message_title, (u32)load_error_title);
-                                    format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
-                                    show_message((u32)message_title, (u32)message_body, 0);
-                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
-                                    result = 0;
-                                    return result;
-                                    result = 0;
-                                    return result;
-                                    is_disk_full = value_7;
-                                    result = 0;
-                                    return result;
-                                    is_out_of_memory = value_7;
-                                    result = 0;
                                     return result;
                                 }
                             }
@@ -11162,7 +11134,7 @@ u32 save_game(char *path, s32 mode)
         count = 0;
         return count;
     }
-go_on:;
+    go_on:;
     temp_folder = build_file_path(data_folder, empty_text);
     strcpy(frame.folder, temp_folder);
     if (path == 0) {
@@ -11193,11 +11165,12 @@ go_on:;
                         count = 0;
                         return count;
                     }
-                    goto go_on_2;
+                } else {
+                    count = 1;
                 }
+            } else {
+                count = 1;
             }
-            count = 1;
-        go_on_2:;
             if ((game_settings->options & 0x8000) != 0) {
                 write_database(frame.path_2, mode, 3);
             } else {
@@ -11262,7 +11235,8 @@ go_on:;
                                                                                                         count = 0;
                                                                                                         return count;
                                                                                                     }
-                                                                                                    goto go_on_6;
+                                                                                                    count = 0;
+                                                                                                    return count;
                                                                                                 }
                                                                                                 screens.send_message_packet(frame.out, 2, second, -1);
                                                                                                 human_manager = human_managers;
@@ -11277,7 +11251,8 @@ go_on:;
                                                                                                             count = 0;
                                                                                                             return count;
                                                                                                         }
-                                                                                                        goto go_on_6;
+                                                                                                        count = 0;
+                                                                                                        return count;
                                                                                                     }
                                                                                                     screens.send_message_packet(frame.out, 3, second, -1);
                                                                                                     scout_manager_2 = (ScoutManager *)*(s32 *)&scout_manager;
@@ -11292,7 +11267,8 @@ go_on:;
                                                                                                                 count = 0;
                                                                                                                 return count;
                                                                                                             }
-                                                                                                            goto go_on_6;
+                                                                                                            count = 0;
+                                                                                                            return count;
                                                                                                         }
                                                                                                         screens.send_message_packet(frame.out, 4, second, -1);
                                                                                                         news_object = news_manager;
@@ -11307,7 +11283,8 @@ go_on:;
                                                                                                                     count = 0;
                                                                                                                     return count;
                                                                                                                 }
-                                                                                                                goto go_on_6;
+                                                                                                                count = 0;
+                                                                                                                return count;
                                                                                                             }
                                                                                                             screens.send_message_packet(frame.out, 5, second, -1);
                                                                                                             friendly = friendly_manager;
@@ -11322,7 +11299,8 @@ go_on:;
                                                                                                                         count = 0;
                                                                                                                         return count;
                                                                                                                     }
-                                                                                                                    goto go_on_6;
+                                                                                                                    count = 0;
+                                                                                                                    return count;
                                                                                                                 }
                                                                                                                 screens.send_message_packet(frame.out, 6, second, -1);
                                                                                                                 uefa_seeding = uefa_seeding_2;
@@ -11337,7 +11315,8 @@ go_on:;
                                                                                                                             count = 0;
                                                                                                                             return count;
                                                                                                                         }
-                                                                                                                        goto go_on_6;
+                                                                                                                        count = 0;
+                                                                                                                        return count;
                                                                                                                     }
                                                                                                                     screens.send_message_packet(frame.out, 7, second, -1);
                                                                                                                     contract_manager_3 = contract_manager;
@@ -11352,7 +11331,8 @@ go_on:;
                                                                                                                                 count = 0;
                                                                                                                                 return count;
                                                                                                                             }
-                                                                                                                            goto go_on_6;
+                                                                                                                            count = 0;
+                                                                                                                            return count;
                                                                                                                         }
                                                                                                                         screens.send_message_packet(frame.out, 8, second, -1);
                                                                                                                         staff_records_2 = staff_records;
@@ -11367,7 +11347,8 @@ go_on:;
                                                                                                                                     count = 0;
                                                                                                                                     return count;
                                                                                                                                 }
-                                                                                                                                goto go_on_6;
+                                                                                                                                count = 0;
+                                                                                                                                return count;
                                                                                                                             }
                                                                                                                             screens.send_message_packet(frame.out, 9, second, -1);
                                                                                                                             match_stats_2 = match_stats;
@@ -11382,7 +11363,8 @@ go_on:;
                                                                                                                                         count = 0;
                                                                                                                                         return count;
                                                                                                                                     }
-                                                                                                                                    goto go_on_6;
+                                                                                                                                    count = 0;
+                                                                                                                                    return count;
                                                                                                                                 }
                                                                                                                                 screens.send_message_packet(frame.out, 10, second, -1);
                                                                                                                                 player_stats_2 = (PlayerStats *)player_stats;
@@ -11397,7 +11379,8 @@ go_on:;
                                                                                                                                             count = 0;
                                                                                                                                             return count;
                                                                                                                                         }
-                                                                                                                                        goto go_on_6;
+                                                                                                                                        count = 0;
+                                                                                                                                        return count;
                                                                                                                                     }
                                                                                                                                     screens.send_message_packet(frame.out, 11, second, -1);
                                                                                                                                     club_history_2 = club_history;
@@ -11412,7 +11395,8 @@ go_on:;
                                                                                                                                                 count = 0;
                                                                                                                                                 return count;
                                                                                                                                             }
-                                                                                                                                            goto go_on_6;
+                                                                                                                                            count = 0;
+                                                                                                                                            return count;
                                                                                                                                         }
                                                                                                                                         screens.send_message_packet(frame.out, 12, second, -1);
                                                                                                                                         club_records_2 = club_records;
@@ -11427,7 +11411,8 @@ go_on:;
                                                                                                                                                     count = 0;
                                                                                                                                                     return count;
                                                                                                                                                 }
-                                                                                                                                                goto go_on_6;
+                                                                                                                                                count = 0;
+                                                                                                                                                return count;
                                                                                                                                             }
                                                                                                                                             screens.send_message_packet(frame.out, 13, second, -1);
                                                                                                                                             tactics_manager_2 = tactics_manager;
@@ -11442,7 +11427,8 @@ go_on:;
                                                                                                                                                         count = 0;
                                                                                                                                                         return count;
                                                                                                                                                     }
-                                                                                                                                                    goto go_on_6;
+                                                                                                                                                    count = 0;
+                                                                                                                                                    return count;
                                                                                                                                                 }
                                                                                                                                                 screens.send_message_packet(frame.out, 14, second, -1);
                                                                                                                                                 host_countries_2 = host_countries;
@@ -11457,7 +11443,8 @@ go_on:;
                                                                                                                                                             count = 0;
                                                                                                                                                             return count;
                                                                                                                                                         }
-                                                                                                                                                        goto go_on_6;
+                                                                                                                                                        count = 0;
+                                                                                                                                                        return count;
                                                                                                                                                     }
                                                                                                                                                     screens.send_message_packet(frame.out, 15, second, -1);
                                                                                                                                                     discipline = discipline_manager;
@@ -11472,7 +11459,8 @@ go_on:;
                                                                                                                                                                 count = 0;
                                                                                                                                                                 return count;
                                                                                                                                                             }
-                                                                                                                                                            goto go_on_6;
+                                                                                                                                                            count = 0;
+                                                                                                                                                            return count;
                                                                                                                                                         }
                                                                                                                                                         screens.send_message_packet(frame.out, 16, second, -1);
                                                                                                                                                         award_manager_2 = award_manager;
@@ -11498,7 +11486,8 @@ go_on:;
                                                                                                                                                                         count = 0;
                                                                                                                                                                         return count;
                                                                                                                                                                     }
-                                                                                                                                                                    goto go_on_6;
+                                                                                                                                                                    count = 0;
+                                                                                                                                                                    return count;
                                                                                                                                                                 }
                                                                                                                                                                 screens.send_message_packet(frame.out, 18, second, -1);
                                                                                                                                                                 awol = awol_manager;
@@ -11513,7 +11502,8 @@ go_on:;
                                                                                                                                                                             count = 0;
                                                                                                                                                                             return count;
                                                                                                                                                                         }
-                                                                                                                                                                        goto go_on_6;
+                                                                                                                                                                        count = 0;
+                                                                                                                                                                        return count;
                                                                                                                                                                     }
                                                                                                                                                                     screens.send_message_packet(frame.out, 19, second, -1);
                                                                                                                                                                     dispute_manager_2 = dispute_manager;
@@ -11528,7 +11518,8 @@ go_on:;
                                                                                                                                                                                 count = 0;
                                                                                                                                                                                 return count;
                                                                                                                                                                             }
-                                                                                                                                                                            goto go_on_6;
+                                                                                                                                                                            count = 0;
+                                                                                                                                                                            return count;
                                                                                                                                                                         }
                                                                                                                                                                         screens.send_message_packet(frame.out, 20, second, -1);
                                                                                                                                                                         notes = staff_note_manager;
@@ -11543,7 +11534,8 @@ go_on:;
                                                                                                                                                                                     count = 0;
                                                                                                                                                                                     return count;
                                                                                                                                                                                 }
-                                                                                                                                                                                goto go_on_6;
+                                                                                                                                                                                count = 0;
+                                                                                                                                                                                return count;
                                                                                                                                                                             }
                                                                                                                                                                             screens.send_message_packet(frame.out, 21, second, -1);
                                                                                                                                                                             injury = injury_manager;
@@ -11558,7 +11550,8 @@ go_on:;
                                                                                                                                                                                         count = 0;
                                                                                                                                                                                         return count;
                                                                                                                                                                                     }
-                                                                                                                                                                                    goto go_on_6;
+                                                                                                                                                                                    count = 0;
+                                                                                                                                                                                    return count;
                                                                                                                                                                                 }
                                                                                                                                                                                 screens.send_message_packet(frame.out, 22, second, -1);
                                                                                                                                                                                 competition_manager_2 = competition_manager;
@@ -11573,7 +11566,8 @@ go_on:;
                                                                                                                                                                                             count = 0;
                                                                                                                                                                                             return count;
                                                                                                                                                                                         }
-                                                                                                                                                                                        goto go_on_6;
+                                                                                                                                                                                        count = 0;
+                                                                                                                                                                                        return count;
                                                                                                                                                                                     }
                                                                                                                                                                                     screens.send_message_packet(frame.out, 23, second, -1);
                                                                                                                                                                                     stadium_object = stadium_manager;
@@ -11588,7 +11582,8 @@ go_on:;
                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                 return count;
                                                                                                                                                                                             }
-                                                                                                                                                                                            goto go_on_6;
+                                                                                                                                                                                            count = 0;
+                                                                                                                                                                                            return count;
                                                                                                                                                                                         }
                                                                                                                                                                                         screens.send_message_packet(frame.out, 24, second, -1);
                                                                                                                                                                                         fixture_manager_2 = fixture_manager;
@@ -11603,7 +11598,8 @@ go_on:;
                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                     return count;
                                                                                                                                                                                                 }
-                                                                                                                                                                                                goto go_on_6;
+                                                                                                                                                                                                count = 0;
+                                                                                                                                                                                                return count;
                                                                                                                                                                                             }
                                                                                                                                                                                             screens.send_message_packet(frame.out, 25, second, -1);
                                                                                                                                                                                             if (update_nation_competitions() == 0) {
@@ -11619,7 +11615,8 @@ go_on:;
                                                                                                                                                                                                         count = 0;
                                                                                                                                                                                                         return count;
                                                                                                                                                                                                     }
-                                                                                                                                                                                                    goto go_on_6;
+                                                                                                                                                                                                    count = 0;
+                                                                                                                                                                                                    return count;
                                                                                                                                                                                                 }
                                                                                                                                                                                                 screens.send_message_packet(frame.out, 26, second, -1);
                                                                                                                                                                                                 contract_manager_2_2 = contract_manager_2;
@@ -11634,7 +11631,8 @@ go_on:;
                                                                                                                                                                                                             count = 0;
                                                                                                                                                                                                             return count;
                                                                                                                                                                                                         }
-                                                                                                                                                                                                        goto go_on_6;
+                                                                                                                                                                                                        count = 0;
+                                                                                                                                                                                                        return count;
                                                                                                                                                                                                     }
                                                                                                                                                                                                     screens.send_message_packet(frame.out, 27, second, -1);
                                                                                                                                                                                                     finance = finance_manager;
@@ -11649,7 +11647,8 @@ go_on:;
                                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                                 return count;
                                                                                                                                                                                                             }
-                                                                                                                                                                                                            goto go_on_6;
+                                                                                                                                                                                                            count = 0;
+                                                                                                                                                                                                            return count;
                                                                                                                                                                                                         }
                                                                                                                                                                                                         screens.send_message_packet(frame.out, 28, second, -1);
                                                                                                                                                                                                         transfer_manager = all_transfers;
@@ -11664,7 +11663,8 @@ go_on:;
                                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                                     return count;
                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                goto go_on_6;
+                                                                                                                                                                                                                count = 0;
+                                                                                                                                                                                                                return count;
                                                                                                                                                                                                             }
                                                                                                                                                                                                             screens.send_message_packet(frame.out, 29, second, -1);
                                                                                                                                                                                                             player_regen_2 = player_regen;
@@ -11679,7 +11679,8 @@ go_on:;
                                                                                                                                                                                                                         count = 0;
                                                                                                                                                                                                                         return count;
                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                    goto go_on_6;
+                                                                                                                                                                                                                    count = 0;
+                                                                                                                                                                                                                    return count;
                                                                                                                                                                                                                 }
                                                                                                                                                                                                                 screens.send_message_packet(frame.out, 30, second, -1);
                                                                                                                                                                                                                 media = media_manager;
@@ -11694,7 +11695,8 @@ go_on:;
                                                                                                                                                                                                                             count = 0;
                                                                                                                                                                                                                             return count;
                                                                                                                                                                                                                         }
-                                                                                                                                                                                                                        goto go_on_6;
+                                                                                                                                                                                                                        count = 0;
+                                                                                                                                                                                                                        return count;
                                                                                                                                                                                                                     }
                                                                                                                                                                                                                     screens.send_message_packet(frame.out, 31, second, -1);
                                                                                                                                                                                                                     if (media_manager != 0) {
@@ -11708,7 +11710,8 @@ go_on:;
                                                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                                                 return count;
                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                            goto go_on_6;
+                                                                                                                                                                                                                            count = 0;
+                                                                                                                                                                                                                            return count;
                                                                                                                                                                                                                         }
                                                                                                                                                                                                                         screens.send_message_packet(frame.out, 32, second, -1);
                                                                                                                                                                                                                         manager_manager_2 = manager_manager;
@@ -12287,7 +12290,7 @@ go_on:;
                             format_text(message_title, save_game_text_20);
                             format_text(message_body, save_game_text_21, message_text);
                             show_message(message_title, message_body, 0);
-                            goto go_on_5;
+                            goto go_on_6;
                         }
                     } else {
                         is_disk_full = count;
@@ -12322,77 +12325,14 @@ go_on:;
             has_unsaved_match_result = 0;
             last_autosave_date.copy_date(&game_date);
             return count;
+            otherwise_10:;
             format_text(message_title, disk_space_error_title);
             format_text(message_body, disk_write_error_format, message_text);
             show_message(message_title, message_body, 0);
-            flush_buffered((u32)&frame.value);
-            count = 0;
-            return count;
-            format_text(message_title, disk_space_error_title);
-            format_text(message_body, disk_write_error_format, message_text);
-            show_message(message_title, message_body, 0);
-            flush_buffered((u32)&frame.value);
-            count = 0;
-            return count;
-            format_text(message_title, disk_space_error_title);
-            format_text(message_body, disk_write_error_format, message_text);
-            show_message(message_title, message_body, 0);
-            flush_buffered((u32)&frame.value);
-            count = 0;
-            return count;
-            is_disk_full = count;
-            if ((u32)frame.path_2 != 0) {
-                fn_0094643a(frame.path_2);
-                count = 0;
-                return count;
-            }
-            goto go_on_6;
-            is_out_of_memory = count;
-            if ((u32)frame.path_2 != 0) {
-                fn_0094643a(frame.path_2);
-                count = 0;
-                return count;
-            }
-            goto go_on_6;
-            is_disk_full = count;
-            if ((u32)frame.path_2 != 0) {
-                fn_0094643a(frame.path_2);
-                count = 0;
-                return count;
-            }
-            goto go_on_6;
-            is_out_of_memory = count;
-            if ((u32)frame.path_2 != 0) {
-                fn_0094643a(frame.path_2);
-                count = 0;
-                return count;
-            }
-            goto go_on_6;
-            is_disk_full = count;
-            if ((u32)frame.path_2 != 0) {
-                fn_0094643a(frame.path_2);
-                count = 0;
-                return count;
-            }
-            goto go_on_6;
-            is_out_of_memory = count;
-            if ((u32)frame.path_2 != 0) {
-                fn_0094643a(frame.path_2);
-                count = 0;
-                return count;
-            }
-            goto go_on_6;
-        otherwise_10:;
-            format_text(message_title, disk_space_error_title);
-            format_text(message_body, disk_write_error_format, message_text);
-            show_message(message_title, message_body, 0);
-        go_on_5:;
-        go_on_6:;
+            go_on_6:;
             count = 0;
         }
     }
-    return count;
-    count = 0;
     return count;
 }
 

@@ -973,7 +973,9 @@ s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, 
             continent_4 = nation_4->continent;
             if (continent_4 != 0) {
                 if (continent_4->id != asia_continent_id) {
-                    goto go_on;
+                    format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
+                    value_6 = here::fn_004ba8f0(160, 0);
+                    goto go_on_2;
                 }
             }
         }
@@ -983,7 +985,9 @@ s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, 
         if (nation_3 != 0) {
             continent_3 = nation_3->continent;
             if (continent_3 != 0 && continent_3->id != asia_continent_id) {
-                goto go_on;
+                format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
+                value_6 = here::fn_004ba8f0(160, 0);
+                goto go_on_2;
             }
         }
     } else {
@@ -992,17 +996,13 @@ s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, 
     nation_2 = match->away_club->nation;
     if (nation_2 != 0) {
         continent_2 = nation_2->continent;
-        if (continent_2 == 0 || continent_2->id == asia_continent_id) {
-            goto otherwise;
+        if (!(continent_2 == 0 || continent_2->id == asia_continent_id)) {
+            format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
+            value_6 = here::fn_004ba8f0(160, 0);
+            goto go_on_2;
         }
-    } else {
-        goto otherwise;
     }
-go_on:;
-    format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
-    value_6 = here::fn_004ba8f0(160, 0);
-    goto go_on_2;
-otherwise:;
+    otherwise:;
     format_competition_stage_title(match->competition, match->field_32, round_id, 1, frame.out_3, 500);
     value_88 = match->field_30;
     value_87 = match->field_32;
@@ -1016,7 +1016,7 @@ otherwise:;
     } else {
         value_6 = 1;
     }
-go_on_2:;
+    go_on_2:;
     if (match->stadium != 0) {
         if (get_current_language() != 0 && get_current_language() != 1) {
             stadium_52 = match->stadium;
@@ -1024,7 +1024,7 @@ go_on_2:;
             if (value_85 != 0) {
                 print_to_text(frame.out_4, two_text_format_3, stadium_52 + 4, value_85 + 4);
             } else {
-                goto otherwise_2;
+                strcpy(frame.out_4, (char *)(match->stadium + 4));
             }
         } else {
             stadium_51 = match->stadium;
@@ -1032,14 +1032,10 @@ go_on_2:;
             if (value_83 != 0) {
                 print_to_text(frame.out_4, paired_text_format, stadium_51 + 4, value_83 + 4);
             } else {
-                goto otherwise_2;
+                strcpy(frame.out_4, (char *)(match->stadium + 4));
             }
         }
-        goto go_on_3;
-    otherwise_2:;
-        strcpy(frame.out_4, (char *)(match->stadium + 4));
     }
-go_on_3:;
     if (name_id > 0) {
         format_stage_name(frame.out_2, 100, name_id, 0);
         value_15 = here::fn_004ba8f0(name_id, 0);
@@ -1051,7 +1047,10 @@ go_on_3:;
                     format_text(text_buffer, cup_result_news_text_1, club_151->short_name_gender, club_151->short_name_gender, value_15, value_15, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                goto otherwise_7;
+                club_71 = (Club *)*(s32 *)text;
+                short_name = club_71->short_name;
+                format_text(text_buffer, cup_result_news_text_32, club_71->short_name_gender, club_71->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                goto go_on_9;
             }
             if (value_40 == 8) {
                 if (value_19 != 0) {
@@ -1060,7 +1059,10 @@ go_on_3:;
                     format_text(text_buffer, cup_result_news_text_2, club_150->short_name_gender, club_150->short_name_gender, value_15, value_15, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                goto otherwise_8;
+                club_67 = (Club *)*(s32 *)text;
+                short_name = club_67->short_name;
+                format_text(text_buffer, cup_result_news_text_35, club_67->short_name_gender, club_67->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                goto go_on_9;
             }
             if (value_40 == 3) {
                 if (value_19 != 0) {
@@ -1108,7 +1110,10 @@ go_on_3:;
                         format_text(text_buffer, cup_result_news_text_7, club_132->short_name_gender, club_132->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_47 + 55), *(s8 *)(stadium_47 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                         goto go_on_9;
                     }
-                    goto otherwise_9;
+                    club_61 = (Club *)*(s32 *)text;
+                    short_name = club_61->short_name;
+                    format_text(text_buffer, cup_result_news_text_40, club_61->short_name_gender, club_61->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
                 if (value_40 == 5) {
                     if (value_19 != 0) {
@@ -1131,7 +1136,10 @@ go_on_3:;
                         format_text(text_buffer, cup_result_news_text_10, club_129->short_name_gender, club_129->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_45 + 55), *(s8 *)(stadium_45 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                         goto go_on_9;
                     }
-                    goto otherwise_10;
+                    club_57 = (Club *)*(s32 *)text;
+                    short_name = club_57->short_name;
+                    format_text(text_buffer, cup_result_news_text_43, club_57->short_name_gender, club_57->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
                 if (value_40 == 7) {
                     if (value_19 != 0) {
@@ -1149,9 +1157,15 @@ go_on_3:;
                     }
                     stadium_12 = match->stadium;
                     if (stadium_12 != 0) {
-                        goto otherwise_11;
+                        club_54 = (Club *)*(s32 *)text;
+                        short_name = club_54->short_name;
+                        format_text(text_buffer, cup_result_news_text_113, club_54->short_name_gender, club_54->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_12 + 55), *(s8 *)(stadium_12 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                        goto go_on_9;
                     }
-                    goto otherwise_6;
+                    club_99 = (Club *)*(s32 *)text;
+                    short_name = club_99->short_name;
+                    format_text(text_buffer, cup_result_news_text_112, club_99->short_name_gender, club_99->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
                 if (value == 6) {
                     if (value_19 != 0) {
@@ -1248,7 +1262,8 @@ go_on_3:;
                                 club_136 = (Club *)*(s32 *)text;
                                 short_name = club_136->short_name;
                                 format_text(text_buffer, lost_cup_format_5, club_136->short_name_gender, club_136->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_39 + 55), *(s8 *)(stadium_39 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
-                                goto go_on_4;
+                                format_text(frame.out, scoreline_format, arguments_2, arguments);
+                                goto go_on_9;
                             }
                         }
                         club_141 = (Club *)*(s32 *)text;
@@ -1293,7 +1308,6 @@ go_on_3:;
                     }
                 }
             }
-        go_on_4:;
             format_text(frame.out, scoreline_format, arguments_2, arguments);
             goto go_on_9;
         }
@@ -1305,10 +1319,10 @@ go_on_3:;
             short_name_gender_3 = club_6->short_name_gender;
             if (value_17 < value_16) {
                 format_text(text_buffer, cup_result_news_text_28, short_name_gender_3, short_name_gender_3, value_15, value_15, short_name_gender_5, short_name_gender_5, short_name, frame.out_2, short_name_3);
-                goto go_on_8;
+                goto go_on_9;
             }
             format_text(text_buffer, cup_result_news_text_29, short_name_gender_3, short_name_gender_3, value_15, value_15, short_name_gender_5, short_name_gender_5, short_name, frame.out_2, short_name_3);
-            goto go_on_8;
+            goto go_on_9;
         }
         club_2 = (Club *)*(s32 *)text;
         value_5 = (s8)value_6;
@@ -1318,7 +1332,8 @@ go_on_3:;
         out_5 = (u32)frame.out_3;
         out_6 = (u32)frame.out_3;
         if (value_17 > value_16) {
-            goto otherwise_13;
+            format_text(text_buffer, cup_result_news_text_115, short_name_gender, short_name_gender, value_5, value_5, short_name_gender_6, short_name_gender_6, short_name, out_6, (s32)home_club_2->short_name);
+            goto go_on_9;
         }
         goto otherwise_14;
     }
@@ -1364,7 +1379,10 @@ go_on_3:;
                     format_text(text_buffer, cup_result_news_text_35, club_110->short_name_gender, club_110->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                goto otherwise_3;
+                club_68 = (Club *)*(s32 *)text;
+                short_name = club_68->short_name;
+                format_text(text_buffer, cup_result_news_text_111, club_68->short_name_gender, club_68->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_24 + 55), *(s8 *)(stadium_24 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                goto go_on_9;
             }
             if (value_40 == 3) {
                 stadium_36 = match->stadium;
@@ -1410,7 +1428,10 @@ go_on_3:;
                         format_text(text_buffer, cup_result_news_text_40, club_105->short_name_gender, club_105->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    goto otherwise_4;
+                    club_62 = (Club *)*(s32 *)text;
+                    short_name = club_62->short_name;
+                    format_text(text_buffer, cup_result_news_text_7, club_62->short_name_gender, club_62->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_18 + 55), *(s8 *)(stadium_18 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                    goto go_on_9;
                 }
                 if (value_40 == 5) {
                     stadium_15 = match->stadium;
@@ -1432,7 +1453,10 @@ go_on_3:;
                         format_text(text_buffer, cup_result_news_text_43, club_102->short_name_gender, club_102->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    goto otherwise_5;
+                    club_58 = (Club *)*(s32 *)text;
+                    short_name = club_58->short_name;
+                    format_text(text_buffer, cup_result_news_text_10, club_58->short_name_gender, club_58->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_15 + 55), *(s8 *)(stadium_15 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                    goto go_on_9;
                 }
                 if (value_40 == 7) {
                     stadium_12 = match->stadium;
@@ -1449,9 +1473,15 @@ go_on_3:;
                         goto go_on_9;
                     }
                     if (stadium_12 == 0) {
-                        goto otherwise_6;
+                        club_99 = (Club *)*(s32 *)text;
+                        short_name = club_99->short_name;
+                        format_text(text_buffer, cup_result_news_text_112, club_99->short_name_gender, club_99->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                        goto go_on_9;
                     }
-                    goto otherwise_11;
+                    club_54 = (Club *)*(s32 *)text;
+                    short_name = club_54->short_name;
+                    format_text(text_buffer, cup_result_news_text_113, club_54->short_name_gender, club_54->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_12 + 55), *(s8 *)(stadium_12 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                    goto go_on_9;
                 }
                 if (value == 6) {
                     home_aggregate_goals_5 = match->home_aggregate_goals;
@@ -1597,7 +1627,6 @@ go_on_3:;
                     }
                 }
             }
-            ;
             format_text(frame.out, scoreline_format, arguments_2, arguments);
             goto go_on_9;
         }
@@ -1634,9 +1663,15 @@ go_on_3:;
                 } else {
                     stadium_25 = match->stadium;
                     if (stadium_25 != 0) {
-                        goto go_on_7;
+                        club_72 = (Club *)*(s32 *)text;
+                        short_name = club_72->short_name;
+                        format_text(text_buffer, cup_result_news_text_110, club_72->short_name_gender, club_72->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_25 + 55), *(s8 *)(stadium_25 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                        goto go_on_9;
                     }
-                    goto otherwise_7;
+                    club_71 = (Club *)*(s32 *)text;
+                    short_name = club_71->short_name;
+                    format_text(text_buffer, cup_result_news_text_32, club_71->short_name_gender, club_71->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
             } else {
                 if (value_40 == 8) {
@@ -1654,9 +1689,15 @@ go_on_3:;
                         goto go_on_9;
                     }
                     if (stadium_24 != 0) {
-                        goto otherwise_3;
+                        club_68 = (Club *)*(s32 *)text;
+                        short_name = club_68->short_name;
+                        format_text(text_buffer, cup_result_news_text_111, club_68->short_name_gender, club_68->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_24 + 55), *(s8 *)(stadium_24 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                        goto go_on_9;
                     }
-                    goto otherwise_8;
+                    club_67 = (Club *)*(s32 *)text;
+                    short_name = club_67->short_name;
+                    format_text(text_buffer, cup_result_news_text_35, club_67->short_name_gender, club_67->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
                 if (value_40 == 3) {
                     if (value_19 != 0) {
@@ -1668,12 +1709,14 @@ go_on_3:;
                                 competition_8 = match->competition;
                                 *(s32 *)&text[8] = club_41->short_name_gender;
                                 format_text(text_buffer, cup_result_news_text_67, *(s32 *)&text[8], *(s32 *)&text[8], competition_8->name_gender, competition_8->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_23 + 55), *(s8 *)(stadium_23 + 55), short_name, (s32)competition_8->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-                                goto go_on_6;
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             club_40 = (Club *)*(s32 *)text;
                             short_name = club_40->short_name;
                             format_text(text_buffer, cup_result_news_text_68, club_40->short_name_gender, club_40->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                            goto go_on_6;
+                            strcpy(frame.out_3, match->competition->name);
+                            goto go_on_9;
                         }
                         stadium_22 = match->stadium;
                         if (stadium_22 != 0) {
@@ -1708,12 +1751,14 @@ go_on_3:;
                                     competition_7 = match->competition;
                                     *(s32 *)&text[8] = club_39->short_name_gender;
                                     format_text(text_buffer, cup_result_news_text_71, *(s32 *)&text[8], *(s32 *)&text[8], competition_7->name_gender, competition_7->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_20 + 55), *(s8 *)(stadium_20 + 55), short_name, (s32)competition_7->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_38 = (Club *)*(s32 *)text;
                                 short_name = club_38->short_name;
                                 format_text(text_buffer, cup_result_news_text_72, club_38->short_name_gender, club_38->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                goto go_on_6;
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             stadium_19 = match->stadium;
                             if (stadium_19 != 0) {
@@ -1729,9 +1774,15 @@ go_on_3:;
                         }
                         stadium_18 = match->stadium;
                         if (stadium_18 != 0) {
-                            goto otherwise_4;
+                            club_62 = (Club *)*(s32 *)text;
+                            short_name = club_62->short_name;
+                            format_text(text_buffer, cup_result_news_text_7, club_62->short_name_gender, club_62->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_18 + 55), *(s8 *)(stadium_18 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                            goto go_on_9;
                         }
-                        goto otherwise_9;
+                        club_61 = (Club *)*(s32 *)text;
+                        short_name = club_61->short_name;
+                        format_text(text_buffer, cup_result_news_text_40, club_61->short_name_gender, club_61->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                        goto go_on_9;
                     }
                     if (value_40 == 5) {
                         if (value_19 != 0) {
@@ -1743,12 +1794,14 @@ go_on_3:;
                                     competition_6 = match->competition;
                                     *(s32 *)&text[8] = club_37->short_name_gender;
                                     format_text(text_buffer, cup_result_news_text_75, *(s32 *)&text[8], *(s32 *)&text[8], competition_6->name_gender, competition_6->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_17 + 55), *(s8 *)(stadium_17 + 55), short_name, (s32)competition_6->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_36 = (Club *)*(s32 *)text;
                                 short_name = club_36->short_name;
                                 format_text(text_buffer, cup_result_news_text_76, club_36->short_name_gender, club_36->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                goto go_on_6;
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             stadium_16 = match->stadium;
                             if (stadium_16 != 0) {
@@ -1764,9 +1817,15 @@ go_on_3:;
                         }
                         stadium_15 = match->stadium;
                         if (stadium_15 != 0) {
-                            goto otherwise_5;
+                            club_58 = (Club *)*(s32 *)text;
+                            short_name = club_58->short_name;
+                            format_text(text_buffer, cup_result_news_text_10, club_58->short_name_gender, club_58->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_15 + 55), *(s8 *)(stadium_15 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                            goto go_on_9;
                         }
-                        goto otherwise_10;
+                        club_57 = (Club *)*(s32 *)text;
+                        short_name = club_57->short_name;
+                        format_text(text_buffer, cup_result_news_text_43, club_57->short_name_gender, club_57->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                        goto go_on_9;
                     }
                     if (value_40 == 7) {
                         if (value_19 != 0) {
@@ -1778,12 +1837,14 @@ go_on_3:;
                                     competition_5 = match->competition;
                                     *(s32 *)&text[8] = club_35->short_name_gender;
                                     format_text(text_buffer, cup_result_news_text_79, *(s32 *)&text[8], *(s32 *)&text[8], competition_5->name_gender, competition_5->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_14 + 55), *(s8 *)(stadium_14 + 55), short_name, (s32)competition_5->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_34 = (Club *)*(s32 *)text;
                                 short_name = club_34->short_name;
                                 format_text(text_buffer, cup_result_news_text_80, club_34->short_name_gender, club_34->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                goto go_on_6;
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             stadium_13 = match->stadium;
                             if (stadium_13 != 0) {
@@ -1799,9 +1860,15 @@ go_on_3:;
                         }
                         stadium_12 = match->stadium;
                         if (stadium_12 != 0) {
-                            goto otherwise_11;
+                            club_54 = (Club *)*(s32 *)text;
+                            short_name = club_54->short_name;
+                            format_text(text_buffer, cup_result_news_text_113, club_54->short_name_gender, club_54->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_12 + 55), *(s8 *)(stadium_12 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                            goto go_on_9;
                         }
-                        goto otherwise_6;
+                        club_99 = (Club *)*(s32 *)text;
+                        short_name = club_99->short_name;
+                        format_text(text_buffer, cup_result_news_text_112, club_99->short_name_gender, club_99->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                        goto go_on_9;
                     }
                     if (value == 6) {
                         home_aggregate_goals_3 = match->home_aggregate_goals;
@@ -1811,7 +1878,8 @@ go_on_3:;
                                     club_33 = (Club *)*(s32 *)text;
                                     short_name = club_33->short_name;
                                     format_text(text_buffer, cup_result_news_text_83, club_33->short_name_gender, club_33->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_53 = (Club *)*(s32 *)text;
                                 short_name = club_53->short_name;
@@ -1826,12 +1894,14 @@ go_on_3:;
                                     competition_4 = match->competition;
                                     *(s32 *)&text[8] = club_32->short_name_gender;
                                     format_text(text_buffer, cup_result_news_text_85, *(s32 *)&text[8], *(s32 *)&text[8], competition_4->name_gender, competition_4->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_11 + 55), *(s8 *)(stadium_11 + 55), short_name, (s32)competition_4->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_31 = (Club *)*(s32 *)text;
                                 short_name = club_31->short_name;
                                 format_text(text_buffer, cup_result_news_text_86, club_31->short_name_gender, club_31->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                goto go_on_6;
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             stadium_10 = match->stadium;
                             if (stadium_10 != 0) {
@@ -1868,7 +1938,8 @@ go_on_3:;
                                     club_30 = (Club *)*(s32 *)text;
                                     short_name = club_30->short_name;
                                     format_text(text_buffer, cup_result_news_text_89, club_30->short_name_gender, club_30->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_50 = (Club *)*(s32 *)text;
                                 short_name = club_50->short_name;
@@ -1883,12 +1954,14 @@ go_on_3:;
                                     competition_3 = match->competition;
                                     *(s32 *)&text[8] = club_29->short_name_gender;
                                     format_text(text_buffer, cup_result_news_text_91, *(s32 *)&text[8], *(s32 *)&text[8], competition_3->name_gender, competition_3->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_8 + 55), *(s8 *)(stadium_8 + 55), short_name, (s32)competition_3->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_28 = (Club *)*(s32 *)text;
                                 short_name = club_28->short_name;
                                 format_text(text_buffer, cup_result_news_text_92, club_28->short_name_gender, club_28->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                goto go_on_6;
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             stadium_7 = match->stadium;
                             if (stadium_7 != 0) {
@@ -1908,7 +1981,8 @@ go_on_3:;
                                     club_27 = (Club *)*(s32 *)text;
                                     short_name = club_27->short_name;
                                     format_text(text_buffer, cup_result_news_text_95, club_27->short_name_gender, club_27->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_47 = (Club *)*(s32 *)text;
                                 short_name = club_47->short_name;
@@ -1923,12 +1997,14 @@ go_on_3:;
                                     competition_2 = match->competition;
                                     *(s32 *)&text[8] = club_26->short_name_gender;
                                     format_text(text_buffer, cup_result_news_text_97, *(s32 *)&text[8], *(s32 *)&text[8], competition_2->name_gender, competition_2->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_6 + 55), *(s8 *)(stadium_6 + 55), short_name, (s32)competition_2->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_25 = (Club *)*(s32 *)text;
                                 short_name = club_25->short_name;
                                 format_text(text_buffer, cup_result_news_text_98, club_25->short_name_gender, club_25->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                goto go_on_6;
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             if (match->stadium != 0) {
                                 goto otherwise_12;
@@ -1945,7 +2021,8 @@ go_on_3:;
                                     club_17 = (Club *)*(s32 *)text;
                                     short_name = club_17->short_name;
                                     format_text(text_buffer, lost_cup_format_7, club_17->short_name_gender, club_17->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_5 + 55), *(s8 *)(stadium_5 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
-                                    goto go_on_5;
+                                    format_text(frame.out, scoreline_format, arguments_2, arguments);
+                                    goto go_on_9;
                                 }
                             }
                             club_10 = (Club *)*(s32 *)text;
@@ -1958,7 +2035,8 @@ go_on_3:;
                                     club_16 = (Club *)*(s32 *)text;
                                     short_name = club_16->short_name;
                                     format_text(text_buffer, lost_cup_format_5, club_16->short_name_gender, club_16->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_4 + 55), *(s8 *)(stadium_4 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
-                                    goto go_on_5;
+                                    format_text(frame.out, scoreline_format, arguments_2, arguments);
+                                    goto go_on_9;
                                 }
                             }
                             club_9 = (Club *)*(s32 *)text;
@@ -1972,7 +2050,8 @@ go_on_3:;
                                         club_24 = (Club *)*(s32 *)text;
                                         short_name = club_24->short_name;
                                         format_text(text_buffer, cup_result_news_text_99, club_24->short_name_gender, club_24->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
-                                        goto go_on_6;
+                                        strcpy(frame.out_3, match->competition->name);
+                                        goto go_on_9;
                                     }
                                     club_44 = (Club *)*(s32 *)text;
                                     short_name = club_44->short_name;
@@ -1990,7 +2069,8 @@ go_on_3:;
                                         short_name = club_22->short_name;
                                         format_text(text_buffer, cup_result_news_text_102, club_22->short_name_gender, club_22->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
                                     }
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 stadium_2 = match->stadium;
                                 if (stadium_2 != 0) {
@@ -2015,25 +2095,21 @@ go_on_3:;
                                     short_name = club_8->short_name;
                                     format_text(text_buffer, lost_cup_format_3, club_8->short_name_gender, club_8->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                                 }
+                            } else if (*(s32 *)value_20 != 0) {
+                                club_14 = (Club *)*(s32 *)text;
+                                short_name = club_14->short_name;
+                                format_text(text_buffer, lost_cup_format_2, club_14->short_name_gender, club_14->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(*(s32 *)value_20 + 55), *(s8 *)(*(s32 *)value_20 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                             } else {
-                                if (*(s32 *)value_20 != 0) {
-                                    club_14 = (Club *)*(s32 *)text;
-                                    short_name = club_14->short_name;
-                                    format_text(text_buffer, lost_cup_format_2, club_14->short_name_gender, club_14->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(*(s32 *)value_20 + 55), *(s8 *)(*(s32 *)value_20 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
-                                } else {
-                                    club_7 = (Club *)*(s32 *)text;
-                                    short_name = club_7->short_name;
-                                    format_text(text_buffer, lost_cup_format, club_7->short_name_gender, club_7->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
-                                }
+                                club_7 = (Club *)*(s32 *)text;
+                                short_name = club_7->short_name;
+                                format_text(text_buffer, lost_cup_format, club_7->short_name_gender, club_7->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                             }
                         }
                     }
                 }
-            go_on_5:;
                 format_text(frame.out, scoreline_format, arguments_2, arguments);
                 goto go_on_9;
             }
-        go_on_6:;
             strcpy(frame.out_3, match->competition->name);
             goto go_on_9;
         }
@@ -2044,12 +2120,12 @@ go_on_3:;
                     club_5 = (Club *)*(s32 *)text;
                     short_name = club_5->short_name;
                     format_text(text_buffer, cup_result_news_text_106, club_5->short_name_gender, club_5->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, short_name_2);
-                    goto go_on_8;
+                    goto go_on_9;
                 }
                 club_4 = (Club *)*(s32 *)text;
                 short_name = club_4->short_name;
                 format_text(text_buffer, cup_result_news_text_107, club_4->short_name_gender, club_4->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, short_name_2);
-                goto go_on_8;
+                goto go_on_9;
             }
             club_3 = (Club *)*(s32 *)text;
             value_11 = (s8)value_6;
@@ -2059,10 +2135,10 @@ go_on_3:;
             short_name_gender_2 = club_3->short_name_gender;
             if (value_17 < value_16) {
                 format_text(text_buffer, cup_result_news_text_108, short_name_gender_2, short_name_gender_2, value_11, value_11, short_name_gender_4, short_name_gender_4, short_name, frame.out_3, short_name_4);
-                goto go_on_8;
+                goto go_on_9;
             }
             format_text(text_buffer, cup_result_news_text_109, short_name_gender_2, short_name_gender_2, value_11, value_11, short_name_gender_4, short_name_gender_4, short_name, frame.out_3, short_name_4);
-            goto go_on_8;
+            goto go_on_9;
         }
         club = (Club *)*(s32 *)text;
         value_5 = (s8)value_6;
@@ -2072,72 +2148,23 @@ go_on_3:;
         out_5 = (u32)frame.out_3;
         out_6 = (u32)frame.out_3;
         if (value_17 > value_16) {
-            goto otherwise_13;
+            format_text(text_buffer, cup_result_news_text_115, short_name_gender, short_name_gender, value_5, value_5, short_name_gender_6, short_name_gender_6, short_name, out_6, (s32)home_club_2->short_name);
+            goto go_on_9;
         }
         goto otherwise_14;
     }
-go_on_7:;
     club_72 = (Club *)*(s32 *)text;
     short_name = club_72->short_name;
     format_text(text_buffer, cup_result_news_text_110, club_72->short_name_gender, club_72->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_25 + 55), *(s8 *)(stadium_25 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
     goto go_on_9;
-otherwise_3:;
-    club_68 = (Club *)*(s32 *)text;
-    short_name = club_68->short_name;
-    format_text(text_buffer, cup_result_news_text_111, club_68->short_name_gender, club_68->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_24 + 55), *(s8 *)(stadium_24 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-    goto go_on_9;
-otherwise_4:;
-    club_62 = (Club *)*(s32 *)text;
-    short_name = club_62->short_name;
-    format_text(text_buffer, cup_result_news_text_7, club_62->short_name_gender, club_62->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_18 + 55), *(s8 *)(stadium_18 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-    goto go_on_9;
-otherwise_5:;
-    club_58 = (Club *)*(s32 *)text;
-    short_name = club_58->short_name;
-    format_text(text_buffer, cup_result_news_text_10, club_58->short_name_gender, club_58->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_15 + 55), *(s8 *)(stadium_15 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-    goto go_on_9;
-otherwise_6:;
-    club_99 = (Club *)*(s32 *)text;
-    short_name = club_99->short_name;
-    format_text(text_buffer, cup_result_news_text_112, club_99->short_name_gender, club_99->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
-    goto go_on_9;
-otherwise_7:;
-    club_71 = (Club *)*(s32 *)text;
-    short_name = club_71->short_name;
-    format_text(text_buffer, cup_result_news_text_32, club_71->short_name_gender, club_71->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
-    goto go_on_9;
-otherwise_8:;
-    club_67 = (Club *)*(s32 *)text;
-    short_name = club_67->short_name;
-    format_text(text_buffer, cup_result_news_text_35, club_67->short_name_gender, club_67->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
-    goto go_on_9;
-otherwise_9:;
-    club_61 = (Club *)*(s32 *)text;
-    short_name = club_61->short_name;
-    format_text(text_buffer, cup_result_news_text_40, club_61->short_name_gender, club_61->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
-    goto go_on_9;
-otherwise_10:;
-    club_57 = (Club *)*(s32 *)text;
-    short_name = club_57->short_name;
-    format_text(text_buffer, cup_result_news_text_43, club_57->short_name_gender, club_57->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
-    goto go_on_9;
-otherwise_11:;
-    club_54 = (Club *)*(s32 *)text;
-    short_name = club_54->short_name;
-    format_text(text_buffer, cup_result_news_text_113, club_54->short_name_gender, club_54->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(stadium_12 + 55), *(s8 *)(stadium_12 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
-    goto go_on_9;
-otherwise_12:;
+    otherwise_12:;
     club_46 = (Club *)*(s32 *)text;
     short_name = club_46->short_name;
     format_text(text_buffer, cup_result_news_text_114, club_46->short_name_gender, club_46->short_name_gender, (s8)value_6, (s8)value_6, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(match->stadium + 55), *(s8 *)(match->stadium + 55), short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
     goto go_on_9;
-otherwise_13:;
-    format_text(text_buffer, cup_result_news_text_115, short_name_gender, short_name_gender, value_5, value_5, short_name_gender_6, short_name_gender_6, short_name, out_6, (s32)home_club_2->short_name);
-    goto go_on_8;
-otherwise_14:;
+    otherwise_14:;
     format_text(text_buffer, cup_result_news_text_116, short_name_gender, short_name_gender, value_5, value_5, short_name_gender_6, short_name_gender_6, short_name, out_5, (s32)home_club_2->short_name);
-go_on_8:;
-go_on_9:;
+    go_on_9:;
     ((CompText *)text_out)->set_text(text_buffer);
     ((CompText *)text_out)->add_replacement(short_name, 2005, *(s32 *)text);
     ((CompText *)text_out)->add_replacement(home_club_2->short_name, 2005, (s32)home_club_2);
@@ -2275,9 +2302,11 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
             case 0:
                 break;
             case 1:
-                goto otherwise_16;
+                format_text((char *)out, stage_name_text_591);
+                return out;
             case 2:
-                goto otherwise_17;
+                format_text((char *)out, stage_name_text_592);
+                return out;
             case 3:
                 format_text((char *)out, stage_name_text_1);
                 return out;
@@ -2285,7 +2314,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 format_text((char *)out, stage_name_text_2);
                 return out;
             case 5:
-                goto otherwise_18;
+                format_text((char *)out, stage_name_text_306);
+                return out;
             case 10:
                 format_text((char *)out, stage_name_format_6);
                 return out;
@@ -2350,7 +2380,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 format_text((char *)out, stage_name_text_20);
                 return out;
             default:
-                goto otherwise_167;
+                print_to_text(text_buffer, stage_name_format_3, arguments_3);
+                return out;
             }
         } else if (name_id < 100) {
             arguments_2 = name_id;
@@ -2432,7 +2463,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 format_text((char *)out, stage_name_text_45);
                 return out;
             default:
-                goto otherwise_168;
+                print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                return out;
             }
         } else {
             if (name_id < 160) {
@@ -2508,13 +2540,17 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 case 40:
                     break;
                 case 41:
-                    goto otherwise;
+                    format_text((char *)out, stage_name_text_146);
+                    return out;
                 case 42:
-                    goto otherwise_2;
+                    format_text((char *)out, stage_name_text_147);
+                    return out;
                 case 43:
-                    goto otherwise_3;
+                    format_text((char *)out, stage_name_text_148);
+                    return out;
                 case 44:
-                    goto otherwise_4;
+                    format_text((char *)out, stage_name_text_149);
+                    return out;
                 case 50:
                     format_text((char *)out, stage_name_format_4);
                     return out;
@@ -2534,7 +2570,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_72);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else if (name_id < 1000) {
                 arguments_2 = name_id;
@@ -2543,13 +2580,17 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 case 150:
                     break;
                 case 151:
-                    goto otherwise;
+                    format_text((char *)out, stage_name_text_146);
+                    return out;
                 case 152:
-                    goto otherwise_2;
+                    format_text((char *)out, stage_name_text_147);
+                    return out;
                 case 153:
-                    goto otherwise_3;
+                    format_text((char *)out, stage_name_text_148);
+                    return out;
                 case 154:
-                    goto otherwise_4;
+                    format_text((char *)out, stage_name_text_149);
+                    return out;
                 case 0:
                     format_text((char *)out, playoff_label);
                     return out;
@@ -2671,13 +2712,17 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_111);
                     return out;
                 case 80:
-                    goto otherwise_19;
+                    format_text((char *)out, stage_name_text_593);
+                    return out;
                 case 83:
-                    goto otherwise_20;
+                    format_text((char *)out, stage_name_text_594);
+                    return out;
                 case 84:
-                    goto otherwise_21;
+                    format_text((char *)out, stage_name_text_595);
+                    return out;
                 case 90:
-                    goto otherwise_22;
+                    format_text((char *)out, stage_name_text_596);
+                    return out;
                 case 93:
                     format_text((char *)out, stage_name_text_112);
                     return out;
@@ -2685,7 +2730,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_113);
                     return out;
                 case 100:
-                    goto otherwise_23;
+                    format_text((char *)out, stage_name_text_597);
+                    return out;
                 case 103:
                     format_text((char *)out, stage_name_text_114);
                     return out;
@@ -2693,7 +2739,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_115);
                     return out;
                 case 110:
-                    goto otherwise_24;
+                    format_text((char *)out, stage_name_text_598);
+                    return out;
                 case 113:
                     format_text((char *)out, stage_name_text_116);
                     return out;
@@ -2701,7 +2748,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_117);
                     return out;
                 case 120:
-                    goto otherwise_25;
+                    format_text((char *)out, stage_name_text_599);
+                    return out;
                 case 123:
                     format_text((char *)out, stage_name_text_118);
                     return out;
@@ -2709,7 +2757,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_119);
                     return out;
                 case 130:
-                    goto otherwise_26;
+                    format_text((char *)out, stage_name_text_600);
+                    return out;
                 case 133:
                     format_text((char *)out, stage_name_text_120);
                     return out;
@@ -2717,7 +2766,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_121);
                     return out;
                 case 140:
-                    goto otherwise_27;
+                    format_text((char *)out, stage_name_text_601);
+                    return out;
                 case 160:
                     format_text((char *)out, stage_name_text_122);
                     return out;
@@ -2773,116 +2823,164 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_139);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else if (name_id < 1020) {
                 arguments = name_id;
                 value_21 = arguments - 1000;
                 switch ((s32)value_21) {
                 case 0:
-                    goto otherwise_28;
+                    format_text((char *)out, stage_name_text_602);
+                    return out;
                 case 1:
-                    goto otherwise_29;
+                    format_text((char *)out, stage_name_text_603);
+                    return out;
                 case 2:
-                    goto otherwise_30;
+                    format_text((char *)out, stage_name_text_604);
+                    return out;
                 case 3:
-                    goto otherwise_31;
+                    format_text((char *)out, stage_name_text_605);
+                    return out;
                 case 4:
-                    goto otherwise_32;
+                    format_text((char *)out, stage_name_text_606);
+                    return out;
                 case 5:
-                    goto otherwise_33;
+                    format_text((char *)out, stage_name_text_607);
+                    return out;
                 case 6:
-                    goto otherwise_34;
+                    format_text((char *)out, stage_name_text_608);
+                    return out;
                 case 7:
-                    goto otherwise_35;
+                    format_text((char *)out, stage_name_text_609);
+                    return out;
                 case 8:
-                    goto otherwise_36;
+                    format_text((char *)out, stage_name_text_610);
+                    return out;
                 case 9:
-                    goto otherwise_37;
+                    format_text((char *)out, stage_name_text_611);
+                    return out;
                 case 10:
-                    goto otherwise_38;
+                    format_text((char *)out, stage_name_text_612);
+                    return out;
                 case 11:
-                    goto otherwise_39;
+                    format_text((char *)out, stage_name_text_613);
+                    return out;
                 case 12:
-                    goto otherwise_40;
+                    format_text((char *)out, stage_name_text_614);
+                    return out;
                 case 13:
-                    goto otherwise_41;
+                    format_text((char *)out, stage_name_text_615);
+                    return out;
                 case 14:
-                    goto otherwise_42;
+                    format_text((char *)out, stage_name_text_616);
+                    return out;
                 case 15:
-                    goto otherwise_43;
+                    format_text((char *)out, stage_name_text_617);
+                    return out;
                 case 16:
-                    goto otherwise_44;
+                    format_text((char *)out, stage_name_text_618);
+                    return out;
                 case 17:
-                    goto otherwise_45;
+                    format_text((char *)out, stage_name_text_619);
+                    return out;
                 case 18:
-                    goto otherwise_46;
+                    format_text((char *)out, stage_name_text_620);
+                    return out;
                 case 19:
-                    goto otherwise_47;
+                    format_text((char *)out, stage_name_text_621);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else if (name_id < 1036) {
                 arguments = name_id;
                 value_20 = arguments - 1020;
                 switch ((s32)value_20) {
                 case 0:
-                    goto otherwise_48;
+                    format_text((char *)out, stage_name_text_462);
+                    return out;
                 case 1:
-                    goto otherwise_49;
+                    format_text((char *)out, stage_name_text_622);
+                    return out;
                 case 2:
-                    goto otherwise_50;
+                    format_text((char *)out, stage_name_text_623);
+                    return out;
                 case 3:
-                    goto otherwise_51;
+                    format_text((char *)out, stage_name_text_624);
+                    return out;
                 case 4:
-                    goto otherwise_52;
+                    format_text((char *)out, stage_name_text_625);
+                    return out;
                 case 5:
-                    goto otherwise_53;
+                    format_text((char *)out, stage_name_text_626);
+                    return out;
                 case 6:
-                    goto otherwise_54;
+                    format_text((char *)out, stage_name_text_627);
+                    return out;
                 case 7:
-                    goto otherwise_55;
+                    format_text((char *)out, stage_name_text_628);
+                    return out;
                 case 8:
-                    goto otherwise_56;
+                    format_text((char *)out, stage_name_text_629);
+                    return out;
                 case 9:
-                    goto otherwise_57;
+                    format_text((char *)out, stage_name_text_630);
+                    return out;
                 case 10:
-                    goto otherwise_58;
+                    format_text((char *)out, stage_name_text_631);
+                    return out;
                 case 11:
-                    goto otherwise_59;
+                    format_text((char *)out, stage_name_text_632);
+                    return out;
                 case 12:
-                    goto otherwise_60;
+                    format_text((char *)out, stage_name_text_633);
+                    return out;
                 case 13:
-                    goto otherwise_61;
+                    format_text((char *)out, stage_name_text_634);
+                    return out;
                 case 14:
-                    goto otherwise_62;
+                    format_text((char *)out, stage_name_text_635);
+                    return out;
                 case 15:
-                    goto otherwise_63;
+                    format_text((char *)out, stage_name_text_636);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else if (name_id < 1048) {
                 arguments = name_id;
                 value_19 = arguments - 1036;
                 switch ((s32)value_19) {
                 case 0:
-                    goto otherwise_64;
+                    format_text((char *)out, stage_name_text_637);
+                    return out;
                 case 1:
-                    goto otherwise_65;
+                    format_text((char *)out, stage_name_text_638);
+                    return out;
                 case 2:
-                    goto otherwise_66;
+                    format_text((char *)out, stage_name_text_639);
+                    return out;
                 case 3:
-                    goto otherwise_67;
+                    format_text((char *)out, stage_name_text_640);
+                    return out;
                 case 4:
-                    goto otherwise_68;
+                    format_text((char *)out, stage_name_text_641);
+                    return out;
                 case 5:
-                    goto otherwise_69;
+                    format_text((char *)out, stage_name_text_642);
+                    return out;
                 case 6:
-                    goto otherwise_70;
+                    format_text((char *)out, stage_name_text_643);
+                    return out;
                 case 7:
-                    goto otherwise_71;
+                    format_text((char *)out, stage_name_text_644);
+                    return out;
                 case 8:
-                    goto otherwise_72;
+                    format_text((char *)out, stage_name_text_645);
+                    return out;
                 case 9:
                     format_text((char *)out, stage_name_text_140);
                     return out;
@@ -2890,9 +2988,11 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_141);
                     return out;
                 case 11:
-                    goto otherwise_73;
+                    format_text((char *)out, stage_name_text_487);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else {
                 arguments = name_id;
@@ -2900,215 +3000,316 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     value_18 = arguments - 1048;
                     switch ((s32)value_18) {
                     case 0:
-                        goto otherwise_74;
+                        format_text((char *)out, stage_name_text_646);
+                        return out;
                     case 1:
-                        goto otherwise_75;
+                        format_text((char *)out, stage_name_text_647);
+                        return out;
                     case 2:
-                        goto otherwise_76;
+                        format_text((char *)out, stage_name_text_648);
+                        return out;
                     case 3:
-                        goto otherwise_77;
+                        format_text((char *)out, stage_name_text_649);
+                        return out;
                     case 4:
                         format_text((char *)out, stage_name_format_2);
                         return out;
                     case 5:
-                        goto otherwise_78;
+                        format_text((char *)out, stage_name_text_650);
+                        return out;
                     case 6:
-                        goto otherwise_79;
+                        format_text((char *)out, stage_name_text_651);
+                        return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else {
                     value_17 = arguments - 1055;
                     switch ((s32)value_17) {
                     case 68:
-                        goto otherwise_28;
+                        format_text((char *)out, stage_name_text_602);
+                        return out;
                     case 69:
-                        goto otherwise_29;
+                        format_text((char *)out, stage_name_text_603);
+                        return out;
                     case 70:
-                        goto otherwise_30;
+                        format_text((char *)out, stage_name_text_604);
+                        return out;
                     case 71:
-                        goto otherwise_31;
+                        format_text((char *)out, stage_name_text_605);
+                        return out;
                     case 72:
-                        goto otherwise_32;
+                        format_text((char *)out, stage_name_text_606);
+                        return out;
                     case 73:
-                        goto otherwise_33;
+                        format_text((char *)out, stage_name_text_607);
+                        return out;
                     case 74:
-                        goto otherwise_34;
+                        format_text((char *)out, stage_name_text_608);
+                        return out;
                     case 75:
-                        goto otherwise_35;
+                        format_text((char *)out, stage_name_text_609);
+                        return out;
                     case 0:
-                        goto otherwise_80;
+                        format_text((char *)out, stage_name_text_652);
+                        return out;
                     case 1:
-                        goto otherwise_81;
+                        format_text((char *)out, stage_name_text_653);
+                        return out;
                     case 2:
-                        goto otherwise_82;
+                        format_text((char *)out, stage_name_text_654);
+                        return out;
                     case 3:
-                        goto otherwise_83;
+                        format_text((char *)out, stage_name_text_655);
+                        return out;
                     case 4:
-                        goto otherwise_84;
+                        format_text((char *)out, stage_name_text_656);
+                        return out;
                     case 5:
-                        goto otherwise_85;
+                        format_text((char *)out, stage_name_text_657);
+                        return out;
                     case 6:
-                        goto otherwise_86;
+                        format_text((char *)out, stage_name_text_658);
+                        return out;
                     case 7:
-                        goto otherwise_87;
+                        format_text((char *)out, stage_name_text_659);
+                        return out;
                     case 8:
-                        goto otherwise_88;
+                        format_text((char *)out, stage_name_text_660);
+                        return out;
                     case 9:
-                        goto otherwise_89;
+                        format_text((char *)out, stage_name_text_661);
+                        return out;
                     case 10:
-                        goto otherwise_90;
+                        format_text((char *)out, stage_name_text_662);
+                        return out;
                     case 11:
-                        goto otherwise_91;
+                        format_text((char *)out, stage_name_text_663);
+                        return out;
                     case 12:
-                        goto otherwise_92;
+                        format_text((char *)out, stage_name_text_664);
+                        return out;
                     case 13:
-                        goto otherwise_93;
+                        format_text((char *)out, stage_name_text_665);
+                        return out;
                     case 14:
-                        goto otherwise_94;
+                        format_text((char *)out, stage_name_text_666);
+                        return out;
                     case 15:
-                        goto otherwise_95;
+                        format_text((char *)out, stage_name_text_667);
+                        return out;
                     case 16:
-                        goto otherwise_96;
+                        format_text((char *)out, stage_name_text_668);
+                        return out;
                     case 17:
-                        goto otherwise_97;
+                        format_text((char *)out, stage_name_text_510);
+                        return out;
                     case 18:
-                        goto otherwise_98;
+                        format_text((char *)out, stage_name_text_511);
+                        return out;
                     case 19:
-                        goto otherwise_99;
+                        format_text((char *)out, stage_name_text_669);
+                        return out;
                     case 20:
-                        goto otherwise_100;
+                        format_text((char *)out, stage_name_text_670);
+                        return out;
                     case 21:
-                        goto otherwise_101;
+                        format_text((char *)out, stage_name_text_671);
+                        return out;
                     case 22:
-                        goto otherwise_102;
+                        format_text((char *)out, stage_name_text_672);
+                        return out;
                     case 23:
-                        goto otherwise_103;
+                        format_text((char *)out, stage_name_text_673);
+                        return out;
                     case 24:
-                        goto otherwise_104;
+                        format_text((char *)out, stage_name_text_674);
+                        return out;
                     case 25:
-                        goto otherwise_105;
+                        format_text((char *)out, stage_name_text_675);
+                        return out;
                     case 26:
-                        goto otherwise_106;
+                        format_text((char *)out, stage_name_text_676);
+                        return out;
                     case 27:
-                        goto otherwise_107;
+                        format_text((char *)out, stage_name_text_677);
+                        return out;
                     case 28:
-                        goto otherwise_108;
+                        format_text((char *)out, stage_name_text_678);
+                        return out;
                     case 29:
-                        goto otherwise_109;
+                        format_text((char *)out, stage_name_text_679);
+                        return out;
                     case 30:
-                        goto otherwise_110;
+                        format_text((char *)out, stage_name_text_680);
+                        return out;
                     case 31:
-                        goto otherwise_111;
+                        format_text((char *)out, stage_name_text_681);
+                        return out;
                     case 32:
-                        goto otherwise_112;
+                        format_text((char *)out, stage_name_text_682);
+                        return out;
                     case 33:
-                        goto otherwise_113;
+                        format_text((char *)out, stage_name_text_683);
+                        return out;
                     case 34:
-                        goto otherwise_114;
+                        format_text((char *)out, stage_name_text_684);
+                        return out;
                     case 35:
-                        goto otherwise_115;
+                        format_text((char *)out, stage_name_text_685);
+                        return out;
                     case 36:
-                        goto otherwise_116;
+                        format_text((char *)out, stage_name_text_686);
+                        return out;
                     case 37:
-                        goto otherwise_117;
+                        format_text((char *)out, stage_name_text_687);
+                        return out;
                     case 38:
-                        goto otherwise_118;
+                        format_text((char *)out, stage_name_text_688);
+                        return out;
                     case 39:
-                        goto otherwise_119;
+                        format_text((char *)out, stage_name_text_689);
+                        return out;
                     case 40:
-                        goto otherwise_120;
+                        format_text((char *)out, stage_name_text_690);
+                        return out;
                     case 41:
-                        goto otherwise_121;
+                        format_text((char *)out, stage_name_text_691);
+                        return out;
                     case 42:
-                        goto otherwise_122;
+                        format_text((char *)out, stage_name_text_692);
+                        return out;
                     case 43:
-                        goto otherwise_123;
+                        format_text((char *)out, stage_name_text_693);
+                        return out;
                     case 44:
-                        goto otherwise_124;
+                        format_text((char *)out, stage_name_text_694);
+                        return out;
                     case 45:
-                        goto otherwise_125;
+                        format_text((char *)out, stage_name_text_695);
+                        return out;
                     case 46:
-                        goto otherwise_126;
+                        format_text((char *)out, stage_name_text_696);
+                        return out;
                     case 47:
-                        goto otherwise_127;
+                        format_text((char *)out, stage_name_text_697);
+                        return out;
                     case 48:
-                        goto otherwise_128;
+                        format_text((char *)out, stage_name_text_698);
+                        return out;
                     case 49:
-                        goto otherwise_129;
+                        format_text((char *)out, stage_name_text_699);
+                        return out;
                     case 50:
-                        goto otherwise_130;
+                        format_text((char *)out, stage_name_text_700);
+                        return out;
                     case 51:
-                        goto otherwise_131;
+                        format_text((char *)out, stage_name_text_701);
+                        return out;
                     case 52:
                     case 77:
-                        goto otherwise_132;
+                        format_text((char *)out, stage_name_text_492);
+                        return out;
                     case 53:
-                        goto otherwise_133;
+                        format_text((char *)out, stage_name_text_702);
+                        return out;
                     case 54:
-                        goto otherwise_134;
+                        format_text((char *)out, stage_name_text_703);
+                        return out;
                     case 55:
-                        goto otherwise_135;
+                        format_text((char *)out, stage_name_text_493);
+                        return out;
                     case 56:
-                        goto otherwise_136;
+                        format_text((char *)out, stage_name_text_704, empty_text);
+                        return out;
                     case 57:
-                        goto otherwise_137;
+                        format_text((char *)out, stage_name_text_705);
+                        return out;
                     case 58:
-                        goto otherwise_138;
+                        format_text((char *)out, stage_name_text_706);
+                        return out;
                     case 59:
-                        goto otherwise_139;
+                        format_text((char *)out, stage_name_text_707);
+                        return out;
                     case 60:
-                        goto otherwise_140;
+                        format_text((char *)out, stage_name_text_708);
+                        return out;
                     case 61:
-                        goto otherwise_141;
+                        format_text((char *)out, stage_name_text_709);
+                        return out;
                     case 62:
-                        goto otherwise_142;
+                        format_text((char *)out, stage_name_text_710);
+                        return out;
                     case 63:
-                        goto otherwise_143;
+                        format_text((char *)out, stage_name_text_711);
+                        return out;
                     case 64:
-                        goto otherwise_144;
+                        format_text((char *)out, stage_name_text_712);
+                        return out;
                     case 65:
-                        goto otherwise_145;
+                        format_text((char *)out, stage_name_text_713);
+                        return out;
                     case 66:
-                        goto otherwise_146;
+                        format_text((char *)out, stage_name_text_714);
+                        return out;
                     case 67:
-                        goto otherwise_147;
+                        format_text((char *)out, stage_name_text_715);
+                        return out;
                     case 78:
-                        goto otherwise_148;
+                        format_text((char *)out, stage_name_text_716);
+                        return out;
                     case 79:
-                        goto otherwise_149;
+                        format_text((char *)out, stage_name_text_717);
+                        return out;
                     case 80:
-                        goto otherwise_150;
+                        format_text((char *)out, stage_name_text_718);
+                        return out;
                     case 81:
-                        goto otherwise_151;
+                        format_text((char *)out, stage_name_text_719);
+                        return out;
                     case 82:
-                        goto otherwise_152;
+                        format_text((char *)out, stage_name_text_720);
+                        return out;
                     case 83:
-                        goto otherwise_153;
+                        format_text((char *)out, stage_name_text_721);
+                        return out;
                     case 84:
-                        goto otherwise_154;
+                        format_text((char *)out, stage_name_text_722);
+                        return out;
                     case 85:
-                        goto otherwise_155;
+                        format_text((char *)out, stage_name_text_723);
+                        return out;
                     case 86:
-                        goto otherwise_156;
+                        format_text((char *)out, stage_name_text_724);
+                        return out;
                     case 87:
-                        goto otherwise_157;
+                        format_text((char *)out, stage_name_text_725);
+                        return out;
                     case 88:
-                        goto otherwise_158;
+                        format_text((char *)out, stage_name_text_726);
+                        return out;
                     case 89:
-                        goto otherwise_159;
+                        format_text((char *)out, stage_name_text_727);
+                        return out;
                     case 90:
-                        goto otherwise_160;
+                        format_text((char *)out, stage_name_text_728);
+                        return out;
                     case 91:
-                        goto otherwise_161;
+                        format_text((char *)out, stage_name_text_729);
+                        return out;
                     case 92:
-                        goto otherwise_162;
+                        format_text((char *)out, stage_name_text_730);
+                        return out;
                     case 93:
-                        goto otherwise_163;
+                        format_text((char *)out, stage_name_text_731);
+                        return out;
                     case 94:
-                        goto otherwise_164;
+                        format_text((char *)out, stage_name_text_732);
+                        return out;
                     case 95:
-                        goto otherwise_165;
+                        format_text((char *)out, stage_name_text_733);
+                        return out;
                     case 96:
                         format_text((char *)out, stage_name_text_142);
                         return out;
@@ -3119,29 +3320,21 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                         format_text((char *)out, stage_name_text_144);
                         return out;
                     case 76:
-                        goto otherwise_166;
+                        format_text((char *)out, stage_name_text_734);
+                        return out;
                     case 97:
-                        goto otherwise_169;
+                        format_text((char *)out, stage_name_text_735);
+                        return out;
                     case 98:
-                        goto otherwise_170;
+                        format_text((char *)out, stage_name_text_736);
+                        return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 }
             }
             format_text((char *)out, stage_name_text_145);
-            return out;
-        otherwise:;
-            format_text((char *)out, stage_name_text_146);
-            return out;
-        otherwise_2:;
-            format_text((char *)out, stage_name_text_147);
-            return out;
-        otherwise_3:;
-            format_text((char *)out, stage_name_text_148);
-            return out;
-        otherwise_4:;
-            format_text((char *)out, stage_name_text_149);
             return out;
         }
     } else if (short_form == 3) {
@@ -3151,11 +3344,14 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
             case 0:
                 break;
             case 1:
-                goto otherwise_16;
+                format_text((char *)out, stage_name_text_591);
+                return out;
             case 2:
-                goto otherwise_17;
+                format_text((char *)out, stage_name_text_592);
+                return out;
             case 5:
-                goto otherwise_18;
+                format_text((char *)out, stage_name_text_306);
+                return out;
             case 3:
                 format_text((char *)out, stage_name_text_150);
                 return out;
@@ -3226,7 +3422,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 format_text((char *)out, stage_name_text_172);
                 return out;
             default:
-                goto otherwise_167;
+                print_to_text(text_buffer, stage_name_format_3, arguments_3);
+                return out;
             }
         } else if (name_id < 100) {
             arguments_2 = name_id;
@@ -3308,7 +3505,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 format_text((char *)out, stage_name_text_197);
                 return out;
             default:
-                goto otherwise_168;
+                print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                return out;
             }
         } else {
             if (name_id < 160) {
@@ -3384,13 +3582,17 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 case 40:
                     break;
                 case 41:
-                    goto otherwise_5;
+                    format_text((char *)out, stage_name_text_299);
+                    return out;
                 case 42:
-                    goto otherwise_6;
+                    format_text((char *)out, stage_name_text_300);
+                    return out;
                 case 43:
-                    goto otherwise_7;
+                    format_text((char *)out, stage_name_text_301);
+                    return out;
                 case 44:
-                    goto otherwise_8;
+                    format_text((char *)out, stage_name_text_302);
+                    return out;
                 case 50:
                     format_text((char *)out, stage_name_text_220);
                     return out;
@@ -3410,40 +3612,54 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_225);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else if (name_id < 1000) {
                 arguments_2 = name_id;
                 value_14 = arguments_2 - 160;
                 switch ((s32)value_14) {
                 case 80:
-                    goto otherwise_19;
+                    format_text((char *)out, stage_name_text_593);
+                    return out;
                 case 83:
-                    goto otherwise_20;
+                    format_text((char *)out, stage_name_text_594);
+                    return out;
                 case 84:
-                    goto otherwise_21;
+                    format_text((char *)out, stage_name_text_595);
+                    return out;
                 case 90:
-                    goto otherwise_22;
+                    format_text((char *)out, stage_name_text_596);
+                    return out;
                 case 100:
-                    goto otherwise_23;
+                    format_text((char *)out, stage_name_text_597);
+                    return out;
                 case 110:
-                    goto otherwise_24;
+                    format_text((char *)out, stage_name_text_598);
+                    return out;
                 case 120:
-                    goto otherwise_25;
+                    format_text((char *)out, stage_name_text_599);
+                    return out;
                 case 130:
-                    goto otherwise_26;
+                    format_text((char *)out, stage_name_text_600);
+                    return out;
                 case 140:
-                    goto otherwise_27;
+                    format_text((char *)out, stage_name_text_601);
+                    return out;
                 case 150:
                     break;
                 case 151:
-                    goto otherwise_5;
+                    format_text((char *)out, stage_name_text_299);
+                    return out;
                 case 152:
-                    goto otherwise_6;
+                    format_text((char *)out, stage_name_text_300);
+                    return out;
                 case 153:
-                    goto otherwise_7;
+                    format_text((char *)out, stage_name_text_301);
+                    return out;
                 case 154:
-                    goto otherwise_8;
+                    format_text((char *)out, stage_name_text_302);
+                    return out;
                 case 0:
                     format_text((char *)out, stage_name_text_226);
                     return out;
@@ -3649,118 +3865,167 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_293);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else if (name_id < 1020) {
                 arguments = name_id;
                 value_13 = arguments - 1000;
                 switch ((s32)value_13) {
                 case 0:
-                    goto otherwise_28;
+                    format_text((char *)out, stage_name_text_602);
+                    return out;
                 case 1:
-                    goto otherwise_29;
+                    format_text((char *)out, stage_name_text_603);
+                    return out;
                 case 2:
-                    goto otherwise_30;
+                    format_text((char *)out, stage_name_text_604);
+                    return out;
                 case 3:
-                    goto otherwise_31;
+                    format_text((char *)out, stage_name_text_605);
+                    return out;
                 case 4:
-                    goto otherwise_32;
+                    format_text((char *)out, stage_name_text_606);
+                    return out;
                 case 5:
-                    goto otherwise_33;
+                    format_text((char *)out, stage_name_text_607);
+                    return out;
                 case 6:
-                    goto otherwise_34;
+                    format_text((char *)out, stage_name_text_608);
+                    return out;
                 case 7:
-                    goto otherwise_35;
+                    format_text((char *)out, stage_name_text_609);
+                    return out;
                 case 8:
-                    goto otherwise_36;
+                    format_text((char *)out, stage_name_text_610);
+                    return out;
                 case 9:
-                    goto otherwise_37;
+                    format_text((char *)out, stage_name_text_611);
+                    return out;
                 case 10:
-                    goto otherwise_38;
+                    format_text((char *)out, stage_name_text_612);
+                    return out;
                 case 11:
-                    goto otherwise_39;
+                    format_text((char *)out, stage_name_text_613);
+                    return out;
                 case 12:
-                    goto otherwise_40;
+                    format_text((char *)out, stage_name_text_614);
+                    return out;
                 case 13:
-                    goto otherwise_41;
+                    format_text((char *)out, stage_name_text_615);
+                    return out;
                 case 14:
-                    goto otherwise_42;
+                    format_text((char *)out, stage_name_text_616);
+                    return out;
                 case 15:
-                    goto otherwise_43;
+                    format_text((char *)out, stage_name_text_617);
+                    return out;
                 case 16:
-                    goto otherwise_44;
+                    format_text((char *)out, stage_name_text_618);
+                    return out;
                 case 17:
-                    goto otherwise_45;
+                    format_text((char *)out, stage_name_text_619);
+                    return out;
                 case 18:
-                    goto otherwise_46;
+                    format_text((char *)out, stage_name_text_620);
+                    return out;
                 case 19:
-                    goto otherwise_47;
+                    format_text((char *)out, stage_name_text_621);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else if (name_id < 1036) {
                 arguments = name_id;
                 value_12 = arguments - 1020;
                 switch ((s32)value_12) {
                 case 0:
-                    goto otherwise_48;
+                    format_text((char *)out, stage_name_text_462);
+                    return out;
                 case 1:
-                    goto otherwise_49;
+                    format_text((char *)out, stage_name_text_622);
+                    return out;
                 case 2:
-                    goto otherwise_50;
+                    format_text((char *)out, stage_name_text_623);
+                    return out;
                 case 3:
-                    goto otherwise_51;
+                    format_text((char *)out, stage_name_text_624);
+                    return out;
                 case 4:
-                    goto otherwise_52;
+                    format_text((char *)out, stage_name_text_625);
+                    return out;
                 case 5:
-                    goto otherwise_53;
+                    format_text((char *)out, stage_name_text_626);
+                    return out;
                 case 6:
-                    goto otherwise_54;
+                    format_text((char *)out, stage_name_text_627);
+                    return out;
                 case 7:
-                    goto otherwise_55;
+                    format_text((char *)out, stage_name_text_628);
+                    return out;
                 case 8:
-                    goto otherwise_56;
+                    format_text((char *)out, stage_name_text_629);
+                    return out;
                 case 9:
-                    goto otherwise_57;
+                    format_text((char *)out, stage_name_text_630);
+                    return out;
                 case 10:
-                    goto otherwise_58;
+                    format_text((char *)out, stage_name_text_631);
+                    return out;
                 case 11:
-                    goto otherwise_59;
+                    format_text((char *)out, stage_name_text_632);
+                    return out;
                 case 12:
-                    goto otherwise_60;
+                    format_text((char *)out, stage_name_text_633);
+                    return out;
                 case 13:
-                    goto otherwise_61;
+                    format_text((char *)out, stage_name_text_634);
+                    return out;
                 case 14:
-                    goto otherwise_62;
+                    format_text((char *)out, stage_name_text_635);
+                    return out;
                 case 15:
-                    goto otherwise_63;
+                    format_text((char *)out, stage_name_text_636);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else if (name_id < 1048) {
                 arguments = name_id;
                 value_11 = arguments - 1036;
                 switch ((s32)value_11) {
                 case 0:
-                    goto otherwise_64;
+                    format_text((char *)out, stage_name_text_637);
+                    return out;
                 case 1:
-                    goto otherwise_65;
+                    format_text((char *)out, stage_name_text_638);
+                    return out;
                 case 2:
-                    goto otherwise_66;
+                    format_text((char *)out, stage_name_text_639);
+                    return out;
                 case 3:
-                    goto otherwise_67;
+                    format_text((char *)out, stage_name_text_640);
+                    return out;
                 case 4:
-                    goto otherwise_68;
+                    format_text((char *)out, stage_name_text_641);
+                    return out;
                 case 5:
-                    goto otherwise_69;
+                    format_text((char *)out, stage_name_text_642);
+                    return out;
                 case 6:
-                    goto otherwise_70;
+                    format_text((char *)out, stage_name_text_643);
+                    return out;
                 case 7:
-                    goto otherwise_71;
+                    format_text((char *)out, stage_name_text_644);
+                    return out;
                 case 8:
-                    goto otherwise_72;
+                    format_text((char *)out, stage_name_text_645);
+                    return out;
                 case 11:
-                    goto otherwise_73;
+                    format_text((char *)out, stage_name_text_487);
+                    return out;
                 case 9:
                     format_text((char *)out, stage_name_text_294);
                     return out;
@@ -3768,7 +4033,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_295);
                     return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else {
                 arguments = name_id;
@@ -3776,214 +4042,316 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     value_10 = arguments - 1048;
                     switch ((s32)value_10) {
                     case 0:
-                        goto otherwise_74;
+                        format_text((char *)out, stage_name_text_646);
+                        return out;
                     case 1:
-                        goto otherwise_75;
+                        format_text((char *)out, stage_name_text_647);
+                        return out;
                     case 2:
-                        goto otherwise_76;
+                        format_text((char *)out, stage_name_text_648);
+                        return out;
                     case 3:
-                        goto otherwise_77;
+                        format_text((char *)out, stage_name_text_649);
+                        return out;
                     case 5:
-                        goto otherwise_78;
+                        format_text((char *)out, stage_name_text_650);
+                        return out;
                     case 6:
-                        goto otherwise_79;
+                        format_text((char *)out, stage_name_text_651);
+                        return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else {
                     value_9 = arguments - 1055;
                     switch ((s32)value_9) {
                     case 68:
-                        goto otherwise_28;
+                        format_text((char *)out, stage_name_text_602);
+                        return out;
                     case 69:
-                        goto otherwise_29;
+                        format_text((char *)out, stage_name_text_603);
+                        return out;
                     case 70:
-                        goto otherwise_30;
+                        format_text((char *)out, stage_name_text_604);
+                        return out;
                     case 71:
-                        goto otherwise_31;
+                        format_text((char *)out, stage_name_text_605);
+                        return out;
                     case 72:
-                        goto otherwise_32;
+                        format_text((char *)out, stage_name_text_606);
+                        return out;
                     case 73:
-                        goto otherwise_33;
+                        format_text((char *)out, stage_name_text_607);
+                        return out;
                     case 74:
-                        goto otherwise_34;
+                        format_text((char *)out, stage_name_text_608);
+                        return out;
                     case 75:
-                        goto otherwise_35;
+                        format_text((char *)out, stage_name_text_609);
+                        return out;
                     case 0:
-                        goto otherwise_80;
+                        format_text((char *)out, stage_name_text_652);
+                        return out;
                     case 1:
-                        goto otherwise_81;
+                        format_text((char *)out, stage_name_text_653);
+                        return out;
                     case 2:
-                        goto otherwise_82;
+                        format_text((char *)out, stage_name_text_654);
+                        return out;
                     case 3:
-                        goto otherwise_83;
+                        format_text((char *)out, stage_name_text_655);
+                        return out;
                     case 4:
-                        goto otherwise_84;
+                        format_text((char *)out, stage_name_text_656);
+                        return out;
                     case 5:
-                        goto otherwise_85;
+                        format_text((char *)out, stage_name_text_657);
+                        return out;
                     case 6:
-                        goto otherwise_86;
+                        format_text((char *)out, stage_name_text_658);
+                        return out;
                     case 7:
-                        goto otherwise_87;
+                        format_text((char *)out, stage_name_text_659);
+                        return out;
                     case 8:
-                        goto otherwise_88;
+                        format_text((char *)out, stage_name_text_660);
+                        return out;
                     case 9:
-                        goto otherwise_89;
+                        format_text((char *)out, stage_name_text_661);
+                        return out;
                     case 10:
-                        goto otherwise_90;
+                        format_text((char *)out, stage_name_text_662);
+                        return out;
                     case 11:
-                        goto otherwise_91;
+                        format_text((char *)out, stage_name_text_663);
+                        return out;
                     case 12:
-                        goto otherwise_92;
+                        format_text((char *)out, stage_name_text_664);
+                        return out;
                     case 13:
-                        goto otherwise_93;
+                        format_text((char *)out, stage_name_text_665);
+                        return out;
                     case 14:
-                        goto otherwise_94;
+                        format_text((char *)out, stage_name_text_666);
+                        return out;
                     case 15:
-                        goto otherwise_95;
+                        format_text((char *)out, stage_name_text_667);
+                        return out;
                     case 16:
-                        goto otherwise_96;
+                        format_text((char *)out, stage_name_text_668);
+                        return out;
                     case 17:
-                        goto otherwise_97;
+                        format_text((char *)out, stage_name_text_510);
+                        return out;
                     case 18:
-                        goto otherwise_98;
+                        format_text((char *)out, stage_name_text_511);
+                        return out;
                     case 19:
-                        goto otherwise_99;
+                        format_text((char *)out, stage_name_text_669);
+                        return out;
                     case 20:
-                        goto otherwise_100;
+                        format_text((char *)out, stage_name_text_670);
+                        return out;
                     case 21:
-                        goto otherwise_101;
+                        format_text((char *)out, stage_name_text_671);
+                        return out;
                     case 22:
-                        goto otherwise_102;
+                        format_text((char *)out, stage_name_text_672);
+                        return out;
                     case 23:
-                        goto otherwise_103;
+                        format_text((char *)out, stage_name_text_673);
+                        return out;
                     case 24:
-                        goto otherwise_104;
+                        format_text((char *)out, stage_name_text_674);
+                        return out;
                     case 25:
-                        goto otherwise_105;
+                        format_text((char *)out, stage_name_text_675);
+                        return out;
                     case 26:
-                        goto otherwise_106;
+                        format_text((char *)out, stage_name_text_676);
+                        return out;
                     case 27:
-                        goto otherwise_107;
+                        format_text((char *)out, stage_name_text_677);
+                        return out;
                     case 28:
-                        goto otherwise_108;
+                        format_text((char *)out, stage_name_text_678);
+                        return out;
                     case 29:
-                        goto otherwise_109;
+                        format_text((char *)out, stage_name_text_679);
+                        return out;
                     case 30:
-                        goto otherwise_110;
+                        format_text((char *)out, stage_name_text_680);
+                        return out;
                     case 31:
-                        goto otherwise_111;
+                        format_text((char *)out, stage_name_text_681);
+                        return out;
                     case 32:
-                        goto otherwise_112;
+                        format_text((char *)out, stage_name_text_682);
+                        return out;
                     case 33:
-                        goto otherwise_113;
+                        format_text((char *)out, stage_name_text_683);
+                        return out;
                     case 34:
-                        goto otherwise_114;
+                        format_text((char *)out, stage_name_text_684);
+                        return out;
                     case 35:
-                        goto otherwise_115;
+                        format_text((char *)out, stage_name_text_685);
+                        return out;
                     case 36:
-                        goto otherwise_116;
+                        format_text((char *)out, stage_name_text_686);
+                        return out;
                     case 37:
-                        goto otherwise_117;
+                        format_text((char *)out, stage_name_text_687);
+                        return out;
                     case 38:
-                        goto otherwise_118;
+                        format_text((char *)out, stage_name_text_688);
+                        return out;
                     case 39:
-                        goto otherwise_119;
+                        format_text((char *)out, stage_name_text_689);
+                        return out;
                     case 40:
-                        goto otherwise_120;
+                        format_text((char *)out, stage_name_text_690);
+                        return out;
                     case 41:
-                        goto otherwise_121;
+                        format_text((char *)out, stage_name_text_691);
+                        return out;
                     case 42:
-                        goto otherwise_122;
+                        format_text((char *)out, stage_name_text_692);
+                        return out;
                     case 43:
-                        goto otherwise_123;
+                        format_text((char *)out, stage_name_text_693);
+                        return out;
                     case 44:
-                        goto otherwise_124;
+                        format_text((char *)out, stage_name_text_694);
+                        return out;
                     case 45:
-                        goto otherwise_125;
+                        format_text((char *)out, stage_name_text_695);
+                        return out;
                     case 46:
-                        goto otherwise_126;
+                        format_text((char *)out, stage_name_text_696);
+                        return out;
                     case 47:
-                        goto otherwise_127;
+                        format_text((char *)out, stage_name_text_697);
+                        return out;
                     case 48:
-                        goto otherwise_128;
+                        format_text((char *)out, stage_name_text_698);
+                        return out;
                     case 49:
-                        goto otherwise_129;
+                        format_text((char *)out, stage_name_text_699);
+                        return out;
                     case 50:
-                        goto otherwise_130;
+                        format_text((char *)out, stage_name_text_700);
+                        return out;
                     case 51:
-                        goto otherwise_131;
+                        format_text((char *)out, stage_name_text_701);
+                        return out;
                     case 52:
                     case 77:
-                        goto otherwise_132;
+                        format_text((char *)out, stage_name_text_492);
+                        return out;
                     case 53:
-                        goto otherwise_133;
+                        format_text((char *)out, stage_name_text_702);
+                        return out;
                     case 54:
-                        goto otherwise_134;
+                        format_text((char *)out, stage_name_text_703);
+                        return out;
                     case 55:
-                        goto otherwise_135;
+                        format_text((char *)out, stage_name_text_493);
+                        return out;
                     case 56:
-                        goto otherwise_136;
+                        format_text((char *)out, stage_name_text_704, empty_text);
+                        return out;
                     case 57:
-                        goto otherwise_137;
+                        format_text((char *)out, stage_name_text_705);
+                        return out;
                     case 58:
-                        goto otherwise_138;
+                        format_text((char *)out, stage_name_text_706);
+                        return out;
                     case 59:
-                        goto otherwise_139;
+                        format_text((char *)out, stage_name_text_707);
+                        return out;
                     case 60:
-                        goto otherwise_140;
+                        format_text((char *)out, stage_name_text_708);
+                        return out;
                     case 61:
-                        goto otherwise_141;
+                        format_text((char *)out, stage_name_text_709);
+                        return out;
                     case 62:
-                        goto otherwise_142;
+                        format_text((char *)out, stage_name_text_710);
+                        return out;
                     case 63:
-                        goto otherwise_143;
+                        format_text((char *)out, stage_name_text_711);
+                        return out;
                     case 64:
-                        goto otherwise_144;
+                        format_text((char *)out, stage_name_text_712);
+                        return out;
                     case 65:
-                        goto otherwise_145;
+                        format_text((char *)out, stage_name_text_713);
+                        return out;
                     case 66:
-                        goto otherwise_146;
+                        format_text((char *)out, stage_name_text_714);
+                        return out;
                     case 67:
-                        goto otherwise_147;
+                        format_text((char *)out, stage_name_text_715);
+                        return out;
                     case 78:
-                        goto otherwise_148;
+                        format_text((char *)out, stage_name_text_716);
+                        return out;
                     case 79:
-                        goto otherwise_149;
+                        format_text((char *)out, stage_name_text_717);
+                        return out;
                     case 80:
-                        goto otherwise_150;
+                        format_text((char *)out, stage_name_text_718);
+                        return out;
                     case 81:
-                        goto otherwise_151;
+                        format_text((char *)out, stage_name_text_719);
+                        return out;
                     case 82:
-                        goto otherwise_152;
+                        format_text((char *)out, stage_name_text_720);
+                        return out;
                     case 83:
-                        goto otherwise_153;
+                        format_text((char *)out, stage_name_text_721);
+                        return out;
                     case 84:
-                        goto otherwise_154;
+                        format_text((char *)out, stage_name_text_722);
+                        return out;
                     case 85:
-                        goto otherwise_155;
+                        format_text((char *)out, stage_name_text_723);
+                        return out;
                     case 86:
-                        goto otherwise_156;
+                        format_text((char *)out, stage_name_text_724);
+                        return out;
                     case 87:
-                        goto otherwise_157;
+                        format_text((char *)out, stage_name_text_725);
+                        return out;
                     case 88:
-                        goto otherwise_158;
+                        format_text((char *)out, stage_name_text_726);
+                        return out;
                     case 89:
-                        goto otherwise_159;
+                        format_text((char *)out, stage_name_text_727);
+                        return out;
                     case 90:
-                        goto otherwise_160;
+                        format_text((char *)out, stage_name_text_728);
+                        return out;
                     case 91:
-                        goto otherwise_161;
+                        format_text((char *)out, stage_name_text_729);
+                        return out;
                     case 92:
-                        goto otherwise_162;
+                        format_text((char *)out, stage_name_text_730);
+                        return out;
                     case 93:
-                        goto otherwise_163;
+                        format_text((char *)out, stage_name_text_731);
+                        return out;
                     case 94:
-                        goto otherwise_164;
+                        format_text((char *)out, stage_name_text_732);
+                        return out;
                     case 95:
-                        goto otherwise_165;
+                        format_text((char *)out, stage_name_text_733);
+                        return out;
                     case 76:
-                        goto otherwise_166;
+                        format_text((char *)out, stage_name_text_734);
+                        return out;
                     case 96:
                         format_text((char *)out, stage_name_text_142);
                         return out;
@@ -3994,27 +4362,18 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                         format_text((char *)out, stage_name_text_297);
                         return out;
                     case 97:
-                        goto otherwise_169;
+                        format_text((char *)out, stage_name_text_735);
+                        return out;
                     case 98:
-                        goto otherwise_170;
+                        format_text((char *)out, stage_name_text_736);
+                        return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 }
             }
             format_text((char *)out, stage_name_text_298);
-            return out;
-        otherwise_5:;
-            format_text((char *)out, stage_name_text_299);
-            return out;
-        otherwise_6:;
-            format_text((char *)out, stage_name_text_300);
-            return out;
-        otherwise_7:;
-            format_text((char *)out, stage_name_text_301);
-            return out;
-        otherwise_8:;
-            format_text((char *)out, stage_name_text_302);
             return out;
         }
     } else {
@@ -4105,7 +4464,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 format_text((char *)out, stage_name_text_327);
                 return out;
             default:
-                goto otherwise_167;
+                print_to_text(text_buffer, stage_name_format_3, arguments_3);
+                return out;
             }
         } else if (name_id < 100) {
             arguments_2 = name_id;
@@ -4187,7 +4547,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 format_text((char *)out, stage_name_text_352);
                 return out;
             default:
-                goto otherwise_168;
+                print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                return out;
             }
         } else if (name_id < 160) {
             arguments_2 = name_id;
@@ -4293,7 +4654,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 format_text((char *)out, stage_name_text_72);
                 return out;
             default:
-                goto otherwise_168;
+                print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                return out;
             }
         } else {
             if (name_id < 1000) {
@@ -4546,7 +4908,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     format_text((char *)out, stage_name_text_449);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else {
                 if (name_id < 1020) {
@@ -4556,19 +4919,26 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     case 0:
                         break;
                     case 1:
-                        goto otherwise_9;
+                        format_text((char *)out, stage_name_text_584);
+                        return out;
                     case 2:
-                        goto otherwise_10;
+                        format_text((char *)out, stage_name_text_585);
+                        return out;
                     case 3:
-                        goto otherwise_11;
+                        format_text((char *)out, stage_name_text_586);
+                        return out;
                     case 4:
-                        goto otherwise_12;
+                        format_text((char *)out, stage_name_text_587);
+                        return out;
                     case 5:
-                        goto otherwise_13;
+                        format_text((char *)out, stage_name_text_588);
+                        return out;
                     case 6:
-                        goto otherwise_14;
+                        format_text((char *)out, stage_name_text_589);
+                        return out;
                     case 7:
-                        goto otherwise_15;
+                        format_text((char *)out, stage_name_text_590);
+                        return out;
                     case 8:
                         format_text((char *)out, stage_name_text_450);
                         return out;
@@ -4606,7 +4976,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                         format_text((char *)out, stage_name_text_461);
                         return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else if (name_id < 1036) {
                     arguments = name_id;
@@ -4661,7 +5032,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                         format_text((char *)out, stage_name_text_477);
                         return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else if (name_id < 1048) {
                     arguments = name_id;
@@ -4669,7 +5041,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                     switch ((s32)value_3) {
                     case 5:
                     case 6:
-                        goto go_on;
+                        format_text((char *)out, playoff_label);
+                        return out;
                     case 0:
                         format_text((char *)out, stage_name_text_478);
                         return out;
@@ -4701,7 +5074,8 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                         format_text((char *)out, stage_name_text_487);
                         return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else {
                     arguments = name_id;
@@ -4730,29 +5104,38 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                             format_text((char *)out, stage_name_text_493);
                             return out;
                         default:
-                            goto otherwise_171;
+                            print_to_text(text_buffer, stage_name_format_3, arguments);
+                            return out;
                         }
                     } else {
                         value = arguments - 1055;
                         switch ((s32)value) {
                         case 16:
-                            goto go_on;
+                            format_text((char *)out, playoff_label);
+                            return out;
                         case 68:
                             break;
                         case 69:
-                            goto otherwise_9;
+                            format_text((char *)out, stage_name_text_584);
+                            return out;
                         case 70:
-                            goto otherwise_10;
+                            format_text((char *)out, stage_name_text_585);
+                            return out;
                         case 71:
-                            goto otherwise_11;
+                            format_text((char *)out, stage_name_text_586);
+                            return out;
                         case 72:
-                            goto otherwise_12;
+                            format_text((char *)out, stage_name_text_587);
+                            return out;
                         case 73:
-                            goto otherwise_13;
+                            format_text((char *)out, stage_name_text_588);
+                            return out;
                         case 74:
-                            goto otherwise_14;
+                            format_text((char *)out, stage_name_text_589);
+                            return out;
                         case 75:
-                            goto otherwise_15;
+                            format_text((char *)out, stage_name_text_590);
+                            return out;
                         case 0:
                             format_text((char *)out, stage_name_text_494);
                             return out;
@@ -5016,9 +5399,11 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                             format_text((char *)out, stage_name_text_580);
                             return out;
                         case 97:
-                            goto otherwise_169;
+                            format_text((char *)out, stage_name_text_735);
+                            return out;
                         case 98:
-                            goto otherwise_170;
+                            format_text((char *)out, stage_name_text_736);
+                            return out;
                         case 99:
                             format_text((char *)out, stage_name_text_581);
                             return out;
@@ -5026,508 +5411,19 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                             format_text((char *)out, stage_name_text_582);
                             return out;
                         default:
-                            goto otherwise_171;
+                            print_to_text(text_buffer, stage_name_format_3, arguments);
+                            return out;
                         }
                     }
                 }
                 format_text((char *)out, stage_name_text_583);
                 return out;
-            otherwise_9:;
-                format_text((char *)out, stage_name_text_584);
-                return out;
-            otherwise_10:;
-                format_text((char *)out, stage_name_text_585);
-                return out;
-            otherwise_11:;
-                format_text((char *)out, stage_name_text_586);
-                return out;
-            otherwise_12:;
-                format_text((char *)out, stage_name_text_587);
-                return out;
-            otherwise_13:;
-                format_text((char *)out, stage_name_text_588);
-                return out;
-            otherwise_14:;
-                format_text((char *)out, stage_name_text_589);
-                return out;
-            otherwise_15:;
-                format_text((char *)out, stage_name_text_590);
-                return out;
             }
-        go_on:;
             format_text((char *)out, playoff_label);
             return out;
         }
     }
     print_to_text((char *)out, empty_text);
-    return out;
-otherwise_16:;
-    format_text((char *)out, stage_name_text_591);
-    return out;
-otherwise_17:;
-    format_text((char *)out, stage_name_text_592);
-    return out;
-otherwise_18:;
-    format_text((char *)out, stage_name_text_306);
-    return out;
-otherwise_19:;
-    format_text((char *)out, stage_name_text_593);
-    return out;
-otherwise_20:;
-    format_text((char *)out, stage_name_text_594);
-    return out;
-otherwise_21:;
-    format_text((char *)out, stage_name_text_595);
-    return out;
-otherwise_22:;
-    format_text((char *)out, stage_name_text_596);
-    return out;
-otherwise_23:;
-    format_text((char *)out, stage_name_text_597);
-    return out;
-otherwise_24:;
-    format_text((char *)out, stage_name_text_598);
-    return out;
-otherwise_25:;
-    format_text((char *)out, stage_name_text_599);
-    return out;
-otherwise_26:;
-    format_text((char *)out, stage_name_text_600);
-    return out;
-otherwise_27:;
-    format_text((char *)out, stage_name_text_601);
-    return out;
-otherwise_28:;
-    format_text((char *)out, stage_name_text_602);
-    return out;
-otherwise_29:;
-    format_text((char *)out, stage_name_text_603);
-    return out;
-otherwise_30:;
-    format_text((char *)out, stage_name_text_604);
-    return out;
-otherwise_31:;
-    format_text((char *)out, stage_name_text_605);
-    return out;
-otherwise_32:;
-    format_text((char *)out, stage_name_text_606);
-    return out;
-otherwise_33:;
-    format_text((char *)out, stage_name_text_607);
-    return out;
-otherwise_34:;
-    format_text((char *)out, stage_name_text_608);
-    return out;
-otherwise_35:;
-    format_text((char *)out, stage_name_text_609);
-    return out;
-otherwise_36:;
-    format_text((char *)out, stage_name_text_610);
-    return out;
-otherwise_37:;
-    format_text((char *)out, stage_name_text_611);
-    return out;
-otherwise_38:;
-    format_text((char *)out, stage_name_text_612);
-    return out;
-otherwise_39:;
-    format_text((char *)out, stage_name_text_613);
-    return out;
-otherwise_40:;
-    format_text((char *)out, stage_name_text_614);
-    return out;
-otherwise_41:;
-    format_text((char *)out, stage_name_text_615);
-    return out;
-otherwise_42:;
-    format_text((char *)out, stage_name_text_616);
-    return out;
-otherwise_43:;
-    format_text((char *)out, stage_name_text_617);
-    return out;
-otherwise_44:;
-    format_text((char *)out, stage_name_text_618);
-    return out;
-otherwise_45:;
-    format_text((char *)out, stage_name_text_619);
-    return out;
-otherwise_46:;
-    format_text((char *)out, stage_name_text_620);
-    return out;
-otherwise_47:;
-    format_text((char *)out, stage_name_text_621);
-    return out;
-otherwise_48:;
-    format_text((char *)out, stage_name_text_462);
-    return out;
-otherwise_49:;
-    format_text((char *)out, stage_name_text_622);
-    return out;
-otherwise_50:;
-    format_text((char *)out, stage_name_text_623);
-    return out;
-otherwise_51:;
-    format_text((char *)out, stage_name_text_624);
-    return out;
-otherwise_52:;
-    format_text((char *)out, stage_name_text_625);
-    return out;
-otherwise_53:;
-    format_text((char *)out, stage_name_text_626);
-    return out;
-otherwise_54:;
-    format_text((char *)out, stage_name_text_627);
-    return out;
-otherwise_55:;
-    format_text((char *)out, stage_name_text_628);
-    return out;
-otherwise_56:;
-    format_text((char *)out, stage_name_text_629);
-    return out;
-otherwise_57:;
-    format_text((char *)out, stage_name_text_630);
-    return out;
-otherwise_58:;
-    format_text((char *)out, stage_name_text_631);
-    return out;
-otherwise_59:;
-    format_text((char *)out, stage_name_text_632);
-    return out;
-otherwise_60:;
-    format_text((char *)out, stage_name_text_633);
-    return out;
-otherwise_61:;
-    format_text((char *)out, stage_name_text_634);
-    return out;
-otherwise_62:;
-    format_text((char *)out, stage_name_text_635);
-    return out;
-otherwise_63:;
-    format_text((char *)out, stage_name_text_636);
-    return out;
-otherwise_64:;
-    format_text((char *)out, stage_name_text_637);
-    return out;
-otherwise_65:;
-    format_text((char *)out, stage_name_text_638);
-    return out;
-otherwise_66:;
-    format_text((char *)out, stage_name_text_639);
-    return out;
-otherwise_67:;
-    format_text((char *)out, stage_name_text_640);
-    return out;
-otherwise_68:;
-    format_text((char *)out, stage_name_text_641);
-    return out;
-otherwise_69:;
-    format_text((char *)out, stage_name_text_642);
-    return out;
-otherwise_70:;
-    format_text((char *)out, stage_name_text_643);
-    return out;
-otherwise_71:;
-    format_text((char *)out, stage_name_text_644);
-    return out;
-otherwise_72:;
-    format_text((char *)out, stage_name_text_645);
-    return out;
-otherwise_73:;
-    format_text((char *)out, stage_name_text_487);
-    return out;
-otherwise_74:;
-    format_text((char *)out, stage_name_text_646);
-    return out;
-otherwise_75:;
-    format_text((char *)out, stage_name_text_647);
-    return out;
-otherwise_76:;
-    format_text((char *)out, stage_name_text_648);
-    return out;
-otherwise_77:;
-    format_text((char *)out, stage_name_text_649);
-    return out;
-otherwise_78:;
-    format_text((char *)out, stage_name_text_650);
-    return out;
-otherwise_79:;
-    format_text((char *)out, stage_name_text_651);
-    return out;
-otherwise_80:;
-    format_text((char *)out, stage_name_text_652);
-    return out;
-otherwise_81:;
-    format_text((char *)out, stage_name_text_653);
-    return out;
-otherwise_82:;
-    format_text((char *)out, stage_name_text_654);
-    return out;
-otherwise_83:;
-    format_text((char *)out, stage_name_text_655);
-    return out;
-otherwise_84:;
-    format_text((char *)out, stage_name_text_656);
-    return out;
-otherwise_85:;
-    format_text((char *)out, stage_name_text_657);
-    return out;
-otherwise_86:;
-    format_text((char *)out, stage_name_text_658);
-    return out;
-otherwise_87:;
-    format_text((char *)out, stage_name_text_659);
-    return out;
-otherwise_88:;
-    format_text((char *)out, stage_name_text_660);
-    return out;
-otherwise_89:;
-    format_text((char *)out, stage_name_text_661);
-    return out;
-otherwise_90:;
-    format_text((char *)out, stage_name_text_662);
-    return out;
-otherwise_91:;
-    format_text((char *)out, stage_name_text_663);
-    return out;
-otherwise_92:;
-    format_text((char *)out, stage_name_text_664);
-    return out;
-otherwise_93:;
-    format_text((char *)out, stage_name_text_665);
-    return out;
-otherwise_94:;
-    format_text((char *)out, stage_name_text_666);
-    return out;
-otherwise_95:;
-    format_text((char *)out, stage_name_text_667);
-    return out;
-otherwise_96:;
-    format_text((char *)out, stage_name_text_668);
-    return out;
-otherwise_97:;
-    format_text((char *)out, stage_name_text_510);
-    return out;
-otherwise_98:;
-    format_text((char *)out, stage_name_text_511);
-    return out;
-otherwise_99:;
-    format_text((char *)out, stage_name_text_669);
-    return out;
-otherwise_100:;
-    format_text((char *)out, stage_name_text_670);
-    return out;
-otherwise_101:;
-    format_text((char *)out, stage_name_text_671);
-    return out;
-otherwise_102:;
-    format_text((char *)out, stage_name_text_672);
-    return out;
-otherwise_103:;
-    format_text((char *)out, stage_name_text_673);
-    return out;
-otherwise_104:;
-    format_text((char *)out, stage_name_text_674);
-    return out;
-otherwise_105:;
-    format_text((char *)out, stage_name_text_675);
-    return out;
-otherwise_106:;
-    format_text((char *)out, stage_name_text_676);
-    return out;
-otherwise_107:;
-    format_text((char *)out, stage_name_text_677);
-    return out;
-otherwise_108:;
-    format_text((char *)out, stage_name_text_678);
-    return out;
-otherwise_109:;
-    format_text((char *)out, stage_name_text_679);
-    return out;
-otherwise_110:;
-    format_text((char *)out, stage_name_text_680);
-    return out;
-otherwise_111:;
-    format_text((char *)out, stage_name_text_681);
-    return out;
-otherwise_112:;
-    format_text((char *)out, stage_name_text_682);
-    return out;
-otherwise_113:;
-    format_text((char *)out, stage_name_text_683);
-    return out;
-otherwise_114:;
-    format_text((char *)out, stage_name_text_684);
-    return out;
-otherwise_115:;
-    format_text((char *)out, stage_name_text_685);
-    return out;
-otherwise_116:;
-    format_text((char *)out, stage_name_text_686);
-    return out;
-otherwise_117:;
-    format_text((char *)out, stage_name_text_687);
-    return out;
-otherwise_118:;
-    format_text((char *)out, stage_name_text_688);
-    return out;
-otherwise_119:;
-    format_text((char *)out, stage_name_text_689);
-    return out;
-otherwise_120:;
-    format_text((char *)out, stage_name_text_690);
-    return out;
-otherwise_121:;
-    format_text((char *)out, stage_name_text_691);
-    return out;
-otherwise_122:;
-    format_text((char *)out, stage_name_text_692);
-    return out;
-otherwise_123:;
-    format_text((char *)out, stage_name_text_693);
-    return out;
-otherwise_124:;
-    format_text((char *)out, stage_name_text_694);
-    return out;
-otherwise_125:;
-    format_text((char *)out, stage_name_text_695);
-    return out;
-otherwise_126:;
-    format_text((char *)out, stage_name_text_696);
-    return out;
-otherwise_127:;
-    format_text((char *)out, stage_name_text_697);
-    return out;
-otherwise_128:;
-    format_text((char *)out, stage_name_text_698);
-    return out;
-otherwise_129:;
-    format_text((char *)out, stage_name_text_699);
-    return out;
-otherwise_130:;
-    format_text((char *)out, stage_name_text_700);
-    return out;
-otherwise_131:;
-    format_text((char *)out, stage_name_text_701);
-    return out;
-otherwise_132:;
-    format_text((char *)out, stage_name_text_492);
-    return out;
-otherwise_133:;
-    format_text((char *)out, stage_name_text_702);
-    return out;
-otherwise_134:;
-    format_text((char *)out, stage_name_text_703);
-    return out;
-otherwise_135:;
-    format_text((char *)out, stage_name_text_493);
-    return out;
-otherwise_136:;
-    format_text((char *)out, stage_name_text_704, empty_text);
-    return out;
-otherwise_137:;
-    format_text((char *)out, stage_name_text_705);
-    return out;
-otherwise_138:;
-    format_text((char *)out, stage_name_text_706);
-    return out;
-otherwise_139:;
-    format_text((char *)out, stage_name_text_707);
-    return out;
-otherwise_140:;
-    format_text((char *)out, stage_name_text_708);
-    return out;
-otherwise_141:;
-    format_text((char *)out, stage_name_text_709);
-    return out;
-otherwise_142:;
-    format_text((char *)out, stage_name_text_710);
-    return out;
-otherwise_143:;
-    format_text((char *)out, stage_name_text_711);
-    return out;
-otherwise_144:;
-    format_text((char *)out, stage_name_text_712);
-    return out;
-otherwise_145:;
-    format_text((char *)out, stage_name_text_713);
-    return out;
-otherwise_146:;
-    format_text((char *)out, stage_name_text_714);
-    return out;
-otherwise_147:;
-    format_text((char *)out, stage_name_text_715);
-    return out;
-otherwise_148:;
-    format_text((char *)out, stage_name_text_716);
-    return out;
-otherwise_149:;
-    format_text((char *)out, stage_name_text_717);
-    return out;
-otherwise_150:;
-    format_text((char *)out, stage_name_text_718);
-    return out;
-otherwise_151:;
-    format_text((char *)out, stage_name_text_719);
-    return out;
-otherwise_152:;
-    format_text((char *)out, stage_name_text_720);
-    return out;
-otherwise_153:;
-    format_text((char *)out, stage_name_text_721);
-    return out;
-otherwise_154:;
-    format_text((char *)out, stage_name_text_722);
-    return out;
-otherwise_155:;
-    format_text((char *)out, stage_name_text_723);
-    return out;
-otherwise_156:;
-    format_text((char *)out, stage_name_text_724);
-    return out;
-otherwise_157:;
-    format_text((char *)out, stage_name_text_725);
-    return out;
-otherwise_158:;
-    format_text((char *)out, stage_name_text_726);
-    return out;
-otherwise_159:;
-    format_text((char *)out, stage_name_text_727);
-    return out;
-otherwise_160:;
-    format_text((char *)out, stage_name_text_728);
-    return out;
-otherwise_161:;
-    format_text((char *)out, stage_name_text_729);
-    return out;
-otherwise_162:;
-    format_text((char *)out, stage_name_text_730);
-    return out;
-otherwise_163:;
-    format_text((char *)out, stage_name_text_731);
-    return out;
-otherwise_164:;
-    format_text((char *)out, stage_name_text_732);
-    return out;
-otherwise_165:;
-    format_text((char *)out, stage_name_text_733);
-    return out;
-otherwise_166:;
-    format_text((char *)out, stage_name_text_734);
-    return out;
-otherwise_167:;
-    print_to_text(text_buffer, stage_name_format_3, arguments_3);
-    return out;
-otherwise_168:;
-    print_to_text(text_buffer, stage_name_format_3, arguments_2);
-    return out;
-otherwise_169:;
-    format_text((char *)out, stage_name_text_735);
-    return out;
-otherwise_170:;
-    format_text((char *)out, stage_name_text_736);
-    return out;
-otherwise_171:;
-    print_to_text(text_buffer, stage_name_format_3, arguments);
     return out;
 }
 
@@ -5609,250 +5505,2343 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
     if (game_settings->language == 3 && short_form != 3) {
         arguments = name_id;
         switch ((s32)arguments) {
-        case 6: case 7: case 8: case 9: case 15: case 16: case 17: case 18: case 19: case 26: case 27: case 28:
-        case 29: case 35: case 36: case 37: case 38: case 39: case 45: case 46: case 47: case 48: case 49: case 55:
-        case 56: case 57: case 58: case 59: case 65: case 66: case 67: case 68: case 69: case 75: case 76: case 77:
-        case 78: case 79: case 85: case 86: case 87: case 88: case 89: case 95: case 96: case 97: case 98: case 99:
-        case 105: case 106: case 107: case 108: case 109: case 115: case 116: case 117: case 118: case 119: case 126:
-        case 127: case 128: case 129: case 136: case 137: case 138: case 139: case 145: case 146: case 147: case 148:
-        case 149: case 156: case 157: case 158: case 159: case 165: case 166: case 167: case 168: case 169: case 175:
-        case 176: case 177: case 178: case 179: case 185: case 186: case 187: case 188: case 189: case 195: case 196:
-        case 197: case 198: case 199: case 205: case 206: case 207: case 208: case 209: case 215: case 216: case 217:
-        case 218: case 219: case 225: case 226: case 227: case 228: case 229: case 235: case 236: case 237: case 238:
-        case 239: case 241: case 242: case 245: case 246: case 247: case 248: case 249: case 251: case 252: case 255:
-        case 256: case 257: case 258: case 259: case 261: case 262: case 265: case 266: case 267: case 268: case 269:
-        case 271: case 272: case 275: case 276: case 277: case 278: case 279: case 281: case 282: case 285: case 286:
-        case 287: case 288: case 289: case 291: case 292: case 295: case 296: case 297: case 298: case 299: case 301:
-        case 302: case 303: case 304: case 305: case 306: case 307: case 308: case 309: case 315: case 316: case 317:
-        case 318: case 319: case 321: case 322: case 325: case 326: case 327: case 328: case 329: case 331: case 332:
-        case 335: case 336: case 337: case 338: case 339: case 341: case 342: case 345: case 346: case 347: case 348:
-        case 349: case 351: case 352: case 355: case 356: case 357: case 358: case 359: case 361: case 362: case 365:
-        case 366: case 367: case 368: case 369: case 371: case 372: case 375: case 376: case 377: case 378: case 379:
-        case 380: case 381: case 382: case 383: case 384: case 385: case 386: case 387: case 388: case 389: case 390:
-        case 391: case 392: case 393: case 394: case 395: case 396: case 397: case 398: case 399: case 400: case 401:
-        case 402: case 403: case 404: case 405: case 406: case 407: case 408: case 409: case 410: case 411: case 412:
-        case 413: case 414: case 415: case 416: case 417: case 418: case 419: case 420: case 421: case 422: case 423:
-        case 424: case 425: case 426: case 427: case 428: case 429: case 430: case 431: case 432: case 433: case 434:
-        case 435: case 436: case 437: case 438: case 439: case 440: case 441: case 442: case 443: case 444: case 445:
-        case 446: case 447: case 448: case 449: case 450: case 451: case 452: case 453: case 454: case 455: case 456:
-        case 457: case 458: case 459: case 460: case 461: case 462: case 463: case 464: case 465: case 466: case 467:
-        case 468: case 469: case 470: case 471: case 472: case 473: case 474: case 475: case 476: case 477: case 478:
-        case 479: case 480: case 481: case 482: case 483: case 484: case 485: case 486: case 487: case 488: case 489:
-        case 490: case 491: case 492: case 493: case 494: case 495: case 496: case 497: case 498: case 499: case 500:
-        case 501: case 502: case 503: case 504: case 505: case 506: case 507: case 508: case 509: case 510: case 511:
-        case 512: case 513: case 514: case 515: case 516: case 517: case 518: case 519: case 520: case 521: case 522:
-        case 523: case 524: case 525: case 526: case 527: case 528: case 529: case 530: case 531: case 532: case 533:
-        case 534: case 535: case 536: case 537: case 538: case 539: case 540: case 541: case 542: case 543: case 544:
-        case 545: case 546: case 547: case 548: case 549: case 550: case 551: case 552: case 553: case 554: case 555:
-        case 556: case 557: case 558: case 559: case 560: case 561: case 562: case 563: case 564: case 565: case 566:
-        case 567: case 568: case 569: case 570: case 571: case 572: case 573: case 574: case 575: case 576: case 577:
-        case 578: case 579: case 580: case 581: case 582: case 583: case 584: case 585: case 586: case 587: case 588:
-        case 589: case 590: case 591: case 592: case 593: case 594: case 595: case 596: case 597: case 598: case 599:
-        case 600: case 601: case 602: case 603: case 604: case 605: case 606: case 607: case 608: case 609: case 610:
-        case 611: case 612: case 613: case 614: case 615: case 616: case 617: case 618: case 619: case 620: case 621:
-        case 622: case 623: case 624: case 625: case 626: case 627: case 628: case 629: case 630: case 631: case 632:
-        case 633: case 634: case 635: case 636: case 637: case 638: case 639: case 640: case 641: case 642: case 643:
-        case 644: case 645: case 646: case 647: case 648: case 649: case 650: case 651: case 652: case 653: case 654:
-        case 655: case 656: case 657: case 658: case 659: case 660: case 661: case 662: case 663: case 664: case 665:
-        case 666: case 667: case 668: case 669: case 670: case 671: case 672: case 673: case 674: case 675: case 676:
-        case 677: case 678: case 679: case 680: case 681: case 682: case 683: case 684: case 685: case 686: case 687:
-        case 688: case 689: case 690: case 691: case 692: case 693: case 694: case 695: case 696: case 697: case 698:
-        case 699: case 700: case 701: case 702: case 703: case 704: case 705: case 706: case 707: case 708: case 709:
-        case 710: case 711: case 712: case 713: case 714: case 715: case 716: case 717: case 718: case 719: case 720:
-        case 721: case 722: case 723: case 724: case 725: case 726: case 727: case 728: case 729: case 730: case 731:
-        case 732: case 733: case 734: case 735: case 736: case 737: case 738: case 739: case 740: case 741: case 742:
-        case 743: case 744: case 745: case 746: case 747: case 748: case 749: case 750: case 751: case 752: case 753:
-        case 754: case 755: case 756: case 757: case 758: case 759: case 760: case 761: case 762: case 763: case 764:
-        case 765: case 766: case 767: case 768: case 769: case 770: case 771: case 772: case 773: case 774: case 775:
-        case 776: case 777: case 778: case 779: case 780: case 781: case 782: case 783: case 784: case 785: case 786:
-        case 787: case 788: case 789: case 790: case 791: case 792: case 793: case 794: case 795: case 796: case 797:
-        case 798: case 799: case 800: case 801: case 802: case 803: case 804: case 805: case 806: case 807: case 808:
-        case 809: case 810: case 811: case 812: case 813: case 814: case 815: case 816: case 817: case 818: case 819:
-        case 820: case 821: case 822: case 823: case 824: case 825: case 826: case 827: case 828: case 829: case 830:
-        case 831: case 832: case 833: case 834: case 835: case 836: case 837: case 838: case 839: case 840: case 841:
-        case 842: case 843: case 844: case 845: case 846: case 847: case 848: case 849: case 850: case 851: case 852:
-        case 853: case 854: case 855: case 856: case 857: case 858: case 859: case 860: case 861: case 862: case 863:
-        case 864: case 865: case 866: case 867: case 868: case 869: case 870: case 871: case 872: case 873: case 874:
-        case 875: case 876: case 877: case 878: case 879: case 880: case 881: case 882: case 883: case 884: case 885:
-        case 886: case 887: case 888: case 889: case 890: case 891: case 892: case 893: case 894: case 895: case 896:
-        case 897: case 898: case 899: case 900: case 901: case 902: case 903: case 904: case 905: case 906: case 907:
-        case 908: case 909: case 910: case 911: case 912: case 913: case 914: case 915: case 916: case 917: case 918:
-        case 919: case 920: case 921: case 922: case 923: case 924: case 925: case 926: case 927: case 928: case 929:
-        case 930: case 931: case 932: case 933: case 934: case 935: case 936: case 937: case 938: case 939: case 940:
-        case 941: case 942: case 943: case 944: case 945: case 946: case 947: case 948: case 949: case 950: case 951:
-        case 952: case 953: case 954: case 955: case 956: case 957: case 958: case 959: case 960: case 961: case 962:
-        case 963: case 964: case 965: case 966: case 967: case 968: case 969: case 970: case 971: case 972: case 973:
-        case 974: case 975: case 976: case 977: case 978: case 979: case 980: case 981: case 982: case 983: case 984:
-        case 985: case 986: case 987: case 988: case 989: case 990: case 991: case 992: case 993: case 994: case 995:
-        case 996: case 997: case 998: case 999: default:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 35:
+        case 36:
+        case 37:
+        case 38:
+        case 39:
+        case 45:
+        case 46:
+        case 47:
+        case 48:
+        case 49:
+        case 55:
+        case 56:
+        case 57:
+        case 58:
+        case 59:
+        case 65:
+        case 66:
+        case 67:
+        case 68:
+        case 69:
+        case 75:
+        case 76:
+        case 77:
+        case 78:
+        case 79:
+        case 85:
+        case 86:
+        case 87:
+        case 88:
+        case 89:
+        case 95:
+        case 96:
+        case 97:
+        case 98:
+        case 99:
+        case 105:
+        case 106:
+        case 107:
+        case 108:
+        case 109:
+        case 115:
+        case 116:
+        case 117:
+        case 118:
+        case 119:
+        case 126:
+        case 127:
+        case 128:
+        case 129:
+        case 136:
+        case 137:
+        case 138:
+        case 139:
+        case 145:
+        case 146:
+        case 147:
+        case 148:
+        case 149:
+        case 156:
+        case 157:
+        case 158:
+        case 159:
+        case 165:
+        case 166:
+        case 167:
+        case 168:
+        case 169:
+        case 175:
+        case 176:
+        case 177:
+        case 178:
+        case 179:
+        case 185:
+        case 186:
+        case 187:
+        case 188:
+        case 189:
+        case 195:
+        case 196:
+        case 197:
+        case 198:
+        case 199:
+        case 205:
+        case 206:
+        case 207:
+        case 208:
+        case 209:
+        case 215:
+        case 216:
+        case 217:
+        case 218:
+        case 219:
+        case 225:
+        case 226:
+        case 227:
+        case 228:
+        case 229:
+        case 235:
+        case 236:
+        case 237:
+        case 238:
+        case 239:
+        case 241:
+        case 242:
+        case 245:
+        case 246:
+        case 247:
+        case 248:
+        case 249:
+        case 251:
+        case 252:
+        case 255:
+        case 256:
+        case 257:
+        case 258:
+        case 259:
+        case 261:
+        case 262:
+        case 265:
+        case 266:
+        case 267:
+        case 268:
+        case 269:
+        case 271:
+        case 272:
+        case 275:
+        case 276:
+        case 277:
+        case 278:
+        case 279:
+        case 281:
+        case 282:
+        case 285:
+        case 286:
+        case 287:
+        case 288:
+        case 289:
+        case 291:
+        case 292:
+        case 295:
+        case 296:
+        case 297:
+        case 298:
+        case 299:
+        case 301:
+        case 302:
+        case 303:
+        case 304:
+        case 305:
+        case 306:
+        case 307:
+        case 308:
+        case 309:
+        case 315:
+        case 316:
+        case 317:
+        case 318:
+        case 319:
+        case 321:
+        case 322:
+        case 325:
+        case 326:
+        case 327:
+        case 328:
+        case 329:
+        case 331:
+        case 332:
+        case 335:
+        case 336:
+        case 337:
+        case 338:
+        case 339:
+        case 341:
+        case 342:
+        case 345:
+        case 346:
+        case 347:
+        case 348:
+        case 349:
+        case 351:
+        case 352:
+        case 355:
+        case 356:
+        case 357:
+        case 358:
+        case 359:
+        case 361:
+        case 362:
+        case 365:
+        case 366:
+        case 367:
+        case 368:
+        case 369:
+        case 371:
+        case 372:
+        case 375:
+        case 376:
+        case 377:
+        case 378:
+        case 379:
+        case 380:
+        case 381:
+        case 382:
+        case 383:
+        case 384:
+        case 385:
+        case 386:
+        case 387:
+        case 388:
+        case 389:
+        case 390:
+        case 391:
+        case 392:
+        case 393:
+        case 394:
+        case 395:
+        case 396:
+        case 397:
+        case 398:
+        case 399:
+        case 400:
+        case 401:
+        case 402:
+        case 403:
+        case 404:
+        case 405:
+        case 406:
+        case 407:
+        case 408:
+        case 409:
+        case 410:
+        case 411:
+        case 412:
+        case 413:
+        case 414:
+        case 415:
+        case 416:
+        case 417:
+        case 418:
+        case 419:
+        case 420:
+        case 421:
+        case 422:
+        case 423:
+        case 424:
+        case 425:
+        case 426:
+        case 427:
+        case 428:
+        case 429:
+        case 430:
+        case 431:
+        case 432:
+        case 433:
+        case 434:
+        case 435:
+        case 436:
+        case 437:
+        case 438:
+        case 439:
+        case 440:
+        case 441:
+        case 442:
+        case 443:
+        case 444:
+        case 445:
+        case 446:
+        case 447:
+        case 448:
+        case 449:
+        case 450:
+        case 451:
+        case 452:
+        case 453:
+        case 454:
+        case 455:
+        case 456:
+        case 457:
+        case 458:
+        case 459:
+        case 460:
+        case 461:
+        case 462:
+        case 463:
+        case 464:
+        case 465:
+        case 466:
+        case 467:
+        case 468:
+        case 469:
+        case 470:
+        case 471:
+        case 472:
+        case 473:
+        case 474:
+        case 475:
+        case 476:
+        case 477:
+        case 478:
+        case 479:
+        case 480:
+        case 481:
+        case 482:
+        case 483:
+        case 484:
+        case 485:
+        case 486:
+        case 487:
+        case 488:
+        case 489:
+        case 490:
+        case 491:
+        case 492:
+        case 493:
+        case 494:
+        case 495:
+        case 496:
+        case 497:
+        case 498:
+        case 499:
+        case 500:
+        case 501:
+        case 502:
+        case 503:
+        case 504:
+        case 505:
+        case 506:
+        case 507:
+        case 508:
+        case 509:
+        case 510:
+        case 511:
+        case 512:
+        case 513:
+        case 514:
+        case 515:
+        case 516:
+        case 517:
+        case 518:
+        case 519:
+        case 520:
+        case 521:
+        case 522:
+        case 523:
+        case 524:
+        case 525:
+        case 526:
+        case 527:
+        case 528:
+        case 529:
+        case 530:
+        case 531:
+        case 532:
+        case 533:
+        case 534:
+        case 535:
+        case 536:
+        case 537:
+        case 538:
+        case 539:
+        case 540:
+        case 541:
+        case 542:
+        case 543:
+        case 544:
+        case 545:
+        case 546:
+        case 547:
+        case 548:
+        case 549:
+        case 550:
+        case 551:
+        case 552:
+        case 553:
+        case 554:
+        case 555:
+        case 556:
+        case 557:
+        case 558:
+        case 559:
+        case 560:
+        case 561:
+        case 562:
+        case 563:
+        case 564:
+        case 565:
+        case 566:
+        case 567:
+        case 568:
+        case 569:
+        case 570:
+        case 571:
+        case 572:
+        case 573:
+        case 574:
+        case 575:
+        case 576:
+        case 577:
+        case 578:
+        case 579:
+        case 580:
+        case 581:
+        case 582:
+        case 583:
+        case 584:
+        case 585:
+        case 586:
+        case 587:
+        case 588:
+        case 589:
+        case 590:
+        case 591:
+        case 592:
+        case 593:
+        case 594:
+        case 595:
+        case 596:
+        case 597:
+        case 598:
+        case 599:
+        case 600:
+        case 601:
+        case 602:
+        case 603:
+        case 604:
+        case 605:
+        case 606:
+        case 607:
+        case 608:
+        case 609:
+        case 610:
+        case 611:
+        case 612:
+        case 613:
+        case 614:
+        case 615:
+        case 616:
+        case 617:
+        case 618:
+        case 619:
+        case 620:
+        case 621:
+        case 622:
+        case 623:
+        case 624:
+        case 625:
+        case 626:
+        case 627:
+        case 628:
+        case 629:
+        case 630:
+        case 631:
+        case 632:
+        case 633:
+        case 634:
+        case 635:
+        case 636:
+        case 637:
+        case 638:
+        case 639:
+        case 640:
+        case 641:
+        case 642:
+        case 643:
+        case 644:
+        case 645:
+        case 646:
+        case 647:
+        case 648:
+        case 649:
+        case 650:
+        case 651:
+        case 652:
+        case 653:
+        case 654:
+        case 655:
+        case 656:
+        case 657:
+        case 658:
+        case 659:
+        case 660:
+        case 661:
+        case 662:
+        case 663:
+        case 664:
+        case 665:
+        case 666:
+        case 667:
+        case 668:
+        case 669:
+        case 670:
+        case 671:
+        case 672:
+        case 673:
+        case 674:
+        case 675:
+        case 676:
+        case 677:
+        case 678:
+        case 679:
+        case 680:
+        case 681:
+        case 682:
+        case 683:
+        case 684:
+        case 685:
+        case 686:
+        case 687:
+        case 688:
+        case 689:
+        case 690:
+        case 691:
+        case 692:
+        case 693:
+        case 694:
+        case 695:
+        case 696:
+        case 697:
+        case 698:
+        case 699:
+        case 700:
+        case 701:
+        case 702:
+        case 703:
+        case 704:
+        case 705:
+        case 706:
+        case 707:
+        case 708:
+        case 709:
+        case 710:
+        case 711:
+        case 712:
+        case 713:
+        case 714:
+        case 715:
+        case 716:
+        case 717:
+        case 718:
+        case 719:
+        case 720:
+        case 721:
+        case 722:
+        case 723:
+        case 724:
+        case 725:
+        case 726:
+        case 727:
+        case 728:
+        case 729:
+        case 730:
+        case 731:
+        case 732:
+        case 733:
+        case 734:
+        case 735:
+        case 736:
+        case 737:
+        case 738:
+        case 739:
+        case 740:
+        case 741:
+        case 742:
+        case 743:
+        case 744:
+        case 745:
+        case 746:
+        case 747:
+        case 748:
+        case 749:
+        case 750:
+        case 751:
+        case 752:
+        case 753:
+        case 754:
+        case 755:
+        case 756:
+        case 757:
+        case 758:
+        case 759:
+        case 760:
+        case 761:
+        case 762:
+        case 763:
+        case 764:
+        case 765:
+        case 766:
+        case 767:
+        case 768:
+        case 769:
+        case 770:
+        case 771:
+        case 772:
+        case 773:
+        case 774:
+        case 775:
+        case 776:
+        case 777:
+        case 778:
+        case 779:
+        case 780:
+        case 781:
+        case 782:
+        case 783:
+        case 784:
+        case 785:
+        case 786:
+        case 787:
+        case 788:
+        case 789:
+        case 790:
+        case 791:
+        case 792:
+        case 793:
+        case 794:
+        case 795:
+        case 796:
+        case 797:
+        case 798:
+        case 799:
+        case 800:
+        case 801:
+        case 802:
+        case 803:
+        case 804:
+        case 805:
+        case 806:
+        case 807:
+        case 808:
+        case 809:
+        case 810:
+        case 811:
+        case 812:
+        case 813:
+        case 814:
+        case 815:
+        case 816:
+        case 817:
+        case 818:
+        case 819:
+        case 820:
+        case 821:
+        case 822:
+        case 823:
+        case 824:
+        case 825:
+        case 826:
+        case 827:
+        case 828:
+        case 829:
+        case 830:
+        case 831:
+        case 832:
+        case 833:
+        case 834:
+        case 835:
+        case 836:
+        case 837:
+        case 838:
+        case 839:
+        case 840:
+        case 841:
+        case 842:
+        case 843:
+        case 844:
+        case 845:
+        case 846:
+        case 847:
+        case 848:
+        case 849:
+        case 850:
+        case 851:
+        case 852:
+        case 853:
+        case 854:
+        case 855:
+        case 856:
+        case 857:
+        case 858:
+        case 859:
+        case 860:
+        case 861:
+        case 862:
+        case 863:
+        case 864:
+        case 865:
+        case 866:
+        case 867:
+        case 868:
+        case 869:
+        case 870:
+        case 871:
+        case 872:
+        case 873:
+        case 874:
+        case 875:
+        case 876:
+        case 877:
+        case 878:
+        case 879:
+        case 880:
+        case 881:
+        case 882:
+        case 883:
+        case 884:
+        case 885:
+        case 886:
+        case 887:
+        case 888:
+        case 889:
+        case 890:
+        case 891:
+        case 892:
+        case 893:
+        case 894:
+        case 895:
+        case 896:
+        case 897:
+        case 898:
+        case 899:
+        case 900:
+        case 901:
+        case 902:
+        case 903:
+        case 904:
+        case 905:
+        case 906:
+        case 907:
+        case 908:
+        case 909:
+        case 910:
+        case 911:
+        case 912:
+        case 913:
+        case 914:
+        case 915:
+        case 916:
+        case 917:
+        case 918:
+        case 919:
+        case 920:
+        case 921:
+        case 922:
+        case 923:
+        case 924:
+        case 925:
+        case 926:
+        case 927:
+        case 928:
+        case 929:
+        case 930:
+        case 931:
+        case 932:
+        case 933:
+        case 934:
+        case 935:
+        case 936:
+        case 937:
+        case 938:
+        case 939:
+        case 940:
+        case 941:
+        case 942:
+        case 943:
+        case 944:
+        case 945:
+        case 946:
+        case 947:
+        case 948:
+        case 949:
+        case 950:
+        case 951:
+        case 952:
+        case 953:
+        case 954:
+        case 955:
+        case 956:
+        case 957:
+        case 958:
+        case 959:
+        case 960:
+        case 961:
+        case 962:
+        case 963:
+        case 964:
+        case 965:
+        case 966:
+        case 967:
+        case 968:
+        case 969:
+        case 970:
+        case 971:
+        case 972:
+        case 973:
+        case 974:
+        case 975:
+        case 976:
+        case 977:
+        case 978:
+        case 979:
+        case 980:
+        case 981:
+        case 982:
+        case 983:
+        case 984:
+        case 985:
+        case 986:
+        case 987:
+        case 988:
+        case 989:
+        case 990:
+        case 991:
+        case 992:
+        case 993:
+        case 994:
+        case 995:
+        case 996:
+        case 997:
+        case 998:
+        case 999:
+        default:
             print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
-        case 10: case 20: case 30: case 40:
+        case 10:
+        case 20:
+        case 30:
+        case 40:
             return 2;
-        case 50: case 60: case 70: case 80: case 90: case 100: case 110: case 171: case 172: case 200: case 210:
-        case 220: case 230: case 250: case 260: case 270: case 320: case 1000: case 1001: case 1002: case 1003:
-        case 1004: case 1005: case 1006: case 1007: case 1008: case 1009: case 1010: case 1011: case 1012: case 1013:
+        case 50:
+        case 60:
+        case 70:
+        case 80:
+        case 90:
+        case 100:
+        case 110:
+        case 171:
+        case 172:
+        case 200:
+        case 210:
+        case 220:
+        case 230:
+        case 250:
+        case 260:
+        case 270:
+        case 320:
+        case 1000:
+        case 1001:
+        case 1002:
+        case 1003:
+        case 1004:
+        case 1005:
+        case 1006:
+        case 1007:
+        case 1008:
+        case 1009:
+        case 1010:
+        case 1011:
+        case 1012:
+        case 1013:
         case 1014:
             return 2;
-        case 1015: case 1016: case 1017: case 1018: case 1019: case 1021: case 1022: case 1023: case 1024: case 1025:
+        case 1015:
+        case 1016:
+        case 1017:
+        case 1018:
+        case 1019:
+        case 1021:
+        case 1022:
+        case 1023:
+        case 1024:
+        case 1025:
             return 2;
-        case 1026: case 1027: case 1028: case 1029: case 1030: case 1031: case 1032: case 1033: case 1034: case 1035:
-        case 1036: case 1037: case 1038: case 1039: case 1040: case 1041: case 1042: case 1043: case 1044: case 1045:
-        case 1046: case 1048: case 1049: case 1050: case 1051: case 1053: case 1054: case 1055: case 1056: case 1057:
-        case 1058: case 1059: case 1060: case 1061: case 1062: case 1063: case 1064: case 1065: case 1066: case 1067:
-        case 1068: case 1069: case 1070: case 1074: case 1075: case 1076: case 1077: case 1078: case 1079: case 1081:
-        case 1082: case 1083: case 1084: case 1085: case 1086: case 1087: case 1088: case 1089: case 1090: case 1091:
-        case 1092: case 1093: case 1094: case 1095: case 1096: case 1099: case 1100: case 1101: case 1102: case 1103:
-        case 1104: case 1112: case 1117: case 1118: case 1119: case 1120: case 1121: case 1122: case 1123: case 1124:
-        case 1125: case 1126: case 1127: case 1128: case 1129: case 1130: case 1131: case 1138: case 1139: case 1140:
-        case 1141: case 1142: case 1143: case 1144: case 1145: case 1147: case 1148: case 1149: case 1150: case 1151:
-        case 1152: case 1153: case 1154: case 1155:
+        case 1026:
+        case 1027:
+        case 1028:
+        case 1029:
+        case 1030:
+        case 1031:
+        case 1032:
+        case 1033:
+        case 1034:
+        case 1035:
+        case 1036:
+        case 1037:
+        case 1038:
+        case 1039:
+        case 1040:
+        case 1041:
+        case 1042:
+        case 1043:
+        case 1044:
+        case 1045:
+        case 1046:
+        case 1048:
+        case 1049:
+        case 1050:
+        case 1051:
+        case 1053:
+        case 1054:
+        case 1055:
+        case 1056:
+        case 1057:
+        case 1058:
+        case 1059:
+        case 1060:
+        case 1061:
+        case 1062:
+        case 1063:
+        case 1064:
+        case 1065:
+        case 1066:
+        case 1067:
+        case 1068:
+        case 1069:
+        case 1070:
+        case 1074:
+        case 1075:
+        case 1076:
+        case 1077:
+        case 1078:
+        case 1079:
+        case 1081:
+        case 1082:
+        case 1083:
+        case 1084:
+        case 1085:
+        case 1086:
+        case 1087:
+        case 1088:
+        case 1089:
+        case 1090:
+        case 1091:
+        case 1092:
+        case 1093:
+        case 1094:
+        case 1095:
+        case 1096:
+        case 1099:
+        case 1100:
+        case 1101:
+        case 1102:
+        case 1103:
+        case 1104:
+        case 1112:
+        case 1117:
+        case 1118:
+        case 1119:
+        case 1120:
+        case 1121:
+        case 1122:
+        case 1123:
+        case 1124:
+        case 1125:
+        case 1126:
+        case 1127:
+        case 1128:
+        case 1129:
+        case 1130:
+        case 1131:
+        case 1138:
+        case 1139:
+        case 1140:
+        case 1141:
+        case 1142:
+        case 1143:
+        case 1144:
+        case 1145:
+        case 1147:
+        case 1148:
+        case 1149:
+        case 1150:
+        case 1151:
+        case 1152:
+        case 1153:
+        case 1154:
+        case 1155:
             return 2;
-        case 1: case 2: case 3: case 4: case 5: case 11: case 12: case 13: case 14: case 21: case 22: case 23: case 24:
-        case 25: case 31: case 32: case 33: case 34: case 41: case 42: case 43: case 44: case 51: case 52: case 53:
-        case 54: case 61: case 62: case 63: case 64: case 71: case 72: case 73: case 74: case 81: case 82: case 83:
-        case 84: case 91: case 92: case 93: case 94: case 101: case 102: case 103: case 104: case 111: case 112:
-        case 113: case 114: case 120: case 121: case 122: case 123: case 124: case 125: case 130: case 131: case 132:
-        case 133: case 134: case 135: case 140: case 141: case 142: case 143: case 144: case 150: case 151: case 152:
-        case 153: case 154: case 155: case 160: case 161: case 162: case 163: case 164: case 170: case 173: case 174:
-        case 180: case 181: case 182: case 183: case 184: case 190: case 191: case 192: case 193: case 194: case 201:
-        case 202: case 203: case 204: case 211: case 212: case 213: case 214: case 221: case 222: case 223: case 224:
-        case 231: case 232: case 233: case 234: case 240: case 243: case 244: case 253: case 254: case 263: case 264:
-        case 273: case 274: case 280: case 283: case 284: case 290: case 293: case 294: case 300: case 310: case 311:
-        case 312: case 313: case 314: case 323: case 324: case 350: case 353: case 354: case 370: case 373: case 374:
-        case 1071: case 1106:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 31:
+        case 32:
+        case 33:
+        case 34:
+        case 41:
+        case 42:
+        case 43:
+        case 44:
+        case 51:
+        case 52:
+        case 53:
+        case 54:
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 71:
+        case 72:
+        case 73:
+        case 74:
+        case 81:
+        case 82:
+        case 83:
+        case 84:
+        case 91:
+        case 92:
+        case 93:
+        case 94:
+        case 101:
+        case 102:
+        case 103:
+        case 104:
+        case 111:
+        case 112:
+        case 113:
+        case 114:
+        case 120:
+        case 121:
+        case 122:
+        case 123:
+        case 124:
+        case 125:
+        case 130:
+        case 131:
+        case 132:
+        case 133:
+        case 134:
+        case 135:
+        case 140:
+        case 141:
+        case 142:
+        case 143:
+        case 144:
+        case 150:
+        case 151:
+        case 152:
+        case 153:
+        case 154:
+        case 155:
+        case 160:
+        case 161:
+        case 162:
+        case 163:
+        case 164:
+        case 170:
+        case 173:
+        case 174:
+        case 180:
+        case 181:
+        case 182:
+        case 183:
+        case 184:
+        case 190:
+        case 191:
+        case 192:
+        case 193:
+        case 194:
+        case 201:
+        case 202:
+        case 203:
+        case 204:
+        case 211:
+        case 212:
+        case 213:
+        case 214:
+        case 221:
+        case 222:
+        case 223:
+        case 224:
+        case 231:
+        case 232:
+        case 233:
+        case 234:
+        case 240:
+        case 243:
+        case 244:
+        case 253:
+        case 254:
+        case 263:
+        case 264:
+        case 273:
+        case 274:
+        case 280:
+        case 283:
+        case 284:
+        case 290:
+        case 293:
+        case 294:
+        case 300:
+        case 310:
+        case 311:
+        case 312:
+        case 313:
+        case 314:
+        case 323:
+        case 324:
+        case 350:
+        case 353:
+        case 354:
+        case 370:
+        case 373:
+        case 374:
+        case 1071:
+        case 1106:
             return 3;
-        case 1047: case 1080: case 1113: case 1114: case 1115: case 1116:
+        case 1047:
+        case 1080:
+        case 1113:
+        case 1114:
+        case 1115:
+        case 1116:
             return 1;
-        case 1052: case 1097: case 1098: case 1105: case 1146:
+        case 1052:
+        case 1097:
+        case 1098:
+        case 1105:
+        case 1146:
             return 4;
-        case 0: case 330: case 333: case 334: case 340: case 343: case 344: case 360: case 363: case 364: case 1020:
-        case 1072: case 1073: case 1107: case 1108: case 1109: case 1110: case 1111: case 1132: case 1133: case 1134:
-        case 1135: case 1136: case 1137:
+        case 0:
+        case 330:
+        case 333:
+        case 334:
+        case 340:
+        case 343:
+        case 344:
+        case 360:
+        case 363:
+        case 364:
+        case 1020:
+        case 1072:
+        case 1073:
+        case 1107:
+        case 1108:
+        case 1109:
+        case 1110:
+        case 1111:
+        case 1132:
+        case 1133:
+        case 1134:
+        case 1135:
+        case 1136:
+        case 1137:
             return 0;
         }
     }
     if (game_settings->language == 3 && short_form == 3) {
         arguments = name_id;
         switch ((s32)arguments) {
-        case 6: case 7: case 8: case 9: case 15: case 16: case 17: case 18: case 19: case 26: case 27: case 28:
-        case 29: case 35: case 36: case 37: case 38: case 39: case 45: case 46: case 47: case 48: case 49: case 55:
-        case 56: case 57: case 58: case 59: case 65: case 66: case 67: case 68: case 69: case 75: case 76: case 77:
-        case 78: case 79: case 85: case 86: case 87: case 88: case 89: case 95: case 96: case 97: case 98: case 99:
-        case 105: case 106: case 107: case 108: case 109: case 115: case 116: case 117: case 118: case 119: case 126:
-        case 127: case 128: case 129: case 136: case 137: case 138: case 139: case 145: case 146: case 147: case 148:
-        case 149: case 156: case 157: case 158: case 159: case 165: case 166: case 167: case 168: case 169: case 175:
-        case 176: case 177: case 178: case 179: case 185: case 186: case 187: case 188: case 189: case 195: case 196:
-        case 197: case 198: case 199: case 205: case 206: case 207: case 208: case 209: case 215: case 216: case 217:
-        case 218: case 219: case 225: case 226: case 227: case 228: case 229: case 235: case 236: case 237: case 238:
-        case 239: case 241: case 242: case 245: case 246: case 247: case 248: case 249: case 251: case 252: case 255:
-        case 256: case 257: case 258: case 259: case 261: case 262: case 265: case 266: case 267: case 268: case 269:
-        case 271: case 272: case 275: case 276: case 277: case 278: case 279: case 281: case 282: case 285: case 286:
-        case 287: case 288: case 289: case 291: case 292: case 295: case 296: case 297: case 298: case 299: case 301:
-        case 302: case 303: case 304: case 305: case 306: case 307: case 308: case 309: case 315: case 316: case 317:
-        case 318: case 319: case 321: case 322: case 325: case 326: case 327: case 328: case 329: case 331: case 332:
-        case 335: case 336: case 337: case 338: case 339: case 341: case 342: case 345: case 346: case 347: case 348:
-        case 349: case 351: case 352: case 355: case 356: case 357: case 358: case 359: case 361: case 362: case 365:
-        case 366: case 367: case 368: case 369: case 371: case 372: case 375: case 376: case 377: case 378: case 379:
-        case 380: case 381: case 382: case 383: case 384: case 385: case 386: case 387: case 388: case 389: case 390:
-        case 391: case 392: case 393: case 394: case 395: case 396: case 397: case 398: case 399: case 400: case 401:
-        case 402: case 403: case 404: case 405: case 406: case 407: case 408: case 409: case 410: case 411: case 412:
-        case 413: case 414: case 415: case 416: case 417: case 418: case 419: case 420: case 421: case 422: case 423:
-        case 424: case 425: case 426: case 427: case 428: case 429: case 430: case 431: case 432: case 433: case 434:
-        case 435: case 436: case 437: case 438: case 439: case 440: case 441: case 442: case 443: case 444: case 445:
-        case 446: case 447: case 448: case 449: case 450: case 451: case 452: case 453: case 454: case 455: case 456:
-        case 457: case 458: case 459: case 460: case 461: case 462: case 463: case 464: case 465: case 466: case 467:
-        case 468: case 469: case 470: case 471: case 472: case 473: case 474: case 475: case 476: case 477: case 478:
-        case 479: case 480: case 481: case 482: case 483: case 484: case 485: case 486: case 487: case 488: case 489:
-        case 490: case 491: case 492: case 493: case 494: case 495: case 496: case 497: case 498: case 499: case 500:
-        case 501: case 502: case 503: case 504: case 505: case 506: case 507: case 508: case 509: case 510: case 511:
-        case 512: case 513: case 514: case 515: case 516: case 517: case 518: case 519: case 520: case 521: case 522:
-        case 523: case 524: case 525: case 526: case 527: case 528: case 529: case 530: case 531: case 532: case 533:
-        case 534: case 535: case 536: case 537: case 538: case 539: case 540: case 541: case 542: case 543: case 544:
-        case 545: case 546: case 547: case 548: case 549: case 550: case 551: case 552: case 553: case 554: case 555:
-        case 556: case 557: case 558: case 559: case 560: case 561: case 562: case 563: case 564: case 565: case 566:
-        case 567: case 568: case 569: case 570: case 571: case 572: case 573: case 574: case 575: case 576: case 577:
-        case 578: case 579: case 580: case 581: case 582: case 583: case 584: case 585: case 586: case 587: case 588:
-        case 589: case 590: case 591: case 592: case 593: case 594: case 595: case 596: case 597: case 598: case 599:
-        case 600: case 601: case 602: case 603: case 604: case 605: case 606: case 607: case 608: case 609: case 610:
-        case 611: case 612: case 613: case 614: case 615: case 616: case 617: case 618: case 619: case 620: case 621:
-        case 622: case 623: case 624: case 625: case 626: case 627: case 628: case 629: case 630: case 631: case 632:
-        case 633: case 634: case 635: case 636: case 637: case 638: case 639: case 640: case 641: case 642: case 643:
-        case 644: case 645: case 646: case 647: case 648: case 649: case 650: case 651: case 652: case 653: case 654:
-        case 655: case 656: case 657: case 658: case 659: case 660: case 661: case 662: case 663: case 664: case 665:
-        case 666: case 667: case 668: case 669: case 670: case 671: case 672: case 673: case 674: case 675: case 676:
-        case 677: case 678: case 679: case 680: case 681: case 682: case 683: case 684: case 685: case 686: case 687:
-        case 688: case 689: case 690: case 691: case 692: case 693: case 694: case 695: case 696: case 697: case 698:
-        case 699: case 700: case 701: case 702: case 703: case 704: case 705: case 706: case 707: case 708: case 709:
-        case 710: case 711: case 712: case 713: case 714: case 715: case 716: case 717: case 718: case 719: case 720:
-        case 721: case 722: case 723: case 724: case 725: case 726: case 727: case 728: case 729: case 730: case 731:
-        case 732: case 733: case 734: case 735: case 736: case 737: case 738: case 739: case 740: case 741: case 742:
-        case 743: case 744: case 745: case 746: case 747: case 748: case 749: case 750: case 751: case 752: case 753:
-        case 754: case 755: case 756: case 757: case 758: case 759: case 760: case 761: case 762: case 763: case 764:
-        case 765: case 766: case 767: case 768: case 769: case 770: case 771: case 772: case 773: case 774: case 775:
-        case 776: case 777: case 778: case 779: case 780: case 781: case 782: case 783: case 784: case 785: case 786:
-        case 787: case 788: case 789: case 790: case 791: case 792: case 793: case 794: case 795: case 796: case 797:
-        case 798: case 799: case 800: case 801: case 802: case 803: case 804: case 805: case 806: case 807: case 808:
-        case 809: case 810: case 811: case 812: case 813: case 814: case 815: case 816: case 817: case 818: case 819:
-        case 820: case 821: case 822: case 823: case 824: case 825: case 826: case 827: case 828: case 829: case 830:
-        case 831: case 832: case 833: case 834: case 835: case 836: case 837: case 838: case 839: case 840: case 841:
-        case 842: case 843: case 844: case 845: case 846: case 847: case 848: case 849: case 850: case 851: case 852:
-        case 853: case 854: case 855: case 856: case 857: case 858: case 859: case 860: case 861: case 862: case 863:
-        case 864: case 865: case 866: case 867: case 868: case 869: case 870: case 871: case 872: case 873: case 874:
-        case 875: case 876: case 877: case 878: case 879: case 880: case 881: case 882: case 883: case 884: case 885:
-        case 886: case 887: case 888: case 889: case 890: case 891: case 892: case 893: case 894: case 895: case 896:
-        case 897: case 898: case 899: case 900: case 901: case 902: case 903: case 904: case 905: case 906: case 907:
-        case 908: case 909: case 910: case 911: case 912: case 913: case 914: case 915: case 916: case 917: case 918:
-        case 919: case 920: case 921: case 922: case 923: case 924: case 925: case 926: case 927: case 928: case 929:
-        case 930: case 931: case 932: case 933: case 934: case 935: case 936: case 937: case 938: case 939: case 940:
-        case 941: case 942: case 943: case 944: case 945: case 946: case 947: case 948: case 949: case 950: case 951:
-        case 952: case 953: case 954: case 955: case 956: case 957: case 958: case 959: case 960: case 961: case 962:
-        case 963: case 964: case 965: case 966: case 967: case 968: case 969: case 970: case 971: case 972: case 973:
-        case 974: case 975: case 976: case 977: case 978: case 979: case 980: case 981: case 982: case 983: case 984:
-        case 985: case 986: case 987: case 988: case 989: case 990: case 991: case 992: case 993: case 994: case 995:
-        case 996: case 997: case 998: case 999: case 1052: default:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 35:
+        case 36:
+        case 37:
+        case 38:
+        case 39:
+        case 45:
+        case 46:
+        case 47:
+        case 48:
+        case 49:
+        case 55:
+        case 56:
+        case 57:
+        case 58:
+        case 59:
+        case 65:
+        case 66:
+        case 67:
+        case 68:
+        case 69:
+        case 75:
+        case 76:
+        case 77:
+        case 78:
+        case 79:
+        case 85:
+        case 86:
+        case 87:
+        case 88:
+        case 89:
+        case 95:
+        case 96:
+        case 97:
+        case 98:
+        case 99:
+        case 105:
+        case 106:
+        case 107:
+        case 108:
+        case 109:
+        case 115:
+        case 116:
+        case 117:
+        case 118:
+        case 119:
+        case 126:
+        case 127:
+        case 128:
+        case 129:
+        case 136:
+        case 137:
+        case 138:
+        case 139:
+        case 145:
+        case 146:
+        case 147:
+        case 148:
+        case 149:
+        case 156:
+        case 157:
+        case 158:
+        case 159:
+        case 165:
+        case 166:
+        case 167:
+        case 168:
+        case 169:
+        case 175:
+        case 176:
+        case 177:
+        case 178:
+        case 179:
+        case 185:
+        case 186:
+        case 187:
+        case 188:
+        case 189:
+        case 195:
+        case 196:
+        case 197:
+        case 198:
+        case 199:
+        case 205:
+        case 206:
+        case 207:
+        case 208:
+        case 209:
+        case 215:
+        case 216:
+        case 217:
+        case 218:
+        case 219:
+        case 225:
+        case 226:
+        case 227:
+        case 228:
+        case 229:
+        case 235:
+        case 236:
+        case 237:
+        case 238:
+        case 239:
+        case 241:
+        case 242:
+        case 245:
+        case 246:
+        case 247:
+        case 248:
+        case 249:
+        case 251:
+        case 252:
+        case 255:
+        case 256:
+        case 257:
+        case 258:
+        case 259:
+        case 261:
+        case 262:
+        case 265:
+        case 266:
+        case 267:
+        case 268:
+        case 269:
+        case 271:
+        case 272:
+        case 275:
+        case 276:
+        case 277:
+        case 278:
+        case 279:
+        case 281:
+        case 282:
+        case 285:
+        case 286:
+        case 287:
+        case 288:
+        case 289:
+        case 291:
+        case 292:
+        case 295:
+        case 296:
+        case 297:
+        case 298:
+        case 299:
+        case 301:
+        case 302:
+        case 303:
+        case 304:
+        case 305:
+        case 306:
+        case 307:
+        case 308:
+        case 309:
+        case 315:
+        case 316:
+        case 317:
+        case 318:
+        case 319:
+        case 321:
+        case 322:
+        case 325:
+        case 326:
+        case 327:
+        case 328:
+        case 329:
+        case 331:
+        case 332:
+        case 335:
+        case 336:
+        case 337:
+        case 338:
+        case 339:
+        case 341:
+        case 342:
+        case 345:
+        case 346:
+        case 347:
+        case 348:
+        case 349:
+        case 351:
+        case 352:
+        case 355:
+        case 356:
+        case 357:
+        case 358:
+        case 359:
+        case 361:
+        case 362:
+        case 365:
+        case 366:
+        case 367:
+        case 368:
+        case 369:
+        case 371:
+        case 372:
+        case 375:
+        case 376:
+        case 377:
+        case 378:
+        case 379:
+        case 380:
+        case 381:
+        case 382:
+        case 383:
+        case 384:
+        case 385:
+        case 386:
+        case 387:
+        case 388:
+        case 389:
+        case 390:
+        case 391:
+        case 392:
+        case 393:
+        case 394:
+        case 395:
+        case 396:
+        case 397:
+        case 398:
+        case 399:
+        case 400:
+        case 401:
+        case 402:
+        case 403:
+        case 404:
+        case 405:
+        case 406:
+        case 407:
+        case 408:
+        case 409:
+        case 410:
+        case 411:
+        case 412:
+        case 413:
+        case 414:
+        case 415:
+        case 416:
+        case 417:
+        case 418:
+        case 419:
+        case 420:
+        case 421:
+        case 422:
+        case 423:
+        case 424:
+        case 425:
+        case 426:
+        case 427:
+        case 428:
+        case 429:
+        case 430:
+        case 431:
+        case 432:
+        case 433:
+        case 434:
+        case 435:
+        case 436:
+        case 437:
+        case 438:
+        case 439:
+        case 440:
+        case 441:
+        case 442:
+        case 443:
+        case 444:
+        case 445:
+        case 446:
+        case 447:
+        case 448:
+        case 449:
+        case 450:
+        case 451:
+        case 452:
+        case 453:
+        case 454:
+        case 455:
+        case 456:
+        case 457:
+        case 458:
+        case 459:
+        case 460:
+        case 461:
+        case 462:
+        case 463:
+        case 464:
+        case 465:
+        case 466:
+        case 467:
+        case 468:
+        case 469:
+        case 470:
+        case 471:
+        case 472:
+        case 473:
+        case 474:
+        case 475:
+        case 476:
+        case 477:
+        case 478:
+        case 479:
+        case 480:
+        case 481:
+        case 482:
+        case 483:
+        case 484:
+        case 485:
+        case 486:
+        case 487:
+        case 488:
+        case 489:
+        case 490:
+        case 491:
+        case 492:
+        case 493:
+        case 494:
+        case 495:
+        case 496:
+        case 497:
+        case 498:
+        case 499:
+        case 500:
+        case 501:
+        case 502:
+        case 503:
+        case 504:
+        case 505:
+        case 506:
+        case 507:
+        case 508:
+        case 509:
+        case 510:
+        case 511:
+        case 512:
+        case 513:
+        case 514:
+        case 515:
+        case 516:
+        case 517:
+        case 518:
+        case 519:
+        case 520:
+        case 521:
+        case 522:
+        case 523:
+        case 524:
+        case 525:
+        case 526:
+        case 527:
+        case 528:
+        case 529:
+        case 530:
+        case 531:
+        case 532:
+        case 533:
+        case 534:
+        case 535:
+        case 536:
+        case 537:
+        case 538:
+        case 539:
+        case 540:
+        case 541:
+        case 542:
+        case 543:
+        case 544:
+        case 545:
+        case 546:
+        case 547:
+        case 548:
+        case 549:
+        case 550:
+        case 551:
+        case 552:
+        case 553:
+        case 554:
+        case 555:
+        case 556:
+        case 557:
+        case 558:
+        case 559:
+        case 560:
+        case 561:
+        case 562:
+        case 563:
+        case 564:
+        case 565:
+        case 566:
+        case 567:
+        case 568:
+        case 569:
+        case 570:
+        case 571:
+        case 572:
+        case 573:
+        case 574:
+        case 575:
+        case 576:
+        case 577:
+        case 578:
+        case 579:
+        case 580:
+        case 581:
+        case 582:
+        case 583:
+        case 584:
+        case 585:
+        case 586:
+        case 587:
+        case 588:
+        case 589:
+        case 590:
+        case 591:
+        case 592:
+        case 593:
+        case 594:
+        case 595:
+        case 596:
+        case 597:
+        case 598:
+        case 599:
+        case 600:
+        case 601:
+        case 602:
+        case 603:
+        case 604:
+        case 605:
+        case 606:
+        case 607:
+        case 608:
+        case 609:
+        case 610:
+        case 611:
+        case 612:
+        case 613:
+        case 614:
+        case 615:
+        case 616:
+        case 617:
+        case 618:
+        case 619:
+        case 620:
+        case 621:
+        case 622:
+        case 623:
+        case 624:
+        case 625:
+        case 626:
+        case 627:
+        case 628:
+        case 629:
+        case 630:
+        case 631:
+        case 632:
+        case 633:
+        case 634:
+        case 635:
+        case 636:
+        case 637:
+        case 638:
+        case 639:
+        case 640:
+        case 641:
+        case 642:
+        case 643:
+        case 644:
+        case 645:
+        case 646:
+        case 647:
+        case 648:
+        case 649:
+        case 650:
+        case 651:
+        case 652:
+        case 653:
+        case 654:
+        case 655:
+        case 656:
+        case 657:
+        case 658:
+        case 659:
+        case 660:
+        case 661:
+        case 662:
+        case 663:
+        case 664:
+        case 665:
+        case 666:
+        case 667:
+        case 668:
+        case 669:
+        case 670:
+        case 671:
+        case 672:
+        case 673:
+        case 674:
+        case 675:
+        case 676:
+        case 677:
+        case 678:
+        case 679:
+        case 680:
+        case 681:
+        case 682:
+        case 683:
+        case 684:
+        case 685:
+        case 686:
+        case 687:
+        case 688:
+        case 689:
+        case 690:
+        case 691:
+        case 692:
+        case 693:
+        case 694:
+        case 695:
+        case 696:
+        case 697:
+        case 698:
+        case 699:
+        case 700:
+        case 701:
+        case 702:
+        case 703:
+        case 704:
+        case 705:
+        case 706:
+        case 707:
+        case 708:
+        case 709:
+        case 710:
+        case 711:
+        case 712:
+        case 713:
+        case 714:
+        case 715:
+        case 716:
+        case 717:
+        case 718:
+        case 719:
+        case 720:
+        case 721:
+        case 722:
+        case 723:
+        case 724:
+        case 725:
+        case 726:
+        case 727:
+        case 728:
+        case 729:
+        case 730:
+        case 731:
+        case 732:
+        case 733:
+        case 734:
+        case 735:
+        case 736:
+        case 737:
+        case 738:
+        case 739:
+        case 740:
+        case 741:
+        case 742:
+        case 743:
+        case 744:
+        case 745:
+        case 746:
+        case 747:
+        case 748:
+        case 749:
+        case 750:
+        case 751:
+        case 752:
+        case 753:
+        case 754:
+        case 755:
+        case 756:
+        case 757:
+        case 758:
+        case 759:
+        case 760:
+        case 761:
+        case 762:
+        case 763:
+        case 764:
+        case 765:
+        case 766:
+        case 767:
+        case 768:
+        case 769:
+        case 770:
+        case 771:
+        case 772:
+        case 773:
+        case 774:
+        case 775:
+        case 776:
+        case 777:
+        case 778:
+        case 779:
+        case 780:
+        case 781:
+        case 782:
+        case 783:
+        case 784:
+        case 785:
+        case 786:
+        case 787:
+        case 788:
+        case 789:
+        case 790:
+        case 791:
+        case 792:
+        case 793:
+        case 794:
+        case 795:
+        case 796:
+        case 797:
+        case 798:
+        case 799:
+        case 800:
+        case 801:
+        case 802:
+        case 803:
+        case 804:
+        case 805:
+        case 806:
+        case 807:
+        case 808:
+        case 809:
+        case 810:
+        case 811:
+        case 812:
+        case 813:
+        case 814:
+        case 815:
+        case 816:
+        case 817:
+        case 818:
+        case 819:
+        case 820:
+        case 821:
+        case 822:
+        case 823:
+        case 824:
+        case 825:
+        case 826:
+        case 827:
+        case 828:
+        case 829:
+        case 830:
+        case 831:
+        case 832:
+        case 833:
+        case 834:
+        case 835:
+        case 836:
+        case 837:
+        case 838:
+        case 839:
+        case 840:
+        case 841:
+        case 842:
+        case 843:
+        case 844:
+        case 845:
+        case 846:
+        case 847:
+        case 848:
+        case 849:
+        case 850:
+        case 851:
+        case 852:
+        case 853:
+        case 854:
+        case 855:
+        case 856:
+        case 857:
+        case 858:
+        case 859:
+        case 860:
+        case 861:
+        case 862:
+        case 863:
+        case 864:
+        case 865:
+        case 866:
+        case 867:
+        case 868:
+        case 869:
+        case 870:
+        case 871:
+        case 872:
+        case 873:
+        case 874:
+        case 875:
+        case 876:
+        case 877:
+        case 878:
+        case 879:
+        case 880:
+        case 881:
+        case 882:
+        case 883:
+        case 884:
+        case 885:
+        case 886:
+        case 887:
+        case 888:
+        case 889:
+        case 890:
+        case 891:
+        case 892:
+        case 893:
+        case 894:
+        case 895:
+        case 896:
+        case 897:
+        case 898:
+        case 899:
+        case 900:
+        case 901:
+        case 902:
+        case 903:
+        case 904:
+        case 905:
+        case 906:
+        case 907:
+        case 908:
+        case 909:
+        case 910:
+        case 911:
+        case 912:
+        case 913:
+        case 914:
+        case 915:
+        case 916:
+        case 917:
+        case 918:
+        case 919:
+        case 920:
+        case 921:
+        case 922:
+        case 923:
+        case 924:
+        case 925:
+        case 926:
+        case 927:
+        case 928:
+        case 929:
+        case 930:
+        case 931:
+        case 932:
+        case 933:
+        case 934:
+        case 935:
+        case 936:
+        case 937:
+        case 938:
+        case 939:
+        case 940:
+        case 941:
+        case 942:
+        case 943:
+        case 944:
+        case 945:
+        case 946:
+        case 947:
+        case 948:
+        case 949:
+        case 950:
+        case 951:
+        case 952:
+        case 953:
+        case 954:
+        case 955:
+        case 956:
+        case 957:
+        case 958:
+        case 959:
+        case 960:
+        case 961:
+        case 962:
+        case 963:
+        case 964:
+        case 965:
+        case 966:
+        case 967:
+        case 968:
+        case 969:
+        case 970:
+        case 971:
+        case 972:
+        case 973:
+        case 974:
+        case 975:
+        case 976:
+        case 977:
+        case 978:
+        case 979:
+        case 980:
+        case 981:
+        case 982:
+        case 983:
+        case 984:
+        case 985:
+        case 986:
+        case 987:
+        case 988:
+        case 989:
+        case 990:
+        case 991:
+        case 992:
+        case 993:
+        case 994:
+        case 995:
+        case 996:
+        case 997:
+        case 998:
+        case 999:
+        case 1052:
+        default:
             print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
-        case 10: case 20: case 30: case 40: case 50: case 60: case 70: case 80: case 90: case 100: case 110: case 171:
-        case 172: case 200: case 210: case 230: case 250: case 260: case 270: case 1000: case 1001: case 1002:
-        case 1003: case 1004: case 1005: case 1006: case 1007: case 1008: case 1009: case 1010: case 1011: case 1012:
-        case 1013: case 1014: case 1015: case 1016: case 1017: case 1018: case 1019: case 1021: case 1022: case 1023:
-        case 1024: case 1025: case 1026:
+        case 10:
+        case 20:
+        case 30:
+        case 40:
+        case 50:
+        case 60:
+        case 70:
+        case 80:
+        case 90:
+        case 100:
+        case 110:
+        case 171:
+        case 172:
+        case 200:
+        case 210:
+        case 230:
+        case 250:
+        case 260:
+        case 270:
+        case 1000:
+        case 1001:
+        case 1002:
+        case 1003:
+        case 1004:
+        case 1005:
+        case 1006:
+        case 1007:
+        case 1008:
+        case 1009:
+        case 1010:
+        case 1011:
+        case 1012:
+        case 1013:
+        case 1014:
+        case 1015:
+        case 1016:
+        case 1017:
+        case 1018:
+        case 1019:
+        case 1021:
+        case 1022:
+        case 1023:
+        case 1024:
+        case 1025:
+        case 1026:
             return 2;
-        case 1027: case 1028: case 1029: case 1030: case 1031: case 1032: case 1033: case 1034: case 1035: case 1036:
-        case 1037: case 1038: case 1039: case 1040: case 1041: case 1042: case 1043: case 1044: case 1048: case 1049:
-        case 1050: case 1051: case 1053: case 1054: case 1055: case 1056: case 1057: case 1058: case 1059: case 1060:
-        case 1061: case 1062: case 1063: case 1064: case 1065: case 1066: case 1067: case 1068: case 1069: case 1070:
-        case 1074: case 1075: case 1076: case 1077: case 1078: case 1079: case 1081: case 1082: case 1083: case 1084:
-        case 1085: case 1086: case 1087: case 1088: case 1089: case 1090: case 1091: case 1092: case 1093: case 1094:
-        case 1095: case 1096: case 1099: case 1100: case 1101: case 1102: case 1103: case 1104: case 1112: case 1117:
-        case 1118: case 1119: case 1120: case 1121: case 1122: case 1123: case 1124: case 1125: case 1126: case 1127:
-        case 1128: case 1129: case 1130: case 1131: case 1133: case 1134: case 1135: case 1136: case 1137: case 1138:
-        case 1139: case 1140: case 1141: case 1142: case 1143: case 1144: case 1145: case 1147: case 1148: case 1149:
-        case 1150: case 1151:
+        case 1027:
+        case 1028:
+        case 1029:
+        case 1030:
+        case 1031:
+        case 1032:
+        case 1033:
+        case 1034:
+        case 1035:
+        case 1036:
+        case 1037:
+        case 1038:
+        case 1039:
+        case 1040:
+        case 1041:
+        case 1042:
+        case 1043:
+        case 1044:
+        case 1048:
+        case 1049:
+        case 1050:
+        case 1051:
+        case 1053:
+        case 1054:
+        case 1055:
+        case 1056:
+        case 1057:
+        case 1058:
+        case 1059:
+        case 1060:
+        case 1061:
+        case 1062:
+        case 1063:
+        case 1064:
+        case 1065:
+        case 1066:
+        case 1067:
+        case 1068:
+        case 1069:
+        case 1070:
+        case 1074:
+        case 1075:
+        case 1076:
+        case 1077:
+        case 1078:
+        case 1079:
+        case 1081:
+        case 1082:
+        case 1083:
+        case 1084:
+        case 1085:
+        case 1086:
+        case 1087:
+        case 1088:
+        case 1089:
+        case 1090:
+        case 1091:
+        case 1092:
+        case 1093:
+        case 1094:
+        case 1095:
+        case 1096:
+        case 1099:
+        case 1100:
+        case 1101:
+        case 1102:
+        case 1103:
+        case 1104:
+        case 1112:
+        case 1117:
+        case 1118:
+        case 1119:
+        case 1120:
+        case 1121:
+        case 1122:
+        case 1123:
+        case 1124:
+        case 1125:
+        case 1126:
+        case 1127:
+        case 1128:
+        case 1129:
+        case 1130:
+        case 1131:
+        case 1133:
+        case 1134:
+        case 1135:
+        case 1136:
+        case 1137:
+        case 1138:
+        case 1139:
+        case 1140:
+        case 1141:
+        case 1142:
+        case 1143:
+        case 1144:
+        case 1145:
+        case 1147:
+        case 1148:
+        case 1149:
+        case 1150:
+        case 1151:
             return 2;
-        case 1152: case 1153: case 1154: case 1155:
+        case 1152:
+        case 1153:
+        case 1154:
+        case 1155:
             return 2;
-        case 1: case 2: case 5: case 174: case 180: case 221: case 222: case 223: case 224: case 231: case 232:
-        case 233: case 234: case 240: case 243: case 244: case 263: case 264: case 280: case 290: case 300: case 1071:
+        case 1:
+        case 2:
+        case 5:
+        case 174:
+        case 180:
+        case 221:
+        case 222:
+        case 223:
+        case 224:
+        case 231:
+        case 232:
+        case 233:
+        case 234:
+        case 240:
+        case 243:
+        case 244:
+        case 263:
+        case 264:
+        case 280:
+        case 290:
+        case 300:
+        case 1071:
         case 1106:
             return 3;
-        case 1047: case 1080: case 1113: case 1114: case 1115: case 1116:
+        case 1047:
+        case 1080:
+        case 1113:
+        case 1114:
+        case 1115:
+        case 1116:
             return 1;
-        case 3: case 4: case 11: case 12: case 13: case 14: case 21: case 22: case 23: case 24: case 25: case 31:
-        case 32: case 33: case 34: case 41: case 42: case 43: case 44: case 51: case 52: case 53: case 54: case 61:
-        case 62: case 63: case 64: case 71: case 72: case 73: case 74: case 81: case 82: case 83: case 84: case 91:
-        case 92: case 93: case 94: case 101: case 102: case 103: case 104: case 111: case 112: case 113: case 114:
-        case 120: case 121: case 122: case 123: case 124: case 125: case 130: case 131: case 132: case 133: case 134:
-        case 135: case 140: case 141: case 142: case 143: case 144: case 150: case 151: case 152: case 153: case 154:
-        case 155: case 160: case 161: case 162: case 163: case 164: case 170: case 173: case 181: case 182: case 183:
-        case 184: case 190: case 191: case 192: case 193: case 194: case 201: case 202: case 203: case 204: case 211:
-        case 212: case 213: case 214: case 220: case 253: case 254: case 273: case 274: case 283: case 284: case 293:
-        case 294: case 310: case 311: case 312: case 313: case 314: case 320: case 323: case 324: case 350: case 353:
-        case 354: case 370: case 373: case 374: case 1045: case 1046: case 1097: case 1098: case 1105: case 1146:
+        case 3:
+        case 4:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 31:
+        case 32:
+        case 33:
+        case 34:
+        case 41:
+        case 42:
+        case 43:
+        case 44:
+        case 51:
+        case 52:
+        case 53:
+        case 54:
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 71:
+        case 72:
+        case 73:
+        case 74:
+        case 81:
+        case 82:
+        case 83:
+        case 84:
+        case 91:
+        case 92:
+        case 93:
+        case 94:
+        case 101:
+        case 102:
+        case 103:
+        case 104:
+        case 111:
+        case 112:
+        case 113:
+        case 114:
+        case 120:
+        case 121:
+        case 122:
+        case 123:
+        case 124:
+        case 125:
+        case 130:
+        case 131:
+        case 132:
+        case 133:
+        case 134:
+        case 135:
+        case 140:
+        case 141:
+        case 142:
+        case 143:
+        case 144:
+        case 150:
+        case 151:
+        case 152:
+        case 153:
+        case 154:
+        case 155:
+        case 160:
+        case 161:
+        case 162:
+        case 163:
+        case 164:
+        case 170:
+        case 173:
+        case 181:
+        case 182:
+        case 183:
+        case 184:
+        case 190:
+        case 191:
+        case 192:
+        case 193:
+        case 194:
+        case 201:
+        case 202:
+        case 203:
+        case 204:
+        case 211:
+        case 212:
+        case 213:
+        case 214:
+        case 220:
+        case 253:
+        case 254:
+        case 273:
+        case 274:
+        case 283:
+        case 284:
+        case 293:
+        case 294:
+        case 310:
+        case 311:
+        case 312:
+        case 313:
+        case 314:
+        case 320:
+        case 323:
+        case 324:
+        case 350:
+        case 353:
+        case 354:
+        case 370:
+        case 373:
+        case 374:
+        case 1045:
+        case 1046:
+        case 1097:
+        case 1098:
+        case 1105:
+        case 1146:
             return 4;
-        case 0: case 330: case 333: case 334: case 340: case 343: case 344: case 360: case 363: case 364: case 1020:
-        case 1072: case 1073: case 1107: case 1108: case 1109: case 1110: case 1111: case 1132:
+        case 0:
+        case 330:
+        case 333:
+        case 334:
+        case 340:
+        case 343:
+        case 344:
+        case 360:
+        case 363:
+        case 364:
+        case 1020:
+        case 1072:
+        case 1073:
+        case 1107:
+        case 1108:
+        case 1109:
+        case 1110:
+        case 1111:
+        case 1132:
             return 0;
         }
     }
@@ -5891,7 +7880,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 2:
                 return 5;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 100) {
             arguments = name_id;
@@ -5924,7 +7914,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 44:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 160) {
             arguments = name_id;
@@ -5967,7 +7958,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 54:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1000) {
             arguments = name_id;
@@ -6059,41 +8051,85 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 204:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1020) {
             arguments = name_id;
             value_67 = arguments - 1000;
             switch ((s32)value_67) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
             value_66 = arguments - 1020;
             switch ((s32)value_66) {
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 2;
             case 0:
                 return 3;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
             value_65 = arguments - 1036;
             switch ((s32)value_65) {
-            case 9: case 10:
+            case 9:
+            case 10:
                 return 3;
-            case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 11:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 7:
+            case 8:
+            case 11:
                 return 1;
             default:
-                goto otherwise;
-            case 5: case 6:
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
+            case 5:
+            case 6:
                 return 0;
             }
         } else {
@@ -6112,27 +8148,119 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 case 6:
                     return 1;
                 default:
-                    goto otherwise;
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
                 }
             } else {
                 value_63 = arguments - 1055;
                 switch ((s32)value_63) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 45: case 46: case 47: case 48: case 49: case 52:
-                case 53: case 54: case 55: case 56: case 62: case 63: case 64: case 65: case 66: case 67: case 68:
-                case 69: case 70: case 71: case 72: case 73: case 74: case 75: case 77: case 78: case 79: case 80:
-                case 81: case 82: case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91:
-                case 95: case 96: case 97: case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 56:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 77:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 2;
-                case 44: case 51: case 57:
+                case 44:
+                case 51:
+                case 57:
                     return 3;
-                case 19: case 20: case 23: case 24: case 26: case 27: case 28: case 29: case 30: case 31: case 32:
-                case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43:
-                case 50: case 58: case 59: case 60: case 61: case 76: case 92: case 93: case 94:
+                case 19:
+                case 20:
+                case 23:
+                case 24:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 50:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 76:
+                case 92:
+                case 93:
+                case 94:
                     return 1;
                 default:
-                    goto otherwise;
-                case 17: case 18: case 21: case 22: case 25:
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
+                case 17:
+                case 18:
+                case 21:
+                case 22:
+                case 25:
                     return 0;
                 }
             }
@@ -6171,7 +8299,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 43:
                 return 3;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 100) {
             arguments = name_id;
@@ -6205,7 +8334,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 44:
                 return 3;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 160) {
             arguments = name_id;
@@ -6247,7 +8377,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 55:
                 return 3;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1000) {
             arguments = name_id;
@@ -6339,41 +8470,85 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 110:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1020) {
             arguments = name_id;
             value_58 = arguments - 1000;
             switch ((s32)value_58) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
             value_57 = arguments - 1020;
             switch ((s32)value_57) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
             value_56 = arguments - 1036;
             switch ((s32)value_56) {
-            case 0: case 1: case 2:
+            case 0:
+            case 1:
+            case 2:
                 return 2;
-            case 9: case 10:
+            case 9:
+            case 10:
                 return 3;
-            case 3: case 4: case 7: case 8: case 11:
+            case 3:
+            case 4:
+            case 7:
+            case 8:
+            case 11:
                 return 1;
             default:
-                goto otherwise;
-            case 5: case 6:
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
+            case 5:
+            case 6:
                 return 0;
             }
         } else {
@@ -6390,24 +8565,116 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 case 6:
                     return 1;
                 default:
-                    goto otherwise;
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
                 }
             } else {
                 arguments -= 1055;
                 switch ((s32)arguments) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 68: case 69: case 70: case 71: case 72: case 73:
-                case 74: case 75: case 77: case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90:
-                case 91: case 95: case 96: case 97: case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 77:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 2;
-                case 19: case 20: case 21: case 22: case 23: case 24: case 26: case 27: case 28: case 29: case 30:
-                case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41:
-                case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52:
-                case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63:
-                case 64: case 65: case 66: case 67: case 76: case 78: case 79: case 80: case 81: case 82: case 92:
-                case 93: case 94:
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                case 23:
+                case 24:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 44:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 50:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 56:
+                case 57:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 76:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 92:
+                case 93:
+                case 94:
                     return 1;
-                case 17: case 18: case 25: default:
+                case 17:
+                case 18:
+                case 25:
+                default:
                     return 0;
                 }
             }
@@ -6446,7 +8713,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 4:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 100) {
             arguments = name_id;
@@ -6479,7 +8747,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 44:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 160) {
             arguments = name_id;
@@ -6521,7 +8790,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 55:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1000) {
             arguments = name_id;
@@ -6612,17 +8882,37 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 210:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1020) {
             arguments = name_id;
             value_50 = arguments - 1000;
             switch ((s32)value_50) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
@@ -6630,52 +8920,175 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             switch ((s32)value_49) {
             case 0:
                 return 3;
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
             value_48 = arguments - 1036;
             switch ((s32)value_48) {
-            case 3: case 4: case 5: case 6: case 7: case 8: case 11:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 11:
                 return 2;
-            case 0: case 1: case 2: case 9: case 10:
+            case 0:
+            case 1:
+            case 2:
+            case 9:
+            case 10:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else {
             arguments = name_id;
             if (name_id < 1055) {
                 value_47 = arguments - 1048;
                 switch ((s32)value_47) {
-                case 4: case 5: case 6:
+                case 4:
+                case 5:
+                case 6:
                     return 2;
-                case 0: case 1: case 2: case 3:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
                     return 1;
                 default:
-                    goto otherwise;
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
                 }
             } else {
                 value_46 = arguments - 1055;
                 switch ((s32)value_46) {
-                case 17: case 18: case 19: case 20: case 23: case 24: case 25: case 30: case 31: case 32: case 33:
-                case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 50:
-                case 56: case 58: case 59: case 60: case 61: case 77: case 92: case 93: case 94:
+                case 17:
+                case 18:
+                case 19:
+                case 20:
+                case 23:
+                case 24:
+                case 25:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 50:
+                case 56:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 77:
+                case 92:
+                case 93:
+                case 94:
                     return 2;
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 21: case 22: case 26: case 27: case 28: case 29:
-                case 44: case 45: case 46: case 47: case 48: case 49: case 51: case 52: case 53: case 54: case 55:
-                case 57: case 62: case 63: case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71:
-                case 72: case 73: case 74: case 75: case 76: case 78: case 79: case 80: case 81: case 82: case 83:
-                case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 95: case 96: case 97:
-                case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 21:
+                case 22:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 44:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 57:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 76:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 1;
                 default:
-                    goto otherwise;
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
                 }
             }
         }
@@ -6713,7 +9126,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 43:
                 return 4;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 100) {
             arguments = name_id;
@@ -6747,7 +9161,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 44:
                 return 4;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 160) {
             arguments = name_id;
@@ -6790,7 +9205,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 54:
                 return 4;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1000) {
             arguments = name_id;
@@ -6883,14 +9299,33 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 204:
                 return 4;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1020) {
             arguments = name_id;
             value_41 = arguments - 1000;
             switch ((s32)value_41) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 1;
             default:
                 goto otherwise;
@@ -6901,8 +9336,21 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             switch ((s32)value_40) {
             case 0:
                 return 3;
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 1;
             default:
                 goto otherwise;
@@ -6911,9 +9359,19 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             arguments = name_id;
             value_39 = arguments - 1036;
             switch ((s32)value_39) {
-            case 3: case 4: case 5: case 6: case 7: case 8: case 11:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 11:
                 return 2;
-            case 0: case 1: case 2: case 9: case 10:
+            case 0:
+            case 1:
+            case 2:
+            case 9:
+            case 10:
                 return 1;
             default:
                 goto otherwise;
@@ -6923,9 +9381,14 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             if (name_id < 1055) {
                 value_38 = arguments - 1048;
                 switch ((s32)value_38) {
-                case 4: case 5: case 6:
+                case 4:
+                case 5:
+                case 6:
                     return 2;
-                case 0: case 1: case 2: case 3:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
                     return 1;
                 default:
                     goto otherwise;
@@ -6933,17 +9396,108 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             } else {
                 value_37 = arguments - 1055;
                 switch ((s32)value_37) {
-                case 17: case 18: case 19: case 20: case 23: case 24: case 25: case 30: case 31: case 32: case 33:
-                case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 50:
-                case 56: case 58: case 59: case 60: case 61: case 92: case 93: case 94:
+                case 17:
+                case 18:
+                case 19:
+                case 20:
+                case 23:
+                case 24:
+                case 25:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 50:
+                case 56:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 92:
+                case 93:
+                case 94:
                     return 2;
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 21: case 22: case 26: case 27: case 28: case 29:
-                case 44: case 45: case 46: case 47: case 48: case 49: case 51: case 52: case 53: case 54: case 55:
-                case 57: case 62: case 63: case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71:
-                case 72: case 73: case 74: case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82:
-                case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 95: case 96:
-                case 97: case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 21:
+                case 22:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 44:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 57:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 76:
+                case 77:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 1;
                 default:
                     goto otherwise;
@@ -7160,8 +9714,26 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             switch ((s32)value_32) {
             default:
                 goto otherwise;
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 0;
             }
         } else if (name_id < 1036) {
@@ -7172,19 +9744,42 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 return 3;
             default:
                 goto otherwise;
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
             value_30 = arguments - 1036;
             switch ((s32)value_30) {
-            case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 11:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 7:
+            case 8:
+            case 11:
                 return 1;
             default:
                 goto otherwise;
-            case 5: case 6: case 9: case 10:
+            case 5:
+            case 6:
+            case 9:
+            case 10:
                 return 0;
             }
         } else {
@@ -7192,29 +9787,125 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             if (name_id < 1055) {
                 value_29 = arguments - 1048;
                 switch ((s32)value_29) {
-                case 2: case 3: case 4: case 5: case 6:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
                     return 1;
                 default:
                     goto otherwise;
-                case 0: case 1:
+                case 0:
+                case 1:
                     return 0;
                 }
             } else {
                 value_28 = arguments - 1055;
                 switch ((s32)value_28) {
-                case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 30: case 31: case 32: case 33:
-                case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 46:
-                case 47: case 48: case 49: case 50: case 58: case 59: case 60: case 61: case 76: case 92: case 93:
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                case 23:
+                case 24:
+                case 25:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 50:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 76:
+                case 92:
+                case 93:
                 case 94:
                     return 1;
                 default:
                     goto otherwise;
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 26: case 27: case 28: case 29:
-                case 44: case 45: case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 62: case 63:
-                case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74:
-                case 75: case 77: case 78: case 79: case 80: case 81: case 82: case 83: case 84: case 85: case 86:
-                case 87: case 88: case 89: case 90: case 91: case 95: case 96: case 97: case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 44:
+                case 45:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 56:
+                case 57:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 77:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 0;
                 }
             }
@@ -7429,8 +10120,26 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             switch ((s32)value_23) {
             default:
                 goto otherwise;
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 0;
             }
         } else if (name_id < 1036) {
@@ -7441,21 +10150,43 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 return 3;
             default:
                 goto otherwise;
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
             value_21 = arguments - 1036;
             switch ((s32)value_21) {
-            case 5: case 6: case 9: case 10:
+            case 5:
+            case 6:
+            case 9:
+            case 10:
                 return 2;
-            case 3: case 4: case 7: case 8: case 11:
+            case 3:
+            case 4:
+            case 7:
+            case 8:
+            case 11:
                 return 1;
             default:
                 goto otherwise;
-            case 0: case 1: case 2:
+            case 0:
+            case 1:
+            case 2:
                 return 0;
             }
         } else {
@@ -7477,19 +10208,110 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             } else {
                 value_19 = arguments - 1055;
                 switch ((s32)value_19) {
-                case 19: case 20: case 21: case 22: case 23: case 24: case 30: case 31: case 32: case 33: case 34:
-                case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45:
-                case 46: case 47: case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55: case 56:
-                case 57: case 58: case 59: case 60: case 61: case 62: case 63: case 64: case 65: case 66: case 67:
-                case 76: case 77: case 78: case 79: case 80: case 81: case 82: case 92: case 93: case 94:
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                case 23:
+                case 24:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 44:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 50:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 56:
+                case 57:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 76:
+                case 77:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 92:
+                case 93:
+                case 94:
                     return 1;
                 default:
                     goto otherwise;
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 25: case 26: case 27: case 28:
-                case 29: case 68: case 69: case 70: case 71: case 72: case 73: case 74: case 75: case 83: case 84:
-                case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 95: case 96: case 97: case 98:
-                case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 25:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 0;
                 }
             }
@@ -7710,8 +10532,26 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 arguments = name_id;
                 value_14 = arguments - 1000;
                 switch ((s32)value_14) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 19:
                     return 1;
                 default:
                     goto otherwise;
@@ -7720,8 +10560,21 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 arguments = name_id;
                 value_13 = arguments - 1020;
                 switch ((s32)value_13) {
-                case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-                case 13: case 14: case 15:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
                     return 1;
                 case 0:
                     break;
@@ -7732,11 +10585,20 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 arguments = name_id;
                 value_12 = arguments - 1036;
                 switch ((s32)value_12) {
-                case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 11:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 7:
+                case 8:
+                case 11:
                     return 3;
-                case 5: case 6:
+                case 5:
+                case 6:
                     return 1;
-                case 9: case 10:
+                case 9:
+                case 10:
                     return 5;
                 default:
                     goto otherwise;
@@ -7762,17 +10624,107 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 } else {
                     value_10 = arguments - 1055;
                     switch ((s32)value_10) {
-                    case 17: case 18: case 19: case 20: case 23: case 24: case 25: case 92:
+                    case 17:
+                    case 18:
+                    case 19:
+                    case 20:
+                    case 23:
+                    case 24:
+                    case 25:
+                    case 92:
                         return 3;
-                    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                    case 12: case 13: case 14: case 15: case 21: case 22: case 26: case 27: case 28: case 29: case 30:
-                    case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41:
-                    case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52:
-                    case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63:
-                    case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74:
-                    case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82: case 83: case 84: case 85:
-                    case 86: case 87: case 88: case 89: case 90: case 91: case 93: case 94: case 95: case 96: case 97:
-                    case 98: case 99: case 100:
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 21:
+                    case 22:
+                    case 26:
+                    case 27:
+                    case 28:
+                    case 29:
+                    case 30:
+                    case 31:
+                    case 32:
+                    case 33:
+                    case 34:
+                    case 35:
+                    case 36:
+                    case 37:
+                    case 38:
+                    case 39:
+                    case 40:
+                    case 41:
+                    case 42:
+                    case 43:
+                    case 44:
+                    case 45:
+                    case 46:
+                    case 47:
+                    case 48:
+                    case 49:
+                    case 50:
+                    case 51:
+                    case 52:
+                    case 53:
+                    case 54:
+                    case 55:
+                    case 56:
+                    case 57:
+                    case 58:
+                    case 59:
+                    case 60:
+                    case 61:
+                    case 62:
+                    case 63:
+                    case 64:
+                    case 65:
+                    case 66:
+                    case 67:
+                    case 68:
+                    case 69:
+                    case 70:
+                    case 71:
+                    case 72:
+                    case 73:
+                    case 74:
+                    case 75:
+                    case 76:
+                    case 77:
+                    case 78:
+                    case 79:
+                    case 80:
+                    case 81:
+                    case 82:
+                    case 83:
+                    case 84:
+                    case 85:
+                    case 86:
+                    case 87:
+                    case 88:
+                    case 89:
+                    case 90:
+                    case 91:
+                    case 93:
+                    case 94:
+                    case 95:
+                    case 96:
+                    case 97:
+                    case 98:
+                    case 99:
+                    case 100:
                         return 1;
                     case 16:
                         return 5;
@@ -7990,8 +10942,26 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 arguments = name_id;
                 value_5 = arguments - 1000;
                 switch ((s32)value_5) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 19:
                     return 1;
                 default:
                     goto otherwise;
@@ -8000,8 +10970,21 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 arguments = name_id;
                 value_4 = arguments - 1020;
                 switch ((s32)value_4) {
-                case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-                case 13: case 14: case 15:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
                     return 1;
                 case 0:
                     break;
@@ -8012,11 +10995,20 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 arguments = name_id;
                 value_3 = arguments - 1036;
                 switch ((s32)value_3) {
-                case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 11:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 7:
+                case 8:
+                case 11:
                     return 3;
-                case 5: case 6:
+                case 5:
+                case 6:
                     return 1;
-                case 9: case 10:
+                case 9:
+                case 10:
                     return 5;
                 default:
                     goto otherwise;
@@ -8042,17 +11034,107 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 } else {
                     value = arguments - 1055;
                     switch ((s32)value) {
-                    case 17: case 18: case 19: case 20: case 23: case 24: case 25: case 92:
+                    case 17:
+                    case 18:
+                    case 19:
+                    case 20:
+                    case 23:
+                    case 24:
+                    case 25:
+                    case 92:
                         return 3;
-                    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                    case 12: case 13: case 14: case 15: case 21: case 22: case 26: case 27: case 28: case 29: case 30:
-                    case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41:
-                    case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52:
-                    case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63:
-                    case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74:
-                    case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82: case 83: case 84: case 85:
-                    case 86: case 87: case 88: case 89: case 90: case 91: case 93: case 94: case 95: case 96: case 97:
-                    case 98: case 99: case 100:
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 21:
+                    case 22:
+                    case 26:
+                    case 27:
+                    case 28:
+                    case 29:
+                    case 30:
+                    case 31:
+                    case 32:
+                    case 33:
+                    case 34:
+                    case 35:
+                    case 36:
+                    case 37:
+                    case 38:
+                    case 39:
+                    case 40:
+                    case 41:
+                    case 42:
+                    case 43:
+                    case 44:
+                    case 45:
+                    case 46:
+                    case 47:
+                    case 48:
+                    case 49:
+                    case 50:
+                    case 51:
+                    case 52:
+                    case 53:
+                    case 54:
+                    case 55:
+                    case 56:
+                    case 57:
+                    case 58:
+                    case 59:
+                    case 60:
+                    case 61:
+                    case 62:
+                    case 63:
+                    case 64:
+                    case 65:
+                    case 66:
+                    case 67:
+                    case 68:
+                    case 69:
+                    case 70:
+                    case 71:
+                    case 72:
+                    case 73:
+                    case 74:
+                    case 75:
+                    case 76:
+                    case 77:
+                    case 78:
+                    case 79:
+                    case 80:
+                    case 81:
+                    case 82:
+                    case 83:
+                    case 84:
+                    case 85:
+                    case 86:
+                    case 87:
+                    case 88:
+                    case 89:
+                    case 90:
+                    case 91:
+                    case 93:
+                    case 94:
+                    case 95:
+                    case 96:
+                    case 97:
+                    case 98:
+                    case 99:
+                    case 100:
                         return 1;
                     case 16:
                         return 5;
@@ -8067,14 +11149,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
         return 7;
     }
     return 0;
-    return 5;
-otherwise:;
+    otherwise:;
     arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
-    return 0;
-    return 2;
-    return 3;
-    return 1;
-    return 4;
     return 0;
 }
 

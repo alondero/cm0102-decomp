@@ -707,7 +707,7 @@ void MatchDay::play_match_day()
     char *object;
     s8 home_extra_time_goals_3;
     s32 i_2;
-again:;
+    again:;
     {
         self->prepare_next_background_match();
         value_21 = 0;
@@ -754,36 +754,33 @@ again:;
                                     get_menubar(person_7)->match_day = (MatchDay *)match;
                                     get_menubar(person_7)->club = match->away_club;
                                     open_club_screen_for_person(person_7, match->away_goals == 0, 0, 0, 0);
-                                    if ((s16)manager_short_setting_2 > human_managers->get_manager_short_setting(person_7)) {
-                                        goto go_on;
+                                    if (!((s16)manager_short_setting_2 > human_managers->get_manager_short_setting(person_7))) {
+                                        manager_short_setting_2 = human_managers->get_manager_short_setting(person_7);
                                     }
                                 } else if (here::fn_00600a50((s32)match->field_24, 0, match->field_45, (s32)person_7, 0) != 0) {
                                     get_menubar(person_7)->match_day = (MatchDay *)match;
                                     get_menubar(person_7)->club = match->field_24;
                                     open_club_screen_for_person(person_7, match->field_45 == 0, 0, 0, 0);
-                                    if ((s16)manager_short_setting_2 > human_managers->get_manager_short_setting(person_7)) {
-                                        goto go_on;
+                                    if (!((s16)manager_short_setting_2 > human_managers->get_manager_short_setting(person_7))) {
+                                        manager_short_setting_2 = human_managers->get_manager_short_setting(person_7);
                                     }
-                                } else {
-                                    if (human_managers->is_same_as_pending_fixture((MatchFixture *)&match->field_4, person_7) != 0) {
-                                        if (human_managers->get_holiday_value(person_7) != 0) {
-                                            human_managers->set_holiday_value(0, person_7);
-                                        }
-                                        get_menubar(person_7)->match_day = (MatchDay *)match;
-                                        get_menubar(person_7)->club = 0;
-                                        open_match_wait_screen(person_7);
-                                        if ((s16)manager_short_setting > human_managers->get_manager_short_setting(person_7)) {
-                                            manager_short_setting_2 = manager_short_setting_3;
-                                            goto go_on;
-                                        }
+                                } else if (human_managers->is_same_as_pending_fixture((MatchFixture *)&match->field_4, person_7) != 0) {
+                                    if (human_managers->get_holiday_value(person_7) != 0) {
+                                        human_managers->set_holiday_value(0, person_7);
+                                    }
+                                    get_menubar(person_7)->match_day = (MatchDay *)match;
+                                    get_menubar(person_7)->club = 0;
+                                    open_match_wait_screen(person_7);
+                                    if ((s16)manager_short_setting > human_managers->get_manager_short_setting(person_7)) {
+                                        manager_short_setting_2 = manager_short_setting_3;
+                                    } else {
                                         manager_short_setting = human_managers->get_manager_short_setting(person_7);
                                         manager_short_setting_2 = manager_short_setting_3;
-                                        goto go_on;
                                     }
-                                    goto next_round;
+                                } else {
+                                    k_2++;
+                                    continue;
                                 }
-                                manager_short_setting_2 = human_managers->get_manager_short_setting(person_7);
-                            go_on:;
                                 if (*(s32 *)((s32)match->field_5b + screens.find_person_seat(person_7) * 4 + 5) == 0) {
                                     *(s32 *)((s32)match->field_5b + screens.find_person_seat(person_7) * 4 + 5) = 1;
                                     match->field_5b->field_105++;
@@ -791,7 +788,6 @@ again:;
                                 values[screens.find_person_seat(person_7)] = 1;
                                 manager_short_setting_3 = manager_short_setting_2;
                             }
-                        next_round:;
                             k_2++;
                         }
                         for (m = 0; m < 16; m++) {
@@ -1020,7 +1016,6 @@ again:;
             game_date.format_long_weekday_date(text_buffer, 2000, time_of_day);
             screens.send_message_packet(text_buffer, -1, 0, -1);
         }
-        return;
     }
 }
 
@@ -1783,15 +1778,13 @@ u32 is_match_relevant_to_humans(MatchFixture *fixture)
                         continent_id = AFRICA;
                     }
                     continent = &continents[continent_id];
-                    if (continent != 0) {
-                        goto go_on_2;
-                    }
-                go_on:;
-                    if ((s32)competition_id != FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
-                        return 1;
+                    if (continent == 0) {
+                        go_on:;
+                        if ((s32)competition_id != FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
+                            return 1;
+                        }
                     }
                 }
-            go_on_2:;
                 count = 0;
                 result = 1;
                 while (1) {

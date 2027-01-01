@@ -2289,80 +2289,73 @@ void T::check_fixture_day_conflicts(s32 fixture, s32 codes, s32 conflicts, s32 d
     if (((MatchFixture *)fixture)->field_3a == 1) {
         if (offset == 0) {
             goto otherwise;
-        }
-    } else {
-        if (offset == 0) {
-            goto otherwise;
-        }
-        year = *(s32 *)((u8 *)&result + 2);
-        goto go_on_2;
-    }
-    return;
-otherwise:;
-    {
-        {
-            Date date_2(25, 11, *(s32 *)((u8 *)&result + 2), -1);
-            value_40 = (u32)&date_2;
-        }
-        year = *(s32 *)((u8 *)&result + 2);
-        *(Words2 *)text = *(Words2 *)value_40;
-        value_39 = *(s32 *)text;
-        if (*(s16 *)(text + 2) == (s16)year && (s16)value_39 == *(s16 *)&result) {
-            value_38 = (Competition *)((s32)((MatchFixture *)fixture)->competition);
-            if (value_38 != 0) {
-                value_37 = (Nation *)((s32)value_38->nation);
-                if (value_37 == 0 || value_37->id != JAPAN) {
-                    goto go_on;
-                }
-            } else {
-                if (*(s32 *)codes < 19) {
-                    *(s32 *)codes = 19;
-                    return;
-                }
-                return;
-            }
-        }
-        value_36 = (Competition *)((s32)((MatchFixture *)fixture)->competition);
-        if (value_36 != 0) {
-            value_35 = (Nation *)((s32)value_36->nation);
-            if (value_35 != 0 && value_35->id == NORTHERN_IRELAND) {
-                if (((T *)(u32)(u8 *)&result)->weekday() == 6) {
-                    goto go_on;
-                }
-                year = *(s32 *)((u8 *)&result + 2);
-            }
-        }
-        value_34 = (Competition *)((s32)((MatchFixture *)fixture)->competition);
-        if (value_34 != 0) {
-            value_33 = (Nation *)((s32)value_34->nation);
-            if (value_33 != 0 && value_33->id == GREECE) {
-                Date o_frame_10_2(10, 3, year, -1);
-                value_32 = (u32)&o_frame_10_2;
-                year = *(s32 *)((u8 *)&result + 2);
-                *(Words2 *)text = *(Words2 *)value_32;
-                if (date_earlier((u32)text, (u32)(u8 *)&result) != 0) {
-                    *(Words2 *)text = *(Words2 *)((T *)(u32)(u8 *)&o_frame_10_2)->set_date(20, 3, year, -1);
-                    year = *(s32 *)((u8 *)&result + 2);
-                    if (date_later((u32)text, (u32)(u8 *)&result) == 0) {
-                        goto go_on_2;
-                    }
-                } else {
-                    goto go_on_2;
-                }
-            } else {
-                goto go_on_2;
-            }
         } else {
-            goto go_on_2;
-        }
-    go_on:;
-        if (*(s32 *)codes < 19) {
-            *(s32 *)codes = 19;
             return;
         }
-        return;
+    } else if (offset != 0) {
+        year = *(s32 *)((u8 *)&result + 2);
+    } else {
+        otherwise:;
+        {
+            {
+                Date date_2(25, 11, *(s32 *)((u8 *)&result + 2), -1);
+                value_40 = (u32)&date_2;
+            }
+            year = *(s32 *)((u8 *)&result + 2);
+            *(Words2 *)text = *(Words2 *)value_40;
+            value_39 = *(s32 *)text;
+            if (*(s16 *)(text + 2) == (s16)year && (s16)value_39 == *(s16 *)&result) {
+                value_38 = (Competition *)((s32)((MatchFixture *)fixture)->competition);
+                if (value_38 != 0) {
+                    value_37 = (Nation *)((s32)value_38->nation);
+                    if (value_37 == 0 || value_37->id != JAPAN) {
+                        if (*(s32 *)codes < 19) {
+                            *(s32 *)codes = 19;
+                        }
+                        return;
+                    }
+                } else {
+                    if (*(s32 *)codes < 19) {
+                        *(s32 *)codes = 19;
+                    }
+                    return;
+                }
+            }
+            value_36 = (Competition *)((s32)((MatchFixture *)fixture)->competition);
+            if (value_36 != 0) {
+                value_35 = (Nation *)((s32)value_36->nation);
+                if (value_35 != 0 && value_35->id == NORTHERN_IRELAND) {
+                    if (((T *)(u32)(u8 *)&result)->weekday() == 6) {
+                        if (*(s32 *)codes < 19) {
+                            *(s32 *)codes = 19;
+                        }
+                        return;
+                    }
+                    year = *(s32 *)((u8 *)&result + 2);
+                }
+            }
+            value_34 = (Competition *)((s32)((MatchFixture *)fixture)->competition);
+            if (value_34 != 0) {
+                value_33 = (Nation *)((s32)value_34->nation);
+                if (value_33 != 0 && value_33->id == GREECE) {
+                    Date o_frame_10_2(10, 3, year, -1);
+                    value_32 = (u32)&o_frame_10_2;
+                    year = *(s32 *)((u8 *)&result + 2);
+                    *(Words2 *)text = *(Words2 *)value_32;
+                    if (date_earlier((u32)text, (u32)(u8 *)&result) != 0) {
+                        *(Words2 *)text = *(Words2 *)((T *)(u32)(u8 *)&o_frame_10_2)->set_date(20, 3, year, -1);
+                        year = *(s32 *)((u8 *)&result + 2);
+                        if (date_later((u32)text, (u32)(u8 *)&result) != 0) {
+                            if (*(s32 *)codes < 19) {
+                                *(s32 *)codes = 19;
+                            }
+                            return;
+                        }
+                    }
+                }
+            }
+        }
     }
-go_on_2:;
     value_31 = nations + NORWAY * 290;
     if ((s32)((Club *)(*(s32 *)(fixture + 28)))->nation == value_31 || (s32)((Club *)(*(s32 *)(fixture + 32)))->nation == value_31) {
         Date o_frame_10_2_3(17, 4, year, -1);
@@ -2373,7 +2366,6 @@ go_on_2:;
         if (*(s16 *)(text + 2) == (s16)year && (s16)value_29 == *(s16 *)&result && offset == 0) {
             if (*(s32 *)codes < 19) {
                 *(s32 *)codes = 19;
-                return;
             }
             return;
         }
@@ -2431,7 +2423,11 @@ go_on_2:;
                                                         if (*(s32 *)item != value_22 && ((MatchFixture *)fixture)->fixture_type != value_22) {
                                                             if (*(s8 *)(item + 67) != -1) {
                                                                 *(s32 *)codes = 22;
-                                                                goto go_on_9;
+                                                                item = ((T *)*(s32 *)text)->next_item();
+                                                                if (item == 0) {
+                                                                    break;
+                                                                }
+                                                                continue;
                                                             }
                                                             ((T *)conflicts)->append_item(item, 79);
                                                             value_21 = item + 58;
@@ -2440,20 +2436,49 @@ go_on_2:;
                                                                     if (*(s32 *)codes < 1) {
                                                                         *(s32 *)codes = 1;
                                                                     }
-                                                                    goto go_on_9;
+                                                                    item = ((T *)*(s32 *)text)->next_item();
+                                                                    if (item == 0) {
+                                                                        break;
+                                                                    }
+                                                                    continue;
                                                                 }
-                                                                goto go_on_7;
+                                                                if (*(s32 *)codes == 0) {
+                                                                    *(s32 *)codes = 20;
+                                                                }
+                                                                item = ((T *)*(s32 *)text)->next_item();
+                                                                if (item == 0) {
+                                                                    break;
+                                                                }
+                                                                continue;
                                                             }
                                                             if (*(s8 *)value_21 == 1) {
                                                                 if (((MatchFixture *)fixture)->field_3a != *(s8 *)value_21) {
                                                                     if (*(s8 *)value_21 == *(s8 *)value_21) {
-                                                                        goto otherwise_2;
+                                                                        if (*(s32 *)codes == 0) {
+                                                                            *(s32 *)codes = 1;
+                                                                        }
+                                                                        item = ((T *)*(s32 *)text)->next_item();
+                                                                        if (item == 0) {
+                                                                            break;
+                                                                        }
+                                                                        continue;
                                                                     }
                                                                 } else {
-                                                                    goto go_on_9;
+                                                                    item = ((T *)*(s32 *)text)->next_item();
+                                                                    if (item == 0) {
+                                                                        break;
+                                                                    }
+                                                                    continue;
                                                                 }
                                                             }
-                                                            goto go_on_6;
+                                                            if (*(s32 *)codes == 0) {
+                                                                *(s32 *)codes = 20;
+                                                            }
+                                                            item = ((T *)*(s32 *)text)->next_item();
+                                                            if (item == 0) {
+                                                                break;
+                                                            }
+                                                            continue;
                                                         }
                                                     }
                                                 }
@@ -2478,17 +2503,31 @@ go_on_2:;
                                                                 }
                                                             }
                                                             *(s32 *)codes = 19;
-                                                            goto go_on_9;
+                                                            item = ((T *)*(s32 *)text)->next_item();
+                                                            if (item == 0) {
+                                                                break;
+                                                            }
+                                                            continue;
                                                         }
-                                                    go_on_3:;
+                                                        go_on_3:;
                                                         if (((MatchFixture *)fixture)->fixture_type == value_17) {
                                                             value_15 = *(s32 *)(value_16 + 87);
                                                             if (value_15 != 0 && *(s32 *)value_15 == value_12) {
-                                                                goto otherwise_3;
+                                                                ((T *)conflicts)->append_item(item, 79);
+                                                                value_2 = *(s8 *)(item + 58);
+                                                                if (value_2 > *(s32 *)codes) {
+                                                                    goto otherwise_5;
+                                                                }
+                                                                goto go_on_9;
                                                             }
                                                             value_13 = *(s32 *)(value_14 + 87);
                                                             if (value_13 != 0 && *(s32 *)value_13 == value_12) {
-                                                                goto otherwise_3;
+                                                                ((T *)conflicts)->append_item(item, 79);
+                                                                value_2 = *(s8 *)(item + 58);
+                                                                if (value_2 > *(s32 *)codes) {
+                                                                    goto otherwise_5;
+                                                                }
+                                                                goto go_on_9;
                                                             }
                                                         }
                                                         if (is_human_club != 0 && ((T *)competition_manager)->fn_0076d940((s32)((MatchFixture *)fixture)->competition) == 0 && abs(offset) < 2) {
@@ -2499,7 +2538,11 @@ go_on_2:;
                                                                 if (value_9 != nation_2) {
                                                                     value_8 = *(s32 *)(*(s32 *)(item + 32) + 83);
                                                                     if (value_8 != nation_2 && value_9 != nation && value_8 != nation) {
-                                                                        goto go_on_9;
+                                                                        item = ((T *)*(s32 *)text)->next_item();
+                                                                        if (item == 0) {
+                                                                            break;
+                                                                        }
+                                                                        continue;
                                                                     }
                                                                 }
                                                                 if ((*(s16 *)(value_7 + 128) > 0x1388 || *(s16 *)(*(s32 *)(item + 32) + 128) > 0x1388) && *(s8 *)(item + 58) < 5) {
@@ -2513,12 +2556,20 @@ go_on_2:;
                                                                 }
                                                             }
                                                         }
-                                                        goto go_on_9;
+                                                        item = ((T *)*(s32 *)text)->next_item();
+                                                        if (item == 0) {
+                                                            break;
+                                                        }
+                                                        continue;
                                                     }
                                                 }
-                                            go_on_4:;
+                                                go_on_4:;
                                                 if (((Club *)(*(s32 *)(fixture + 28)))->reputation <= 0x1388 && ((Club *)(*(s32 *)(fixture + 32)))->reputation <= 0x1388) {
-                                                    goto go_on_9;
+                                                    item = ((T *)*(s32 *)text)->next_item();
+                                                    if (item == 0) {
+                                                        break;
+                                                    }
+                                                    continue;
                                                 }
                                                 value_4 = competition_objects;
                                                 if (value_4 != 0) {
@@ -2531,16 +2582,25 @@ go_on_2:;
                                                                 goto otherwise_5;
                                                             }
                                                         } else {
-                                                            goto go_on_8;
+                                                            *(s32 *)codes = 22;
+                                                            goto go_on_9;
                                                         }
                                                     }
                                                 }
-                                                goto go_on_9;
+                                                item = ((T *)*(s32 *)text)->next_item();
+                                                if (item == 0) {
+                                                    break;
+                                                }
+                                                continue;
                                             }
-                                        go_on_5:;
+                                            go_on_5:;
                                             if (*(s8 *)(item + 67) != -1) {
                                                 *(s32 *)codes = 22;
-                                                goto go_on_9;
+                                                item = ((T *)*(s32 *)text)->next_item();
+                                                if (item == 0) {
+                                                    break;
+                                                }
+                                                continue;
                                             }
                                             ((T *)conflicts)->append_item(item, 79);
                                             if (((MatchFixture *)fixture)->slot_kind != *(s8 *)(item + 63)) {
@@ -2548,26 +2608,31 @@ go_on_2:;
                                                 if (value_24 == 1) {
                                                     if (((MatchFixture *)fixture)->field_3a != value_24) {
                                                         if (value_24 == value_24) {
-                                                            goto otherwise_2;
+                                                            if (*(s32 *)codes == 0) {
+                                                                *(s32 *)codes = 1;
+                                                            }
+                                                            goto go_on_9;
                                                         }
                                                     } else {
-                                                        goto go_on_9;
+                                                        item = ((T *)*(s32 *)text)->next_item();
+                                                        if (item == 0) {
+                                                            break;
+                                                        }
+                                                        continue;
                                                     }
                                                 }
                                             }
-                                        go_on_6:;
-                                        go_on_7:;
                                             if (*(s32 *)codes == 0) {
                                                 *(s32 *)codes = 20;
                                             }
-                                            goto go_on_9;
-                                        otherwise_2:;
-                                            if (*(s32 *)codes == 0) {
-                                                *(s32 *)codes = 1;
+                                            item = ((T *)*(s32 *)text)->next_item();
+                                            if (item == 0) {
+                                                break;
                                             }
-                                            goto go_on_9;
-                                            ;
-                                        otherwise_3:;
+                                            continue;
+                                        }
+                                        otherwise_4:;
+                                        if (*(s8 *)(item + 67) == -1) {
                                             ((T *)conflicts)->append_item(item, 79);
                                             value_2 = *(s8 *)(item + 58);
                                             if (value_2 > *(s32 *)codes) {
@@ -2575,16 +2640,15 @@ go_on_2:;
                                             }
                                             goto go_on_9;
                                         }
-                                    otherwise_4:;
-                                        if (*(s8 *)(item + 67) == -1) {
-                                            goto otherwise_3;
-                                        }
-                                    go_on_8:;
                                         *(s32 *)codes = 22;
-                                        goto go_on_9;
-                                    otherwise_5:;
+                                        item = ((T *)*(s32 *)text)->next_item();
+                                        if (item == 0) {
+                                            break;
+                                        }
+                                        continue;
+                                        otherwise_5:;
                                         *(s32 *)codes = value_2;
-                                    go_on_9:;
+                                        go_on_9:;
                                         item = ((T *)*(s32 *)text)->next_item();
                                         if (item == 0) {
                                             break;
@@ -2600,7 +2664,7 @@ go_on_2:;
                             }
                         }
                         goto go_on_10;
-                    otherwise_6:;
+                        otherwise_6:;
                         {
                             u8 file_name[256];
                             u8 file_type[256];
@@ -2614,7 +2678,7 @@ go_on_2:;
                         exit_program(-1);
                     }
                 }
-            go_on_10:;
+                go_on_10:;
                 value = o_frame_10__own += 1;
                 year = *(s32 *)((u8 *)&result + 2);
             } while (value <= 2);

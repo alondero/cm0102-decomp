@@ -486,21 +486,20 @@ u32 T::get_wage_limit_for_person(s32 person, s8 squad_status)
             if (nation_id_9 != JAPAN && nation_id_9 != SWEDEN && nation_id_9 != CROATIA && nation_id_9 != POLAND && nation_id_9 != NORWAY && nation_id_9 != UNITED_STATES && nation_id_9 != PORTUGAL && nation_id_9 != DENMARK && nation_id_9 != FINLAND && nation_id_9 != SCOTLAND && nation_id_9 != GERMANY) {
                 if (nation_id_9 == FRANCE) {
                     value_23 = (u32)g_009c85f8;
-                    goto go_on;
-                }
-                if (club->is_plc != 0 && wealth_rating_2 != 2 && wealth_rating_2 != 1) {
+                } else if (club->is_plc != 0 && wealth_rating_2 != 2 && wealth_rating_2 != 1) {
                     value_23 = (u32)g_009c85f8;
-                    goto go_on;
+                } else {
+                    value_23 = (u32)default_wage_limit;
                 }
-                value_23 = (u32)default_wage_limit;
-                goto go_on;
+            } else {
+                value_23 = (u32)g_009c8548;
             }
-            value_23 = (u32)g_009c8548;
-            goto go_on;
+        } else {
+            value_23 = (u32)g_009c8498;
         }
+    } else {
+        value_23 = (u32)g_009c8498;
     }
-    value_23 = (u32)g_009c8498;
-go_on:;
     switch (wealth_rating_2) {
     case 2:
         reputation_3 = club->reputation;
@@ -539,9 +538,9 @@ go_on:;
     }
     reputation_score_2 += 10;
     goto go_on_2;
-otherwise:;
+    otherwise:;
     reputation_score_2 += 5;
-go_on_2:;
+    go_on_2:;
     value_17 = (s32)((double)(s16)reputation_score_2 * 47.6);
     if ((s16)value_17 > 0x2710) {
         value_17 = 0x2710;
@@ -614,71 +613,72 @@ go_on_2:;
                 if (nation_id_7 != ENGLAND && nation_id_7 != ITALY && nation_id_7 != SPAIN && nation_id_7 != JAPAN) {
                     if (nation_id_7 == UNITED_STATES) {
                         number_2 = 0.75;
-                        goto go_on_3;
-                    }
-                    if (nation_id_7 != GERMANY && nation_id_7 != FRANCE && nation_id_7 != SCOTLAND && nation_id_7 != HOLLAND) {
-                        if (nation_id_7 != BRAZIL && nation_id_7 != ARGENTINA && nation_id_7 != SWEDEN && nation_id_7 != BELGIUM && nation_id_7 != PORTUGAL) {
-                            if (nation_id_7 != DENMARK && nation_id_7 != NORWAY && nation_id_7 != FINLAND) {
-                                number_2 = 0.3;
-                                reputation_score_5 = (s16)reputation_score_2;
-                                if (reputation_score_5 > league_standard_5 * 10) {
-                                    league_standard_3 = 1;
-                                    if (league_standard >= 1) {
-                                        league_standard_3 = league_standard_5;
-                                    }
-                                    number_2 = (((double)reputation_score_5 / (double)league_standard_3) * 0.1) * 0.3;
-                                } else {
-                                    goto go_on_3;
-                                }
-                            } else {
-                                number_2 = 0.35;
-                                reputation_score_4 = (s16)reputation_score_2;
-                                if (reputation_score_4 > league_standard_5 * 10) {
-                                    league_standard_2 = 1;
-                                    if (league_standard >= 1) {
-                                        league_standard_2 = league_standard_5;
-                                    }
-                                    number_2 = (((double)reputation_score_4 / (double)league_standard_2) * 0.1) * 0.35;
-                                    if (number_2 > 0.75) {
-                                        number_2 = 0.75;
+                    } else {
+                        if (nation_id_7 != GERMANY && nation_id_7 != FRANCE && nation_id_7 != SCOTLAND && nation_id_7 != HOLLAND) {
+                            if (nation_id_7 != BRAZIL && nation_id_7 != ARGENTINA && nation_id_7 != SWEDEN && nation_id_7 != BELGIUM && nation_id_7 != PORTUGAL) {
+                                if (nation_id_7 != DENMARK && nation_id_7 != NORWAY && nation_id_7 != FINLAND) {
+                                    number_2 = 0.3;
+                                    reputation_score_5 = (s16)reputation_score_2;
+                                    if (reputation_score_5 > league_standard_5 * 10) {
+                                        league_standard_3 = 1;
+                                        if (league_standard >= 1) {
+                                            league_standard_3 = league_standard_5;
+                                        }
+                                        number_2 = (((double)reputation_score_5 / (double)league_standard_3) * 0.1) * 0.3;
+                                    } else {
                                         goto go_on_3;
                                     }
+                                } else {
+                                    number_2 = 0.35;
+                                    reputation_score_4 = (s16)reputation_score_2;
+                                    if (reputation_score_4 > league_standard_5 * 10) {
+                                        league_standard_2 = 1;
+                                        if (league_standard >= 1) {
+                                            league_standard_2 = league_standard_5;
+                                        }
+                                        number_2 = (((double)reputation_score_4 / (double)league_standard_2) * 0.1) * 0.35;
+                                        if (number_2 > 0.75) {
+                                            number_2 = 0.75;
+                                            goto go_on_3;
+                                        }
+                                    } else {
+                                        goto go_on_3;
+                                    }
+                                }
+                            } else {
+                                number_2 = 0.55;
+                                reputation_score_3 = (s16)reputation_score_2;
+                                if (reputation_score_3 > league_standard_5 * 10) {
+                                    league_standard_6 = 1;
+                                    if (league_standard >= 1) {
+                                        league_standard_6 = league_standard_5;
+                                    }
+                                    number_2 = (((double)reputation_score_3 / (double)league_standard_6) * 0.1) * 0.55;
                                 } else {
                                     goto go_on_3;
                                 }
                             }
                         } else {
-                            number_2 = 0.55;
-                            reputation_score_3 = (s16)reputation_score_2;
-                            if (reputation_score_3 > league_standard_5 * 10) {
-                                league_standard_6 = 1;
+                            number_2 = 0.65;
+                            reputation_score = (s16)reputation_score_2;
+                            if (reputation_score > league_standard_5 * 10) {
+                                league_standard_4 = 1;
                                 if (league_standard >= 1) {
-                                    league_standard_6 = league_standard_5;
+                                    league_standard_4 = league_standard_5;
                                 }
-                                number_2 = (((double)reputation_score_3 / (double)league_standard_6) * 0.1) * 0.55;
+                                number_2 = (((double)reputation_score / (double)league_standard_4) * 0.1) * 0.65;
                             } else {
                                 goto go_on_3;
                             }
                         }
-                    } else {
-                        number_2 = 0.65;
-                        reputation_score = (s16)reputation_score_2;
-                        if (reputation_score > league_standard_5 * 10) {
-                            league_standard_4 = 1;
-                            if (league_standard >= 1) {
-                                league_standard_4 = league_standard_5;
-                            }
-                            number_2 = (((double)reputation_score / (double)league_standard_4) * 0.1) * 0.65;
-                        } else {
-                            goto go_on_3;
+                        if (!(number_2 <= 1.0)) {
+                            number_2 = 1.0;
                         }
                     }
-                    if (number_2 <= 1.0) {
-                        goto go_on_3;
-                    }
+                } else {
+                    number_2 = 1.0;
                 }
-                number_2 = 1.0;
-            go_on_3:;
+                go_on_3:;
                 number = number * number_2;
             }
             division = club->division;
@@ -690,11 +690,12 @@ go_on_2:;
                     reputation_4 = division->reputation;
                     if (reputation_5 > reputation_4) {
                         result = (s32)(((double)(reputation_5 * reputation_5 * reputation_5) * number) * 1.25) - (s32)(((double)(reputation_4 * reputation_4 * reputation_4) * number) * -1.25);
-                        goto go_on_4;
+                    } else {
+                        result = (s32)(((double)(division->reputation * division->reputation * division->reputation) * number) * 2.5);
                     }
+                } else {
+                    result = (s32)(((double)(division->reputation * division->reputation * division->reputation) * number) * 2.5);
                 }
-                result = (s32)(((double)(division->reputation * division->reputation * division->reputation) * number) * 2.5);
-            go_on_4:;
                 if (result < 200) {
                     result = 200;
                 }
@@ -715,19 +716,16 @@ go_on_2:;
             number_15 = (double)(*(s64 *)(value_25 + value_23) - value_19) * number;
             number_14 = number * (double)*(s64 *)((u32)g_009c83e8 + value_25);
             if (number_15 > number_14) {
-            } else {
-                goto go_on_5;
+                number_14 = number_15;
             }
         } else {
             value_24 = reputation_score_6 / 10 * 8;
             number_15 = (double)(*(s64 *)(value_24 + value_23) - value_19) * number;
             number_14 = number * (double)*(s64 *)((u32)g_009c8338 + value_24);
-            if (number_15 <= number_14) {
-                goto go_on_5;
+            if (!(number_15 <= number_14)) {
+                number_14 = number_15;
             }
         }
-        number_14 = number_15;
-    go_on_5:;
         contract_wage_2 = (s32)number_14;
         if (is_human_club(club) == 0) {
             wealth_rating_3 = ((T *)self)->get_wealth_rating();
@@ -742,7 +740,7 @@ go_on_2:;
                 goto go_on_6;
             }
             contract_wage_2 = (s32)number_13;
-        go_on_6:;
+            go_on_6:;
             nation_4 = club->nation;
             nation_id_2 = ITALY;
             nation_id = SPAIN;
@@ -751,17 +749,13 @@ go_on_2:;
                 if (nation_id_6 != nation_id_2 && nation_id_6 != nation_id) {
                     if (nation_id_6 == ENGLAND && club->reputation > 0x1e46) {
                         number_12 = (double)contract_wage_2 * 1.025;
-                    } else {
-                        goto go_on_7;
+                        contract_wage_2 = (s32)number_12;
                     }
                 } else if (club->reputation > 0x1e46) {
                     number_12 = (double)contract_wage_2 * 1.05;
-                } else {
-                    goto go_on_7;
+                    contract_wage_2 = (s32)number_12;
                 }
-                contract_wage_2 = (s32)number_12;
             }
-        go_on_7:;
             if (nation_4 != 0 && club->is_plc == 0 && club->reputation > 0x1e46) {
                 nation_id_5 = nation_4->id;
                 if (nation_id_5 == nation_id_2 || nation_id_5 == nation_id) {
@@ -770,7 +764,7 @@ go_on_2:;
             }
         }
     }
-go_on_8:;
+    go_on_8:;
     nation_5 = club->nation;
     result_2 = 0;
     if (nation_5 != 0) {
@@ -792,39 +786,41 @@ go_on_8:;
             if (club->is_plc != 0) {
                 if ((s16)value_17 < 0x1676) {
                     value_15 = (s16)value_17 * 3 - 3750;
-                    goto go_on_9;
+                    result_2 = value_15 * 2;
+                    goto go_on_10;
                 }
                 if (wealth_rating_2 == 0) {
                     value_15 = (s16)value_17 * 3 - 3750;
-                    goto go_on_9;
+                    result_2 = value_15 * 2;
+                    goto go_on_10;
                 }
                 if (wealth_rating_2 == 1) {
                     result_2 = (s16)value_17 * 8 - 0x2710;
-                    goto skip;
+                    goto go_on_10;
                 }
                 value_16 = (s16)value_17 - 1250;
             } else {
                 if ((s16)value_17 < 0x1676) {
                     value_15 = (s16)value_17 * 3 - 2250;
-                    goto go_on_9;
+                    result_2 = value_15 * 2;
+                    goto go_on_10;
                 }
                 if (wealth_rating_2 == 0) {
                     value_15 = (s16)value_17 * 3 - 2250;
-                    goto go_on_9;
+                    result_2 = value_15 * 2;
+                    goto go_on_10;
                 }
                 if (wealth_rating_2 == 1) {
                     result_2 = (s16)value_17 * 8 - 0x1770;
-                    goto skip;
+                    goto go_on_10;
                 }
                 value_16 = (s16)value_17 - 750;
             }
             value_15 = value_16 * 5;
-        go_on_9:;
             result_2 = value_15 * 2;
-        skip:;
         }
     }
-go_on_10:;
+    go_on_10:;
     if (person != 0) {
         number_19 = (((double)club->reputation * (double)club->reputation) * number) * 0.0001 + (double)self->field_10;
         if ((double)((T *)contract_manager_2)->get_contract_wage(person) < number_19) {
@@ -866,7 +862,7 @@ go_on_10:;
             }
         }
         result_2 = contract_wage_2;
-    go_on_11:;
+        go_on_11:;
         if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
             player = ((Person *)person)->player;
             if (player != 0) {
@@ -974,7 +970,8 @@ go_on_10:;
                             player_reputation = ((Person *)person)->player->current_reputation;
                             if (player_reputation > 0x1a5e) {
                                 number_6 = (double)wage * 1.05;
-                                goto go_on_12;
+                                wage = (s32)number_6;
+                                goto go_on_13;
                             }
                             value_29 = contract->short_name[23] & 240;
                             if ((value_29 != 48 || player_reputation <= 0x1482) && value_29 != 16) {
@@ -989,11 +986,10 @@ go_on_10:;
                     } else {
                         goto go_on_13;
                     }
-                go_on_12:;
                     wage = (s32)number_6;
                 }
             }
-        go_on_13:;
+            go_on_13:;
             chairman = club->chairman;
             if (chairman != 0 && chairman->non_player != 0 && club->reputation < ((Person *)person)->player->current_reputation + 1250) {
                 wage = (s32)(((double)chairman->ambition * 0.01 + 0.9) * (double)wage);
@@ -1009,18 +1005,19 @@ go_on_10:;
                         non_player_2 = manager->non_player;
                         if (non_player_2 != 0 && non_player_2->current_reputation > 0x1c52) {
                             number_5 = (double)wage * 1.1;
-                            goto go_on_14;
+                            wage = (s32)number_5;
+                        } else {
+                            number_5 = (double)wage * 1.05;
+                            wage = (s32)number_5;
                         }
+                    } else {
+                        number_5 = (double)wage * 1.05;
+                        wage = (s32)number_5;
                     }
-                    number_5 = (double)wage * 1.05;
                 } else if (business > 15) {
                     number_5 = (double)wage * 0.95;
-                } else {
-                    goto go_on_15;
+                    wage = (s32)number_5;
                 }
-            go_on_14:;
-                wage = (s32)number_5;
-            go_on_15:;
                 if (club->is_plc == 0 && non_player->resources > 15 && chairman_2->ambition > 15) {
                     reputation_7 = club->reputation;
                     if (reputation_7 >= 2750 && ((Person *)person)->player->current_reputation >= 0x1c52) {
@@ -1040,21 +1037,20 @@ go_on_10:;
                 squad_status_index = squad_status - 1;
                 switch ((s32)squad_status_index) {
                 default:
-                    goto go_on_17;
+                    goto go_on_18;
                 case 1:
                     if (is_managed_by_human(club, 1, 1, 0, 0) != 0 || ((Person *)person)->player->current_reputation <= 0x1a5e) {
                         wage = (s32)(double)wage;
                         if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
                             player_2 = ((Person *)person)->player;
                             if (player_2 == 0 || player_2->current_reputation >= 0x1e46) {
-                                goto go_on_17;
+                                goto go_on_18;
                             }
                         }
                         if (wage > 0x14c08) {
                             wage = (s32)((double)(wage - 0x14c08) * 0.2 + 85000.0);
-                            goto go_on_18;
                         }
-                        goto go_on_17;
+                        goto go_on_18;
                     }
                     break;
                 case 2:
@@ -1062,9 +1058,8 @@ go_on_10:;
                         wage = (s32)((double)wage * 0.95);
                         if (wage > 0xd6d8) {
                             wage = 0xd6d8;
-                            goto go_on_18;
                         }
-                        goto go_on_17;
+                        goto go_on_18;
                     }
                     break;
                 case 0:
@@ -1100,9 +1095,8 @@ go_on_10:;
                     wage = (s32)number_10;
                     if (wage > 0x203a) {
                         wage = 0x203a;
-                        goto go_on_18;
                     }
-                    goto go_on_17;
+                    goto go_on_18;
                 }
                 wage = (s32)((double)wage * 1.25);
             }
@@ -1122,7 +1116,7 @@ go_on_10:;
                     if (nation_id_3 != ITALY && nation_id_3 != ENGLAND) {
                         result_2 = contract_wage_2;
                         if (nation_id_3 != SPAIN) {
-                            goto go_on_17;
+                            goto go_on_18;
                         }
                     }
                     wealth_rating = ((T *)self)->get_wealth_rating();
@@ -1131,42 +1125,41 @@ go_on_10:;
                         if (wealth_rating != 1) {
                             goto otherwise_2;
                         }
-                        goto go_on_16;
-                    }
-                    result_2 = contract_wage_2;
-                    if (club->reputation > 0x109a) {
-                        number_11 = (double)wage * 1.025;
+                        number_11 = (double)wage * 1.05;
                     } else {
-                        goto go_on_17;
+                        result_2 = contract_wage_2;
+                        if (club->reputation > 0x109a) {
+                            number_11 = (double)wage * 1.025;
+                        } else {
+                            goto go_on_18;
+                        }
                     }
                 } else {
                     wealth_index = ((T *)self)->get_wealth_rating() - 1;
                     if (wealth_index != 0) {
                         goto otherwise_2;
                     }
-                    goto go_on_16;
+                    number_11 = (double)wage * 1.05;
                 }
-            again:;
+                again:;
                 wage = (s32)number_11;
                 result_2 = contract_wage_2;
-                goto go_on_17;
-            otherwise_2:;
+                goto go_on_18;
+                otherwise_2:;
                 result_2 = contract_wage_2;
                 switch (wealth_index) {
                 default:
-                    goto go_on_17;
+                    goto go_on_18;
                 case 1:
                     number_11 = (double)wage * 1.1;
                     goto again;
                 }
-            go_on_16:;
                 number_11 = (double)wage * 1.05;
                 goto again;
             }
         }
     }
-go_on_17:;
-go_on_18:;
+    go_on_18:;
     professional_status = club->professional_status;
     if (professional_status == 1) {
         if (wage < 250) {
@@ -1911,13 +1904,14 @@ s64 Finance3::get_transfer_funds(Person *person, s32 include_squad_value, s32 is
             if (value_75 != 0) {
                 free_memory(value_75);
                 value_28 = value_29;
+                value_27 = value_28;
+            } else {
+                value_27 = value_28;
             }
-        } else {
-            goto go_on_2;
         }
+    } else {
+        value_27 = value_28;
     }
-    value_27 = value_28;
-go_on_2:;
     division = club->division;
     if (division != 0 && *(s32 *)((s32)competition_objects + division->id * 4) != 0) {
         chairman = club->chairman;
@@ -1973,7 +1967,7 @@ go_on_2:;
         }
         value_61 = value_63 - value_62;
         value_73 = value_74 - (value_62 >> 31) - (value_63 < (u32)value_62);
-    go_on_4:;
+        go_on_4:;
         training = club->training;
         if (training < 6) {
             value_60 = training * value_54;
@@ -2111,11 +2105,8 @@ go_on_2:;
                         value_39 = -value_35 - (value_19 > 0x2625a00);
                         if (value_40 >= value_39 && (value_40 > value_39 || (u32)value_18 > -value_19 + 0x2625a00)) {
                             value_33 = 0x2625a00;
-                        } else {
-                            goto go_on_6;
+                            value_18 = value_33 - value_19;
                         }
-                    } else {
-                        goto go_on_6;
                     }
                 } else {
                     if (value_18 < balance_2 - 0xe4e1c0) {
@@ -2126,15 +2117,10 @@ go_on_2:;
                         value_34 = -value_35 - (value_19 > 0x2160ec0);
                         if (value_36 >= value_34 && (value_36 > value_34 || (u32)value_18 > -value_19 + 0x2160ec0)) {
                             value_33 = 0x2160ec0;
-                        } else {
-                            goto go_on_6;
+                            value_18 = value_33 - value_19;
                         }
-                    } else {
-                        goto go_on_6;
                     }
                 }
-                value_18 = value_33 - value_19;
-            go_on_6:;
                 if (value_18 < 0xc350) {
                     value_18 = 0xc350;
                 }
@@ -2203,7 +2189,8 @@ go_on_2:;
                         if ((nation_id_4 == GERMANY || nation_id_4 == FRANCE || nation_id_4 == SCOTLAND || nation_id_4 == HOLLAND) && result > 0x10b0760) {
                             *(s64 *)&frame.out_list[16] = result - 0x10b0760;
                             number_5 = (double)*(s64 *)&frame.out_list[16] * 0.25 + 17500000.0;
-                            goto go_on_7;
+                            value_6 = (s32)number_5;
+                            result = (s64)number_5;
                         }
                         goto go_on_8;
                     }
@@ -2211,7 +2198,8 @@ go_on_2:;
                     if (result > 0xe4e1c0) {
                         *(s64 *)&frame.out_list[16] = result - 0xe4e1c0;
                         number_5 = (double)*(s64 *)&frame.out_list[16] * 0.25 + 15000000.0;
-                        goto go_on_7;
+                        value_6 = (s32)number_5;
+                        result = (s64)number_5;
                     }
                     goto go_on_8;
                 }
@@ -2227,11 +2215,10 @@ go_on_2:;
                 }
             }
             number_5 = number_6 + 2500000.0;
-        go_on_7:;
             value_6 = (s32)number_5;
             result = (s64)number_5;
         }
-    go_on_8:;
+        go_on_8:;
         if (person != 0 && value != 0 && is_fog_enabled != 0 && *(s32 *)&fog_of_war != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0) {
             fog_entry = ((FogOfWar *)*(s32 *)&fog_of_war)->get_fog_entry(club->manager);
             if (fog_entry != 0) {
@@ -2267,7 +2254,7 @@ go_on_2:;
                     break;
                 }
                 value_8 = (s32)number_4;
-            go_on_9:;
+                go_on_9:;
                 manager = club->manager;
                 if (manager != 0) {
                     non_player = manager->non_player;
@@ -3654,20 +3641,17 @@ void Finance::update_finances_for_date(Date *date)
                                     club_4->attendance = attendance_8;
                                     if (attendance_8 < 0x1d4c) {
                                         attendance_5 = 0x1d4c;
-                                    } else {
-                                        goto go_on;
+                                        club_4->attendance = attendance_5;
                                     }
                                 } else {
                                     attendance_6 = attendance_7 + 1250;
                                     attendance_5 = 0x1676;
                                     club_4->attendance = attendance_6;
-                                    if (attendance_6 >= 0x1676) {
-                                        goto go_on;
+                                    if (!(attendance_6 >= 0x1676)) {
+                                        club_4->attendance = attendance_5;
                                     }
                                 }
-                                club_4->attendance = attendance_5;
                             }
-                        go_on:;
                             club_4->min_attendance = 3750;
                             club_4->max_attendance = 0x7530;
                             value_43 = stadium_offset_3 + (s32)stadiums;
@@ -3794,17 +3778,17 @@ void Finance::update_finances_for_date(Date *date)
                         league_selected_3 = club_2->nation->league_selected;
                         if (league_selected_3 != 0) {
                             if (division_3->id != A_LOWER_DIVISION) {
-                                if (league_selected_3 != 0) {
-                                    goto go_on_2;
+                                if (league_selected_3 == 0) {
+                                    if (club_2->reputation < 0x1388) {
+                                        goto go_on_3;
+                                    }
                                 }
                             } else {
                                 goto go_on_3;
                             }
-                        }
-                        if (club_2->reputation < 0x1388) {
+                        } else if (club_2->reputation < 0x1388) {
                             goto go_on_3;
                         }
-                    go_on_2:;
                         if (((T *)date)->weekday() == 6 && club_2->nation != 0) {
                             ((Finance *)club_account_2)->calculate_wage_budget();
                             value_32 = club_account_2->field_c;
@@ -3822,7 +3806,7 @@ void Finance::update_finances_for_date(Date *date)
                         }
                         continue;
                     }
-                go_on_3:;
+                    go_on_3:;
                     professional_status = club_2->professional_status;
                     if (professional_status != 2) {
                         balance_5 = club_account_2->balance;
@@ -3900,17 +3884,17 @@ void Finance::update_finances_for_date(Date *date)
                         league_selected_2 = nation_3->league_selected;
                         if (league_selected_2 != 0) {
                             if (division_2->id != A_LOWER_DIVISION) {
-                                if (league_selected_2 != 0) {
-                                    goto go_on_4;
+                                if (league_selected_2 == 0) {
+                                    if (club->reputation < 0x1388) {
+                                        continue;
+                                    }
                                 }
                             } else {
                                 continue;
                             }
-                        }
-                        if (club->reputation < 0x1388) {
+                        } else if (club->reputation < 0x1388) {
                             continue;
                         }
-                    go_on_4:;
                         if (get_linked_club(club, (Person *)&frame.out_info, 1) == 0 || frame.out_info != 0) {
                             if (((T *)club_account)->get_wealth_rating() == -2) {
                                 result_2 = random_below(club->reputation);
@@ -3943,14 +3927,15 @@ void Finance::update_finances_for_date(Date *date)
                                                     if (current_reputation > 3250) {
                                                         if (current_reputation >= 0x128e) {
                                                             value_28 = 10;
-                                                            if (current_reputation >= club->reputation) {
-                                                                goto go_on_5;
+                                                            if (!(current_reputation >= club->reputation)) {
+                                                                value_28 = 5;
                                                             }
+                                                        } else {
+                                                            value_28 = 5;
                                                         }
-                                                        value_28 = 5;
                                                     }
                                                 }
-                                            go_on_5:;
+                                                go_on_5:;
                                                 value_27 = value_28;
                                                 if (person->ambition > 15) {
                                                     value_27 = value_28 + (21 - person->loyalty);
@@ -4062,9 +4047,8 @@ void Finance::update_finances_for_date(Date *date)
                                     number_9 = (double)*(s32 *)frame.text * 0.01 + 1.5;
                                     if (random_below(club->chairman->non_player->business + 1) == 0) {
                                         number_9 = (double)number_9 + number_9;
-                                        goto go_on_7;
                                     }
-                                    goto go_on_6;
+                                    goto go_on_7;
                                 }
                             }
                             *(s32 *)frame.text = random_below(150) + 1;
@@ -4072,8 +4056,7 @@ void Finance::update_finances_for_date(Date *date)
                             if (random_below(11) == 0) {
                                 number_9 = (double)number_9 + number_9;
                             }
-                        go_on_6:;
-                        go_on_7:;
+                            go_on_7:;
                             if (club->professional_status == 1) {
                                 *(s32 *)frame.text = club->reputation + 125;
                                 value_11 = (s32)((double)*(s32 *)frame.text * number_9);
@@ -4090,29 +4073,30 @@ void Finance::update_finances_for_date(Date *date)
                                 if (non_player != 0) {
                                     *(s32 *)frame.text = random_below(non_player->business * 10) + 1;
                                     number_7 = (double)*(s32 *)frame.text;
-                                    goto go_on_8;
+                                } else {
+                                    *(s32 *)frame.text = random_below(100) + 1;
+                                    number_7 = (double)*(s32 *)frame.text;
                                 }
+                            } else {
+                                *(s32 *)frame.text = random_below(100) + 1;
+                                number_7 = (double)*(s32 *)frame.text;
                             }
-                            *(s32 *)frame.text = random_below(100) + 1;
-                            number_7 = (double)*(s32 *)frame.text;
-                        go_on_8:;
                             number_6 = number_7 * 0.01 + 1.5;
                             if (club->professional_status == 1) {
                                 reputation_3 = club->reputation;
                                 if (reputation_3 < 0x1388) {
                                     *(s32 *)frame.text = reputation_3;
                                     number_8 = (double)*(s32 *)frame.text;
+                                    value_9 = (s32)((number_8 * number_8 * 0.0002 + 50.0) * number_6);
                                 } else {
                                     *(s32 *)frame.text = reputation_3 + 50;
                                     value_9 = (s32)((double)*(s32 *)frame.text * number_6);
-                                    goto go_on_9;
                                 }
                             } else {
                                 *(s32 *)frame.text = club->reputation;
                                 number_8 = (double)*(s32 *)frame.text;
+                                value_9 = (s32)((number_8 * number_8 * 0.0002 + 50.0) * number_6);
                             }
-                            value_9 = (s32)((number_8 * number_8 * 0.0002 + 50.0) * number_6);
-                        go_on_9:;
                             value_10 = club_account->field_144 + value_9;
                             club_account->field_a4 += value_9;
                             club_account->field_144 = value_10;
@@ -4212,7 +4196,7 @@ void Finance::update_finances_for_date(Date *date)
                                         }
                                     }
                                     capacity = (s32)number;
-                                go_on_10:;
+                                    go_on_10:;
                                     nation_2 = club->nation;
                                     if (nation_2 != 0 && nation_2->id == GERMANY) {
                                         capacity = (s32)((double)capacity * 0.8);
@@ -4230,7 +4214,7 @@ void Finance::update_finances_for_date(Date *date)
                                 } else {
                                     capacity = 2500;
                                 }
-                            go_on_11:;
+                                go_on_11:;
                                 *(s32 *)frame.text = random_below(25) + 1;
                                 number_4 = (double)*(s32 *)frame.text * 0.01 + 0.75;
                             } else {
@@ -4252,7 +4236,7 @@ void Finance::update_finances_for_date(Date *date)
                                 } else {
                                     capacity = 1000;
                                 }
-                            go_on_12:;
+                                go_on_12:;
                                 if (capacity > 750) {
                                     *(s32 *)frame.text = capacity - 750;
                                     capacity = -(s32)((double)*(s32 *)frame.text * -0.1) + 750;
@@ -4306,17 +4290,17 @@ void Finance::update_finances_for_date(Date *date)
                             league_selected = nation->league_selected;
                             if (league_selected != 0) {
                                 if (division->id != A_LOWER_DIVISION) {
-                                    if (league_selected != 0) {
-                                        goto go_on_13;
+                                    if (league_selected == 0) {
+                                        if (clubs_2->reputation < 0x1388) {
+                                            goto next_round;
+                                        }
                                     }
                                 } else {
                                     goto next_round;
                                 }
-                            }
-                            if (clubs_2->reputation < 0x1388) {
+                            } else if (clubs_2->reputation < 0x1388) {
                                 goto next_round;
                             }
-                        go_on_13:;
                             text_2 = (char *)competition_objects;
                             if (text_2 != 0) {
                                 division_id = division->id;
@@ -4334,7 +4318,7 @@ void Finance::update_finances_for_date(Date *date)
                             }
                         }
                     }
-                next_round:;
+                    next_round:;
                     count++;
                     pointer += 359;
                     clubs_2++;
@@ -4622,7 +4606,7 @@ void Finance::review_club_spending(Club *club)
                         *(s32 *)(club_finance_2 + 300) += value_51;
                         *(s64 *)club_finance_2 -= value_51;
                     }
-                go_on_2:;
+                    go_on_2:;
                     value_50 = (s8)(manager_manager->club_records[club->id].field_2 * 2) >> 7;
                     *(s8 *)frame.part_3 = value_50;
                     value_17 = 0;
@@ -4700,14 +4684,11 @@ void Finance::review_club_spending(Club *club)
                                                     *(s32 *)(club_finance + 300) = value_40;
                                                     *(s64 *)club_finance -= value_39;
                                                     self->post_finance_news((u32 *)club, value_35, 3);
-                                                } else {
-                                                    if (stadium_3[15] < 0x7530) {
-                                                        stadium_3[17] += 1500;
-                                                        goto go_on_4;
-                                                    }
+                                                } else if (stadium_3[15] < 0x7530) {
+                                                    stadium_3[17] += 1500;
+                                                    self->post_cancelled_work_news(club, 2, 2);
                                                 }
                                             }
-                                            goto go_on_5;
                                         }
                                         goto go_on_5;
                                     }
@@ -4743,8 +4724,7 @@ void Finance::review_club_spending(Club *club)
                                     goto go_on_5;
                                 }
                                 if (value_19 < 0x7530) {
-                                } else {
-                                    goto go_on_3;
+                                    stadium_2[17] += 1500;
                                 }
                             } else {
                                 if (club_balance > 0x1312d00) {
@@ -4778,22 +4758,20 @@ void Finance::review_club_spending(Club *club)
                                 }
                                 if (value_19 >= 0x7530) {
                                     if ((s8)value_17 != 0) {
-                                        goto go_on_4;
+                                        self->post_cancelled_work_news(club, 2, 2);
                                     }
                                     goto go_on_5;
+                                } else {
+                                    stadium_2[17] += 1500;
                                 }
                             }
-                            stadium_2[17] += 1500;
-                        go_on_3:;
-                            if ((s8)value_17 == 0) {
-                                goto go_on_5;
+                            if ((s8)value_17 != 0) {
+                                self->post_cancelled_work_news(club, 2, 2);
                             }
-                        go_on_4:;
-                            self->post_cancelled_work_news(club, 2, 2);
                         }
                     }
                 }
-            go_on_5:;
+                go_on_5:;
                 value_16 = manager_manager->club_records[club->id].field_2 >> 7;
                 *(s8 *)frame.part_3 = value_16;
                 if (value_16 != 0) {

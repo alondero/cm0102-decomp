@@ -312,49 +312,45 @@ s32 handle_file_dialog(s32 button)
                     directory[259] = 0;
                     return -4;
                 }
-            } else {
-                if (command_argument_5 == 1) {
-                    command_argument = 0;
-                    fn_009466d0(directory, page_value_21, 260);
-                    directory[259] = 0;
-                }
+            } else if (command_argument_5 == 1) {
+                command_argument = 0;
+                fn_009466d0(directory, page_value_21, 260);
+                directory[259] = 0;
+            }
+        } else if (page_value_22 == 2) {
+            command_argument_2 = 0;
+            screens.set_page_value(9, 0, 0);
+            if (command_argument == page_value_22) {
+                command_argument = 0;
+                delete_object((s32)page_value_21);
+                delete_object((s32)page_value_20);
+                page_value_23 = screens.get_page_value(12);
+                command_argument_4 = frame.page_value;
+                pending_command = page_value_23;
+                command_argument = command_argument_4;
+                return -9;
+            }
+            if (command_argument == 1) {
+                command_argument = command_argument_2;
+            }
+        } else if (page_value_22 == 3) {
+            command_argument_2 = 0;
+            screens.set_page_value(9, 0, 0);
+            if (command_argument == 2) {
+                command_argument = 0;
+                delete_object((s32)page_value_21);
+                delete_object((s32)page_value_20);
+                page_value_19 = screens.get_page_value(12);
+                command_argument_3 = frame.page_value;
+                pending_command = page_value_19;
+                command_argument = command_argument_3;
+                return -9;
+            }
+            if (command_argument == 1) {
+                command_argument = command_argument_2;
             }
         } else {
-            if (page_value_22 == 2) {
-                command_argument_2 = 0;
-                screens.set_page_value(9, 0, 0);
-                if (command_argument == page_value_22) {
-                    command_argument = 0;
-                    delete_object((s32)page_value_21);
-                    delete_object((s32)page_value_20);
-                    page_value_23 = screens.get_page_value(12);
-                    command_argument_4 = frame.page_value;
-                    pending_command = page_value_23;
-                    command_argument = command_argument_4;
-                    return -9;
-                }
-                if (command_argument == 1) {
-                    command_argument = command_argument_2;
-                }
-            } else if (page_value_22 == 3) {
-                command_argument_2 = 0;
-                screens.set_page_value(9, 0, 0);
-                if (command_argument == 2) {
-                    command_argument = 0;
-                    delete_object((s32)page_value_21);
-                    delete_object((s32)page_value_20);
-                    page_value_19 = screens.get_page_value(12);
-                    command_argument_3 = frame.page_value;
-                    pending_command = page_value_19;
-                    command_argument = command_argument_3;
-                    return -9;
-                }
-                if (command_argument == 1) {
-                    command_argument = command_argument_2;
-                }
-            } else {
-                command_argument = 0;
-            }
+            command_argument = 0;
         }
     } else if ((s16)button != -1) {
         screens.set_page_value(14, screens.get_selected_row(screens.get_page_value(15)), 0);
@@ -379,7 +375,11 @@ s32 handle_file_dialog(s32 button)
             pressed_hotkey = 0;
             goto otherwise_2;
         default:
-            goto go_on_3;
+            result = run_menubar_action(button);
+            if (result == 0) {
+                return follow_screen_link(button);
+            }
+            return result;
         }
     } else {
         if (action == 1) {
@@ -450,36 +450,36 @@ s32 handle_file_dialog(s32 button)
                         char out_4[200];
                         open_message_box(colour_text_2, format_text(out_4, handle_file_dialog_text_7), message, 0, param_a_2, param_b_2, 0);
                         return -4;
-                    default:
-                        {
-                            split_path(page_value_10, 0, 0, 0, frame.file_type);
-                            if (page_value_9 == 0 || string_length_checked(frame.file_type, page_value_9) == 0) {
-                                page_value_9 = 0;
-                            }
-                        }
-                        fn_00945b13(page_value_8, 0, page_value_11, page_value_10, page_value_9);
-                        if (does_file_exist(page_value_8) == 0) {
-                            strcpy(frame.arguments, page_value_8);
-                            message_12 = format_text(text_buffer, file_missing_message_format, frame.arguments);
-                            open_message_box(colour_text_2, format_text(out_4, file_missing_title), message_12, 0, param_a_2, param_b_2, 0);
-                            return -4;
-                        }
-                        frame.page_value = (s32)open_zip_entry(page_value_8, save_entry_name, 0, 21, 4);
-                        if (frame.page_value != 0) {
-                            if (read_buffered((char *)&frame.page_value_2, 4, 1, (ZipArchive *)(char *)frame.page_value) == 1) {
-                                flush_buffered((u32)&frame.page_value);
-                                if (abs(frame.page_value_2) >= 0x3e023) {
-                                    if (screens.open_page((u32)draw_save_game_info, (char *)(u32)handle_single_button_screen, 1, 0, 0) != 0) {
-                                        screens.set_page_value(0, (s32)page_value_8, 1);
-                                        return -4;
-                                    }
-                                    return -4;
+                        default:
+                            {
+                                split_path(page_value_10, 0, 0, 0, frame.file_type);
+                                if (page_value_9 == 0 || string_length_checked(frame.file_type, page_value_9) == 0) {
+                                    page_value_9 = 0;
                                 }
                             }
-                            flush_buffered((u32)&frame.page_value);
-                        }
-                        message_11 = format_text(text_buffer, handle_file_dialog_text_8);
-                        open_message_box(colour_text_2, format_text(out_4, handle_file_dialog_text_9), message_11, 0, param_a_2, param_b_2, 0);
+                            fn_00945b13(page_value_8, 0, page_value_11, page_value_10, page_value_9);
+                            if (does_file_exist(page_value_8) == 0) {
+                                strcpy(frame.arguments, page_value_8);
+                                message_12 = format_text(text_buffer, file_missing_message_format, frame.arguments);
+                                open_message_box(colour_text_2, format_text(out_4, file_missing_title), message_12, 0, param_a_2, param_b_2, 0);
+                                return -4;
+                            }
+                            frame.page_value = (s32)open_zip_entry(page_value_8, save_entry_name, 0, 21, 4);
+                            if (frame.page_value != 0) {
+                                if (read_buffered((char *)&frame.page_value_2, 4, 1, (ZipArchive *)(char *)frame.page_value) == 1) {
+                                    flush_buffered((u32)&frame.page_value);
+                                    if (abs(frame.page_value_2) >= 0x3e023) {
+                                        if (screens.open_page((u32)draw_save_game_info, (char *)(u32)handle_single_button_screen, 1, 0, 0) != 0) {
+                                            screens.set_page_value(0, (s32)page_value_8, 1);
+                                            return -4;
+                                        }
+                                        return -4;
+                                    }
+                                }
+                                flush_buffered((u32)&frame.page_value);
+                            }
+                            message_11 = format_text(text_buffer, handle_file_dialog_text_8);
+                            open_message_box(colour_text_2, format_text(out_4, handle_file_dialog_text_9), message_11, 0, param_a_2, param_b_2, 0);
                     }
                     return -4;
                 }
@@ -487,7 +487,11 @@ s32 handle_file_dialog(s32 button)
                 if (action == 4) {
                     goto otherwise_2;
                 }
-                goto go_on_3;
+                result = run_menubar_action(button);
+                if (result == 0) {
+                    return follow_screen_link(button);
+                }
+                return result;
             }
         }
     }
@@ -500,7 +504,7 @@ s32 handle_file_dialog(s32 button)
     pending_command = screens.get_page_value(12);
     command_argument = 0;
     return -9;
-otherwise_2:;
+    otherwise_2:;
     colour_text = (char *)screens.get_page_value(0);
     page_value_6 = screens.get_page_value(2);
     page_value_5 = (char *)screens.get_page_value(3);
@@ -606,7 +610,6 @@ otherwise_2:;
         pending_command = page_value_7;
         return -9;
     }
-go_on_3:;
     result = run_menubar_action(button);
     if (result == 0) {
         return follow_screen_link(button);

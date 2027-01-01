@@ -154,15 +154,7 @@ s32 T::init_player_stats(s32 save_path)
 {
     u8 whole_frame[2056];
     s32 self = (s32)this;
-
-
-
-
-
-
     u8 frame[43];
-
-
     s32 list;
     s32 value;
     s32 entry;
@@ -267,7 +259,7 @@ s32 T::init_player_stats(s32 save_path)
                         if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 1252)), (u32)(*(u8 (*)[276])(whole_frame + 1768)), 0) != 0) {
                             close_file_search((u32)(*(u8 (*)[276])(whole_frame + 1768)));
                         } else {
-                        again:;
+                            again:;
                             value_56 = (u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)stats_history_file_name), 43);
                             *(s32 *)self = value_56;
                             if (value_56 == 0) {
@@ -406,7 +398,7 @@ s32 T::init_player_stats(s32 save_path)
                                                 }
                                             }
                                         }
-                                    go_on:;
+                                        go_on:;
                                         count = *(s32 *)person_count;
                                         person_count_done++;
                                         person_3 += 110;
@@ -602,12 +594,13 @@ s32 T::init_player_stats(s32 save_path)
                                                                                     if (value_23 > 10) {
                                                                                         *(s8 *)((s32)value_27 + 5) = 10;
                                                                                     }
-                                                                                    goto next_round;
+                                                                                } else {
+                                                                                    value_22 = (s32)(((T *)self)->add_language_record(person, language, level, 1) >> 32);
                                                                                 }
+                                                                            } else {
+                                                                                value_22 = (s32)(((T *)self)->add_language_record(person, language, level, 1) >> 32);
                                                                             }
-                                                                            value_22 = (s32)(((T *)self)->add_language_record(person, language, level, 1) >> 32);
                                                                         }
-                                                                    next_round:;
                                                                         language++;
                                                                     }
                                                                 }

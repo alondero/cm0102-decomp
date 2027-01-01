@@ -536,8 +536,7 @@ void Injury::update_injuries_daily()
                     if (transfer_rules->field_e == -1) {
                         if (transfer_rules->area_kind > -1) {
                             condition_entry = (s8 *)((s32)this->player_conditions + condition_offset);
-                            if (random_below(100) <= person->player->injury_proneness * 10 + condition_entry[30] * 2 + condition_entry[19] * 2 - 30) {
-                            } else {
+                            if (!(random_below(100) <= person->player->injury_proneness * 10 + condition_entry[30] * 2 + condition_entry[19] * 2 - 30)) {
                                 continue;
                             }
                         } else if (random_below(160) > person->player->injury_proneness * 10 + *(s8 *)((s32)this->player_conditions + condition_offset + 30) * 2 - 30) {
@@ -636,11 +635,10 @@ void Injury::update_injuries_daily()
                                     default:
                                         break;
                                     case 8:
-                                        goto skip;
+                                        continue;
                                     }
                                     ((T *)this)->fn_0062d250(injury_type, 0, person_offset + (s32)persons, 0, 1, -1, 0, 0);
                                 }
-                            skip:;
                             }
                         }
                     }
@@ -3588,123 +3586,121 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
             if (type == 81) {
                 value_4 = 0;
                 contract = (StaffContracts *)((s32)contract_manager_2->find_contract(player));
-                if (contract != 0 && player->player != 0) {
-                    if (club != 0) {
-                        if ((contract->field_45 & 0x20000) != 0) {
-                            random_roll_6 = random_below(player->professionalism);
-                            value_4 = 0;
-                            if (random_roll_6 > random_below(25)) {
-                                contract->clear_complaint(0x20000);
-                                value_4 = 1;
-                            }
+                if (!(contract != 0 && player->player != 0) || club == 0) {
+                    value_2 = 1;
+                    value_3 = 0;
+                } else {
+                    if ((contract->field_45 & 0x20000) != 0) {
+                        random_roll_6 = random_below(player->professionalism);
+                        value_4 = 0;
+                        if (random_roll_6 > random_below(25)) {
+                            contract->clear_complaint(0x20000);
+                            value_4 = 1;
                         }
-                        if ((s8)(*(s8 *)((s32)contract + 69) & 32) != 0) {
-                            random_roll_5 = random_below(player->professionalism);
-                            if (random_roll_5 > random_below(25)) {
-                                contract->clear_complaint(32);
-                                value_4 = 1;
-                            }
+                    }
+                    if ((s8)(*(s8 *)((s32)contract + 69) & 32) != 0) {
+                        random_roll_5 = random_below(player->professionalism);
+                        if (random_roll_5 > random_below(25)) {
+                            contract->clear_complaint(32);
+                            value_4 = 1;
                         }
-                        if ((s8)(*(s8 *)((s32)contract + 69) & 64) != 0) {
-                            random_roll_4 = random_below(player->professionalism);
-                            if (random_roll_4 > random_below(25)) {
-                                contract->clear_complaint(64);
-                                value_4 = 1;
-                            }
+                    }
+                    if ((s8)(*(s8 *)((s32)contract + 69) & 64) != 0) {
+                        random_roll_4 = random_below(player->professionalism);
+                        if (random_roll_4 > random_below(25)) {
+                            contract->clear_complaint(64);
+                            value_4 = 1;
                         }
-                        if (value_4 != 0 || random_below(player->professionalism) != 0) {
-                            morale = contract->mood;
-                            new_morale = morale + 15;
-                            if (new_morale > 100) {
-                                contract->mood = 100;
-                            } else if (new_morale < -100) {
-                                contract->mood = -100;
-                            } else {
-                                contract->mood = morale + 15;
-                            }
-                        }
-                        if (value_4 != 0) {
-                            manager_3 = club->manager;
-                            if (manager_3 != 0 && is_disliked_person_of(player, manager_3) != 0) {
-                                remove_disliked_person(player, club->manager);
-                            }
-                            value_3 = 2;
-                            if (club->manager != 0) {
-                                value_3 = 2;
-                                if (random_below(player->loyalty) > 5) {
-                                    add_favourite_person(player, club->manager, 1);
-                                    value_3 = 2;
-                                }
-                            }
+                    }
+                    if (value_4 != 0 || random_below(player->professionalism) != 0) {
+                        morale = contract->mood;
+                        new_morale = morale + 15;
+                        if (new_morale > 100) {
+                            contract->mood = 100;
+                        } else if (new_morale < -100) {
+                            contract->mood = -100;
                         } else {
-                            if (awol_manager != 0) {
-                                loyalty_3 = player->loyalty;
-                                if (loyalty_3 < 12) {
-                                    random_roll_3 = random_below(loyalty_3);
-                                    if (random_roll_3 < random_below(5)) {
-                                        awol_manager->send_person_awol(player, club, 4);
-                                        return;
-                                    }
+                            contract->mood = morale + 15;
+                        }
+                    }
+                    if (value_4 != 0) {
+                        manager_3 = club->manager;
+                        if (manager_3 != 0 && is_disliked_person_of(player, manager_3) != 0) {
+                            remove_disliked_person(player, club->manager);
+                        }
+                        value_3 = 2;
+                        if (club->manager != 0) {
+                            value_3 = 2;
+                            if (random_below(player->loyalty) > 5) {
+                                add_favourite_person(player, club->manager, 1);
+                                value_3 = 2;
+                            }
+                        }
+                    } else {
+                        if (awol_manager != 0) {
+                            loyalty_3 = player->loyalty;
+                            if (loyalty_3 < 12) {
+                                random_roll_3 = random_below(loyalty_3);
+                                if (random_roll_3 < random_below(5)) {
+                                    awol_manager->send_person_awol(player, club, 4);
+                                    return;
                                 }
                             }
-                            value_3 = 0;
                         }
-                        limit = player->professionalism + player->loyalty;
-                        if (player->player->current_reputation > 0x1c52) {
-                            limit -= 5;
-                        }
-                        random_roll_2 = random_below(limit);
-                        value_2 = 1;
-                        if (random_roll_2 < random_below(20)) {
-                            random_roll = random_below(4);
-                            switch (random_roll) {
-                            default:
-                                temperament_2 = player->temperament;
-                                if (temperament_2 > 1) {
-                                    player->temperament = temperament_2 - 1;
-                                }
-                                player_3 = player->player;
-                                work_rate_2 = player_3->work_rate;
-                                value_2 = 1;
-                                if (work_rate_2 > 1) {
-                                    player_3->work_rate = work_rate_2 - 1;
-                                    value_2 = 1;
-                                }
-                                goto go_on_6;
-                            case 1:
-                                ambition_2 = player->ambition;
-                                if (ambition_2 < 20) {
-                                    player->ambition = ambition_2 + 1;
-                                }
-                                break;
-                            case 0:
-                                ambition = player->ambition;
-                                if (ambition < 20) {
-                                    player->ambition = ambition + 1;
-                                }
-                                temperament = player->temperament;
-                                if (temperament > 1) {
-                                    player->temperament = temperament - 1;
-                                }
-                                player_2 = player->player;
-                                work_rate = player_2->work_rate;
-                                if (work_rate > 1) {
-                                    player_2->work_rate = work_rate - 1;
-                                }
-                                break;
+                        value_3 = 0;
+                    }
+                    limit = player->professionalism + player->loyalty;
+                    if (player->player->current_reputation > 0x1c52) {
+                        limit -= 5;
+                    }
+                    random_roll_2 = random_below(limit);
+                    value_2 = 1;
+                    if (random_roll_2 < random_below(20)) {
+                        random_roll = random_below(4);
+                        switch (random_roll) {
+                        default:
+                            temperament_2 = player->temperament;
+                            if (temperament_2 > 1) {
+                                player->temperament = temperament_2 - 1;
                             }
-                            loyalty_2 = player->loyalty;
+                            player_3 = player->player;
+                            work_rate_2 = player_3->work_rate;
                             value_2 = 1;
-                            if (loyalty_2 > 1) {
-                                player->loyalty = loyalty_2 - 1;
+                            if (work_rate_2 > 1) {
+                                player_3->work_rate = work_rate_2 - 1;
                                 value_2 = 1;
                             }
+                            goto go_on_6;
+                        case 1:
+                            ambition_2 = player->ambition;
+                            if (ambition_2 < 20) {
+                                player->ambition = ambition_2 + 1;
+                            }
+                            break;
+                        case 0:
+                            ambition = player->ambition;
+                            if (ambition < 20) {
+                                player->ambition = ambition + 1;
+                            }
+                            temperament = player->temperament;
+                            if (temperament > 1) {
+                                player->temperament = temperament - 1;
+                            }
+                            player_2 = player->player;
+                            work_rate = player_2->work_rate;
+                            if (work_rate > 1) {
+                                player_2->work_rate = work_rate - 1;
+                            }
+                            break;
                         }
-                        goto go_on_6;
+                        loyalty_2 = player->loyalty;
+                        value_2 = 1;
+                        if (loyalty_2 > 1) {
+                            player->loyalty = loyalty_2 - 1;
+                            value_2 = 1;
+                        }
                     }
                 }
-                value_2 = 1;
-                value_3 = 0;
             } else if (is_return == 0) {
                 if (type == 77) {
                     if (result == 0) {
@@ -3771,13 +3767,13 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                         value_3 = 2;
                         this->player_conditions[player->id].recurring_type = -1;
                         this->player_conditions[player->id].recurring_level = 0;
-                        goto go_on_5;
-                    }
-                    if (random_below(5) == 0) {
+                    } else if (random_below(5) == 0) {
                         recurring_slot = (s32)&this->player_conditions[player->id].recurring_level;
                         value_3 = 3;
                         *(s8 *)recurring_slot += random_below(4) + 1;
-                        goto go_on_5;
+                    } else {
+                        value_3 = 1;
+                        this->player_conditions[player->id].recurring_level = 0;
                     }
                 } else {
                     value_3 = -1;
@@ -3785,23 +3781,19 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                         if (result < 0x733c) {
                             value_3 = 2;
                             this->player_conditions[player->id].recurring_type = -1;
-                            goto go_on_4;
+                            this->player_conditions[player->id].recurring_level = 0;
                         } else if (result >= 0x7530) {
                             value_3 = 0;
-                            goto go_on_5;
+                        } else {
+                            value_3 = 1;
+                            this->player_conditions[player->id].recurring_level = 0;
                         }
-                    } else {
-                        goto go_on_5;
                     }
                 }
-                value_3 = 1;
-            go_on_4:;
-                this->player_conditions[player->id].recurring_level = 0;
-            go_on_5:;
                 ((PersonContractIndex *)person_contract_index)[player->id].field_c = ((PersonContractIndex *)person_contract_index)[player->id].field_c & 254;
             }
         }
-    go_on_6:;
+        go_on_6:;
         ((NewsObject *)&message)->set_value(9, value_3);
         ((NewsObject *)&message)->set_value(10, (s8)value_2);
         if (club != 0) {

@@ -238,7 +238,10 @@ s32 on_training_click(s32 click)
                 command_argument = (s32)command_argument_2;
                 human_managers->get_recent_file((s8)screens.get_page_value(4), frame.out_2, 260, (s32)command_argument_2, command_argument_2, 3);
                 if (session->load_current_schedule(frame.out_2) == 0) {
-                    goto otherwise_2;
+                    message_2 = format_text(text_buffer, on_training_click_text_1, frame.out_2);
+                    title = format_text(frame.out, unable_to_load_title);
+                    open_message_box(format_text(frame.text_cc, load_training_schedule_title), title, message_2, (s32)command_argument_2, fore_colour, back_colour, (s32)command_argument_2);
+                    return -4;
                 }
                 message = pending_command;
             }
@@ -257,14 +260,6 @@ s32 on_training_click(s32 click)
             }
         }
     }
-    goto otherwise_3;
-otherwise_2:;
-    message_2 = format_text(text_buffer, on_training_click_text_1, frame.out_2);
-    title = format_text(frame.out, unable_to_load_title);
-    open_message_box(format_text(frame.text_cc, load_training_schedule_title), title, message_2, (s32)command_argument_2, fore_colour, back_colour, (s32)command_argument_2);
-    return -4;
-    return -9;
-otherwise_3:;
     current_page_2 = current_page;
     row = row_first((u32)&screens, (s16)click);
     widget_id_17 = row;
@@ -387,7 +382,10 @@ otherwise_3:;
         }
         human_managers->get_recent_file((s8)screens.get_page_value(4), frame.out_2, 260, (s32)command_argument_2, command_argument_2, 3);
         if (session->load_current_schedule(frame.out_2) == 0) {
-            goto otherwise_2;
+            message_2 = format_text(text_buffer, on_training_click_text_1, frame.out_2);
+            title = format_text(frame.out, unable_to_load_title);
+            open_message_box(format_text(frame.text_cc, load_training_schedule_title), title, message_2, (s32)command_argument_2, fore_colour, back_colour, (s32)command_argument_2);
+            return -4;
         }
         return -11;
     }
@@ -453,7 +451,7 @@ otherwise_3:;
             }
         }
     }
-go_on:;
+    go_on:;
     if ((s16)click != -1) {
         value_23 = *(s32 *)(page_displays[current_page_2].display + (s16)click * 396 + 0xba966);
     } else {
@@ -492,7 +490,9 @@ go_on:;
                         case 7:
                         case 15:
                             value_17 = value_18 & 0xffffffe0u;
-                            goto go_on_2;
+                            *(s32 *)(training_schedule_3 + 13) = value_17;
+                            *(s32 *)((s32)training_schedule + 13) = *(s32 *)((s32)training_schedule + 13) | value_16;
+                            return -11;
                         default:
                             return -11;
                         }
@@ -508,7 +508,6 @@ go_on:;
                     }
                 }
                 value_17 = value_18 & 0xfffffe1fu;
-            go_on_2:;
                 *(s32 *)(training_schedule_3 + 13) = value_17;
                 *(s32 *)((s32)training_schedule + 13) = *(s32 *)((s32)training_schedule + 13) | value_16;
                 return -11;
@@ -573,7 +572,9 @@ go_on:;
                             case 1:
                             case 3:
                             case 7:
-                                goto go_on_4;
+                                training_schedule_2->view_flags = training_schedule_2->view_flags & 0xf7fffff0u;
+                                training_schedule->view_flags = training_schedule->view_flags | value_9;
+                                return -11;
                             default:
                                 return -11;
                             }
@@ -615,7 +616,6 @@ go_on:;
                 if (value_9 != 0x8000000) {
                     return -11;
                 }
-            go_on_4:;
                 training_schedule_2->view_flags = training_schedule_2->view_flags & 0xf7fffff0u;
                 training_schedule->view_flags = training_schedule->view_flags | value_9;
                 return -11;

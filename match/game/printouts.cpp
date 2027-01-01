@@ -1124,14 +1124,12 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
                     arguments_2 = fixture->home_goals;
                     if (arguments_2 == -2) {
                         format_text(frame.out, club_fixtures_text_7, empty_text);
+                    } else if (arguments_2 != -1 && club == fixture->home_club) {
+                        format_text(frame.out, match_score_format, arguments_2, fixture->away_goals);
+                    } else if (arguments_2 != -1) {
+                        format_text(frame.out, match_score_format, fixture->away_goals, arguments_2);
                     } else {
-                        if (arguments_2 != -1 && club == fixture->home_club) {
-                            format_text(frame.out, match_score_format, arguments_2, fixture->away_goals);
-                        } else if (arguments_2 != -1) {
-                            format_text(frame.out, match_score_format, fixture->away_goals, arguments_2);
-                        } else {
-                            strcpy(frame.out, triple_dash_text);
-                        }
+                        strcpy(frame.out, triple_dash_text);
                     }
                 }
                 if ((u32)frame.out != 0) {
@@ -1229,14 +1227,25 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
                                                 print_to_file((s32)file, line_break);
                                                 value = 0;
                                                 if ((s16)print_line_length > 0) {
-                                                } else {
-                                                    goto go_on_7;
+                                                    value = print_line_length;
+                                                    memset((s32 *)print_line, 32, value);
                                                 }
                                             } else {
-                                                goto go_on_8;
+                                                text_length = strlen(frame.text);
+                                                count++;
+                                                if (count >= 50) {
+                                                    break;
+                                                }
+                                                value_7 = value_8;
+                                                continue;
                                             }
                                         } else {
-                                            goto go_on_9;
+                                            count++;
+                                            if (count >= 50) {
+                                                break;
+                                            }
+                                            value_7 = value_8;
+                                            continue;
                                         }
                                     } else if (value_4 == value_7) {
                                         count_2 = 0;
@@ -1275,21 +1284,19 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
                                                 format_text(frame.out, club_fixtures_text_13, frame.arguments, count_3);
                                             } else if (count_2 == count_3) {
                                                 format_text(frame.out, club_fixtures_text_14, frame.arguments, count_3);
+                                            } else if (count_2 >= 2) {
+                                                format_text(frame.out, club_fixtures_text_15, frame.arguments, count_3, count_2);
                                             } else {
-                                                if (count_2 >= 2) {
-                                                    format_text(frame.out, club_fixtures_text_15, frame.arguments, count_3, count_2);
-                                                    goto go_on_6;
-                                                }
                                                 goto go_on_4;
                                             }
                                             goto go_on_6;
                                         }
-                                    go_on_4:;
+                                        go_on_4:;
                                         text_4 = player_placeholder_text;
                                         text_5 = frame.out;
-                                    go_on_5:;
+                                        go_on_5:;
                                         strcpy(text_5, text_4);
-                                    go_on_6:;
+                                        go_on_6:;
                                         if (*(s8 *)(u8 (*)[256])(s32)frame.text != 0) {
                                             strcat(frame.text, club_fixtures_text_10);
                                         }
@@ -1300,24 +1307,31 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
                                             print_to_file((s32)file, print_line);
                                             print_to_file((s32)file, line_break);
                                             value = 0;
-                                            if ((s16)print_line_length <= 0) {
-                                                goto go_on_7;
+                                            if (!((s16)print_line_length <= 0)) {
+                                                value = print_line_length;
+                                                memset((s32 *)print_line, 32, value);
                                             }
                                         } else {
-                                            goto go_on_8;
+                                            text_length = strlen(frame.text);
+                                            count++;
+                                            if (count >= 50) {
+                                                break;
+                                            }
+                                            value_7 = value_8;
+                                            continue;
                                         }
                                     } else {
-                                        goto go_on_9;
+                                        count++;
+                                        if (count >= 50) {
+                                            break;
+                                        }
+                                        value_7 = value_8;
+                                        continue;
                                     }
-                                    value = print_line_length;
-                                    memset((s32 *)print_line, 32, value);
-                                go_on_7:;
                                     *(s8 *)((u32)print_line + value) = 0;
                                     strcpy(frame.text, frame.out);
-                                go_on_8:;
                                     text_length = strlen(frame.text);
                                 }
-                            go_on_9:;
                                 count++;
                                 if (count >= 50) {
                                     break;
@@ -1351,7 +1365,7 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
                 }
                 strcat(print_line, score_text);
                 text_3 = dashed_separator_line;
-            go_on_10:;
+                go_on_10:;
                 strcat(print_line, text_3);
                 print_to_file((s32)file, print_line);
                 print_to_file((s32)file, line_break);

@@ -920,33 +920,31 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
     ((League *)stage)->clear_table(0);
     for (j = 0; j < stage->team_count; j++) {
         value_17 = *(s8 *)((s32)stage + 190);
-        if (value_17 == 0) {
-            if (((Bits0_1 *)((s32)stage + 217))->field != 0 && j == 1) {
-                yellow_colour_2 = yellow_colour;
-                goto go_on;
+        if (value_17 != 0 || !(((Bits0_1 *)((s32)stage + 217))->field != 0 && j == 1)) {
+            if (*(s8 *)((s32)stage + 190) <= 0 || j != value_17) {
+                value_18 = *(s8 *)((s32)stage + 191);
+                if (value_18 > 0 && j == value_18 + value_17) {
+                    yellow_colour_2 = orange_colour;
+                    goto go_on;
+                }
+                value_16 = *(s8 *)((s32)stage + 192);
+                if (value_16 > 0 && j == stage->team_count - value_16 - *(s8 *)((s32)stage + 193)) {
+                    yellow_colour_2 = orange_colour;
+                    goto go_on;
+                }
+                value_15 = *(s8 *)((s32)stage + 193);
+                if (value_15 <= 0 || j != stage->team_count - value_15) {
+                    goto go_on_2;
+                }
             }
+            yellow_colour_2 = yellow_colour;
+        } else {
+            yellow_colour_2 = yellow_colour;
         }
-        if (*(s8 *)((s32)stage + 190) <= 0 || j != value_17) {
-            value_18 = *(s8 *)((s32)stage + 191);
-            if (value_18 > 0 && j == value_18 + value_17) {
-                yellow_colour_2 = orange_colour;
-                goto go_on;
-            }
-            value_16 = *(s8 *)((s32)stage + 192);
-            if (value_16 > 0 && j == stage->team_count - value_16 - *(s8 *)((s32)stage + 193)) {
-                yellow_colour_2 = orange_colour;
-                goto go_on;
-            }
-            value_15 = *(s8 *)((s32)stage + 193);
-            if (value_15 <= 0 || j != stage->team_count - value_15) {
-                goto go_on_2;
-            }
-        }
-        yellow_colour_2 = yellow_colour;
-    go_on:;
+        go_on:;
         ((Display *)page_displays[current_page].display)->draw_text_box(1, 112, 0, -(stage->team_count > (s16)columns_2 ? 22 : 0) + 778, 0, 0, row_2, 0x6400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, table);
         row_2++;
-    go_on_2:;
+        go_on_2:;
         team_entry = (Row14_413 *)((WcAsiaLeague *)stage)->get_team_entry(j);
         value_12 = stage->field_3c;
         entry_club = (Club *)*(s32 *)team_entry;
@@ -1033,7 +1031,6 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
             row = 0;
             do {
                 if (item->home_goals != -2 && item->away_goals != -3) {
-                    ;
                     ((Date *)(u32)&Date(item->match_day, item->match_year))->format_short_numeric_date(text_buffer, 2000, 255);
                     ((SearchEditSession *)&screens)->add_button(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer, 8, (s32)item);
                     club_2 = item->home_club;
@@ -1084,17 +1081,15 @@ void draw_competition_table_view(Comp *stage, s32 top, s32 bottom)
                         } else {
                             format_text(text_buffer, unknown_stadium_text);
                         }
-                    } else {
-                        if (stadium_2 != 0) {
-                            city_2 = stadium_2->city;
-                            if (city_2 != 0) {
-                                print_to_text(text_buffer, text_format, (s32)city_2->name);
-                            } else {
-                                format_text(text_buffer, competition_table_view_text_13);
-                            }
+                    } else if (stadium_2 != 0) {
+                        city_2 = stadium_2->city;
+                        if (city_2 != 0) {
+                            print_to_text(text_buffer, text_format, (s32)city_2->name);
                         } else {
                             format_text(text_buffer, competition_table_view_text_13);
                         }
+                    } else {
+                        format_text(text_buffer, competition_table_view_text_13);
                     }
                     ((SearchEditSession *)&screens)->add_label(table, 4, row, 2, 0, 12, 2, orange_colour, text_buffer);
                     ((SearchEditSession *)&screens)->add_label(table, 5, row, 48, dark_purple_colour, 12, 1, light_grey_colour, competition_table_view_text_14);
@@ -1351,27 +1346,24 @@ void draw_cup_draw_view(KnockoutStage *stage, s32 top, s32 bottom)
                             if (division_3 != 0) {
                                 if (*(s32 *)((s32)competition_objects + division_3->id * 4) != 0) {
                                     ((SearchEditSession *)&screens)->add_button(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, division_3->code, 2000, (s32)division_3);
+                                    goto go_on;
                                 } else {
                                     ((SearchEditSession *)&screens)->add_label(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, empty_text);
+                                    goto go_on;
                                 }
-                            } else {
-                                goto otherwise;
                             }
-                        } else {
-                            goto otherwise;
                         }
-                    again:;
-                        goto go_on;
-                    otherwise:;
                         if (value_18 == 2) {
                             nation_3 = club_3->nation;
                             if (nation_3 != 0) {
                                 ((SearchEditSession *)&screens)->add_button(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, club_3->nation->code, 2005, (s32)get_national_team(nation_3));
-                                goto again;
+                            } else {
+                                ((SearchEditSession *)&screens)->add_label(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, 0);
                             }
+                        } else {
+                            ((SearchEditSession *)&screens)->add_label(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, 0);
                         }
-                        ((SearchEditSession *)&screens)->add_label(table, 0, row_2, 48, navy_colour, 12, 1, light_grey_colour, 0);
-                    go_on:;
+                        go_on:;
                         if (count_6 == tie_side_teams_4 - 1) {
                             strcpy(text_buffer, club_3->short_name);
                             row_3 = row;
@@ -1525,27 +1517,31 @@ void draw_cup_draw_view(KnockoutStage *stage, s32 top, s32 bottom)
                         if (division_2 != 0) {
                             if (*(s32 *)((s32)competition_objects + division_2->id * 4) != 0) {
                                 ((SearchEditSession *)&screens)->add_button(table, 8, row, 48, navy_colour, 12, 1, light_grey_colour, division_2->code, 2000, (s32)division_2);
+                                row++;
+                                count_5++;
+                                value_4 = 0;
+                                value = row;
+                                continue;
                             } else {
                                 ((SearchEditSession *)&screens)->add_label(table, 8, row, 48, navy_colour, 12, 1, light_grey_colour, empty_text);
+                                row++;
+                                count_5++;
+                                value_4 = 0;
+                                value = row;
+                                continue;
                             }
-                        } else {
-                            goto otherwise_2;
                         }
-                    } else {
-                        goto otherwise_2;
                     }
-                again_2:;
-                    goto go_on_3;
-                otherwise_2:;
                     if (value_13 == 2) {
                         nation_2 = club_2->nation;
                         if (nation_2 != 0) {
                             ((SearchEditSession *)&screens)->add_button(table, 8, row, 48, navy_colour, 12, 1, light_grey_colour, club_2->nation->code, 2005, (s32)get_national_team(nation_2));
-                            goto again_2;
+                        } else {
+                            ((SearchEditSession *)&screens)->add_label(table, 8, row, 48, navy_colour, 12, 1, light_grey_colour, 0);
                         }
+                    } else {
+                        ((SearchEditSession *)&screens)->add_label(table, 8, row, 48, navy_colour, 12, 1, light_grey_colour, 0);
                     }
-                    ((SearchEditSession *)&screens)->add_label(table, 8, row, 48, navy_colour, 12, 1, light_grey_colour, 0);
-                go_on_3:;
                     row++;
                     count_5++;
                     value_4 = 0;
@@ -1625,27 +1621,24 @@ void draw_cup_draw_view(KnockoutStage *stage, s32 top, s32 bottom)
                                 if (division != 0) {
                                     if (*(s32 *)((s32)competition_objects + division->id * 4) != 0) {
                                         ((SearchEditSession *)&screens)->add_button(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, division->code, 2000, (s32)division);
+                                        goto go_on_4;
                                     } else {
                                         ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, empty_text);
+                                        goto go_on_4;
                                     }
-                                } else {
-                                    goto otherwise_3;
                                 }
-                            } else {
-                                goto otherwise_3;
                             }
-                        again_3:;
-                            goto go_on_4;
-                        otherwise_3:;
                             if (value_9 == 2) {
                                 nation = club->nation;
                                 if (nation != 0) {
                                     ((SearchEditSession *)&screens)->add_button(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, club->nation->code, 2005, (s32)get_national_team(nation));
-                                    goto again_3;
+                                } else {
+                                    ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, 0);
                                 }
+                            } else {
+                                ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, 0);
                             }
-                            ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, 0);
-                        go_on_4:;
+                            go_on_4:;
                             if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
                                 ((SearchEditSession *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, yellow_colour, club->short_name, 2005, (s32)club);
                             } else {
@@ -5334,7 +5327,7 @@ u32 draw_fixture_row_comp_screens(MatchFixture *match, s16 list, s32 row, s32 cl
                             } while (count_2 < stage_2->team_count);
                             if (frame.out_7[0] != 0) {
                                 ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, click_action, (s32)match);
-                                goto go_on;
+                                goto go_on_3;
                             }
                         }
                         ((SearchEditSession *)&screens)->add_label(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7);
@@ -5370,7 +5363,7 @@ u32 draw_fixture_row_comp_screens(MatchFixture *match, s16 list, s32 row, s32 cl
             if (is_human_club(home_club) == 0) {
                 ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, home_club->nation->code, 2005, (s32)get_national_team(home_club->nation));
             } else {
-                goto go_on_2;
+                ((SearchEditSession *)&screens)->add_label(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
             }
         } else {
             value_15 = comp_2->field_42;
@@ -5390,18 +5383,16 @@ u32 draw_fixture_row_comp_screens(MatchFixture *match, s16 list, s32 row, s32 cl
                 if (nation_2 != 0) {
                     ((SearchEditSession *)&screens)->add_button(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, home_club->nation->code, 2005, (s32)get_national_team(nation_2));
                 } else {
-                    goto go_on_2;
+                    ((SearchEditSession *)&screens)->add_label(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
                 }
             } else {
-                goto go_on_2;
+                ((SearchEditSession *)&screens)->add_label(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
             }
         }
-    go_on:;
-        goto go_on_3;
+    } else {
+        ((SearchEditSession *)&screens)->add_label(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
     }
-go_on_2:;
-    ((SearchEditSession *)&screens)->add_label(list, 0, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
-go_on_3:;
+    go_on_3:;
     if (is_managed_by_human(home_club, 0, 1, 0, 0) != 0) {
         if (value_14 != 0) {
             ((SearchEditSession *)&screens)->add_button(list, 2, *(s32 *)row, 1, 0, 1, 3, yellow_colour, home_club->short_name, 2005, (s32)home_club);
@@ -5518,7 +5509,7 @@ go_on_3:;
             print_to_text(text_buffer, indented_text_format, frame.out_5);
             ((SearchEditSession *)&screens)->add_label(list, 4, *(s32 *)row, 1, 0, 12, 3, pale_cyan_colour, text_buffer);
         }
-    go_on_4:;
+        go_on_4:;
         if (frame.out_2[0] != 0) {
             ((SearchEditSession *)&screens)->add_label(list, 5, *(s32 *)row, 1, 0, 1, 1, yellow_colour, frame.out_2);
         }
@@ -5590,48 +5581,51 @@ go_on_3:;
                 }
                 ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, frame.out_7, 2021, button_tag);
             }
-        } else {
-            if (competition_id == FRIENDLY) {
-                if (match->home_club->nation == match->away_club->nation) {
-                    division = club->division;
-                    if (division != 0) {
-                        goto otherwise;
+        } else if (competition_id == FRIENDLY) {
+            if (match->home_club->nation == match->away_club->nation) {
+                division = club->division;
+                if (division != 0) {
+                    if (*(s32 *)((s32)competition_objects + division->id * 4) != 0) {
+                        ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, division->code, 2000, (s32)division);
+                    } else {
+                        ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, empty_text);
                     }
-                }
-                if (is_human_club(club) != 0) {
-                    ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
                     goto go_on_6;
                 }
-                ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, club->nation->code, 2005, (s32)get_national_team(club->nation));
-                goto go_on_6;
             }
+            if (is_human_club(club) != 0) {
+                ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
+            } else {
+                ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, club->nation->code, 2005, (s32)get_national_team(club->nation));
+            }
+        } else {
             comp_type = comp->field_42;
             if (comp_type == 1) {
                 division = club->division;
                 if (division != 0 && match->field_41 != 0) {
-                    goto otherwise;
+                    if (*(s32 *)((s32)competition_objects + division->id * 4) != 0) {
+                        ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, division->code, 2000, (s32)division);
+                    } else {
+                        ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, empty_text);
+                    }
+                    goto go_on_6;
                 }
             }
             if (comp_type == 2) {
                 nation = club->nation;
                 if (nation != 0) {
                     ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, club->nation->code, 2005, (s32)get_national_team(nation));
-                    goto go_on_6;
+                } else {
+                    ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
                 }
-            }
-            goto go_on_5;
-        otherwise:;
-            if (*(s32 *)((s32)competition_objects + division->id * 4) != 0) {
-                ((SearchEditSession *)&screens)->add_button(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, division->code, 2000, (s32)division);
             } else {
-                ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, empty_text);
+                ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
             }
         }
     } else {
-    go_on_5:;
         ((SearchEditSession *)&screens)->add_label(list, 8, *(s32 *)row, 48, navy_colour, 12, 1, light_grey_colour, 0);
     }
-go_on_6:;
+    go_on_6:;
     *(s32 *)row += 1;
     if (match->field_3c != 0) {
         stadium = match->stadium;

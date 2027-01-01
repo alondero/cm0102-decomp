@@ -774,16 +774,17 @@ s16 Display::poll_mouse_over_items()
                                 clicked = *(s16 *)value_15;
                                 goto go_on_2;
                             }
-                            goto go_on;
+                        } else {
+                            value_28 = 0;
                         }
+                    } else {
+                        value_28 = 0;
                     }
-                    value_28 = 0;
-                go_on:;
                     if (value_21->message_sizes[190835] != 0) {
                         ((Guio *)((s32)value_21 + 0xba95e))->clear_highlight();
                     }
                     if (value_28 != 0) {
-                    go_on_2:;
+                        go_on_2:;
                         value_27 = *(s16 *)value_15 * 396 + (s32)self;
                         value_26 = value_27;
                         if (*(s32 *)(value_27 + 0xba966) != 0 || *(s16 *)(value_26 + 0xba9da) != -1) {
@@ -857,7 +858,7 @@ s16 Display::poll_mouse_over_items()
                                         ((Guio *)(value_19 + 0xba95e))->clear_highlight();
                                     }
                                     if (value_20 != 0) {
-                                    go_on_4:;
+                                        go_on_4:;
                                         if (*(s32 *)(value_19 + 0xba966) != 0 || *(s16 *)(value_19 + 0xba9da) != -1) {
                                             pending_cursor_kind = 2;
                                         }
@@ -1843,76 +1844,6 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
 {
     u8 whole_frame[10400];
     Display *self = (Display *)((s32)this);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     s32 value;
     s16 value_2;
     s32 count;
@@ -1983,9 +1914,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
     packet_cursor = 0;
     if (packet_length < 1) {
         {
-
             {
-
                 split_path((u32)scrman_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 416)), (u32)(*(u8 (*)[256])(whole_frame + 160)));
                 print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 416)), (u32)(*(u8 (*)[256])(whole_frame + 160)), 133);
             }
@@ -2235,7 +2164,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                     value_40 = *&(*(s32 *)(whole_frame + 24));
                     value_16 = 0;
                     count_4 = 0;
-                go_on:;
+                    go_on:;
                     if (*&(*(s32 *)(whole_frame + 28)) != drive) {
                         count_3 = 4;
                         value_17 = 1;
@@ -2420,15 +2349,15 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                                 show_message((u32)error_title, (u32)message_text, drive);
                                 *(s32 *)left_button_down = drive;
                             }
+                            value_11 = 2;
                         } else {
                             value_11 = 2;
                             *(s16 *)(value_35 + *(s32 *)network_packet) = *(s16 *)(*(u8 (*)[6])(whole_frame + 84));
                             packet_cursor += 2;
-                            goto go_on_2;
                         }
+                    } else {
+                        value_11 = 2;
                     }
-                    value_11 = 2;
-                go_on_2:;
                     if ((s8)(value_16 & 16) != 0) {
                         value_34 = packet_cursor;
                         if ((u32)(value_34 + 2) > packet_length) {
@@ -2636,9 +2565,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                         value_19 = packet_cursor;
                         if ((u32)(value_19 + 4) > packet_length) {
                             {
-
                                 {
-
                                     split_path((u32)scrman_source, drive, drive, (u32)(*(u8 (*)[256])(whole_frame + 1184)), (u32)(*(u8 (*)[256])(whole_frame + 1952)));
                                     print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 1184)), (u32)(*(u8 (*)[256])(whole_frame + 1952)), 137);
                                 }
@@ -2654,9 +2581,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                         value_18 = packet_cursor;
                         if ((u32)(value_18 + 2) > packet_length) {
                             {
-
                                 {
-
                                     split_path((u32)scrman_source, drive, drive, (u32)(*(u8 (*)[256])(whole_frame + 1440)), (u32)(*(u8 (*)[256])(whole_frame + 1696)));
                                     print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 1440)), (u32)(*(u8 (*)[256])(whole_frame + 1696)), 134);
                                 }
@@ -2672,9 +2597,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                         value_15 = packet_cursor;
                         if ((u32)(value_15 + 2) > packet_length) {
                             {
-
                                 {
-
                                     split_path((u32)scrman_source, drive, drive, (u32)(*(u8 (*)[256])(whole_frame + 672)), (u32)(*(u8 (*)[256])(whole_frame + 928)));
                                     print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 672)), (u32)(*(u8 (*)[256])(whole_frame + 928)), 134);
                                 }
@@ -2831,10 +2754,6 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
         }
     }
     return packet_cursor;
-    format_text((u32)message_title, (u32)network_error_title);
-    format_text((u32)message_body, (u32)send_data_error_format, (u32)message_text);
-    show_message((u32)message_title, (u32)message_body, 0);
-    return 0;
 }
 
 // fn_00564080 plays

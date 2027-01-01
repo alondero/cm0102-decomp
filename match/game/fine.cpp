@@ -997,7 +997,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                             }
                             goto go_on_2;
                         }
-                    go_on:;
+                        go_on:;
                         professionalism_2 = person->professionalism;
                         flag_b = 0;
                         if (professionalism_2 < (s8)day + 8) {
@@ -1034,7 +1034,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 }
                             }
                         }
-                    go_on_2:;
+                        go_on_2:;
                         ((T *)this)->post_penalty_news((s32)person, kind, 2, day, flag_b);
                         if ((s8)value_51 != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0) {
                             assistant_manager = club->assistant_manager;
@@ -1060,11 +1060,12 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                             non_player = chairman_2->non_player;
                             if (non_player != 0) {
                                 value_34 = (u8)((non_player->patience >> 2) + 5);
-                                goto go_on_3;
+                            } else {
+                                value_34 = 8;
                             }
+                        } else {
+                            value_34 = 8;
                         }
-                        value_34 = 8;
-                    go_on_3:;
                         value_49 = this->field_8;
                         value_50 = value_49 + club_id;
                         value_48 = *(s8 *)(value_49 + club_id);
@@ -1111,11 +1112,12 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                             return;
                                         }
                                         *(s16 *)(value_32 + (s32)manager_manager_3->club_records + 6) += -(non_player_2->discipline * 100);
-                                        goto go_on_4;
+                                    } else {
+                                        *(s16 *)(value_32 + (s32)manager_manager_3->club_records + 6) -= 500;
                                     }
+                                } else {
+                                    *(s16 *)(value_32 + (s32)manager_manager_3->club_records + 6) -= 500;
                                 }
-                                *(s16 *)(value_32 + (s32)manager_manager_3->club_records + 6) -= 500;
-                            go_on_4:;
                                 value_44 = (s32)&manager_manager_3->club_records[club->id].confidence_rating;
                                 value_43 = *(s16 *)value_44;
                                 if (value_43 < 1) {
@@ -1208,7 +1210,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                             value_20 = value_21;
                         }
                         *(s16 *)value_22 = value_20;
-                    go_on_5:;
+                        go_on_5:;
                         contract_2 = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
                         if (contract_2 != 0) {
                             if (contract_2->field_45 == 0) {
@@ -1307,7 +1309,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                             if (loyalty != 0 && random_below(loyalty) != 0) {
                                                 goto go_on_7;
                                             }
-                                        go_on_6:;
+                                            go_on_6:;
                                             club_2 = club_3;
                                             contract_3 = (StaffContracts *)contract_manager_2->find_contract_with_club(person_2, club_2);
                                             if (contract_3 != 0) {
@@ -1322,7 +1324,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                             }
                                         }
                                     }
-                                go_on_7:;
+                                    go_on_7:;
                                     squad++;
                                     value_12 = value_5 -= 1;
                                 } while (value_12 != 0);
@@ -1337,11 +1339,10 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                     candidate_mood_2 = mood + (s8)mood_delta_3;
                                     if (candidate_mood_2 > 100) {
                                         contract_2->mood = 100;
-                                        goto go_on_8;
-                                    }
-                                    if (candidate_mood_2 < -100) {
+                                    } else if (candidate_mood_2 < -100) {
                                         contract_2->mood = -100;
-                                        goto go_on_8;
+                                    } else {
+                                        contract_2->mood = mood + mood_delta;
                                     }
                                 } else {
                                     mood_delta_2 = (s8)day * 0xfffb;
@@ -1350,20 +1351,17 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                     candidate_mood = mood + (s8)mood_delta_2;
                                     if (candidate_mood > 100) {
                                         contract_2->mood = 100;
-                                        goto go_on_8;
-                                    }
-                                    if (candidate_mood < -100) {
+                                    } else if (candidate_mood < -100) {
                                         contract_2->mood = -100;
-                                        goto go_on_8;
+                                    } else {
+                                        contract_2->mood = mood + mood_delta;
                                     }
                                 }
-                                contract_2->mood = mood + mood_delta;
                             }
-                        go_on_8:;
                             if ((s8)(*(s8 *)&contract_2->field_45 & 32) != 0 && random_below(person->pressure) == 0 && person->loyalty < 10) {
                                 awol_manager->send_person_awol(person, 0, 0);
                             }
-                        go_on_9:;
+                            go_on_9:;
                             player = person->player;
                             if (player != 0 && player->current_reputation > 0x1a5e && player->world_reputation > 3250 && player->current_ability > 120) {
                                 year_of_birth = *(s8 *)&person->year_of_birth;
@@ -1373,7 +1371,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                             }
                         }
                     }
-                go_on_10:;
+                    go_on_10:;
                     ((ClubRecords2 *)((u8 *)&held6 + 6))->copy_date(&((T *)&game_date)->fn_0054c770(day));
                     person_id_2 = person->id;
                     *(s8 *)((u8 *)&held6 + 4) = kind;

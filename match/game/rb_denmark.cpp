@@ -148,11 +148,12 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
                     if (year_4 >= year_3) {
                         day = date_4.day;
                         value = 0;
+                        if ((u8)(day > date_2.day) == 0) {
+                            goto go_on_2;
+                        }
                     } else {
                         goto go_on_2;
                     }
-                } else {
-                    goto go_on;
                 }
             } else if (threshold == 10) {
                 year_2 = *(u16 *)&date_3.year;
@@ -161,28 +162,22 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
                     if (year_2 >= year) {
                         day = date_3.day;
                         value = 0;
+                        if ((u8)(day > date_2.day) == 0) {
+                            goto go_on_2;
+                        }
                     } else {
                         goto go_on_2;
                     }
-                } else {
-                    goto go_on;
                 }
-            } else {
-                if (threshold > 10) {
-                    goto go_on;
-                }
+            } else if (!(threshold > 10)) {
                 goto go_on_2;
             }
-            if ((u8)(day > date_2.day) == 0) {
-                goto go_on_2;
-            }
-        go_on:;
             reason = 1;
             ban_matches = threshold / 5;
             weight = total;
         }
     }
-go_on_2:;
+    go_on_2:;
     result = card->field_2d;
     if (result != 0) {
         card_count = card->field_2c;

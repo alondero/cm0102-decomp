@@ -504,9 +504,20 @@ Comp *Comp::find_current_stage()
                         REPORT_ERROR(comp_source, 878);
                         return this;
                     }
-                    goto go_on_3;
+                    if (found_index == -1) {
+                        stage = this;
+                    } else {
+                        stage = (Comp *)((s32 *)this->stages)[found_index];
+                    }
+                    if (stage == 0) {
+                        return this;
+                    }
+                    return stage;
                 }
-                goto go_on_4;
+                if (stage == 0) {
+                    return this;
+                }
+                return stage;
             }
             stage_index++;
         } while (stage_index <= this->last_stage_index);
@@ -539,13 +550,11 @@ Comp *Comp::find_current_stage()
         REPORT_ERROR(comp_source, 878);
         return this;
     }
-go_on_3:;
     if (found_index == -1) {
         stage = this;
     } else {
         stage = (Comp *)((s32 *)this->stages)[found_index];
     }
-go_on_4:;
     if (stage == 0) {
         return this;
     }

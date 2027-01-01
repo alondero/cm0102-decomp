@@ -313,36 +313,34 @@ void SearchEng::find_matching_clubs(char *pattern, s32 human_flag)
                         continent = (s32)other_nation->continent;
                         if (continent != 0) {
                             continent_name = (char *)(continent + 4);
-                            if (continent != -4 && contains_text(continent_name, pattern, 0) != 0) {
-                                goto skip;
+                            if (!(continent != -4 && contains_text(continent_name, pattern, 0) != 0)) {
+                                continent_code = (char *)(continent + 31);
+                                if (!(continent_code != 0 && contains_text(continent_code, pattern, 0) != 0)) {
+                                    continent_short = (char *)(continent + 35);
+                                    if (!(continent_short != 0 && contains_text(continent_short, pattern, 0) != 0)) {
+                                        continent_adjective = (char *)(continent + 61);
+                                        if (!(continent_adjective != 0 && contains_text(continent_adjective, pattern, 0) != 0)) {
+                                            continent_other = (char *)(continent + 163);
+                                            if (!(continent_other != 0 && contains_text(continent_other, pattern, 0) != 0)) {
+                                                continue;
+                                            }
+                                        }
+                                    }
+                                }
                             }
-                            continent_code = (char *)(continent + 31);
-                            if (continent_code != 0 && contains_text(continent_code, pattern, 0) != 0) {
-                                goto skip;
-                            }
-                            continent_short = (char *)(continent + 35);
-                            if (continent_short != 0 && contains_text(continent_short, pattern, 0) != 0) {
-                                goto skip;
-                            }
-                            continent_adjective = (char *)(continent + 61);
-                            if (continent_adjective != 0 && contains_text(continent_adjective, pattern, 0) != 0) {
-                                goto skip;
-                            }
-                            continent_other = (char *)(continent + 163);
-                            if (continent_other != 0 && contains_text(continent_other, pattern, 0) != 0) {
-                                goto skip;
-                            }
+                        } else {
+                            continue;
                         }
+                    } else {
+                        continue;
                     }
-                    continue;
-                skip:;
+                    skip:;
                 }
                 *out = club;
                 out++;
                 this->result_count++;
             }
         }
-        ;
     }
     here::fn_00945333((s32)this->results, this->result_count, 4, (u32)compare_records_by_name);
 }
@@ -441,7 +439,6 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                 out++;
                 self[14]++;
             }
-            ;
         }
         return;
     }
@@ -473,7 +470,6 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                 out++;
                 self[14]++;
             }
-            ;
         }
         return;
     }
@@ -494,7 +490,6 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                 out++;
                 self[14]++;
             }
-            ;
         }
         return;
     }
@@ -515,7 +510,6 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                 out++;
                 self[14]++;
             }
-            ;
         }
         return;
     }
@@ -633,7 +627,10 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
             nation_3 = (s32)person->nation;
             if (nation_3 != 0) {
                 if ((nation_3 != -4 && contains_text((char *)(nation_3 + 4), pattern, 0) != 0) || (nation_3 + 56 != 0 && contains_text((char *)(nation_3 + 56), pattern, 0) != 0) || (nation_3 + 83 != 0 && contains_text((char *)(nation_3 + 83), pattern, 0) != 0) || (nation_3 + 87 != 0 && contains_text((char *)(nation_3 + 87), pattern, 0) != 0)) {
-                    goto go_on;
+                    *out = (s32)person;
+                    out++;
+                    self[14]++;
+                    continue;
                 }
             }
             nation_2 = person->nation;
@@ -641,20 +638,29 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                 continent_2 = (s32)nation_2->continent;
                 if (continent_2 != 0) {
                     if ((continent_2 != -4 && contains_text((char *)(continent_2 + 4), pattern, 0) != 0) || (continent_2 + 31 != 0 && contains_text((char *)(continent_2 + 31), pattern, 0) != 0) || (continent_2 + 35 != 0 && contains_text((char *)(continent_2 + 35), pattern, 0) != 0) || (continent_2 + 61 != 0 && contains_text((char *)(continent_2 + 61), pattern, 0) != 0) || (continent_2 + 163 != 0 && contains_text((char *)(continent_2 + 163), pattern, 0) != 0)) {
-                        goto go_on;
+                        *out = (s32)person;
+                        out++;
+                        self[14]++;
+                        continue;
                     }
                 }
             }
             second_nation_2 = (s32)person->second_nation;
             if (second_nation_2 != 0) {
                 if ((second_nation_2 != -4 && contains_text((char *)(second_nation_2 + 4), pattern, 0) != 0) || (second_nation_2 + 56 != 0 && contains_text((char *)(second_nation_2 + 56), pattern, 0) != 0) || (second_nation_2 + 83 != 0 && contains_text((char *)(second_nation_2 + 83), pattern, 0) != 0) || (second_nation_2 + 87 != 0 && contains_text((char *)(second_nation_2 + 87), pattern, 0) != 0)) {
-                    goto go_on;
+                    *out = (s32)person;
+                    out++;
+                    self[14]++;
+                    continue;
                 }
             }
             club_4 = (s32)person->club;
             if (club_4 != 0) {
                 if ((club_4 != -4 && contains_text((char *)(club_4 + 4), pattern, 0) != 0) || (club_4 + 56 != 0 && contains_text((char *)(club_4 + 56), pattern, 0) != 0)) {
-                    goto go_on;
+                    *out = (s32)person;
+                    out++;
+                    self[14]++;
+                    continue;
                 }
             }
             value = person->club;
@@ -662,7 +668,10 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                 division = (s32)value->division;
                 if (division != 0) {
                     if ((division != -4 && contains_text((char *)(division + 4), pattern, 0) != 0) || (division + 56 != 0 && contains_text((char *)(division + 56), pattern, 0) != 0) || (division + 83 != 0 && contains_text((char *)(division + 83), pattern, 0) != 0)) {
-                        goto go_on;
+                        *out = (s32)person;
+                        out++;
+                        self[14]++;
+                        continue;
                     }
                 }
             }
@@ -671,7 +680,10 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                 club_nation = (s32)person_club->nation;
                 if (club_nation != 0) {
                     if ((club_nation != -4 && contains_text((char *)(club_nation + 4), pattern, 0) != 0) || (club_nation + 56 != 0 && contains_text((char *)(club_nation + 56), pattern, 0) != 0) || (club_nation + 83 != 0 && contains_text((char *)(club_nation + 83), pattern, 0) != 0) || (club_nation + 87 != 0 && contains_text((char *)(club_nation + 87), pattern, 0) != 0)) {
-                        goto go_on;
+                        *out = (s32)person;
+                        out++;
+                        self[14]++;
+                        continue;
                     }
                 }
             }
@@ -707,11 +719,9 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                 continue;
             }
         }
-    go_on:;
         *out = (s32)person;
         out++;
         self[14]++;
-        ;
     }
 }
 

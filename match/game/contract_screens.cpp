@@ -1719,17 +1719,19 @@ void draw_offer_details(StaffContracts *a1, StaffContracts *a2, Person *a3, s32 
             if (v73 > 0x1c52) {
                 *(s32 *)&frame.text_0[4] = v73;
                 v65 = (double)*(s32 *)&frame.text_0[4] * 1.25 + 10000.0;
-                goto go_on;
+                v64 = (s32)v65;
+                goto go_on_2;
             }
             if (v73 > 0x186a) {
                 *(s32 *)&frame.text_0[4] = v73;
                 v65 = (double)*(s32 *)&frame.text_0[4] + 7500.0;
-                goto go_on;
+                v64 = (s32)v65;
+                goto go_on_2;
             }
             if (v73 > 0x128e) {
                 *(s32 *)&frame.text_0[4] = v73;
                 v65 = (double)*(s32 *)&frame.text_0[4] * 0.75 + 2500.0;
-                goto go_on;
+                v64 = (s32)v65;
             }
             goto go_on_2;
         case 1:
@@ -1737,17 +1739,19 @@ void draw_offer_details(StaffContracts *a1, StaffContracts *a2, Person *a3, s32 
             if (v72 > 0x1c52) {
                 *(s32 *)&frame.text_0[4] = v72;
                 v65 = (double)*(s32 *)&frame.text_0[4] + 7500.0;
-                goto go_on;
+                v64 = (s32)v65;
+                goto go_on_2;
             }
             if (v72 > 0x186a) {
                 *(s32 *)&frame.text_0[4] = v72;
                 v65 = (double)*(s32 *)&frame.text_0[4] * 0.75 + 5000.0;
-                goto go_on;
+                v64 = (s32)v65;
+                goto go_on_2;
             }
             if (v72 > 0x128e) {
                 *(s32 *)&frame.text_0[4] = v72;
                 v65 = (double)*(s32 *)&frame.text_0[4] * 0.5;
-                goto go_on;
+                v64 = (s32)v65;
             }
             goto go_on_2;
         case 2:
@@ -1755,12 +1759,14 @@ void draw_offer_details(StaffContracts *a1, StaffContracts *a2, Person *a3, s32 
             if (v71 > 0x1c52) {
                 *(s32 *)&frame.text_0[4] = v71;
                 v65 = (double)*(s32 *)&frame.text_0[4] * 0.75 + 5000.0;
-                goto go_on;
+                v64 = (s32)v65;
+                goto go_on_2;
             }
             if (v71 > 0x186a) {
                 *(s32 *)&frame.text_0[4] = v71;
                 v65 = (double)*(s32 *)&frame.text_0[4] * 0.5 + 2500.0;
-                goto go_on;
+                v64 = (s32)v65;
+                goto go_on_2;
             }
             if (v71 > 0x128e) {
                 *(s32 *)&frame.text_0[4] = v71;
@@ -1774,7 +1780,8 @@ void draw_offer_details(StaffContracts *a1, StaffContracts *a2, Person *a3, s32 
             if (v69 > 0x1c52) {
                 *(s32 *)&frame.text_0[4] = v69;
                 v65 = (double)*(s32 *)&frame.text_0[4] * 0.5;
-                goto go_on;
+                v64 = (s32)v65;
+                goto go_on_2;
             }
             if (v69 > 0x186a) {
                 *(s32 *)&frame.text_0[4] = v69;
@@ -1787,10 +1794,9 @@ void draw_offer_details(StaffContracts *a1, StaffContracts *a2, Person *a3, s32 
             goto go_on_2;
         }
         v65 = v66 * 0.25;
-    go_on:;
         v64 = (s32)v65;
     }
-go_on_2:;
+    go_on_2:;
     if (contract_manager_2->is_free_to_approach(a2) != 0) {
         wage_3 = a2->wage;
         *(s32 *)&frame.text_0[4] = wage_3;
@@ -1817,20 +1823,16 @@ go_on_2:;
                     a2->format_expiry_short(frame.text_288, 1);
                     if ((s8)(a2->contract_type & 128) != 0) {
                         format_text((char *)&text_buffer, (char *)&offer_details_text_3, 100, frame.text_a8, frame.text_3b4, frame.text_288);
-                    } else {
-                        if (a2->field_8 != 0) {
-                            if (a3->id % 2 != 0) {
-                                format_text((char *)&text_buffer, (char *)&offer_details_text_4, 100, frame.text_a8, frame.text_3b4, frame.text_288, frame.text_350);
-                            } else {
-                                if (a3->professionalism > 10 && a3->loyalty > 10) {
-                                    format_text((char *)&text_buffer, (char *)&offer_details_text_5, 100, frame.text_a8, frame.text_3b4, frame.text_288, frame.text_350);
-                                } else {
-                                    format_text((char *)&text_buffer, (char *)&offer_details_text_6, 100, frame.text_a8, frame.text_3b4, frame.text_288, frame.text_350);
-                                }
-                            }
+                    } else if (a2->field_8 != 0) {
+                        if (a3->id % 2 != 0) {
+                            format_text((char *)&text_buffer, (char *)&offer_details_text_4, 100, frame.text_a8, frame.text_3b4, frame.text_288, frame.text_350);
+                        } else if (a3->professionalism > 10 && a3->loyalty > 10) {
+                            format_text((char *)&text_buffer, (char *)&offer_details_text_5, 100, frame.text_a8, frame.text_3b4, frame.text_288, frame.text_350);
                         } else {
-                            format_text((char *)&text_buffer, (char *)&offer_details_text_7, 100, frame.text_a8, frame.text_3b4, frame.text_288);
+                            format_text((char *)&text_buffer, (char *)&offer_details_text_6, 100, frame.text_a8, frame.text_3b4, frame.text_288, frame.text_350);
                         }
+                    } else {
+                        format_text((char *)&text_buffer, (char *)&offer_details_text_7, 100, frame.text_a8, frame.text_3b4, frame.text_288);
                     }
                     ((CompText *)&o_frame_0)->add_replacement(frame.text_288, 11, 0);
                 }
@@ -1841,7 +1843,7 @@ go_on_2:;
             goto go_on_6;
         }
     }
-go_on_3:;
+    go_on_3:;
     format_person_name(a3, frame.text_a8, 2000, 1);
     a2->format_wage(frame.text_3b4, 2, 2);
     id_2 = -1;
@@ -1854,23 +1856,23 @@ go_on_3:;
                 v61 = contract_2->field_45;
                 if ((s8)(v61 & 2) != 0 && a2->wage < 0x61a8 && contract_2->wage > 2100) {
                     format_text((char *)&text_buffer, (char *)&offer_details_text_8, frame.text_a8);
-                    goto go_on_4;
+                    goto go_on_5;
                 }
                 if ((v61 & 0x6214) != 0) {
                     format_text((char *)&text_buffer, (char *)&offer_details_text_9, frame.text_a8);
-                    goto go_on_4;
+                    goto go_on_5;
                 }
                 if ((s8)(v61 & 2) != 0) {
                     if (frame.text_0[15] == 1) {
                         format_text((char *)&text_buffer, (char *)&offer_details_text_8, frame.text_a8);
-                        goto go_on_4;
+                        goto go_on_5;
                     }
                     format_text((char *)&text_buffer, (char *)&offer_details_text_10, frame.text_a8);
-                    goto go_on_4;
+                    goto go_on_5;
                 }
             }
             format_text((char *)&text_buffer, (char *)&offer_details_text_11, frame.text_a8);
-            goto go_on_4;
+            goto go_on_5;
         }
         manager_2 = club_5->manager;
         if (manager_2 != 0) {
@@ -1899,15 +1901,14 @@ go_on_3:;
                 format_text((char *)&text_buffer, (char *)&offer_details_text_7, 100, frame.text_a8, frame.text_3b4, frame.text_288);
             }
             ((CompText *)&o_frame_0)->add_replacement(frame.text_288, 11, 0);
-            goto go_on_5;
-        }
-        if (refusal_reasons == 0) {
+        } else if (refusal_reasons == 0) {
             if (*(float *)&frame.text_0[16] < 0.75) {
                 format_text((char *)&text_buffer, (char *)&offer_details_text_12, *(s8 *)(v52 + 55), *(s8 *)(v52 + 55), frame.text_a8, v52 + 4);
-                goto go_on_5;
+            } else {
+                format_text((char *)&text_buffer, (char *)&offer_details_text_13, frame.text_a8);
             }
-            format_text((char *)&text_buffer, (char *)&offer_details_text_13, frame.text_a8);
-            goto go_on_4;
+        } else {
+            format_text((char *)&text_buffer, (char *)&offer_details_text_23, frame.text_a8, frame.text_60c);
         }
     } else {
         v51 = (s8)((Bits4_4 *)&a2->squad_status)->field - 1;
@@ -1916,7 +1917,7 @@ go_on_3:;
         case 1:
             if (refusal_reasons == 0 || *(float *)&frame.text_0[16] <= 1.25) {
                 format_text((char *)&text_buffer, (char *)&offer_details_text_13, frame.text_a8);
-                goto go_on_4;
+                goto go_on_5;
             }
             break;
         case 2:
@@ -1925,42 +1926,40 @@ go_on_3:;
                 goto go_on_5;
             }
             format_text((char *)&text_buffer, (char *)&offer_details_text_15, frame.text_a8);
-            goto go_on_4;
+            goto go_on_5;
         case 3:
             if (refusal_reasons != 0 && *(float *)&frame.text_0[16] > 1.25) {
                 format_text((char *)&text_buffer, (char *)&offer_details_text_16, frame.text_a8, frame.text_60c);
                 goto go_on_5;
             }
             format_text((char *)&text_buffer, (char *)&offer_details_text_17, frame.text_a8);
-            goto go_on_4;
+            goto go_on_5;
         case 4:
             if (refusal_reasons != 0 && *(float *)&frame.text_0[16] > 1.25) {
                 format_text((char *)&text_buffer, (char *)&offer_details_text_18, frame.text_a8, frame.text_60c);
                 goto go_on_5;
             }
             format_text((char *)&text_buffer, (char *)&offer_details_text_19, frame.text_a8);
-            goto go_on_4;
+            goto go_on_5;
         case 5:
             if (refusal_reasons != 0 && *(float *)&frame.text_0[16] > 1.25) {
                 format_text((char *)&text_buffer, (char *)&offer_details_text_20, frame.text_a8, frame.text_60c);
                 goto go_on_5;
             }
             format_text((char *)&text_buffer, (char *)&offer_details_text_21, frame.text_a8);
-            goto go_on_4;
+            goto go_on_5;
         default:
             if (a3->non_player != 0) {
                 format_text((char *)&text_buffer, (char *)&offer_details_text_22, frame.text_a8);
-                goto go_on_4;
             }
             goto go_on_5;
         }
+        format_text((char *)&text_buffer, (char *)&offer_details_text_23, frame.text_a8, frame.text_60c);
     }
-    format_text((char *)&text_buffer, (char *)&offer_details_text_23, frame.text_a8, frame.text_60c);
-go_on_4:;
-go_on_5:;
+    go_on_5:;
     ((CompText *)&o_frame_0)->set_text((char *)&text_buffer);
     ((CompText *)&o_frame_0)->add_replacement(frame.text_a8, 2010, (s32)a3);
-go_on_6:;
+    go_on_6:;
     ((T *)&o_frame_0)->draw_wrapped_text(v1, 120, 770, (u32)frame.text_0, 3, light_grey_colour, 0, 0);
     ((CompUtil *)&o_frame_0)->clear_comp_text();
     v44 = local_100008[0];
@@ -1978,18 +1977,21 @@ go_on_6:;
                     v47 = club_unless_5(a3);
                     if (v47 == club_2) {
                         format_text((char *)&text_buffer, (char *)&offer_details_text_24, frame.text_544);
-                        goto go_on_7;
+                    } else {
+                        format_text((char *)&text_buffer, (char *)&offer_details_text_25, frame.text_544);
                     }
-                    format_text((char *)&text_buffer, (char *)&offer_details_text_25, frame.text_544);
-                    goto go_on_7;
+                } else {
+                    format_text((char *)&text_buffer, (char *)&offer_details_text_26, frame.text_544);
                 }
+            } else {
                 format_text((char *)&text_buffer, (char *)&offer_details_text_26, frame.text_544);
-                goto go_on_7;
             }
+        } else {
+            format_text((char *)&text_buffer, (char *)&offer_details_text_26, frame.text_544);
         }
+    } else {
+        format_text((char *)&text_buffer, (char *)&offer_details_text_26, frame.text_544);
     }
-    format_text((char *)&text_buffer, (char *)&offer_details_text_26, frame.text_544);
-go_on_7:;
     wage_2 = *(s32 *)&o_frame_34;
     if (a1->wage > wage_2) {
         a1->wage = wage_2;
@@ -2100,15 +2102,12 @@ go_on_7:;
     }
     if (((Bits0_6 *)&a1->contract_type)->field != 1 && ((s16)start_year_2 == (s16)a1->start_year && start_month == ((DbFiles *)&a1->start_date)->month_index() + 1 || *(s32 *)&frame.text_0[8] == a1->start_year + 1 && start_month == 0 && ((DbFiles *)&a1->start_date)->month_index() == 11)) {
         v26 = ((SearchEditSession *)&screens)->add_button(v1, 2, *(s32 *)frame.text_0, 48, navy_colour, 12, 3, light_grey_colour, (char *)&dash_text, 29, 0);
-        goto go_on_9;
-    }
-    if (((Bits0_6 *)&a1->contract_type)->field != 1) {
+    } else if (((Bits0_6 *)&a1->contract_type)->field != 1) {
         v26 = ((SearchEditSession *)&screens)->add_button(v1, 2, *(s32 *)frame.text_0, 48, navy_colour, 12, 3, light_grey_colour, (char *)&dash_text, 10, 0);
-        goto go_on_9;
+    } else {
+        go_on_8:;
+        v26 = ((SearchEditSession *)&screens)->add_label(v1, 2, *(s32 *)frame.text_0, 48, navy_colour, 44, 3, light_grey_colour, (char *)&dash_text);
     }
-go_on_8:;
-    v26 = ((SearchEditSession *)&screens)->add_label(v1, 2, *(s32 *)frame.text_0, 48, navy_colour, 44, 3, light_grey_colour, (char *)&dash_text);
-go_on_9:;
     (&screens)->set_page_value(17, v26, 0);
     if (((Bits0_6 *)&a1->contract_type)->field == 1) {
         format_text((char *)&text_buffer, (char *)&offer_details_text_33);
@@ -2631,19 +2630,16 @@ u32 handle_contract_edit_button(s16 button_row)
             (&screens)->send_control_number(control_3, 2);
             (&screens)->send_control_long(control_3, 12);
             (&screens)->send_control_dword(control_3, 29);
-            goto go_on_2;
-        }
-        if (((Bits0_6 *)&draft_offer->contract_type)->field != 1) {
+        } else if (((Bits0_6 *)&draft_offer->contract_type)->field != 1) {
             (&screens)->send_control_number(control_3, 2);
             (&screens)->send_control_long(control_3, 12);
             (&screens)->send_control_dword(control_3, 10);
-            goto go_on_2;
+        } else {
+            go_on:;
+            (&screens)->send_control_number(control_3, 6);
+            (&screens)->send_control_long(control_3, 44);
+            (&screens)->send_control_dword(control_3, 0);
         }
-    go_on:;
-        (&screens)->send_control_number(control_3, 6);
-        (&screens)->send_control_long(control_3, 44);
-        (&screens)->send_control_dword(control_3, 0);
-    go_on_2:;
         control_2 = control_3 + 1;
         format_text((char *)&text_buffer, (char *)&month_year_format, get_short_month_name(*(s32 *)&money), page_value_8);
         goto otherwise;
@@ -2741,7 +2737,7 @@ u32 handle_contract_edit_button(s16 button_row)
     (&screens)->send_refresh_packet(0, 0);
     result = 0;
     return result;
-otherwise:;
+    otherwise:;
     (&screens)->send_control_text(control_2, (char *)&text_buffer);
     control = control_2 + 1;
     (&screens)->send_control_number(control, 2);

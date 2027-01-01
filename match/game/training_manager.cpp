@@ -680,8 +680,7 @@ s32 T::update_player_training(s32 person, s16 force)
                     value_15 = value_16 + *(s8 *)duty_address;
                     if (((Person *)person)->player->goalkeeper > 18) {
                         if (duty == 4) {
-                            if (random_below(2) == 0) {
-                            } else {
+                            if (random_below(2) != 0) {
                                 continue;
                             }
                         } else if (random_below(4) != 0) {
@@ -706,16 +705,16 @@ s32 T::update_player_training(s32 person, s16 force)
         }
         if (force != 0) {
             weeks = 1;
+            contract_2 = (StaffContracts *)contract_manager_2->find_contract_with_club((Person *)person, ((Person *)person)->club);
+            force_2 = force;
         } else {
             contract_2 = 0;
             force_2 = force;
-            if (weeks == 0) {
-                goto go_on_6;
+            if (weeks != 0) {
+                contract_2 = (StaffContracts *)contract_manager_2->find_contract_with_club((Person *)person, ((Person *)person)->club);
+                force_2 = force;
             }
         }
-        contract_2 = (StaffContracts *)contract_manager_2->find_contract_with_club((Person *)person, ((Person *)person)->club);
-        force_2 = force;
-    go_on_6:;
         count = 0;
         result_2 = 0;
         if (learning_records > 0) {

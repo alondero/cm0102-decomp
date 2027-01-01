@@ -147,15 +147,23 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                         if (high_bits >= 0 && low_bits > 0x1000000) {
                             if (high_bits <= 0 && (high_bits < 0 || low_bits <= 0x10000000)) {
                                 if (low_bits == 0x10000000 && high_bits == 0) {
-                                    goto go_on_6;
+                                    new_low = old_low & 0x8fffffffu;
+                                    new_high = old_high;
+                                    goto go_on_12;
                                 }
                                 if (low_bits != 0x2000000 || high_bits != 0) {
                                     if ((low_bits != 0x4000000 || high_bits != 0) && (low_bits != 0x8000000 || high_bits != 0)) {
-                                        goto go_on_14;
+                                        if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                            return 0;
+                                        }
+                                        return 1;
                                     }
                                     new_low = old_low & 0xf3ffffffu;
                                     new_high = old_high;
                                     goto go_on_12;
+                                } else {
+                                    low_bits = self->field_10;
+                                    high_bits = self->field_14;
                                 }
                             } else {
                                 goto go_on_5;
@@ -165,10 +173,15 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                 if (high_bits <= 0 && (high_bits < 0 || low_bits <= 0x100000)) {
                                     if (low_bits != 0x100000 || high_bits != 0) {
                                         if (low_bits == 0x20000 && high_bits == 0) {
-                                            goto go_on_4;
+                                            new_low = old_low & 0xfffc007fu;
+                                            new_high = old_high;
+                                            goto go_on_12;
                                         }
                                         if ((low_bits != 0x40000 || high_bits != 0) && (low_bits != 0x80000 || high_bits != 0)) {
-                                            goto go_on_14;
+                                            if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                                return 0;
+                                            }
+                                            return 1;
                                         }
                                         new_low = old_low & 0xfff3ffffu;
                                         new_high = old_high;
@@ -177,25 +190,29 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                 } else if ((low_bits != 0x200000 || high_bits != 0) && (low_bits != 0x400000 || high_bits != 0)) {
                                     if (low_bits == 0x800000) {
                                         if (high_bits != 0) {
-                                            goto go_on_14;
+                                            if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                                return 0;
+                                            }
+                                            return 1;
                                         }
                                     } else {
-                                        goto go_on_14;
+                                        if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                            return 0;
+                                        }
+                                        return 1;
                                     }
                                 }
                             }
                             if (low_bits != 0x2000000 || high_bits != 0) {
-                                if ((low_bits != 0x800000 || high_bits != 0) && (low_bits != 0x1000000 || high_bits != 0)) {
-                                    goto go_on;
+                                if (!((low_bits != 0x800000 || high_bits != 0) && (low_bits != 0x1000000 || high_bits != 0))) {
+                                    self->field_10 = low_bits;
+                                    self->field_14 = high_bits;
                                 }
-                                self->field_10 = low_bits;
-                                self->field_14 = high_bits;
-                                goto go_on;
+                            } else {
+                                low_bits = self->field_10;
+                                high_bits = self->field_14;
                             }
                         }
-                        low_bits = self->field_10;
-                        high_bits = self->field_14;
-                    go_on:;
                         self->filter_bits_low = old_low & 0xfe0fffffu;
                         self->filter_bits_high = old_high;
                         self->filter_bits_low = self->filter_bits_low | low_bits;
@@ -205,54 +222,70 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                 manager = (Person *)page_managers[current_page].field_0;
                                 if (manager == 0) {
                                     REPORT_ERROR(search_filters_source, 907);
+                                    self->club_nation_id = -1;
                                 } else {
                                     club = manager->club;
                                     if (club != 0) {
                                         nation = club->nation;
                                         if (nation != 0) {
                                             self->club_nation_id = nation->id;
-                                            goto go_on_14;
+                                            if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                                return 0;
+                                            }
+                                            return 1;
                                         }
                                     }
                                     own_nation = manager->nation;
                                     if (own_nation != 0) {
                                         self->club_nation_id = own_nation->id;
-                                        goto go_on_14;
+                                    } else {
+                                        self->club_nation_id = -1;
                                     }
                                 }
-                                self->club_nation_id = -1;
                             }
-                            goto go_on_14;
+                            if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                return 0;
+                            }
+                            return 1;
                         }
                         if (low_bits == 0x1000000 && high_bits == 0 && self->club_nation_region == -1) {
                             user = (Person *)page_managers[current_page].field_0;
                             if (user == 0) {
                                 REPORT_ERROR(search_filters_source, 937);
+                                self->club_nation_region = -1;
                             } else {
                                 user_club = user->club;
                                 if (user_club != 0) {
                                     club_nation = user_club->nation;
                                     if (club_nation != 0) {
                                         self->club_nation_region = club_nation->actual_region;
-                                        goto go_on_14;
+                                        if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                            return 0;
+                                        }
+                                        return 1;
                                     }
                                 }
                                 user_nation = user->nation;
                                 if (user_nation != 0) {
                                     self->club_nation_region = user_nation->actual_region;
-                                    goto go_on_14;
+                                } else {
+                                    self->club_nation_region = -1;
                                 }
                             }
-                            self->club_nation_region = -1;
                         }
-                        goto go_on_14;
+                        if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                            return 0;
+                        }
+                        return 1;
                     }
                     goto go_on_5;
                 }
                 if (low_bits != 0x10000 || high_bits != 0) {
                     if (high_bits <= 0 && (high_bits < 0 || low_bits <= 256)) {
                         if (low_bits == 256 && high_bits == 0) {
-                            goto go_on_4;
+                            new_low = old_low & 0xfffc007fu;
+                            new_high = old_high;
+                            goto go_on_12;
                         }
                         if (high_bits <= 0 && (high_bits < 0 || low_bits <= 16)) {
                             if (low_bits != 16 || high_bits != 0) {
@@ -265,22 +298,37 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                             if (high_bits >= 0) {
                                                 if (high_bits <= 0) {
                                                     if (low_bits > 2) {
-                                                        goto go_on_14;
+                                                        if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                                            return 0;
+                                                        }
+                                                        return 1;
                                                     }
                                                 } else {
-                                                    goto go_on_14;
+                                                    if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                                        return 0;
+                                                    }
+                                                    return 1;
                                                 }
                                             }
                                         } else {
-                                            goto go_on_14;
+                                            if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                                return 0;
+                                            }
+                                            return 1;
                                         }
                                     }
                                 } else if (low_bits == 8) {
                                     if (high_bits != 0) {
-                                        goto go_on_14;
+                                        if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                            return 0;
+                                        }
+                                        return 1;
                                     }
                                 } else {
-                                    goto go_on_14;
+                                    if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                        return 0;
+                                    }
+                                    return 1;
                                 }
                             }
                         } else if (low_bits != 32 || high_bits != 0) {
@@ -294,20 +342,21 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                     goto go_on_12;
                                 }
                             }
-                            goto go_on_14;
+                            if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                return 0;
+                            }
+                            return 1;
                         }
                         if (low_bits != 64 || high_bits != 0) {
-                            if ((low_bits != 4 || high_bits != 0) && (low_bits != 8 || high_bits != 0) && (low_bits != 16 || high_bits != 0) && (low_bits != 32 || high_bits != 0)) {
-                                goto go_on_3;
+                            if (!((low_bits != 4 || high_bits != 0) && (low_bits != 8 || high_bits != 0) && (low_bits != 16 || high_bits != 0) && (low_bits != 32 || high_bits != 0))) {
+                                self->field_8 = low_bits;
+                                self->field_c = high_bits;
                             }
-                            self->field_8 = low_bits;
-                            self->field_c = high_bits;
-                            goto go_on_3;
+                        } else {
+                            go_on_2:;
+                            low_bits = self->field_8;
+                            high_bits = self->field_c;
                         }
-                    go_on_2:;
-                        low_bits = self->field_8;
-                        high_bits = self->field_c;
-                    go_on_3:;
                         self->filter_bits_low = old_low & 0xffffffc0u;
                         self->filter_bits_high = old_high;
                         self->filter_bits_low = self->filter_bits_low | low_bits;
@@ -317,57 +366,77 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                 person_2 = (Person *)page_managers[current_page].field_0;
                                 if (person_2 == 0) {
                                     REPORT_ERROR(search_filters_source, 907);
+                                    self->nation_id = -1;
                                 } else {
                                     club_3 = person_2->club;
                                     if (club_3 != 0) {
                                         nation_5 = club_3->nation;
                                         if (nation_5 != 0) {
                                             self->nation_id = nation_5->id;
-                                            goto go_on_14;
+                                            if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                                return 0;
+                                            }
+                                            return 1;
                                         }
                                     }
                                     nation_4 = person_2->nation;
                                     if (nation_4 != 0) {
                                         self->nation_id = nation_4->id;
-                                        goto go_on_14;
+                                    } else {
+                                        self->nation_id = -1;
                                     }
                                 }
-                                self->nation_id = -1;
                             }
-                            goto go_on_14;
+                            if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                return 0;
+                            }
+                            return 1;
                         }
                         if (low_bits == 32 && high_bits == 0 && self->nation_region == -1) {
                             person = (Person *)page_managers[current_page].field_0;
                             if (person == 0) {
                                 REPORT_ERROR(search_filters_source, 937);
+                                self->nation_region = -1;
                             } else {
                                 club_2 = person->club;
                                 if (club_2 != 0) {
                                     nation_3 = club_2->nation;
                                     if (nation_3 != 0) {
                                         self->nation_region = nation_3->actual_region;
-                                        goto go_on_14;
+                                        if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                            return 0;
+                                        }
+                                        return 1;
                                     }
                                 }
                                 nation_2 = person->nation;
                                 if (nation_2 != 0) {
                                     self->nation_region = nation_2->actual_region;
-                                    goto go_on_14;
+                                } else {
+                                    self->nation_region = -1;
                                 }
                             }
-                            self->nation_region = -1;
                         }
-                        goto go_on_14;
+                        if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                            return 0;
+                        }
+                        return 1;
                     }
                     if (high_bits <= 0 && (high_bits < 0 || low_bits <= 0x1000)) {
                         if ((low_bits != 0x1000 || high_bits != 0) && (low_bits != 512 || high_bits != 0) && (low_bits != 1024 || high_bits != 0)) {
                             if (low_bits == 2048) {
                                 if (high_bits != 0) {
-                                    goto go_on_14;
+                                    if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                        return 0;
+                                    }
+                                    return 1;
                                 }
-                                goto go_on_4;
+                            } else {
+                                if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
+                                    return 0;
+                                }
+                                return 1;
                             }
-                            goto go_on_14;
                         }
                     } else if ((low_bits != 0x2000 || high_bits != 0) && (low_bits != 0x4000 || high_bits != 0)) {
                         if (low_bits == 0x8000) {
@@ -379,22 +448,19 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                         }
                     }
                 }
-            go_on_4:;
                 new_low = old_low & 0xfffc007fu;
                 new_high = old_high;
                 goto go_on_12;
             }
-        go_on_5:;
+            go_on_5:;
             if ((low_bits != 0x20000000 || high_bits != 0) && (low_bits != 0x40000000 || high_bits != 0)) {
                 if (low_bits == 0x80000000u) {
-                    if (high_bits != 0) {
-                        goto go_on_14;
+                    if (high_bits == 0) {
+                        goto go_on_11;
                     }
-                    goto go_on_11;
                 }
                 goto go_on_14;
             }
-        go_on_6:;
             new_low = old_low & 0x8fffffffu;
             new_high = old_high;
             goto go_on_12;
@@ -414,7 +480,9 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                         goto go_on_11;
                                     }
                                 } else {
-                                    goto go_on_7;
+                                    new_high = old_high & 0xffffff83u;
+                                    new_low = old_low;
+                                    goto go_on_12;
                                 }
                             }
                             if (low_bits == 0x80000000u && high_bits == 3) {
@@ -430,7 +498,6 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                         } else if (low_bits != 0 || high_bits != 16 && (low_bits != 0 || high_bits != 32 && (low_bits != 0 || high_bits != 64))) {
                             goto go_on_14;
                         }
-                    go_on_7:;
                         new_high = old_high & 0xffffff83u;
                         new_low = old_low;
                         goto go_on_12;
@@ -440,7 +507,9 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                         if ((high_bits < 2048 || low_bits <= 0) && low_bits == 0) {
                             if (high_bits != 2048) {
                                 if (low_bits == 0 && (high_bits == 256 || low_bits == 0 && (high_bits == 512 || low_bits == 0 && high_bits == 1024))) {
-                                    goto go_on_8;
+                                    new_high = old_high & 0xfffff87fu;
+                                    new_low = old_low;
+                                    goto go_on_12;
                                 }
                                 goto go_on_14;
                             }
@@ -463,7 +532,6 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                     new_low = old_low;
                     goto go_on_12;
                 }
-            go_on_8:;
                 new_high = old_high & 0xfffff87fu;
                 new_low = old_low;
                 goto go_on_12;
@@ -482,7 +550,9 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                             goto go_on_12;
                                         }
                                     } else {
-                                        goto go_on_10;
+                                        new_high = old_high & 0xfffe7fffu;
+                                        new_low = old_low;
+                                        goto go_on_12;
                                     }
                                 }
                                 goto go_on_14;
@@ -522,13 +592,17 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                                 goto go_on_14;
                                             }
                                         } else {
-                                            goto go_on_9;
+                                            new_high = old_high & 0xfc7fffffu;
+                                            new_low = old_low;
+                                            goto go_on_12;
                                         }
                                     } else {
                                         goto go_on_14;
                                     }
                                 } else {
-                                    goto go_on_9;
+                                    new_high = old_high & 0xfc7fffffu;
+                                    new_low = old_low;
+                                    goto go_on_12;
                                 }
                             } else {
                                 goto go_on_14;
@@ -557,37 +631,34 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                 new_low = old_low;
                 goto go_on_12;
             }
-        go_on_9:;
             new_high = old_high & 0xfc7fffffu;
             new_low = old_low;
             goto go_on_12;
         }
-    go_on_10:;
         new_high = old_high & 0xfffe7fffu;
         new_low = old_low;
         goto go_on_12;
     }
-go_on_11:;
+    go_on_11:;
     cleared = old_high & 0xfffffffcu;
     self->filter_bits_low = old_low & 0x7fffffff;
     self->filter_bits_high = cleared;
     if (low_bits == 0x80000000u) {
-        if (high_bits != 3) {
-            goto go_on_13;
+        if (high_bits == 3) {
+            goto go_on_14;
         }
-        goto go_on_14;
     }
     goto go_on_13;
-otherwise:;
+    otherwise:;
     new_high = old_high & 0x3fffffff;
     new_low = old_low;
-go_on_12:;
+    go_on_12:;
     self->filter_bits_low = new_low;
     self->filter_bits_high = new_high;
-go_on_13:;
+    go_on_13:;
     self->filter_bits_low = self->filter_bits_low | low_bits;
     self->filter_bits_high = self->filter_bits_high | high_bits;
-go_on_14:;
+    go_on_14:;
     if (self->filter_bits_low == old_low && self->filter_bits_high == old_high) {
         return 0;
     }

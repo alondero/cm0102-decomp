@@ -3840,16 +3840,16 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             }
         }
         if (second_nation_index > 0 && second_nation_index < nation_count) {
-            if (nation_index == SPAIN && random_below(100) == 0) {
-                goto go_on;
+            if (!(nation_index == SPAIN && random_below(100) == 0)) {
+                if (second_nation_index == PAYS_BASQUE || random_below(3) == 0) {
+                    person->second_nation = &nations[second_nation_index];
+                } else {
+                    person->second_nation = 0;
+                }
             }
-            if (second_nation_index == PAYS_BASQUE || random_below(3) == 0) {
-                person->second_nation = &nations[second_nation_index];
-                goto go_on;
-            }
+        } else {
+            person->second_nation = 0;
         }
-        person->second_nation = 0;
-    go_on:;
         person->first_name = pick_first_name(person->nation);
         person->second_name = pick_second_name(person->nation);
         person->common_name = pick_common_name(person->nation);
@@ -3914,7 +3914,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
                     potential_ability_2 = (double)player_47->potential_ability;
                 }
                 number_2 = potential_ability_2 * 0.25;
-            go_on_2:;
+                go_on_2:;
                 player_47->current_ability = (s32)(result_14 + number_2);
                 player_46 = person->player;
                 player_46->home_reputation = random_below(750) + player_46->current_ability * 30 + 250;
@@ -3943,21 +3943,20 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
                     player_42 = person->player;
                     if (current_ability_4 < 140) {
                         world_reputation_3 = random_below(200) + player_42->current_ability * 20 + 1;
-                        goto go_on_4;
+                    } else {
+                        world_reputation_3 = random_below(200) + player_42->current_ability * 20 + 250;
                     }
-                    world_reputation_3 = random_below(200) + player_42->current_ability * 20 + 250;
-                    goto go_on_4;
-                }
-            go_on_3:;
-                player_42 = person->player;
-                if (player_42->current_ability < 140) {
-                    world_reputation_3 = random_below(200) + player_42->current_ability * 5 + 1;
                 } else {
-                    world_reputation_3 = random_below(200) + player_42->current_ability * 10 + 250;
+                    go_on_3:;
+                    player_42 = person->player;
+                    if (player_42->current_ability < 140) {
+                        world_reputation_3 = random_below(200) + player_42->current_ability * 5 + 1;
+                    } else {
+                        world_reputation_3 = random_below(200) + player_42->current_ability * 10 + 250;
+                    }
                 }
-            go_on_4:;
                 player_42->world_reputation = world_reputation_3;
-            go_on_5:;
+                go_on_5:;
                 if (person->player->home_reputation < 2250) {
                     person->player->world_reputation = random_below(5) + 1;
                 }
@@ -4090,7 +4089,9 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
                     current_ability_3 = 100;
                     if (person->player->current_ability > 100) {
                         result_11 = random_below(150);
-                        goto go_on_6;
+                        if (result_11 != 0) {
+                            person->player->current_ability = current_ability_3;
+                        }
                     }
                     goto go_on_7;
                 }
@@ -4116,27 +4117,27 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             person->player->current_ability = current_ability;
             goto go_on_7;
         }
-    go_on_6:;
         if (result_11 != 0) {
             person->player->current_ability = current_ability_3;
         }
         goto go_on_7;
-    otherwise:;
+        otherwise:;
         if (result_10 != 0) {
             person->player->current_ability = current_ability_2;
         }
-    go_on_7:;
+        go_on_7:;
         if (is_one_of_six_nations(person->nation) == 0) {
             if (age < 25) {
                 player_29 = person->player;
                 if (player_29->current_ability < 120) {
                     player_29->world_reputation = 1;
-                    goto go_on_8;
+                } else {
+                    person->player->world_reputation = (s32)((double)person->player->world_reputation * 0.65);
                 }
+            } else {
+                person->player->world_reputation = (s32)((double)person->player->world_reputation * 0.65);
             }
-            person->player->world_reputation = (s32)((double)person->player->world_reputation * 0.65);
         }
-    go_on_8:;
         person->date_of_birth.year = game_year - age;
         person->date_of_birth.day = random_below(365);
         person->year_of_birth = get_age_on_date(person, (u32)&game_date);
@@ -4155,9 +4156,9 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             goto go_on_10;
         }
         acceleration_4 = random_below(16) + 5;
-    go_on_9:;
+        go_on_9:;
         person->player->acceleration = acceleration_4;
-    go_on_10:;
+        go_on_10:;
         player_27 = person->player;
         acceleration_3 = player_27->acceleration;
         if (acceleration_3 > 15) {
@@ -4175,7 +4176,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             acceleration_2 = player_27->acceleration + result_8;
         }
         player_27->acceleration = acceleration_2;
-    go_on_11:;
+        go_on_11:;
         acceleration = person->player->acceleration;
         if (acceleration > 15) {
             pace = random_below(11) + 10;
@@ -4195,7 +4196,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             }
         }
         person->player->pace = pace;
-    go_on_12:;
+        go_on_12:;
         if (person->player->goalkeeper == 20 && random_below(5) != 0) {
             if (person->player->potential_ability > random_below(20) + 100) {
                 person->player->agility = random_below(11) + 10;
@@ -4208,15 +4209,13 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             agility_2 = player_26->agility;
             if (agility_2 > 15) {
                 agility = player_26->agility - random_below(6);
+                player_26->agility = agility;
             } else if (agility_2 < 5) {
                 player_26 = person->player;
                 agility = player_26->agility + random_below(6);
-            } else {
-                goto go_on_13;
+                player_26->agility = agility;
             }
-            player_26->agility = agility;
         }
-    go_on_13:;
         player_25 = person->player;
         value_3 = -5;
         if (player_25->defender >= 15) {
@@ -4244,14 +4243,12 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         if (natural_fitness_2 > 15) {
             player_23 = person->player;
             natural_fitness = player_23->natural_fitness - random_below(6);
+            player_23->natural_fitness = natural_fitness;
         } else if (natural_fitness_2 < 8) {
             player_23 = person->player;
             natural_fitness = player_23->natural_fitness + random_below(10);
-        } else {
-            goto go_on_14;
+            player_23->natural_fitness = natural_fitness;
         }
-        player_23->natural_fitness = natural_fitness;
-    go_on_14:;
         person->player->work_rate = random_below(20) + 1;
         if (person->player->work_rate > 15 && random_below(3) != 0) {
             player_22 = person->player;
@@ -4272,7 +4269,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             work_rate = player_22->work_rate + result_6;
         }
         player_22->work_rate = work_rate;
-    go_on_15:;
+        go_on_15:;
         if (age < 18) {
             person->player->stamina = random_below(20) + 1;
             player_21 = person->player;
@@ -4323,11 +4320,11 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         }
         player_21 = person->player;
         result_5 = random_below(8);
-    go_on_16:;
+        go_on_16:;
         stamina = player_21->stamina + result_5;
-    go_on_17:;
+        go_on_17:;
         player_21->stamina = stamina;
-    go_on_18:;
+        go_on_18:;
         player_20 = person->player;
         if (player_20->stamina < 10 && player_20->work_rate > 15) {
             player_20->stamina += random_below(limit);
@@ -4376,9 +4373,9 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             }
         }
         strength = player_19->strength + result_4;
-    go_on_19:;
+        go_on_19:;
         player_19->strength = strength;
-    go_on_20:;
+        go_on_20:;
         player_18 = person->player;
         if ((player_18->defender == 20 || player_18->defensive_midfielder == 20) && player_18->strength < 10) {
             player_17 = person->player;
@@ -4398,23 +4395,21 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
                 if (important_matches > 15) {
                     player_14 = person->player;
                     result_3 = random_below(8);
+                    player_14->important_matches -= result_3;
                 } else if (important_matches > 10) {
                     player_14 = person->player;
                     result_3 = random_below(limit);
-                } else {
-                    goto go_on_21;
+                    player_14->important_matches -= result_3;
                 }
-                player_14->important_matches -= result_3;
-            go_on_21:;
                 player_10 = person->player;
                 leadership_3 = player_10->leadership;
                 if (leadership_3 > 15) {
                     result_2 = random_below(10);
+                    player_10->leadership -= result_2;
                 } else if (leadership_3 > 10) {
                     player_10 = person->player;
                     result_2 = random_below(8);
-                } else {
-                    goto go_on_22;
+                    player_10->leadership -= result_2;
                 }
             } else {
                 player_13->anticipation -= random_below(20);
@@ -4428,20 +4423,17 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
                 if (leadership_2 > 15) {
                     player_10 = person->player;
                     result_2 = random_below(8);
+                    player_10->leadership -= result_2;
                 } else if (leadership_2 > 10) {
                     player_10 = person->player;
                     result_2 = random_below(limit);
-                } else {
-                    goto go_on_22;
+                    player_10->leadership -= result_2;
                 }
             }
-            player_10->leadership -= result_2;
-        go_on_22:;
             player_3 = person->player;
             if (player_3->leadership > 15) {
                 result = random_below(8);
-            } else {
-                goto go_on_23;
+                player_3->leadership -= result;
             }
         } else if (age > 25 && age < 29) {
             player_9 = person->player;
@@ -4468,17 +4460,13 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             if (leadership > 15) {
                 player_3 = person->player;
                 result = random_below(limit);
+                player_3->leadership -= result;
             } else if (leadership > 10) {
                 player_3 = person->player;
                 result = random_below(3);
-            } else {
-                goto go_on_23;
+                player_3->leadership -= result;
             }
-        } else {
-            goto go_on_23;
         }
-        player_3->leadership -= result;
-    go_on_23:;
         if (age < 19) {
             nation_2 = person->nation;
             if (nation_2 != 0 && nation_2->league_selected != 0 && random_below(4) != 0) {
@@ -4504,7 +4492,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
                 place_player_at_club(person, other_club);
             }
         }
-    go_on_24:;
+        go_on_24:;
         if (person->club == 0 && age < 20) {
             player_2 = person->player;
             if (player_2->current_reputation > 1250) {

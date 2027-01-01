@@ -2169,6 +2169,36 @@ extern "C" s32 fn_009466d0(s32 result, s32 count, u32 count_2)
                     value_3 = count_2;
                     count_3 = count_2 >> 2;
                     if (count_3 == 0) {
+                        *(s8 *)count_5 = value_6;
+                        count_5++;
+                        count_2--;
+                        if (count_2 == 0) {
+                            return result;
+                        }
+                        *(s8 *)count_5 = value_6;
+                        count_5++;
+                        count_2--;
+                        if (count_2 == 0) {
+                            return result;
+                        }
+                        *(s8 *)count_5 = value_6;
+                        count_5++;
+                        count_2--;
+                        if (count_2 == 0) {
+                            return result;
+                        }
+                        *(s8 *)count_5 = value_6;
+                        count_5++;
+                        count_2--;
+                        if (count_2 == 0) {
+                            return result;
+                        }
+                        *(s8 *)count_5 = value_6;
+                        count_5++;
+                        count_2--;
+                        if (count_2 == 0) {
+                            return result;
+                        }
                         goto otherwise;
                     }
                     goto go_on_4;
@@ -2182,33 +2212,66 @@ extern "C" s32 fn_009466d0(s32 result, s32 count, u32 count_2)
         if (count_4 != 0) {
             goto otherwise_2;
         }
-    again:;
+        again:;
         count_2 = count_2 & 3;
         if (count_2 == 0) {
             return result;
         }
-    go_on:;
+        go_on:;
         do {
             value_6 = *(s8 *)count;
             count++;
             *(s8 *)count_5 = value_6;
             count_5++;
             if (value_6 == 0) {
-                goto go_on_2;
+                count_2--;
+                if (count_2 == 0) {
+                    return result;
+                }
+                *(s8 *)count_5 = value_6;
+                count_5++;
+                count_2--;
+                if (count_2 == 0) {
+                    return result;
+                }
+                *(s8 *)count_5 = value_6;
+                count_5++;
+                count_2--;
+                if (count_2 == 0) {
+                    return result;
+                }
+                *(s8 *)count_5 = value_6;
+                count_5++;
+                count_2--;
+                if (count_2 == 0) {
+                    return result;
+                }
+                *(s8 *)count_5 = value_6;
+                count_5++;
+                count_2--;
+                if (count_2 == 0) {
+                    return result;
+                }
+                *(s8 *)count_5 = value_6;
+                count_5++;
+                count_2--;
+                if (count_2 == 0) {
+                    return result;
+                }
+                goto otherwise;
             }
             count_2--;
         } while (count_2 != 0);
         return result;
-    otherwise:;
+        otherwise:;
         *(s8 *)count_5 = value_6;
         count_5++;
-    go_on_2:;
         count_2--;
         if (count_2 == 0) {
             return result;
         }
         goto otherwise;
-    otherwise_2:;
+        otherwise_2:;
         while (1) {
             value_3 = count_2;
             value_2 = count_2;
@@ -2243,22 +2306,20 @@ extern "C" s32 fn_009466d0(s32 result, s32 count, u32 count_2)
             }
         }
         *(s32 *)count_5 = value_4;
-    go_on_3:;
+        go_on_3:;
         count_5 += 4;
         value_6 = 0;
         count_3 = count_4 - 1;
-        if (count_3 == 0) {
-            goto loop_done;
+        if (count_3 != 0) {
+            go_on_4:;
+            value_6 = 0;
+            do {
+                *(s32 *)count_5 = 0;
+                count_5 += 4;
+                count_3--;
+                value_2 = value_3;
+            } while (count_3 != 0);
         }
-    go_on_4:;
-        value_6 = 0;
-        do {
-            *(s32 *)count_5 = 0;
-            count_5 += 4;
-            count_3--;
-            value_2 = value_3;
-        } while (count_3 != 0);
-    loop_done:;
         value = value_2 & 3;
         count_2 = value;
         if (value != 0) {
@@ -8096,15 +8157,16 @@ extern "C" s32 fn_0094c3b0(char *result, char *count)
             count_2 = value_4;
         }
     }
-loop_done:;
+    loop_done:;
     count_2--;
-go_on:;
+    go_on:;
     if (((s32)count & 3) != 0) {
         do {
             copied_byte = *count;
             count++;
             if (copied_byte == 0) {
-                goto loop_done_2;
+                *(s8 *)count_2 = copied_byte;
+                return (s32)result;
             }
             *(s8 *)count_2 = copied_byte;
             count_2++;
@@ -8139,7 +8201,6 @@ go_on:;
         count_2 += 4;
         count = (char *)value_3;
     }
-loop_done_2:;
     *(s8 *)count_2 = copied_byte;
     return (s32)result;
 }

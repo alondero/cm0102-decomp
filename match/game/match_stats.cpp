@@ -856,15 +856,15 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
             } else {
                 goto next_round;
             }
-        go_on_2:;
+            go_on_2:;
             *pointer_4 = commentary_event->field_4;
-        go_on_3:;
+            go_on_3:;
             count_6++;
             pointer_6 += 4;
             pointer_7 += 4;
             pointer_5 += 4;
             pointer_4 += 4;
-        next_round:;
+            next_round:;
             count_8++;
         } while (count_8 < commentary->field_6);
         if (count_6 > 0) {
@@ -904,12 +904,10 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
             }
         }
         value_8 = 1;
-        if (squad_numbers->has_numbered_squad(club, (StaffContracts *)other_division) != 0) {
-            goto go_on_6;
+        if (squad_numbers->has_numbered_squad(club, (StaffContracts *)other_division) == 0) {
+            go_on_5:;
+            value_8 = 0;
         }
-    go_on_5:;
-        value_8 = 0;
-    go_on_6:;
         count_5 = (s8 *)((s32)value_3 + 36);
         value_3->field_0 = value_14->field_1;
         value_3->field_1 = value_14->field_0;

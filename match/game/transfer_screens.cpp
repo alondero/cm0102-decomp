@@ -685,17 +685,17 @@ void draw_transfer_offer_screen()
                                 goto go_on_3;
                             }
                             format_text(text_buffer, transfer_offer_screen_text_5, (u32)*(u8 (*)[32])(s32)&whole_frame[124]);
-                            goto go_on_2;
+                            goto go_on_3;
                         case 3:
-                            if (transfer_funds == 0) {
-                            } else {
-                                goto go_on;
+                            if (transfer_funds != 0) {
+                                format_text(text_buffer, transfer_offer_screen_text_10, (u32)*(u8 (*)[32])(s32)&whole_frame[124]);
+                                goto go_on_3;
                             }
                             break;
                         case 2:
                             if (transfer_funds != 0) {
                                 format_text(text_buffer, transfer_offer_screen_text_6, (u32)*(u8 (*)[32])(s32)&whole_frame[124]);
-                                goto go_on_2;
+                                goto go_on_3;
                             }
                             break;
                         case 1:
@@ -704,19 +704,19 @@ void draw_transfer_offer_screen()
                                 goto go_on_3;
                             }
                             format_text(text_buffer, transfer_offer_screen_text_8, (u32)*(u8 (*)[32])(s32)&whole_frame[124]);
-                            goto go_on_2;
+                            goto go_on_3;
                         }
                         format_text(text_buffer, transfer_offer_screen_text_9);
-                        goto go_on_3;
+                    } else {
+                        format_text(text_buffer, transfer_offer_screen_text_10, (u32)*(u8 (*)[32])(s32)&whole_frame[124]);
                     }
-                go_on:;
+                } else {
                     format_text(text_buffer, transfer_offer_screen_text_10, (u32)*(u8 (*)[32])(s32)&whole_frame[124]);
-                    goto go_on_2;
                 }
+            } else {
+                format_text(text_buffer, transfer_offer_screen_text_10, (u32)*(u8 (*)[32])(s32)&whole_frame[124]);
             }
-            format_text(text_buffer, transfer_offer_screen_text_10, (u32)*(u8 (*)[32])(s32)&whole_frame[124]);
-        go_on_2:;
-        go_on_3:;
+            go_on_3:;
             ((CompUtil *)&o_frame_4)->clear_comp_text();
             ((CompText *)&o_frame_4)->set_text(text_buffer);
             ((CompText *)&o_frame_4)->add_replacement((char *)(u32)*(u8 (*)[32])(s32)&whole_frame[124], 37, 0);
@@ -745,11 +745,12 @@ void draw_transfer_offer_screen()
             }
             if (v85 != 0) {
                 font_3 = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, red_colour, text_buffer, 0, 0);
-                goto go_on_4;
+            } else {
+                font_3 = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
             }
+        } else {
+            font_3 = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
         }
-        font_3 = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
-    go_on_4:;
         if (page_value == 0) {
             v8 = ((T *)page_displays[current_page].display)->draw_text((s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, 304, dark_green_colour, font_3);
         } else {
@@ -758,15 +759,15 @@ void draw_transfer_offer_screen()
         v7 = v8;
         if (negotiation_offer->fee < 0x5f5e100 && page_value == 0) {
             ((SearchEditSession *)&screens)->add_button(v42, 4, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 3, (s32)page_value);
+            ((SearchEditSession *)&screens)->add_button(v42, 5, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, light_grey_colour, equals_sign_text, 5, 0);
         } else {
             ((SearchEditSession *)&screens)->add_label(v42, 4, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
             if (page_value != 0) {
                 ((SearchEditSession *)&screens)->add_label(v42, 5, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, grey_colour, equals_sign_text);
-                goto go_on_5;
+            } else {
+                ((SearchEditSession *)&screens)->add_button(v42, 5, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, light_grey_colour, equals_sign_text, 5, 0);
             }
         }
-        ((SearchEditSession *)&screens)->add_button(v42, 5, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, light_grey_colour, equals_sign_text, 5, 0);
-    go_on_5:;
         *(s32 *)&whole_frame[4] += 1;
         format_text(text_buffer, transfer_offer_screen_text_12);
         instalments_5 = negotiation_offer->instalments;
@@ -894,6 +895,8 @@ void draw_transfer_offer_screen()
             }
             ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
             v6 = -1;
+            v4 = v6;
+            ((SearchEditSession *)&screens)->add_label(v42, 4, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
         } else {
             if (first_extra_fee_5 > 0) {
                 ((SearchEditSession *)&screens)->add_button(v42, 1, *(s32 *)&whole_frame[4], 1, 0, 1, 3, light_grey_colour, 0, 13, 0);
@@ -931,28 +934,26 @@ void draw_transfer_offer_screen()
                 }
                 if (v59 != 0) {
                     font_2 = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, red_colour, text_buffer, 0, 0);
-                    goto go_on_6;
+                } else {
+                    font_2 = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
                 }
+            } else {
+                font_2 = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
             }
-            font_2 = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
-        go_on_6:;
             v6 = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, font_2);
             v5 = v6;
             v4 = v6;
             first_extra_fee_2 = negotiation_offer->first_extra_fee;
             if (first_extra_fee_2 <= 0) {
                 ((SearchEditSession *)&screens)->add_button(v42, 4, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, grey_colour, plus_sign_text, 13, 0);
-                goto go_on_7;
-            }
-            if (first_extra_fee_2 < 0x5f5e100) {
+            } else if (first_extra_fee_2 < 0x5f5e100) {
                 ((SearchEditSession *)&screens)->add_button(v42, 4, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 15, 0);
                 v4 = v5;
-                goto go_on_7;
+            } else {
+                v4 = v6;
+                ((SearchEditSession *)&screens)->add_label(v42, 4, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
             }
         }
-        v4 = v6;
-        ((SearchEditSession *)&screens)->add_label(v42, 4, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
-    go_on_7:;
         *(s32 *)&whole_frame[4] += 1;
         v56 = negotiation_offer->field_3e;
         if (v56 == 1) {
@@ -1018,11 +1019,12 @@ void draw_transfer_offer_screen()
                 }
                 if (v46 != 0) {
                     font = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, 0, 12, 3, red_colour, text_buffer, 0, 0);
-                    goto go_on_8;
+                } else {
+                    font = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, 0, 12, 3, light_grey_colour, text_buffer, 0, 0);
                 }
+            } else {
+                font = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, 0, 12, 3, light_grey_colour, text_buffer, 0, 0);
             }
-            font = ((SearchEditSession *)&screens)->add_button(v42, 3, *(s32 *)&whole_frame[4], 1, 0, 12, 3, light_grey_colour, text_buffer, 0, 0);
-        go_on_8:;
             *(s32 *)&o_frame_10_plain = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, font);
             second_extra_fee_2 = negotiation_offer->second_extra_fee;
             if (second_extra_fee_2 <= 0) {
@@ -1241,7 +1243,6 @@ void draw_transfer_offer_screen()
                 }
             }
         }
-        return;
     }
 }
 
@@ -1610,7 +1611,7 @@ s32 fn_008ec420(Money click)
                 }
                 return -11;
             }
-        go_on:;
+            go_on:;
             value_118 = row_first_or_usual((u32)screens, (s16)widget);
             if (value_118 == 35) {
                 if (((T *)all_transfers)->fn_008cd240(*(s32 *)old_offer, 0, (u32)(u32 *)&click) != 0) {
@@ -1750,8 +1751,9 @@ s32 fn_008ec420(Money click)
                         }
                     }
                     value_9 = *(s32 *)draft_slot;
-                    if (value_9 == 0) {
-                        goto go_on_12;
+                    if (value_9 != 0) {
+                        ((T *)value_9)->fn_008e5710();
+                        delete_object(value_9);
                     }
                 } else {
                     value_98 = row_first((u32)screens, (s16)widget);
@@ -1797,11 +1799,12 @@ s32 fn_008ec420(Money click)
                             }
                             if (value_94 != 0) {
                                 ((T *)(u32)screens)->send_control_state(control_26, red_colour);
-                                goto go_on_2;
+                            } else {
+                                ((T *)(u32)screens)->send_control_state(control_26, light_grey_colour);
                             }
+                        } else {
+                            ((T *)(u32)screens)->send_control_state(control_26, light_grey_colour);
                         }
-                        ((T *)(u32)screens)->send_control_state(control_26, light_grey_colour);
-                    go_on_2:;
                         control_8 = page_value_4 + 3;
                         if (*(s32 *)(offer + 27) >= 0x5f5e100) {
                             ((T *)(u32)screens)->send_control_number(control_8, 6);
@@ -1850,11 +1853,12 @@ s32 fn_008ec420(Money click)
                                 }
                                 if (value_91 != 0) {
                                     ((T *)(u32)screens)->send_control_state(control_24, red_colour);
-                                    goto go_on_3;
+                                } else {
+                                    ((T *)(u32)screens)->send_control_state(control_24, light_grey_colour);
                                 }
+                            } else {
+                                ((T *)(u32)screens)->send_control_state(control_24, light_grey_colour);
                             }
-                            ((T *)(u32)screens)->send_control_state(control_24, light_grey_colour);
-                        go_on_3:;
                             control_8 = page_value_3 + 3;
                         } else {
                             value_90 = row_first((u32)screens, (s16)widget);
@@ -2158,11 +2162,12 @@ s32 fn_008ec420(Money click)
                                                 }
                                                 if (value_59 != 0) {
                                                     ((T *)(u32)screens)->send_control_state(control_11, red_colour);
-                                                    goto go_on_4;
+                                                } else {
+                                                    ((T *)(u32)screens)->send_control_state(control_11, light_grey_colour);
                                                 }
+                                            } else {
+                                                ((T *)(u32)screens)->send_control_state(control_11, light_grey_colour);
                                             }
-                                            ((T *)(u32)screens)->send_control_state(control_11, light_grey_colour);
-                                        go_on_4:;
                                             control_5 = control_7 + 2;
                                         } else {
                                             value_58 = row_first((u32)screens, (s16)widget);
@@ -2196,11 +2201,12 @@ s32 fn_008ec420(Money click)
                                                     }
                                                     if (value_56 != 0) {
                                                         ((T *)(u32)screens)->send_control_state(control_10, red_colour);
-                                                        goto go_on_5;
+                                                    } else {
+                                                        ((T *)(u32)screens)->send_control_state(control_10, light_grey_colour);
                                                     }
+                                                } else {
+                                                    ((T *)(u32)screens)->send_control_state(control_10, light_grey_colour);
                                                 }
-                                                ((T *)(u32)screens)->send_control_state(control_10, light_grey_colour);
-                                            go_on_5:;
                                                 control_5 = control_6 + 2;
                                                 if (*(s32 *)(offer + 53) >= 0x5f5e100) {
                                                     ((T *)(u32)screens)->send_control_number(control_5, 6);
@@ -2297,11 +2303,12 @@ s32 fn_008ec420(Money click)
                                                         }
                                                         if (value_45 != 0) {
                                                             ((T *)(u32)screens)->send_control_state(control_9, red_colour);
-                                                            goto go_on_6;
+                                                        } else {
+                                                            ((T *)(u32)screens)->send_control_state(control_9, light_grey_colour);
                                                         }
+                                                    } else {
+                                                        ((T *)(u32)screens)->send_control_state(control_9, light_grey_colour);
                                                     }
-                                                    ((T *)(u32)screens)->send_control_state(control_9, light_grey_colour);
-                                                go_on_6:;
                                                     control = control_4 + 2;
                                                 } else {
                                                     value_44 = row_first((u32)screens, (s16)widget);
@@ -2335,11 +2342,12 @@ s32 fn_008ec420(Money click)
                                                             }
                                                             if (value_42 != 0) {
                                                                 ((T *)(u32)screens)->send_control_state(control_3, red_colour);
-                                                                goto go_on_7;
+                                                            } else {
+                                                                ((T *)(u32)screens)->send_control_state(control_3, light_grey_colour);
                                                             }
+                                                        } else {
+                                                            ((T *)(u32)screens)->send_control_state(control_3, light_grey_colour);
                                                         }
-                                                        ((T *)(u32)screens)->send_control_state(control_3, light_grey_colour);
-                                                    go_on_7:;
                                                         control = control_2 + 2;
                                                         if (*(s32 *)(offer + 58) >= 0x5f5e100) {
                                                             ((T *)(u32)screens)->send_control_number(control, 6);
@@ -2453,7 +2461,12 @@ s32 fn_008ec420(Money click)
                                                             }
                                                             *(s32 *)draft_slot = 0;
                                                             page_value_14 = ((T *)(u32)screens)->get_page_value(3);
-                                                            goto go_on_13;
+                                                            if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_okay_click_2, 1, 0, 0) != 0) {
+                                                                ((T *)(u32)screens)->set_page_value(0, page_value, 0);
+                                                                ((T *)(u32)screens)->set_page_value(1, page_value_14, 0);
+                                                                return -11;
+                                                            }
+                                                            return -11;
                                                         }
                                                         value_22 = row_first((u32)screens, (s16)widget);
                                                         value_21 = value_22;
@@ -2517,7 +2530,8 @@ s32 fn_008ec420(Money click)
                                                             }
                                                             value_9 = *(s32 *)draft_slot;
                                                             if (value_9 != 0) {
-                                                                goto go_on_11;
+                                                                ((T *)value_9)->fn_008e5710();
+                                                                delete_object(value_9);
                                                             }
                                                             goto go_on_12;
                                                         }
@@ -2592,26 +2606,19 @@ s32 fn_008ec420(Money click)
                     ((T *)(u32)screens)->send_refresh_packet(0, 0);
                     return 0;
                 }
-            go_on_11:;
-                ((T *)value_9)->fn_008e5710();
-                delete_object(value_9);
-            go_on_12:;
+                go_on_12:;
                 *(s32 *)draft_slot = 0;
                 page_value_14 = ((T *)(u32)screens)->get_page_value(3);
                 page_value = *(s32 *)old_offer;
-            go_on_13:;
                 if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_okay_click_2, 1, 0, 0) != 0) {
                     ((T *)(u32)screens)->set_page_value(0, page_value, 0);
                     ((T *)(u32)screens)->set_page_value(1, page_value_14, 0);
                     return -11;
                 }
                 return -11;
-                ((T *)(u32)screens)->set_page_value(2, old_offer, 0);
-                return -4;
             }
             ((T *)(u32)screens)->set_page_value(2, (s16)value_101, 0);
             return -4;
-            return -11;
         }
     }
     if (offer != 0) {

@@ -376,34 +376,6 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
     u8 whole_frame[856];
     s32 self = (s32)this;
     u8 frame__0[184];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     s32 value;
     s32 count;
     s32 value_2;
@@ -663,9 +635,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                 *(s32 *)(person + 82) = value_112;
                             }
                         }
-                        goto go_on;
-                    }
-                    if (value_108 != 0 && is_player_job(*(s8 *)(person + 61)) != 0) {
+                    } else if (value_108 != 0 && is_player_job(*(s8 *)(person + 61)) != 0) {
                         if (((Date *)today)->day % 2 != 0) {
                             *(s8 *)(value_108 + 78) = *(s8 *)(value_108 + 78) | 4;
                             *(s32 *)(person + 82) = ((T *)self)->calculate_player_value(person, club_2, 0, -1, 0);
@@ -676,16 +646,15 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                 }
                             }
                         }
-                        goto go_on;
-                    }
-                    if (value_108 != 0) {
+                    } else if (value_108 != 0) {
                         *(s8 *)(value_108 + 78) = *(s8 *)(value_108 + 78) | 4;
                         *(s32 *)(person + 82) = ((T *)self)->calculate_player_value(person, club_2, 0, -1, 0);
-                        goto go_on;
+                    } else {
+                        *(s32 *)(person + 82) = 0;
                     }
+                } else {
+                    *(s32 *)(person + 82) = 0;
                 }
-                *(s32 *)(person + 82) = 0;
-            go_on:;
                 if (person != 0) {
                     value_98 = *(s32 *)person;
                     if (value_98 >= *(s32 *)person_count) {
@@ -789,7 +758,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                         }
                                     }
                                 }
-                            go_on_2:;
+                                go_on_2:;
                                 *(Words2 *)(*(u8 (*)[8])(whole_frame + 108)) = *(Words2 *)date_six_months_ahead;
                                 if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 108)), contract + 45) != 0 && ((Bits0_6 *)(contract + 53))->field == 2 && value_95 == 0) {
                                     if (((T *)contract)->is_recently_joined(0, (u32)&(*(s32 *)(whole_frame + 32)), 0) == 0 && *&(*(s32 *)(whole_frame + 32)) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0 && *(s8 *)(person + 61) == 11) {
@@ -802,25 +771,45 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                     value_92 = *(s32 *)(person + 97);
                                                     if (*(s16 *)(value_92 + 11) <= 0x1a5e) {
                                                         if (value_93 >= 24 || *(s16 *)(value_92 + 7) <= 100) {
-                                                            goto go_on_3;
+                                                            if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
+                                                                if (get_age_on_date(person, (u32)date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
+                                                                    ((T *)self)->post_contract_message(contract, 7, 1, 1);
+                                                                } else {
+                                                                    ((T *)self)->post_contract_message(contract, 7, 0, 1);
+                                                                }
+                                                            }
+                                                            continue;
                                                         }
                                                     }
                                                     break;
                                                 case 4:
                                                     if (*(s16 *)(*(s32 *)(person + 97) + 7) <= 100) {
-                                                        goto go_on_3;
+                                                        if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
+                                                            if (get_age_on_date(person, (u32)date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
+                                                                ((T *)self)->post_contract_message(contract, 7, 1, 1);
+                                                            } else {
+                                                                ((T *)self)->post_contract_message(contract, 7, 0, 1);
+                                                            }
+                                                        }
+                                                        continue;
                                                     }
                                                     break;
                                                 case 0:
                                                 case 1:
                                                     break;
                                                 default:
-                                                    goto go_on_3;
+                                                    if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
+                                                        if (get_age_on_date(person, (u32)date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
+                                                            ((T *)self)->post_contract_message(contract, 7, 1, 1);
+                                                        } else {
+                                                            ((T *)self)->post_contract_message(contract, 7, 0, 1);
+                                                        }
+                                                    }
+                                                    continue;
                                                 }
                                                 ((T *)self)->offer_new_contract(person, 0, 0, -1, 1.0, 2);
                                             }
                                         }
-                                    go_on_3:;
                                         if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
                                             if (get_age_on_date(person, (u32)date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                 ((T *)self)->post_contract_message(contract, 7, 1, 1);
@@ -922,7 +911,13 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                 case 12:
                                                     ((T *)(s32)((TransferManager *)all_transfers)->player_search)->alert_clubs_to_player(person, 1);
                                                     goto go_on_7;
-                                                case 1: case 3: case 5: case 7: case 9: case 11: default:
+                                                case 1:
+                                                case 3:
+                                                case 5:
+                                                case 7:
+                                                case 9:
+                                                case 11:
+                                                default:
                                                     goto go_on_7;
                                                 }
                                             }
@@ -995,7 +990,12 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 case 12:
                                                                     value_68 = (s32)((TransferManager *)all_transfers)->player_search;
                                                                     break;
-                                                                case 1: case 3: case 5: case 7: case 9: case 11:
+                                                                case 1:
+                                                                case 3:
+                                                                case 5:
+                                                                case 7:
+                                                                case 9:
+                                                                case 11:
                                                                 default:
                                                                     goto go_on_4;
                                                                 }
@@ -1010,17 +1010,15 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                         continue;
                                                     }
                                                 }
-                                            go_on_4:;
+                                                go_on_4:;
                                                 *(Words2 *)(*(u8 (*)[8])(whole_frame + 124)) = *(Words2 *)date_eighteen_months_ahead;
                                                 value_67 = *(s32 *)(*(u8 (*)[8])(whole_frame + 124));
                                                 if (*(s16 *)((*(u8 (*)[8])(whole_frame + 124)) + 2) == *(s16 *)(contract + 47) && (s16)value_67 == *(s16 *)(contract + 45) && is_player_job(*(s8 *)(person + 61)) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
                                                     if (is_managed_by_human(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, 0, 1, 0, 0) == 0) {
                                                         value_66 = *(u8 *)(contract + 79) >> 4;
-                                                        if (value_66 <= 0 || value_66 > 3 || ((T *)(s32)((TransferManager *)all_transfers)->player_search)->find_shortlist_slot(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, person, 0, 0) == 0) {
-                                                            goto go_on_7;
+                                                        if (!(value_66 <= 0 || value_66 > 3 || ((T *)(s32)((TransferManager *)all_transfers)->player_search)->find_shortlist_slot(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, person, 0, 0) == 0)) {
+                                                            ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                         }
-                                                    } else {
-                                                        goto go_on_7;
                                                     }
                                                 } else {
                                                     *(Words2 *)(*(u8 (*)[8])(whole_frame + 84)) = *(Words2 *)date_year_ahead;
@@ -1068,7 +1066,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                         }
                                                         goto go_on_7;
                                                     }
-                                                go_on_5:;
+                                                    go_on_5:;
                                                     if ((((T *)contract)->get_expiry_urgency() == 3 || ((T *)contract)->get_expiry_urgency() == 5) && is_player_job(*(s8 *)(person + 61)) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
                                                         if (is_managed_by_human(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, 0, 1, 0, 0) == 0) {
                                                             value_59 = (s8)((Bits4_4 *)(contract + 79))->field - 1;
@@ -1084,11 +1082,11 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 break;
                                                             case 3:
                                                             case 4:
-                                                                goto go_on_6;
+                                                                ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
+                                                                break;
                                                             default:
                                                                 break;
                                                             }
-                                                        } else {
                                                         }
                                                     } else if (((T *)contract)->get_expiry_urgency() == 1 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
                                                         if (*(s32 *)(person + 97) != 0 && *(s8 *)(person + 61) == 11) {
@@ -1152,11 +1150,11 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                             case 3:
                                                             case 4:
                                                             case 5:
-                                                                goto go_on_6;
+                                                                ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
+                                                                break;
                                                             default:
                                                                 break;
                                                             }
-                                                        } else {
                                                         }
                                                     } else if (((T *)contract)->get_expiry_urgency() == 7 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
                                                         if (*(s32 *)(person + 97) != 0 && *(s8 *)(person + 61) == 11) {
@@ -1225,18 +1223,16 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                                     break;
                                                                 case 5:
-                                                                    goto go_on_6;
+                                                                    ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
+                                                                    break;
                                                                 default:
                                                                     break;
                                                                 }
-                                                            } else {
                                                             }
+                                                        } else if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
+                                                            ((T *)self)->post_contract_message(contract, 1, 0, 0);
                                                         } else {
-                                                            if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
-                                                                ((T *)self)->post_contract_message(contract, 1, 0, 0);
-                                                            } else {
-                                                                goto go_on_6;
-                                                            }
+                                                            ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                         }
                                                     } else if ((((T *)contract)->get_expiry_urgency() == 9 || ((T *)contract)->get_expiry_urgency() == 11) && is_player_job(*(s8 *)(person + 61)) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
                                                         if (is_managed_by_human(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, 0, 1, 0, 0) == 0) {
@@ -1260,11 +1256,11 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                                 break;
                                                             case 5:
-                                                                goto go_on_6;
+                                                                ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
+                                                                break;
                                                             default:
                                                                 break;
                                                             }
-                                                        } else {
                                                         }
                                                     } else if (((T *)contract)->get_expiry_urgency() == 13 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
                                                         if (*(s32 *)(person + 97) != 0 && *(s8 *)(person + 61) == 11) {
@@ -1296,16 +1292,15 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                                 break;
                                                             case 5:
-                                                                goto go_on_6;
+                                                                ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
+                                                                break;
                                                             default:
                                                                 break;
                                                             }
+                                                        } else if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
+                                                            ((T *)self)->post_contract_message(contract, 4, 0, 0);
                                                         } else {
-                                                            if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
-                                                                ((T *)self)->post_contract_message(contract, 4, 0, 0);
-                                                            } else {
-                                                                goto go_on_6;
-                                                            }
+                                                            ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                         }
                                                     } else {
                                                         value_30 = ((Date *)today)->leap;
@@ -1379,7 +1374,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                             break;
                                                                         case 5:
                                                                             if (*(s32 *)(*(s32 *)person * 79 + person_contract_index + 4) != -1) {
-                                                                                goto go_on_6;
+                                                                                ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
+                                                                                break;
                                                                             }
                                                                             break;
                                                                         default:
@@ -1391,7 +1387,6 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                             }
                                                                             break;
                                                                         }
-                                                                    } else {
                                                                     }
                                                                 } else {
                                                                     value_20 = contract + 78;
@@ -1399,23 +1394,16 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                     *(s8 *)(contract + 78) = *(s8 *)value_20 & 247;
                                                                     ((T *)(s32)((TransferManager *)all_transfers)->player_search)->alert_clubs_to_player(person, 1);
                                                                 }
-                                                            } else {
-                                                                if (is_managed_by_human(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, 0, 1, 0, 0) == 0) {
-                                                                    goto go_on_6;
-                                                                }
+                                                            } else if (is_managed_by_human(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, 0, 1, 0, 0) == 0) {
+                                                                ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                             }
-                                                        } else {
                                                         }
                                                     }
-                                                    ;
-                                                    goto go_on_7;
                                                 }
-                                            go_on_6:;
-                                                ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                             }
                                         }
                                     }
-                                go_on_7:;
+                                    go_on_7:;
                                     value_18 = *(s32 *)today;
                                     value_19 = ((Date *)today)->leap;
                                     *(s32 *)((u8 *)&frame__0 + 8) = value_18;
@@ -1453,7 +1441,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                 if (value_8 < *(s32 *)person_count) {
                                                     value_7 = *(s32 *)(value_8 * 79 + person_contract_index + 4);
                                                     if (value_7 >= 0 && value_7 * 80 + (s32)((ContractManager *)self)->contracts != 0) {
-                                                        goto next_index;
+                                                        continue;
                                                     }
                                                 }
                                                 if (((T *)all_transfers)->find_offers_for_player(person, 0, 0) == 0) {
@@ -1469,7 +1457,6 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                     }
                 }
             }
-        next_index:;
         }
         value_6 = ((Date *)today)->day;
         if (value_6 == 36 || value_6 == 200) {
@@ -1947,8 +1934,7 @@ void ContractManager::apply_match_to_contracts(MatchFixture *match, char *match_
                         if (number_10 <= number_11) {
                             number_10 = number_11;
                         }
-                        if (number_10 <= (double)match->away_club->reputation) {
-                        } else {
+                        if (!(number_10 <= (double)match->away_club->reputation)) {
                             continue;
                         }
                     } else if (count_3 == 1) {
@@ -2039,30 +2025,27 @@ void ContractManager::apply_match_to_contracts(MatchFixture *match, char *match_
                                         value_24 = happiness_4 + value_21;
                                         if (value_24 > 100) {
                                             contract_2->happiness = 100;
-                                            goto go_on_2;
-                                        }
-                                        if (value_24 < -100) {
+                                        } else if (value_24 < -100) {
                                             contract_2->happiness = -100;
-                                            goto go_on_2;
+                                        } else {
+                                            happiness_3 = happiness_4 + value_19;
+                                            contract_2->happiness = happiness_3;
                                         }
-                                        happiness_3 = happiness_4 + value_19;
                                     } else if (happiness_4 + value_21 > 50) {
                                         happiness_3 = 50;
+                                        contract_2->happiness = happiness_3;
                                     } else {
                                         happiness_3 = happiness_4 + value_19;
                                         if (happiness_3 > 100) {
                                             contract_2->happiness = 100;
-                                            goto go_on_2;
-                                        }
-                                        if (happiness_3 < -100) {
+                                        } else if (happiness_3 < -100) {
                                             contract_2->happiness = -100;
-                                            goto go_on_2;
+                                        } else {
+                                            contract_2->happiness = happiness_3;
                                         }
                                     }
-                                    contract_2->happiness = happiness_3;
                                 }
                             }
-                        go_on_2:;
                             if (is_human_club(club_2) == 0 && (match->fixture_type < 0 || friendly_manager->is_friendly_club_valid(match->competition) == 0)) {
                                 if (count_4 >= 11 || minute_went_off <= 30 && match_screens->field_1f == 0 && match_screens->field_20 >= 70) {
                                     mood_4 = contract_2->mood;
@@ -2099,7 +2082,7 @@ void ContractManager::apply_match_to_contracts(MatchFixture *match, char *match_
                                     raise_happiness_after_playing(person_4, club_2, contract_2);
                                 }
                             }
-                        go_on_3:;
+                            go_on_3:;
                             value_13 = count_3 * 4;
                             if (*(s32 *)((u32)&frame.value + value_13) != 0) {
                                 if (random_below(-person_4->ambition + 21) < 4 && contract_2 != 0) {
@@ -2154,8 +2137,7 @@ void ContractManager::apply_match_to_contracts(MatchFixture *match, char *match_
                     if (number_4 <= number_5) {
                         number_4 = number_5;
                     }
-                    if (number_4 <= (double)match->away_club->reputation) {
-                    } else {
+                    if (!(number_4 <= (double)match->away_club->reputation)) {
                         continue;
                     }
                 } else if (count == 1) {
@@ -2394,7 +2376,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, Perso
                 case 1:
                     expectation = (expectation + (double)(person->ambition * 250)) + 5000.0;
                     if (expectation >= 15000.0) {
-                        goto go_on_2;
+                        expectation = 15000.0;
                     }
                     goto go_on_3;
                 default:
@@ -2403,13 +2385,11 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, Perso
             }
             expectation = adjusted_expectation + 2500.0;
         }
-    go_on:;
-        if (expectation < 15000.0) {
-        } else {
-        go_on_2:;
+        go_on:;
+        if (!(expectation < 15000.0)) {
             expectation = 15000.0;
         }
-    go_on_3:;
+        go_on_3:;
         if (expectation < 0.0) {
             number = expectation * 0.0006666666666666666;
         } else {
@@ -2476,7 +2456,9 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, Perso
                                         goto go_on_6;
                                     }
                                     if ((s16)(s32)game_date_3 < *(s16 *)((u32)&nation_season_end_dates + season_offset) && game_year_3 == (u16)*(s16 *)((u32)nation_season_end_years + season_offset)) {
-                                        goto go_on_4;
+                                        ((StaffContracts *)contract)->clear_complaint(4);
+                                        ((StaffContracts *)contract)->add_complaint(4, 0);
+                                        goto go_on_6;
                                     }
                                 } else {
                                     goto go_on_6;
@@ -2540,7 +2522,9 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, Perso
                                         }
                                         if ((s16)(s32)game_date_2 < *(s16 *)((u32)&nation_season_end_dates + season_offset)) {
                                             if (game_year_3 == (u16)*(s16 *)((u32)nation_season_end_years + season_offset)) {
-                                                goto go_on_4;
+                                                ((StaffContracts *)contract)->clear_complaint(4);
+                                                ((StaffContracts *)contract)->add_complaint(4, 0);
+                                                goto go_on_6;
                                             }
                                         }
                                     } else {
@@ -2550,12 +2534,10 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, Perso
                                     goto go_on_6;
                                 }
                             }
-                            if (game_year_3 >= *(u16 *)((u32)nation_season_end_years + season_offset)) {
-                                goto go_on_6;
+                            if (!(game_year_3 >= *(u16 *)((u32)nation_season_end_years + season_offset))) {
+                                ((StaffContracts *)contract)->clear_complaint(4);
+                                ((StaffContracts *)contract)->add_complaint(4, 0);
                             }
-                        go_on_4:;
-                            ((StaffContracts *)contract)->clear_complaint(4);
-                            ((StaffContracts *)contract)->add_complaint(4, 0);
                         } else if (get_club_link_kind(person, club) == 1 && random_below(person->ambition) > 5) {
                             current_reputation = person->player->current_reputation;
                             if (current_reputation > club->reputation && current_reputation > 1250) {
@@ -2574,7 +2556,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, Perso
         if ((s8)(contract->contract_flags & 16) != 0) {
             ((StaffContracts *)contract)->clear_complaint(16);
         }
-    go_on_6:;
+        go_on_6:;
         old_mood = contract->mood;
         drop = -drop;
         new_mood = old_mood + drop;
@@ -4257,12 +4239,10 @@ u32 ContractManager::offer_new_contract(Person *person, Club *club, StaffContrac
                                 minimum_fee = 0x186a0;
                             }
                         }
+                    } else if (*(s32 *)((u8 *)&record_10 + 33) >= 0xc350) {
+                        minimum_fee = 0;
                     } else {
-                        if (*(s32 *)((u8 *)&record_10 + 33) >= 0xc350) {
-                            minimum_fee = 0;
-                        } else {
-                            minimum_fee = 0xc350;
-                        }
+                        minimum_fee = 0xc350;
                     }
                     if (*(s32 *)((u8 *)&record_10 + 33) < minimum_fee) {
                         *(s32 *)((u8 *)&record_10 + 33) = minimum_fee;
@@ -4371,17 +4351,19 @@ u32 ContractManager::offer_new_contract(Person *person, Club *club, StaffContrac
                                 number_4 = (double)(value_26 / value_25);
                                 if (number_4 < values[0]) {
                                     values[0] = number_4;
+                                    game_year_2 = game_year;
+                                } else {
+                                    game_year_2 = game_year;
                                 }
+                            } else {
+                                game_year_2 = game_year;
                             }
-                        } else {
-                            goto go_on_2;
                         }
-                    } else {
-                        goto go_on_2;
                     }
+                } else {
+                    game_year_2 = game_year;
                 }
-                game_year_2 = game_year;
-            go_on_2:;
+                go_on_2:;
                 if (contract != 0) {
                     if (contract->expiry_year >= *(u16 *)((u8 *)&record_10 + 47)) {
                         result = 0;
@@ -4491,7 +4473,6 @@ u32 ContractManager::offer_new_contract(Person *person, Club *club, StaffContrac
                         }
                         ((T *)this)->add_contract_offer((u32)&record_10, transfer_id, -1, person->club_job, 0, 1, 0);
                     }
-                
                     result = 1;
                 }
             }
@@ -4714,7 +4695,9 @@ void ContractManager::decide_contract_offers(Person *person)
                                     if (result_3 > number && result_3 >= 3.15) {
                                         frame__0_2 = (ContractOffer2 *)*(s32 *)&frame__0;
                                         number = result_3;
-                                        goto go_on_4;
+                                    } else {
+                                        *(s32 *)((u8 *)&frame__0 + 8) = 0;
+                                        *(s32 *)((u8 *)&frame__0 + 12) = 0;
                                     }
                                 } else if (value_19 == 6) {
                                     *(s8 *)&whole_frame[9] = all_transfers->player_search->get_planned_squad_status(person, &clubs_3[frame__0_4->club_id], is_signing);
@@ -4723,7 +4706,9 @@ void ContractManager::decide_contract_offers(Person *person)
                                     if (result_2 > number && result_2 >= 3.15) {
                                         frame__0_2 = (ContractOffer2 *)*(s32 *)&frame__0;
                                         number = result_2;
-                                        goto go_on_4;
+                                    } else {
+                                        *(s32 *)((u8 *)&frame__0 + 8) = 0;
+                                        *(s32 *)((u8 *)&frame__0 + 12) = 0;
                                     }
                                 } else {
                                     transfer_id_2 = (s32)frame__0_4->transfer_id;
@@ -4759,9 +4744,9 @@ void ContractManager::decide_contract_offers(Person *person)
                                             }
                                         }
                                         result_4 = all_transfers->player_search->rate_player_interest(person, &clubs[*(s32 *)(*(s32 *)&frame__0 + 4)], 0, 0, squad_status, 0);
-                                    go_on:;
+                                        go_on:;
                                         *(double *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4) = result_4;
-                                    go_on_2:;
+                                        go_on_2:;
                                         person_contract_index_2 = person_contract_index;
                                         person_count_3 = person_count;
                                         if (person == 0) {
@@ -4811,12 +4796,15 @@ void ContractManager::decide_contract_offers(Person *person)
                                                         *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4) = 0x33333333;
                                                         *(s32 *)(*(u8 (*)[12])(s32)&whole_frame[1] + 8) = 0x40093333;
                                                     }
-                                                    goto go_on_3;
+                                                } else {
+                                                    *(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] = 0;
                                                 }
+                                            } else {
+                                                *(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] = 0;
                                             }
+                                        } else {
+                                            *(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] = 0;
                                         }
-                                        *(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] = 0;
-                                    go_on_3:;
                                         if (number_4 >= 0.6) {
                                             goto go_on_5;
                                         }
@@ -4825,12 +4813,9 @@ void ContractManager::decide_contract_offers(Person *person)
                                     *(s32 *)((u8 *)&frame__0 + 12) = 0;
                                     goto go_on_5;
                                 }
-                                *(s32 *)((u8 *)&frame__0 + 8) = 0;
-                                *(s32 *)((u8 *)&frame__0 + 12) = 0;
-                            go_on_4:;
                                 *(s32 *)&o_frame_40_plain = 0;
                                 *(s32 *)((u8 *)&o_frame_40_plain + 4) = 0;
-                            go_on_5:;
+                                go_on_5:;
                                 if (is_not_player_job(*(s8 *)(*(s32 *)&frame__0 + 97)) != 0 && person->non_player == 0 && player_regen->has_pooled_staff() == 0 || *(double *)((u8 *)&frame__0 + 8) > 0.5 && all_transfers->is_work_permit_needed(person, &clubs[*(s32 *)(*(s32 *)&frame__0 + 4)], 0) != 0 && ((DbFiles *)(*(s32 *)&frame__0 + 45))->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) < 90) {
                                     *(s32 *)((u8 *)&frame__0 + 8) = 0;
                                     *(s32 *)((u8 *)&frame__0 + 12) = 0;
@@ -4851,11 +4836,10 @@ void ContractManager::decide_contract_offers(Person *person)
                                     }
                                     if (*(double *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4) <= 3.15) {
                                         number_3 = 3.15;
-                                        goto go_on_7;
+                                    } else {
+                                        go_on_6:;
+                                        number_3 = *(double *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4);
                                     }
-                                go_on_6:;
-                                    number_3 = *(double *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4);
-                                go_on_7:;
                                     *(double *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4) = number_3;
                                     number_2 = number_3 * *(double *)((u8 *)&frame__0 + 8);
                                     if (number_2 > number) {
@@ -4869,7 +4853,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                 *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = 1;
                             }
                         }
-                    go_on_8:;
+                        go_on_8:;
                         is_signing = 0;
                         non_player = 0;
                         *(s32 *)&frame__0 = ((LinkedList *)self[13])->next_item();
@@ -4882,12 +4866,10 @@ void ContractManager::decide_contract_offers(Person *person)
                     frame__0_3 = 0;
                 }
             }
-            if (person->non_player == non_player || ((T *)manager_manager)->fn_0069fc60((s32)person) == 0) {
-                goto go_on_10;
+            if (!(person->non_player == non_player || ((T *)manager_manager)->fn_0069fc60((s32)person) == 0)) {
+                go_on_9:;
+                frame__0_2 = (ContractOffer2 *)non_player;
             }
-        go_on_9:;
-            frame__0_2 = (ContractOffer2 *)non_player;
-        go_on_10:;
             *(s32 *)((u8 *)&o_frame_6c + 10) = *(s32 *)((u8 *)&o_frame_6c + 2);
             *(s32 *)((u8 *)&o_frame_4c + 10) = *(s32 *)((u8 *)&o_frame_4c + 2);
             item_2 = ((LinkedList *)&o_frame_4c)->next_item();
@@ -5008,76 +4990,69 @@ void ContractManager::decide_contract_offers(Person *person)
                             }
                             ((LinkedList *)&o_frame_ec)->append_item(*(s32 *)item + 4, 4);
                             ((LinkedList *)self[13])->remove_matching_item((char *)*(s32 *)item);
-                        } else {
-                            if (*(s32 *)&o_frame_7c.at_59 == -1) {
-                                result = all_transfers->complete_loan_offer((ContractOfferDetails *)&o_frame_7c);
-                                value = result == 0;
-                                if (result != 0) {
-                                    if (is_not_player_job(*(s8 *)((u8 *)&o_frame_7c.at_59 + 8)) != 0 && person->non_player == 0) {
-                                        player_regen->take_first_pooled_staff((u32)*(u8 (*)[8])(s32)&whole_frame[4], (u32)&whole_frame[9], (u32)*(u8 (*)[12])(s32)&whole_frame[1]);
-                                        non_player_count_2 = *(s32 *)*(u8 (*)[8])(s32)&whole_frame[4];
-                                        if (non_player_count_2 < 0 || non_player_count_2 > non_player_count) {
-                                            REPORT_ERROR(contract_manager_source, 0x13b4);
-                                        } else {
-                                            person->non_player = &non_players[non_player_count_2];
-                                        }
+                            ((PersonContractIndex *)person_contract_index)[person->id].offer_count -= 1;
+                        } else if (*(s32 *)&o_frame_7c.at_59 == -1) {
+                            result = all_transfers->complete_loan_offer((ContractOfferDetails *)&o_frame_7c);
+                            value = result == 0;
+                            if (result != 0) {
+                                if (is_not_player_job(*(s8 *)((u8 *)&o_frame_7c.at_59 + 8)) != 0 && person->non_player == 0) {
+                                    player_regen->take_first_pooled_staff((u32)*(u8 (*)[8])(s32)&whole_frame[4], (u32)&whole_frame[9], (u32)*(u8 (*)[12])(s32)&whole_frame[1]);
+                                    non_player_count_2 = *(s32 *)*(u8 (*)[8])(s32)&whole_frame[4];
+                                    if (non_player_count_2 < 0 || non_player_count_2 > non_player_count) {
+                                        REPORT_ERROR(contract_manager_source, 0x13b4);
+                                    } else {
+                                        person->non_player = &non_players[non_player_count_2];
                                     }
-                                    if (person == 0) {
+                                }
+                                if (person == 0) {
+                                    person_2 = 0;
+                                } else {
+                                    person_count_2 = person->id;
+                                    if (person_count_2 >= person_count) {
                                         person_2 = 0;
                                     } else {
-                                        person_count_2 = person->id;
-                                        if (person_count_2 >= person_count) {
+                                        first_contract_2 = ((PersonContractIndex *)person_contract_index)[person_count_2].first_contract;
+                                        if ((s32)first_contract_2 < 0) {
                                             person_2 = 0;
                                         } else {
-                                            first_contract_2 = ((PersonContractIndex *)person_contract_index)[person_count_2].first_contract;
-                                            if ((s32)first_contract_2 < 0) {
-                                                person_2 = 0;
-                                            } else {
-                                                person_2 = (Person *)&contract_manager_2->contracts[(s32)first_contract_2];
-                                            }
+                                            person_2 = (Person *)&contract_manager_2->contracts[(s32)first_contract_2];
                                         }
                                     }
-                                    found_contract = (PersonContract *)person_2;
-                                    if (person_2 != 0) {
-                                        club = &clubs[(s32)person_2->first_name];
-                                        if (club != 0 && is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-                                            training_manager->update_coach_assignments(person->club, 0);
-                                            ((ScoutManager *)*(s32 *)&scout_manager)->refresh_job_searches(club->manager);
-                                            if ((s8)(*(s8 *)((u8 *)&o_frame_7c + 78) & 4) != 0 && person->player != 0) {
-                                                player_value = ((ContractManager *)self)->calculate_player_value(person, club, 0, -1, 1);
-                                                goto go_on_11;
-                                            }
-                                            goto skip;
+                                }
+                                found_contract = (PersonContract *)person_2;
+                                if (person_2 != 0) {
+                                    club = &clubs[(s32)person_2->first_name];
+                                    if (club != 0 && is_managed_by_human(club, 1, 1, 0, 0) != 0) {
+                                        training_manager->update_coach_assignments(person->club, 0);
+                                        ((ScoutManager *)*(s32 *)&scout_manager)->refresh_job_searches(club->manager);
+                                        if ((s8)(*(s8 *)((u8 *)&o_frame_7c + 78) & 4) != 0 && person->player != 0) {
+                                            player_value = ((ContractManager *)self)->calculate_player_value(person, club, 0, -1, 1);
+                                            goto go_on_11;
                                         }
-                                    } else {
-                                        club = 0;
-                                    }
-                                    if (person->player != 0) {
-                                        *(s8 *)((u8 *)&o_frame_7c + 78) = *(s8 *)((u8 *)&o_frame_7c + 78) | 4;
-                                        player_value = ((ContractManager *)self)->calculate_player_value(person, club, 0, -1, 0);
-                                    } else {
                                         goto skip;
                                     }
-                                go_on_11:;
-                                    person->value = player_value;
-                                skip:;
+                                } else {
+                                    club = 0;
                                 }
-                                ((LinkedList *)self[13])->remove_matching_item((char *)*(s32 *)item);
-                                ((PersonContractIndex *)person_contract_index)[person->id].offer_count -= 1;
-                                all_transfers->clear_person_bit_six(person);
+                                if (person->player != 0) {
+                                    *(s8 *)((u8 *)&o_frame_7c + 78) = *(s8 *)((u8 *)&o_frame_7c + 78) | 4;
+                                    player_value = ((ContractManager *)self)->calculate_player_value(person, club, 0, -1, 0);
+                                    go_on_11:;
+                                    person->value = player_value;
+                                }
+                                skip:;
                             }
-                            goto go_on_12;
+                            ((LinkedList *)self[13])->remove_matching_item((char *)*(s32 *)item);
+                            ((PersonContractIndex *)person_contract_index)[person->id].offer_count -= 1;
+                            all_transfers->clear_person_bit_six(person);
                         }
                     } else {
                         text = (char *)*(s32 *)item;
                         if (text[80] != 3) {
                             ((LinkedList *)self[13])->remove_matching_item(text);
-                        } else {
-                            goto go_on_12;
+                            ((PersonContractIndex *)person_contract_index)[person->id].offer_count -= 1;
                         }
                     }
-                    ((PersonContractIndex *)person_contract_index)[person->id].offer_count -= 1;
-                go_on_12:;
                     item = ((LinkedList *)&o_frame_4c)->next_item();
                 } while (item != 0);
                 if (value != 0) {
@@ -6716,7 +6691,8 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                         break;
                     }
                     number_86 = (double)(competition_4->reputation * competition_4->reputation * 25 + ((Club *)club)->reputation) / (number_87 * 1000.0);
-                    goto go_on;
+                } else {
+                    number_86 = 1.0;
                 }
             } else {
                 nation_3 = ((Club *)club)->nation;
@@ -6735,11 +6711,10 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                         break;
                     }
                     number_86 = (double)(nation_3->league_standard * nation_3->league_standard * 25 + ((Club *)club)->reputation) / (state_of_development * 1000.0);
-                    goto go_on;
+                } else {
+                    number_86 = 1.0;
                 }
             }
-            number_86 = 1.0;
-        go_on:;
             number_85 = 20.0 - number_86;
             number_84 = 1.0 - ((number_85 * number_85) * 0.2) * 0.016666666666666666;
             *(double *)&out_info[36] = number_84;
@@ -6779,7 +6754,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                 break;
             }
             value_91 = 0;
-        go_on_2:;
+            go_on_2:;
             if (awol_manager->is_person_awol((Person *)person, 1) != 0) {
                 if (get_acting_manager((Club *)club) == 0) {
                     value_91 = 0;
@@ -6800,7 +6775,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                     flag_a = 0;
                 }
             }
-        go_on_3:;
+            go_on_3:;
             mood_2 = contract->mood;
             if (mood_2 > 0) {
                 number_81 = (double)mood_2 * 0.0033333333333333335;
@@ -6844,14 +6819,12 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                             if (days_at_club >= 0) {
                                 if (days_at_club > 365) {
                                     days_at_club = 365;
-                                    goto go_on_4;
+                                } else if (!(days_at_club > 121)) {
+                                    days_at_club = 121;
                                 }
-                                if (days_at_club > 121) {
-                                    goto go_on_4;
-                                }
+                            } else {
+                                days_at_club = 121;
                             }
-                            days_at_club = 121;
-                        go_on_4:;
                             *(double *)&out_info[12] = number_83 - (double)days_at_club / (365.0 / (number_83 - 1.0));
                             if (other_club != 0 && *(double *)&out_info[12] > 2.0) {
                                 ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 1;
@@ -6945,27 +6918,28 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                                 *(double *)&out_info[4] = number_77;
                                 if (number_77 < 2.0) {
                                     number_77 = 2.0;
-                                    goto go_on_5;
+                                    *(double *)&out_info[4] = number_77;
+                                    if (other_club != 0 && number_77 >= 1.3) {
+                                        ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 8;
+                                    }
+                                    goto go_on_9;
                                 }
-                                goto go_on_6;
+                                if (other_club != 0 && number_77 >= 1.3) {
+                                    ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 8;
+                                }
+                                goto go_on_9;
                             }
                         }
                         number_77 = (double)value_81 * 0.02 + 1.6;
                         *(double *)&out_info[4] = number_77;
                         if (number_77 < 1.3) {
                             number_77 = 1.3;
-                        } else {
-                            goto go_on_6;
+                            *(double *)&out_info[4] = number_77;
                         }
-                    go_on_5:;
-                        *(double *)&out_info[4] = number_77;
-                    go_on_6:;
                         if (other_club != 0 && number_77 >= 1.3) {
                             ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 8;
                         }
-                        goto go_on_9;
-                    }
-                    if (buying_club != (s32)((Club *)club)->rivals[0] && buying_club != (s32)((Club *)club)->rivals[1] && buying_club != (s32)((Club *)club)->rivals[2]) {
+                    } else if (buying_club != (s32)((Club *)club)->rivals[0] && buying_club != (s32)((Club *)club)->rivals[1] && buying_club != (s32)((Club *)club)->rivals[2]) {
                         competition_3 = ((Club *)buying_club)->division;
                         if (competition_3 != 0 && competition_3->id != A_LOWER_DIVISION && competition_3 == ((Club *)club)->division) {
                             number_77 = (double)value_81 * 0.005 + 1.0;
@@ -6977,7 +6951,8 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                             if (other_club != 0 && number_77 > 1.3) {
                                 ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 16;
                             }
-                            goto go_on_9;
+                        } else {
+                            number_77 = *(double *)&out_info[4];
                         }
                     } else {
                         stadium_2 = ((Club *)buying_club)->stadium;
@@ -6987,28 +6962,33 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                                 number_77 = (double)value_81 * 0.02 + 1.6;
                                 *(double *)&out_info[4] = number_77;
                                 if (number_77 < 1.3) {
-                                    goto go_on_7;
+                                    number_77 = 1.3;
+                                    *(double *)&out_info[4] = 1.3;
+                                    if (other_club != 0 && number_77 >= 1.3) {
+                                        ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 8;
+                                    }
+                                    goto go_on_9;
                                 }
-                                goto go_on_8;
+                                if (other_club != 0 && number_77 >= 1.3) {
+                                    ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 8;
+                                }
+                                goto go_on_9;
                             }
                         }
                         number_77 = (double)value_81 * 0.01 + 1.3;
                         *(double *)&out_info[4] = number_77;
-                        if (number_77 >= 1.3) {
-                            goto go_on_8;
+                        if (!(number_77 >= 1.3)) {
+                            number_77 = 1.3;
+                            *(double *)&out_info[4] = 1.3;
                         }
-                    go_on_7:;
-                        number_77 = 1.3;
-                        *(double *)&out_info[4] = 1.3;
-                    go_on_8:;
                         if (other_club != 0 && number_77 >= 1.3) {
                             ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 8;
                         }
-                        goto go_on_9;
                     }
+                } else {
+                    number_77 = *(double *)&out_info[4];
                 }
-                number_77 = *(double *)&out_info[4];
-            go_on_9:;
+                go_on_9:;
                 value_83 = (s16)(((Club *)club)->reputation / 50 + 1);
                 value_84 = value_83 * 17 / 20;
                 if (other_club != 0 && (s8)(contract->squad_status & 240) == 80) {
@@ -7104,7 +7084,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                 if (value_27 > 0x2faf080) {
                     value_27 = 0x2faf080;
                 }
-            go_on_10:;
+                go_on_10:;
                 value_25 = player_value + value_27;
                 if (number_23 > 1.0) {
                     value_26 = (s32)((double)value_25 * number_23 - (double)value_25);
@@ -7123,42 +7103,37 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                     if (value_25 >= player_value) {
                         value_25 = player_value;
                     }
-                } else {
-                    if (has_contract_status_flags((Person *)person, 0) != 0) {
-                        if (other_club != 0) {
-                            *(s16 *)other_club = *(s16 *)other_club & 2048;
-                        }
-                        number_15 = (double)((Person *)person)->value * *(double *)&out_info[4];
-                        *(double *)&out_info[20] = (double)value_25;
-                        if (number_15 >= *(double *)&out_info[20]) {
-                        } else {
-                            goto go_on_11;
-                        }
+                } else if (has_contract_status_flags((Person *)person, 0) != 0) {
+                    if (other_club != 0) {
+                        *(s16 *)other_club = *(s16 *)other_club & 2048;
+                    }
+                    number_15 = (double)((Person *)person)->value * *(double *)&out_info[4];
+                    *(double *)&out_info[20] = (double)value_25;
+                    if (number_15 >= *(double *)&out_info[20]) {
+                        number_15 = *(double *)&out_info[20];
+                        value_25 = (s32)number_15;
                     } else {
-                        club_3 = ((Person *)person)->club;
-                        if (club_3 != 0 && get_linked_club(club_3, (Person *)out_info, 1) != 0 && *(s32 *)out_info == 0) {
-                            squad_status_bits_11 = contract->squad_status & 240;
-                            if (squad_status_bits_11 != 16 && squad_status_bits_11 != 80 && squad_status_bits_11 != 32 && squad_status_bits_11 != 48) {
-                                if (other_club != 0) {
-                                    *(s16 *)other_club = *(s16 *)other_club & 2048;
-                                }
-                                number_15 = (double)((Person *)person)->value * *(double *)&out_info[4];
-                                *(double *)&out_info[20] = (double)value_25;
-                                if (number_15 < *(double *)&out_info[20]) {
-                                    goto go_on_11;
-                                }
-                            } else {
-                                goto go_on_12;
+                        value_25 = (s32)number_15;
+                    }
+                } else {
+                    club_3 = ((Person *)person)->club;
+                    if (club_3 != 0 && get_linked_club(club_3, (Person *)out_info, 1) != 0 && *(s32 *)out_info == 0) {
+                        squad_status_bits_11 = contract->squad_status & 240;
+                        if (squad_status_bits_11 != 16 && squad_status_bits_11 != 80 && squad_status_bits_11 != 32 && squad_status_bits_11 != 48) {
+                            if (other_club != 0) {
+                                *(s16 *)other_club = *(s16 *)other_club & 2048;
                             }
-                        } else {
-                            goto go_on_12;
+                            number_15 = (double)((Person *)person)->value * *(double *)&out_info[4];
+                            *(double *)&out_info[20] = (double)value_25;
+                            if (!(number_15 < *(double *)&out_info[20])) {
+                                number_15 = *(double *)&out_info[20];
+                                value_25 = (s32)number_15;
+                            } else {
+                                value_25 = (s32)number_15;
+                            }
                         }
                     }
-                    number_15 = *(double *)&out_info[20];
-                go_on_11:;
-                    value_25 = (s32)number_15;
                 }
-            go_on_12:;
                 if (is_managed_by_human((Club *)club, 0, 1, 0, 0) == 0 && other_club != 0 && (s16)(*(s16 *)other_club & 2048) != 0 && ((Club *)club)->reputation > 0x109a && *(s8 *)(person + 24) > 18 && (s8)(contract->squad_status & 240) != 112 && ((T *)club_finances)->get_wealth_rating() != -1 && ((T *)club_finances)->get_wealth_rating() != -2 && value_25 < ((Club *)club)->reputation * 100 + 0x2625a0) {
                     value_25 = ((Person *)person)->club->reputation * 100 + 0x2625a0;
                 }
@@ -7300,39 +7275,37 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                                                             value_20 = (s32)number_38;
                                                             goto go_on_14;
                                                         }
-                                                    } else {
-                                                        if (squad_status_bits_3 == 32) {
-                                                            number_37 = (double)(price + 0xf4240);
-                                                            *(double *)&out_info[44] = (double)price * 1.2;
-                                                            if (number_37 >= *(double *)&out_info[44]) {
-                                                                number_37 = *(double *)&out_info[44];
+                                                    } else if (squad_status_bits_3 == 32) {
+                                                        number_37 = (double)(price + 0xf4240);
+                                                        *(double *)&out_info[44] = (double)price * 1.2;
+                                                        if (number_37 >= *(double *)&out_info[44]) {
+                                                            number_37 = *(double *)&out_info[44];
+                                                        }
+                                                        price = (s32)number_37;
+                                                        if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
+                                                            number_36 = (double)(price + 0x30d40);
+                                                            *(double *)&out_info[12] = (double)price * 1.05;
+                                                            if (number_36 >= *(double *)&out_info[12]) {
+                                                                number_36 = *(double *)&out_info[12];
                                                             }
-                                                            price = (s32)number_37;
-                                                            if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
-                                                                number_36 = (double)(price + 0x30d40);
-                                                                *(double *)&out_info[12] = (double)price * 1.05;
-                                                                if (number_36 >= *(double *)&out_info[12]) {
-                                                                    number_36 = *(double *)&out_info[12];
-                                                                }
-                                                                value_20 = (s32)number_36;
-                                                                goto go_on_14;
+                                                            value_20 = (s32)number_36;
+                                                            goto go_on_14;
+                                                        }
+                                                    } else if (squad_status_bits_3 == 48) {
+                                                        number_35 = (double)(price + 0xb71b0);
+                                                        *(double *)&out_info[12] = (double)price * 1.15;
+                                                        if (number_35 >= *(double *)&out_info[12]) {
+                                                            number_35 = *(double *)&out_info[12];
+                                                        }
+                                                        price = (s32)number_35;
+                                                        if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
+                                                            number_34 = (double)(price + 0x249f0);
+                                                            *(double *)&out_info[12] = (double)price * 1.02;
+                                                            if (number_34 >= *(double *)&out_info[12]) {
+                                                                number_34 = *(double *)&out_info[12];
                                                             }
-                                                        } else if (squad_status_bits_3 == 48) {
-                                                            number_35 = (double)(price + 0xb71b0);
-                                                            *(double *)&out_info[12] = (double)price * 1.15;
-                                                            if (number_35 >= *(double *)&out_info[12]) {
-                                                                number_35 = *(double *)&out_info[12];
-                                                            }
-                                                            price = (s32)number_35;
-                                                            if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
-                                                                number_34 = (double)(price + 0x249f0);
-                                                                *(double *)&out_info[12] = (double)price * 1.02;
-                                                                if (number_34 >= *(double *)&out_info[12]) {
-                                                                    number_34 = *(double *)&out_info[12];
-                                                                }
-                                                                value_20 = (s32)number_34;
-                                                                goto go_on_14;
-                                                            }
+                                                            value_20 = (s32)number_34;
+                                                            goto go_on_14;
                                                         }
                                                     }
                                                 } else if (((DbFiles *)&contract->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) > 225 && (s8)(contract->squad_status & 240) != 112) {
@@ -7375,41 +7348,37 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                                                         value_20 = (s32)number_31;
                                                         goto go_on_14;
                                                     }
-                                                } else {
-                                                    if (squad_status_bits_2 == 32) {
-                                                        number_30 = (double)(price + 0x16e360);
-                                                        *(double *)&out_info[12] = (double)price * 1.5;
-                                                        if (number_30 >= *(double *)&out_info[12]) {
-                                                            number_30 = *(double *)&out_info[12];
+                                                } else if (squad_status_bits_2 == 32) {
+                                                    number_30 = (double)(price + 0x16e360);
+                                                    *(double *)&out_info[12] = (double)price * 1.5;
+                                                    if (number_30 >= *(double *)&out_info[12]) {
+                                                        number_30 = *(double *)&out_info[12];
+                                                    }
+                                                    price = (s32)number_30;
+                                                    if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
+                                                        number_29 = (double)(price + 0x124f8);
+                                                        *(double *)&out_info[44] = (double)price * 1.075;
+                                                        if (number_29 >= *(double *)&out_info[44]) {
+                                                            number_29 = *(double *)&out_info[44];
                                                         }
-                                                        price = (s32)number_30;
-                                                        if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
-                                                            number_29 = (double)(price + 0x124f8);
-                                                            *(double *)&out_info[44] = (double)price * 1.075;
-                                                            if (number_29 >= *(double *)&out_info[44]) {
-                                                                number_29 = *(double *)&out_info[44];
-                                                            }
-                                                            value_20 = (s32)number_29;
-                                                            goto go_on_14;
+                                                        value_20 = (s32)number_29;
+                                                        goto go_on_14;
+                                                    }
+                                                } else if (squad_status_bits_2 == 48) {
+                                                    number_27 = (double)(price + 0xf4240);
+                                                    *(double *)&out_info[12] = (double)price * 1.5;
+                                                    if (number_27 >= *(double *)&out_info[12]) {
+                                                        number_27 = *(double *)&out_info[12];
+                                                    }
+                                                    price = (s32)number_27;
+                                                    if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
+                                                        number_26 = (double)(price + 0x4e20);
+                                                        *(double *)&out_info[12] = (double)price * 1.02;
+                                                        if (number_26 >= *(double *)&out_info[12]) {
+                                                            number_26 = *(double *)&out_info[12];
                                                         }
-                                                    } else {
-                                                        if (squad_status_bits_2 == 48) {
-                                                            number_27 = (double)(price + 0xf4240);
-                                                            *(double *)&out_info[12] = (double)price * 1.5;
-                                                            if (number_27 >= *(double *)&out_info[12]) {
-                                                                number_27 = *(double *)&out_info[12];
-                                                            }
-                                                            price = (s32)number_27;
-                                                            if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
-                                                                number_26 = (double)(price + 0x4e20);
-                                                                *(double *)&out_info[12] = (double)price * 1.02;
-                                                                if (number_26 >= *(double *)&out_info[12]) {
-                                                                    number_26 = *(double *)&out_info[12];
-                                                                }
-                                                                value_20 = (s32)number_26;
-                                                                goto go_on_14;
-                                                            }
-                                                        }
+                                                        value_20 = (s32)number_26;
+                                                        goto go_on_14;
                                                     }
                                                 }
                                             }
@@ -7455,23 +7424,21 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                                                         value_20 = (s32)number_63;
                                                         goto go_on_14;
                                                     }
-                                                } else {
-                                                    if (squad_status_bits_9 == 32) {
-                                                        number_62 = (double)(price + 0x30d40);
-                                                        *(double *)&out_info[44] = (double)price * 1.2;
-                                                        if (number_62 >= *(double *)&out_info[44]) {
-                                                            number_62 = *(double *)&out_info[44];
+                                                } else if (squad_status_bits_9 == 32) {
+                                                    number_62 = (double)(price + 0x30d40);
+                                                    *(double *)&out_info[44] = (double)price * 1.2;
+                                                    if (number_62 >= *(double *)&out_info[44]) {
+                                                        number_62 = *(double *)&out_info[44];
+                                                    }
+                                                    price = (s32)number_62;
+                                                    if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
+                                                        number_61 = (double)(price + 0x927c);
+                                                        *(double *)&out_info[12] = (double)price * 1.025;
+                                                        if (number_61 >= *(double *)&out_info[12]) {
+                                                            number_61 = *(double *)&out_info[12];
                                                         }
-                                                        price = (s32)number_62;
-                                                        if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
-                                                            number_61 = (double)(price + 0x927c);
-                                                            *(double *)&out_info[12] = (double)price * 1.025;
-                                                            if (number_61 >= *(double *)&out_info[12]) {
-                                                                number_61 = *(double *)&out_info[12];
-                                                            }
-                                                            value_20 = (s32)number_61;
-                                                            goto go_on_14;
-                                                        }
+                                                        value_20 = (s32)number_61;
+                                                        goto go_on_14;
                                                     }
                                                 }
                                             }
@@ -7547,10 +7514,9 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                                             if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
                                                 value_20 = price + 0xf4240;
                                                 price = price * 2;
-                                                if (value_20 >= price) {
-                                                    goto go_on_15;
+                                                if (!(value_20 >= price)) {
+                                                    goto go_on_14;
                                                 }
-                                                goto go_on_14;
                                             }
                                             goto go_on_16;
                                         }
@@ -7626,10 +7592,9 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                                     if (buying_club != 0 && ((Club *)club)->division == ((Club *)buying_club)->division) {
                                         value_20 = price + 0xf4240;
                                         price = price * 2;
-                                        if (value_20 >= price) {
-                                            goto go_on_15;
+                                        if (!(value_20 >= price)) {
+                                            goto go_on_14;
                                         }
-                                        goto go_on_14;
                                     }
                                     goto go_on_16;
                                 }
@@ -7675,7 +7640,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                 if (shortlist_slot != 0) {
                     goto go_on_16;
                 }
-            go_on_13:;
+                go_on_13:;
                 if (price > player_value) {
                     if (value_57 < 60) {
                         value_20 = (s32)((double)player_value * 0.67 + (double)price * 0.33);
@@ -7686,10 +7651,9 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                 } else {
                     goto go_on_16;
                 }
-            go_on_14:;
+                go_on_14:;
                 price = value_20;
-            go_on_15:;
-            go_on_16:;
+                go_on_16:;
                 if (value_12 < 24 && flag_b != 0 && (s16)manager_rating > 110 && ((Club *)club)->nation != 0 && (s8)(contract->squad_status & 240) != 112) {
                     value_2 = 0;
                     player = ((Person *)person)->player;
@@ -7797,21 +7761,22 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                     if (squad_status_bits == 16) {
                         if (*(s8 *)(person + 24) < 19 && ((Club *)club)->reputation / 500 + (s16)value_8 < 121) {
                             value_8 = 121;
-                            goto go_on_17;
+                        } else {
+                            club_reputation_scaled = ((Club *)club)->reputation / 500;
+                            value_8 += club_reputation_scaled;
                         }
-                        goto otherwise;
-                    }
-                    if (squad_status_bits != 32 && squad_status_bits != 48) {
-                        if (*(s8 *)(person + 24) >= 19 || squad_status_bits != 64) {
-                            goto go_on_17;
+                    } else if (squad_status_bits != 32 && squad_status_bits != 48) {
+                        if (!(*(s8 *)(person + 24) >= 19 || squad_status_bits != 64)) {
+                            club_reputation_scaled = ((Club *)club)->reputation / 670;
+                            value_8 += club_reputation_scaled;
                         }
                     } else if (*(s8 *)(person + 24) < 19) {
-                        goto otherwise;
+                        club_reputation_scaled = ((Club *)club)->reputation / 500;
+                        value_8 += club_reputation_scaled;
+                    } else {
+                        club_reputation_scaled = ((Club *)club)->reputation / 670;
+                        value_8 += club_reputation_scaled;
                     }
-                    club_reputation_scaled = ((Club *)club)->reputation / 670;
-                again:;
-                    value_8 += club_reputation_scaled;
-                go_on_17:;
                     value_17 = value_8;
                     value_5 = value_8;
                     if (*(s8 *)(person + 24) > 20) {
@@ -7898,16 +7863,12 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                             }
                             if (buying_club != 0 && ((Club *)buying_club)->reputation - 750 > ((Club *)club)->reputation) {
                                 number_2 = (double)value * 0.9;
-                            } else {
-                                goto go_on_18;
+                                value = (s32)number_2;
                             }
                         } else if (loyalty_2 > 15 && contract->mood >= 0) {
                             number_2 = (double)value * 1.1;
-                        } else {
-                            goto go_on_18;
+                            value = (s32)number_2;
                         }
-                        value = (s32)number_2;
-                    go_on_18:;
                         if (price < value) {
                             price = value;
                             if (other_club != 0) {
@@ -7916,12 +7877,7 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                             }
                         }
                     }
-                    goto go_on_19;
-                otherwise:;
-                    club_reputation_scaled = ((Club *)club)->reputation / 500;
-                    goto again;
                 }
-            go_on_19:;
                 if (((Person *)person)->player->goalkeeper == 20) {
                     value_12 -= 3;
                 }
@@ -8022,16 +7978,27 @@ s32 T::calculate_asking_price(s32 club, s32 buying_club, s32 person, s32 other_c
                                 }
                             }
                         } else {
-                            goto go_on_20;
+                            if (((T *)contract)->fn_00867b50() != 0) {
+                                club_2 = contract->field_21;
+                                if (price >= (s32)club_2) {
+                                    return (s32)club_2;
+                                }
+                            }
+                            return price;
                         }
                     } else if (nation != 0 && nation->id == SOUTH_KOREA && price > player_value && price > 0xc350) {
                         number = (double)(price - 0xc350) * 0.15 + 50000.0;
                     } else {
-                        goto go_on_20;
+                        if (((T *)contract)->fn_00867b50() != 0) {
+                            club_2 = contract->field_21;
+                            if (price >= (s32)club_2) {
+                                return (s32)club_2;
+                            }
+                        }
+                        return price;
                     }
                     price = (s32)number;
                 }
-            go_on_20:;
                 if (((T *)contract)->fn_00867b50() != 0) {
                     club_2 = contract->field_21;
                     if (price >= (s32)club_2) {

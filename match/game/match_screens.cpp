@@ -1771,7 +1771,7 @@ s32 click_match_screen(s32 row)
                     goto go_on_2;
                 }
                 forced = 1;
-            go_on:;
+                go_on:;
                 if (match_day->step_live_match((Fixture *)match_day_2) != 0) {
                     if (((Bits0_1 *)match_flags)->field != 0) {
                         is_match_redraw_needed = forced;
@@ -1845,7 +1845,7 @@ s32 click_match_screen(s32 row)
                     has_match_advanced = 1;
                     forced = 1;
                 }
-            go_on_2:;
+                go_on_2:;
                 if (*(s8 *)(match_flags + 264) != 0 && *(s32 *)(match_flags + current_page * 4 + 197) == 0) {
                     if (screens.get_page_value(36) == 0) {
                         if (is_match_redraw_needed == 0) {
@@ -1996,63 +1996,57 @@ s32 click_match_screen(s32 row)
                 }
                 screens.set_page_value(21, (s32)club, 0);
             }
-            if ((s16)row == -1) {
-                goto otherwise_2;
-            }
-        go_on_4:;
-            row_offset_2 = (s16)row * 396;
-            value_18 = *(s32 *)(page_displays[current_page].display + row_offset_2 + 0xba966);
-            value_17 = value_18;
-            if ((s16)value_18 == 0) {
-                value_17 = fallback_widget_id;
-            }
-            if (value_17 == 2) {
-                if (state != 2 && state != 3) {
-                    if (state == 4) {
-                        value_16 = match_flags + current_page * 4 + 197;
-                        if (*(s32 *)(match_flags + current_page * 4 + 197) == 0) {
-                            *(s32 *)value_16 = forced;
-                            *(s8 *)(match_flags + 264) += 1;
-                        } else {
-                            *(s32 *)value_16 = 0;
-                            *(s8 *)(match_flags + 264) -= 1;
-                        }
-                        is_match_redraw_needed = forced;
-                    } else {
-                        if (state == 5) {
+            if ((s16)row != -1) {
+                go_on_4:;
+                row_offset_2 = (s16)row * 396;
+                value_18 = *(s32 *)(page_displays[current_page].display + row_offset_2 + 0xba966);
+                value_17 = value_18;
+                if ((s16)value_18 == 0) {
+                    value_17 = fallback_widget_id;
+                }
+                if (value_17 == 2) {
+                    if (state != 2 && state != 3) {
+                        if (state == 4) {
+                            value_16 = match_flags + current_page * 4 + 197;
+                            if (*(s32 *)(match_flags + current_page * 4 + 197) == 0) {
+                                *(s32 *)value_16 = forced;
+                                *(s8 *)(match_flags + 264) += 1;
+                            } else {
+                                *(s32 *)value_16 = 0;
+                                *(s8 *)(match_flags + 264) -= 1;
+                            }
+                            is_match_redraw_needed = forced;
+                        } else if (state == 5) {
                             screens.close_progress_bar(-1);
                             return -9;
                         }
+                    } else {
+                        state = 4;
+                        screens.set_page_value(forced, 4, 0);
+                        value_15 = match_flags + current_page * 4 + 197;
+                        if (*(s32 *)(match_flags + current_page * 4 + 197) != 0) {
+                            *(s32 *)value_15 = 0;
+                            *(s8 *)(match_flags + 264) -= 1;
+                        }
+                        *(s8 *)(match_day_2 + 103) = 1;
+                        is_match_redraw_needed = forced;
                     }
-                } else {
-                    state = 4;
-                    screens.set_page_value(forced, 4, 0);
-                    value_15 = match_flags + current_page * 4 + 197;
-                    if (*(s32 *)(match_flags + current_page * 4 + 197) != 0) {
-                        *(s32 *)value_15 = 0;
-                        *(s8 *)(match_flags + 264) -= 1;
+                }
+                if ((s16)row != -1) {
+                    value_12 = page_displays[current_page].display;
+                    value_14 = *(s32 *)(value_12 + row_offset_2 + 0xba966);
+                    value_13 = value_14;
+                    value_11 = value_12 + row_offset_2;
+                    if ((s16)value_14 == 0) {
+                        value_13 = fallback_widget_id;
                     }
-                    *(s8 *)(match_day_2 + 103) = 1;
-                    is_match_redraw_needed = forced;
+                    if (value_13 == 3 && *(s32 *)(value_11 + 0xba9a6) != screens.get_page_value(2)) {
+                        screens.set_page_value(2, *(s32 *)(page_displays[current_page].display + row_offset_2 + 0xba9a6), 0);
+                        is_match_redraw_needed = 1;
+                    }
                 }
             }
-            if ((s16)row != -1) {
-                value_12 = page_displays[current_page].display;
-                value_14 = *(s32 *)(value_12 + row_offset_2 + 0xba966);
-                value_13 = value_14;
-                value_11 = value_12 + row_offset_2;
-                if ((s16)value_14 == 0) {
-                    value_13 = fallback_widget_id;
-                }
-                if (value_13 == 3 && *(s32 *)(value_11 + 0xba9a6) != screens.get_page_value(2)) {
-                    screens.set_page_value(2, *(s32 *)(page_displays[current_page].display + row_offset_2 + 0xba9a6), 0);
-                    is_match_redraw_needed = 1;
-                }
-            }
-            goto otherwise_2;
-            screens.close_progress_bar(-1);
-            return -9;
-        otherwise_2:;
+            otherwise_2:;
             if (follow_screen_link(row) == -4) {
                 value_9 = match_flags + current_page * 4 + 197;
                 if (*(s32 *)(match_flags + current_page * 4 + 197) == 0) {
@@ -2083,7 +2077,13 @@ s32 click_match_screen(s32 row)
                         }
                     }
                 }
-                goto otherwise_3;
+                if (is_match_redraw_needed == 0) {
+                    if (has_match_view_changed != 0) {
+                        screens.send_refresh_packet(0, 0);
+                    }
+                    return 0;
+                }
+                return -11;
             case 1:
                 page_value_4 = (Block50 *)screens.get_page_value(0);
                 if (has_match_advanced != 0 && (s8)(*(s8 *)page_value_4->field_5b & 4) != 0) {
@@ -2094,7 +2094,13 @@ s32 click_match_screen(s32 row)
                         return -11;
                     }
                 }
-                goto otherwise_3;
+                if (is_match_redraw_needed == 0) {
+                    if (has_match_view_changed != 0) {
+                        screens.send_refresh_packet(0, 0);
+                    }
+                    return 0;
+                }
+                return -11;
             case 9:
                 screens.set_page_value(37, screens.get_selected_row(screens.get_page_value(38)), 0);
                 if (state != 5) {
@@ -2138,7 +2144,13 @@ s32 click_match_screen(s32 row)
                         return -11;
                     }
                 }
-                goto otherwise_3;
+                if (is_match_redraw_needed == 0) {
+                    if (has_match_view_changed != 0) {
+                        screens.send_refresh_packet(0, 0);
+                    }
+                    return 0;
+                }
+                return -11;
             case 3:
                 page_value_2 = (Block50 *)screens.get_page_value(0);
                 if (has_match_advanced != 0) {
@@ -2166,7 +2178,13 @@ s32 click_match_screen(s32 row)
                 if (result_3 != 0) {
                     return result_3;
                 }
-                goto otherwise_3;
+                if (is_match_redraw_needed == 0) {
+                    if (has_match_view_changed != 0) {
+                        screens.send_refresh_packet(0, 0);
+                    }
+                    return 0;
+                }
+                return -11;
             case 6:
                 page_value = (Block50 *)screens.get_page_value(0);
                 if (has_match_advanced != 0 && (s8)(*(s8 *)page_value->field_5b & 4) != 0) {
@@ -2177,13 +2195,25 @@ s32 click_match_screen(s32 row)
                         return -11;
                     }
                 }
-                goto otherwise_3;
+                if (is_match_redraw_needed == 0) {
+                    if (has_match_view_changed != 0) {
+                        screens.send_refresh_packet(0, 0);
+                    }
+                    return 0;
+                }
+                return -11;
             case 7:
                 result_2 = click_latest_scores(row);
                 if (result_2 != 0) {
                     return result_2;
                 }
-                goto otherwise_3;
+                if (is_match_redraw_needed == 0) {
+                    if (has_match_view_changed != 0) {
+                        screens.send_refresh_packet(0, 0);
+                    }
+                    return 0;
+                }
+                return -11;
             case 8:
                 result = click_team_stats(row);
                 if (result == 0) {
@@ -2197,17 +2227,15 @@ s32 click_match_screen(s32 row)
                 }
                 return result;
             default:
-                goto otherwise_3;
+                if (is_match_redraw_needed == 0) {
+                    if (has_match_view_changed != 0) {
+                        screens.send_refresh_packet(0, 0);
+                    }
+                    return 0;
+                }
+                return -11;
             }
             is_match_redraw_needed = 1;
-            return -11;
-        otherwise_3:;
-            if (is_match_redraw_needed == 0) {
-                if (has_match_view_changed != 0) {
-                    screens.send_refresh_packet(0, 0);
-                }
-                return 0;
-            }
             return -11;
         }
         return -9;
@@ -2840,25 +2868,23 @@ void draw_match_overview(s32 top, s32 bottom)
                     show_message(error_title, message_text, 0);
                     left_button_down = 0;
                 }
+            } else if (*(s16 *)value_34 == 495) {
+                format_text(text_buffer, match_overview_text_5);
+            } else if (*(s16 *)value_34 == 990) {
+                format_text(text_buffer, match_overview_text_6);
+            } else if (*(s16 *)value_34 == 0) {
+                format_text(text_buffer, full_time_text, empty_text);
+            } else if (*(s16 *)value_34 == 1155) {
+                format_text(text_buffer, match_overview_text_7);
+            } else if (*(s16 *)value_34 == 1320) {
+                format_text(text_buffer, match_overview_text_8);
+            } else if (*(s16 *)value_34 == 1) {
+                format_text(text_buffer, full_time_text, empty_text);
             } else {
-                if (*(s16 *)value_34 == 495) {
-                    format_text(text_buffer, match_overview_text_5);
-                } else if (*(s16 *)value_34 == 990) {
-                    format_text(text_buffer, match_overview_text_6);
-                } else if (*(s16 *)value_34 == 0) {
-                    format_text(text_buffer, full_time_text, empty_text);
-                } else if (*(s16 *)value_34 == 1155) {
-                    format_text(text_buffer, match_overview_text_7);
-                } else if (*(s16 *)value_34 == 1320) {
-                    format_text(text_buffer, match_overview_text_8);
-                } else if (*(s16 *)value_34 == 1) {
-                    format_text(text_buffer, full_time_text, empty_text);
-                } else {
-                    split_path(match_screens_source, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[117], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[181]);
-                    print_to_text(message_text, error_format, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[117], (u32)*(u8 (*)[256])(s32)&whole_frame[181], 0x1d5e);
-                    show_message(error_title, message_text, 0);
-                    left_button_down = 0;
-                }
+                split_path(match_screens_source, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[117], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[181]);
+                print_to_text(message_text, error_format, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[117], (u32)*(u8 (*)[256])(s32)&whole_frame[181], 0x1d5e);
+                show_message(error_title, message_text, 0);
+                left_button_down = 0;
             }
         } else {
             split_path(match_screens_source, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[117], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[181]);
@@ -3013,31 +3039,29 @@ void draw_match_overview(s32 top, s32 bottom)
                         format_team_player_name(stats, value_27, value_14, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[17], 200, 0, 0, 2);
                         format_text(text_buffer, match_overview_text_15, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[17]);
                         pixel_colour = make_pixel_colour(0, -64, 0, 0);
-                    } else {
-                        if (value_28 == 5) {
-                            column_2 = value_14 != 0 ? 2 : 0;
-                            whole_frame_3 = (Block60 *)whole_frame;
-                            if (value_14 != 0) {
-                                whole_frame_3 = (Block60 *)&whole_frame[1];
-                            }
-                            format_team_player_name(stats, value_27, value_14, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[17], 200, 0, 0, 2);
-                            format_text(text_buffer, match_overview_text_16, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[17]);
-                            pixel_colour = red_colour;
-                        } else if (value_28 == 6) {
-                            column_2 = value_14 != 0 ? 2 : 0;
-                            whole_frame_3 = (Block60 *)whole_frame;
-                            if (value_14 != 0) {
-                                whole_frame_3 = (Block60 *)&whole_frame[1];
-                            }
-                            format_team_player_name(stats, value_27, value_14, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[17], 200, 0, 0, 2);
-                            format_text(text_buffer, match_overview_text_17, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[17]);
-                            pixel_colour = make_pixel_colour(0, -64, 0, 0);
-                        } else {
-                            if (value_28 != 7 && value_28 != 8) {
-                                REPORT_ERROR(match_screens_source, 3076);
-                            }
-                            goto skip;
+                    } else if (value_28 == 5) {
+                        column_2 = value_14 != 0 ? 2 : 0;
+                        whole_frame_3 = (Block60 *)whole_frame;
+                        if (value_14 != 0) {
+                            whole_frame_3 = (Block60 *)&whole_frame[1];
                         }
+                        format_team_player_name(stats, value_27, value_14, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[17], 200, 0, 0, 2);
+                        format_text(text_buffer, match_overview_text_16, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[17]);
+                        pixel_colour = red_colour;
+                    } else if (value_28 == 6) {
+                        column_2 = value_14 != 0 ? 2 : 0;
+                        whole_frame_3 = (Block60 *)whole_frame;
+                        if (value_14 != 0) {
+                            whole_frame_3 = (Block60 *)&whole_frame[1];
+                        }
+                        format_team_player_name(stats, value_27, value_14, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[17], 200, 0, 0, 2);
+                        format_text(text_buffer, match_overview_text_17, 100, (u32)*(u8 (*)[200])(s32)&whole_frame[17]);
+                        pixel_colour = make_pixel_colour(0, -64, 0, 0);
+                    } else {
+                        if (value_28 != 7 && value_28 != 8) {
+                            REPORT_ERROR(match_screens_source, 3076);
+                        }
+                        goto skip;
                     }
                 } else {
                     column_2 = value_14 != 0 ? 2 : 0;
@@ -3067,11 +3091,12 @@ void draw_match_overview(s32 top, s32 bottom)
                         } else {
                             ((SearchEditSession *)&screens)->add_button(table_2, column_2, whole_frame_3->field_0, 1, 0, 1, 4, pixel_colour, text_buffer, 2007, person_offset_2 + (s32)persons);
                         }
-                        goto go_on_3;
+                    } else {
+                        ((SearchEditSession *)&screens)->add_label(table_2, column_2, whole_frame_3->field_0, 1, 0, 1, 4, pixel_colour, text_buffer);
                     }
+                } else {
+                    ((SearchEditSession *)&screens)->add_label(table_2, column_2, whole_frame_3->field_0, 1, 0, 1, 4, pixel_colour, text_buffer);
                 }
-                ((SearchEditSession *)&screens)->add_label(table_2, column_2, whole_frame_3->field_0, 1, 0, 1, 4, pixel_colour, text_buffer);
-            go_on_3:;
                 if (*(s8 *)(value_15 + 2) == 3) {
                     format_text(text_buffer, match_overview_text_18, *(u8 *)(value_15 + 3) + 1);
                 } else {
@@ -3121,7 +3146,7 @@ void draw_match_overview(s32 top, s32 bottom)
                 ((SearchEditSession *)&screens)->add_label(table_2, column_2 + 1, row_2, 1, 0, 1, 4, yellow_colour, text_buffer);
                 whole_frame_3->field_0 = row_2 + 1;
                 *count_2 = 1;
-            skip:;
+                skip:;
             }
             value_13 = value_12 + 1;
             value_15 += 4;
@@ -3199,7 +3224,9 @@ void draw_match_overview(s32 top, s32 bottom)
                 format_text(text_buffer, match_overview_text_25, (u32)*(u8 (*)[200])(s32)&whole_frame[17]);
                 text_colour = make_pixel_colour(0, -64, 0, 0);
             } else {
-                goto next_round;
+                count++;
+                pointer += 4;
+                continue;
             }
             value_7 = pointer[1] * 73 + (s32)stats + *pointer * 1573;
             person_index = *(s32 *)(value_7 + 400);
@@ -3219,14 +3246,15 @@ void draw_match_overview(s32 top, s32 bottom)
                         row = whole_frame_2->field_0;
                         ((SearchEditSession *)&screens)->add_button(table_2, column, row, 1, 0, 1, 4, text_colour, text_buffer, 2007, person_offset + (s32)persons);
                     }
-                    goto go_on_4;
+                } else {
+                    row = whole_frame_2->field_0;
+                    ((SearchEditSession *)&screens)->add_label(table_2, column, row, 1, 0, 1, 4, text_colour, text_buffer);
                 }
+            } else {
+                row = whole_frame_2->field_0;
+                ((SearchEditSession *)&screens)->add_label(table_2, column, row, 1, 0, 1, 4, text_colour, text_buffer);
             }
-            row = whole_frame_2->field_0;
-            ((SearchEditSession *)&screens)->add_label(table_2, column, row, 1, 0, 1, 4, text_colour, text_buffer);
-        go_on_4:;
             whole_frame_2->field_0 = row + 1;
-        next_round:;
             count++;
             pointer += 4;
         }
@@ -6807,14 +6835,14 @@ void update_latest_scores()
     value_49 = 1;
     match_fixture_2 = 0;
     if (day <= page_data[2]) {
-    again:;
+        again:;
         while (1) {
             fixture_offset = day * 105;
             fixture = (Fixture *)(match_day->matches + fixture_offset);
             match_fixture = (MatchFixture *)&fixture->field_4;
             value_7 = value_9;
             pointer = (s16 *)match_fixture_2;
-        again_2:;
+            again_2:;
             while (1) {
                 value_8 = value_9;
                 if (value_49 != 0) {
@@ -6893,7 +6921,7 @@ void update_latest_scores()
                             }
                             goto otherwise;
                         }
-                    go_on:;
+                        go_on:;
                         print_to_text(text_buffer, text_format, (s32)match_fixture->home_club->short_name);
                         is_managed_by_human_3 = is_managed_by_human(match_fixture->home_club, 0, 1, 0, 0);
                         control_9 = first_widget + count_2 * 6;
@@ -6955,45 +6983,47 @@ void update_latest_scores()
                                     value_43 = value_42->field_67;
                                     if (value_43 == 1 && value_42->match_record->field_4f == 495) {
                                         format_text(text_buffer, update_latest_scores_text_3);
-                                        goto go_on_2;
+                                    } else {
+                                        if (value_43 == 4 && value_42->match_record->field_4f == 990) {
+                                            format_text(text_buffer, update_latest_scores_text_4);
+                                            goto go_on_2;
+                                        }
+                                        if (value_43 == 1 && value_42->match_record->field_4f == 990) {
+                                            format_text(text_buffer, update_latest_scores_text_5);
+                                            goto go_on_2;
+                                        }
+                                        if (value_43 == 2 && value_42->match_record->field_4f == 0) {
+                                            format_text(text_buffer, update_latest_scores_text_6);
+                                            goto go_on_2;
+                                        }
+                                        if (value_43 == 1 && value_42->match_record->field_4f == 1155) {
+                                            format_text(text_buffer, update_latest_scores_text_7);
+                                            goto go_on_2;
+                                        }
+                                        if (value_43 == 4 && value_42->match_record->field_4f == 1320) {
+                                            format_text(text_buffer, update_latest_scores_text_8);
+                                            goto go_on_2;
+                                        }
+                                        if (value_43 == 1 && value_42->match_record->field_4f == 1320) {
+                                            format_text(text_buffer, update_latest_scores_text_9);
+                                        } else if (value_43 == 2 && value_42->match_record->field_4f == 1) {
+                                            format_text(text_buffer, update_latest_scores_text_10);
+                                        } else {
+                                            format_text(text_buffer, update_latest_scores_text_11);
+                                        }
                                     }
-                                    if (value_43 == 4 && value_42->match_record->field_4f == 990) {
-                                        format_text(text_buffer, update_latest_scores_text_4);
-                                        goto go_on_2;
-                                    }
-                                    if (value_43 == 1 && value_42->match_record->field_4f == 990) {
-                                        format_text(text_buffer, update_latest_scores_text_5);
-                                        goto go_on_2;
-                                    }
-                                    if (value_43 == 2 && value_42->match_record->field_4f == 0) {
-                                        format_text(text_buffer, update_latest_scores_text_6);
-                                        goto go_on_2;
-                                    }
-                                    if (value_43 == 1 && value_42->match_record->field_4f == 1155) {
-                                        format_text(text_buffer, update_latest_scores_text_7);
-                                        goto go_on_2;
-                                    }
-                                    if (value_43 == 4 && value_42->match_record->field_4f == 1320) {
-                                        format_text(text_buffer, update_latest_scores_text_8);
-                                        goto go_on_2;
-                                    }
-                                    if (value_43 == 1 && value_42->match_record->field_4f == 1320) {
-                                        format_text(text_buffer, update_latest_scores_text_9);
-                                        goto go_on_2;
-                                    }
-                                    if (value_43 == 2 && value_42->match_record->field_4f == 1) {
-                                        format_text(text_buffer, update_latest_scores_text_10);
-                                        goto go_on_2;
-                                    }
-                                    format_text(text_buffer, update_latest_scores_text_11);
-                                    goto go_on_2;
+                                } else {
+                                    format_text(text_buffer, dash_text);
                                 }
+                            } else {
+                                format_text(text_buffer, dash_text);
                             }
+                        } else {
+                            format_text(text_buffer, dash_text);
                         }
-                        format_text(text_buffer, dash_text);
-                    go_on_2:;
+                        go_on_2:;
                         screens.send_control_text((s16)(control_9 + 5), text_buffer);
-                    go_on_3:;
+                        go_on_3:;
                         match_day_2 = match_day;
                         memset((s32 *)*(u8 (*)[200])(s32)&whole_frame[224], 0, 200);
                         value_2 = count_2 + 1;
@@ -7134,7 +7164,8 @@ void update_latest_scores()
                                                                         }
                                                                         continue;
                                                                     }
-                                                                    goto go_on_6;
+                                                                    count_3++;
+                                                                    continue;
                                                                 }
                                                             }
                                                             count_2 = value_9;
@@ -7185,7 +7216,7 @@ void update_latest_scores()
                                                     arguments = (u8)(arguments + 1);
                                                     count_2 = value_2;
                                                     value_2 = value_4;
-                                                go_on_4:;
+                                                    go_on_4:;
                                                     value_25 = (s32)tactics_screens2 + value_21 * 1573;
                                                     player_offset = value_27 * 73;
                                                     person_index = *(s32 *)(player_offset + value_25 + 400);
@@ -7227,19 +7258,17 @@ void update_latest_scores()
                                                                                         if (value_33 == 2) {
                                                                                             if (value_31 != 0) {
                                                                                                 arguments_2 = (u8)(arguments_2 + 1);
-                                                                                                goto go_on_5;
+                                                                                            } else {
+                                                                                                arguments = (u8)(arguments + 1);
                                                                                             }
-                                                                                        } else {
-                                                                                            goto go_on_5;
                                                                                         }
                                                                                     } else if (value_31 == 0) {
                                                                                         arguments_2 = (u8)(arguments_2 + 1);
-                                                                                        goto go_on_5;
+                                                                                    } else {
+                                                                                        arguments = (u8)(arguments + 1);
                                                                                     }
-                                                                                    arguments = (u8)(arguments + 1);
                                                                                 }
                                                                             }
-                                                                        go_on_5:;
                                                                             *count_5 = 1;
                                                                         }
                                                                     }
@@ -7283,15 +7312,15 @@ void update_latest_scores()
                                                         if (value_9 <= value_2) {
                                                             count_3++;
                                                             continue;
+                                                        } else {
+                                                            count++;
                                                         }
-                                                    } else if (value_21 != 1 || value_2 <= value_9) {
-                                                        goto go_on_6;
+                                                    } else if (!(value_21 != 1 || value_2 <= value_9)) {
+                                                        count++;
                                                     }
-                                                    count++;
                                                 }
                                             }
                                         }
-                                    go_on_6:;
                                         count_3++;
                                     } else {
                                         break;
@@ -7334,28 +7363,25 @@ void update_latest_scores()
                             if (value_14 == 0) {
                                 if (value_10 <= value_2) {
                                     goto go_on_8;
+                                } else {
+                                    count++;
+                                    value_9 = value_10;
                                 }
                             } else {
                                 value_9 = value_10;
                                 if (value_14 == 1) {
                                     value_9 = value_10;
-                                    if (value_2 <= value_10) {
-                                        goto go_on_7;
+                                    if (!(value_2 <= value_10)) {
+                                        count++;
+                                        value_9 = value_10;
                                     }
-                                } else {
-                                    goto go_on_7;
                                 }
                             }
-                            count++;
-                            value_9 = value_10;
                         }
-                    go_on_7:;
-                        if (value_9 > value_2) {
-                            goto go_on_9;
+                        if (!(value_9 > value_2)) {
+                            go_on_8:;
+                            value_9 = value_2;
                         }
-                    go_on_8:;
-                        value_9 = value_2;
-                    go_on_9:;
                         value_19 = value_18 + 1;
                         value_18 = (u8)value_19;
                         pointer = (s16 *)match_fixture_2;
@@ -7364,7 +7390,7 @@ void update_latest_scores()
                         break;
                     }
                 }
-            again_3:;
+                again_3:;
                 value = -count + 3;
                 if (value <= 1) {
                     value = 1;
@@ -7373,7 +7399,7 @@ void update_latest_scores()
                 match_fixture_2 = match_fixture;
                 count_2 = value_9;
                 if (day > page_data[2]) {
-                again_4:;
+                    again_4:;
                     if (page_count > 1) {
                         control_4 = first_widget + row_count * 6;
                         screens.send_control_integer(control_4, 48);
@@ -7406,7 +7432,7 @@ void update_latest_scores()
                     goto go_on_10;
                 }
                 goto again;
-            otherwise:;
+                otherwise:;
                 value_49 = 1;
                 value_9 = value_8;
             }
@@ -7414,7 +7440,7 @@ void update_latest_scores()
         }
         goto again_4;
     }
-go_on_10:;
+    go_on_10:;
     control_2 = first_widget + row_count * 6;
     screens.send_control_integer(control_2, 1);
     screens.send_control_text(control_2, empty_text);
@@ -7424,7 +7450,6 @@ go_on_10:;
     control = control_2 + 2;
     screens.send_control_integer(control, 1);
     screens.send_control_text(control, empty_text);
-    ;
     screens.set_page_value(20, here::fn_0090c510(), 0);
 }
 
@@ -7871,13 +7896,11 @@ void draw_team_confirm_screen()
                         if (second_injury_type >= 77 && second_injury_type <= 81) {
                             if (get_current_language() == 0) {
                                 frame.values_2[count_8++] = (s32)player;
-                                goto go_on_2;
+                            } else {
+                                frame.list_dc[count_5] = (s32)player;
+                                count_5++;
                             }
-                        } else {
-                            goto go_on_2;
                         }
-                    } else {
-                        goto go_on_2;
                     }
                 } else if (injury_manager->get_injury_state(player) == 2) {
                     if (get_current_language() == 0) {
@@ -7886,22 +7909,19 @@ void draw_team_confirm_screen()
                             injury_type_2 = current_injury->injury_type;
                             if (injury_type_2 >= 77 && injury_type_2 <= 81) {
                                 frame.values_2[count_8++] = (s32)player;
-                                goto go_on_2;
+                            } else {
+                                frame.list_dc[count_5] = (s32)player;
+                                count_5++;
                             }
+                        } else {
                             frame.list_dc[count_5] = (s32)player;
-                            goto go_on;
+                            count_5++;
                         }
                     } else {
                         frame.list_dc[count_5] = (s32)player;
-                        goto go_on;
+                        count_5++;
                     }
-                } else {
-                    goto go_on_2;
                 }
-                frame.list_dc[count_5] = (s32)player;
-            go_on:;
-                count_5++;
-            go_on_2:;
                 if (all_transfers->is_work_permit_needed(player, club, 0) != 0) {
                     competition = match->competition;
                     if (competition->id != RESERVE && friendly_manager->is_friendly_club_valid(competition) == 0) {
@@ -7929,12 +7949,10 @@ void draw_team_confirm_screen()
                 value_10 = count_10 - 1;
                 if (index_4 == value_10 && count_10 == 2) {
                     format_text(frame.out_2, tactics_warning_format_3, text_buffer, frame.out);
+                } else if (index_4 == value_10) {
+                    format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
                 } else {
-                    if (index_4 == value_10) {
-                        format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
-                    } else {
-                        format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
-                    }
+                    format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
                 }
             }
             strcpy(text_buffer, frame.out_2);
@@ -7962,12 +7980,10 @@ void draw_team_confirm_screen()
                     value_9 = count_9 - 1;
                     if (index_3 == value_9 && count_9 == 2) {
                         format_text(frame.out_2, tactics_warning_format_3, text_buffer, frame.out);
+                    } else if (index_3 == value_9) {
+                        format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
                     } else {
-                        if (index_3 == value_9) {
-                            format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
-                        } else {
-                            format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
-                        }
+                        format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
                     }
                 }
                 strcpy(text_buffer, frame.out_2);
@@ -8000,12 +8016,10 @@ void draw_team_confirm_screen()
                     value_8 = count_8 - 1;
                     if (index_2 == value_8 && count_8 == 2) {
                         format_text(frame.out_2, tactics_warning_format_3, text_buffer, frame.out);
+                    } else if (index_2 == value_8) {
+                        format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
                     } else {
-                        if (index_2 == value_8) {
-                            format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
-                        } else {
-                            format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
-                        }
+                        format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
                     }
                 }
                 strcpy(text_buffer, frame.out_2);
@@ -8033,12 +8047,10 @@ void draw_team_confirm_screen()
                         value_7 = count_7 - 1;
                         if (index == value_7 && count_7 == 2) {
                             format_text(frame.out_2, tactics_warning_format_3, text_buffer, frame.out);
+                        } else if (index == value_7) {
+                            format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
                         } else {
-                            if (index == value_7) {
-                                format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
-                            } else {
-                                format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
-                            }
+                            format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
                         }
                     }
                     strcpy(text_buffer, frame.out_2);
@@ -8113,12 +8125,10 @@ void draw_team_confirm_screen()
                         value_5 = count_6 - 1;
                         if (n == value_5 && count_6 == 2) {
                             format_text(frame.out_2, tactics_warning_format_3, text_buffer, frame.out);
+                        } else if (n == value_5) {
+                            format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
                         } else {
-                            if (n == value_5) {
-                                format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
-                            } else {
-                                format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
-                            }
+                            format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
                         }
                     }
                     strcpy(text_buffer, frame.out_2);
@@ -8145,12 +8155,10 @@ void draw_team_confirm_screen()
                         value_4 = count_5 - 1;
                         if (m == value_4 && count_5 == 2) {
                             format_text(frame.out_2, tactics_warning_format_3, text_buffer, frame.out);
+                        } else if (m == value_4) {
+                            format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
                         } else {
-                            if (m == value_4) {
-                                format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
-                            } else {
-                                format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
-                            }
+                            format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
                         }
                     }
                     strcpy(text_buffer, frame.out_2);
@@ -8177,12 +8185,10 @@ void draw_team_confirm_screen()
                         value_3 = count_4 - 1;
                         if (k == value_3 && count_4 == 2) {
                             format_text(frame.out_2, tactics_warning_format_3, text_buffer, frame.out);
+                        } else if (k == value_3) {
+                            format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
                         } else {
-                            if (k == value_3) {
-                                format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
-                            } else {
-                                format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
-                            }
+                            format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
                         }
                     }
                     strcpy(text_buffer, frame.out_2);
@@ -8229,29 +8235,25 @@ void draw_team_confirm_screen()
                 screens.draw_heading(text_buffer, 1);
                 tactics_manager_2 = tactics_manager;
                 *(s8 *)(u8 (*)[10000])(s32)frame.out_3 = 0;
-                if (tactics_manager_2->find_own_player_shirt(club, tactic, 1) >= 0) {
-                    if (tactics_manager->find_own_player_shirt(club, tactic, 1) < 11) {
-                        goto go_on_3;
-                    }
-                }
-                frame.text_c[4] = find_best_starter(club, tactic);
-                if (frame.text_c[4] > -1) {
-                    selected_player = tactics_manager->get_selected_player(club, frame.text_c[4], tactic);
-                    if (selected_player != 0) {
-                        format_person_name(selected_player, frame.arguments, 200, 1);
-                        format_text(text_buffer, team_confirm_screen_text_38, frame.arguments);
-                        if (*(s8 *)(u8 (*)[10000])(s32)frame.out_3 != 0) {
-                            strcat(frame.out_3, paragraph_break);
-                        }
-                        strcat(frame.out_3, text_buffer);
-                        if (is_human_club(club) != 0) {
-                            ((CompText *)&text)->add_replacement(frame.arguments, 2012, (s32)selected_player);
-                        } else {
-                            ((CompText *)&text)->add_replacement(frame.arguments, 2007, (s32)selected_player);
+                if (!(tactics_manager_2->find_own_player_shirt(club, tactic, 1) >= 0) || !(tactics_manager->find_own_player_shirt(club, tactic, 1) < 11)) {
+                    frame.text_c[4] = find_best_starter(club, tactic);
+                    if (frame.text_c[4] > -1) {
+                        selected_player = tactics_manager->get_selected_player(club, frame.text_c[4], tactic);
+                        if (selected_player != 0) {
+                            format_person_name(selected_player, frame.arguments, 200, 1);
+                            format_text(text_buffer, team_confirm_screen_text_38, frame.arguments);
+                            if (*(s8 *)(u8 (*)[10000])(s32)frame.out_3 != 0) {
+                                strcat(frame.out_3, paragraph_break);
+                            }
+                            strcat(frame.out_3, text_buffer);
+                            if (is_human_club(club) != 0) {
+                                ((CompText *)&text)->add_replacement(frame.arguments, 2012, (s32)selected_player);
+                            } else {
+                                ((CompText *)&text)->add_replacement(frame.arguments, 2007, (s32)selected_player);
+                            }
                         }
                     }
                 }
-            go_on_3:;
                 count = 0;
                 for (i = 0; i < 5; i++) {
                     for (j = 0; j < 2; j++) {
@@ -8288,12 +8290,10 @@ void draw_team_confirm_screen()
                             last_index = count - 1;
                             if (count_2 == last_index && count == 2) {
                                 format_text(frame.out_2, tactics_warning_format_3, text_buffer, frame.out);
+                            } else if (count_2 == last_index) {
+                                format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
                             } else {
-                                if (count_2 == last_index) {
-                                    format_text(frame.out_2, tactics_warning_format_2, text_buffer, frame.out);
-                                } else {
-                                    format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
-                                }
+                                format_text(frame.out_2, tactics_warning_format, text_buffer, frame.out);
                             }
                         }
                         strcpy(text_buffer, frame.out_2);
