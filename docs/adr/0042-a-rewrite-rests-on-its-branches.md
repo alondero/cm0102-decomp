@@ -80,7 +80,11 @@ One independent review with a second look, and some 870 wrong rewrites made by a
   destructor had already run. The fixes make the checker refuse these, rather than judge them: a return of anything a destructor could reach
   is refused, and a plain local is read where it stands. Each has a failing test first. The proofs behind pull request 233 were made again: two
   of 229 are now refused, both because the checker does not know a local declared with a value (`TacticsScreens *self = this;`).
-  The four wrong rewrites of the mass test that were `proven` remain the only ones.
+  A second reader of these fixes found more on 1 January 2027: a class whose constructor works but whose destructor does not (`Date`, `Search`)
+  could be made later or not at all; static objects, objects made in a `for` or an `if`, and objects without a name were not followed; a
+  returned variable could be one that an object holds a reference to; and several spellings of a class lost its destructor. Making an object
+  is a step now as well, classes are read by their brackets, and what the checker cannot follow to its end it refuses. None of the 229 proofs
+  rested on these holes. The four wrong rewrites of the mass test that were `proven` remain the only ones.
 - **The search for inputs** kept a full copy of the changed values for each input that waited, and one function took 13.9 GB. It now keeps the
   change alone, with the same inputs in the same order (548 searches, 28,360 inputs compared).
 
