@@ -1,0 +1,108 @@
+"""match/tidy/moved.py: a rewrite that only moved and copied statements. Most cases are from the independent review of 1 January 2027, which got
+each of them past the first version."""
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "match"), str(ROOT / "match" / "tidy")]
+import moved  # noqa: E402
+import unjump  # noqa: E402
+
+HELD = "struct Held {\n    s32 n;\n    Held(s32 v) { n = v; }\n    ~Held() { h(n); }\n};\ns32 take(const Held &);\n"
+
+
+def function(text: str, head: str = "") -> str:
+    return head + "\ns32 fn_00401000(s32 a, s32 b)\n{\n" + "".join(f"    {line}\n" if line[:1] != "#" else line + "\n" for line in text.split("\n")) + "}\n"
+
+
+def proven(old: str, new: str) -> bool:
+    try:
+        return not moved.alike(old, new)
+    except moved.Unread:
+        return False
+
+
+@pytest.mark.parametrize("old, new", [
+    ("if (a == 1) {\n    f(1);\n} else {\n    f(2);\n}", "if (a != 1) {\n    f(2);\n} else {\n    f(1);\n}"),
+    ("if (a == 1) {\n    if (b) {\n        f(1);\n    }\n}", "if (a == 1 && b) {\n    f(1);\n}"),
+    ("if (a != 1) {\n    goto on;\n}\nif (!b) {\n    goto on;\n}\nf(1);\non:;\ng(2);", "if (!(a != 1 || b == 0)) f(1);\ng(2);"),
+    ("while (a) {\n    if (b == 2) {\n        goto out;\n    }\n    a--;\n}\nout:;\ng(1);", "while (a) {\n    if (b == 2) {\n        break;\n    }\n    a--;\n}\ng(1);"),
+    ("if (*(s8 *)&a == 0) {\n    f(1);\n}", "if (*(s8 *)&a != 0) {\n} else {\n    f(1);\n}"),
+    ("{\n    Held held(1);\n    if (a) {\n        goto bad;\n    }\n    f(1);\n}\nreturn 1;\nbad:;\nreturn 0;", "{\n    Held held(1);\n    if (a) {\n        return 0;\n    }\n    f(1);\n}\nreturn 1;"),
+])
+def test_what_only_moved_is_proven(old, new):
+    if "Held" in old:           # the value of a `return` stands before the end of the object, a jump past it behind: not the same words
+        assert not proven(function(old, HELD), function(new, HELD))
+    else:
+        assert moved.alike(function(old), function(new)) == ""
+
+
+WRONG = [
+    ("x = x - a + b;", "x -= a + b;"), ("x = x / a * b;", "x /= a * b;"), ("return x += 1;", "return x++;"), ("y = x += 1;", "y = x++;"), ("p[f(0)] = p[f(0)] + 1;", "p[f(0)]++;"),
+    ("if (!a == b) {\n    f(1);\n}", "if (!(a == b)) {\n    f(1);\n}"),
+    ("if (a & 1 == 0) {\n    f(1);\n}", "if ((a & 1) == 0) {\n    f(1);\n}"),
+    ("if (a | b == 2) {\n    goto on;\n}\ng(a);\non:;\nh(a);", "if (a | b != 2) {\n    g(a);\n}\nh(a);"),
+    ("if (x = a && b) {\n    f(x);\n}", "if ((x = a) && b) {\n    f(x);\n}"),
+    ("if ((a && (x = f(b))) == 0) {\n    g(x);\n}", "x = f(b);\nif ((a && x) == 0) {\n    g(x);\n}"),
+    ("if (f(a) + (x = g(b)) == 0) {\n    h(x);\n}", "x = g(b);\nif (f(a) + x == 0) {\n    h(x);\n}"),
+    ("++*p;", "*p++;"), ("if (--p[1] == 0) {\n    f(1);\n}", "p--;\nif (p[1] == 0) {\n    f(1);\n}"),
+    ("if (a == 1) goto x;\nf(a);\nx:;\ng(a);", "if (a == 1) goto x;\nf(a);\ng(a);\nx:;"),
+    ("while (b != 0) {\n    if (a == 1) break;\n    b--;\n}", "while (b != 0) {\n    do {\n        if (a == 1) break;\n        b--;\n    } while (0);\n}"),
+    ("if (a == 1) {\n    s32 b = 9;\n    f(b);\n}\ng(b);", "if (a == 1) {\n    s32 b = 9;\n    f(b);\n    g(b);\n} else {\n    g(b);\n}"),
+    ("if (a == 1) {\n    s32 found = 9;\n    f(found);\n}\ng(found);", "if (a == 1) {\n    s32 found = 9;\n    f(found);\n    g(found);\n} else {\n    g(found);\n}"),
+    ("s32 c, d;\nif (a == 1) {\n    s32 c, e;\n    f(c);\n}\ng(c);", "s32 c, d;\nif (a == 1) {\n    s32 c, e;\n    f(c);\n    g(c);\n} else {\n    g(c);\n}"),
+    ("if (a == 1) {\n    for (s32 b = 0; b < 3; b++) {\n        f(b);\n    }\n}\ng(b);", "if (a == 1) {\n    for (s32 b = 0; b < 3; b++) {\n        f(b);\n    }\n    g(b);\n} else {\n    g(b);\n}"),
+    ("struct P { s32 n; };\nif (a == 1) {\n    struct P { s32 m, n; };\n    f(sizeof(P));\n}\ng(sizeof(P));",
+     "struct P { s32 n; };\nif (a == 1) {\n    struct P { s32 m, n; };\n    f(sizeof(P));\n    g(sizeof(P));\n} else {\n    g(sizeof(P));\n}"),
+    ("#if 0\nf(a);\n#endif\ng(a);", "f(a);\n#if 0\ng(a);\n#endif"), ('f("("[0]);\ng(1);', 'f("("[0]);\ng(2);'), ("// note \\\nf(a);", "// note\nf(a);"),
+    ("struct Pair {\n    s32 n;\n} p = { f(1) };\ng(2);", "g(2);\nstruct Pair {\n    s32 n;\n} p = { f(1) };"), ('f("a  b");', 'f("a b");'), ("static s32 k; // guard 0x00987840", "static s32 k; // guard 0x00987880"),
+    ("{\n    const Held &k = Held(a);\n    f(5);\n}\ng(6);", "{\n    const Held &k = Held(a);\n    f(5);\n    g(6);\n}"), ("if (x >= 1) {\n    f(1);\n}", "if (!(x < 1)) {\n    f(1);\n}"),
+    ("{\n    Held held(1);\n    f(5);\n}\ng(6);", "{\n    Held held(1);\n    f(5);\n    g(6);\n}"), ("s16 x = 1;", "s32 x = 1;"), ("unsigned int x = 1;", "int x = 1;"),
+    ("for (x = 0; x < 3; x++) {\n    if (a) {\n        continue;\n    }\n    f(x);\n}", "x = 0;\nwhile (x < 3) {\n    if (a) {\n        continue;\n    }\n    f(x);\n    x++;\n}"),
+    ("switch (a) {\ncase 1:\n    f(1);\ncase 2:\n    f(2);\n}", "switch (a) {\ncase 1:\n    f(1);\n    break;\ncase 2:\n    f(2);\n}"),
+    ("switch (a) {\ncase 1:\n    f(1);\n}", "switch (a) {\ncase 2:\n    f(1);\n}"),
+]
+# The second review, of the strict reader
+SECOND = [
+    ("if ((x = f(a)) == 3) {\n    g(x);\n}", "if (x = f(a) == 3) {\n    g(x);\n}"), ("if ((a | b) == 2) {\n    f(1);\n}", "if (a | b == 2) {\n    f(1);\n}"),
+    ("if (a == (b | 2)) {\n    f(1);\n}", "if (a == b | 2) {\n    f(1);\n}"), ("if ((a == b) == 2) {\n    f(1);\n}", "if (a == (b == 2)) {\n    f(1);\n}"),
+    ("if ((sizeof(s32) & a) == 0) {\n    f(1);\n}", "if (sizeof(s32) & a == 0) {\n    f(1);\n}"), ("if ((a < b) == 0) {\n    f(1);\n}", "if (a == 0) {\n    f(1);\n}"),
+    ("if (a == 0) BOTH;\nf(1);", "if (a == 0) {\n    BOTH;\n}\nf(1);"), ("NOTE(a)\nif (a) {\n    f(5);\n}\ng(1);", "NOTE(a)\nif (a) {\n    f(5);\n}\n{\n    g(1);\n}"),
+    ("{\n    ::Held k(a);\n    f(5);\n}\ng(6);", "{\n    ::Held k(a);\n    f(5);\n    g(6);\n}"), ("{\n    const Base &k = Held(a);\n    f(5);\n}\ng(6);", "{\n    const Base &k = Held(a);\n    f(5);\n    g(6);\n}"),
+    ("if (take(a) && g(1)) {\n    f(1);\n}", "if (take(a)) {\n    if (g(1)) {\n        f(1);\n    }\n}"),
+    ("s32 x; // guard 0x1\ns32 y; // guard 0x2", "s32 x; // guard 0x2\ns32 y; // guard 0x1"), ("// note ??/\nf(a);", "// note\nf(a);"),
+]
+HIDDEN = ["s32 (__cdecl *b)(s32) = k;", "s32 (*b)[4] = k;", "auto s32 b = 9;", "s32 volatile b = 9;", "s32 (b) = 9;", "unsigned long *b = k;", "const struct Q { s32 n; } b = { 9 };", "Held (b);", "::Held b(1);"]
+WRONG_TOO = [*WRONG, *SECOND, *((f"if (a == 1) {{\n    {line}\n    f(1);\n}}\ng(b);", f"if (a == 1) {{\n    {line}\n    f(1);\n    g(b);\n}} else {{\n    g(b);\n}}") for line in HIDDEN)]
+
+
+@pytest.mark.parametrize("old, new", WRONG_TOO)
+def test_what_is_not_the_same_is_not_proven(old, new):
+    assert not proven(function(old, HELD), function(new, HELD))
+
+
+def test_what_stands_before_or_behind_the_function_counts():
+    text = function("f(a);\nreturn k(a);")
+    assert not proven("static s32 k(s32);\n" + text, "static s32 k(s16);\n" + text)
+    helper = "static s32 k(s32 n)\n{\n    return n + 1;\n}\n"
+    assert not proven(text + helper, text.replace("f(a)", "f(b)") + helper)
+    last = text.replace("    return k(a);\n}", "    return 1; }")
+    assert not proven(last, last.replace("return 1", "return 2"))
+
+
+@pytest.mark.parametrize("text", [
+    "if (a == 1) {\n    s32 b = 9;\n    f(b);\n    goto bad;\n}\nf(3);\nreturn 1;\nbad:;\ng(b);\nreturn 0;",
+    "s32 c, d;\nc = b;\nif (a == 1) {\n    s32 c, e;\n    c = 7;\n    f(c);\n    goto bad;\n}\nf(d);\nreturn 1;\nbad:;\ng(c);\nreturn 0;",
+    "if (a == 1) {\n    for (s32 b = 0; b < 3; b++) {\n        f(b);\n    }\n    goto bad;\n}\nf(3);\nreturn 1;\nbad:;\ng(b);\nreturn 0;",
+    "if (a | b == 2) {\n    goto on;\n}\ng(a);\non:;\nh(a);\nreturn 1;",
+])
+def test_the_tool_writes_none_of_the_wrong_ones(text):
+    assert unjump.one((1, function(text)))[1] is None
+
+
+@pytest.mark.parametrize("macro, use", [("#define TAIL g(b)", "TAIL;"), ("#define TEST a == 1 || b == 0", "if (TEST) {\n    f(1);\n}")])
+def test_a_text_with_macros_of_its_own_is_not_read(macro, use):
+    with pytest.raises(moved.Unread):
+        moved.alike(macro + "\n" + function(use), macro + "\n" + function(use))

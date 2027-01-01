@@ -195,3 +195,20 @@ def test_the_compiler_without_its_optimizer_takes_an_address_for_what_lies_there
     right = "    if (strcmp((char *)((u32)&frame.out_2[2044] + strlen(frame.word_2)), g_009f150c) != 0) {"
     assert branches.addresses_first(branches.UNOPTIMIZED + text) == branches.UNOPTIMIZED + right
     assert branches.addresses_first(text) == text                               # the optimizer gets it right
+
+
+def test_a_record_goes_over_to_a_text_with_the_same_branches():
+    """New names and fields in place of raw accesses leave each branch where it was."""
+    renamed = SOURCE.replace("a1", "age").replace("fn_00401000", "set_age").replace('#include "game.h"', '#include "game.h"\n#include "records.h"')
+    assert branches.frame(renamed) == branches.frame(SOURCE)
+    raw = "s32 f(s32 a)\n{\n    if (*(s16 *)(a + 4) == 3) {\n        return 1;\n    }\n    return 0;\n}\n"
+    assert branches.frame(raw) == branches.frame(raw.replace("*(s16 *)(a + 4)", "((Club *)a)->age"))
+
+
+@pytest.mark.parametrize("old, new", [
+    ("a1 == 7", "a1 != 7"), ("a1 < 5 &&", "!(a1 < 5) &&"), ("case 1:", "case 2:"), ("a1 > 3", "a1 < 3"), ("        a1 = 0;\n", "        a1 = 0;\n        a1 = 1;\n"),
+    ("        goto done;\n    } else", "        a1 = 2;\n    } else"), ("for (s32 i = 0; i < a1; i++) {", "while (a1 > 0) {"),
+])
+def test_a_record_stays_behind_where_a_branch_is_another(old, new):
+    assert SOURCE.count(old) == 1
+    assert branches.frame(SOURCE) != branches.frame(SOURCE.replace(old, new))

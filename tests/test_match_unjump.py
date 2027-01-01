@@ -1,4 +1,4 @@
-"""Structure in place of jumps (match/tidy/unjump.py), and the proof that a rewrite only moved and copied (paths.alike)"""
+"""Structure in place of jumps (match/tidy/unjump.py), and the proof that a rewrite only moved and copied (moved.alike)"""
 import sys
 from pathlib import Path
 
@@ -6,6 +6,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "match"), str(ROOT / "match" / "tidy")]
+import moved  # noqa: E402
 import paths  # noqa: E402
 import unjump  # noqa: E402
 
@@ -20,7 +21,7 @@ def better(text: str, head: str = "") -> str:
     """The rewritten body, without its margins; the rewrite has to be proven."""
     old = function(text, head)
     new = unjump.rewritten(old)
-    assert paths.alike(old, new) == "", new
+    assert moved.alike(old, new) == "", new
     return " ".join(new[new.rindex("\n{\n") + 3:].rstrip()[:-1].split())
 
 
@@ -68,14 +69,14 @@ def test_what_a_jump_passes_keeps_its_declaration_in_view():
     ("{\n    Held held;\n    f(a);\n}\nreturn g(a);", "{\n    Held held;\n    f(a);\n    return g(a);\n}"),
 ])
 def test_alike_sees_each_change(old, new):
-    assert paths.alike(function(old, HELD), function(new, HELD)) != ""
-    assert paths.alike(function(old, HELD), function(old, HELD)) == ""
+    assert moved.alike(function(old, HELD), function(new, HELD)) != ""
+    assert moved.alike(function(old, HELD), function(old, HELD)) == ""
 
 
 def test_alike_refuses_a_name_that_stands_for_two_variables():
     text = function("s32 c = 1;\nif (a == 1) {\n    s32 c = 2;\n    f(c);\n}\nreturn c;")
     with pytest.raises(paths.Unread, match="two variables called c"):
-        paths.alike(text, text)
+        moved.alike(text, text)
 
 
 @pytest.mark.parametrize("old, new", [
@@ -88,5 +89,10 @@ def test_alike_refuses_a_name_that_stands_for_two_variables():
 def test_alike_sees_a_declaration_that_is_another(old, new):
     first = "    s16 x = 0;\n" if "= 0" in old else "    s16 x;\n    x = n;\n"
     text = '#include "match.h"\n\ns32 g(s16);\n\ns32 f(s16 n)\n{\n' + first + "    if (n > 3) {\n        x = 4;\n    }\n    g(x);\n    return x;\n}\n"
-    assert paths.alike(text, text) == ""
-    assert text.count(old) == 1 and paths.alike(text, text.replace(old, new)) != ""
+    assert moved.alike(text, text) == ""
+    assert text.count(old) == 1 and moved.alike(text, text.replace(old, new)) != ""
+
+
+def test_a_case_with_nothing_left_behind_it_keeps_a_statement():
+    new = better("switch (a) {\ncase 1:\n    f(a);\n    break;\ndefault:\n    goto on;\n}\non:;\nreturn 1;")
+    assert new == "switch (a) { case 1: f(a); break; default: break; } return 1;"

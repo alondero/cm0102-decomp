@@ -4,7 +4,7 @@
 
 flow.py takes out a jump only if the compiler still gives the same code. This one is for functions that are judged by playing. It changes no
 statement; it only moves and copies them: what a jump passes over goes into the `else`, an end that one jump reaches goes to that jump, a short
-end is copied. So both texts have to be alike step by step, and `paths.alike` proves that for each function, however large. What is not proven is
+end is copied. So both texts have to be alike step by step, and `moved.alike` proves that for each function, however large. What is not proven is
 not written. The machine code is another one, so the functions have to play again; `rewritten.py` calls them `proven`."""
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import match  # noqa: E402
+import moved  # noqa: E402
 import paths  # noqa: E402
 
 ENDS = ("goto", "return", "break", "continue")
@@ -149,6 +150,8 @@ def printed(rows: list[Node], deep: int = 1) -> list[str]:
                 rest = rows[rows.index(n) + 1 + len(inner):]
             else:
                 rest = rows[rows.index(n) + 1:]
+            if not rest and all(k.kind == "remark" for k in inner):
+                out.append(pad + "break;")              # the language wants a statement there
             return out + printed(rest, deep)
     return out
 
@@ -513,7 +516,7 @@ def one(job: tuple[int, str]) -> tuple[int, str | None, str]:
         new = rewritten(text)
         if new.count("goto ") >= text.count("goto "):
             return va, None, "no jump less"
-        return (va, None, why) if (why := paths.alike(text, new)) else (va, new, "")
+        return (va, None, why) if (why := moved.alike(text, new)) else (va, new, "")
     except (paths.Unread, IndexError, ValueError, RecursionError, StopIteration) as e:
         return va, None, f"not read: {e}"
 
@@ -537,6 +540,11 @@ def main() -> None:
                 (a.out / "plays" / f"fn_{va:08x}.cpp").write_text(new, encoding="utf-8", newline="\n")
             elif why != "no jump less":
                 print(f"fn_{va:08x} {had} jumps: {why[:160]}", flush=True)
+    made = {va: text for va, text in match.load(a.out / "plays").items() if va in sources}
+    for va in made.keys() - play.machine_code(made).keys():
+        after += sources[va].count("goto ") - made[va].count("goto ")
+        (a.out / "plays" / f"fn_{va:08x}.cpp").unlink()
+        print(f"fn_{va:08x}: the new text gives no code")
     print(f"{len(sources)} sources, {len(list((a.out / 'plays').glob('*.cpp')))} better; jumps {before} -> {after}")
 
 

@@ -44,8 +44,8 @@ ALL = set(range(-99, 99))
 
 def judge(old, new, ran=(), readers=(), proof="differs here", kept=True):
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(rewritten, "moved_only", lambda old, new: False)          # it would answer before the branches are asked about
-        return rewritten.judge(old, new, set(ran), set(readers), lambda old, new: proof, kept)
+        patch.setattr(rewritten, "moved_only", lambda old, new: not proof)      # it would answer before the branches are asked about
+        return rewritten.judge(old, new, set(ran), set(readers), kept)
 
 
 def body(text, start="void fn_00401000(s32 a, s32 b)"):
@@ -64,10 +64,11 @@ def test_the_four_answers():
     assert judge(OLD, NEW, readers=left)[0] == "read"
 
 
-def test_a_proof_that_breaks_off_proves_nothing():
+def test_a_proof_that_breaks_off_proves_nothing(monkeypatch):
     def breaks(old, new):
         raise ValueError("not read")
-    assert rewritten.judge(OLD, OLD.replace("fn_00401800(1)", "fn_00401800(4)"), set(), set(), breaks, True)[0] == "open"
+    monkeypatch.setattr(rewritten.moved, "alike", breaks)
+    assert rewritten.judge(OLD, NEW, set(), set(), True)[0] == "open"
 
 
 # The independent review of 30 December got each of these past the first version.
@@ -83,7 +84,8 @@ def test_a_proof_that_breaks_off_proves_nothing():
     (body("#if 1\n    f(1);\n#endif"), body("#if 0\n    f(1);\n#endif")),
 ])
 def test_the_paths_prove_nothing_about_what_they_do_not_read(old, new):
-    assert judge(old, new, proof="")[0] == "open"
+    assert not rewritten.moved_only(old, new)
+    assert judge(old, new)[0] == "open"
 
 
 def test_a_header_that_changed_what_the_text_uses_touches_every_branch():
@@ -201,14 +203,14 @@ def test_a_note_between_two_statements_hides_none():
 
 def test_the_same_code_without_the_optimizer_is_a_proof_only_with_declarations_that_mean_the_same():
     other = OLD.replace("fn_00401800(1)", "fn_00401800(4)")
-    assert rewritten.judge(OLD, other, set(), set(), lambda old, new: "differs", True, True) == ("proven", set())
-    assert rewritten.judge(OLD, other, set(), set(), lambda old, new: "differs", False, True)[0] == "open"
-    assert rewritten.judge(OLD, other, set(), set(), lambda old, new: "differs", True, False)[0] == "open"
+    assert rewritten.judge(OLD, other, set(), set(), True, True) == ("proven", set())
+    assert rewritten.judge(OLD, other, set(), set(), False, True)[0] == "open"
+    assert rewritten.judge(OLD, other, set(), set(), True, False)[0] == "open"
 
 
 def test_a_rewrite_that_only_moved_statements_is_proven_by_its_words():
-    assert rewritten.judge(OLD, NEW, set(), set(), lambda old, new: "differs", True)[0] == "proven"
-    assert rewritten.judge(OLD, NEW, set(), set(), lambda old, new: "differs", False)[0] == "open"
+    assert rewritten.judge(OLD, NEW, set(), set(), True)[0] == "proven"
+    assert rewritten.judge(OLD, NEW, set(), set(), False)[0] == "open"
 
 
 @pytest.mark.parametrize("old, new", [

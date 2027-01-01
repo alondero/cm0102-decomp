@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import facts  # noqa: E402
 import match  # noqa: E402
+import moved  # noqa: E402
 import play  # noqa: E402
 import world  # noqa: E402
 from emit import Emitter, Refused  # noqa: E402
@@ -126,10 +127,18 @@ def compiled(job: list[tuple[int, str, str, bool]]) -> list[tuple[int, bool, str
 LITERAL = ("-Od", "-Oi", *match.FLAGS[1:])                 # each statement as it stands: no registers to choose
 
 
+def same_layout(old: str, new: str) -> bool:
+    """Whether the optimizer knows the same of both: two variables may lie side by side without it and apart with it."""
+    try:
+        return moved.layout(old) == moved.layout(new)
+    except (ValueError, IndexError):
+        return False
+
+
 def meaning(job: list[tuple[int, str, str, bool]]) -> list[tuple[int, bool, str]]:
     """Like `compiled`, but a source that is not exact may also give the same code without the optimizer. What cannot be linked is not the same."""
     out = compiled(job)
-    again = [(va, text, before) for (va, text, before, exact), (_, good, _) in zip(job, out) if not good and not exact]
+    again = [(va, text, before) for (va, text, before, exact), (_, good, _) in zip(job, out) if not good and not exact and same_layout(before, text)]
     if not again:
         return out
     new, old = (match.run_compiler({f"fn_{row[0]:08x}": row[n] for row in again}, LITERAL, PATIENCE) for n in (1, 2))

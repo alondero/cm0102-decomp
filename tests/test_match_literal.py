@@ -77,3 +77,30 @@ def test_a_text_that_the_game_does_not_hold_is_not_the_same():
 
 def test_an_exact_source_has_to_give_the_bytes_of_the_game():
     assert not same(TEXT, exact=True)
+
+
+@pytest.mark.parametrize("old, new", [
+    ("struct R {\n        s32 p, q, r;\n    } v;\n    v.r = n;\n    other = (s32)&v;", "s32 r;\n    struct S {\n        s32 p, q;\n    } v;\n    r = n;\n    other = (s32)&v;"),
+    ("s32 v[3];\n    v[2] = n;\n    other = (s32)v;", "s32 r;\n    s32 v[2];\n    r = n;\n    other = (s32)v;"),
+    ("volatile float v = (float)rate;\n    other = v == rate;", "float v = (float)rate;\n    other = v == rate;"),
+])
+def test_what_only_the_optimizer_tells_apart_is_not_the_same(old, new):
+    """The first review split a record in two: without the optimizer both lie in one place, with it the second overwrites something else."""
+    one, other = (TEXT.replace("    switch (n) {\n", f"    {change}\n    switch (n) {{\n") for change in (old, new))
+    assert one != TEXT and same(one, old=one) and not same(other, old=one)
+
+
+@pytest.mark.parametrize("old, new", [
+    ("s32 x = n;\n    s32 y = 1;\n    ((s32 *)&y)[1] = 7;\n    other = x + (s32)&y;", "s32 x = n;\n    s32 y = 1;\n    x = 7;\n    other = x + (s32)&y;"),     # the same declarations
+    ("s64 v;\n    ((s32 *)&v)[1] = n;\n    other = (s32)&v;", "s32 x;\n    s32 y;\n    x = n;\n    other = (s32)&y;"),
+    ("DayOfYear v;\n    v.year = (u16)n;\n    other = (s32)&v;", "s16 x;\n    u16 y;\n    y = (u16)n;\n    other = (s32)&x;"),
+])
+def test_each_mention_has_to_mean_the_same_variable(old, new):
+    one, other = (TEXT.replace("    switch (n) {\n", f"    {change}\n    switch (n) {{\n") for change in (old, new))
+    assert one != TEXT and same(one, old=one) and not same(other, old=one)
+
+
+def test_a_pointer_may_get_its_record():
+    old = TEXT.replace("    switch (n) {\n", "    s32 day = *(s32 *)(self + 4);\n    other = *(u16 *)(day + 2);\n    switch (n) {\n")
+    new = old.replace("s32 day = *", "DayOfYear *day = (DayOfYear *)*").replace("*(u16 *)(day + 2)", "day->year")
+    assert new != old and same(new, old=old)

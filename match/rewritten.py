@@ -4,7 +4,8 @@
     rewritten.py read fn_... BRANCH[,..] WHY    somebody has read these branches beside the listing, and says what was checked
 
 `proven`: only the registers are others; or both texts give the same code without the optimizer, which writes down each statement as it stands;
-or tidy/paths.py finds the same steps on every path, either the same words (`alike`) or the same values with all that it does not read alike.
+or tidy/moved.py finds the same words on every path. (tidy/paths.py, which knows that two spellings are the same, finds differences but proves
+nothing any more: each of three reviews got something past it.)
 `played`: every branch that the rewrite touches ran in a game that matched (branches.py), those of the text before it too, since a way that was
 taken out has none in the new one. `read`: the others of them were read, in match/plays/read.tsv. `open`: neither; the branches are named (`was3`
 is one of the earlier text), with the scenarios that ran the most of the earlier text. `plays` in seen.tsv is not enough: a function plays when a
@@ -26,8 +27,9 @@ import match
 import play
 
 sys.path.insert(0, str(match.HERE / "tidy"))
+import moved  # noqa: E402
 import paths  # noqa: E402
-from tidy import LITERAL  # noqa: E402
+from tidy import LITERAL, same_layout  # noqa: E402
 
 READ = match.HERE / "plays/read.tsv"
 RECORD = re.compile(r"\s*(?:struct|union|class)\b[^;]*\{$")
@@ -36,7 +38,6 @@ LOCAL = re.compile(r"(?!return\b|goto\b|delete\b|else\b|case\b)((?:(?:struct|uni
 SETS = re.compile(r"(?<![\w.>])(\w+)(?:\[[^\]]*\])*\s*(?:[-+*/%&|^]|<<|>>)?=(?!=)|(?:\+\+|--)(\w+)|(?<![\w.>])(\w+)(?:\+\+|--)|&(\w+)")
 JUMPS = re.compile(r"\b(?:break|continue);")
 UNMARKED = re.compile(r"(?:\} )?(?:else )?(?:if|for|while)\b.*;|else\b.*;")      # a way that has no brace, and so no mark
-STEPS = 15000                   # of a proof, some ten seconds; a longer one is `paths.py` on its own
 TO_FUNCTION = re.compile(r"(?!return\b)[\w:*& ]+\((?:__\w+ )?(?:\w+::)?\*+ *\w+(?:\[[^\]]*\])*\)\(.*;")        # a variable that points to one
 LABEL = re.compile(r"(?!default\b)(\w+):;?")
 WORDS = re.compile(r"\w+")
@@ -198,22 +199,13 @@ def touched(old: str, new: str) -> set[int]:
     return {n for n in compared(old, new)[0] if n >= 0}
 
 
-def legible(old: str, new: str) -> bool:
-    """Whether the texts are alike in all that paths.py does not read: what stands before the function, types, records and texts"""
-    a, b = Text(old), Text(new)
-    only = [Counter(kind for name, kinds in x.locals.items() if name not in y.locals for kind in kinds) for x, y in ((a, b), (b, a))]
-    return (a.outside == b.outside and a.other == b.other and only[0] == only[1]
-            and all(sorted(a.locals[name]) == sorted(b.locals[name]) for name in a.locals.keys() & b.locals.keys())
-            and [a.code[n] for n in sorted(a.records)] == [b.code[n] for n in sorted(b.records)])
-
-
 def moved_only(old: str, new: str) -> bool:
     with contextlib.suppress(ValueError, IndexError, RecursionError):
-        return legible(old, new) and not paths.alike(old, new)
+        return not moved.alike(old, new)
     return False
 
 
-def judge(old: str, new: str, ran: set[int], read: set[int], differs, kept: bool, literal: bool = False) -> tuple[str, set[int]]:
+def judge(old: str, new: str, ran: set[int], read: set[int], kept: bool, literal: bool = False) -> tuple[str, set[int]]:
     """(`proven`, `played`, `read` or `open`, the branches that neither a proof nor a game speaks for). `ran` and `read` name a branch of the
     old text by -1 less its number. `kept`: the declarations of today mean the same to the old text as those that it was written with. `literal`: both give the same code without the optimizer."""
     if old and kept and (literal or moved_only(old, new)):
@@ -226,17 +218,13 @@ def judge(old: str, new: str, ran: set[int], read: set[int], differs, kept: bool
     elif old and list(filter(None, code_of(old))) == list(filter(None, code_of(new))):
         return "proven", set()                                  # the same text and declarations: only the registers are others
     else:
-        with contextlib.suppress(ValueError, IndexError, RecursionError):
-            if old and legible(old, new) and not differs(old, new):
-                return "proven", set()
         asked, blind = compared(old, new)
     left = asked - (ran - blind)
     return ("played" if not left else "read" if left <= read else "open"), left
 
 
 def answer(work: tuple) -> tuple[str, set[int]]:
-    *texts, ran, read, renamed, kept, literal = work
-    return judge(*texts, ran, read, lambda old, new: paths.differs(old, new, renamed, STEPS), kept, literal)
+    return judge(*work)
 
 
 def readers() -> dict[str, set[int]]:
@@ -292,13 +280,13 @@ def changed(before: Path) -> tuple[dict[int, tuple[str, str]], dict[int, str], d
 def literal_too(kept: dict[int, str], pairs: dict[int, tuple[str, str]]) -> set[int]:
     """Those whose two texts give the same code without the optimizer, with the headers of today"""
     old, new = play.machine_code(kept, LITERAL), play.machine_code({va: pairs[va][1] for va in kept}, LITERAL)
-    return {va for va in old.keys() & new.keys() if old[va] == new[va]}
+    return {va for va in old.keys() & new.keys() if old[va] == new[va] and same_layout(kept[va], pairs[va][1])}
 
 
 def main() -> None:
     if sys.argv[1:2] == ["read"]:
         return note(int(sys.argv[2].removeprefix("fn_"), 16), sys.argv[3], " ".join(sys.argv[4:]))
-    renamed, read, words, work, table = paths.names_of_today(), readers(), Counter(), {}, branches.table()
+    read, words, work, table = readers(), Counter(), {}, branches.table()
     with tempfile.TemporaryDirectory() as folder:
         before = play.copy_of(sys.argv[1] if len(sys.argv) > 1 else "HEAD", Path(folder))
         pairs, kept, lost = changed(before)
@@ -309,7 +297,7 @@ def main() -> None:
         today, literal = play.answers(), literal_too(kept, pairs)
         for va, (old, new) in sorted(pairs.items()):
             ran = branches.ran(rows, play.Verdicts.key(va, new), new, today) | {-1 - n for n in branches.ran(rows, keys[va], old, today)}
-            work[va] = old, new, ran, read.get(play.Verdicts.key(va, new), set()), renamed, va in kept, va in literal
+            work[va] = old, new, ran, read.get(play.Verdicts.key(va, new), set()), va in kept, va in literal
     print(f"{len(pairs)} functions have other machine code", flush=True)
     with ProcessPoolExecutor(6) as pool:
         answers = list(pool.map(answer, work.values(), chunksize=4))

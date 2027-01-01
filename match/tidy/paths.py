@@ -119,10 +119,10 @@ def mortal_today() -> Kinds:
 class Chart:
     """Nodes: (kind, text, targets). Targets are numbers of nodes; `jump` nodes only lead on. `kinds`: the types whose objects do something
     when they are made, or where their block is left, on whatever way; both are steps like a call. Where an object is made that this reader
-    cannot follow to its end, it refuses. `words`: for a comparison of the words alone, where a value that is returned needs no reading."""
+    cannot follow to its end, it refuses."""
 
-    def __init__(self, body: list[str], kinds: Kinds = Kinds(), types: dict[str, str] | None = None, words: bool = False):
-        self.kinds, self.words = kinds, words
+    def __init__(self, body: list[str], kinds: Kinds = Kinds(), types: dict[str, str] | None = None):
+        self.kinds = kinds
         self.lost = re.compile(rf"(?<![\w~])(?:{'|'.join(sorted(kinds.ends | kinds.gives)) or '(?!)'})(?: \w|\()")
         self.types = types or {}                        # the variables that no pointer and no other name reaches
         self.alive: list[tuple[int, str]] = []          # the objects of the blocks that are open: (line, name)
@@ -165,6 +165,8 @@ class Chart:
         while self.at < len(self.lines) and not self.lines[self.at].startswith("}"):
             line = self.lines[self.at]
             self.at += 1
+            if re.match(r"(?:if|for|while|else)\b.*;$", line) or re.match(r"(?:if|for|while) \(", line) and not line.endswith("{"):
+                raise Unread(line)                                               # a statement without braces
             out = self.node("jump", "", [after])
             if (m := DECLARE.match(line)) and m[2] in self.kinds.ends | self.kinds.makes and not line.startswith(WORDS):
                 if m[2] in self.kinds.ends and "static " not in m[1]:            # a static one lives on
@@ -206,8 +208,6 @@ class Chart:
             elif m := re.match(r"return\b ?(.*);$", line):
                 if not self.alive:
                     add(self.value("return", m[1], None), out)
-                elif self.words and not self.plain(m[1]):                            # the value first, then the ends of the objects
-                    add(self.value("returned =", m[1], self.ended(self.alive, self.node("return", "return", []))), out)
                 elif not self.plain(m[1]):
                     raise Unread(line)                                           # a destructor may change what is read here
                 else:
@@ -297,7 +297,7 @@ class Chart:
             return after
         if m := re.match(r"([^=!<>?]*[^=!<>?+\-*/|&^%]) = (.*)$", text):
             return self.value(m[1] + " =", m[2], after)
-        text = re.sub(r"^(\+\+|--)(.+)$", r"\2\1", text)
+        text = re.sub(r"^(\+\+|--)(\w[\w.>\[\]-]*)$", r"\2\1", text)
         return self.node("step", plain(text), [after])
 
     def value(self, before: str, e: str, after: int | None) -> int:
@@ -306,8 +306,17 @@ class Chart:
         if parts and "?" in parts:
             self.whole(e)
             test, yes, no = choice(e)
+            unsigned = [bool(re.match(r"\(*\(u32\)", arm.strip()) or self.types.get(strip_outer(arm)) == "u32") for arm in (yes, no)]
+            if unsigned[0] != unsigned[1] and not re.match(r"[su](?:8|16|32)$|.*\*$", self.types.get(before.removesuffix(" ="), "")):
+                raise Unread(e)                             # the other one becomes unsigned too, which a wider number shows
             return self.condition(test, self.value(before, yes, after), self.value(before, no, after))
         return self.node("return" if after is None else "step", plain(f"{before} {strip_outer(e)}".strip()), [] if after is None else [after])
+
+    @staticmethod
+    def first(before: str, e: str) -> None:
+        """What becomes a step before `e` has to be what `e` does first, and in every case."""
+        if calls(before) or split(before.replace("(", " "), ("&&", "||", "?", ",")):
+            raise Unread(e)
 
     def hoisted(self, e: str, make) -> int:
         """`(v = x) != 0` is `v = x;` and then `v != 0`; `--n != 0` is `n--;` and then `n != 0`."""
@@ -315,9 +324,13 @@ class Chart:
         steps = []
         while m := re.search(r"\((\w+) = ", e):
             end = closing(e, m.start())
+            self.first(e[:m.start()], e)
             steps.append(e[m.start() + 1:end])
             e = e[:m.start()] + m[1] + e[end + 1:]
         while m := re.search(r"(?<![\w)\]+-])(\+\+|--)(\w+)", e):
+            self.first(e[:m.start()], e)
+            if re.match(r"[\[(.]|->", e[m.end():]):
+                raise Unread(e)                     # it counts what the name leads to, not the name
             steps.append(m[2] + m[1])
             e = e[:m.start()] + m[2] + e[m.end():]
         at = make(plain(strip_outer(e)))
@@ -334,20 +347,20 @@ class Chart:
         if parts and "?" in parts:
             test, a, b = choice(e)
             return self.condition(test, self.condition(a, yes, no), self.condition(b, yes, no))
-        for mark in ("||", "&&"):
+        for mark in ("||", "&&") if not split(e, SETTING) else ():
             if parts := split(e, (mark,)):
                 at = self.condition(parts[-1], yes, no)
                 for part in reversed(parts[:-2:2]):
                     at = self.condition(part, yes, at) if mark == "||" else self.condition(part, at, no)
                 return at
-        if e.startswith("!") and not e.startswith("!="):
+        if e.startswith("!") and not e.startswith("!=") and not split(e, TWO_SIDED):
             return self.condition(e[1:], no, yes)
         if re.fullmatch(r"-?\d+", e):
             return self.node("jump", "", [yes if int(e) else no])
 
         def make(text: str) -> int:
             parts = split(text, (" == ", " != ", " <= ", " >= ", " < ", " > "))
-            if not parts or len(parts) != 3:
+            if not parts or len(parts) != 3 or split(text, (*WEAK, " | ", " ^ ", " & ")):
                 parts = [text, " != ", "0"]
             a, mark, b = parts[0], parts[1].strip(), parts[2]
             both = calls(a) and calls(b)                # then their order counts
@@ -389,11 +402,20 @@ def choice(e: str) -> tuple[str, str, str]:
 POINTER = re.compile(r"\((?:struct )?[A-Za-z_]\w* ?\*+\)(?=[\w(*&])")
 
 
+SETTING = (" = ", " += ", " -= ", " *= ", " /= ", " %= ", " &= ", " |= ", " ^= ", " <<= ", " >>= ")
+WEAK = (*SETTING, " ? ", " || ", " && ", ",")
+LOOSER = {"|": (*WEAK, " | "), "^": (*WEAK, " | ", " ^ "), "&": (*WEAK, " | ", " ^ ", " & ")}           # what may not stand right of x = x | ... : it binds no closer
+LOOSER |= dict.fromkeys("+-", (*LOOSER["&"], " == ", " != ", " < ", " > ", " <= ", " >= ", " << ", " >> ", " + ", " - "))
+TWO_SIDED = (*LOOSER["+"], " * ", " / ", " % ")
+LOOSER |= dict.fromkeys("*/", (*LOOSER["+"], " * ", " / ", " % "))
+
+
 def plain(text: str) -> str:
     """One spelling: a cast from pointer to pointer changes nothing where the type of what is read stands beside it."""
-    text = re.sub(r"\s+", " ", text)
-    text = re.sub(r"^(\S.*?) ([-+*/|&^%]|<<|>>)= 1$", r"\1\2\2", text) if re.search(r" [-+]= 1$", text) else text
-    if m := re.match(r"(\S+) = \1 ([-+*/|&^]) (.+)$", text):
+    text = "".join(part if n % 2 else re.sub(r"\s+", " ", part) for n, part in enumerate(re.split(r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')""", text)))
+    if (m := re.match(r"(\S.*?) ([-+])= 1$", text)) and not m[1].startswith("return") and not split(m[1], SETTING):
+        text = m[1] + m[2] * 2
+    if (m := re.match(r"(\S+) = \1 ([-+*/|&^]) (.+)$", text)) and not re.search(r"\w\(|\+\+|--", m[1]) and not split(m[3], LOOSER[m[2]]):
         text = f"{m[1]} {m[2]}= {m[3]}" if m[3] != "1" or m[2] not in "+-" else m[1] + m[2] * 2
     return text
 
@@ -725,6 +747,11 @@ def sorted_test(text: str) -> str:
 
 def differs(old: str, new: str, renamed: dict[str, str] = {}, most: int = 0) -> str:  # noqa: B006
     """The first two steps that are not alike; "" if every path does the same."""
+    import moved                            # which reads the structure more strictly, and refuses what could mean something else at another place
+
+    guards = [sorted(note for note in moved.Ways(text).notes if "guard" in note) for text in (old, new)]
+    if guards[0] != guards[1]:
+        return "the notes that give addresses"
     if renamed:
         old, new = (WORD.sub(lambda m: renamed.get(m[0], m[0]), text) for text in (old, new))
     old, new = (re.sub(r'"(?:[^"\\]|\\.)*"', lambda m: f'"{zlib.crc32(m[0].encode()):08x}"', text) for text in (old, new))       # no `//` in them, and no spaces
@@ -840,39 +867,6 @@ def differs(old: str, new: str, renamed: dict[str, str] = {}, most: int = 0) -> 
         if back := circle(alone[n]):
             here = [nodes[k][back[0][k]][1] for k in (0, 1)]
             return f"the {('old', 'new')[n]} text goes round for ever: {here[0]}  |  {here[1]}"
-    return ""
-
-
-VARIABLE = re.compile(r"((?:static |const |struct |unsigned |signed )*[A-Za-z_]\w*(?:::\w+)? [*&]*)(\w+)((?:\[[^=]*\])*)(?:;| = |\()")
-
-
-def alike(old: str, new: str) -> str:
-    """The first two steps that are not the same words, or "": for a rewrite that only moved and copied statements. It follows no value, so it is
-    done with the largest function, and what it calls alike does the same in every case. What stands before the function and the types of its
-    variables have to be the same text. A name that stands for two variables is refused: a statement that moved could mean the other one."""
-    sides, declared = [], []
-    if old[:old.rindex("\n{\n")] != new[:new.rindex("\n{\n")]:
-        return "what stands before the function"
-    for text in (old, new):
-        lines, _ = body(text)
-        found = [m for line in lines if not line.startswith(WORDS) and (m := VARIABLE.match(line))]
-        names = [m[2] for m in found]
-        declared.append({m[2]: (m[1], m[3]) for m in found})
-        if twice := {n for n in names if names.count(n) > 1}:
-            raise Unread(f"two variables called {min(twice)}")
-        sides.append(Chart(lines, mortal(text, mortal_today()), {}, words=True))
-    if declared[0] != declared[1]:
-        return "the variables"
-    todo, seen = [(sides[0].start, sides[1].start)], set()
-    while todo:
-        at = tuple(side.follow(n) for side, n in zip(sides, todo.pop()))
-        if at in seen:
-            continue
-        seen.add(at)
-        (kind, said, to), (kind_2, said_2, to_2) = (side.nodes[n] for side, n in zip(sides, at))
-        if (kind, said, len(to)) != (kind_2, said_2, len(to_2)):
-            return f"{kind} {said}  |  {kind_2} {said_2}"
-        todo += zip(to, to_2)
     return ""
 
 
