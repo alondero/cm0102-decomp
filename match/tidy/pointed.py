@@ -24,6 +24,7 @@ import paths  # noqa: E402
 ACCESS = re.compile(r"\*\(((?:const )?\w+ ?\**) ?\*\)(?=[\w(])")
 CASTS = re.compile(r"\((?:const )?(?:struct )?\w+ ?\**\)(?=[\w(*&])")
 NAMED = re.compile(r"\b(\w+)\([^()]*\)[^/\n]*// (?:fn_)?([0-9a-f]{8})\b")
+CAST = re.compile(r"\(\(\w+ \*\)\w+\)->")
 WORD = re.compile(r"[A-Za-z_]\w*$")
 
 
@@ -190,8 +191,17 @@ class Pointed:
                 out += [body[at:m.start()], new]
                 at = end
         self.body = "".join(out) + body[at:]
+        cast = collections.defaultdict(collections.Counter)
+        for m in re.finditer(r"\(\((\w+) \*\)(\w+)\)->", self.body):
+            cast[m[2]][m[1]] += 1
+        for name, found in cast.items():            # the text itself takes it for this record everywhere
+            if len(found) == 1 and self.reads(name) and name not in self.given and name not in self.twice and (record := next(iter(found))) in self.records and found[record] > 1:
+                self.types.setdefault(name, record)
         for name, record in sorted(self.types.items()):
             self.declare(name, record)
+        for name in self.given:
+            self.parameter(name)
+        self.body = self.without_casts(self.body)
         if self.body == self.text[self.at:]:
             return self.text
         head = self.head
@@ -229,6 +239,43 @@ class Pointed:
         base = f"{inner}->" if inner != "this" and WORD.match(inner) and self.record(self.declared.get(inner, "")) == owner or inner == "this" and "T::" not in self.head[-400:] and self.this == owner else f"(({owner} *){inner if WORD.match(inner) else f'({inner})'})->"
         return ("" if has == kind else f"({kind})") + base + name
 
+    def reads(self, name: str) -> bool:
+        """Does the text read a field of the record behind `name`? A method is also called for what only belongs to its class, so that says less."""
+        return any(m[2] in {field for _, field, _ in self.s.fields.get(m[1], {}).values()} for m in re.finditer(rf"\(\((\w+) \*\){name}\)->(\w+)\b(?!\()", self.body))
+
+    def without_casts(self, text: str) -> str:
+        """`((K *)((s32)e->f))->` is `e->f->` if the field is a `K *` already."""
+        at = 0
+        while m := re.compile(r"\(\((\w+) \*\)(?=\(\(s32\))").search(text, at):
+            at, end = m.end(), paths.closing(text, m.start())
+            inner = paths.strip_outer(text[m.end():end]).removeprefix("(s32)")
+            base = re.fullmatch(r"(.+)->\w+", inner, re.S)
+            whole = base and (re.fullmatch(r"\w+(?:->\w+)*", base[1]) or base[1][0] == "(" and paths.closing(base[1], 0) == len(base[1]) - 1)
+            if whole and text[end + 1:end + 3] == "->" and self.points(inner) == m[1] and self.on(f"cast {re.sub(r'[^0-9A-Za-z_]+', '_', inner)[:60]}"):
+                text, at = text[:m.start()] + inner + text[end + 1:], m.start()
+        return text
+
+    def parameter(self, name: str) -> None:
+        """`s32 person` in the definition is a `Person *person` if the headers say so, or else if the function uses it as nothing but that."""
+        found = collections.Counter(re.findall(rf"\(\((\w+) \*\){name}\)->", self.body))
+        record = self.params.get(name) or next(iter(found), "")
+        start = self.head.rfind("\n\n") + 1
+        title = re.sub(rf"([(,] ?)[su]32 {name}(?=[,)])", rf"\1{record} *{name}", self.head[start:])
+        if record not in self.records or set(found) != {record} or found[record] < 2 or not self.params.get(name) and not self.reads(name) or title == self.head[start:] or not self.on(f"parameter {name}"):
+            return
+        self.head = self.told(name, record, self.head[:start], title) + title
+        self.body = self.retyped(self.body.replace(f"(({record} *){name})->", "\x01->"), name, record)
+
+    def told(self, name: str, record: str, head: str, title: str) -> str:
+        """The head, where the class or the line that declares this function gives the parameter the same type"""
+        called = re.search(r"(\w+)\([^()]*\)[^()]*$", title)
+        for m in reversed(list(re.finditer(rf"(?m)^[^/\n]*\b{called[1]}\(([^()]*)\)", head)) if called else []):
+            parts, place = m[1].split(","), self.given.index(name)
+            if len(parts) == len(self.given):
+                parts[place] = re.sub(r"\b[su]32\b ?", f"{record} *", parts[place])
+                head = head[:m.start(1)] + ",".join(parts) + head[m.end(1):]
+        return head
+
     def declare(self, name: str, record: str) -> None:
         """`s32 x` whose use is `((R *)x)->...` is an `R *x`."""
         mark = f"(({record} *){name})->"
@@ -241,6 +288,11 @@ class Pointed:
         text = text[:line.start()] + f"{line[1]}{record} *\x01{line[2]}" + text[re.search(rf"(?m)^ +(?:s32|u32|char \*|u8 \*) ?{name}(?: = |;)", text).end():] if text[:line.start()] == self.body[:line.start()] else None
         if text is None:
             return
+        self.body = self.retyped(text, name, record)
+
+    @staticmethod
+    def retyped(text: str, name: str, record: str) -> str:
+        """The text with `name` as a pointer, where its uses as one are marked already: the others get a cast"""
         out, at = [], 0
         for m in re.finditer(rf"(?<![\w.>]){name} = |\x01 = ", text):
             if m.start() < at:
@@ -251,11 +303,15 @@ class Pointed:
                 i += 1
             value = text[m.end():i]
             out += [text[at:m.end()].replace(name + " = ", "\x01 = ") if text[m.start()] != "\x01" else text[at:m.end()], value if value == "0" else f"({record} *)" + (value if re.fullmatch(r"\w+|\([^()]*\)", value) else f"({value})")]
+            if plain := re.fullmatch(r"\((?:s32|u32|(?:char|u8|s8|void) \*)\)(\w+|\([^()]*\))", value):      # a cast on a cast that changes nothing
+                out[-1] = f"({record} *){plain[1]}"
             at = i
         text = "".join(out) + text[at:]
         text = re.sub(rf"(?<![\w.>]){name}\b( [!=]= 0\b)", "\x01\\1", text)
         text = re.sub(rf"(?<![\w.>]){name}\b", f"(s32){name}", text)
-        self.body = text.replace("\x01", name)
+        text = re.sub(rf"(?<=[(,])( ?)\(s32\)\((\(s32\){name} \+ \w+)\)(?=[,)])", r"\1\2", text)
+        text = re.sub(rf"\({record} \*\)\(s32\){name}\b(?!->|\[|\.)", name, text)
+        return text.replace("\x01", name)
 
 
 def begin() -> None:
@@ -288,10 +344,11 @@ def main() -> None:
     parser.add_argument("--rounds", type=int, default=40)
     a = parser.parse_args()
     wanted = {int(w.removeprefix("fn_"), 16) for w in a.only.read_text().split()} if a.only else None
-    sources = {va: s for va, s in kinds.sources().items() if count(s[0]) and (wanted is None or va in wanted)}
+    sources = {va: s for va, s in kinds.sources().items() if (count(s[0]) or CAST.search(s[0])) and (wanted is None or va in wanted)}
     report = tidy.run(sources, a.out, a.rounds, emitting_with=(emit, begin, ()), judging=tidy.meaning)
     new = {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for p in a.out.glob("*/fn_*.cpp")}
-    print(f"{sum(new[va] != sources[va][0] for va in new)} sources changed; raw accesses {sum(count(t) for t, _ in sources.values())} -> {sum(count(new.get(va, t)) for va, (t, _) in sources.items())}")
+    print(f"{sum(new[va] != sources[va][0] for va in new)} sources changed; raw accesses {sum(count(t) for t, _ in sources.values())} -> {sum(count(new.get(va, t)) for va, (t, _) in sources.items())}, "
+          f"casts to a record {sum(len(CAST.findall(t)) for t, _ in sources.values())} -> {sum(len(CAST.findall(new.get(va, t))) for va, (t, _) in sources.items())}")
     print(collections.Counter(re.sub(r"\d+|'[^']*'", "~", r.get("why", ""))[:100] for r in report.values() if not r.get("done")).most_common(12))
     print("left off:", collections.Counter(s.split()[0] for r in report.values() for s in r.get("off", ())).most_common(), "of", sum(r["sites"] for r in report.values()))
 

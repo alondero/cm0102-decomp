@@ -514,6 +514,8 @@ def layout(text: str) -> tuple:
     reader.block()
     head = re.sub(r"//[^\n]*", "", text[:begin])
     signature = " ".join(head[head.rfind("\n\n") + 1:].split())
+    records = types_today() | types_in(text)
+    signature = re.sub(r"(?<=[(,])( ?)(?:const )?(\w+) ?(\*?)(?=\w+[,)])", lambda m: m[1] + "4 " if m[2] in ("s32", "u32") and not m[3] or m[3] and m[2] in records else m[0], signature)
     own = set(reader.types) | set(re.findall(r"(\w+)(?=\s*[,)])", signature))
     row = [w for i, w in enumerate(words) if w in own and (not i or words[i - 1] not in (".", "->", "::"))]
 

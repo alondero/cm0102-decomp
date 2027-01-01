@@ -104,3 +104,13 @@ def test_a_pointer_may_get_its_record():
     old = TEXT.replace("    switch (n) {\n", "    s32 day = *(s32 *)(self + 4);\n    other = *(u16 *)(day + 2);\n    switch (n) {\n")
     new = old.replace("s32 day = *", "DayOfYear *day = (DayOfYear *)*").replace("*(u16 *)(day + 2)", "day->year")
     assert new != old and same(new, old=old)
+
+
+def test_a_parameter_may_get_its_record_but_no_other_size():
+    old = TEXT.replace("    switch (n) {\n", "    other = *(u16 *)(self + 2);\n    switch (n) {\n")
+    new = old.replace("(s32 self, s32 n)", "(DayOfYear *self, s32 n)").replace("*(u16 *)(self + 2)", "self->year").replace("(self + 8)", "((s32)self + 8)")
+    assert new != old and same(new, old=old)
+    two = "struct Two { s32 p, q; };\n"
+    split = two + TEXT.replace("*(s32 *)(self + 8)", "n").replace("s32 self, s32 n", "s32 self, s32 n")
+    joined = split.replace("(s32 self, s32 n)", "(Two v)").replace("= n;", "= v.q;", 1)
+    assert joined != split and not same(joined, old=split)
