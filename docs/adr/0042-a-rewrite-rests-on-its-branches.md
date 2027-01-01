@@ -124,3 +124,6 @@ An independent reader attacked both twice. All cases are in `tests/test_match_mo
 a program planted in 204 rewrites, 73 pass: 72 exchange two declarations, one drops a `break` that nothing follows.
 
 Records of branches are kept under the exact text. `branches.py carry COMMIT` takes them over to a text with the same branches in the same lines.
+
+62 rewrites of pull request 233 had rested on `paths.py` alone. 50 have the emulator's `same` as well, in 2 every touched branch ran in a game
+that matched, and the last 10 were read line by line on 1 January 2027. No fault was found.
