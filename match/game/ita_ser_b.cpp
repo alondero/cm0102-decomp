@@ -643,7 +643,7 @@ done:;
 
 // fn_00647050 plays
 struct T {
-    void sort_teams_level_on_points(s32);  // fn_006471a0
+    void sort_teams_level_on_points(s16);  // fn_006471a0
 };
 SLOT(10, V28_0, void, ());
 SLOT(37, V94_1, void, ());

@@ -405,7 +405,7 @@ u32 Notes::find_staff_note(Person *manager, Person *person)
 // fn_007957b0 plays alone
 #include "game.h"
 struct T {
-    void format_reminder_reason(s32, s32, s32, s32);  // fn_00795b90
+    void format_reminder_reason(s32, s32, s8, s8);  // fn_00795b90
 };
 struct Words2 {
     u32 at[2];
@@ -846,9 +846,9 @@ void open_staff_note_page(Person *person)
 
 // fn_00796340 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void format_reminder_period(s32, s32, s32);  // fn_00795a90
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void format_reminder_period(s32, s32, s8);  // fn_00795a90
 };
 #pragma pack(1)
 namespace here {

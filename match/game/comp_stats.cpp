@@ -298,7 +298,7 @@ fn_0049f450::~fn_0049f450()
 // fn_0049f570 plays
 struct T {
     Date fn_0054cc30(s32, s32);
-    void ask_manager_for_comment(s32, s32, s32, s32, s32, s32);  // fn_0074b060
+    void ask_manager_for_comment(s32, s8, s32, s32, s8, s32);  // fn_0074b060
 };
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };
 struct Words2 {
@@ -1975,7 +1975,7 @@ u32 CompStats::send_new_record_news()
 }
 
 // fn_004a2540 exact
-void CompStats::add_club_result(Club *club, s32 kind)
+void CompStats::add_club_result(Club *club, u8 kind)
 {
     char file_type[256];
     char file_name[256];
@@ -5957,7 +5957,7 @@ s32 compare_club_records(Block129 *first, Block129 *second)
 // fn_004ad250 plays alone
 #include "game.h"
 struct T {
-    double get_player_record_stat(s32, s32);  // fn_004a3250
+    double get_player_record_stat(s32, s8);  // fn_004a3250
 };
 #pragma optimize("p", on)
 

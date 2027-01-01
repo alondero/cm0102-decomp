@@ -175,10 +175,10 @@ void open_reply_page(Person *manager, s32 message_kind)
 // fn_00789990 exact
 struct T {
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, s16);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
     void draw_title_bar(u16, u16, s32);  // fn_00803f30
-    void add_button(s32, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, u16, s32, s32, u16, s32);  // fn_00804100
+    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 
 void draw_message_page()

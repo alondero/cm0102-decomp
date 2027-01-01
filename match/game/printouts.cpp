@@ -41,7 +41,7 @@ void cleanup_print_end_date()
 // fn_007d4460 plays alone
 #include "game.h"
 struct T {
-    s32 init_year_day(s32, s32);  // fn_00549ef0
+    s32 init_year_day(s16, s16);  // fn_00549ef0
     s8 fn_0085a760(s32, s32);
 };
 extern "C" s32 abs(s32);
@@ -888,7 +888,7 @@ u32 print_club_transfers(Club *club, u32 value, s32 file)
 
 // fn_007d69f0 plays
 struct T {
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 extern "C" void __stdcall fn_009462bb(s32, s32, s32, s32);
@@ -1385,7 +1385,7 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
 // fn_007d7c80 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 init_year_day(s32, s32);  // fn_00549ef0
+    s32 init_year_day(s16, s16);  // fn_00549ef0
 };
 #pragma pack(1)
 
@@ -1519,7 +1519,7 @@ u32 print_competition_report(Competition *competition, s8 sections, char *file_n
 
 // fn_007d8120 plays
 struct T {
-    s32 init_year_day(s32, s32);  // fn_00549ef0
+    s32 init_year_day(s16, s16);  // fn_00549ef0
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -2109,8 +2109,8 @@ extern "C" s8 *strcat(s8 *, s8 *);
 extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
 struct T {
-    void get_club_stat_name_2(s32, s32, s32);  // fn_004a2b10
-    void format_player_record_stat(s32, s32, s32, s32, s32);  // fn_004a3ee0
+    void get_club_stat_name_2(s8, s32, s32);  // fn_004a2b10
+    void format_player_record_stat(s32, s8, s32, s32, s32);  // fn_004a3ee0
     s32 get_sorted_player_records(s32, s32, s32, s32);  // fn_004a4dc0
 };
 #pragma pack(1)

@@ -16,7 +16,7 @@ struct T {
     void record_league_title(s32, s32);  // fn_00868c50
     void record_promotion(s32, s32, s8);  // fn_00869480
     void record_relegation(s32, s32);  // fn_0086a1c0
-    void record_individual_award(s32, s32, s16, s32, s8);  // fn_0086bdd0
+    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
 };
 #pragma pack(pop)
 

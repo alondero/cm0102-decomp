@@ -1455,10 +1455,10 @@ void open_coach_report_screen(Person *coach, Person *player)
 
 // fn_0048bd20 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_0053ad00(u8, s32, s32, s32);

@@ -270,7 +270,7 @@ void SimulatedStats::free_groups()
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054c8e0(s32);
-    s16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     s8 set_up_match(s32, s32, s32, s32);  // fn_006b7f20
     void fn_006b97a0();
 };

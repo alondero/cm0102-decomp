@@ -356,7 +356,7 @@ struct T {
     s32 calculate_player_value(s32, s32, s32, s32, s32);  // fn_004d0c60
     Date fn_0054cc30(s32, s32);
     void get_days_since(s32, s32);  // fn_0054cdb0
-    s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
+    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     void set_new_contract(Person *, s32);  // fn_0085e960
     double calculate_demanded_wage(s32, s32, s32, s32, s32, s32);  // fn_00864550
 };
@@ -1102,7 +1102,7 @@ SLOT(39, V9c_1, s32, ());
 #pragma optimize("p", on)
 void before() {}
 
-s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s32 squad_status, s32 job, Person *manager, s32 extra)
+s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squad_status, s32 job, Person *manager, s32 extra)
 {
     StaffContracts *self = this;
     s16 o_frame_0__own;
@@ -2861,7 +2861,7 @@ namespace here {
     s32 fn_00946a04() throw();
 }
 
-double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_budget, s32 flags, s8 job, s8 extra)
+double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_budget, u8 flags, s8 job, s8 extra)
 {
     float wage;
     double raised;

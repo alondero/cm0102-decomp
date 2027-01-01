@@ -531,7 +531,7 @@ struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s3
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 
-void League::create_group_league_tur_second_b(s32 group)
+void League::create_group_league_tur_second_b(s8 group)
 {
     s32 whole_frame[264];
     u8 frame[4];

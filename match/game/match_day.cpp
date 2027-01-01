@@ -310,8 +310,8 @@ s32 compare_word_field(s32 row_a, s32 row_b)
 
 // fn_006b3c10 plays
 struct T {
-    s32 get_fixtures_on_date(s32, s32, s32);  // fn_005ae6a0
-    void fn_00923cc0(s32, s32);
+    s32 get_fixtures_on_date(s32, s32, s8);  // fn_005ae6a0
+    void fn_00923cc0(s32, s8);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -630,7 +630,7 @@ u32 MatchDay::show_match_day_scores()
 
 // fn_006b4360 plays
 struct T {
-    void set_manager_short_setting(s32, s32);  // fn_005fd100
+    void set_manager_short_setting(s16, s32);  // fn_005fd100
     void fn_006b97a0();
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
@@ -1557,7 +1557,7 @@ u32 MatchDay::advance_background_match(s32 run_to_end)
 // fn_006b5f00 plays
 struct T {
     void fn_00868830(s32, s32);
-    void fn_00924050(s32, s32);
+    void fn_00924050(s32, s8);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 SLOT(1, V4_0, void, (s32, s32));

@@ -275,7 +275,7 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
 #include "game.h"
 struct T {
     s8 fn_0085a760(s32, s32);
-    void set_squad_number(s32, s32, s32);  // fn_0085a850
+    void set_squad_number(s32, s32, s8);  // fn_0085a850
 };
 extern "C" s32 abs(s32);
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -526,7 +526,7 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
 // fn_0085a470 plays
 struct T {
     s32 fn_0085a760(s32, s32);
-    s32 set_squad_number(s32, s32, s32);  // fn_0085a850
+    s32 set_squad_number(s32, s32, s8);  // fn_0085a850
 };
 extern "C" s32 abs(s32);
 extern "C" s32 *memset(s32 *, s32, u32);

@@ -311,7 +311,7 @@ struct T {
     s32 weekday();  // fn_0054a3f0
     void format_long_weekday_date(s32, s32, s32);  // fn_0054ba20
     void format_long_day_month(s32, s32, s32);  // fn_0054bef0
-    void format_long_date(s32, s32, s32);  // fn_0054c3b0
+    void format_long_date(s32, s16, u8);  // fn_0054c3b0
     void format_global_ban_news(s32, s32, s32);  // fn_005576e0
     void format_ban_news(s32, s32, s32);  // fn_0055b8b0
     void write_dispute_news(s32, s32, s32);  // fn_0056a560
@@ -328,13 +328,13 @@ struct T {
     void fn_005a7ed0(s32, s32, s32);
     void fill_coach_news_text(s32, s32, s32);  // fn_005a8090
     s32 find_friendly_record(s32, s32);  // fn_005c88f0
-    s32 find_friendly_slot_for_club(s32, s32);  // fn_005c89a0
-    s32 check_friendly_match_date(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005ca090
-    s32 check_friendly_competition_date(s32, s32, s32, s32);  // fn_005ca290
-    s8 get_injury_category(s32);  // fn_0062ec00
+    s32 find_friendly_slot_for_club(s8, s32);  // fn_005c89a0
+    s32 check_friendly_match_date(s32, s32, s32, s16, s16, s32, s32, s16);  // fn_005ca090
+    s32 check_friendly_competition_date(s32, s32, s32, s16);  // fn_005ca290
+    s8 get_injury_category(s8);  // fn_0062ec00
     s8 get_recurring_type(s32);  // fn_0062ed30
-    void describe_injury_type(s32, s32, s32, s32);  // fn_0062ef30
-    s8 get_injury_gender(s32);  // fn_006306e0
+    void describe_injury_type(s8, s32, s32, s8);  // fn_0062ef30
+    s8 get_injury_gender(s8);  // fn_006306e0
     void compose_recovery_news(s32, s32, s32);  // fn_00631580
     void format_board_reply_news(s32, s32, s32);  // fn_0069c6b0
     void format_board_rumour_news(s32, s32, s32);  // fn_0069c910
@@ -358,7 +358,7 @@ struct T {
     void describe_ban_appeal(s32, s32, s32);  // fn_006ac190
     void describe_board_trophy_message(s32, s32, s32);  // fn_006ac880
     void describe_board_reply_to_demand(s32, s32, s32);  // fn_006adb70
-    s32 matches_index_entry(s32, s32, s32, s32, s32);  // fn_00729500
+    s32 matches_index_entry(s32, s32, s32, u16, u16);  // fn_00729500
     void format_player_comment_news(s32, s32, s32);  // fn_0072bd50
     void format_grievance_news(s32, s32, s32);  // fn_0072d270
     void format_player_response_news(s32, s32, s32);  // fn_00733000
@@ -386,7 +386,7 @@ struct T {
     void format_qualification_news_2(s32, s32, s32);  // fn_00777ca0
     void format_news_text(s32, s32, s32, s32);  // fn_0077bc80
     s64 get_category();  // fn_00785670
-    void get_text_value(s32, s32, s32);  // fn_00785a20
+    void get_text_value(s8, s32, s32);  // fn_00785a20
     s32 find_news(s32, s32, s32);  // fn_00786b70
     void write_reminder_news(s32, s32, s32);  // fn_00795f50
     void write_physio_report_news(s32, s32, s32);  // fn_007a1cd0
@@ -3458,7 +3458,7 @@ void T::format_news_text(s32 a1, s32 a2, s32 a3, s32 a4)
 // fn_00782b70 plays alone
 #include "game.h"
 struct T {
-    s32 find_friendly_slot_for_club(s32, s32);  // fn_005c89a0
+    s32 find_friendly_slot_for_club(s8, s32);  // fn_005c89a0
     s32 get_squad_type(s32, s32);  // fn_0076d780
     s32 fn_008d0d90(s32);
 };
@@ -4318,9 +4318,9 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
 
 // fn_00784100 plays
 struct T {
-    void call_up_replacement(s32, s32, s32, s32);  // fn_00775f90
+    void call_up_replacement(s32, s8, s8, s32);  // fn_00775f90
     s8 judge_transfer_bid(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0084af00
-    void pick_registration_squad(s32, s32, s32);  // fn_0085aae0
+    void pick_registration_squad(s32, s8, s32);  // fn_0085aae0
 };
 struct Bits0_2 {
     u8 field : 2;

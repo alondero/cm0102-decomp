@@ -3683,7 +3683,7 @@ char *Media::format_player_response_news(NewsObject *news, s32 full, CompText *c
 // fn_00733a60 plays alone
 #include "game.h"
 struct T {
-    void apply_squad_reaction(s32, s32, s32, s32, s32);  // fn_00755340
+    void apply_squad_reaction(s16, s32, s32, s32, s8);  // fn_00755340
 };
 struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
 #pragma pack(1)
@@ -5216,11 +5216,11 @@ double Media::rate_player_for_comment(Person *person, Club *club, StaffContracts
 struct T {
     s8 is_person_awol(s32, s32);  // fn_00418f60
     s8 get_injury_state(s32);  // fn_0062c400
-    void add_player_comment_news(s32, s32, s32);  // fn_0072bbf0
-    double rate_player_for_comment(s32, s32, s32, s32, float, float);  // fn_00736720
-    void change_fan_confidence(s32, s32, s32, s32, float);  // fn_00738340
-    void change_board_confidence(s32, s32, s32, s32, float, s32);  // fn_007386f0
-    void add_transfer_rumour_reaction(s32, s32, s32, s32);  // fn_00743370
+    void add_player_comment_news(s32, s32, s16);  // fn_0072bbf0
+    double rate_player_for_comment(s32, s32, s32, s16, float, float);  // fn_00736720
+    void change_fan_confidence(s32, s32, s16, s16, float);  // fn_00738340
+    void change_board_confidence(s32, s32, s16, s16, float, s32);  // fn_007386f0
+    void add_transfer_rumour_reaction(s32, s32, s8, s16);  // fn_00743370
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -6820,7 +6820,7 @@ struct T {
     void append_text(s32);  // fn_004ae770
     void add_replacement(s32, s32, s32);  // fn_004ae8a0
     void format_confidence_news(s32, s32, s32);  // fn_00738d50
-    s32 get_value(s32);  // fn_00785830
+    s32 get_value(s8);  // fn_00785830
 };
 #pragma pack(1)
 
@@ -9420,9 +9420,9 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
 
 // fn_0073e870 plays
 struct T {
-    void apply_comment_reaction(s32, s32, s32, float, s32, s32, s32);  // fn_00736c00
-    void change_fan_confidence(s32, s32, s32, s32, s32);  // fn_00738340
-    void change_board_confidence(s32, s32, s32, s32, s32, s32);  // fn_007386f0
+    void apply_comment_reaction(s32, s32, s32, float, s32, s16, s32);  // fn_00736c00
+    void change_fan_confidence(s32, s32, s16, s16, s8);  // fn_00738340
+    void change_board_confidence(s32, s32, s16, s16, s8, s32);  // fn_007386f0
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -10566,7 +10566,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
 
 // fn_00741020 plays
 struct T {
-    void apply_comment_reaction(s32, s32, s32, float, s32, s32, s32);  // fn_00736c00
+    void apply_comment_reaction(s32, s32, s32, float, s32, s16, s32);  // fn_00736c00
 };
 #pragma optimize("p", on)
 
@@ -11261,8 +11261,8 @@ void open_media_response_screen(Person *person, s32 news_id)
 // fn_007423c0 plays alone
 #include "game.h"
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(push, 1)
@@ -11546,7 +11546,7 @@ void draw_media_response_screen()
 // fn_00742de0 plays alone
 #include "game.h"
 struct T {
-    void send_control_state(s32, s32);  // fn_00801960
+    void send_control_state(s16, s16);  // fn_00801960
 };
 #pragma pack(1)
 namespace here {
@@ -17108,7 +17108,7 @@ void Media::remove_transfer_interests(Person *person)
 #include "game.h"
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
-    void apply_squad_reaction(s32, s32, s32, s32, s32);  // fn_00755340
+    void apply_squad_reaction(s16, s32, s32, s32, s8);  // fn_00755340
 };
 struct Words2 {
     u32 at[2];
@@ -19268,7 +19268,7 @@ void Media::format_manager_outburst_news(NewsObject *news, s32 full, CompText *c
 
 // fn_00759610 plays
 struct T {
-    double get_weighted_stat(s32, s32, s32, s32);  // fn_007c1e30
+    double get_weighted_stat(s32, s8, s8, s32);  // fn_007c1e30
 };
 struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
 #pragma optimize("p", on)

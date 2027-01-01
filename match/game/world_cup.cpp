@@ -342,8 +342,8 @@ ScheduledRound2 *WorldCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
 
 // fn_0092ccf0 plays
 struct T {
-    void record_individual_award(s32, s32, s32, s32, s32);  // fn_0086bdd0
-    void record_monthly_award(s32, s32, s32, s32, s32);  // fn_0086c000
+    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
+    void record_monthly_award(s32, s32, s16, s16, s32);  // fn_0086c000
 };
 namespace here {
     s32 fn_004bf850(s32, s32, s32, s32);
@@ -1236,7 +1236,7 @@ u32 League::update_for_date_world_cup(s16 *date, NewsObject2 *flag)
 
 // fn_0092f230 plays
 struct T {
-    void get_host_nations(s32, s32, s32, s32, s32);  // fn_005fa730
+    void get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
 };
 #pragma pack(1)
 namespace here {

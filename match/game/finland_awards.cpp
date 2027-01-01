@@ -526,10 +526,10 @@ u32 open_discipline_screen(Person *argument)
 
 // fn_005a83e0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s8, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, s8, s32, s32, s16, s16);  // fn_0055fba0
     void fn_005a73a0(s8, s32, s16, s32);
-    s16 add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
-    s16 add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    s16 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    s16 add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -651,8 +651,8 @@ void draw_discipline_page()
 // fn_005a8990 plays alone
 #include "game.h"
 struct T {
-    void send_control_state(s32, s32);  // fn_00801960
-    void send_control_value(s32, s32);  // fn_008022d0
+    void send_control_state(s16, s16);  // fn_00801960
+    void send_control_value(s16, s32);  // fn_008022d0
 };
 
 s32 handle_discipline_pick(s32 row)

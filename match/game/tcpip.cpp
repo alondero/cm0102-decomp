@@ -297,7 +297,7 @@ void NewTransferRuleScreens::close_all_sockets()
 // fn_008ae340 exact
 u32 __stdcall fn_00944c3a(u32);
 
-void NewTransferRuleScreens::close_connection(u32 index_arg)
+void NewTransferRuleScreens::close_connection(s16 index_arg)
 {
     u32 *self = (u32 *)this;
     char *base;

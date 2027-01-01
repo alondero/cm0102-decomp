@@ -759,9 +759,9 @@ s32 SearchFilters::set_level_filter(s8 level)
 // fn_00807450 plays alone
 #include "game.h"
 struct T {
-    s32 set_from_preset(s32);  // fn_0043f620
+    s32 set_from_preset(s8);  // fn_0043f620
     s32 fn_0076d9b0(s32, s32);
-    s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
+    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     s16 get_days_until_expiry();  // fn_0085fa00
 };
 #pragma optimize("p", on)

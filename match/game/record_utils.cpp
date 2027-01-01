@@ -567,7 +567,7 @@ void open_send_player_screen(Person *person, s8 forced_choice)
 
 // fn_007e5c00 exact
 struct T {
-    void add_button(u16, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
+    void add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_send_player_screen()
@@ -838,7 +838,7 @@ struct T {
     s16 weekday();  // fn_0054a3f0
     Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054c8e0(s32);
-    s32 get_fixtures_on_date(s32, s32, s32);  // fn_005ae6a0
+    s32 get_fixtures_on_date(s32, s32, s8);  // fn_005ae6a0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 void before() {}

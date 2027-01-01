@@ -3,8 +3,8 @@
 
 // fn_0055ea10 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 #pragma pack(push, 1)
 struct R { u8 p[110]; };
@@ -502,12 +502,12 @@ void Display::reset_screen(s32 destroy_items)
 
 // fn_0055f990 plays
 struct T {
-    s32 insert_row_sorted(s32);  // fn_00403200
-    s32 setup_widget(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005ee150
+    s32 insert_row_sorted(s16);  // fn_00403200
+    s32 setup_widget(s32, s32, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005ee150
 };
 extern "C" s32 *memset(s32 *, s32, u32);
 
-s32 Display::draw_text_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 colour_a, s32 colour_b, s32 colour_c, s32 colour_d, s32 font, s32 align, s32 flags, s32 colour_e, char *text, s32 param_a, s32 param_b, s32 param_c, s32 area)
+s32 Display::draw_text_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 colour_a, s32 colour_b, s32 colour_c, s16 colour_d, s16 font, s32 align, s16 flags, u16 colour_e, char *text, s32 param_a, s32 param_b, s32 param_c, s32 area)
 {
     char unused[512];
     s16 widget_count = this->widget_count;
@@ -687,8 +687,8 @@ void Display::add_area_to_order(s16 area)
 // fn_00560490 plays alone
 #include "game.h"
 struct T {
-    s32 edit_text_field(s32);  // fn_005617c0
-    void update_scrollbar(s32);  // fn_00561f10
+    s32 edit_text_field(s16);  // fn_005617c0
+    void update_scrollbar(s16);  // fn_00561f10
 };
 
 s16 Display::poll_mouse_over_items()
@@ -1833,7 +1833,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 strcmp(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
 struct T {
-    void write_word(s32);  // fn_005601e0
+    void write_word(u16);  // fn_005601e0
     u32 send_screen(s32, s16, s8);  // fn_00562370
     void get_widget_properties(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005ee4a0
     s32 send_packet(s32, s32, s32);  // fn_0077ac30
@@ -2810,12 +2810,12 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
 
 // fn_00564080 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    s32 send_screen(s32, s32, s32);  // fn_00562370
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 send_screen(s32, s16, s8);  // fn_00562370
     s32 commit_text_value();  // fn_00567b00
     s32 read_byte(s32);  // fn_00567be0
-    s32 print_text_lines(s32, s32, s32);  // fn_0084c830
-    s32 set_sound_volume(s32, s32);  // fn_0084ccc0
+    s32 print_text_lines(s32, s32, s16);  // fn_0084c830
+    s32 set_sound_volume(s8, s32);  // fn_0084ccc0
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -5078,14 +5078,14 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
 struct T {
-    void write_byte(s32);  // fn_00560140
-    void write_word(s32);  // fn_005601e0
-    void write_short(s32);  // fn_00560290
+    void write_byte(s8);  // fn_00560140
+    void write_word(u16);  // fn_005601e0
+    void write_short(s16);  // fn_00560290
     void fn_00560340(s32);  // write_long
     void write_long_2(s32);  // fn_00567b40
     u32 send_widget_update(s32, s16);  // fn_00568560
     void fn_005694a0(s32);  // write_long
-    void write_sized_block(s32, s32);  // fn_00569540
+    void write_sized_block(s32, s16);  // fn_00569540
     void get_widget_properties(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005ee4a0
     s32 send_packet(s32, s32, s32);  // fn_0077ac30
 };

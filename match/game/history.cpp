@@ -92,7 +92,7 @@ void open_history_page(char *name)
 
 // fn_005f1360 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_page_value(s32);  // fn_007ff010
 };
 
@@ -941,7 +941,7 @@ u32 open_history_index(s32 category)
 
 // fn_005f2c00 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 #pragma pack(1)

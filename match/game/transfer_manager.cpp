@@ -1785,7 +1785,7 @@ struct T {
     void copy_list_from(s32);  // fn_0068d2f0
     void add_to_search(s32, s32);  // fn_007f75f0
     void add_transfer_offer(TransferOffer *, s32);  // fn_008be300
-    void schedule_offer(s32, s32, s32);  // fn_008c6220
+    void schedule_offer(s32, s8, u8);  // fn_008c6220
     void get_contract_length_option(s32, s32, s32);  // fn_008cc5b0
     void delete_offer(s32);  // fn_008d0f60
     void post_offer_news(s32);  // fn_008d3090
@@ -2236,7 +2236,7 @@ u32 TransferManager::make_offer_for_player(Person *person, Club *club, Date *dat
 
 // fn_008bee50 plays
 struct T {
-    void set_loan_contract(s32, s32, s32, s32, s32, s32);  // fn_0085e590
+    void set_loan_contract(s32, s32, s32, s8, s8, s8);  // fn_0085e590
     void fn_008e5710();
 };
 struct Bits32_0_4 {
@@ -2461,9 +2461,9 @@ struct T {
     void park_irrelevant_bans(s32);  // fn_005563f0
     void give_free_squad_number(s32, s32);  // fn_0085a470
     s32 has_numbered_squad(s32, s32);  // fn_0085add0
-    void set_loan_contract(s32, s32, s32, s32, s32, s32);  // fn_0085e590
+    void set_loan_contract(s32, s32, s32, s8, s8, s8);  // fn_0085e590
     void renew_expiring_contract(Person *, s32, Date *, s32);  // fn_008bf400
-    void add_work_permit(s32, s32, s32, s32, s32);  // fn_008c7070
+    void add_work_permit(s32, s32, s16, s32, s32);  // fn_008c7070
     s32 is_work_permit_needed(s32, s32, s32);  // fn_008c7560
 };
 
@@ -2540,7 +2540,7 @@ void T::renew_expiring_contract(Person *person, s32 club, Date *date, s32 end_da
 #include "game.h"
 struct T {
     void fn_008c6db0(s32);
-    void post_offer_update_news(s32, s32);  // fn_008d5170
+    void post_offer_update_news(s32, s16);  // fn_008d5170
     void reject_offer(Person *, s32, s16);  // fn_008bf680
 };
 
@@ -3211,7 +3211,7 @@ struct T {
     void add_transfer_offer(s32, s32);  // fn_008be300
     void cancel_offer(s32, s32, s32);  // fn_008bfcb0
     void complete_offer(Person *, s32);  // fn_008c0810
-    void schedule_offer(s32, s32, s32);  // fn_008c6220
+    void schedule_offer(s32, s8, u8);  // fn_008c6220
     void clear_offer();  // fn_008e5680
     void fn_008e5710();
     s32 get_total_value(s32, s32, s32, s32);  // fn_008e7a70
@@ -4783,7 +4783,7 @@ void T::counter_offer(u32 offer, u32 club, u32 reason)
 
 // fn_008c38b0 plays
 struct T {
-    s32 sign_contract(s32, s32);  // fn_004cf720
+    s32 sign_contract(s32, s8);  // fn_004cf720
     void fn_008e5710();
 };
 struct OwnDate {
@@ -5586,7 +5586,7 @@ struct T {
     void cancel_offer(s32, s32, s32);  // fn_008bfcb0
     void review_agreed_offer(s32, s32);  // fn_008c34e0
     void apply_transfer_window_close(s32);  // fn_008c4e10
-    void schedule_offer(s32, s8, s32);  // fn_008c6220
+    void schedule_offer(s32, s8, u8);  // fn_008c6220
     void post_work_permit_news(s32, s32);  // fn_008e1150
 };
 struct Vc_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual s32 call(s32, s32, s32, s32); };
@@ -5938,7 +5938,7 @@ struct T {
     void release_listed_players();  // fn_008c18c0
     void archive_old_transfers();  // fn_008c3eb0
     void update_transfers_for_date(s32, s8);  // fn_008c5880
-    void schedule_offer(s32, s32, s32);  // fn_008c6220
+    void schedule_offer(s32, s8, u8);  // fn_008c6220
     void act_on_due_offer(s32);  // fn_008c63a0
     void run_transfer_window_dates(s32);  // fn_008c6bc0
     void prune_work_permits();  // fn_008c7330
@@ -6408,7 +6408,7 @@ struct T {
     void offer_contract_to_player(s32, s32, s32);  // fn_008c1e40
     void advance_offer(s32);  // fn_008c2f50
     void review_agreed_offer(s32, s32);  // fn_008c34e0
-    void schedule_offer(s32, s32, s32);  // fn_008c6220
+    void schedule_offer(s32, s8, u8);  // fn_008c6220
     void act_on_due_offer(Person *);  // fn_008c63a0
     void check_offer_work_permits(s32, s32);  // fn_008c7690
     void player_decides_on_offers(s32, s32);  // fn_008c8090
@@ -6828,7 +6828,7 @@ struct T {
     Date fn_0054c770(s32);
     s32 build_stats_history(s32, s32);  // fn_007c3e40
     void build_work_permits();  // fn_008c6e60
-    void add_work_permit(s32, s32, s32, s32, s32);  // fn_008c7070
+    void add_work_permit(s32, s32, s16, s32, s32);  // fn_008c7070
     s32 is_work_permit_needed(s32, s32, s32);  // fn_008c7560
 };
 
@@ -7261,7 +7261,7 @@ u32 TransferManager::check_offer_work_permits(TransferOffer *offer, s32 quiet)
 #include "game.h"
 struct T {
     s32 fn_00456740(s32, s32);
-    s32 count_results_in_period(s32, s32, s32, s32, s32);  // fn_0058d710
+    s32 count_results_in_period(s32, s8, s32, s8, s32);  // fn_0058d710
 };
 struct Bits0_6 {
     u8 field : 6;
@@ -7439,7 +7439,7 @@ u32 TransferManager::is_work_permit_refused(Person *person, Nation *nation, Cont
 // fn_008c7e20 plays
 struct T {
     Date fn_0054c770(s32);
-    void add_work_permit(s32, s32, s32, s32, s32);  // fn_008c7070
+    void add_work_permit(s32, s32, s16, s32, s32);  // fn_008c7070
 };
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -8305,13 +8305,13 @@ void TransferManager::complete_transfer(TransferOffer *offer)
 
 // fn_008c9720 plays
 struct T {
-    void sign_contract(s32, s32);  // fn_004cf720
-    void apply_departure_reaction(s32, s32, s32, s32);  // fn_00758200
-    void archive_season_stats(s32, s32, s32, s32, s32, s32);  // fn_007c5fe0
-    s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
+    void sign_contract(s32, s8);  // fn_004cf720
+    void apply_departure_reaction(s32, s32, s32, s8);  // fn_00758200
+    void archive_season_stats(s32, s32, s8, s8, s32, s32);  // fn_007c5fe0
+    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     s8 fn_0085a760(s32, s32);
-    void set_squad_number(s32, s32, s32);  // fn_0085a850
-    void hire_replacement_staff(s32, s32);  // fn_008cb6d0
+    void set_squad_number(s32, s32, s8);  // fn_0085a850
+    void hire_replacement_staff(s32, s8);  // fn_008cb6d0
 };
 struct Held1d { u8 gap[0x1d]; Date date; Held1d() {} ~Held1d() {} };
 struct Bits0_4 {
@@ -12739,7 +12739,7 @@ u8 TransferManager::check_offer_progress(TransferOffer *offer, Club *deciding_cl
 
 // fn_008d0040 plays
 struct T {
-    void set_day_month_year(s32, s32, s32, s32);  // fn_0054a130
+    void set_day_month_year(s16, s8, u16, s32);  // fn_0054a130
     s32 day_of_month();  // fn_0054cf70
 };
 struct Bits0_6 {
@@ -17727,7 +17727,7 @@ void TransferManager::compose_clause_payment_news(NewsObject *news, s32 full_sto
 // fn_008dbef0 plays
 struct T {
     s32 fn_007875e0(s32);
-    s32 collect_interested_clubs(s32, s32, s32, s32);  // fn_008d1130
+    s32 collect_interested_clubs(s32, s32, s32, s8);  // fn_008d1130
 };
 struct Bits0_4 {
     u8 field : 4;

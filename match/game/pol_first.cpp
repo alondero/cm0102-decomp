@@ -636,7 +636,7 @@ void League::promote_and_relegate()
 
 // fn_007ca1e0 exact
 struct T {
-    void add_club_result(s32, s16);  // fn_004a2540
+    void add_club_result(s32, u8);  // fn_004a2540
 };
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();

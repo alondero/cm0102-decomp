@@ -2067,7 +2067,7 @@ void compact_club_table(s8 database_size)
 
 // fn_00527240 plays
 struct T {
-    void set_day_month_year(s32, s32, s32, s32);  // fn_0054a130
+    void set_day_month_year(s16, s8, u16, s32);  // fn_0054a130
 };
 #pragma pack(1)
 
@@ -3073,7 +3073,7 @@ extern "C" s32 strcmp(s8 *, s8 *);
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 set_date(s32, s32, s32, s32);  // fn_00549f70
+    s32 set_date(s16, s8, u16, s32);  // fn_00549f70
     s32 init_default_date_2();  // fn_0054a110
     void set_language(s32);  // fn_005d8020
     void send_message_packet(s32, s32, s32, s32);  // fn_00802f80
@@ -9963,7 +9963,7 @@ extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
 struct T {
     void free_language_tables();  // fn_00544f30
-    s32 load_pundit_lists(s32);  // fn_007da190
+    s32 load_pundit_lists(s8);  // fn_007da190
     void free_pundit_lists();  // fn_007da690
     void send_message_packet(s32, s32, s32, s32);  // fn_00802f80
 };
@@ -11113,8 +11113,8 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 init_year_day(s32, s32);  // fn_00549ef0
-    void set_day_month_year(s32, s32, s32, s32);  // fn_0054a130
+    s32 init_year_day(s16, s16);  // fn_00549ef0
+    void set_day_month_year(s16, s8, u16, s32);  // fn_0054a130
     s32 fn_0054cab0(s32, s32);
     void send_message_packet(s32, s32, s32, s32);  // fn_00802f80
 };
@@ -21759,7 +21759,7 @@ u8 format_player_description(s32 person_index, s16 position_flags, s32 strength_
 
 // fn_00546ab0 plays
 struct T {
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
 };
 #pragma optimize("p", on)
 // number 0x00800000
@@ -21931,8 +21931,8 @@ u32 get_player_strength_flags(Person *person, Club *club)
 // fn_005470d0 plays alone
 #include "game.h"
 struct T {
-    s16 get_slot_player(s32, s32);  // fn_005b2ae0
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+    s16 get_slot_player(s8, s32);  // fn_005b2ae0
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
 };
 #pragma optimize("p", on)
 namespace here {

@@ -329,15 +329,15 @@ struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
 struct T {
     Date copy_date(s32);  // fn_00417c10
     void update_contracts_daily(s32, s32, s8);  // fn_004c7ac0
-    void run_due_decisions(s32, s32);  // fn_004cd9c0
-    s32 offer_new_contract(s32, s32, s32, s32, double, s32);  // fn_004cda70
+    void run_due_decisions(s32, s8);  // fn_004cd9c0
+    s32 offer_new_contract(s32, s32, s32, s32, double, u8);  // fn_004cda70
     s32 offer_new_contract(s32, s32, s32, s32, s32, s32, s32);  // fn_004cda70
     void end_loan_spell(s32);  // fn_004d07e0
     s32 calculate_player_value(s32, s32, s32, s32, s32);  // fn_004d0c60
     void send_contract_news(s32, s32);  // fn_004d49a0
-    void post_contract_message(s32, s32, s32, s32);  // fn_004d6790
+    void post_contract_message(s32, s8, s32, s32);  // fn_004d6790
     void post_contract_change_news(s32, s32);  // fn_004d6d70
-    void post_contract_wish_news(s32, s32, s32);  // fn_004da590
+    void post_contract_wish_news(s32, s8, s32);  // fn_004da590
     Date fn_0054c5b0(s32);  // add_days_to_date
     Date fn_0054c8e0(s32);
     s32 get_days_since(s32, s32);  // fn_0054cdb0
@@ -345,7 +345,7 @@ struct T {
     s32 get_club_finances(s32);  // fn_005a0590
     s32 fn_007875e0(s32);
     s8 get_retirement_flags(s32);  // fn_007a7eb0
-    void archive_season_stats(s32, s32, s32, s32, s32, s32);  // fn_007c5fe0
+    void archive_season_stats(s32, s32, s8, s8, s32, s32);  // fn_007c5fe0
     void send_message_packet(s32, s32, s32, s32);  // fn_00802f80
     void alert_clubs_to_player(s32, s32);  // fn_00842c00
     s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
@@ -3764,7 +3764,7 @@ struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
 struct T {
     Date copy_date(s32);  // fn_00417c10
     u32 schedule_offer_decision(u32, u32);  // fn_004cd230
-    void add_decision_date(s32, s32, s32, s32);  // fn_004cd6d0
+    void add_decision_date(s32, s32, s8, s8);  // fn_004cd6d0
     Date fn_0054c5b0(s32);  // add_days_to_date
     Date fn_0054c8e0(s32);
     s32 get_days_since(s32, s32);  // fn_0054cdb0
@@ -4100,7 +4100,7 @@ void ContractManager::run_due_decisions(s32 date, s8 period)
 
 // fn_004cda70 plays
 struct T {
-    void add_contract_offer(s32, s32, s32, s32, s32, s32, s32);  // fn_004cc490
+    void add_contract_offer(s32, s32, s32, s8, s32, s32, s32);  // fn_004cc490
     Date add_days_to_date(s32);  // fn_0054c5b0
     s32 get_wage_limit_for_person(s32, s32);  // fn_005968d0
     s32 get_wage_limit_for_job(s32);  // fn_00597db0
@@ -4535,10 +4535,10 @@ s32 ContractManager::get_minimum_wage_demand(Person *first, Club *second)
 
 // fn_004ce4e0 plays
 struct T {
-    void add_decision_date(s32, s32, s32, s32);  // fn_004cd6d0
+    void add_decision_date(s32, s32, s8, s8);  // fn_004cd6d0
     Date add_days_to_date(s32);  // fn_0054c5b0
     s8 fn_0069fc60(s32);
-    void agree_player_terms(s32, s32, s32, s32, s32);  // fn_008c2180
+    void agree_player_terms(s32, s32, s32, s8, s32);  // fn_008c2180
 };
 struct Bits0_4 {
     u8 field : 4;

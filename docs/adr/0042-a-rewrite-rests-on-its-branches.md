@@ -127,3 +127,21 @@ Records of branches are kept under the exact text. `branches.py carry COMMIT` ta
 
 62 rewrites of pull request 233 had rested on `paths.py` alone. 50 have the emulator's `same` as well, in 2 every touched branch ran in a game
 that matched, and the last 10 were read line by line on 1 January 2027. No fault was found.
+
+## Narrower parameters in a declaration (1 January 2027)
+
+The headers gave many parameters as `s32` because a draft had seen nothing better, while a source with the game's own bytes calls the same
+function with `s16`. `tidy/widths.py` takes those widths into the headers. A caller then hands over other upper bytes, so the code is another,
+and neither narrow proof applies. `rewritten.py` calls such a source `declared` if all of this holds:
+
+- nothing in its text is another but prototypes, and in them nothing but the width of whole-number parameters;
+- the same is true of every prototype in the headers whose name the source mentions;
+- each of these parameters got narrower, and not below the width with which the called function is defined in `match/`.
+
+- the called function never takes the address of such a parameter, other than to use it in that width, and hands it to no function that is
+  defined wider than it is declared: the compiler then pushes all four bytes as they came.
+
+The bytes that changed then reach nobody. The last condition came from the independent review: `pick_weighted_random_player` takes `s8 team` and
+reads four bytes there as a float, and the original hands over three unset ones. The review also got statements (`return f(a * b);`), titles of
+helpers and virtual methods past the first version; each has a test. What is not `declared` was read: 18 callers, and 10 functions whose own
+parameter got narrower (`match/plays/read.tsv`).

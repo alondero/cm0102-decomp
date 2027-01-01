@@ -1077,8 +1077,8 @@ u32 AsiaClubChamp::create_knockout_stage()
 // fn_0040c5b0 plays alone
 #include "game.h"
 struct T {
-    void record_individual_award(s32, s32, s32, s32, s32);  // fn_0086bdd0
-    void record_monthly_award(s32, s32, s32, s32, s32);  // fn_0086c000
+    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
+    void record_monthly_award(s32, s32, s16, s16, s32);  // fn_0086c000
 };
 namespace here {
     s32 fn_004bf850(s32, s32, s32, s32);

@@ -3,7 +3,7 @@
 
 // fn_00796b30 plays
 struct T {
-    void add_staff_note(s32, s32, s32, s32, s32);  // fn_007953d0
+    void add_staff_note(s32, s32, s32, s8, s8);  // fn_007953d0
 };
 struct OwnDate {
     u8 b[8];

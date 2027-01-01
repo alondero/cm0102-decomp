@@ -452,7 +452,7 @@ void destroy_static_entries()
 
 // fn_005efd50 plays
 struct T {
-    void merge_entry(s32, s32);  // fn_005ef970
+    void merge_entry(s8, s32);  // fn_005ef970
 };
 #pragma pack(1)
 
@@ -638,7 +638,7 @@ u32 HallOfFame::save_hall_of_fame()
 
 // fn_005f0430 plays
 struct T {
-    void set_day_month_year(s32, s32, s32, s32);  // fn_0054a130
+    void set_day_month_year(s16, s8, u16, s32);  // fn_0054a130
 };
 #pragma pack(1)
 namespace here {

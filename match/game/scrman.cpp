@@ -842,7 +842,7 @@ u8 Scrman::run_screen_loop()
 struct T {
     s32 poll_input();  // fn_0055f620
     s16 receive_screen_message(s32, s32, s32);  // fn_00564080
-    void disconnect_client(s32);  // fn_0077ac00
+    void disconnect_client(s16);  // fn_0077ac00
     s32 send_packet(s32, s32, s32);  // fn_0077ac30
 };
 #pragma pack(1)
@@ -2887,7 +2887,7 @@ struct T {
     s32 send_packet(s32, s32, s16);  // fn_0077ac30
     void create_progress_bar(s32, s8, s32, s32);  // fn_008025e0
     s32 play_sound_file(s8, s32, s32);  // fn_0084cbc0
-    void set_sound_volume(s32, s32);  // fn_0084ccc0
+    void set_sound_volume(s8, s32);  // fn_0084ccc0
 };
 
 void T::create_progress_bar(s32 out_slot, s8 kind, s32 title, s32 flags)
@@ -3511,7 +3511,7 @@ u32 Scrman::close_back_to_modal()
 }
 
 // fn_00803f30 exact
-void Scrman::draw_title_bar(s32 colour, s32 text_colour, char *text)
+void Scrman::draw_title_bar(s16 colour, s16 text_colour, char *text)
 {
     Scrman *self = this;
     Display *receiver;
@@ -3523,7 +3523,7 @@ void Scrman::draw_title_bar(s32 colour, s32 text_colour, char *text)
 
 // fn_00803f80 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 
 void Scrman::draw_heading(char *text, s32 value)
@@ -3532,13 +3532,13 @@ void Scrman::draw_heading(char *text, s32 value)
 }
 
 // fn_00803fd0 exact
-u32 Scrman::draw_label(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 colour, s32 font, s32 align, s32 text_colour, char *text, u32 value)
+u32 Scrman::draw_label(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text, u32 value)
 {
     return ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->draw_text_box(1, left, top, right, bottom, 0, 0, style, colour, 0, font, align, text_colour, text, 0, 0, 0, -1);
 }
 
 // fn_00804030 exact
-u32 Scrman::draw_button(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 colour, s32 font, s32 align, s32 text_colour, char *text, s32 action, s32 param_c)
+u32 Scrman::draw_button(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text, s32 action, s32 param_c)
 {
     return ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->draw_text_box(2, left, top, right, bottom, 0, 0, style, colour, colour, font, align, text_colour, text, 0, action, param_c, -1);
 }

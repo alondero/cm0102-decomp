@@ -3418,11 +3418,11 @@ void PlayerRegen::remove_from_jobs(Person *person)
 // fn_007ab340 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 is_suited_to_job(s32, s32);  // fn_004cb990
-    s32 set_date(s32, s32, s32, s32);  // fn_00549f70
-    s16 get_native_language_score(s32, s32);  // fn_007c6930
-    void add_language_record(s32, s32, s32, s32);  // fn_007c6a30
-    void remove_language_record(s32, s32);  // fn_007c6bf0
+    s32 is_suited_to_job(s8, s32);  // fn_004cb990
+    s32 set_date(s16, s8, u16, s32);  // fn_00549f70
+    s16 get_native_language_score(s32, s8);  // fn_007c6930
+    void add_language_record(s32, s8, s8, s32);  // fn_007c6a30
+    void remove_language_record(s32, s8);  // fn_007c6bf0
 };
 #pragma optimize("p", on)
 #pragma pack(1)
@@ -3638,9 +3638,9 @@ void PlayerRegen::turn_player_into_staff(Person *person)
 // fn_007abac0 plays
 struct T {
     s32 fn_007875e0(s32);
-    s16 get_native_language_score(s32, s32);  // fn_007c6930
-    void add_language_record(s32, s32, s32, s32);  // fn_007c6a30
-    void remove_language_record(s32, s32);  // fn_007c6bf0
+    s16 get_native_language_score(s32, s8);  // fn_007c6930
+    void add_language_record(s32, s8, s8, s32);  // fn_007c6a30
+    void remove_language_record(s32, s8);  // fn_007c6bf0
 };
 struct Bits0_7 {
     u8 field : 7;

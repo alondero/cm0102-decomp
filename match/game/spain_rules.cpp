@@ -16,7 +16,7 @@ inline int same2(const Date &t, const D8 *o) { D8 d; d = *(const D8 *)&t; return
 struct T {
     s32 pad0; P4 *p;
     void put(s32 a, s32 i, s32 g) { award_top_three_managers(a, p->f[i], g); }
-    s32 set_date(s32, s32, s16, s32);  // fn_00549f70
+    s32 set_date(s16, s8, s16, s32);  // fn_00549f70
     void update_month_ratings(s32);  // fn_00768310
     void award_top_three_managers(s32, s32, s32);  // fn_00768940
     void award_best_competition_players(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00768cf0

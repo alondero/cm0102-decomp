@@ -555,7 +555,7 @@ u32 WcSouthAmericanLeague::get_qualification_code_2(Club *club)
 
 // fn_009216d0 exact
 struct T {
-    s32 add_preset_match(s8, s32, s32, s32, s32, s8, s32, s8);  // fn_00922350
+    s32 add_preset_match(s8, s16, s8, u16, s32, s8, s32, s8);  // fn_00922350
 };
 SLOT(23, V5c_0, void, ());
 

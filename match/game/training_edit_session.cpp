@@ -87,7 +87,7 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
 
 // fn_008b0730 exact
 struct T {
-    void set_slot_player(u32, u32, u32);  // fn_005b2ba0
+    void set_slot_player(s8, s16, u32);  // fn_005b2ba0
 };
 static __forceinline void cm_row(u32 target, u32 index, u32 flags)
 {

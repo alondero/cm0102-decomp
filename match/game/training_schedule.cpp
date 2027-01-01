@@ -253,10 +253,10 @@ void open_training_screen(Club *argument)
 // fn_008b5a10 plays
 struct T {
     void fn_004cc2e0(s32, s32, s32);
-    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s16 get_match_fitness(s32, s32);  // fn_0062c590
-    s8 count_players_on_schedule(s32);  // fn_008b0d10
+    s8 count_players_on_schedule(s8);  // fn_008b0d10
     void set_standard_schedule_name();  // fn_008b50f0
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };

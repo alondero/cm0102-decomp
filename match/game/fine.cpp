@@ -4,10 +4,10 @@
 // fn_005a4060 exact
 struct T {
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, u16, s32, s32, u16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, u16, s32, s32, u16, s32);  // fn_00804100
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32);  // fn_00803fd0
+    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 struct fn_00804f00 { u8 body[0x3c]; fn_00804f00(); };
 namespace here {
@@ -702,7 +702,7 @@ Club *Fine::clear_fine_flag(Club *entry)
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054c770(s32);
-    void post_penalty_news(s32, s32, s32, s32, s32);  // fn_005a74b0
+    void post_penalty_news(s32, s8, s8, s8, s8);  // fn_005a74b0
 };
 struct Held6 { u8 gap[0x6]; Date date; Held6() {} ~Held6() {} };
 struct Held9 { u8 gap[0x9]; Date date; Held9() {} ~Held9() {} };
@@ -1388,7 +1388,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
 #include "game.h"
 struct T {
     Date fn_0054cab0(s32);
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; u8 tail[17]; };

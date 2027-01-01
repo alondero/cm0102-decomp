@@ -667,8 +667,8 @@ void RuleBook::apply_due_bans(s32 date)
 
 // fn_007e7ed0 plays
 struct T {
-    void remove_ban(s32, s32);  // fn_00556d00
-    void set_ban_slot(s32, s32, s32, s32);  // fn_0055cb20
+    void remove_ban(s32, s16);  // fn_00556d00
+    void set_ban_slot(s32, s8, s8, s32);  // fn_0055cb20
 };
 
 void RuleBook::expire_old_records()
@@ -811,8 +811,8 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
 
 // fn_007e82e0 plays
 struct T {
-    s32 get_slot_ban_date(s32, s32, s32);  // fn_0055cae0
-    void set_ban_slot(s32, s32, s32, s32);  // fn_0055cb20
+    s32 get_slot_ban_date(s32, s8, s8);  // fn_0055cae0
+    void set_ban_slot(s32, s8, s8, s32);  // fn_0055cb20
 };
 
 CardTally *RuleBook::get_player_record(char *person_id, s32 create)
@@ -906,9 +906,9 @@ u32 RuleBook::clear_player_ban(char *key)
 
 // fn_007e85b0 plays
 struct T {
-    void serve_ban_match(s32, s32, s32);  // fn_00556e90
-    s32 get_slot_ban_date(s32, s32, s32);  // fn_0055cae0
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void serve_ban_match(s32, s8, s32);  // fn_00556e90
+    s32 get_slot_ban_date(s32, s8, s8);  // fn_0055cae0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 void before() {}
 
@@ -1002,8 +1002,8 @@ u32 RuleBook::is_player_banned(Person *person, s32 global_only, s16 matches_ahea
 // fn_007e88d0 plays
 struct T {
     Date fn_0054cc30(s32, s32);
-    void serve_ban_match(s32, s32, s32);  // fn_00556e90
-    s32 get_slot_ban_date(s32, s32, s32);  // fn_0055cae0
+    void serve_ban_match(s32, s8, s32);  // fn_00556e90
+    s32 get_slot_ban_date(s32, s8, s8);  // fn_0055cae0
 };
 SLOT(4, V10_0, void, (s32, s32, s32));
 SLOT(5, V14_1, s32, (s32, s32, s32, s32));
@@ -1310,7 +1310,7 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
 
 // fn_007e9050 plays
 struct T {
-    void set_ban_slot(s32, s32, s32, s32);  // fn_0055cb20
+    void set_ban_slot(s32, s8, s8, s32);  // fn_0055cb20
 };
 
 void RuleBook::compact_player_records()

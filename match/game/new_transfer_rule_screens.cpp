@@ -194,7 +194,7 @@ void NewTransferRuleScreens::disconnect_client(s16 client_number)
 
 // fn_0077ac30 plays
 struct T {
-    s32 send_all(s32, s32, s32);  // fn_008ae8d0
+    s32 send_all(s16, s32, s32);  // fn_008ae8d0
     u32 send_packet(s32, s32, s32);  // fn_0077ac30
 };
 #pragma pack(1)
@@ -289,7 +289,7 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
 // fn_0077af20 plays
 struct T {
     void fn_008ae140(s32, s32);
-    s32 receive_from_connection(s32, s32, s32);  // fn_008ae9c0
+    s32 receive_from_connection(s16, s32, s32);  // fn_008ae9c0
     s32 fn_008aee00(s32);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);

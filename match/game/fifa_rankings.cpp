@@ -42,7 +42,7 @@ void FifaRankings::destroy_fifa_rankings()
 
 // fn_0058cf70 plays
 struct T {
-    void add_ranking_result(s32, s32, s32);  // fn_0058dea0
+    void add_ranking_result(s32, s16, s32);  // fn_0058dea0
     s32 fn_0076d940(s32);
 };
 #pragma optimize("p", on)

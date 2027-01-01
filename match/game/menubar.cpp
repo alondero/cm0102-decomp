@@ -1131,12 +1131,12 @@ void destroy_menubars()
 
 // fn_0075db00 plays
 struct T {
-    void format_weekday_numeric_date(s32, s32, s32);  // fn_0054a950
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void format_weekday_numeric_date(s32, s16, u8);  // fn_0054a950
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s8 get_group_column_count();  // fn_0066a350
-    s32 count_unread_news(s32, s32);  // fn_00786fe0
+    s32 count_unread_news(s32, u8);  // fn_00786fe0
     s16 count_idle_pages();  // fn_007feb70
-    void send_word_packet(s32);  // fn_00800160
+    void send_word_packet(s16);  // fn_00800160
 };
 #pragma pack(1)
 namespace here {
@@ -1950,7 +1950,7 @@ u32 draw_menubar(s32 mode, s32 title)
 
 // fn_00761260 exact
 struct T {
-    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 
 s32 Menubar::add_blank_box(s32 parent_box)
@@ -1960,8 +1960,8 @@ s32 Menubar::add_blank_box(s32 parent_box)
 
 // fn_007612c0 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void get_seat_people(s32, s32, s32);  // fn_007ffd80
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void get_seat_people(s32, s32, s16);  // fn_007ffd80
 };
 #pragma pack(1)
 namespace here {
@@ -2172,24 +2172,24 @@ void end_manager_turn();  // fn_00838c00
 void check_saved_game_file();  // fn_00838e10
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    void format_weekday_numeric_date(s32, s32, s32);  // fn_0054a950
+    void format_weekday_numeric_date(s32, s16, u8);  // fn_0054a950
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     void set_option(s32);  // fn_005d7c60
     void save_game_config();  // fn_005d8480
     s32 get_holiday_value(s32);  // fn_005fd210
     void set_holiday_value(s32, s32);  // fn_005fd2f0
     s32 fn_005fd480(s32);  // is_first_option_set
-    void set_first_option(s32, s32);  // fn_005fd590
+    void set_first_option(s8, s32);  // fn_005fd590
     s32 fn_005fd6b0(s32, s32);  // is_second_option_set
-    void set_second_option(s32, s32);  // fn_005fd810
+    void set_second_option(s8, s32);  // fn_005fd810
     s32 get_manager_stored_value(s32);  // fn_005fdc30
     void set_manager_stored_value(s32, s32);  // fn_005fdd30
-    s8 get_match_option(s32, s32);  // fn_005fea50
+    s8 get_match_option(s8, s32);  // fn_005fea50
     s32 get_saved_lineup(s32);  // fn_005fed50
     void fn_0069b780(s32);
-    s32 count_unread_news(s32, s32);  // fn_00786fe0
+    s32 count_unread_news(s32, u8);  // fn_00786fe0
     s32 has_waiting_news(s32, s32);  // fn_00787350
-    s32 get_compared_person(s32);  // fn_007f7920
+    s32 get_compared_person(s8);  // fn_007f7920
     s32 open_page(s32, s32, s32, s32, s32);  // fn_007fe600
     s16 count_idle_pages();  // fn_007feb70
     s32 is_newest_page();  // fn_007febb0
@@ -2206,14 +2206,14 @@ struct T {
     void send_control_number(s32, s32);  // fn_00800580
     void send_control_integer(s32, s32);  // fn_00800d30
     void send_control_long(s32, s32);  // fn_00801350
-    void send_control_state(s32, s32);  // fn_00801960
-    void send_control_text(s32, s32);  // fn_00801c70
+    void send_control_state(s16, s16);  // fn_00801960
+    void send_control_text(u16, s32);  // fn_00801c70
     void send_control_dword(s32, s32);  // fn_00801fc0
     void send_refresh_packet(s32, s32);  // fn_00802d00
     s16 count_all_pages();  // fn_008033c0
     s16 count_modal_pages();  // fn_00803d50
     void rebuild_and_reprice_club(s32);  // fn_0084abe0
-    void set_selected_player(s32, s32, s32, s32);  // fn_00896a90
+    void set_selected_player(s32, s8, s32, s32);  // fn_00896a90
     void clear_or_restore_selection(s32, s32, s32, s32);  // fn_00896fe0
 };
 #pragma pack(1)

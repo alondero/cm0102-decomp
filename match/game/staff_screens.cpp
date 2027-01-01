@@ -143,18 +143,18 @@ u32 open_player_comparison(s32 ignore_missing)
 struct T {
     s16 get_manager_vote_index(s32);  // fn_00418140
     s32 draw_page_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004567f0
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     s32 fn_004cb960(s32);
     s32 fn_004cbb20(s32);
-    void sign_contract(s32, s32);  // fn_004cf720
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void sign_contract(s32, s8);  // fn_004cf720
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s16 get_jadedness(s32);  // fn_0062c3d0
     s16 get_match_fitness(s32, s32);  // fn_0062c590
-    s8 describe_injury_category(s32, s32, s32);  // fn_00630c50
+    s8 describe_injury_category(s8, s32, s32);  // fn_00630c50
     s32 fn_0076d9b0(s32, s32);
     s32 fn_0076da80(s32, s32, s32);
-    double get_weighted_stat(s32, s32, s32, s32);  // fn_007c1e30
-    void format_stat_value(s32, s32, s32, s32, s32, s32, s32);  // fn_007c2750
+    double get_weighted_stat(s32, s8, s8, s32);  // fn_007c1e30
+    void format_stat_value(s32, s8, s32, s32, s32, s32, s32);  // fn_007c2750
     s8 fn_0085a760(s32, s32);
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
@@ -2005,8 +2005,8 @@ void draw_person_screen()
 
 // fn_00876520 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 #pragma pack(1)
@@ -3891,9 +3891,9 @@ void draw_player_comparison()
 // fn_0087a510 plays alone
 #include "game.h"
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     void fn_004cc2e0(s32, s32, s32);
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s16 get_match_fitness(s32, s32);  // fn_0062c590
 };
 extern "C" s32 abs(s32);
@@ -4764,9 +4764,9 @@ void draw_profile_tab(s32 top, s32 bottom)
 // fn_0087cd90 exact alone
 #include "game.h"
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s8, s32, s32, s32, s32);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s32, s32, s32, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s16, s32);  // fn_00804100
+    s32 draw_text(s32, s32, s32, s32, u8, s32, s8, s32, s32, s16, s16);  // fn_0055fba0
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
     void fn_0085f940(s32, s32, s32, s32);
 };
 struct Bits0_6 {
@@ -5083,17 +5083,17 @@ void draw_contract_tab(s32 top, s32 bottom)
 
 // fn_0087dd80 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void do_nothing();  // fn_005a53c0
     s8 get_byte_3d();  // fn_005d5a30
     s8 get_byte_3e();  // fn_005d5a40
     s32 fn_00776380(s32);
-    s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
+    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     s8 get_byte_44();  // fn_008857b0
     s8 get_byte_3f();  // fn_008857c0
     s8 get_fourth_flag_bit();  // fn_008857f0
     s16 get_club_table_word(s32);  // fn_00885800
-    s16 count_appearances_for_bonus(s32, s32);  // fn_008c3e50
+    s16 count_appearances_for_bonus(s32, s8);  // fn_008c3e50
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -8499,12 +8499,12 @@ u16 StaffScreens::get_club_table_word(Club *entry)
 
 // fn_00885820 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     void fn_0055cc20(s32, s32, s32);
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void describe_injury_type(s32, s32, s32, s32);  // fn_0062ef30
-    void format_stat_value(s32, s32, s32, s32, s32, s32, s32);  // fn_007c2750
-    void format_career_stat(s32, s32, s32, s32, s32, s32, s32);  // fn_007c3060
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void describe_injury_type(s8, s32, s32, s8);  // fn_0062ef30
+    void format_stat_value(s32, s8, s32, s32, s32, s32, s32);  // fn_007c2750
+    void format_career_stat(s32, s8, s32, s32, s32, s32, s32);  // fn_007c3060
 };
 struct Bits0_3 {
     u8 field : 3;

@@ -549,7 +549,7 @@ s32 number_active_nations()
 // fn_00669180 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 set_date(s32, s32, s32, s32);  // fn_00549f70
+    s32 set_date(s16, s8, u16, s32);  // fn_00549f70
 };
 #pragma pack(1)
 
@@ -1227,7 +1227,7 @@ u8 KeyNation::get_group_column_count()
 }
 
 // fn_0066a360 exact
-char *KeyNation::format_nation_group_label(char *out, s32 size, u32 is_second)
+char *KeyNation::format_nation_group_label(char *out, s32 size, s8 is_second)
 {
     KeyNation *self = this;
     char scratch[512];

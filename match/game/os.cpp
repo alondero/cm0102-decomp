@@ -182,7 +182,7 @@ void Physio::send_physio_report(Person *physio, Person *player)
 
 // fn_007a1cd0 plays
 struct T {
-    s8 get_injury_gender(s32);  // fn_006306e0
+    s8 get_injury_gender(s8);  // fn_006306e0
 };
 #pragma pack(1)
 

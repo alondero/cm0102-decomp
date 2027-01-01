@@ -261,16 +261,16 @@ extern "C" double sin(double);
 extern "C" s8 *strcat(s8 *, s8 *);
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
-    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    s32 get_slot_player(s32, s32);  // fn_005b2ae0
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 get_slot_player(s8, s32);  // fn_005b2ae0
     s32 fn_005b2e80(s32, s32);  // has_player_in_formation
-    s8 find_slot_of_player(s32);  // fn_005b2f10
-    s32 find_duplicate_slot(s32, s32);  // fn_005b3460
+    s8 find_slot_of_player(s16);  // fn_005b2f10
+    s32 find_duplicate_slot(s8, s32);  // fn_005b3460
     void fn_005b3c70(s32, s32, s32, s32);
-    s32 check_place_rivalry(s32, s32, s32, s32);  // fn_005b4ee0
+    s32 check_place_rivalry(s8, s8, s32, s32);  // fn_005b4ee0
     s64 fn_005b5270(s32);
-    s8 get_man_status(s32);  // fn_005b57c0
+    s8 get_man_status(s8);  // fn_005b57c0
     void get_recent_file(s32, s32, s32, s32, s32, s32);  // fn_005fc760
     s32 get_manager_text_buffer(s32);  // fn_005fde40
     void format_recent_ratings(s32, s32, s32);  // fn_007c1660
@@ -279,28 +279,28 @@ struct T {
     s32 is_first_page(s32);  // fn_007fec60
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_title_bar(s32, s32, s32);  // fn_00803f30
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00803fd0
-    void draw_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804030
-    s32 add_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
-    s32 get_formation(s32, s32);  // fn_00896570
+    void draw_title_bar(s16, s16, s32);  // fn_00803f30
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    s32 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
+    s32 get_formation(s16, s32);  // fn_00896570
     void format_tactics_title(s32, s32, s32, s32);  // fn_008a8330
-    void reset_position(s32, s32);  // fn_008a94d0
+    void reset_position(s8, s32);  // fn_008a94d0
     s32 is_position_highlighted(s32);  // fn_008a9fa0
-    void format_shirt_number(s32, s32, s32, s32, s32);  // fn_008aa200
-    void format_shirt_player_name(s32, s32, s32, s32, s32, s32);  // fn_008aa550
-    s32 get_shirt_position(s32, s32, s32);  // fn_008aa9d0
-    s32 is_shirt_off_pitch(s32, s32);  // fn_008aaaa0
-    s8 get_shirt_byte_36(s32, s32);  // fn_008aabb0
-    s8 get_shirt_byte_36_2(s32, s32);  // fn_008aacb0
-    void format_shirt_status(s32, s32, s32, s32, s32);  // fn_008aadb0
+    void format_shirt_number(s8, s32, s32, s32, s32);  // fn_008aa200
+    void format_shirt_player_name(s8, s32, s32, s32, s32, s32);  // fn_008aa550
+    s32 get_shirt_position(s8, s32, s32);  // fn_008aa9d0
+    s32 is_shirt_off_pitch(s8, s32);  // fn_008aaaa0
+    s8 get_shirt_byte_36(s8, s32);  // fn_008aabb0
+    s8 get_shirt_byte_36_2(s8, s32);  // fn_008aacb0
+    void format_shirt_status(s8, s32, s32, s32, s32);  // fn_008aadb0
     s8 get_shirt_condition(s32, s32);  // fn_008aafd0
-    s8 get_shirt_byte_27(s32, s32);  // fn_008ab150
-    s8 get_shirt_byte_36_3(s32, s32);  // fn_008ab260
-    s32 is_shirt_on_team(s32, s32);  // fn_008ab360
-    s32 get_shirt_person(s32, s32);  // fn_008ab480
-    s8 find_shirt_at_position(s32, s32, s32);  // fn_008ab670
+    s8 get_shirt_byte_27(s8, s32);  // fn_008ab150
+    s8 get_shirt_byte_36_3(s8, s32);  // fn_008ab260
+    s32 is_shirt_on_team(s8, s32);  // fn_008ab360
+    s32 get_shirt_person(s8, s32);  // fn_008ab480
+    s8 find_shirt_at_position(s8, s32, s32);  // fn_008ab670
     s32 fn_008abb50(s32, s32);  // get_marking_target
     s32 get_marker_of_shirt(s32, s32);  // fn_008abd00
 };
@@ -1810,18 +1810,18 @@ namespace here {
 }
 struct T {
     Date fn_0054cab0(s32);
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
-    void set_slot_player(s32, s32, s32);  // fn_005b2ba0
-    void swap_formation_slots(s32, s32);  // fn_005b2f30
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
+    void set_slot_player(s8, s16, s32);  // fn_005b2ba0
+    void swap_formation_slots(s8, s8);  // fn_005b2f30
     void fn_005b3f90(s32, s32, s32);
-    void get_all_places(s32, s32);  // fn_005b42a0
-    s8 find_man_at_place(s32, s32, s32);  // fn_005b4410
-    void assign_places_by_role(s32, s32);  // fn_005b47a0
+    void get_all_places(s8, s32);  // fn_005b42a0
+    s8 find_man_at_place(s8, s32, s32);  // fn_005b4410
+    void assign_places_by_role(s8, s32);  // fn_005b47a0
     void fn_00899e50();
-    void assign_shirt_to_position(s32, s32);  // fn_008a9120
-    void swap_position_shirts(s32, s32);  // fn_008a9270
-    s32 get_shirt_position(s32, s32, s32);  // fn_008aa9d0
-    s32 get_shirt_person(s32, s32);  // fn_008ab480
+    void assign_shirt_to_position(s8, s8);  // fn_008a9120
+    void swap_position_shirts(s8, s8);  // fn_008a9270
+    s32 get_shirt_position(s8, s32, s32);  // fn_008aa9d0
+    s32 get_shirt_person(s8, s32);  // fn_008ab480
 };
 void before() {}
 // unplaced: a jump into the life of an object
@@ -3677,10 +3677,10 @@ void close_tactics_screen_applying()
 
 // fn_008a2db0 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void format_shirt_number(s32, s32, s32, s32, s32);  // fn_008aa200
-    s32 get_shirt_position(s32, s32, s32);  // fn_008aa9d0
-    s32 get_shirt_person(s32, s32);  // fn_008ab480
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void format_shirt_number(s8, s32, s32, s32, s32);  // fn_008aa200
+    s32 get_shirt_position(s8, s32, s32);  // fn_008aa9d0
+    s32 get_shirt_person(s8, s32);  // fn_008ab480
 };
 #pragma pack(1)
 
@@ -4526,12 +4526,12 @@ TacticsScreens2 *TacticsScreens2::copy_from(TacticsScreens2 *other)
 // fn_008a5330 exact
 struct T {
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
     s64 fn_005b5270(s32);
-    void draw_label(s32, s32, s32, s32, s32, u16, s32, s32, u16, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_00804030
-    s32 add_button(s32, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, u16, s32, s32, u16, s32);  // fn_00804100
+    void draw_label(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32);  // fn_00803fd0
+    s32 draw_button(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_00804030
+    s32 add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 struct Bits0_4 {
     u8 field : 4;
@@ -4937,7 +4937,7 @@ void draw_player_instructions()
 
 // fn_008a6f80 plays
 struct T {
-    s32 set_slot_flags(s32, s32, s32);  // fn_005b5290
+    s32 set_slot_flags(s8, s32, s32);  // fn_005b5290
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
@@ -5073,10 +5073,10 @@ s32 on_player_instructions_click(s32 click)
 #include "game.h"
 struct T {
     Date fn_0054c770(s32);
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
-    s32 load_formation_for_side(s32, s32);  // fn_005b2930
-    s32 get_set_piece_taker(s32, s32, s32, s32);  // fn_00897990
-    s8 get_position_shirt(s32, s32, s32);  // fn_00898040
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
+    s32 load_formation_for_side(s32, s8);  // fn_005b2930
+    s32 get_set_piece_taker(s32, s8, s8, s32);  // fn_00897990
+    s8 get_position_shirt(s32, s8, s32);  // fn_00898040
 };
 extern "C" void __stdcall fn_009463af(s32, s32, s32, s32, s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -5638,7 +5638,7 @@ u32 TacticsScreens::format_tactics_title(char *out, s32 out_size, s32 fore_colou
 // fn_008a84a0 plays alone
 #include "game.h"
 struct T {
-    s32 get_shirt_person(s32, s32);  // fn_008ab480
+    s32 get_shirt_person(s8, s32);  // fn_008ab480
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
@@ -5706,9 +5706,9 @@ u32 TacticsScreens::pick_match_captain()
 #include "game.h"
 struct T {
     s8 fn_0085a760(s32, s32);
-    s32 get_shirt_position(s32, s32, s32);  // fn_008aa9d0
-    s32 is_shirt_off_pitch(s32, s32);  // fn_008aaaa0
-    s32 get_shirt_person(s32, s32);  // fn_008ab480
+    s32 get_shirt_position(s8, s32, s32);  // fn_008aa9d0
+    s32 is_shirt_off_pitch(s8, s32);  // fn_008aaaa0
+    s32 get_shirt_person(s8, s32);  // fn_008ab480
 };
 struct Bits0_4 {
     u8 field : 4;
@@ -6343,8 +6343,8 @@ u32 TacticsScreens::set_position_slot(s8 position, s32 view, Person *person)
 
 // fn_008a9cb0 plays
 struct T {
-    void set_places_from_array(s32, s32, s32);  // fn_005b3de0
-    void set_all_places(s32, s32);  // fn_005b4120
+    void set_places_from_array(s8, s32, s32);  // fn_005b3de0
+    void set_all_places(s8, s32);  // fn_005b4120
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
@@ -6497,7 +6497,7 @@ u32 TacticsScreens::set_position_target_player(s32 position, Person *person)
 
 // fn_008aa200 plays
 struct T {
-    s32 get_slot_player(s32, s32);  // fn_005b2ae0
+    s32 get_slot_player(s8, s32);  // fn_005b2ae0
     s8 fn_0085a760(s32, s32);
 };
 extern "C" s32 abs(s32);
@@ -6614,8 +6614,8 @@ u32 TacticsScreens::format_shirt_number(s8 shirt, char *out, s32 out_size, s32 n
 #include "game.h"
 struct T {
     u32 format_shirt_player_name(s8, s32, s32, s32, s32, s32);  // fn_008aa550
-    s32 get_shirt_position(s32, s32, s32);  // fn_008aa9d0
-    s32 get_shirt_person(s32, s32);  // fn_008ab480
+    s32 get_shirt_position(s8, s32, s32);  // fn_008aa9d0
+    s32 get_shirt_person(s8, s32);  // fn_008ab480
 };
 #pragma pack(1)
 
@@ -7153,8 +7153,8 @@ u8 TacticsScreens::find_shirt_at_position(s8 position, s32 out_secondary, s32 op
 
 // fn_008ab7e0 plays
 struct T {
-    void swap_formation_slots(s32, s32);  // fn_005b2f30
-    void substitute_shirts(s32, s32);  // fn_008ac100
+    void swap_formation_slots(s8, s8);  // fn_005b2f30
+    void substitute_shirts(s8, s8);  // fn_008ac100
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
@@ -7323,7 +7323,7 @@ Person *TacticsScreens::get_marker_of_shirt(s32 shirt, s32 opponent)
 
 // fn_008abe30 plays
 struct T {
-    s16 get_slot_player(s32, s32);  // fn_005b2ae0
+    s16 get_slot_player(s8, s32);  // fn_005b2ae0
 };
 struct Bits0_4 {
     u8 field : 4;

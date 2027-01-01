@@ -315,8 +315,8 @@ void StadiumObject::save()
 // fn_0085c260 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 init_year_day(s32, s32);  // fn_00549ef0
-    s8 get_host_nations(s32, s32, s32, s32, s32);  // fn_005fa730
+    s32 init_year_day(s16, s16);  // fn_00549ef0
+    s8 get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
 };
 struct OwnDate {
     u8 b[8];

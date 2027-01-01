@@ -1017,10 +1017,10 @@ struct T {
     void add_match_to_stats(s32, s32, s32, s32);  // fn_0049f570
     s32 find_match_tie(s32);  // fn_00519c90
     u32 fn_0051a150(Fixture *, s32);  // apply_match_result
-    void swap_home_and_away(s32, s32);  // fn_0051e870
-    void report_entrant_round(s32, s32);  // fn_00521b30
+    void swap_home_and_away(s16, s16);  // fn_0051e870
+    void report_entrant_round(s16, s16);  // fn_00521b30
     void set_tie_match_rules(s32, s32);  // fn_00521d60
-    void pay_round_prize_money(s32, s32, s32, s32);  // fn_00522240
+    void pay_round_prize_money(s32, s32, s16, s32);  // fn_00522240
     s16 fn_0054a3f0();  // weekday
     Date add_days_to_date(s32);  // fn_0054c5b0
     void add_other_income(s32);  // fn_005999a0
@@ -1028,7 +1028,7 @@ struct T {
     void schedule_fixture(s32, s32);  // fn_005aa680
     void reschedule_fixture(s32);  // fn_005ab510
     s32 find_fixture_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005ac920
-    void set_value(s32, s32);  // fn_00785790
+    void set_value(s8, s32);  // fn_00785790
     void send_to_club(s32, s32);  // fn_007861e0
     s32 fn_007875e0(s32);
     void assign_match_stadium(s32, s32, s32);  // fn_0085c260
@@ -2375,15 +2375,15 @@ struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
 struct T {
     Date copy_date(s32);  // fn_00417c10
     u32 draw_round(s32);  // fn_0051c410
-    void draw_round_seeded(s32);  // fn_0051d2d0
-    void draw_round_by_nation(s32);  // fn_0051d9f0
-    void draw_round_randomly(s32);  // fn_0051e220
-    void swap_home_and_away(s32, s32);  // fn_0051e870
-    void separate_shared_ground_ties(s32);  // fn_00522610
+    void draw_round_seeded(s16);  // fn_0051d2d0
+    void draw_round_by_nation(s16);  // fn_0051d9f0
+    void draw_round_randomly(s16);  // fn_0051e220
+    void swap_home_and_away(s16, s16);  // fn_0051e870
+    void separate_shared_ground_ties(s16);  // fn_00522610
     Date fn_0054c5b0(s32);  // add_days_to_date
     s32 is_friendly_club_valid(s32);  // fn_005c6710
     s32 fn_0076d940(s32);
-    void set_value(s32, s32);  // fn_00785790
+    void set_value(s8, s32);  // fn_00785790
     void send_to_club(s32, s32);  // fn_007861e0
     s32 fn_007875e0(s32);
 };
@@ -2554,7 +2554,7 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     void draw_round(s32);  // fn_0051c410
     u32 advance_to_round(s32);  // fn_0051c800
-    void schedule_tie_match(s32, s32, s32);  // fn_0051cb90
+    void schedule_tie_match(s16, s16, s32);  // fn_0051cb90
     void move_clashing_matches(s32, s32);  // fn_0051ebe0
     Date fn_0054c5b0(s32);  // add_days_to_date
 };
@@ -2685,7 +2685,7 @@ u32 T::advance_to_round(s32 round)
 // fn_0051cb90 plays alone
 #include "game.h"
 struct T {
-    void send_next_round_opponent_news(s32, s32);  // fn_00522950
+    void send_next_round_opponent_news(s16, s16);  // fn_00522950
     Date add_days_to_date(s32);  // fn_0054c5b0
     s32 fn_007875e0(s32);
 };
@@ -3883,7 +3883,7 @@ s32 compare_draw_seed(s32 left, s32 right)
 
 // fn_0051ebe0 plays
 struct T {
-    u16 collect_fixtures(s32, s32, s32, s32, s32, s32, s32);  // fn_005abd90
+    u16 collect_fixtures(s32, s32, s32, s32, s32, s8, s32);  // fn_005abd90
     s32 fn_007875e0(s32);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);

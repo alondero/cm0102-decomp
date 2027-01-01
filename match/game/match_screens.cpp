@@ -15,7 +15,7 @@ u32 MatchScreens::get_player_weighted_score(MatchPl *player)
 // fn_00716630 plays alone
 #include "game.h"
 struct T {
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     u8 apply_temperament_incident(s32);  // fn_00716630
 };
 #pragma optimize("p", on)
@@ -293,7 +293,7 @@ go_on:;
 #include "game.h"
 struct T {
     s8 fn_006cb960(s32, s32, s32);
-    s8 add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    s8 add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
 };
 #pragma optimize("p", on)
 
@@ -833,7 +833,7 @@ void open_competition_day_screen(Person *person, s32 day_info)
 
 // fn_00717db0 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 fn_007e6f20(s32);
 };
 #pragma pack(1)
@@ -1201,10 +1201,10 @@ void open_match_screen(Person *person, MatchDay *match_day_2)
 
 // fn_00718e90 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 fn_007e6f20(s32);
-    s16 add_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008040a0
-    s16 add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
+    s16 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    s16 add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 extern "C" void __stdcall fn_009462bb(s32, s32, s32, s32);
@@ -1616,7 +1616,7 @@ void draw_match_screen()
 // fn_0071a240 plays alone
 #include "game.h"
 struct T {
-    void set_manager_short_setting(s32, s32);  // fn_005fd100
+    void set_manager_short_setting(s16, s32);  // fn_005fd100
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -2723,7 +2723,7 @@ void close_past_match_screen()
 
 // fn_0071c270 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 fn_007e6f20(s32);
 };
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -3900,7 +3900,7 @@ void update_match_stats()
 
 // fn_0071f500 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 #pragma pack(1)
 namespace here {
@@ -4080,8 +4080,8 @@ void draw_action_zones(s32 top, s32 bottom)
 
 // fn_00720320 plays
 struct T {
-    void send_control_area(s32, s32, s32, s32, s32);  // fn_00800890
-    void send_control_word(s32, s32);  // fn_00801040
+    void send_control_area(s16, s16, s16, s16, s16);  // fn_00800890
+    void send_control_word(s16, s16);  // fn_00801040
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 struct New0 { u8 gap[0x11f]; fn_00453c30_00453c10 items[2]; u8 rest[0x11]; New0() {} };
@@ -4581,13 +4581,13 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct fn_006d5bf0 { u8 body[0x2db1]; fn_006d5bf0(u8); };
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void do_nothing_finland_awards();  // fn_005a8f60
-    s32 format_commentary_text(s32, s32, s32, s32);  // fn_006d8d10
+    s32 format_commentary_text(s32, s32, s32, s16);  // fn_006d8d10
     s8 load_highlight_events(s32);  // fn_006d9c40
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 
 void fn_00721000(s32 top, s32 bottom)
@@ -4787,7 +4787,7 @@ void fn_00721000(s32 top, s32 bottom)
 // fn_007217a0 plays alone
 #include "game.h"
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 #pragma pack(1)
 namespace here {
@@ -4943,7 +4943,7 @@ void draw_team_stats(s8 side, s32 top, s32 bottom)
 
 // fn_00721cd0 plays
 struct T {
-    void send_control_state(s32, s32);  // fn_00801960
+    void send_control_state(s16, s16);  // fn_00801960
 };
 
 void fill_team_stats_rows(s32 create, s16 table)
@@ -6098,8 +6098,8 @@ void draw_player_ratings(s32 top, s32 bottom)
 // fn_00723350 plays alone
 #include "game.h"
 struct T {
-    void send_control_word(s32, s32);  // fn_00801040
-    void send_control_state(s32, s32);  // fn_00801960
+    void send_control_word(s16, s16);  // fn_00801040
+    void send_control_state(s16, s16);  // fn_00801960
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 struct New0 { u8 gap[0x11f]; fn_00453c30_00453c10 items[2]; u8 rest[0x11]; New0() {} };
@@ -6505,7 +6505,7 @@ void update_player_ratings()
 
 // fn_00723d20 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 fn_007e6f20(s32);
 };
 namespace here {
@@ -6690,11 +6690,11 @@ void draw_latest_scores(s32 top, s32 bottom)
 // fn_00724520 plays
 struct T {
     s32 fn_007e6f20(s32);
-    void send_control_area(s32, s32, s32, s32, s32);  // fn_00800890
-    void send_control_word(s32, s32);  // fn_00801040
-    void send_control_byte(s32, s32);  // fn_00801660
-    void send_control_state(s32, s32);  // fn_00801960
-    void send_control_value(s32, s32);  // fn_008022d0
+    void send_control_area(s16, s16, s16, s16, s16);  // fn_00800890
+    void send_control_word(s16, s16);  // fn_00801040
+    void send_control_byte(s16, s8);  // fn_00801660
+    void send_control_state(s16, s16);  // fn_00801960
+    void send_control_value(s16, s32);  // fn_008022d0
 };
 extern "C" s32 *memset(s32 *, s32, u32);
 namespace here {
@@ -7600,7 +7600,7 @@ u32 get_continue_button_text(s8 state, s32 match_flags, char *out, s32 size, s32
 
 // fn_00725ca0 plays
 struct T {
-    void get_seat_people(s32, s32, s32);  // fn_007ffd80
+    void get_seat_people(s32, s32, s16);  // fn_007ffd80
 };
 #pragma pack(1)
 
@@ -7756,7 +7756,7 @@ void open_team_confirm_screen()
 // fn_007260f0 plays alone
 #include "game.h"
 struct T {
-    s32 get_set_piece_taker(s32, s32, s32, s32);  // fn_00897990
+    s32 get_set_piece_taker(s32, s8, s8, s32);  // fn_00897990
     s32 fn_008cf880(s32, s32, s32, s32, s32, s32);
 };
 struct Bits0_4 {
@@ -8544,20 +8544,20 @@ struct T {
     void set_scroll_line(s32);  // fn_00403320
     s32 fn_0054a3f0();  // weekday
     void format_long_weekday_date(s32, s32, s32);  // fn_0054ba20
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055f990
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void fn_00682200();
     void destroy_league_base();  // fn_00682300
     void fn_00682380(s32, s32);
     s32 get_team_entry(s32);  // fn_006826d0
     void clear_table(s32);  // fn_006827d0
-    void add_result_to_table(s32, s32, s32, s32, s32, s32);  // fn_00685f60
+    void add_result_to_table(s32, s32, s16, s32, s32, s32);  // fn_00685f60
     void free_table(s32);  // fn_00687970
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 #pragma pack(1)
 

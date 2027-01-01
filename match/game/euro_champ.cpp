@@ -834,7 +834,7 @@ void League::update_for_date_euro_champ(Date *date, NewsObject2 *allow_setup)
 
 // fn_0057c710 plays
 struct T {
-    void get_host_nations(s32, s32, s32, s32, s32);  // fn_005fa730
+    void get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(1)

@@ -630,7 +630,7 @@ void Discipline::park_irrelevant_bans(Person *person)
 
 // fn_00556570 plays
 struct T {
-    void remove_ban(s32, s32);  // fn_00556d00
+    void remove_ban(s32, s16);  // fn_00556d00
 };
 
 void Discipline::restore_parked_bans(Person *person)
@@ -788,7 +788,7 @@ void Discipline::remove_parked_bans(Person *key)
 
 // fn_00556830 plays
 struct T {
-    void remove_ban(s32, s32);  // fn_00556d00
+    void remove_ban(s32, s16);  // fn_00556d00
 };
 extern "C" s32 *memset(s32 *, s32, u32);
 
@@ -1184,7 +1184,7 @@ inline s32 order_(const Key_ &a, const Key_ *b)
     return a.sub - b->sub;
 }
 struct T {
-    void fn_00556e90(s32, s32, s32);
+    void fn_00556e90(s32, s8, s32);
     void fn_00557120(s32);
     void fn_0068d0d0(s32, s16);
     s32 fn_0068d1b0();
@@ -3303,7 +3303,7 @@ void T::clear_ban_history(Person *person)
 
 // fn_0055e300 plays
 struct T {
-    void remove_ban(s32, s32);  // fn_00556d00
+    void remove_ban(s32, s16);  // fn_00556d00
 };
 struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
 void before() {}

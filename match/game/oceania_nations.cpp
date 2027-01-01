@@ -861,10 +861,10 @@ char *OceaniaNations::set_club_status_2(Club *club, s8 stage, u8 first_zone, u8 
 
 // fn_0079a530 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, s8, s32, s32, u16, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, u16, s32, s32, u16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, u16, s32, s32, u16, s32);  // fn_00804100
+    s32 draw_text(s32, s32, s32, s32, u8, s32, s8, s32, s32, u16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32);  // fn_00803fd0
+    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 #pragma pack(push, 1)
 struct R107 { u8 b[107]; };

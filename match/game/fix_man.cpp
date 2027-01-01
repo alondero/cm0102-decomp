@@ -826,7 +826,7 @@ struct T {
     Date fn_0054c8e0(s32);
     void reschedule_fixture(s32);  // fn_005ab510
     s32 check_fixture_conflicts(s32, s32, s32);  // fn_005ad780
-    s8 fixture_slot_kind(s32, s32);  // fn_005af2f0
+    s8 fixture_slot_kind(s32, s16);  // fn_005af2f0
     void delete_all_items();  // fn_0068d040
     void append_item(s32, s32);  // fn_0068d0d0
 };
@@ -1425,7 +1425,7 @@ u32 T::find_fixture(MatchFixture *fixture)
 
 // fn_005ac920 exact
 struct T {
-    s32 get_fixture_list(u16, u16, s16, s8);  // fn_005abf10
+    s32 get_fixture_list(u16, u16, u8, s8);  // fn_005abf10
 };
 
 MatchFixture *FixMan::find_fixture_in_window(s32 year, s32 day, s32 slot, s32 search_forward, s32 competition, s32 round, s32 club_a, s32 club_b, s32 venue, s32 extra_a, s32 extra_b)
@@ -1534,11 +1534,11 @@ MatchFixture *FixMan::find_fixture_in_window(s32 year, s32 day, s32 slot, s32 se
 
 // fn_005acbe0 plays
 struct T {
-    s32 get_fixture_list(s32, s32, s32, s32);  // fn_005abf10
+    s32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
 };
 #pragma pack(1)
 
-u32 FixMan::collect_club_fixtures(s32 start_day, s32 start_year, u16 end_day, u16 end_year, s32 club, LinkedList *result_list, s32 competition, s8 kind, s8 venue)
+u32 FixMan::collect_club_fixtures(s32 start_day, u16 start_year, u16 end_day, u16 end_year, s32 club, LinkedList *result_list, s32 competition, s8 kind, s8 venue)
 {
     struct Frame {
         u8 unused[4];
@@ -1693,7 +1693,7 @@ u32 FixMan::collect_club_fixtures(s32 start_day, s32 start_year, u16 end_day, u1
 // fn_005acee0 plays alone
 #include "game.h"
 struct T {
-    s32 get_fixture_list(s32, s32, s32, s32);  // fn_005abf10
+    s32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
 };
 #pragma pack(1)
 
@@ -2218,10 +2218,10 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
-    s32 set_date(s32, s32, s32, s32);  // fn_00549f70
+    s32 set_date(s16, s8, u16, s32);  // fn_00549f70
     s16 weekday();  // fn_0054a3f0
     Date add_days_to_date(s32);  // fn_0054c5b0
-    s32 get_fixture_list(s32, s32, s32, s32);  // fn_005abf10
+    s32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
     void check_fixture_day_conflicts(MatchFixture *, s32, s32, s32, s8, s32, s8);  // fn_005adba0
     void append_item(s32, s32);  // fn_0068d0d0
     s32 next_item();  // fn_0068d1b0
@@ -2802,7 +2802,7 @@ u32 FixMan::resolve_fixture_clash(MatchFixture *fixture, LinkedList *list)
 
 // fn_005ae6a0 exact
 struct T {
-    s32 get_fixture_list(s16, s16, s32, s8);  // fn_005abf10
+    s32 get_fixture_list(s16, s16, u8, s8);  // fn_005abf10
     s32 get_fixtures_on_date(Date *, s32, s8);  // fn_005ae6a0
 };
 
@@ -2815,7 +2815,7 @@ s32 T::get_fixtures_on_date(Date *date, s32 slot, s8 competition)
 // fn_005ae6d0 plays alone
 #include "game.h"
 struct T {
-    s32 get_fixture_list(s32, s32, s32, s32);  // fn_005abf10
+    s32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
 };
 
 u8 FixMan::has_fixture_on_date(s32 date, s32 club)
@@ -2882,7 +2882,7 @@ u8 FixMan::has_fixture_on_date(s32 date, s32 club)
 
 // fn_005ae870 plays
 struct T {
-    s32 get_fixture_list(s32, s32, s32, s32);  // fn_005abf10
+    s32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
     u32 is_stadium_booked(s32, s16, s16, u8);  // fn_005ae870
 };
 
@@ -2979,7 +2979,7 @@ struct T {
     void schedule_fixture(s32, s32);  // fn_005aa680
     void record_fixture_change(s32, s32, s32);  // fn_005aac70
     void remove_fixture(s32);  // fn_005abc30
-    s16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     s32 check_fixture_conflicts(s32, s32, s32);  // fn_005ad780
     void reschedule_clashing_fixtures(Block227 *);  // fn_005ae9d0
     s32 is_friendly_club_valid(s32);  // fn_005c6710

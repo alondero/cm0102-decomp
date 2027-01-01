@@ -350,7 +350,7 @@ u32 fn_007643d0(s32 widget)
 
 // fn_00765010 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -417,8 +417,8 @@ s32 draw_continent_menu(s32 parent_box, s32 command, Continent *selected)
 
 // fn_007651e0 exact
 struct T {
-    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32);  // fn_0055fba0
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s8 get_group_column_count();  // fn_0066a350
     void format_nation_group_label(s32, s32, s8);  // fn_0066a360
 };
@@ -501,7 +501,7 @@ Menubar *get_menubar(Person *input)
 
 // fn_007654d0 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
     s16 fn_00839590(s32);
@@ -575,7 +575,7 @@ s32 draw_manager_chat_screen()
 
 // fn_007657c0 plays
 struct T {
-    void send_control_state(s32, s32);  // fn_00801960
+    void send_control_state(s16, s16);  // fn_00801960
 };
 
 s32 run_manager_chat_click(s32 widget)

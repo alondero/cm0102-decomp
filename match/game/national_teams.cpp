@@ -748,8 +748,8 @@ void NationalTeams::update_national_teams(Date *today)
 #include "game.h"
 struct T {
     s32 fn_004a7f20(s32, s32);
-    s32 report_player_performances(s32, s32, s32, s32, s32, s32);  // fn_007706c0
-    void record_nation_game(s32, s32);  // fn_008ce920
+    s32 report_player_performances(s32, s32, s32, s32, s32, s8);  // fn_007706c0
+    void record_nation_game(s32, s16);  // fn_008ce920
 };
 
 u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match)
@@ -1194,15 +1194,15 @@ struct T {
     s32 get_current_injury(s32);  // fn_0062ed70
     void append_item(s32, s32);  // fn_0068d0d0
     s32 select_national_squad(Nation *, s8, s32, ScheduledMatch *, s32);  // fn_0076c120
-    void get_squad_limits(s32, s32, s32, s32);  // fn_0076d430
+    void get_squad_limits(s32, s8, s32, s32);  // fn_0076d430
     void release_overage_youths(s32);  // fn_0076d880
-    s32 can_change_squad(s32, s32, s32, s32, s32, s32);  // fn_0076db00
-    void add_club_call_up_news(s32, s32, s32, s32, s32, s32, s32);  // fn_0076e0b0
+    s32 can_change_squad(s32, s8, s32, s32, s32, s32);  // fn_0076db00
+    void add_club_call_up_news(s32, s32, s32, s32, s32, s32, s8);  // fn_0076e0b0
     s32 add_squad_request_news(s32, s32, s32);  // fn_0076f1a0
     s8 get_retirement_flags(s32);  // fn_007a7eb0
-    s32 get_selected_player(s32, s32, s32);  // fn_008968f0
+    s32 get_selected_player(s32, s8, s32);  // fn_008968f0
     void remove_player_from_tactics(s32, s32, s32, s32);  // fn_00896c60
-    s32 clear_selected_player(s32, s32, s32);  // fn_00896e90
+    s32 clear_selected_player(s32, s8, s32);  // fn_00896e90
 };
 
 #pragma optimize("p", on)
@@ -2214,7 +2214,7 @@ u32 __stdcall fn_0076da80(u32 self, u32 nation, u32 kind)
 // fn_0076db00 plays alone
 #include "game.h"
 struct T {
-    s16 collect_fixtures_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acee0
+    s16 collect_fixtures_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s8, s8, s8, s8);  // fn_005acee0
 };
 struct Words2 {
     u32 at[2];
@@ -4794,7 +4794,7 @@ s32 __stdcall fn_00775790(u32 input)
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054c8e0(s32);
-    s16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 void before() {}
 
@@ -5094,7 +5094,7 @@ struct Bits3_1 {
     u8 field : 1;
 };
 
-void NationalTeams::call_up_replacement(Nation *nation, s32 squad_type, s8 position_group, Person *leaver)
+void NationalTeams::call_up_replacement(Nation *nation, s8 squad_type, s8 position_group, Person *leaver)
 {
     Person *candidate;
     Person **slot;
@@ -6320,7 +6320,7 @@ struct T {
     void set_text(s32);  // fn_004ae660
     s32 add_replacement(s32, s32, s32);  // fn_004ae8a0
     u32 format_qualification_news_2(s32, s32, s32);  // fn_00777ca0
-    s32 get_value(s32);  // fn_00785830
+    s32 get_value(s8);  // fn_00785830
 };
 
 u32 T::format_qualification_news_2(s32 news, s32 full, s32 value)

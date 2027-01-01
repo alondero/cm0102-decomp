@@ -661,8 +661,8 @@ u32 open_board_request_page_fifa_confed(u32 argument)
 
 // fn_0058ad30 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void fn_006a9e20(s32, s32, s32);
 };
 #pragma pack(1)

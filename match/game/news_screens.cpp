@@ -54,8 +54,8 @@ u32 open_news_page(Person *manager, s32 news_index)
 
 // fn_007881e0 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_match_date(s32);  // fn_00789280
     s32 get_page_value(s32);  // fn_007ff010
 };

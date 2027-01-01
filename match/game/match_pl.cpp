@@ -1075,12 +1075,12 @@ struct T {
     s32 fn_006bce20(s32, s32, s32);  // can_player_be_targeted
     s16 get_outfield_slot_value(s32);  // fn_006c38c0
     s16 get_outfield_slot_value_2(s32);  // fn_006c38f0
-    double get_nearest_player_distance(s32, s32, s32, s32);  // fn_006c3950
+    double get_nearest_player_distance(s8, s8, s8, s8);  // fn_006c3950
     s32 find_interceptor(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006c87e0
     s8 is_shot_action(s32);  // fn_006cb650
     s8 fn_006cb910(s32);
     s8 fn_006cb930(s32, s32);
-    s32 put_ball_out_of_play(s32);  // fn_006cd490
+    s32 put_ball_out_of_play(s8);  // fn_006cd490
     s32 is_player_in_offside_position(s32);  // fn_006cd5f0
     void knock_ball_loose(s32, s32, s32, s32, s32, s32, s32);  // fn_006cd770
     void remove_player_from_pitch(s32, s32);  // fn_006cda20
@@ -1088,20 +1088,20 @@ struct T {
     s8 check_tackle_foul(s32, s32, s32, s32, s32, s32, s32);  // fn_006cfc60
     void judge_foul(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006cfcd0
     void check_for_injuries(s32, s32, s32, s32, s32);  // fn_006cfe10
-    s32 add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    s32 add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     s32 update_match_attributes(s32);  // fn_006eecb0
     s32 take_ball_possession();  // fn_006f0630
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
     s32 move_player_towards(s32, s8, s32, s8, s8);  // fn_006f09f0
     s32 turn_player_towards(s32, s32, s32, s32);  // fn_006f4920
     void drain_player_energy(float, s32);  // fn_006f56c0
-    s8 is_square_within_turn_range(s32, s32);  // fn_006fa140
+    s8 is_square_within_turn_range(s8, s8);  // fn_006fa140
     s32 attempt_catch_ball(s32);  // fn_0070d430
     s32 decide_defensive_move();  // fn_00714d40
     void discipline_after_incident();  // fn_00716c90
     void discipline_for_offence(s32);  // fn_00716e10
     s32 adjust_rating(s32);  // fn_007172d0
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
 };
 
 #pragma optimize("p", on)
@@ -4434,7 +4434,7 @@ s32 T::is_in_goalmouth(s8 side)
 
 // fn_006f5b80 exact
 struct T {
-    s32 move_player_towards(s8, s8, s32, s32, s32);  // fn_006f09f0
+    s32 move_player_towards(s8, s8, s32, s8, s8);  // fn_006f09f0
     s32 move_player_to_square(s8, s8);  // fn_006f46b0
     u32 move_up_one_row(s8);  // fn_006f5b80
 };
@@ -4464,12 +4464,12 @@ u32 T::move_up_one_row(s8 snap_to_offside_line)
 // fn_006f5c30 plays
 struct T {
     s8 fn_006cb930(s32, s32);
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
 };
 #pragma optimize("p", on)
 #pragma pack(1)
 
-u8 MatchPl::attempt_first_touch_action(s16 difficulty, s32 ball_height, float pressure, s8 is_header)
+u8 MatchPl::attempt_first_touch_action(s16 difficulty, s8 ball_height, float pressure, s8 is_header)
 {
     struct Frame {
         s32 value;
@@ -5088,7 +5088,7 @@ struct T {
     void record_pending_foul(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006bb9a0
     s8 is_path_ahead_clear(s32, s32);  // fn_006bd5b0
     s16 get_outfield_slot_value(s32);  // fn_006c38c0
-    s8 is_square_free_and_onside(s32, s32, s32);  // fn_006c41b0
+    s8 is_square_free_and_onside(s8, s8, s8);  // fn_006c41b0
     s32 find_interceptor(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006c87e0
     s8 fn_006cb650(s32);  // is_shot_action
     s8 is_player_in_offside_position(s32);  // fn_006cd5f0
@@ -5100,10 +5100,10 @@ struct T {
     void judge_foul(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006cfcd0
     void judge_handball(s32, s32, s32, s32, s32, s32);  // fn_006cfd10
     void check_for_injuries(s32, s32, s32, s32, s32);  // fn_006cfe10
-    s8 add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    s8 add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     s8 update_match_attributes(s32);  // fn_006eecb0
     void take_ball_possession();  // fn_006f0630
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
     void turn_player_towards(s32, s32, s32, s32);  // fn_006f4920
     void drain_player_energy(float, s32);  // fn_006f56c0
     s8 choose_ball_action(s32, u32, u32);  // fn_006f6c00
@@ -7015,8 +7015,8 @@ s8 T::choose_ball_action(s32 urgency, u32 target_column, u32 target_row)
 
 // fn_006f9f90 plays
 struct T {
-    s8 is_crossing_position(s32, s32, s32);  // fn_006cb9b0
-    s8 count_players_on_line(s32, s32, s32, s32);  // fn_006cbc00
+    s8 is_crossing_position(s32, s8, s8);  // fn_006cb9b0
+    s8 count_players_on_line(s8, s8, s8, s8);  // fn_006cbc00
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -7105,7 +7105,7 @@ float MatchPl::get_distance_to_opposing_goal()
 
 // fn_006fa250 plays
 struct T {
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     void decide_off_ball_move();  // fn_007103e0
 };
 #pragma optimize("p", on)
@@ -7181,8 +7181,8 @@ void MatchPl::play_delivery_to_square(s8 action, MatchPl *target, u8 pass_data, 
 
 // fn_006fa490 plays
 struct T {
-    void put_ball_out_of_play(s32);  // fn_006cd490
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void put_ball_out_of_play(s8);  // fn_006cd490
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -7685,13 +7685,13 @@ struct T {
     s16 get_outfield_slot_value_2(s32);  // fn_006c38f0
     s32 find_interceptor(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006c87e0
     s8 is_shot_action(s32);  // fn_006cb650
-    s16 get_direction_to_square(s32, s32, s32, s32);  // fn_006cb6c0
+    s16 get_direction_to_square(s8, s8, s8, s8);  // fn_006cb6c0
     s8 fn_006cb910(s32);
     s8 fn_006cb930(s32, s32);
     s8 fn_006cb960(s32, s32, s32);
-    double get_square_distance(s32, s32, s32, s32);  // fn_006cc4e0
-    s8 is_line_intercepted(s32, s32, s32, s32, s32, s32, s32);  // fn_006ccb60
-    void put_ball_out_of_play(s32);  // fn_006cd490
+    double get_square_distance(s8, s8, s8, s8);  // fn_006cc4e0
+    s8 is_line_intercepted(s8, s8, s8, s8, s8, s32, s32);  // fn_006ccb60
+    void put_ball_out_of_play(s8);  // fn_006cd490
     s8 is_player_in_offside_position(s32);  // fn_006cd5f0
     void knock_ball_loose(s32, s32, s32, s32, s32, s32, s32);  // fn_006cd770
     void remove_player_from_pitch(s32, s32);  // fn_006cda20
@@ -7699,10 +7699,10 @@ struct T {
     s8 check_tackle_foul(s32, s32, s32, s32, s32, s32, s32);  // fn_006cfc60
     void judge_foul(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006cfcd0
     void check_for_injuries(s32, s32, s32, s32, s32);  // fn_006cfe10
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     void update_match_attributes(s32);  // fn_006eecb0
     void take_ball_possession();  // fn_006f0630
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
     void turn_player_towards(s32, s32, s32, s32);  // fn_006f4920
     s8 fn_006f5b20(s32);  // is_in_goalmouth
     u8 pass_ball_to_square(s32, s32, s32, s32, s32, s32, s32);  // fn_006fad40
@@ -7710,23 +7710,23 @@ struct T {
     s8 get_ball_column();  // fn_00700320
     s8 get_ball_row();  // fn_00700330
     s8 get_ball_height();  // fn_00700340
-    void set_ball_height(s32);  // fn_00700350
-    void set_ball_column(s32);  // fn_00700360
-    void set_ball_row(s32);  // fn_00700370
+    void set_ball_height(u8);  // fn_00700350
+    void set_ball_column(u8);  // fn_00700360
+    void set_ball_row(u8);  // fn_00700370
     s8 get_ball_power();  // fn_00700380
-    void set_ball_power(s32);  // fn_00700390
-    void set_ball_direction(s32);  // fn_007003a0
-    void set_last_touch_team(s32);  // fn_007003b0
+    void set_ball_power(u8);  // fn_00700390
+    void set_ball_direction(u16);  // fn_007003a0
+    void set_last_touch_team(u8);  // fn_007003b0
     s8 get_restart_type();  // fn_00700400
     s32 get_event_log();  // fn_00700410
     void kick_toward_bottom_goal(float);  // fn_0070a910
     void kick_toward_top_goal(float);  // fn_0070c040
     s32 attempt_catch_ball(s32);  // fn_0070d430
-    void check_turn_to_square(s32, s32, s32, s32, s32, float, s32);  // fn_00713e90
+    void check_turn_to_square(s16, s32, s32, s8, s8, float, s32);  // fn_00713e90
     void discipline_after_incident();  // fn_00716c90
     void discipline_for_offence(s32);  // fn_00716e10
     s8 adjust_rating(s32);  // fn_007172d0
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
 };
 
 #pragma optimize("p", on)
@@ -13133,44 +13133,44 @@ struct T {
     s32 fn_006cb650(s32);  // is_shot_action
     s8 fn_006cb910(s32);
     s8 count_active_players(s32);  // fn_006cbbb0
-    s32 find_blocker_towards_goal(s32, s32, s32, s32, s32, s32);  // fn_006cc540
-    s32 put_ball_out_of_play(s32);  // fn_006cd490
+    s32 find_blocker_towards_goal(s8, s8, s32, s8, s32, s32);  // fn_006cc540
+    s32 put_ball_out_of_play(s8);  // fn_006cd490
     void knock_ball_loose(s32, s32, s32, s32, s32, s32, s32);  // fn_006cd770
     void remove_player_from_pitch(s32, s32);  // fn_006cda20
-    s32 get_goalkeeper(s32);  // fn_006ce110
-    void get_match_score(s32, s32, s32, s32, s32, s32, s32);  // fn_006ce310
+    s32 get_goalkeeper(s8);  // fn_006ce110
+    void get_match_score(s8, s32, s32, s32, s32, s32, s8);  // fn_006ce310
     s32 pick_set_piece_taker(s32, s32, s32);  // fn_006ceb90
-    void add_stat_to_team(s32, s32);  // fn_006cf710
+    void add_stat_to_team(s8, s16);  // fn_006cf710
     s8 check_tackle_foul(s32, s32, s32, s32, s32, s32, s32);  // fn_006cfc60
     void judge_foul(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006cfcd0
     s32 find_offside_player(s32, s32, s32, s32);  // fn_006cfd70
     void check_for_injuries(s32, s32, s32, s32, s32);  // fn_006cfe10
     s8 is_extra_time_allowed();  // fn_006d4250
-    s32 should_show_crowd_comment(s32, s32, s32);  // fn_006d4b70
+    s32 should_show_crowd_comment(s8, s16, s32);  // fn_006d4b70
     s8 is_team_not_winning(s32);  // fn_006d5950
     s8 count_players_marking(s32);  // fn_006d59b0
     s32 find_marker_of_player(s32);  // fn_006d5a10
     s32 find_unmarked_team_mate(s32);  // fn_006d5a70
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     void update_match_attributes(s32);  // fn_006eecb0
     s32 take_ball_possession();  // fn_006f0630
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
-    void move_player_to_square(s32, s32);  // fn_006f46b0
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
+    void move_player_to_square(s8, s8);  // fn_006f46b0
     void turn_player_towards(s32, s32, s32, s32);  // fn_006f4920
     s8 get_team_goals();  // fn_006f4a40
     s8 get_team_goals_2();  // fn_006f4a70
     s32 fn_006f5b20(s32);  // is_in_goalmouth
     s32 add_team_match_event(s32, s32, s32, s32, s32);  // fn_007002f0
-    s32 roll_shot_save(s32, s32, s32, s32, s32, s32);  // fn_00700420
+    s32 roll_shot_save(s32, s32, s8, s8, s32, s32);  // fn_00700420
     s16 roll_shot_power(s32, s32);  // fn_00700bd0
     s32 resolve_shot(s32, s32, s32, s32, s32, s32);  // fn_00702050
     s32 add_unowned_match_event(s32, s32, s32, s32);  // fn_0070a860
-    void set_player_confidence(s32);  // fn_0070a890
-    s8 is_loose_ball_action(s32);  // fn_0070a8c0
+    void set_player_confidence(s16);  // fn_0070a890
+    s8 is_loose_ball_action(s16);  // fn_0070a8c0
     s32 attempt_catch_ball(s32);  // fn_0070d430
     s8 is_in_attacking_end_2();  // fn_0070df70
     void decide_off_ball_move();  // fn_007103e0
-    u8 check_turn_to_square(s32, s32, s32, s32, s32, float, s32);  // fn_00713e90
+    u8 check_turn_to_square(s16, s32, s32, s8, s8, float, s32);  // fn_00713e90
     void discipline_after_incident();  // fn_00716c90
     s32 discipline_for_offence(s32);  // fn_00716e10
     s8 adjust_rating(s32);  // fn_007172d0
@@ -17224,10 +17224,10 @@ s8 MatchPl::is_loose_ball_action(s16 action)
 struct T {
     s8 get_foul_beneficiary();  // fn_006bba50
     s8 count_active_players(s32);  // fn_006cbbb0
-    void get_match_score(s32, s32, s32, s32, s32, s32, s32);  // fn_006ce310
+    void get_match_score(s8, s32, s32, s32, s32, s32, s8);  // fn_006ce310
     s8 is_extra_time_allowed();  // fn_006d4250
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
-    s32 roll_shot_save(s32, s32, s32, s32, s32, s32);  // fn_00700420
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
+    s32 roll_shot_save(s32, s32, s8, s8, s32, s32);  // fn_00700420
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
 #pragma optimize("p", on)
@@ -17911,10 +17911,10 @@ void MatchPl::kick_toward_bottom_goal(float accuracy)
 struct T {
     s8 get_foul_beneficiary();  // fn_006bba50
     s8 count_active_players(s32);  // fn_006cbbb0
-    void get_match_score(s32, s32, s32, s32, s32, s32, s32);  // fn_006ce310
+    void get_match_score(s8, s32, s32, s32, s32, s32, s8);  // fn_006ce310
     s8 is_extra_time_allowed();  // fn_006d4250
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
-    s32 roll_shot_save(s32, s32, s32, s32, s32, s32);  // fn_00700420
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
+    s32 roll_shot_save(s32, s32, s8, s8, s32, s32);  // fn_00700420
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
 #include "never_set.h"
@@ -18484,7 +18484,7 @@ void MatchPl::kick_toward_top_goal(float accuracy)
 
 // fn_0070d430 plays
 struct T {
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     u32 attempt_catch_ball(s16);  // fn_0070d430
 };
 #pragma optimize("p", on)
@@ -18860,7 +18860,7 @@ u8 MatchPl::is_in_own_half()
 
 // fn_0070dfd0 plays
 struct T {
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
 };
 #pragma optimize("p", on)
 #pragma pack(1)
@@ -19269,8 +19269,8 @@ u8 MatchPl::attempt_aerial_challenge(s16 difficulty, float pressure, s8 assist_t
 
 // fn_0070ec80 plays
 struct T {
-    s8 count_players_near_point(s32, s32, s32, s32);  // fn_006c3a00
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    s8 count_players_near_point(s8, s8, s8, s8);  // fn_006c3a00
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
 };
 #pragma optimize("p", on)
 #pragma pack(1)
@@ -20341,33 +20341,33 @@ struct T {
     void get_formation_position(s32, s32, s32, s32);  // fn_006c2be0
     s16 get_outfield_slot_value(s32);  // fn_006c38c0
     s16 get_outfield_slot_value_2(s32);  // fn_006c38f0
-    double get_nearest_player_distance(s32, s32, s32, s32);  // fn_006c3950
-    s8 count_players_near_point(s32, s32, s32, s32);  // fn_006c3a00
-    s8 get_offside_margin_of_row(s32, s32);  // fn_006c4180
-    s32 choose_cross_or_pass_option(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006c6a30
-    s8 count_players_beyond_row(s32, s32, s32);  // fn_006cb700
+    double get_nearest_player_distance(s8, s8, s8, s8);  // fn_006c3950
+    s8 count_players_near_point(s8, s8, s8, s8);  // fn_006c3a00
+    s8 get_offside_margin_of_row(s8, s8);  // fn_006c4180
+    s32 choose_cross_or_pass_option(s8, s8, s32, s32, s32, s32, s32, s8);  // fn_006c6a30
+    s8 count_players_beyond_row(s8, s8, s8);  // fn_006cb700
     s8 get_clear_run_on_goal(s32);  // fn_006cb780
     s8 fn_006cb910(s32);
     s8 fn_006cb930(s32, s32);
-    s8 is_crossing_position(s32, s32, s32);  // fn_006cb9b0
-    s8 find_receiver_on_line(s32, s32, s32, s32);  // fn_006cc070
-    s32 get_goalkeeper(s32);  // fn_006ce110
-    s8 get_match_score(s32, s32, s32, s32, s32, s32, s32);  // fn_006ce310
-    s8 should_team_defend_lead(s32);  // fn_006d42a0
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
-    void move_player_towards(s32, s32, s32, s32, s32);  // fn_006f09f0
+    s8 is_crossing_position(s32, s8, s8);  // fn_006cb9b0
+    s8 find_receiver_on_line(s32, s32, s8, s8);  // fn_006cc070
+    s32 get_goalkeeper(s8);  // fn_006ce110
+    s8 get_match_score(s8, s32, s32, s32, s32, s32, s8);  // fn_006ce310
+    s8 should_team_defend_lead(s8);  // fn_006d42a0
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
+    void move_player_towards(s32, s8, s32, s8, s8);  // fn_006f09f0
     void turn_player_towards(s32, s32, s32, s32);  // fn_006f4920
     s8 fn_006f9f90(s32, s32, s32, float, float, s32);  // is_square_in_view
-    void play_delivery_to_square(s32, s32, s32, s32, s32);  // fn_006fa250
-    void cross_or_clear_ball(s32, s32);  // fn_006fa490
+    void play_delivery_to_square(s8, s32, u8, s32, s32);  // fn_006fa250
+    void cross_or_clear_ball(s8, s8);  // fn_006fa490
     s16 roll_shot_power(s32, s32);  // fn_00700bd0
     void resolve_shot(s32, s32, s32, s32, s32, s32);  // fn_00702050
-    void dribble_ball(s32);  // fn_0070ec80
+    void dribble_ball(s8);  // fn_0070ec80
     u8 perform_ball_action(s32);  // fn_007109f0
     s8 is_square_in_shot_path(s32, s32);  // fn_00713d90
-    s8 check_turn_to_square(s32, s32, s32, s32, s32, float, s32);  // fn_00713e90
-    s8 get_preferred_column(s32);  // fn_00715f50
+    s8 check_turn_to_square(s16, s32, s32, s8, s8, float, s32);  // fn_00713e90
+    s8 get_preferred_column(s8);  // fn_00715f50
 };
 
 #pragma optimize("p", on)
@@ -22355,8 +22355,8 @@ u8 T::perform_ball_action(s32 chosen_action)
 
 // fn_00713d90 plays
 struct T {
-    s16 get_direction_to_square(s32, s32, s32, s32);  // fn_006cb6c0
-    double get_square_distance(s32, s32, s32, s32);  // fn_006cc4e0
+    s16 get_direction_to_square(s8, s8, s8, s8);  // fn_006cb6c0
+    double get_square_distance(s8, s8, s8, s8);  // fn_006cc4e0
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -22386,7 +22386,7 @@ u8 MatchPl::is_square_in_shot_path(s32 column, s32 row)
 
 // fn_00713e90 plays
 struct T {
-    s16 get_direction_to_square(s32, s32, s32, s32);  // fn_006cb6c0
+    s16 get_direction_to_square(s8, s8, s8, s8);  // fn_006cb6c0
 };
 #pragma optimize("p", on)
 
@@ -22445,10 +22445,10 @@ u8 MatchPl::check_turn_to_square(s16 action, s32 column, s32 row, s8 aim_column,
 struct T {
     s64 fn_005b5270(s32);
     s8 fn_006bce80(s32, s32, s32, s32);
-    s8 get_offside_margin_of_row(s32, s32);  // fn_006c4180
-    s8 count_players_beyond_row(s32, s32, s32);  // fn_006cb700
+    s8 get_offside_margin_of_row(s8, s8);  // fn_006c4180
+    s8 count_players_beyond_row(s8, s8, s8);  // fn_006cb700
     s8 fn_006cb930(s32, s32);
-    void move_player_towards(s32, s32, s32, s32, s32);  // fn_006f09f0
+    void move_player_towards(s32, s8, s32, s8, s8);  // fn_006f09f0
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -23088,27 +23088,27 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     s64 fn_005b5270(s32);
-    s8 get_man_status(s32);  // fn_005b57c0
+    s8 get_man_status(s8);  // fn_005b57c0
     void get_set_piece_position(s32, s32, s32);  // fn_006c2a40
     void get_formation_position(s32, s32, s32, s32);  // fn_006c2be0
     s32 get_outfield_slot_value(s32);  // fn_006c38c0
-    double get_nearest_player_distance(s32, s32, s32, s32);  // fn_006c3950
+    double get_nearest_player_distance(s8, s8, s8, s8);  // fn_006c3950
     s8 fn_006c4130(s32);  // get_offside_margin
-    s8 get_offside_margin_of_row(s32, s32);  // fn_006c4180
+    s8 get_offside_margin_of_row(s8, s8);  // fn_006c4180
     s8 fn_006cb930(s32, s32);
     s8 fn_006cb960(s32, s32, s32);
-    double get_square_distance(s32, s32, s32, s32);  // fn_006cc4e0
+    double get_square_distance(s8, s8, s8, s8);  // fn_006cc4e0
     s8 is_player_in_offside_position(s32);  // fn_006cd5f0
-    s32 get_goalkeeper(s32);  // fn_006ce110
+    s32 get_goalkeeper(s8);  // fn_006ce110
     s8 is_set_piece_keeper(s32);  // fn_006cfda0
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     void take_ball_possession();  // fn_006f0630
-    void move_player_towards(s32, s32, s32, s32, s32);  // fn_006f09f0
-    void move_player_to_square(s32, s32);  // fn_006f46b0
+    void move_player_towards(s32, s8, s32, s8, s8);  // fn_006f09f0
+    void move_player_to_square(s8, s8);  // fn_006f46b0
     void turn_player_towards(s32, s32, s32, s32);  // fn_006f4920
     void move_up_one_row(s32);  // fn_006f5b80
     void decide_defensive_move();  // fn_00714d40
-    s8 get_preferred_column(s32);  // fn_00715f50
+    s8 get_preferred_column(s8);  // fn_00715f50
 };
 #pragma pack(1)
 

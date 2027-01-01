@@ -6,6 +6,9 @@
 `proven`: only the registers are others; or both texts give the same code without the optimizer, which writes down each statement as it stands;
 or tidy/moved.py finds the same words on every path. (tidy/paths.py, which knows that two spellings are the same, finds differences but proves
 nothing any more: each of three reviews got something past it.)
+`declared`: nothing but declarations of called functions is different, and in them nothing but a parameter that got narrower, down to the width
+that the function itself takes. It never looks at the address of the parameter and hands it to nobody who takes more, so what else was handed
+over made no difference.
 `played`: every branch that the rewrite touches ran in a game that matched (branches.py), those of the text before it too, since a way that was
 taken out has none in the new one. `read`: the others of them were read, in match/plays/read.tsv. `open`: neither; the branches are named (`was3`
 is one of the earlier text), with the scenarios that ran the most of the earlier text. `plays` in seen.tsv is not enough: a function plays when a
@@ -15,6 +18,7 @@ from __future__ import annotations
 
 import contextlib
 import difflib
+import functools
 import re
 import sys
 import tempfile
@@ -227,6 +231,116 @@ def answer(work: tuple) -> tuple[str, set[int]]:
     return judge(*work)
 
 
+PROTOTYPE = re.compile(r'^( *(?!return\b|else\b|delete\b|new\b|throw\b|goto\b|case\b|virtual\b)(?:extern "C" )?\w[\w *]*?[ *])(\w+)\(([\w *,]*)\);( *// (?:number |guard )?fn_([0-9a-f]{8}))?$')
+TITLE = re.compile(r"^(?!extern\b)\w[\w *]*?[ *](?:\w+::)?\w+\(([\w *,]*)\)$")
+WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4}
+
+
+def kinds_of(params: str) -> list[str]:
+    """`s32 left, char *text` -> s32, char*; a prototype may leave the names out"""
+    out = []
+    for param in params.split(",") if params.strip() not in ("", "void") else []:
+        m = re.fullmatch(r"\s*((?:const )?\w+)\s*(\**)\s*(\w*)\s*", param)
+        out.append(m[1] + m[2] if m else param)
+    return out
+
+
+def title_of(text: str) -> tuple[str, str] | None:
+    """The parameters of the function that a stored source defines, its last one, and the body; None where its title is not a plain one"""
+    head, brace, body = text.rpartition("\n{\n")
+    m = TITLE.match(head.rpartition("\n")[2]) if brace else None
+    return (m[1], body) if m else None
+
+
+def arguments(text: str, begin: int) -> list[str]:
+    """What stands between the commas behind a `(` whose inside starts at `begin`"""
+    out, depth, at = [], 0, begin
+    for i in range(begin, len(text)):
+        c = text[i]
+        if c in ",)" and not depth:
+            out.append(text[at:i].strip())
+            at = i + 1
+            if c == ")":
+                break
+        depth += (c in "([") - (c in ")]")
+    return out
+
+
+def taken(text: str, wide=frozenset()) -> list[str] | None:
+    """The types of the parameters that a stored source defines its function with. `s8 and more`: it takes the address of the parameter, or hands it
+    on where a declaration is narrower than the function (`wide`, by `loose`): the compiler then pushes all four bytes as they came."""
+    if not (title := title_of(text)):
+        return None
+    params, body = title
+    out = []
+    for param, kind in zip(params.split(","), kinds_of(params)):
+        name = re.search(r"(\w*)\s*$", param)[1]
+        if WIDTH.get(kind, 4) < 4 and name:
+            own = "|".join(k for k in WIDTH if WIDTH[k] <= WIDTH[kind])
+            looked_at = re.search(rf"(?<!&)&{name}\b", re.sub(rf"\*\((?:{own}) \*\)&{name}\b", "", body))
+            handed_on = any(len(given := arguments(body, m.end())) > i and re.fullmatch(rf"(?:\(\w+\))*\(?{name}\)?", given[i])
+                            for callee, i in wide if callee + "(" in body for m in re.finditer(rf"\b{callee}\(", body))
+            kind += " and more" * bool(looked_at or handed_on)
+        out.append(kind)
+    return out
+
+
+def loose(texts, takes) -> set[tuple[str, int]]:
+    """(name, place) of each parameter that some declaration gives narrower than the function is defined with, or whose definition is not known"""
+    out = set()
+    for m in (m for text in texts for m in map(PROTOTYPE.match, text.split("\n")) if m):
+        address = m[5] or (m[2][3:] if re.fullmatch(r"fn_[0-9a-f]{8}", m[2]) else "")
+        real = takes(address) if address else None
+        out |= {(m[2], i) for i, k in enumerate(kinds_of(m[3])) if WIDTH.get(k, 4) < 4 and (real is None or i >= len(real) or WIDTH.get(real[i], 4) > WIDTH[k])}
+    return out
+
+
+def only_narrower(old: str, new: str, takes) -> bool | None:
+    """Are all lines of two texts the same but for prototypes whose parameters got as narrow as the function takes them? None: no line is another."""
+    a, b = old.split("\n"), new.split("\n")
+    if len(a) != len(b):
+        return False
+    found = None
+    top = new[:new.rfind("\n{\n")].count("\n") if "\n{\n" in new else len(b)                 # the line of the title; from there on it is code
+    if a[top:] != b[top:]:
+        return False
+    for x, y in ((x, y) for x, y in zip(a, b) if x != y):
+        m, n = PROTOTYPE.match(x), PROTOTYPE.match(y)
+        if not m or not n or (m[1], m[2], m[4]) != (n[1], n[2], n[4]):
+            return False
+        address = m[5] or (m[2][3:] if re.fullmatch(r"fn_[0-9a-f]{8}", m[2]) else "")
+        had, has, real = kinds_of(m[3]), kinds_of(n[3]), takes(address) if address else None
+        if real is None or not len(had) == len(has) == len(real) or any(
+                h != k and not (h in WIDTH and k in WIDTH and WIDTH[k] < WIDTH[h] and WIDTH.get(r, 4) == WIDTH[k]) for h, k, r in zip(had, has, real)):
+            return False
+        found = True
+    return found
+
+
+def other_prototypes(old: str, new: str, takes) -> dict[str, bool] | None:
+    """Two texts of a header: name -> has it only parameters as narrow as the function takes them, for each prototype that is another. None: not
+    only prototypes are others."""
+    a, b = old.split("\n"), new.split("\n")
+    if len(a) != len(b):
+        return None
+    out: dict[str, bool] = {}
+    for x, y in ((x, y) for x, y in zip(a, b) if x != y):
+        m, n = PROTOTYPE.match(x), PROTOTYPE.match(y)
+        if not m or not n or m[2] != n[2]:
+            return None
+        out[m[2]] = out.get(m[2], True) and bool(only_narrower(x, y, takes))
+    return out
+
+
+def declared(old: str, new: str, headers: dict[str, bool] | None, takes) -> bool:
+    """`headers`: what `other_prototypes` says about those that the two texts were written with; what a source does not name is nothing to it"""
+    own = only_narrower(old, new, takes)
+    if own is False or headers is None:
+        return False
+    named = [fine for name, fine in headers.items() if re.search(rf"\b{name}\b", new)]
+    return all(named) and bool(own or named)
+
+
 def readers() -> dict[str, set[int]]:
     """key of a source -> its branches that somebody has read, those of the text before it by -1 less their number"""
     out: dict[str, set[int]] = {}
@@ -295,6 +409,15 @@ def main() -> None:
         with play.headers_of(before):
             keys = {va: play.Verdicts.key(va, old) for va, (old, _) in pairs.items()}
         today, literal = play.answers(), literal_too(kept, pairs)
+        stored = match.load(play.PLAYS) | match.load(match.SRC)
+
+        names = [p.name for p in match.HERE.glob("*.h")]
+        plain = functools.cache(lambda address: taken(stored.get(int(address, 16), "")))
+        wide = loose([*stored.values(), *map(match.header, names)], plain)
+        takes = functools.cache(lambda address: taken(stored.get(int(address, 16), ""), wide))
+        says = [other_prototypes((before / n).read_text(encoding="utf-8"), match.header(n), takes) if (before / n).exists() else None for n in names]
+        headers = None if None in says or {p.name for p in before.glob('*.h')} - set(names) else {name: all(s.get(name, True) for s in says) for s in says for name in s}
+        narrower = {va for va, (old, new) in pairs.items() if old and declared(old, new, headers, takes)}
         for va, (old, new) in sorted(pairs.items()):
             ran = branches.ran(rows, play.Verdicts.key(va, new), new, today) | {-1 - n for n in branches.ran(rows, keys[va], old, today)}
             work[va] = old, new, ran, read.get(play.Verdicts.key(va, new), set()), va in kept, va in literal
@@ -305,6 +428,7 @@ def main() -> None:
         words["open"] += 1
         print(f"fn_{va:08x} open: {why}")
     for (va, (old, new)), (word, left) in zip(sorted(pairs.items()), answers):
+        word = "declared" if va in narrower and word != "proven" else word
         words[word] += 1
         if word != "open":
             continue

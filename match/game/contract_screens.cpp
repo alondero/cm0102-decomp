@@ -3,7 +3,7 @@
 
 // fn_004dcb30 exact
 struct T {
-    void add_button(u16, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
+    void add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 
 void build_transfer_request_page()
@@ -117,8 +117,8 @@ s32 handle_transfer_request_button(s32 button_row)
 // fn_004dd0f0 plays
 struct T {
     s32 fn_004a7f20(s32, s32);
-    s32 is_suited_to_job(s32, s32);  // fn_004cb990
-    s32 is_status_allowed_at_age(s32, s32);  // fn_0084b4d0
+    s32 is_suited_to_job(s8, s32);  // fn_004cb990
+    s32 is_status_allowed_at_age(s32, s8);  // fn_0084b4d0
 };
 struct Bits0_6 {
     u8 field : 6;
@@ -341,18 +341,18 @@ void draw_menubar(s32, s32);  // fn_0075db00
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
-    s32 is_suited_to_job(s32, s32);  // fn_004cb990
+    s32 is_suited_to_job(s8, s32);  // fn_004cb990
     void format_long_day_month(s32, s32, s32);  // fn_0054bef0
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_page_value(s32);  // fn_007ff010
-    void draw_title_bar(s32, s32, s32);  // fn_00803f30
+    void draw_title_bar(s16, s16, s32);  // fn_00803f30
     void draw_heading(s32, s32);  // fn_00803f80
-    s16 add_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008040a0
-    s16 add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
-    s32 get_position_club_value(s32, s32, s32);  // fn_0084b1f0
+    s16 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    s16 add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
+    s32 get_position_club_value(s32, s32, s8);  // fn_0084b1f0
     void fn_0084b330(s32, s32, s32);  // format_squad_status
-    s32 is_status_allowed_at_age(s32, s32);  // fn_0084b4d0
+    s32 is_status_allowed_at_age(s32, s8);  // fn_0084b4d0
     s32 get_total_value(s32, s32, s32, s32);  // fn_008e7a70
 };
 #pragma pack(1)
@@ -858,9 +858,9 @@ void fn_004de5d0(s32 agent_offer, Person *person, s32 role, s32 kind, OwnMoney o
 
 // fn_004deac0 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     Date fn_0054c8e0(s32);
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 struct Bits0_4 {
@@ -1391,7 +1391,7 @@ void build_offer_page()
 
 // fn_004e0180 exact
 struct T {
-    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 
 u32 ContractScreens::draw_offer_text_box(s32 area, char *text)
@@ -1562,8 +1562,8 @@ void release_offer_page()
 // fn_004e06e0 plays
 struct T {
     s32 step_amount_up(s32);  // fn_0043f4e0
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_page_value(s32);  // fn_007ff010
 };
 struct Bits0_6 {
@@ -2765,8 +2765,8 @@ u32 handle_contract_edit_button(s16 button_row)
 
 // fn_004e30f0 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_wage_limit_for_person(s32, s32);  // fn_005968d0
 };
 #pragma pack(1)
@@ -2968,9 +2968,9 @@ struct T {
     s32 get_page_value(s32);  // fn_007ff010
     void send_control_number(s32, s32);  // fn_00800580
     void send_control_long(s32, s32);  // fn_00801350
-    void send_control_text(s32, s32);  // fn_00801c70
+    void send_control_text(u16, s32);  // fn_00801c70
     void send_control_dword(s32, s32);  // fn_00801fc0
-    void send_control_value(s32, s32);  // fn_008022d0
+    void send_control_value(s16, s32);  // fn_008022d0
     void send_refresh_packet(s32, s32);  // fn_00802d00
     void set_bonus(s32, s32);  // fn_0085f7d0
     void clear_bonus(s32);  // fn_0085f7f0
@@ -3216,11 +3216,11 @@ struct T {
     s32 get_page_value(s32);  // fn_007ff010
     void send_control_number(s32, s32);  // fn_00800580
     void send_control_long(s32, s32);  // fn_00801350
-    void send_control_text(s32, s32);  // fn_00801c70
+    void send_control_text(u16, s32);  // fn_00801c70
     void send_control_dword(s32, s32);  // fn_00801fc0
-    void send_control_value(s32, s32);  // fn_008022d0
+    void send_control_value(s16, s32);  // fn_008022d0
     void send_refresh_packet(s32, s32);  // fn_00802d00
-    void set_release_clause(s32);  // fn_0085f7a0
+    void set_release_clause(s8);  // fn_0085f7a0
     void clear_release_clause(s32);  // fn_0085f7e0
 };
 
@@ -3390,8 +3390,8 @@ void open_contract_offer_page(Block50 *offer_ref, s8 offer_slot, s8 kind, s32 am
 
 // fn_004e4820 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s32, s32);  // fn_0055fba0
-    void add_button(u16, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 struct Bits0_6 {
     u8 field : 6;
@@ -3712,8 +3712,8 @@ u32 open_terminate_contract_page(Person *argument)
 
 // fn_004e5420 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s32, s32);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -5093,7 +5093,7 @@ void draw_credits_translation()
 
 // fn_004eda90 exact
 struct T {
-    void draw_page_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, s32, u16, s32, s32, s32, s32, u16);  // fn_0045cb60
+    void draw_page_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, s16, u16, s32, s32, s32, s32, u16);  // fn_0045cb60
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, u16);  // fn_0055f990
 };
 

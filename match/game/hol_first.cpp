@@ -616,7 +616,7 @@ void League::create_period_group(s8 period)
 
 // fn_005f6d20 plays
 struct T {
-    void send_period_winner_news(s32, s32);  // fn_005f7330
+    void send_period_winner_news(s32, s8);  // fn_005f7330
 };
 SLOT(26, V68_0, void, (s32, s8, s32, s32, s32));
 

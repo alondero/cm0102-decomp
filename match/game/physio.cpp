@@ -195,8 +195,8 @@ void open_physio_request_page(u32 *first, u32 *second)
 
 // fn_007a2ab0 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 #pragma pack(1)
 namespace here {
@@ -656,7 +656,7 @@ s8 get_injury_code(char *name)
 
 // fn_007a3a10 plays
 struct T {
-    void fn_0062d250(s32, s32, s32, s32, s32, s32, s32, s32);
+    void fn_0062d250(s8, s32, s32, s32, s32, s32, s8, s32);
 };
 struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
 struct Held8x10t1a { u8 gap[0x8]; Date date; Date date_10; u8 rest[0x2]; Held8x10t1a() {} ~Held8x10t1a() {} };

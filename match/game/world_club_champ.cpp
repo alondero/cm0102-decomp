@@ -677,7 +677,7 @@ extern "C" u32 allocate(u32);  // fn_00944e46
 struct T {
     u8 get_host_nations(u32, u16, u32, u32, u32);  // fn_005fa730
     u32 collect_entrants_world_club_champ();  // fn_0092a8b0
-    u32 pick_continent_club(u32, u32, u32, u32, u32);  // fn_0092ae60
+    u32 pick_continent_club(u32, u32, u32, s16, u32);  // fn_0092ae60
 };
 
 u32 T::collect_entrants_world_club_champ()

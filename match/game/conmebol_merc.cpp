@@ -824,7 +824,7 @@ void ConmebolMerc::rank_entrants()
 
 // fn_004c5c90 plays
 struct T {
-    s32 set_date(s32, s32, s32, s32);  // fn_00549f70
+    s32 set_date(s16, s8, u16, s32);  // fn_00549f70
 };
 struct Words2 {
     u32 at[2];

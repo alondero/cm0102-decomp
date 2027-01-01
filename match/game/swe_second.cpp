@@ -560,7 +560,7 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 #pragma pack(1)
 
-void League::build_swe_second_group(s32 group)
+void League::build_swe_second_group(s8 group)
 {
     struct Frame {
         u8 unused_0[4];

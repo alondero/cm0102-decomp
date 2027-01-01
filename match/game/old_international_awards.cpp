@@ -15,7 +15,7 @@ struct D8 { s16 day, year; s32 leap; };
 struct P4 { s32 f[32]; };
 struct T {
     s32 pad0; P4 *p;
-    s32 set_date(s32, s32, s16, s32);  // fn_00549f70
+    s32 set_date(s16, s8, s16, s32);  // fn_00549f70
     s32 update_month_ratings(s32);  // fn_00768310
     void award_top_three_scorers(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_007683c0
     void award_top_three_managers(s32, s32, s32);  // fn_00768940

@@ -178,7 +178,7 @@ void ClubRecords::destroy_2()
 // fn_00444930 plays
 struct T {
     Date fn_0054cc30(s32, s32);
-    s32 get_area_stats(s32, s32);  // fn_007c3920
+    s32 get_area_stats(s32, s8);  // fn_007c3920
     s32 fn_007e6f20(s32);
     u32 update_match_records(MatchFixture *, s32);  // fn_00444930
 };
@@ -1541,10 +1541,10 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct T {
     u32 update_league_position_records(s32, s32);  // fn_00447430
-    s32 is_record_tracked(s32, s32, s32);  // fn_00449590
+    s32 is_record_tracked(s8, s32, s8);  // fn_00449590
     s32 get_all_time_record(s32, s32);  // fn_00452710
     s32 get_season_record(s32, s32);  // fn_004528d0
-    void queue_record_news(s32, s32);  // fn_00452cb0
+    void queue_record_news(s32, u8);  // fn_00452cb0
     s32 get_stage(s32);  // fn_0048d200
     void clear_table(s32);  // fn_006827d0
 };
@@ -3610,7 +3610,7 @@ struct T {
     void fn_00450c10();
     void fn_00450c70();
     void fn_00450cd0();
-    s32 init_year_day(s32, s32);  // fn_00549ef0
+    s32 init_year_day(s16, s16);  // fn_00549ef0
     void do_nothing();  // fn_005a53c0
 };
 #pragma optimize("p", on)

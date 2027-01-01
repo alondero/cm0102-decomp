@@ -4,7 +4,7 @@
 // fn_006d6f70 plays
 struct T {
     s32 build_pitch_snapshot(s32);  // fn_006d1770
-    s16 pick_event_variant(s32, s32, s32);  // fn_006d5d80
+    s16 pick_event_variant(s32, s32, s8);  // fn_006d5d80
     s32 combine_with_previous_event(s32, s32);  // fn_006d60b0
     s32 add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
 };
@@ -596,9 +596,9 @@ CommentaryLine *MatchEvents::get_next_commentary_line(s32 out_text)
 
 // fn_006d7b00 plays
 struct T {
-    void send_control_word(s32, s32);  // fn_00801040
-    void send_control_byte(s32, s32);  // fn_00801660
-    void send_control_state(s32, s32);  // fn_00801960
+    void send_control_word(s16, s16);  // fn_00801040
+    void send_control_byte(s16, s8);  // fn_00801660
+    void send_control_state(s16, s16);  // fn_00801960
 };
 #pragma pack(1)
 namespace here {

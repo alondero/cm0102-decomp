@@ -1914,11 +1914,11 @@ u8 MatchOfficial::judge_offside(MatchPl *player, s16 action, s32 out_decision, s
 
 // fn_006e9630 exact
 struct T {
-    s8 is_in_goalmouth(s32);  // fn_006f5b20
+    s8 is_in_goalmouth(u8);  // fn_006f5b20
     s32 get_team_index();  // fn_00714d30
 };
 
-void MatchOfficial::judge_tackle_foul(MatchPl *tackler, s32 decision, s8 reason, s8 severity, s8 is_penalised, s32 out_delay)
+void MatchOfficial::judge_tackle_foul(MatchPl *tackler, s32 decision, u32 reason, s8 severity, s8 is_penalised, s32 out_delay)
 {
     MatchEng *match_eng;
     *(s32 *)out_delay = 0x3fc00000;
@@ -1991,7 +1991,7 @@ void MatchOfficial::judge_tackle_foul(MatchPl *tackler, s32 decision, s8 reason,
 
 // fn_006e9820 plays
 struct T {
-    s8 is_in_goalmouth(s32);  // fn_006f5b20
+    s8 is_in_goalmouth(u8);  // fn_006f5b20
     s16 get_player_flags();  // fn_00717410
 };
 extern "C" double pow(double, double);
@@ -2548,7 +2548,7 @@ u8 MatchOfficial::judge_foul_attempt(MatchPl *fouled, MatchPl *fouler, s8 action
 
 // fn_006ea4e0 plays
 struct T {
-    s8 is_in_goalmouth(s32);  // fn_006f5b20
+    s8 is_in_goalmouth(u8);  // fn_006f5b20
 };
 #pragma optimize("p", on)
 
@@ -2663,10 +2663,10 @@ extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" double pow(double, double);
 struct T {
     s8 check_offside_outcome();  // fn_006bab90
-    s8 count_players_beyond_row(s32, s32, s32);  // fn_006cb700
+    s8 count_players_beyond_row(s8, s8, s8);  // fn_006cb700
     u32 find_offside_receiver(s8, s8, s8, s32);  // fn_006ea760
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
-    s8 is_in_goalmouth(s32);  // fn_006f5b20
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
+    s8 is_in_goalmouth(u8);  // fn_006f5b20
 };
 
 #pragma optimize("p", on)
@@ -3663,8 +3663,8 @@ u32 MatchOfficial::get_leadership_score()
 
 // fn_006ec010 plays
 struct T {
-    s8 get_team_formation_flag(s32);  // fn_006d5af0
-    s8 get_team_formation_flag_2(s32);  // fn_006d5b20
+    s8 get_team_formation_flag(s8);  // fn_006d5af0
+    s8 get_team_formation_flag_2(s8);  // fn_006d5b20
     s8 get_leadership_score();  // fn_006ebd70
 };
 extern "C" s32 abs(s32);

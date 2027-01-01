@@ -353,7 +353,7 @@ struct T {
     s32 find_club_record(s32);  // fn_004a4850
     s8 get_player_happiness_level(s32, s32);  // fn_004ca470
     s32 find_offer(s32, s32);  // fn_004cc9e0
-    s32 offer_new_contract(s32, s32, s32, s32, double, s32);  // fn_004cda70
+    s32 offer_new_contract(s32, s32, s32, s32, double, u8);  // fn_004cda70
     s32 find_contract(s32);  // fn_004cf5a0
     s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
     s32 find_second_contract(s32);  // fn_004cf6d0
@@ -375,7 +375,7 @@ struct T {
     double fn_005d5a60(s32);  // get_average_rating
     s32 get_shortlist_manager();  // fn_005d5ab0
     s32 get_person_training_record(s32);  // fn_005d5ac0
-    void add_player_fatigue(s32, s32, s32);  // fn_0062bd10
+    void add_player_fatigue(s32, s16, s16);  // fn_0062bd10
     void recover_from_jadedness(s32);  // fn_0062c2f0
     s16 get_jadedness(s32);  // fn_0062c3d0
     s8 get_injury_state(s32);  // fn_0062c400
@@ -383,7 +383,7 @@ struct T {
     s32 get_current_injury(s32);  // fn_0062ed70
     void report_player_grievance(s32, s32, s32, s32, s32);  // fn_0072c1f0
     s8 has_media_entry(s32);  // fn_00735840
-    void add_player_praise_news(s32, s32, s32, s32);  // fn_00744240
+    void add_player_praise_news(s32, s32, s8, s32);  // fn_00744240
     void add_player_plea_news(s32, s32);  // fn_0075a640
     s32 fn_0076d940(s32);
     s32 get_nation_competition(s32);  // fn_007751e0
@@ -392,10 +392,10 @@ struct T {
     s8 get_retirement_flags(s32);  // fn_007a7eb0
     s8 get_recent_form_rating(s32);  // fn_007c1950
     double get_last_rating(s32);  // fn_007c1a60
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
     s16 count_club_appearances(s32, s32);  // fn_007c3a40
-    void add_language_record(s32, s32, s32, s32);  // fn_007c6a30
-    void improve_language(s32, s32, s32, s32);  // fn_007c6ca0
+    void add_language_record(s32, s8, s8, s32);  // fn_007c6a30
+    void improve_language(s32, s8, s8, s32);  // fn_007c6ca0
     void alert_clubs_to_player(s32, s32);  // fn_00842c00
     s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
     s8 rate_contract_happiness(s32);  // fn_00866620

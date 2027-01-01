@@ -450,7 +450,7 @@ s16 League::get_group_size_wc_europe_league(s8 group)
 
 // fn_00918ec0 plays
 struct T {
-    s16 get_group_size_wc_europe_league(s32);  // fn_00918dd0
+    s16 get_group_size_wc_europe_league(s8);  // fn_00918dd0
 };
 
 void League::draw_groups_wc_europe_league()
@@ -1926,7 +1926,7 @@ s8 WcEuropeLeague::get_change_for_history(Club *club)
 
 // fn_0091b760 exact
 struct T {
-    s32 add_historic_result_wc_europe_league(s8, s32, s32, s32, s32, s8, s32, s8);  // fn_0091db60
+    s32 add_historic_result_wc_europe_league(s8, s16, s8, u16, s32, s8, s32, s8);  // fn_0091db60
 };
 SLOT(23, V5c_0, void, ());
 namespace here {

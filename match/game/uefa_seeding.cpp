@@ -129,7 +129,7 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 struct T {
     void add_(s32);
-    void set_value(s32, s32);  // fn_00785790
+    void set_value(s8, s32);  // fn_00785790
     void send_to_division(s32, s32);  // fn_007862d0
     s32 pick_fair_play_club();  // fn_00903890
 };

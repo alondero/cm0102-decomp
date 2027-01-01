@@ -640,7 +640,7 @@ u32 VirtualStaff::count_available_players(Club *club, u32 unused_value, MatchFix
 // fn_0090dae0 plays alone
 #include "game.h"
 struct T {
-    void create_virtual_player(s32, s32, s32, s32, s32, s32, s32);  // fn_0090e0a0
+    void create_virtual_player(s32, s8, s32, s32, s32, s32, s8);  // fn_0090e0a0
 };
 #pragma pack(1)
 

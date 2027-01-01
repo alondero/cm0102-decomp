@@ -137,15 +137,15 @@ void compare_language_records();  // fn_007c6d40
 void compare_history_entries_player_stats();  // fn_007c6d90
 void compare_season_records();  // fn_007c6de0
 struct T {
-    void record_player_totals(s32, s32, s32, s32);  // fn_00448cb0
+    void record_player_totals(s32, s32, s16, s16);  // fn_00448cb0
     s16 get_days_since(s32, s32);  // fn_0054cdb0
     void append_file_records(s32, s32, s32);  // fn_0058e9b0
     void delete_all_items();  // fn_0068d040
     s32 append_item(s32, s32);  // fn_0068d0d0
     s32 init_player_stats(s32);  // fn_007bfd50
     s32 load_player_stats(s32);  // fn_007c48b0
-    s16 get_native_language_score(s32, s32);  // fn_007c6930
-    s64 add_language_record(s32, s32, s32, s32);  // fn_007c6a30
+    s16 get_native_language_score(s32, s8);  // fn_007c6930
+    s64 add_language_record(s32, s8, s8, s32);  // fn_007c6a30
     void send_message_packet(s32, s32, s32, s32);  // fn_00802f80
 };
 #pragma pack(1)
@@ -778,8 +778,8 @@ char *PlayerStats::free_player_stats()
 // fn_007c0d70 plays alone
 #include "game.h"
 struct T {
-    s32 get_area_stats(s32, s32);  // fn_007c3920
-    s32 create_area_stats(s32, s32);  // fn_007c5d80
+    s32 get_area_stats(s32, s8);  // fn_007c3920
+    s32 create_area_stats(s32, s8);  // fn_007c5d80
 };
 struct Bits0_4 {
     u8 field : 4;
@@ -1362,8 +1362,8 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct T {
     float get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
-    double get_stat_value(s32, s32, float);  // fn_007c2150
-    s32 get_area_stats(s32, s32);  // fn_007c3920
+    double get_stat_value(s32, s8, float);  // fn_007c2150
+    s32 get_area_stats(s32, s8);  // fn_007c3920
 };
 
 float T::get_weighted_stat(s32 player, s8 area, s8 column, float default_value)

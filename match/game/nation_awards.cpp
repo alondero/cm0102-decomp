@@ -114,7 +114,7 @@ void FinlandRules::add_match_ratings(MatchFixture *fixture, s32 match)
 
 // fn_007683c0 plays
 struct T {
-    s16 pick_top_players(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00931ae0
+    s16 pick_top_players(s32, s16, s32, s32, s32, s32, s32, s8, s8);  // fn_00931ae0
     void award_top_three_scorers(s32, s32, s32, s32, s32, s32, s32, s32, s8, s8);  // fn_007683c0
 };
 #pragma optimize("p", on)
@@ -924,7 +924,7 @@ void NationAwards::award_competition_players(s32 competition_id, s32 date, YearA
 // fn_00769380 plays alone
 #include "game.h"
 struct T {
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
     void award_season_best(s32, s32, s32, s32, s32, s32, s8, s16, s8);  // fn_00769380
 };
 #pragma optimize("p", on)
@@ -1334,8 +1334,8 @@ s16 NationAwards::award_competition_team(u32 competition_id, MonthAward *award)
 struct T {
     Date fn_0054c8e0(s32);
     Date fn_0054cab0(s32);
-    u16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
-    void add_team_award_player(s32, s32, float, s32);  // fn_008afa40
+    u16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
+    void add_team_award_player(s32, s32, float, s16);  // fn_008afa40
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; u8 tail[17]; };

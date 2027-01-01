@@ -986,7 +986,7 @@ u32 League::split_into_three_divisions()
 
 // fn_00642880 plays
 struct T {
-    void sort_teams_level_on_points(s32);  // fn_006471a0
+    void sort_teams_level_on_points(s16);  // fn_006471a0
 };
 extern "C" s32 *memset(s32 *, s32, u32);
 SLOT(10, V28_0, void, ());

@@ -1321,7 +1321,7 @@ u32 League::make_fixture_list()
 #include "game.h"
 struct T {
     s32 fn_0054c8e0(s32, s32);
-    s16 collect_fixtures_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acee0
+    s16 collect_fixtures_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s8, s8, s8, s8);  // fn_005acee0
     void announce_first_fixtures(s32);  // fn_00683ee0
     s32 fn_007875e0(s32);
 };
@@ -2311,12 +2311,12 @@ struct T {
     Date fn_0054c8e0(s32);
     void schedule_fixture(s32, s32);  // fn_005aa680
     void remove_fixture(s32);  // fn_005abc30
-    u16 collect_fixtures(s32, s32, s32, s32, s32, s32, s32);  // fn_005abd90
-    s16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    u16 collect_fixtures(s32, s32, s32, s32, s32, s8, s32);  // fn_005abd90
+    s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     void reschedule_round(s32);  // fn_00685640
     s32 next_item();  // fn_0068d1b0
     void remove_matching_item(s32);  // fn_0068d1f0
-    void set_value(s32, s32);  // fn_00785790
+    void set_value(s8, s32);  // fn_00785790
     void send_to_club(s32, s32);  // fn_007861e0
     void assign_match_stadium(s32, s32, s32);  // fn_0085c260
 };
@@ -2560,7 +2560,7 @@ u32 League::apply_result(MatchFixture *match, Block145 *news)
 // fn_00685f60 plays alone
 #include "game.h"
 struct T {
-    void add_head_to_head(s32, s32, s32, s32, s32);  // fn_006869a0
+    void add_head_to_head(s32, s32, s32, s8, s8);  // fn_006869a0
 };
 SLOT(36, V90_0, s8, (s32, s32));
 

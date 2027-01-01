@@ -4388,8 +4388,8 @@ void ManagerManager::rate_match_for_boards(MatchSummary *record, char *arg)
 
 // fn_00695240 plays
 struct T {
-    s32 consider_sacking(s32, s32);  // fn_0069aba0
-    void post_derby_reaction_news(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006a5fa0
+    s32 consider_sacking(s32, s8);  // fn_0069aba0
+    void post_derby_reaction_news(s32, s32, s32, s16, s32, s32, s32, s32);  // fn_006a5fa0
     s32 fn_007875e0(s32);
 };
 extern "C" double fabs(double);
@@ -6141,7 +6141,7 @@ struct T {
     void update_board_confidence();  // fn_00697c40
     s32 pick_random_pundit(s32, s32);  // fn_0072b810
     s32 pick_rival_manager(s32);  // fn_0072b940
-    s32 ask_manager_for_comment(s32, s32, s32, s32, s32, s32);  // fn_0074b060
+    s32 ask_manager_for_comment(s32, s8, s32, s32, s8, s32);  // fn_0074b060
     s32 fn_0076d940(s32);
     s32 get_nation_competition(s32);  // fn_007751e0
     void get_past_transfers(s32, s32, s32, s32, s32, s32);  // fn_008cc030
@@ -9630,7 +9630,7 @@ void ManagerManager::fix_missing_jobs()
 
 // fn_0069d1b0 plays
 struct T {
-    s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
+    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     s32 rate_manager_candidate(Person *, Club *, Person *, s8);  // fn_0069d1b0
 };
 struct Held0tc { Date date; u8 rest[0x4]; Held0tc() {} ~Held0tc() {} };
@@ -11379,7 +11379,7 @@ void ManagerManager::announce_manager_exit(Person *person, s8 reason, s8 detail,
 
 // fn_006a1d60 plays
 struct T {
-    void get_text_value(s32, s32, s32);  // fn_00785a20
+    void get_text_value(s8, s32, s32);  // fn_00785a20
 };
 #pragma pack(1)
 namespace here {
@@ -11808,7 +11808,7 @@ void ManagerManager::announce_manager_appointment(Person *person, Club *old_club
 
 // fn_006a3060 plays
 struct T {
-    void get_text_value(s32, s32, s32);  // fn_00785a20
+    void get_text_value(s8, s32, s32);  // fn_00785a20
 };
 #pragma pack(1)
 
@@ -11991,8 +11991,8 @@ struct T {
     s32 halve_club_fine(s32);  // fn_005a5930
     void append_item(s32, s32);  // fn_0068d0d0
     s32 reset_club_board_state(s32, s32);  // fn_006a3770
-    void post_board_expectations_news(s32, s32, s32);  // fn_006a44a0
-    s32 post_dated_board_news(s32, s32);  // fn_006a4a20
+    void post_board_expectations_news(s32, s16, s32);  // fn_006a44a0
+    s32 post_dated_board_news(s32, s16);  // fn_006a4a20
     s32 get_nation_competition(s32);  // fn_007751e0
     void get_nation_places(s32, s32, s32);  // fn_00905c60
 };
@@ -13545,7 +13545,7 @@ u32 ManagerManager::describe_match_reaction(NewsObject *news, s32 want_body, Com
 
 // fn_006a69c0 plays
 struct T {
-    void write_blame_or_praise_text(s32, s32, s32, s32);  // fn_006ab2d0
+    void write_blame_or_praise_text(s32, s8, s32, s32);  // fn_006ab2d0
 };
 SLOT(39, V9c_0, s32, ());
 #pragma pack(1)
@@ -14260,7 +14260,7 @@ u32 __stdcall fn_006a8770(s8 request, s32 out, s16 size)
 #include "game.h"
 struct T {
     s8 get_wealth_rating();  // fn_005986b0
-    void post_board_answer_news(s32, s32, s32);  // fn_006a9350
+    void post_board_answer_news(s32, s8, s8);  // fn_006a9350
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -14956,10 +14956,10 @@ void __stdcall fn_006a9e20(s8 kind, u32 destination, s16 capacity)
 struct T {
     Date fn_0054c770(s32);
     Date fn_0054cab0(s32);
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
-    void post_referee_complaint_news(s32, s32, s32);  // fn_006aa7d0
-    void post_association_answer_news(s32, s32, s32, s32);  // fn_006aaa90
-    void add_manager_criticism_news(s32, s32, s32, s32, s32, s32);  // fn_00758de0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
+    void post_referee_complaint_news(s32, s32, s8);  // fn_006aa7d0
+    void post_association_answer_news(s32, s8, s8, s8);  // fn_006aaa90
+    void add_manager_criticism_news(s32, s32, s8, s8, s16, s8);  // fn_00758de0
     s8 get_last_official_mark(s32);  // fn_0079d3b0
     void answer_association_request(Club *, s8);  // fn_006a9e60
 };
@@ -15733,7 +15733,7 @@ struct T {
     Date fn_0054c5b0(s32);  // add_days_to_date
     void append_item(s32, s32);  // fn_0068d0d0
     s8 queue_disciplinary_hearing(Person *, s8, s8, s8, s8, s8, s8, s8, s16, s8, s32);  // fn_006ab800
-    void add_manager_criticism_news(s32, s32, s32, s32, s32, s32);  // fn_00758de0
+    void add_manager_criticism_news(s32, s32, s8, s8, s16, s8);  // fn_00758de0
     s8 get_last_official_mark(s32);  // fn_0079d3b0
 };
 
@@ -15942,8 +15942,8 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
 // fn_006abef0 plays
 struct T {
     s32 fn_00456740(s32, s32);
-    void reduce_ban(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00557000
-    void post_ban_news(s32, s32, s32, s32, s32);  // fn_006ac060
+    void reduce_ban(s32, s8, u8, u8, u16, u8, u16, s32);  // fn_00557000
+    void post_ban_news(s32, s8, s8, s16, s8);  // fn_006ac060
 };
 
 void ManagerManager::apply_due_hearings()
@@ -16128,7 +16128,7 @@ u8 ManagerManager::remove_pending_job_offer(Club *club)
 // fn_006ac560 plays
 struct T {
     Date fn_0054c770(s32);
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 void before() {}
 
@@ -16783,7 +16783,7 @@ void T::judge_job_application(s32 application, s32 club, s32 person)
 
 // fn_006ad610 plays
 struct T {
-    void post_job_application_news(s32, s32, s32, s32, s32, s32);  // fn_006ad930
+    void post_job_application_news(s32, s32, s8, s8, s8, s8);  // fn_006ad930
 };
 struct Heldat13 { u8 gap[0xa]; Date date; u8 rest[0x1]; Heldat13() {} ~Heldat13() {} };
 void before() {}

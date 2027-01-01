@@ -194,7 +194,7 @@ void show_ultimatum_confirm(Person *person, s32 news_id)
 
 // fn_00906610 exact
 struct T {
-    void add_button(u16, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
+    void add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_ultimatum_screen()

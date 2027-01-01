@@ -566,7 +566,7 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
 
 // fn_008533d0 plays
 struct T {
-    void set_table_entry(s32, s32, s32, s32);  // fn_00687430
+    void set_table_entry(u8, s32, u8, s32);  // fn_00687430
 };
 #pragma pack(1)
 namespace here {

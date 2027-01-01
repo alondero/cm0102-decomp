@@ -303,7 +303,7 @@ Person *PlayerSearch::get_scout()
 // fn_007ae9c0 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 init_year_day(s32, s32);  // fn_00549ef0
+    s32 init_year_day(s16, s16);  // fn_00549ef0
     s32 fn_0054c8e0(s32, s32);
     u32 start_scouting(s32, s8, s32, s32, s32);  // fn_007ae9c0
 };
@@ -1162,7 +1162,7 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054c770(s32);
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     s32 next_item();  // fn_0068d1b0
     s32 find_staff_note(s32, s32);  // fn_00795750
     s8 get_retirement_flags(s32);  // fn_007a7eb0
@@ -3734,7 +3734,7 @@ struct T {
     s32 get_fog_entry(s32);  // fn_005afde0
     void update_fog_by_scout(s32, s32);  // fn_005b09d0
     s8 get_injury_state(s32);  // fn_0062c400
-    void set_value(s32, s32);  // fn_00785790
+    void set_value(s8, s32);  // fn_00785790
     void deliver_news(s32, s32, s32);  // fn_00785d40
     s8 get_retirement_flags(s32);  // fn_007a7eb0
     void start_scouting(s32, s32, s32, s32, s32);  // fn_007ae9c0
@@ -3742,7 +3742,7 @@ struct T {
     void prune_results(s32);  // fn_007b1520
     u32 update_scouting();  // fn_007b3e20
     s8 get_recent_form_rating(s32);  // fn_007c1950
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
     s32 fn_008c7560(s32, s32, s32);  // is_work_permit_needed
     s32 fn_008c7950(s32, s32, s32, s32, s32);  // is_work_permit_refused
 };
@@ -4599,7 +4599,7 @@ struct Views { s32 fn_005afde0(s32); void fn_005b09d0(s32, s32); };
 struct Post { void fn_007bd310(s32, s32); };
 struct T {
     s32 covers_nation(s32);  // fn_007b7490
-    void report_on_player(s32, s32, s32, s32, s32, s32, s32);  // fn_007b62a0
+    void report_on_player(s32, s32, s32, s8, s32, s32, s8);  // fn_007b62a0
     s32 watch_match_players(s32, s32, s32);  // fn_007b5be0
 };
 #pragma pack(pop)
@@ -4838,7 +4838,7 @@ struct T {
     s32 get_fog_entry(s32);  // fn_005afde0
     void update_fog_by_scout(s32, s32);  // fn_005b09d0
     void add_transfer_bid_interest(s32, s32, s32, double);  // fn_00754740
-    void set_value(s32, s32);  // fn_00785790
+    void set_value(s8, s32);  // fn_00785790
     void deliver_news(s32, s32, s32);  // fn_00785d40
     s32 find_staff_note(s32, s32);  // fn_00795750
     void report_on_player(Person *, MatchRecordSummary *, s32, s8, MatchFixture *, s32, s8);  // fn_007b62a0
@@ -5496,7 +5496,7 @@ void T::copy_search(s32 source)
 // fn_007b7840 plays alone
 #include "game.h"
 struct T {
-    s32 get_scout_search(s32, s32);  // fn_007f6cd0
+    s32 get_scout_search(s8, s32);  // fn_007f6cd0
 };
 struct Held10t19 { u8 gap[0x10]; Date date; u8 rest[0x1]; Held10t19() {} ~Held10t19() {} };
 #pragma pack(1)

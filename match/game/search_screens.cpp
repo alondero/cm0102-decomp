@@ -98,12 +98,12 @@ namespace here {
 }
 struct T {
     s16 draw_page_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004567f0
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     void fn_004cc2e0(s32, s32, s32);
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void do_nothing();  // fn_005a53c0
     s16 get_match_fitness(s32, s32);  // fn_0062c590
-    void format_reminder_reason(s32, s32, s32, s32);  // fn_00795b90
+    void format_reminder_reason(s32, s32, s8, s8);  // fn_00795b90
     s64 fn_0080ea90();
 };
 void before() {}
@@ -4162,9 +4162,9 @@ void fn_00813210(s32 a1)
 
 // fn_008133a0 plays
 struct T {
-    void set_from_preset(s32);  // fn_0043f620
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    s8 get_attribute_minimum(s32, s32);  // fn_00808190
+    void set_from_preset(s8);  // fn_0043f620
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s8 get_attribute_minimum(s8, s32);  // fn_00808190
 };
 #pragma pack(1)
 namespace here {

@@ -144,8 +144,8 @@ extern "C" s32 fn_00946540(s32, s32);
 struct T {
     void set_text(s32);  // fn_004ae660
     void add_replacement(s32, s32, s32);  // fn_004ae8a0
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 #define NEXT(p) (*(s32 *)((p += 4) - 4))

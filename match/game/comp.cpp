@@ -1513,7 +1513,7 @@ struct T {
     s32 fn_0048eb00(Money, Money, u32);
     void set_text(s32);  // fn_004ae660
     s32 add_replacement(s32, s32, s32);  // fn_004ae8a0
-    s32 get_value(s32);  // fn_00785830
+    s32 get_value(s8);  // fn_00785830
 };
 #pragma pack(1)
 

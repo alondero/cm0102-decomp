@@ -3453,7 +3453,7 @@ struct T {
     s16 weekday();  // fn_0054a3f0
     Date add_days_to_date(s32);  // fn_0054c5b0
     s8 get_wealth_rating();  // fn_005986b0
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 struct Words2 {
     u32 at[2];
@@ -5384,7 +5384,7 @@ u32 Finance::clear_club_debt(Club *club, Finance *account)
 #include "game.h"
 struct T {
     s8 get_wealth_rating();  // fn_005986b0
-    void post_stand_closure_news(s32, s32, s32);  // fn_0059f900
+    void post_stand_closure_news(s32, s16, s8);  // fn_0059f900
 };
 #pragma optimize("p", on)
 #pragma pack(1)

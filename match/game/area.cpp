@@ -610,7 +610,7 @@ void Area::draw_scrollbar()
 // fn_00403ee0 plays alone
 #include "game.h"
 struct T {
-    void send_value_pair_packet(s32, s32);  // fn_00800330
+    void send_value_pair_packet(s16, s32);  // fn_00800330
 };
 
 void Area::scroll_by_lines(s32 delta)

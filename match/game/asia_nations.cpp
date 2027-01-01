@@ -668,7 +668,7 @@ void WcAsiaLeague::create_knockout_stage_asia_nations()
 
 // fn_0040fdf0 plays
 struct T {
-    s8 get_host_nations(s32, s32, s32, s32, s32);  // fn_005fa730
+    s8 get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
 };
 #pragma pack(1)
 namespace here {

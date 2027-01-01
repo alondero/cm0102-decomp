@@ -1775,7 +1775,7 @@ struct T {
     void create_qualifying_group(s32, s32 *, s16);  // fn_0057ed10
     void create_runners_up_table();  // fn_0057f920
     void add_historic_qualifying_results();  // fn_00580bd0
-    void add_historic_result(s8, s32, s32, s32, s32, u8, s32, u8);  // fn_00582ef0
+    void add_historic_result(s8, s16, s8, u16, s32, u8, s32, u8);  // fn_00582ef0
     void set_table_entry(u8, s32, u8, s32);  // fn_00687430
 };
 #pragma pack(pop)

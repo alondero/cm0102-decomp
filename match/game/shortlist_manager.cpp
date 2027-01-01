@@ -196,7 +196,7 @@ void ShortlistManager::free_tables()
 // fn_00839e60 plays
 struct T {
     s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
-    s8 fits_position_list(s32, s32);  // fn_00844300
+    s8 fits_position_list(s32, s8);  // fn_00844300
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -300,7 +300,7 @@ void ShortlistManager::build_transfer_lists(s32 value)
 
 // fn_0083a1b0 exact
 struct T {
-    float calculate_wage(s32, s32, s32, u8, s32, s32);  // fn_00862720
+    float calculate_wage(s32, s32, s32, u8, s8, s8);  // fn_00862720
 };
 struct Bits4_4 {
     u8 before : 4;
@@ -3403,24 +3403,24 @@ struct T {
     s8 get_wealth_rating();  // fn_005986b0
     s32 get_club_finances(s32);  // fn_005a0590
     s32 get_holiday_value(s32);  // fn_005fd210
-    s8 get_match_option(s32, s32);  // fn_005fea50
+    s8 get_match_option(s8, s32);  // fn_005fea50
     s32 get_current_injury(s32);  // fn_0062ed70
     s32 rate_manager_candidate(s32, s32, s32, s32);  // fn_0069d1b0
     s8 fn_0069fc60(s32);
     void add_transfer_bid_interest(s32, s32, s32, double);  // fn_00754740
     s32 fn_007875e0(s32);
     s32 fn_007f7490(s32, s32);  // is_person_searched
-    s8 position_mask_to_index(s32);  // fn_0083bd00
+    s8 position_mask_to_index(s16);  // fn_0083bd00
     void bid_for_slot_target(s32, s32, s32);  // fn_0083f3a0
     s32 calculate_transfer_offer(s32, s32, s32, s32, s32, s32);  // fn_00840d80
     void add_shortlist_entry(s32, s32);  // fn_008423f0
     void update_shortlist_entry(s32, s32, s32, s32);  // fn_00843e10
     double rate_staff_job_interest(s32, s32, s32, s32, s32);  // fn_00844780
     double rate_player_interest(s32, s32, s32, s32, s32, s32);  // fn_00846920
-    s8 judge_transfer_bid(s32, s32, s64, s32, s64, s32);  // fn_0084af00
+    s8 judge_transfer_bid(s32, s32, s64, s32, s64, s8);  // fn_0084af00
     s8 judge_transfer_bid(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0084af00
     s8 can_join_nation_club(s32, s32, s32);  // fn_0084b180
-    s32 reputation_times_job_factor(s32, s32, s32);  // fn_0084b230
+    s32 reputation_times_job_factor(s32, u16, s8);  // fn_0084b230
     s32 can_afford_to_approach(s32, s32, s32, s32);  // fn_0084b6f0
     s16 get_days_until_expiry();  // fn_0085fa00
     double calculate_demanded_wage(s32, s32, s32, s32, s32, s32);  // fn_00864550
@@ -4340,7 +4340,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
 
 // fn_00840d80 plays
 struct T {
-    s8 position_mask_to_index(s32);  // fn_0083bd00
+    s8 position_mask_to_index(s16);  // fn_0083bd00
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -5452,7 +5452,7 @@ void ShortlistManager::add_shortlist_entry(Person *person, Club *club)
 struct T {
     Date fn_0054c770(s32);
     Date fn_0054cab0(s32);
-    s32 make_offer_for_player(s32, s32, s32, s32, s32, s32);  // fn_008bed60
+    s32 make_offer_for_player(s32, s32, s32, s8, s32, s8);  // fn_008bed60
 };
 struct Bits1_4 {
     u8 before : 1;
@@ -5694,7 +5694,7 @@ void ShortlistManager::alert_clubs_to_player(Person *person, s32 forced)
 struct T {
     s32 calculate_player_value(s32, s32, s32, s32, s32);  // fn_004d0c60
     s32 get_wage_limit_for_person(s32, s32);  // fn_005968d0
-    s8 judge_transfer_bid(s32, s32, s64, s32, s64, s32);  // fn_0084af00
+    s8 judge_transfer_bid(s32, s32, s64, s32, s64, s8);  // fn_0084af00
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -6742,7 +6742,7 @@ s32 compare_by_club_then_person(s32 left, s32 right)
 struct T {
     s32 get_wage_limit_for_job(s32);  // fn_00597db0
     s8 get_wealth_rating();  // fn_005986b0
-    s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
+    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -8151,7 +8151,7 @@ double ShortlistManager::rate_staff_job_interest(Person *person, Club *club, s32
 struct T {
     Date fn_0054c8e0(s32);
     s32 get_wage_limit_for_person(s32, s32);  // fn_005968d0
-    s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
+    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     double rate_player_interest(Person *, Club *, s32, s8, s32, Person *);  // fn_00846920
 };
 struct Bits0_1 {
@@ -10378,7 +10378,7 @@ struct Contracts {
 };
 struct Look : Search { s32 fn_0085fc50(s32, s32, s32, u8, s8, s32, s32); };
 struct T {
-    s8 count_pending_targets(s32, s32);  // fn_00844540
+    s8 count_pending_targets(s32, s8);  // fn_00844540
     s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
     s32 offer_loan_for_player(s32, s32);  // fn_00842740
     void update_shortlist_entry(s32, s32, s32, s32);  // fn_00843e10

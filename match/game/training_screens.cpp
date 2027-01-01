@@ -4,8 +4,8 @@
 // fn_008b83f0 plays alone
 #include "game.h"
 struct T {
-    void fn_008b0bf0(s32);
-    void set_player_schedule(s32, s32);  // fn_008b0dc0
+    void fn_008b0bf0(s8);
+    void set_player_schedule(s32, s8);  // fn_008b0dc0
     void fn_008b9740();
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -786,11 +786,11 @@ u32 open_schedule_editor(char *session)
 
 // fn_008b9940 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32);  // fn_00803fd0
-    s32 add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
     s8 get_intensity(s8);  // fn_008b4f50
 };
 struct OwnPlayer { u8 pad[22]; u16 flags; };
@@ -977,7 +977,7 @@ struct T {
     void do_nothing();  // fn_005a53c0
     s32 get_page_value(s32);  // fn_007ff010
     void set_current_schedule(s32);  // fn_008b0c90
-    void set_intensity(s32, s32);  // fn_008b4f30
+    void set_intensity(s8, s8);  // fn_008b4f30
     void set_learning_position(s32);  // fn_008b5090
     void set_learning_side(s32);  // fn_008b50c0
     void delete_training_screen(s32);  // fn_008ba920
@@ -1074,10 +1074,10 @@ TrainingScreens *TrainingScreens::delete_training_screen(u32 flags)
 
 // fn_008ba940 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s16, s32);  // fn_00804100
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 extern "C" void *memset(void *, int, unsigned int);
 struct Bits0_1 {

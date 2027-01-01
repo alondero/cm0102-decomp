@@ -357,8 +357,8 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
 
 // fn_00915710 plays
 struct T {
-    void record_individual_award(s32, s32, s32, s32, s32);  // fn_0086bdd0
-    void record_monthly_award(s32, s32, s32, s32, s32);  // fn_0086c000
+    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
+    void record_monthly_award(s32, s32, s16, s16, s32);  // fn_0086c000
 };
 
 s32 WcConcacafCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 tie, s32 extra)

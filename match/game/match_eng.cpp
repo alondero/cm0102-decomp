@@ -999,35 +999,35 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
-    s8 get_man_status(s32);  // fn_005b57c0
+    s8 get_man_status(s8);  // fn_005b57c0
     s32 fn_005fd480(s32);  // is_first_option_set
     u8 play_match_step(s8);  // fn_006b98c0
     s8 resolve_pending_foul();  // fn_006bac40
     void clear_pending_foul();  // fn_006bba10
     void move_loose_ball();  // fn_006bbe40
     s32 find_pass_receiver(s32);  // fn_006bc030
-    void set_crowded_half_flag(s32);  // fn_006bd6b0
+    void set_crowded_half_flag(s8);  // fn_006bd6b0
     void build_player_turn_order();  // fn_006bd760
     s8 end_match_period();  // fn_006bd930
-    void play_penalty_shootout_step(s32);  // fn_006be710
+    void play_penalty_shootout_step(s8);  // fn_006be710
     void simulate_match_quickly();  // fn_006beeb0
     s8 fn_006c3010(s32, s32, s32);  // is_player_nearest_to_point
-    s32 find_nearest_team_player(s32, s32, s32, s32);  // fn_006c30e0
+    s32 find_nearest_team_player(s8, s8, s8, s8);  // fn_006c30e0
     void update_offside_lines();  // fn_006c3aa0
     void restart_play();  // fn_006c54a0
-    void attempt_pass_to_square(s32, s32);  // fn_006c9cd0
+    void attempt_pass_to_square(s32, s8);  // fn_006c9cd0
     void fn_006cd660();
-    s32 get_goalkeeper(s32);  // fn_006ce110
-    void update_period_statistics(s32);  // fn_006ce460
+    s32 get_goalkeeper(s8);  // fn_006ce110
+    void update_period_statistics(s16);  // fn_006ce460
     s32 pick_set_piece_taker(s32, s32, s32);  // fn_006ceb90
-    void record_possession_square(s32, s32);  // fn_006cf750
+    void record_possession_square(s8, s8);  // fn_006cf750
     void process_pending_injuries();  // fn_006d0b60
     void pick_man_of_match();  // fn_006d0f80
     void process_fouls(s32);  // fn_006d1210
     void record_referee_rating();  // fn_006d4a20
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     void take_ball_possession();  // fn_006f0630
-    void move_player_to_square(s32, s32);  // fn_006f46b0
+    void move_player_to_square(s8, s8);  // fn_006f46b0
     void turn_player_towards(s32, s32, s32, s32);  // fn_006f4920
     void update_player_condition();  // fn_006f4aa0
     void recover_after_passage_of_play();  // fn_006f55c0
@@ -2364,7 +2364,7 @@ s8 MatchEng::check_foul_advantage()
 
 // fn_006bbb60 plays
 struct T {
-    s32 get_position_mask(s32);  // fn_005b5a60
+    s32 get_position_mask(s16);  // fn_005b5a60
     s8 get_leadership_score();  // fn_006ebd70
     s16 get_player_flags();  // fn_00717410
     void update_team_morale(s8);  // fn_006bbb60
@@ -4004,7 +4004,7 @@ s32 MatchEng::add_full_time_commentary(s32 team)
 
 // fn_006be520 plays
 struct T {
-    s8 get_position_shirt(s32, s32, s32);  // fn_00898040
+    s8 get_position_shirt(s32, s8, s32);  // fn_00898040
 };
 extern "C" s32 *memset(s32 *, s32, u32);
 
@@ -4079,8 +4079,8 @@ u32 MatchEng::select_match_line_ups()
 
 // fn_006be710 plays
 struct T {
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
-    void add_busy_time(s32);  // fn_007160d0
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
+    void add_busy_time(u8);  // fn_007160d0
 };
 #pragma optimize("p", on)
 #pragma pack(1)
@@ -4343,19 +4343,19 @@ MatchEng2 *MatchEng::play_penalty_shootout_step(s8 mode)
 
 // fn_006beeb0 plays
 struct T {
-    void boost_attacking_player_stat(s32, s32);  // fn_006c06b0
-    void boost_attacking_player_stat_2(s32, s32);  // fn_006c0890
-    void boost_attacking_player_stat_3(s32, s32);  // fn_006c0980
-    void boost_mixed_player_stat(s32, s32);  // fn_006c0a70
-    void boost_defensive_player_stat(s32, s32);  // fn_006c0b70
-    void calculate_team_strengths(s32);  // fn_006c0c60
-    s8 pick_weighted_shooter(s32, s32);  // fn_006c2050
-    s8 pick_weighted_header(s32, s32);  // fn_006c2310
-    s8 pick_weighted_creator(s32, s32);  // fn_006c23f0
-    s8 pick_weighted_random_player(s32);  // fn_006c2750
-    s8 pick_weighted_defender(s32);  // fn_006c2880
-    void fn_006d0980(s32, s32, s32, s32);
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void boost_attacking_player_stat(s8, s16);  // fn_006c06b0
+    void boost_attacking_player_stat_2(s8, s16);  // fn_006c0890
+    void boost_attacking_player_stat_3(s8, s16);  // fn_006c0980
+    void boost_mixed_player_stat(s8, s16);  // fn_006c0a70
+    void boost_defensive_player_stat(s8, s16);  // fn_006c0b70
+    void calculate_team_strengths(s8);  // fn_006c0c60
+    s8 pick_weighted_shooter(s32, s8);  // fn_006c2050
+    s8 pick_weighted_header(s8, s8);  // fn_006c2310
+    s8 pick_weighted_creator(s8, s8);  // fn_006c23f0
+    s8 pick_weighted_random_player(s8);  // fn_006c2750
+    s8 pick_weighted_defender(s8);  // fn_006c2880
+    void fn_006d0980(s32, u8, s32, s32);
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     s16 get_player_flags();  // fn_00717410
 };
 #pragma optimize("p", on)
@@ -6920,7 +6920,7 @@ MatchPl *MatchEng::get_team_player(u32 first, u32 second)
 
 // fn_006c3010 exact
 struct T {
-    float get_distance_to_square(s32, float);  // fn_006f09b0
+    float get_distance_to_square(s8, float);  // fn_006f09b0
     s16 get_player_flags();  // fn_00717410
 };
 
@@ -6948,7 +6948,7 @@ u8 MatchEng::is_player_nearest_to_point(MatchPl *player, s32 value, float row)
 
 // fn_006c30e0 plays
 struct T {
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
     s16 get_player_flags();  // fn_00717410
 };
 #pragma optimize("p", on)
@@ -7759,7 +7759,7 @@ struct T {
     void set_up_corner_or_goal_kick();  // fn_006c4470
     s32 pick_set_piece_taker(s32, s32, s32);  // fn_006ceb90
     void take_ball_possession();  // fn_006f0630
-    void move_player_to_square(s32, s32);  // fn_006f46b0
+    void move_player_to_square(s8, s8);  // fn_006f46b0
     void set_busy_time(s32);  // fn_007160e0
     s8 get_forward_run_instruction();  // fn_00716270
     s8 get_ball_instruction();  // fn_00716310
@@ -8320,7 +8320,7 @@ void MatchEng::set_up_penalty_kick()
 
 // fn_006c51e0 plays
 struct T {
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
 };
 #pragma optimize("p", on)
 
@@ -8447,9 +8447,9 @@ u32 MatchEng::set_up_kick_off()
 
 // fn_006c54a0 plays
 struct T {
-    void set_slot_flags(s32, s32, s32);  // fn_005b5290
-    s8 get_match_score(s32, s32, s32, s32, s32, s32, s32);  // fn_006ce310
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
+    void set_slot_flags(s8, s32, s32);  // fn_005b5290
+    s8 get_match_score(s8, s32, s32, s32, s32, s32, s8);  // fn_006ce310
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
 };
 extern "C" s32 abs(s32);
 extern "C" __declspec(noreturn) void fn_00945934(s32);
@@ -9118,9 +9118,9 @@ void MatchEng::restart_play()
 // fn_006c6a30 plays
 struct T {
     s8 fn_006bce80(s32, s32, s32, s32);
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
-    s8 is_in_goalmouth(s32);  // fn_006f5b20
-    s8 check_turn_to_square(s32, s32, s32, s32, s32, float, s32);  // fn_00713e90
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
+    s8 is_in_goalmouth(u8);  // fn_006f5b20
+    s8 check_turn_to_square(s16, s32, s32, s8, s8, float, s32);  // fn_00713e90
     s64 get_player_instructions();  // fn_007163c0
     s16 get_player_flags();  // fn_00717410
 };
@@ -12502,7 +12502,7 @@ u8 T::count_active_players(s8 team)
 // fn_006cbc00 plays alone
 #include "game.h"
 struct T {
-    s8 try_interception_in_square(s32, s32, float, s32, s32, s32, s32);  // fn_006cd330
+    s8 try_interception_in_square(s8, s32, float, s16, s8, s8, s8);  // fn_006cd330
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -12671,7 +12671,7 @@ u8 MatchEng::count_players_on_line(s8 start_column, s8 y1, s8 end_column, s8 y2)
 // fn_006cc070 plays alone
 #include "game.h"
 struct T {
-    s8 try_block_in_square(s32, s32, float, s32, s32, s32, s32);  // fn_006cd3d0
+    s8 try_block_in_square(s8, s32, float, s16, s8, s8, s8);  // fn_006cd3d0
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -12859,7 +12859,7 @@ float MatchEng::get_square_distance(s8 value, s8 y1, s8 value_2, s8 y2)
 // fn_006cc540 plays alone
 #include "game.h"
 struct T {
-    s32 try_block_in_square(s32, s32, float, s32, s32, s32, s32);  // fn_006cd3d0
+    s32 try_block_in_square(s8, s32, float, s16, s8, s8, s8);  // fn_006cd3d0
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -13180,7 +13180,7 @@ u32 MatchEng::find_blocker_towards_goal(s8 start_column, s8 start_row, s32 heigh
 // fn_006ccb60 plays alone
 #include "game.h"
 struct T {
-    s8 try_interception_in_square(s32, s32, float, s32, s32, s32, s32);  // fn_006cd330
+    s8 try_interception_in_square(s8, s32, float, s16, s8, s8, s8);  // fn_006cd330
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -13760,7 +13760,7 @@ loop_done:;
 // fn_006cda20 plays alone
 #include "game.h"
 struct T {
-    void set_captain_from_shirt(s32, s32, s32);  // fn_00897760
+    void set_captain_from_shirt(s32, s8, s32);  // fn_00897760
     void remove_player_from_pitch(s32, s8);  // fn_006cda20
 };
 
@@ -14021,7 +14021,7 @@ void T::take_player_off_square(s32 player, s8 replace_mode)
 }
 
 // fn_006ce0f0 exact
-void MatchEng::clear_set_piece_keeper(u32 selector)
+void MatchEng::clear_set_piece_keeper(s8 selector)
 {
     MatchEng *self = this;
     if ((u8)selector == 0) {
@@ -14209,7 +14209,7 @@ u32 MatchEng::get_match_score(s8 team, s32 own_goals, s32 other_goals, Block119 
 
 // fn_006ce460 plays
 struct T {
-    s32 calculate_territory_percentages(s32);  // fn_006ce9c0
+    s32 calculate_territory_percentages(u8);  // fn_006ce9c0
 };
 #pragma optimize("p", on)
 
@@ -14478,8 +14478,8 @@ u32 MatchEng::calculate_territory_percentages(u8 value)
 
 // fn_006ceb90 plays
 struct T {
-    s32 get_squad_order_entry(s32, s32);  // fn_00601070
-    double get_distance_to_square(s32, s32);  // fn_006f09b0
+    s32 get_squad_order_entry(s8, s32);  // fn_00601070
+    double get_distance_to_square(s8, s8);  // fn_006f09b0
     u32 pick_set_piece_taker(s8, s8, s32);  // fn_006ceb90
 };
 extern "C" s32 abs(s32);
@@ -15188,7 +15188,7 @@ void MatchEng::judge_foul(MatchPl *fouler, MatchPl *victim, s32 decision, s32 re
 
 // fn_006cfd10 exact
 struct T {
-    u32 judge_tackle_foul(u32, u32, u32, u32, u32, u32);  // fn_006e9630
+    u32 judge_tackle_foul(u32, u32, u32, s8, s8, u32);  // fn_006e9630
 };
 
 u32 MatchEng::judge_handball(MatchPl *player, u32 decision, u32 reason, u32 severity, u32 is_penalised, u32 out_delay)
@@ -15231,7 +15231,7 @@ u8 MatchEng::is_set_piece_keeper(u8 *record)
 
 // fn_006cfe10 plays
 struct T {
-    void fn_006d0980(s32, s32, s32, s32);
+    void fn_006d0980(s32, u8, s32, s32);
     void check_for_injuries(MatchPl *, u32, u32, u32, s8);  // fn_006cfe10
 };
 #pragma optimize("p", on)
@@ -15728,9 +15728,9 @@ u32 MatchEng::injure_player(u32 injury_type, u8 severity, MatchPl *player, u32 c
 // fn_006d0b60 plays alone
 #include "game.h"
 struct T {
-    void take_player_off_square(s32, s32);  // fn_006cdd50
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
-    void set_captain_from_shirt(s32, s32, s32);  // fn_00897760
+    void take_player_off_square(s32, s8);  // fn_006cdd50
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
+    void set_captain_from_shirt(s32, s8, s32);  // fn_00897760
 };
 
 u32 MatchEng::process_pending_injuries()
@@ -15986,9 +15986,9 @@ void MatchEng::push_strong_players_forward(s8 team)
 
 // fn_006d1210 plays
 struct T {
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
-    void judge_dirty_play(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006ea4e0
-    void set_captain_from_shirt(s32, s32, s32);  // fn_00897760
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
+    void judge_dirty_play(s32, s32, s32, s8, s8, s8, s32, s8);  // fn_006ea4e0
+    void set_captain_from_shirt(s32, s8, s32);  // fn_00897760
 };
 #pragma optimize("p", on)
 
@@ -18109,7 +18109,7 @@ extern "C" s32 abs(s32);
 #pragma optimize("p", on)
 #pragma pack(1)
 
-u8 MatchEng::find_direct_opponent(s32 team, s32 slot)
+u8 MatchEng::find_direct_opponent(u8 team, u8 slot)
 {
     struct Frame {
         s16 value;
@@ -18386,7 +18386,7 @@ void MatchEng::record_referee_rating()
 #include "game.h"
 struct T {
     Date fn_0054c8e0(s32);
-    s8 get_match_score(s32, s32, s32, s32, s32, s32, s32);  // fn_006ce310
+    s8 get_match_score(s8, s32, s32, s32, s32, s32, s8);  // fn_006ce310
 };
 #pragma pack(1)
 void before() {}

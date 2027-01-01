@@ -95,7 +95,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
     void set_owner(s32);  // fn_007ae570
     void fn_007ae640(s32);  // set_priority
-    void set_search_type(s32);  // fn_007ae6e0
+    void set_search_type(u8);  // fn_007ae6e0
     s32 construct_scout_manager(s32);  // fn_007f6760
     s32 load_scout_manager(s32);  // fn_007f7bb0
 };
@@ -1164,7 +1164,7 @@ PlayerSearch2 *ScoutManager::find_search_report(Person *person)
 // fn_007f8750 plays
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
-    s16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 #pragma pack(push, 1)
 struct Offer { Date date; u8 gap_8[0x27]; Date date_2f; u8 gap_37[0x10]; Date date_47; u8 gap_4f[0x18]; };
@@ -1781,7 +1781,7 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
 
 // fn_007f9890 plays
 struct T {
-    void send_scout_report_news(s32, s32);  // fn_007f9a60
+    void send_scout_report_news(s32, s8);  // fn_007f9a60
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {

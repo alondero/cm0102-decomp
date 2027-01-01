@@ -445,7 +445,7 @@ namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
 }
 
-u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continent, s16 position_mask, s8 sort_mode, LinkedList *excluded)
+u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continent, s16 position_mask, s32 sort_mode, LinkedList *excluded)
 {
     s32 count;
     s32 found;

@@ -523,8 +523,8 @@ struct T {
     Date fn_0054c8e0(s32);
     Date fn_0054cab0(s32);
     s32 month_index();  // fn_0054cfb0
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -1300,7 +1300,7 @@ void ClubScreens::draw_page_text(s32 left, s32 top, s32 right, s32 bottom, s32 r
 
 // fn_00456850 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 s32 ClubScreens::add_menu_anchor(s32 widget)
@@ -1310,7 +1310,7 @@ s32 ClubScreens::add_menu_anchor(s32 widget)
 
 // fn_00456890 exact
 struct T {
-    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 
 u32 ClubScreens::add_menu_item(s32 area, char *text, s32 param_b, s32 param_c)
@@ -1530,21 +1530,21 @@ struct T {
     s32 set_amount(s32);  // fn_00450a90
     void format_amount(s32, s32, s32);  // fn_00450aa0
     void scroll_page_list(s32, s32);  // fn_004567a0
-    void draw_page_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0045cb60
+    void draw_page_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0045cb60
     void fn_004cc2e0(s32, s32, s32);
     s32 find_contract(s32);  // fn_004cf5a0
     s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
     s32 find_second_contract(s32);  // fn_004cf6d0
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void do_nothing();  // fn_005a53c0
-    s32 get_slot_player(s32, s32);  // fn_005b2ae0
+    s32 get_slot_player(s8, s32);  // fn_005b2ae0
     void assign_slots_by_position(s32, s32);  // fn_005b31b0
     s32 get_current_tactics(s32);  // fn_005fbd00
     void choose_active_profile(s32, s32, s32);  // fn_005fbe20
     s32 get_screen_settings(s32);  // fn_005fe950
     void prune_squad_order();  // fn_00600ee0
-    s32 get_squad_order_entry(s32, s32);  // fn_00601070
+    s32 get_squad_order_entry(s8, s32);  // fn_00601070
     s8 find_squad_order_slot(s32, s32);  // fn_00601880
     s8 get_injury_state(s32);  // fn_0062c400
     s16 get_match_fitness(s32, s32);  // fn_0062c590
@@ -1560,9 +1560,9 @@ struct T {
     void format_player_stat(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_007c25b0
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00803fd0
-    s32 add_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
     s8 fn_0085a760(s32, s32);
     s32 has_numbered_squad(s32, s32);  // fn_0085add0
     void format_wage(s32, s32, s32);  // fn_0085e750
@@ -1570,7 +1570,7 @@ struct T {
     void fn_00867ef0(s32, s32);  // format_squad_status
     s8 format_release_clauses(s32, s32);  // fn_00868020
     s32 is_recently_joined(s32, s32, s32);  // fn_00868210
-    s32 get_selected_player(s32, s32, s32);  // fn_008968f0
+    s32 get_selected_player(s32, s8, s32);  // fn_008968f0
     s32 has_selection_backup(s32, s32);  // fn_00897250
     s8 find_shirt_of_player(s32, s32, s32);  // fn_008972c0
     void update_player_training(s32, s32);  // fn_008b1750
@@ -3158,7 +3158,7 @@ void fn_00456900(s32 top, s32 bottom)
 }
 
 // fn_0045cb60 exact
-u16 ClubScreens::draw_page_text_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 colour_a, s32 colour_b, s32 colour_c, s32 colour_d, s32 font, s32 align, s32 flags, s32 colour_e, char *text, s32 param_a, s32 param_b, s32 param_c, s32 area)
+u16 ClubScreens::draw_page_text_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 colour_a, s32 colour_b, s32 colour_c, s16 colour_d, s16 font, s32 align, s16 flags, u16 colour_e, char *text, s32 param_a, s32 param_b, s32 param_c, s32 area)
 {
     return ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->draw_text_box(left, top, right, bottom, style, colour_a, colour_b, colour_c, colour_d, font, align, flags, colour_e, text, param_a, param_b, param_c, area);
 }
@@ -3198,17 +3198,17 @@ u32 is_player_available(Person *person, Fixture *match, Club *club, Date *date)
 
 // fn_0045ccf0 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054c770(s32);
     Date fn_0054c8e0(s32);
     Date fn_0054cab0(s32);
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
-    void collect_fixtures_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acee0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
+    void collect_fixtures_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s8, s8, s8, s8);  // fn_005acee0
     s32 fn_007e6f20(s32);
     s8 get_pitch_condition(s32, s32);  // fn_00923970
-    void format_pitch_condition(s32, s32);  // fn_00923b60
+    void format_pitch_condition(s32, s8);  // fn_00923b60
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -4220,20 +4220,20 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     void format_short_day_month(s32, s32, s32);  // fn_0054b550
     Date fn_0054c5b0(s32);  // add_days_to_date
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     u16 fn_005aee40(s32);
     s32 get_club_fixture_year(s32);  // fn_005aee60
     s32 is_friendly_competition(s32);  // fn_005c2990
-    s8 check_friendly_clash(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005c75a0
+    s8 check_friendly_clash(s32, s32, s32, s32, s32, s32, s32, s8, s32);  // fn_005c75a0
     s32 next_item();  // fn_0068d1b0
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00803fd0
-    void draw_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804030
-    s32 add_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    s32 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 
 inline void *operator new(unsigned int, void *place) { return place; }
@@ -4806,8 +4806,8 @@ struct T {
     s32 get_settings_two();  // fn_004671c0
     s32 get_settings_three();  // fn_004671d0
     s32 get_settings_four();  // fn_004671e0
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055f990
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s8 get_wealth_rating();  // fn_005986b0
     s64 get_transfer_funds(s32, s32, s32, s32, s32);  // fn_00598800
     s32 get_club_finances(s32);  // fn_005a0590
@@ -4815,10 +4815,10 @@ struct T {
     s32 fn_00775790(s32);
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804030
-    void add_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 
 #pragma optimize("p", on)
@@ -6566,13 +6566,13 @@ Preferences *ClubScreens::get_settings_four()
 // fn_004671f0 plays alone
 #include "game.h"
 struct T {
-    s32 get_squad_order_entry(s32, s32);  // fn_00601070
-    void set_squad_order_entry(s32, s32, s32);  // fn_00601200
-    void clear_squad_order_slot(s32, s32);  // fn_00601560
-    void swap_squad_order_entries(s32, s32, s32);  // fn_006016e0
-    void set_selected_player(s32, s32, s32, s32);  // fn_00896a90
-    void clear_selected_player(s32, s32, s32);  // fn_00896e90
-    void swap_selected_players(s32, s32, s32, s32);  // fn_008973e0
+    s32 get_squad_order_entry(s8, s32);  // fn_00601070
+    void set_squad_order_entry(s8, s32, s32);  // fn_00601200
+    void clear_squad_order_slot(s8, s32);  // fn_00601560
+    void swap_squad_order_entries(s8, s8, s32);  // fn_006016e0
+    void set_selected_player(s32, s8, s32, s32);  // fn_00896a90
+    void clear_selected_player(s32, s8, s32);  // fn_00896e90
+    void swap_selected_players(s32, s8, s8, s32);  // fn_008973e0
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 #pragma pack(1)
@@ -7394,7 +7394,7 @@ struct T {
     Date fn_0054c770(s32);
     Date fn_0054c8e0(s32);
     Date fn_0054cab0(s32);
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 void before() {}
@@ -7996,8 +7996,8 @@ void open_club_history(Club *club, s32 keep_state, s32 alternate_view)
 // fn_0046a1e0 plays
 struct T {
     s32 draw_page_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004567f0
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 #pragma pack(1)
@@ -8280,7 +8280,7 @@ void ClubScreens::scroll_table(s16 table, s32 position)
 struct T {
     s32 make_sorted_unique_list(s32);  // fn_00443770
     s32 make_sorted_unique_list_2(s32);  // fn_00443a20
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 next_item();  // fn_0068d1b0
     s32 get_current_item();  // fn_0068d2e0
 };
@@ -8702,11 +8702,11 @@ void draw_competition_history(s32 a1, s32 a2)
 // fn_0046c030 exact
 struct T {
     void set_scroll_line(s32);  // fn_00403320
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, u8, s32, s32, s16, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -8821,17 +8821,17 @@ extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
     void set_scroll_line(s32);  // fn_00403320
     void format_record_title(s32, s32, s32);  // fn_004490b0
-    s32 is_record_tracked(s32, s32, s8);  // fn_00449590
+    s32 is_record_tracked(s8, s32, s8);  // fn_00449590
     void format_record_text(s32, s32, s8, s32);  // fn_00449810
     s32 fn_00450d50(s32, s32);  // collect_record_history
     void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, u8, s32, s32, s16, s32);  // fn_0055fba0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 
 inline void enable(s32 screen, s16 item, s32 state)
@@ -8916,11 +8916,11 @@ void fn_0046c510(s32 top, s32 bottom)
 // fn_0046c9e0 exact
 struct T {
     void set_scroll_line(s32);  // fn_00403320
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, u8, s32, s32, s16, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -9034,17 +9034,17 @@ extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
     void set_scroll_line(s32);  // fn_00403320
     void format_record_title(s32, s32, s32);  // fn_004490b0
-    s32 is_record_tracked(s32, s32, u8);  // fn_00449590
+    s32 is_record_tracked(s8, s32, u8);  // fn_00449590
     void format_record_text(s32, s32, s8, s32);  // fn_00449810
     s32 fn_00450d50(s32, s32);  // collect_record_history
     void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, u8, s32, s32, s16, s32);  // fn_0055fba0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 
 inline void enable(s32 screen, s16 item, s32 state)
@@ -9128,11 +9128,11 @@ void fn_0046ceb0(s32 top, s32 bottom)
 // fn_0046d370 exact
 struct T {
     void set_scroll_line(s32);  // fn_00403320
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, u8, s32, s32, s16, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -9249,17 +9249,17 @@ extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
     void set_scroll_line(s32);  // fn_00403320
     void format_record_title(s32, s32, s32);  // fn_004490b0
-    s32 is_record_tracked(s32, s32, u8);  // fn_00449590
+    s32 is_record_tracked(s8, s32, u8);  // fn_00449590
     void format_record_text(s32, s32, s8, s32);  // fn_00449810
     s32 fn_00450d50(s32, s32);  // collect_record_history
     void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, u8, s32, s32, s16, s32);  // fn_0055fba0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_label(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 
 inline void enable(s32 screen, s16 item, s32 state)
@@ -9635,8 +9635,8 @@ void open_past_meetings(Club *club, Club *opponent, s32 source)
 
 // fn_0046e820 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     s32 fn_007e6f20(s32);
 };
 struct fn_0088c6d0 { u8 body[0xee]; fn_0088c6d0(u16, s32, s32, s32, s32, s32, s32, u8, u8, s32, s32, s32); };
@@ -10161,18 +10161,18 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     void format_short_day_month(s32, s32, s32);  // fn_0054b550
     Date fn_0054c5b0(s32);  // add_days_to_date
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
-    s8 check_friendly_clash(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005c75a0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
+    s8 check_friendly_clash(s32, s32, s32, s32, s32, s32, s32, s8, s32);  // fn_005c75a0
     void clear_list();  // fn_0068d080
     s32 get_current_item();  // fn_0068d2e0
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
-    void draw_title_bar(s32, s32, s32);  // fn_00803f30
+    void draw_title_bar(s16, s16, s32);  // fn_00803f30
     void draw_heading(s32, s32);  // fn_00803f80
-    void draw_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804030
-    void add_button(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00804100
+    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 
 s16 fn_00470400()
@@ -10441,10 +10441,10 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     Date fn_0054c5b0(s32);  // add_days_to_date
     s32 find_news_item_for_page();  // fn_005c68b0
-    s32 create_friendly_slot(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005c6e00
+    s32 create_friendly_slot(s32, s8, s32, s8, s8, s16, s16, s16, s32, s32);  // fn_005c6e00
     s32 add_friendly_match(s32, s32, s32, s32);  // fn_005c6f00
-    s32 create_friendly_pair(s32, s32, s32, s32);  // fn_005c71f0
-    s8 get_friendly_round_gap(s32);  // fn_005c74d0
+    s32 create_friendly_pair(s32, s32, s8, s32);  // fn_005c71f0
+    s8 get_friendly_round_gap(s8);  // fn_005c74d0
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
 };
@@ -10811,12 +10811,12 @@ void open_tour_nations(Club *club)
 
 // fn_00471a90 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s8, s32, s32, s16, s32);  // fn_0055fba0
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, s8, s32, s32, s16, s16);  // fn_0055fba0
     s8 get_friendly_tier(s32);  // fn_005c52d0
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -10997,8 +10997,8 @@ s32 click_tour_nations(s32 item)
 
 // fn_00472380 exact
 struct T {
-    void add_button(u16, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(u16, s32, s32, s32, u16, s32, s32, u16, s32);  // fn_00804100
+    void add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
+    void add_label(u16, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -11153,11 +11153,11 @@ void open_tournament_setup(TournamentSetup *setup, s32 is_new)
 
 // fn_00472a00 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 
 void draw_tournament_setup()
@@ -11452,11 +11452,11 @@ void open_tournament_entrants(u32 record, u32 value)
 
 // fn_00473ad0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32);  // fn_00803fd0
-    void draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s32, s16, s32);  // fn_00804100
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
+    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
+    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -11624,8 +11624,8 @@ void open_friendly_invite(Person *person, s32 message_index)
 
 // fn_00474280 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_friendly_invite()
@@ -11761,8 +11761,8 @@ u32 open_tournament_invite(Person *first_arg, u32 second_arg)
 
 // fn_004748a0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_tournament_invite()
@@ -11866,7 +11866,7 @@ u32 click_tournament_invite(s32 item)
 struct T {
     s32 fn_00775790(s32);
     s8 fn_0085a760(s32, s32);
-    void clear_selected_player(s32, s32, s32);  // fn_00896e90
+    void clear_selected_player(s32, s8, s32);  // fn_00896e90
 };
 
 u32 open_registration_if_needed(Menubar *menu)
@@ -12035,7 +12035,7 @@ u32 open_european_registration(Person *person, s32 message_index)
 // fn_00475520 plays
 struct T {
     void fn_004cc2e0(s32, s32, s32);
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s16 get_match_fitness(s32, s32);  // fn_0062c590
     s32 fn_00775790(s32);
     s8 fn_0085a760(s32, s32);
@@ -13492,8 +13492,8 @@ void draw_squad_registration()
 // fn_0047a9e0 plays
 struct T {
     s8 fn_0085a760(s32, s32);
-    void set_squad_number(s32, s32, s32);  // fn_0085a850
-    void pick_registration_squad(s32, s32, s32);  // fn_0085aae0
+    void set_squad_number(s32, s32, s8);  // fn_0085a850
+    void pick_registration_squad(s32, s8, s32);  // fn_0085aae0
 };
 extern "C" s32 abs(s32);
 #pragma pack(1)
@@ -14378,9 +14378,9 @@ void open_player_signup(TransferOffer *transfer_offer)
 
 // fn_0047c180 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_004aeaf0
+    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     void fn_004cc2e0(s32, s32, s32);
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s16 get_match_fitness(s32, s32);  // fn_0062c590
     s8 fn_0085a760(s32, s32);
 };
@@ -15969,7 +15969,7 @@ s32 click_player_signup(s32 item)
 // fn_00481ef0 plays alone
 #include "game.h"
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();

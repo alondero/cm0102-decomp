@@ -83,7 +83,7 @@ void open_award_page(s32 competition)
 // fn_00414cf0 plays alone
 #include "game.h"
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 SLOT(4, V10_0, void, (s32));
@@ -375,7 +375,7 @@ s32 draw_award_page()
 
 // fn_00415600 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 s32 AwardScreens::create_tab_bar(s32 widget)
@@ -385,7 +385,7 @@ s32 AwardScreens::create_tab_bar(s32 widget)
 
 // fn_00415640 exact
 struct T {
-    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s16, s32, s32, s32, s32, s32);  // fn_0055f990
+    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
 };
 
 u32 AwardScreens::add_tab(s32 tab_bar, char *label, s32 enabled, s32 param_c)
@@ -608,8 +608,8 @@ void draw_award_history(s32 top, s32 bottom)
 // fn_00415f60 plays alone
 #include "game.h"
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    s32 get_slot_player(s32, s32);  // fn_005b2ae0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 get_slot_player(s8, s32);  // fn_005b2ae0
 };
 struct OwnDate {
     u8 b[8];

@@ -1057,7 +1057,7 @@ void draw_credits_best_wishes()
 
 // fn_00513180 exact
 struct T {
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
+    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -1263,7 +1263,7 @@ void draw_fan_site_links()
 
 // fn_00513a20 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {

@@ -3,7 +3,7 @@
 
 // fn_005ed200 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
     s32 fn_00946540(s32, s32) throw();
@@ -30,7 +30,7 @@ u32 draw_text_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, u32 sty
 
 // fn_005ed300 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -177,7 +177,7 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
 // fn_005ed780 exact
 struct T {
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s8, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
+    s32 draw_text(s32, s32, s32, s32, s8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 struct fn_004568f0_005a53c0 { s16 id; s16 colour; u8 name[200]; s32 x204; s32 x208; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 typedef fn_004568f0_005a53c0 Row;
@@ -269,9 +269,9 @@ u32 fn_005ed780(Row *entries, s32 count, s32 current_id, s32 *top_y, s32 *bottom
 
 // fn_005edcc0 exact
 struct T {
-    u32 draw_text(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32);  // fn_0055fba0
-    u32 add_button(u32, u32, u32, u32, u16, u32, u32, u16, u32, u32, u32);  // fn_008040a0
-    u32 add_label(u32, u32, u32, u32, u16, u32, u32, u16, u32);  // fn_00804100
+    u32 draw_text(u32, u32, u32, u32, u8, u32, u8, u32, u32, s16, s16);  // fn_0055fba0
+    u32 add_button(u32, u32, u32, u32, u16, u32, s16, u16, u32, u32, u32);  // fn_008040a0
+    u32 add_label(u32, u32, u32, u32, u16, u32, s16, u16, u32);  // fn_00804100
 };
 
 u32 add_back_next_buttons(s32 has_back, s32 has_next)

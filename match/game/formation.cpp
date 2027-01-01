@@ -171,7 +171,7 @@ void T::update_text_style(s16 style, u8 scale)
 // fn_005b1ba0 plays
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
-Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
+Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
 {
     s32 out_error;
     CachedGlyph *glyph;
@@ -664,7 +664,7 @@ Formation *Formation::reset_formation()
 
 // fn_005b2930 plays
 struct T {
-    void set_slot_player(s32, s32, s32);  // fn_005b2ba0
+    void set_slot_player(s8, s16, s32);  // fn_005b2ba0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -1925,7 +1925,7 @@ u32 Formation::set_slot_flags(s8 slot, u32 mask_low, s32 mask_high)
 }
 
 // fn_005b57c0 exact
-u8 Formation::get_man_status(s32 index)
+u8 Formation::get_man_status(s8 index)
 {
     Formation *self = this;
     u32 extended = (u32)(s32)(s8)index;

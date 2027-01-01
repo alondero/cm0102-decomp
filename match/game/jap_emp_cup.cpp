@@ -56,7 +56,7 @@ void TransferRules2::announce_window_deadline(s32 deadline, s8 days_left, s32 ye
 
 // fn_00661b40 plays
 struct T {
-    s32 get_value(s32);  // fn_00785830
+    s32 get_value(s8);  // fn_00785830
     s32 compose_deadline_news(s32, s32, s32);  // fn_008e91b0
 };
 

@@ -764,11 +764,11 @@ void compare_friendly_by_nation();  // fn_005c5290
 struct T {
     Date fn_0054cab0(s32);
     void plan_friendly_matches(s32, u32, s32);  // fn_005c3040
-    void schedule_friendly_event(s32, s32, s32);  // fn_005c3be0
-    void schedule_friendly_pairs(s32, s32, s32);  // fn_005c4040
+    void schedule_friendly_event(s32, s8, s8);  // fn_005c3be0
+    void schedule_friendly_pairs(s32, s32, s8);  // fn_005c4040
     s32 pick_friendly_partner_nation(s32);  // fn_005c4680
-    s32 find_friendly_opponent(s32, s32, s32, s32, s32);  // fn_005c4cb0
-    s32 find_friendly_opponent_in_nation(s32, s32, s32, s32, s32);  // fn_005c5040
+    s32 find_friendly_opponent(s32, s32, s32, s8, s32);  // fn_005c4cb0
+    s32 find_friendly_opponent_in_nation(s32, s32, s32, s8, s32);  // fn_005c5040
     void append_item(s32, s32);  // fn_0068d0d0
 };
 
@@ -1223,7 +1223,7 @@ struct T {
     Date fn_0054c8e0(s32);
     u32 schedule_friendly_event(s32, s8, s8);  // fn_005c3be0
     void add_friendly_news_club(s32);  // fn_005c5310
-    s32 create_friendly_slot(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005c6e00
+    s32 create_friendly_slot(s32, s8, s32, s8, s8, s16, s16, s16, s32, s32);  // fn_005c6e00
     void append_item(s32, s32);  // fn_0068d0d0
 };
 
@@ -1671,7 +1671,7 @@ Nation *Friendly::pick_friendly_partner_nation(Club *club)
 #include "game.h"
 struct T {
     s32 fn_0054cab0(s32, s32);
-    s32 find_friendly_opponent(s32, s32, s32, s32, s32);  // fn_005c4cb0
+    s32 find_friendly_opponent(s32, s32, s32, s8, s32);  // fn_005c4cb0
 };
 struct Words2 {
     u32 at[2];
@@ -2886,7 +2886,7 @@ struct Ev { s32 id; u8 p[4]; s8 n; It e[1]; };
 #pragma pack(pop)
 void before() {}
 
-s32 Friendly::find_friendly_entry(s32 a1, s32 a2, Club *a3, Club *a4)
+s32 Friendly::find_friendly_entry(s16 a1, s16 a2, Club *a3, Club *a4)
 {
     s32 entry_node;
     Date o_frame(a1, a2);
@@ -3101,7 +3101,7 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     Date fn_0054c5b0(s16);  // add_days_to_date
     Date fn_0054c8e0(s32);
-    s16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s8, s8);  // fn_005acbe0
+    s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     u32 can_play_friendly_on_date(s32, Club *, s8);  // fn_005c6b70
     void delete_all_items();  // fn_0068d040
 };
@@ -6119,7 +6119,7 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     Date fn_0054c8e0(s32);
     void remove_fixture(s32);  // fn_005abc30
-    void collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
+    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     void cancel_friendly_slot(MatchFixture *);  // fn_005cb9e0
     s32 next_item();  // fn_0068d1b0
 };
@@ -6269,7 +6269,7 @@ void Friendly::update_friendly_schedule_day()
 
 // fn_005cbdd0 exact
 struct T {
-    s32 set_day_month_year(s16, s8, s32, s16);  // fn_0054a130
+    s32 set_day_month_year(s16, s8, u16, s16);  // fn_0054a130
 };
 
 s32 Friendly::friendly_day_offset(s32 days)
@@ -6304,7 +6304,7 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     Date fn_0054c5b0(s32);  // add_days_to_date
     Date fn_0054c8e0(s32);
-    s32 get_fixtures_on_date(s32, s32, s32);  // fn_005ae6a0
+    s32 get_fixtures_on_date(s32, s32, s8);  // fn_005ae6a0
     void process_friendly_day(s32, s32);  // fn_005c5f40
     s32 add_friendly_match(s32, s32, s32, s32);  // fn_005c6f00
     void build_friendly_day_pairs(s32, s16);  // fn_005cbdf0
@@ -6942,7 +6942,7 @@ struct T {
     s32 fn_00456740(s32, s32);
     s32 find_club_record(s32);  // fn_004a4850
     s32 fn_004a7f20(s32, s32);
-    void update_contracts_daily(s32, s32, s32);  // fn_004c7ac0
+    void update_contracts_daily(s32, s32, s8);  // fn_004c7ac0
     s32 find_contract(s32);  // fn_004cf5a0
     s16 weekday();  // fn_0054a3f0
     void format_long_weekday_date(s32, s32, s32);  // fn_0054ba20
@@ -6955,7 +6955,7 @@ struct T {
     void expire_awards();  // fn_005a5820
     void set_fixture_year(s32);  // fn_005aa2d0
     void update_fog_of_war();  // fn_005afce0
-    void adjust_club_rating(s32, s32);  // fn_005cdde0
+    void adjust_club_rating(s32, s16);  // fn_005cdde0
     void update_host_bids(s32);  // fn_005fa850
     void update_injuries_daily();  // fn_0062b7b0
     void announce_first_fixtures(s32);  // fn_00683ee0
@@ -6979,11 +6979,11 @@ struct T {
     void build_transfer_lists(s32);  // fn_00839e60
     void rebuild_club_shortlist(s32);  // fn_0083a730
     void price_transfer_lists();  // fn_0083a780
-    s8 count_pending_targets(s32, s32);  // fn_00844540
+    s8 count_pending_targets(s32, s8);  // fn_00844540
     void act_on_shortlist_targets(s32);  // fn_0084a020
     void simulate_weekly_matches();  // fn_0084be20
     void release_all_sounds();  // fn_0084cb10
-    s8 play_sound_file(s32, s32, s32);  // fn_0084cbc0
+    s8 play_sound_file(s8, s32, s32);  // fn_0084cbc0
     s32 is_sound_playing(s32);  // fn_0084cc80
     void update_daily(s32);  // fn_0085b820
     void clear_complaint(s32);  // fn_008674e0
@@ -6991,7 +6991,7 @@ struct T {
     void add_complaint(s32, s32);  // fn_00867700
     void roll_monthly_records(s32);  // fn_0086dda0
     void count_training_week(s32);  // fn_008b1730
-    void update_transfers_for_date(s32, s32);  // fn_008c5880
+    void update_transfers_for_date(s32, s8);  // fn_008c5880
     void update_uefa_seeding(s32);  // fn_009035a0
     void update_city_weather();  // fn_00922ee0
 };

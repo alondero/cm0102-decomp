@@ -684,7 +684,7 @@ void Goldcup::create_knockout_round()
 // fn_005e1cd0 plays alone
 #include "game.h"
 struct T {
-    s8 get_host_nations(s32, s32, s32, s32, s32);  // fn_005fa730
+    s8 get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
 };
 #pragma pack(1)
 namespace here {

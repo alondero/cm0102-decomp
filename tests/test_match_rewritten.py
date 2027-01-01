@@ -227,3 +227,106 @@ def test_the_words_prove_nothing_where_one_of_them_is_another(old, new):
 def test_an_older_name_is_translated_but_not_in_the_note_that_gives_the_address():
     text = 'extern "C" u8 game_date[];  // g_00ae2c90\nextern "C" u8 g_00ae23b4[];\n'
     assert rewritten.of_today(text, {"g_00ae2c90": "game_date", "g_00ae23b4": "clubs"}) == 'extern "C" u8 game_date[];  // g_00ae2c90\nextern "C" u8 clubs[];\n'
+
+
+CALLER = """struct T {
+    void draw(s32, s32, char *);  // fn_00401000
+};
+
+void fn_00402000(s32 a)
+{
+    ((T *)a)->draw(a, 2, 0);
+}
+"""
+
+
+def takes(*kinds):
+    return {"00401000": list(kinds)}.get
+
+
+def test_a_parameter_may_get_as_narrow_as_the_function_takes_it():
+    new = CALLER.replace("draw(s32, s32, char *);", "draw(u16, s32, char *);")
+    assert rewritten.declared(CALLER, new, {}, takes("u16", "s32", "char*"))
+    assert rewritten.declared(CALLER, new, {"draw": True}, takes("s16", "s32", "char*"))
+    assert rewritten.declared(CALLER, CALLER, {"draw": True}, takes("u16", "s32", "char*"))
+
+
+def test_a_declaration_proves_nothing_else():
+    new = CALLER.replace("draw(s32, s32, char *);", "draw(u16, s32, char *);")
+    real = takes("u16", "s32", "char*")
+    assert not rewritten.declared(CALLER, CALLER, {}, real)                                       # nothing is different: another rule has to tell why
+    assert not rewritten.declared(CALLER, new, {"draw": False}, real)                                         # the headers say something else too
+    assert not rewritten.declared(CALLER, new, {}, takes("s32", "s32", "char*"))                  # the function reads all of it
+    assert not rewritten.declared(CALLER, new, {}, takes("s8", "s32", "char*"))
+    assert not rewritten.declared(CALLER, new, {}, takes("u16", "s32"))
+    assert not rewritten.declared(CALLER, new, {}, lambda address: None)
+    assert not rewritten.declared(CALLER, CALLER, {"play": True, "other": False}, real)               # of no method that it names
+    assert not rewritten.declared(CALLER, new, None, real)                                          # a record of the headers is another too
+    assert not rewritten.declared(new, CALLER, {}, real)                                          # wider
+    assert not rewritten.declared(CALLER, new.replace("a, 2, 0", "a, 3, 0"), {}, real)
+    assert not rewritten.declared(CALLER, new.replace("void draw", "s32 draw"), {}, real)
+    assert not rewritten.declared(CALLER, new.replace("fn_00401000", "fn_00401010"), {}, real)
+    assert not rewritten.declared(CALLER, CALLER.replace("s32, char *)", "s32, u32)"), {}, takes("s32", "s32", "u32"))
+    assert not rewritten.declared(CALLER, CALLER.replace("fn_00402000(s32 a)", "fn_00402000(s16 a)"), {}, real)
+
+
+def test_a_stored_source_tells_what_it_takes():
+    assert rewritten.taken("struct T {\n    void f(s32);\n};\n\nu16 Display::draw(s32 left, u16 colour, char *text)\n{\n}\n") == ["s32", "u16", "char*"]
+    assert rewritten.taken("s32 fn_00401000()\n{\n}\n") == [] and rewritten.taken("") is None
+
+
+def test_headers_say_which_prototypes_are_others():
+    old = "struct A {\n    s32 x;\n    void draw(s32 colour, s32, char *text); // fn_00401000\n    void play(s8 team); // fn_00402000\n};\n"
+    new = old.replace("s32 colour", "s16 colour").replace("s8 team", "s32 team")
+    takes = {"00401000": ["s16", "s32", "char*"], "00402000": ["s32"]}.get
+    assert rewritten.other_prototypes(old, new, takes) == {"draw": True, "play": False}
+    assert rewritten.other_prototypes(old, old, takes) == {}
+    assert rewritten.other_prototypes(old, new.replace("s32 x", "s16 x"), takes) is None
+    assert rewritten.declared(CALLER, CALLER, {"draw": True, "play": False}, takes) and not rewritten.declared(CALLER, CALLER, {"draw": False}, takes)
+
+
+def definition(body, title="s32 T::f(s8 team, s16 day)"):
+    return f"{title}\n{{\n    {body}\n}}\n"
+
+
+def test_a_definition_that_looks_past_its_parameter_takes_all_of_it():
+    assert rewritten.taken(definition("return team + day;")) == ["s8", "s16"]
+    assert rewritten.taken(definition("double weight = *(float *)&team;")) == ["s8 and more", "s16"]
+    assert rewritten.taken(definition("pass(1, &day);")) == ["s8", "s16 and more"]
+    assert rewritten.taken(definition("return a &&team;")) == ["s8", "s16"]
+    assert rewritten.taken(definition("*(s8 *)&team = 2; return *(u8 *)&day;")) == ["s8", "s16"]
+    assert rewritten.taken(definition("return *(s16 *)&team;")) == ["s8 and more", "s16"]
+
+
+def test_a_parameter_handed_on_to_a_wider_definition_is_taken_whole():
+    wide = {("g", 1)}
+    assert rewritten.taken(definition("g(day, team);"), wide) == ["s8 and more", "s16"]
+    assert rewritten.taken(definition("x->g(h(1, 2), (s8)team);"), wide) == ["s8 and more", "s16"]
+    assert rewritten.taken(definition("g(team, day + 1); k(1, team);"), wide) == ["s8", "s16"]
+
+
+def test_declarations_narrower_than_the_definition_are_known():
+    text = "struct T {\n    s32 g(s32, s16);  // fn_00401000\n    s32 h(s16); // fn_00402000\n    void k(s8); // fn_00403000\n};\n"
+    takes = {"00401000": ["s32", "s32"], "00402000": ["s16"]}.get
+    assert rewritten.loose([text], takes) == {("g", 1), ("k", 0)}
+
+
+def test_only_the_title_directly_above_the_last_body_counts():
+    helper = "static s32 help(s16 a)\n{\n    return a;\n}\n\n"
+    for title in ("Club::Club(s32 a)", 'extern "C" s32 f(s32 a)', "s32 T::f(s32 &a)", "s32 f(s32 a[4])"):
+        assert rewritten.taken(helper + definition("return 1;", title)) is None, title
+    assert rewritten.taken(helper + definition("return 1;")) == ["s8", "s16"]
+
+
+def test_a_statement_is_no_prototype():
+    takes = {"00401000": ["s32"]}.get
+    for line in ("    return fn_00401000(a * %s);", "    else fn_00401000(a * %s);", "    return draw(a * %s); // fn_00401000", "    delete fn_00401000(a * %s);"):
+        old, new = (definition(line % n) for n in "bc")
+        assert not rewritten.declared(old, new, {}, takes), line
+    inside = [definition(f"here {{ s32 fn_00401000({k}); }}").replace("here { ", "\n    ").replace(" }", "") for k in ("s32", "s16")]
+    assert not rewritten.declared(*inside, {}, {"00401000": ["s16"]}.get)
+
+
+def test_a_virtual_method_is_not_narrowed():
+    old = "    virtual void draw(s32); // fn_00401000"
+    assert not rewritten.only_narrower(old, old.replace("s32", "s16"), {"00401000": ["s16"]}.get)

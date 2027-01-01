@@ -373,28 +373,28 @@ struct T {
     s32 find_second_contract(s32);  // fn_004cf6d0
     Date add_days_to_date(s32);  // fn_0054c5b0
     s32 check_player_suspended(s32, s32, s32, s32);  // fn_0055d270
-    s16 collect_club_fixtures(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005acbe0
-    s16 get_slot_player(s32, s32);  // fn_005b2ae0
+    s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
+    s16 get_slot_player(s8, s32);  // fn_005b2ae0
     void set_tactic_flag(s32);  // fn_005b50d0
     s64 fn_005b5270(s32);
-    s8 get_man_status(s32);  // fn_005b57c0
+    s8 get_man_status(s8);  // fn_005b57c0
     s32 get_holiday_value(s32);  // fn_005fd210
-    s8 get_match_option(s32, s32);  // fn_005fea50
+    s8 get_match_option(s8, s32);  // fn_005fea50
     s8 get_injury_state(s32);  // fn_0062c400
     s32 next_item();  // fn_0068d1b0
     s8 select_match_squad(Club *, s32);  // fn_006dbc50
     void set_tactical_instructions();  // fn_006ddab0
     s8 choose_team_mentality();  // fn_006df460
-    void choose_formation(s32, s32, s32, s32);  // fn_006e0230
+    void choose_formation(s32, s8, s32, s8);  // fn_006e0230
     void add_player_to_squad(s32, s32, s32);  // fn_006e0d00
-    s32 find_best_captain_person(s32, s32);  // fn_006e1940
+    s32 find_best_captain_person(s32, s8);  // fn_006e1940
     s32 get_international_duty_team(s32, s32, s32, s32, s32);  // fn_007757d0
-    s32 get_selected_player(s32, s32, s32);  // fn_008968f0
-    void set_selected_player(s32, s32, s32, s32);  // fn_00896a90
+    s32 get_selected_player(s32, s8, s32);  // fn_008968f0
+    void set_selected_player(s32, s8, s32, s32);  // fn_00896a90
     void remove_player_from_tactics(s32, s32, s32, s32);  // fn_00896c60
     void clear_or_restore_selection(s32, s32, s32, s32);  // fn_00896fe0
     s8 find_shirt_of_player(s32, s32, s32);  // fn_008972c0
-    void set_captain_from_shirt(s32, s32, s32);  // fn_00897760
+    void set_captain_from_shirt(s32, s8, s32);  // fn_00897760
     s32 is_work_permit_needed(s32, s32, s32);  // fn_008c7560
     s8 check_signing_rules(s32, s32);  // fn_008cf5e0
     s32 fn_008cf880(s32, s32, s32, s32, s32, s32);
@@ -1619,11 +1619,11 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
 
 // fn_006ddab0 plays
 struct T {
-    void set_slot_player(s32, s32, s32);  // fn_005b2ba0
+    void set_slot_player(s8, s16, s32);  // fn_005b2ba0
     s64 fn_005b5270(s32);
-    void set_slot_flags(s32, s32, s32);  // fn_005b5290
-    s32 get_match_option(s32, s32);  // fn_005fea50
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
+    void set_slot_flags(s8, s32, s32);  // fn_005b5290
+    s32 get_match_option(s8, s32);  // fn_005fea50
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
 };
 extern "C" double pow(double, double);
 #pragma optimize("p", on)
@@ -2164,7 +2164,7 @@ NonPlayer *MatchMan::set_tactical_instructions()
 
 // fn_006df460 plays
 struct T {
-    void get_match_score(s32, s32, s32, s32, s32, s32, s32);  // fn_006ce310
+    void get_match_score(s8, s32, s32, s32, s32, s32, s8);  // fn_006ce310
 };
 extern "C" s32 abs(s32);
 extern "C" double fabs(double);
@@ -2708,9 +2708,9 @@ u8 MatchMan::choose_team_mentality()
 struct T {
     s64 fn_005b5270(s32);
     s32 get_current_tactics(s32);  // fn_005fbd00
-    s32 get_formation(s32, s32);  // fn_00896570
+    s32 get_formation(s16, s32);  // fn_00896570
     s32 get_club_formation(s32, s32);  // fn_00896660
-    void set_club_formation_index(s32, s32, s32);  // fn_008967d0
+    void set_club_formation_index(s32, s16, s32);  // fn_008967d0
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
 extern "C" double fabs(double);
@@ -3291,8 +3291,8 @@ s32 compare_players_by_condition(s32 left, s32 right)
 #include "game.h"
 struct T {
     s64 fn_005b5270(s32);
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
-    void set_captain_from_shirt(s32, s32, s32);  // fn_00897760
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
+    void set_captain_from_shirt(s32, s8, s32);  // fn_00897760
     void pick_starting_eleven(s8);  // fn_006e1090
 };
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -3796,8 +3796,8 @@ s8 MatchMan::find_best_captain_slot()
 #include "game.h"
 struct T {
     s64 fn_005b5270(s32);
-    void add_match_event(s32, s32, s32, s32, s32, s32, s32);  // fn_006d6f70
-    s8 choose_formation(s32, s32, s32, s32);  // fn_006e0230
+    void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
+    s8 choose_formation(s32, s8, s32, s8);  // fn_006e0230
     s16 get_player_flags();  // fn_00717410
 };
 #pragma pack(1)
@@ -4686,13 +4686,13 @@ struct T {
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     s32 get_holiday_value(s32);  // fn_005fd210
     s32 is_first_option_set(s32);  // fn_005fd480
-    s8 get_match_option(s32, s32);  // fn_005fea50
+    s8 get_match_option(s8, s32);  // fn_005fea50
     s16 get_jadedness(s32);  // fn_0062c3d0
     s32 get_match_fitness(s32, s32);  // fn_0062c590
     s32 get_current_injury(s32);  // fn_0062ed70
     s8 get_recent_form_rating(s32);  // fn_007c1950
-    double get_weighted_stat(s32, s32, s32, float);  // fn_007c1e30
-    s8 get_language_level(s32, s32, s32, s32);  // fn_007c6830
+    double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
+    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     s32 find_work_permit(s32);  // fn_008c7260
     s32 fn_008c7560(s32, s32, s32);  // is_work_permit_needed
 };

@@ -401,11 +401,11 @@ struct T {
     s32 set_injury_record_level(s32, s32);  // fn_0062c660
     void apply_training_changes(s32, s32);  // fn_008b2be0
     s32 get_player_schedule(s32);  // fn_008b39f0
-    s16 get_coaching_quality(s32, s32);  // fn_008b41d0
+    s16 get_coaching_quality(s32, s8);  // fn_008b41d0
     void set_learning_progress_rate(s32, s32);  // fn_008b4450
-    s8 get_position_aptitude(s32, s32);  // fn_008b4770
+    s8 get_position_aptitude(s32, s16);  // fn_008b4770
     s32 find_learning_records(s32, s32);  // fn_008b4b20
-    s8 get_intensity(s32);  // fn_008b4f50
+    s8 get_intensity(s8);  // fn_008b4f50
     s32 update_player_training(Person *, s16);  // fn_008b1750
 };
 extern "C" s32 abs(s32);
@@ -2100,7 +2100,7 @@ void TrainingManager::update_position_learning(Person *person)
 // fn_008b4450 plays alone
 #include "game.h"
 struct T {
-    s8 get_position_aptitude(s32, s32);  // fn_008b4770
+    s8 get_position_aptitude(s32, s16);  // fn_008b4770
 };
 
 void TrainingManager::set_learning_progress_rate(Block153 *record, s32 improving)
@@ -2559,7 +2559,7 @@ void TrainingManager::set_intensity(s8 area, s8 value)
 }
 
 // fn_008b4f50 exact
-u8 TrainingManager::get_intensity(u32 selector)
+u8 TrainingManager::get_intensity(s8 selector)
 {
     TrainingManager *self = this;
     u32 index = (u32)(s32)(s8)selector;
@@ -2608,7 +2608,7 @@ u8 TrainingManager::list_players_on_schedule(LinkedList *out_list, TrainingEditS
 }
 
 // fn_008b5090 exact
-s32 TrainingManager::set_learning_position(s16 position)
+s32 TrainingManager::set_learning_position(s32 position)
 {
     this->field_93 = 0;
     this->position_flags = this->position_flags & 0xdf80 | position;
@@ -2616,7 +2616,7 @@ s32 TrainingManager::set_learning_position(s16 position)
 }
 
 // fn_008b50c0 exact
-s32 TrainingManager::set_learning_side(s16 side)
+s32 TrainingManager::set_learning_side(s32 side)
 {
     this->field_93 = 0;
     this->position_flags = this->position_flags & 0xb57f | side;

@@ -449,8 +449,8 @@ void Injury::save_injuries(char *save_path)
 struct T {
     s32 fn_00456770(s32, s32);
     s16 weekday();  // fn_0054a3f0
-    s8 pick_injury_type(s32, s32, s32);  // fn_0062d140
-    void fn_0062d250(s32, s32, s32, s32, s32, s32, s32, s32);
+    s8 pick_injury_type(s8, s8, s32);  // fn_0062d140
+    void fn_0062d250(s8, s32, s32, s32, s32, s32, s8, s32);
 };
 
 void Injury::update_injuries_daily()
@@ -788,9 +788,9 @@ void Injury::reset_player_fitness(s32 index)
 #include "game.h"
 struct T {
     s32 fn_00456740(s32, s32);
-    void add_player_fatigue(s32, s32, s32);  // fn_0062bd10
-    s8 pick_injury_type(s32, s32, s32);  // fn_0062d140
-    void fn_0062d250(s32, s32, s32, s32, s32, s32, s32, s32);
+    void add_player_fatigue(s32, s16, s16);  // fn_0062bd10
+    s8 pick_injury_type(s8, s8, s32);  // fn_0062d140
+    void fn_0062d250(s8, s32, s32, s32, s32, s32, s8, s32);
 };
 #include "never_set.h"
 #pragma optimize("p", on)
@@ -1438,8 +1438,8 @@ u32 Injury::is_protected_from_injury(Person *player)
 // fn_0062cf70 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s8 pick_injury_type(s32, s32, s32);  // fn_0062d140
-    void fn_0062d250(s32, s32, s32, s32, s32, s32, s32, s32);
+    s8 pick_injury_type(s8, s8, s32);  // fn_0062d140
+    void fn_0062d250(s8, s32, s32, s32, s32, s32, s8, s32);
 };
 #pragma pack(1)
 
@@ -1563,9 +1563,9 @@ u8 Injury::pick_injury_type(s8 category, s8 severity, Person *player)
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
     s32 fn_0054c8e0(s32, s32);
-    void add_injury_outbreak(s32, s32, s32, s32);  // fn_0062e820
-    void replace_injured_player(s32, s32);  // fn_00775cd0
-    void schedule_international_retirement(s32, s32);  // fn_007a7f20
+    void add_injury_outbreak(s32, s8, s32, s32);  // fn_0062e820
+    void replace_injured_player(s32, s16);  // fn_00775cd0
+    void schedule_international_retirement(s32, s16);  // fn_007a7f20
 };
 #pragma optimize("p", on)
 #pragma pack(1)
@@ -2086,7 +2086,7 @@ struct T {
     s32 fn_00456740(s32, s32);
     Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054cc30(s32, s32);
-    void send_recovery_news(s32, s32, s32, s32, s32);  // fn_00630ee0
+    void send_recovery_news(s32, s8, s8, s32, s16);  // fn_00630ee0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
@@ -2334,7 +2334,7 @@ void Injury::process_injury_returns()
 // fn_0062e500 plays alone
 #include "game.h"
 struct T {
-    s8 fn_0062d250(s32, s32, s32, s32, s32, s32, s32, s32);
+    s8 fn_0062d250(s8, s32, s32, s32, s32, s32, s8, s32);
 };
 
 s8 Injury::inflict_recurring_injury(s32 condition, s32 injury_type_pointer)
@@ -2545,7 +2545,7 @@ void Injury::add_injury_outbreak(Date *date, s8 type, Club *club_index, Competit
 #include "game.h"
 struct T {
     Date fn_0054c8e0(s32);
-    void fn_0062d250(s32, s32, s32, s32, s32, s32, s32, s32);
+    void fn_0062d250(s8, s32, s32, s32, s32, s32, s8, s32);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(1)
@@ -2647,7 +2647,7 @@ u32 Injury::apply_injury_outbreaks()
 }
 
 // fn_0062ec00 exact
-u8 Injury::get_injury_category(u32 selector)
+u8 Injury::get_injury_category(s8 selector)
 {
     Injury *unused_this = this;
     u32 index = (u32)(s32)(s8)selector;
@@ -3822,9 +3822,9 @@ s8 Injury::is_on_injury_holiday(Person *player)
 
 // fn_00631580 plays
 struct T {
-    void describe_injury_type(s32, s32, s32, s32);  // fn_0062ef30
-    s8 get_injury_gender(s32);  // fn_006306e0
-    s8 describe_injury_category(s32, s32, s32);  // fn_00630c50
+    void describe_injury_type(s8, s32, s32, s8);  // fn_0062ef30
+    s8 get_injury_gender(s8);  // fn_006306e0
+    s8 describe_injury_category(s8, s32, s32);  // fn_00630c50
 };
 #pragma pack(1)
 void before() {}

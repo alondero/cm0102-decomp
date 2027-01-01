@@ -78,8 +78,8 @@ u32 open_squad_change_screen(Person *person, s8 squad_type, s32 is_adding)
 
 // fn_00778fd0 plays
 struct T {
-    void draw_button(s32, s32, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_00804030
-    void add_button(u16, s32, s32, s32, u16, s32, s32, u16, s32, s32, s32);  // fn_008040a0
+    void draw_button(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_00804030
+    void add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_squad_change_screen()
@@ -204,8 +204,8 @@ void draw_squad_change_screen()
 // fn_00779610 plays
 struct T {
     s8 fn_0076d810(s32, s32, s32);
-    void call_up_replacement(s32, s32, s32, s32);  // fn_00775f90
-    void add_to_squad(s32, s32, s32);  // fn_00776250
+    void call_up_replacement(s32, s8, s8, s32);  // fn_00775f90
+    void add_to_squad(s32, s8, s32);  // fn_00776250
     void fn_007762f0(s32, s32, s32);
 };
 
@@ -315,9 +315,9 @@ void open_squad_confirm_screen(Person *person, s32 news_id)
 
 // fn_00779a50 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_squad_confirm_screen()
@@ -464,9 +464,9 @@ void open_squad_update_screen(Person *person, s32 news_id)
 
 // fn_0077a270 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-    void draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-    void add_button(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_008040a0
+    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
+    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_squad_update_screen()
