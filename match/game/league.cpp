@@ -300,7 +300,7 @@ u32 League::clear_table(NewsObject2 *teams)
     char text[60];
     s8 i;
     s32 position_history;
-    s32 placed_entry;
+    LeagueTableEntry4 *placed_entry;
     NewsObject2 *table_rows;
     s8 matches_played;
     NewsObject2 *current_phase;
@@ -321,7 +321,7 @@ u32 League::clear_table(NewsObject2 *teams)
     s32 next_club_address;
     s32 next_row_entry;
     s32 next_row_offset;
-    s32 next_row_club;
+    Club *next_row_club;
     Club *row_club;
     s32 phase_offset;
     s32 phase_index;
@@ -388,7 +388,7 @@ u32 League::clear_table(NewsObject2 *teams)
                         next_row_offset = row_index * 59 + 59;
                         next_row_entry = next_row_offset + (s32)table_base;
                         phase_index = (s32)sorting_league->split_phase;
-                        if ((s32)((LeagueTableEntry4 *)row_entry)->club != 0 && *(s32 *)next_row_entry != 0) {
+                        if ((s32)((LeagueTableEntry4 *)row_entry)->club != 0 && (s32)((LeagueTableEntry4 *)next_row_entry)->club != 0) {
                             row_compare = ::custom_row_compare;
                             if (row_compare != 0 && ((s32 (*)(s32, s32))row_compare)(row_entry, next_row_entry) != 0) {
                                 comparison = ((s32 (*)(s32, s32))::custom_row_compare)(row_entry, next_row_entry);
@@ -404,18 +404,18 @@ u32 League::clear_table(NewsObject2 *teams)
                                     if (row_club == 0) {
                                         goto go_on;
                                     }
-                                    next_row_club = *(s32 *)next_row_entry;
+                                    next_row_club = (Club *)((s32)((LeagueTableEntry4 *)next_row_entry)->club);
                                     if (next_row_club == 0) {
                                         goto go_on;
                                     }
                                     value_27 = row_club->id;
-                                    value_25 = *(s32 *)next_row_club;
+                                    value_25 = next_row_club->id;
                                 } else {
                                     last_team_index = sorting_league->team_count - 1;
                                     entry_index = 0;
                                     if (last_team_index > 0) {
                                         head_to_head_entries = (s32)((LeagueTableEntry4 *)row_entry)->head_to_head;
-                                        next_club_address = *(s32 *)next_row_entry;
+                                        next_club_address = (s32)((LeagueTableEntry4 *)next_row_entry)->club;
                                         entry_counter = 0;
                                         do {
                                             if ((s32)((HeadToHeadEntry *)(head_to_head_entries + entry_counter * 14))->opponent_club == next_club_address) {
@@ -475,11 +475,11 @@ u32 League::clear_table(NewsObject2 *teams)
         table_rows = teams;
         if (self->group_index != -2 && self->split_phase == 0) {
             for (i = 0; i < self->team_count; i++) {
-                placed_entry = i * 59 + (s32)table_rows;
-                *(s8 *)(placed_entry + 4) = i;
-                position_history = *(s32 *)(placed_entry + 9);
+                placed_entry = (LeagueTableEntry4 *)(i * 59 + (s32)table_rows);
+                placed_entry->table_position = i;
+                position_history = placed_entry->match_results;
                 if (position_history != 0) {
-                    matches_played = *(s8 *)(placed_entry + 17);
+                    matches_played = placed_entry->matches_played;
                     if (matches_played > 0 && matches_played <= self->matches_per_team) {
                         *(s8 *)(matches_played + position_history - 1) = i;
                     }
@@ -524,12 +524,12 @@ void League::rank_head_to_head(LeagueTableEntry4 *table)
                                 if ((s32)((HeadToHeadEntry *)(club_record + match_index * 14))->opponent_club == opponent_club) {
                                     s32 match_offset = count_2 * 14;
                                     *(s8 *)(row_offset + (s32)mini_table + 17) += ((HeadToHeadEntry *)(club_record + match_offset))->field_4;
-                                    *(s8 *)(row_offset + (s32)mini_table + 18) += ((HeadToHeadEntry *)(match_offset + *(s32 *)(row_offset + (s32)table + 5)))->field_5;
-                                    *(s8 *)(row_offset + (s32)mini_table + 19) += ((HeadToHeadEntry *)(match_offset + *(s32 *)(row_offset + (s32)table + 5)))->field_6;
-                                    *(s8 *)(row_offset + (s32)mini_table + 20) += ((HeadToHeadEntry *)(match_offset + *(s32 *)(row_offset + (s32)table + 5)))->field_7;
-                                    *(s16 *)(row_offset + (s32)mini_table + 21) += ((HeadToHeadEntry *)(match_offset + *(s32 *)(row_offset + (s32)table + 5)))->field_8;
-                                    *(s16 *)(row_offset + (s32)mini_table + 23) += ((HeadToHeadEntry *)(match_offset + *(s32 *)(row_offset + (s32)table + 5)))->field_a;
-                                    *(s16 *)(row_offset + (s32)mini_table + 25) += ((HeadToHeadEntry *)(match_offset + *(s32 *)(row_offset + (s32)table + 5)))->points;
+                                    *(s8 *)(row_offset + (s32)mini_table + 18) += ((HeadToHeadEntry *)(match_offset + (s32)((LeagueTableEntry4 *)(row_offset + (s32)table))->head_to_head))->field_5;
+                                    *(s8 *)(row_offset + (s32)mini_table + 19) += ((HeadToHeadEntry *)(match_offset + (s32)((LeagueTableEntry4 *)(row_offset + (s32)table))->head_to_head))->field_6;
+                                    *(s8 *)(row_offset + (s32)mini_table + 20) += ((HeadToHeadEntry *)(match_offset + (s32)((LeagueTableEntry4 *)(row_offset + (s32)table))->head_to_head))->field_7;
+                                    *(s16 *)(row_offset + (s32)mini_table + 21) += ((HeadToHeadEntry *)(match_offset + (s32)((LeagueTableEntry4 *)(row_offset + (s32)table))->head_to_head))->field_8;
+                                    *(s16 *)(row_offset + (s32)mini_table + 23) += ((HeadToHeadEntry *)(match_offset + (s32)((LeagueTableEntry4 *)(row_offset + (s32)table))->head_to_head))->field_a;
+                                    *(s16 *)(row_offset + (s32)mini_table + 25) += ((HeadToHeadEntry *)(match_offset + (s32)((LeagueTableEntry4 *)(row_offset + (s32)table))->head_to_head))->points;
                                     break;
                                 }
                                 count_2++;
@@ -947,7 +947,7 @@ u32 League::make_fixture_list()
     s32 last_round_number;
     s16 rounds_in_schedule;
     s8 round_slot_kind;
-    s32 round_date_address;
+    LeagueFixtureDate *round_date_address;
     s32 date_byte_offset;
     s32 round_index;
     s32 away_club_record;
@@ -958,7 +958,7 @@ u32 League::make_fixture_list()
     s32 *grid_row_pointer;
     s32 open_away_step;
     s32 table_entries_address;
-    s32 ground_team_entry;
+    LeagueTableEntry4 *ground_team_entry;
     s32 ground_team_entry_address;
     s32 ground_team_step;
     s32 visitor_entry_address;
@@ -966,7 +966,7 @@ u32 League::make_fixture_list()
     s32 visitor_step;
     s32 home_club_record;
     s32 open_away_entry;
-    s32 open_home_entry;
+    LeagueTableEntry4 *open_home_entry;
     s32 host_entry;
     s32 host_entry_address;
     s32 host_step;
@@ -1223,36 +1223,36 @@ u32 League::make_fixture_list()
                                         if (self->field_24 != -1) {
                                             ground_team_step = *(s32 *)table_entries_address + away_team_index;
                                             ground_team_entry_address = away_team_index * 58 + ground_team_step;
-                                            ground_team_entry = ground_team_entry_address;
+                                            ground_team_entry = (LeagueTableEntry4 *)ground_team_entry_address;
                                             ground = *(s32 *)(*(s32 *)ground_team_entry_address + 105);
                                             if (ground != 0 && *(s32 *)ground == self->field_24) {
-                                                *(s32 *)&frame.fixture[28] = *(s32 *)ground_team_entry;
+                                                *(s32 *)&frame.fixture[28] = (s32)ground_team_entry->club;
                                                 visitor_step = (s32)self->table_entries + home_team_index;
                                                 visitor_entry_address = home_team_index * 58 + visitor_step;
                                                 visitor_entry = visitor_entry_address;
                                                 away_club_record = *(s32 *)visitor_entry_address;
                                                 *(s32 *)&frame.fixture[32] = away_club_record;
-                                                frame.fixture[64] = *(s8 *)(ground_team_entry + 56) == 0;
+                                                frame.fixture[64] = ground_team_entry->field_38 == 0;
                                                 frame.fixture[65] = *(s8 *)(visitor_entry + 56) == 0;
                                             } else {
                                                 host_step = (s32)self->table_entries + home_team_index;
                                                 host_entry_address = home_team_index * 58 + host_step;
                                                 host_entry = host_entry_address;
                                                 *(s32 *)&frame.fixture[28] = *(s32 *)host_entry_address;
-                                                away_club_record = *(s32 *)ground_team_entry;
+                                                away_club_record = (s32)ground_team_entry->club;
                                                 *(s32 *)&frame.fixture[32] = away_club_record;
                                                 frame.fixture[64] = *(s8 *)(host_entry + 56) == 0;
-                                                frame.fixture[65] = *(s8 *)(ground_team_entry + 56) == 0;
+                                                frame.fixture[65] = ground_team_entry->field_38 == 0;
                                             }
                                         } else {
                                             open_away_step = *(s32 *)table_entries_address + away_team_index;
-                                            open_home_entry = home_team_index * 59 + *(s32 *)table_entries_address;
-                                            *(s32 *)&frame.fixture[28] = *(s32 *)open_home_entry;
+                                            open_home_entry = (LeagueTableEntry4 *)(home_team_index * 59 + *(s32 *)table_entries_address);
+                                            *(s32 *)&frame.fixture[28] = (s32)open_home_entry->club;
                                             open_away_entry_address = away_team_index * 58 + open_away_step;
                                             open_away_entry = open_away_entry_address;
                                             away_club_record = *(s32 *)open_away_entry_address;
                                             *(s32 *)&frame.fixture[32] = away_club_record;
-                                            frame.fixture[64] = *(s8 *)(open_home_entry + 56) == 0;
+                                            frame.fixture[64] = open_home_entry->field_38 == 0;
                                             frame.fixture[65] = *(s8 *)(open_away_entry + 56) == 0;
                                         }
                                         home_club_record = *(s32 *)&frame.fixture[28];
@@ -1268,11 +1268,11 @@ u32 League::make_fixture_list()
                                         }
                                         date_byte_offset = round_index * 65;
                                         stadium_manager->assign_match_stadium(*(s32 *)(date_byte_offset + (s32)self->fixture_list + 61), (MatchFixture *)(u32)frame.fixture, self->field_24);
-                                        round_date_address = date_byte_offset + (s32)self->fixture_list;
-                                        *(s16 *)&frame.fixture[40] = *(s16 *)(round_date_address + 2) + self->year;
+                                        round_date_address = (LeagueFixtureDate *)(date_byte_offset + (s32)self->fixture_list);
+                                        *(s16 *)&frame.fixture[40] = round_date_address->year_offset + self->year;
                                         rounds_in_schedule = self->round_count;
-                                        *(s16 *)&frame.fixture[42] = *(s16 *)round_date_address;
-                                        round_slot_kind = *(s8 *)(round_date_address + 4);
+                                        *(s16 *)&frame.fixture[42] = round_date_address->day;
+                                        round_slot_kind = round_date_address->field_4;
                                         *(s16 *)&frame.fixture[77] = *(s16 *)&frame.fixture[77] & 0xfcff;
                                         last_round_number = rounds_in_schedule - 1;
                                         frame.fixture[63] = round_slot_kind;
@@ -3289,9 +3289,9 @@ void League::shuffle_fixture_order(s32 team_slots)
                         do {
                             if (*ground_other_ptr == 0) {
                                 ground_rows = (char *)self->table_entries;
-                                s32 value_31 = (s32)((Club *)(*(s32 *)((s32)ground_rows + ground_row_offset)))->stadium;
+                                s32 value_31 = (s32)((LeagueTableEntry4 *)((s32)ground_rows + ground_row_offset))->club->stadium;
                                 if (value_31 != 0) {
-                                    s32 other_stadium = (s32)((Club *)(*(s32 *)((s32)ground_rows + ground_other_offset)))->stadium;
+                                    s32 other_stadium = (s32)((LeagueTableEntry4 *)((s32)ground_rows + ground_other_offset))->club->stadium;
                                     if (other_stadium != 0 && value_31 == other_stadium) {
                                         if (pair_count >= half_team_count) {
                                             REPORT_ERROR(league_source, 3958);
@@ -3341,9 +3341,9 @@ void League::shuffle_fixture_order(s32 team_slots)
                         do {
                             if (*nearby_other_ptr == 0) {
                                 nearby_rows = (char *)self->table_entries;
-                                Stadium *home_ground = (Stadium *)((s32)((Club *)(*(s32 *)((s32)nearby_rows + nearby_row_offset)))->stadium);
+                                Stadium *home_ground = (Stadium *)((s32)((LeagueTableEntry4 *)((s32)nearby_rows + nearby_row_offset))->club->stadium);
                                 if (home_ground != 0) {
-                                    Stadium *other_ground = (Stadium *)((s32)((Club *)(*(s32 *)((s32)nearby_rows + nearby_other_offset)))->stadium);
+                                    Stadium *other_ground = (Stadium *)((s32)((LeagueTableEntry4 *)((s32)nearby_rows + nearby_other_offset))->club->stadium);
                                     if (other_ground != 0) {
                                         if ((s32)home_ground->nearby_stadium == (s32)other_ground || (s32)other_ground->nearby_stadium == (s32)home_ground) {
                                             if (pair_count >= half_team_count) {
@@ -4602,17 +4602,17 @@ void League::swap_promoted_clubs(League *upper, League *lower, s32 release_playe
     if (release_players != 0) {
         for (s32 i = 0; i < lower->team_count; i++) {
             release_entries = (char *)lower->table_entries;
-            s32 release_entry_address = (s32)&((LeagueTableEntry4 *)release_entries)[i];
+            LeagueTableEntry4 *release_entry_address = (LeagueTableEntry4 *)((s32)&((LeagueTableEntry4 *)release_entries)[i]);
             s8 release_outcome = ((LeagueTableEntry4 *)release_entries)[i].outcome;
             if (release_outcome != 5 && release_outcome != 0) {
-                contract_manager_2->review_squad_listing_requests((Club *)*(s32 *)release_entry_address, lower->competition);
+                contract_manager_2->review_squad_listing_requests(release_entry_address->club, lower->competition);
             }
         }
     }
     if (pair_swaps != 0) {
         for (s32 j = 0; j < upper->team_count; j++) {
             upper_entries = (char *)upper->table_entries;
-            s32 relegated_entry_address = (s32)&((LeagueTableEntry4 *)upper_entries)[j];
+            LeagueTableEntry4 *relegated_entry_address = (LeagueTableEntry4 *)((s32)&((LeagueTableEntry4 *)upper_entries)[j]);
             if (((LeagueTableEntry4 *)upper_entries)[j].outcome == 3) {
                 s32 lower_team_count = lower->team_count;
                 s32 candidate_index = 0;
@@ -4623,8 +4623,8 @@ void League::swap_promoted_clubs(League *upper, League *lower, s32 release_playe
                         s8 candidate_outcome = *outcome_pointer;
                         if (candidate_outcome == 0 || candidate_outcome == 5) {
                             LeagueTableEntry4 *promoted_entry = (LeagueTableEntry4 *)((s32)candidate_entries + candidate_index * 59);
-                            move_club_to_division((Club *)(s32)promoted_entry->club, upper->competition, 0);
-                            swapped_club = (Club *)*(s32 *)relegated_entry_address;
+                            move_club_to_division(promoted_entry->club, upper->competition, 0);
+                            swapped_club = relegated_entry_address->club;
                             swapped_old_division = swapped_club->division;
                             swapped_new_division = lower->competition;
                             swapped_club->last_division = swapped_old_division;
@@ -4637,7 +4637,7 @@ void League::swap_promoted_clubs(League *upper, League *lower, s32 release_playe
                             relegated_count++;
                             promoted_count++;
                             promoted_entry->outcome = -1;
-                            *(s8 *)(relegated_entry_address + 55) = -1;
+                            relegated_entry_address->outcome = -1;
                             break;
                         }
                         candidate_index++;
@@ -4648,9 +4648,9 @@ void League::swap_promoted_clubs(League *upper, League *lower, s32 release_playe
         }
     } else {
         for (s32 k = 0; k < upper->team_count; k++) {
-            s32 relegated_record_address = (s32)&upper->table_entries[k];
-            if (*(s8 *)(relegated_record_address + 55) == 3) {
-                relegated_club = (Club *)*(s32 *)relegated_record_address;
+            LeagueTableEntry4 *relegated_record_address = (LeagueTableEntry4 *)((s32)&upper->table_entries[k]);
+            if (relegated_record_address->outcome == 3) {
+                relegated_club = relegated_record_address->club;
                 lower_division = lower->competition;
                 old_division = relegated_club->division;
                 relegated_club->division = lower_division;
@@ -4661,17 +4661,17 @@ void League::swap_promoted_clubs(League *upper, League *lower, s32 release_playe
                     manager_manager->remove_manager(relegated_club, 1, 7, 0);
                 }
                 relegated_count++;
-                *(s8 *)(relegated_record_address + 55) = -1;
+                relegated_record_address->outcome = -1;
             }
         }
         for (s32 m = 0; m < lower->team_count; m++) {
             promotion_entries = (char *)lower->table_entries;
-            s32 promoted_entry_address = (s32)&((LeagueTableEntry4 *)promotion_entries)[m];
+            LeagueTableEntry4 *promoted_entry_address = (LeagueTableEntry4 *)((s32)&((LeagueTableEntry4 *)promotion_entries)[m]);
             s8 promotion_outcome = ((LeagueTableEntry4 *)promotion_entries)[m].outcome;
             if (promotion_outcome == 0 || promotion_outcome == 5) {
-                move_club_to_division((Club *)*(s32 *)promoted_entry_address, upper->competition, 0);
+                move_club_to_division(promoted_entry_address->club, upper->competition, 0);
                 promoted_count++;
-                *(s8 *)(promoted_entry_address + 55) = -1;
+                promoted_entry_address->outcome = -1;
             }
         }
     }
@@ -4884,7 +4884,7 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
     LeagueTableEntry *safe_rows;
     s16 upper_index;
     LeagueTableEntry *upper_rows;
-    s32 compared_row;
+    LeagueTableEntry3 *compared_row;
     s32 lower_start_position;
     s8 lower_places;
     s8 lower_base_places;
@@ -4893,7 +4893,7 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
     s8 sort_rules;
     s32 safe_own_points;
     s32 safe_points_if_won;
-    s32 safe_rival_row;
+    LeagueTableEntry *safe_rival_row;
     s32 lower_own_points;
     s32 lower_points_if_won;
     s16 lower_index;
@@ -4910,7 +4910,7 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
     s8 upper_sort_rules;
     s32 upper_own_points;
     s32 upper_points_if_won;
-    s32 upper_rival_row;
+    LeagueTableEntry *upper_rival_row;
     s32 first_points;
     s32 second_points_if_won;
     s8 sort_rules_3;
@@ -4918,27 +4918,27 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
     s32 own_points_if_won;
     if (table_row->field_11 >= this->round_count - 1 && table_row->outcome_status == -1) {
         if (((Bits0_1 *)&this->field_d9)->field != 0) {
-            compared_row = (s32)this->table;
-            if (*(s8 *)(compared_row + 55) != 5) {
+            compared_row = (LeagueTableEntry3 *)((s32)this->table);
+            if (compared_row->outcome_status != 5) {
                 if (table_row->field_4 > 0) {
-                    leader_points = *(s16 *)(compared_row + 25);
+                    leader_points = compared_row->points;
                     own_points_if_won = table_row->points + this->points_for_win;
                     if (own_points_if_won <= leader_points) {
                         if (own_points_if_won == leader_points) {
                             sort_rules_3 = this->sort_rules;
                             if (sort_rules_3 == 1) {
-                                return margin_needed(*(s8 *)(compared_row + 21) - *(s8 *)(compared_row + 23) - table_row->field_15 + table_row->field_17);
+                                return margin_needed(compared_row->field_15 - compared_row->field_17 - table_row->field_15 + table_row->field_17);
                             }
                             if (sort_rules_3 == 2) {
-                                return margin_needed(*(s8 *)(compared_row + 21) - table_row->field_15);
+                                return margin_needed(compared_row->field_15 - table_row->field_15);
                             }
                         }
                     } else {
                         return -1;
                     }
                 } else if (this->team_count > 1) {
-                    second_points_if_won = *(s16 *)(compared_row + 84) + this->points_for_win;
-                    first_points = *(s16 *)(compared_row + 25);
+                    second_points_if_won = *(s16 *)((s32)compared_row + 84) + this->points_for_win;
+                    first_points = compared_row->points;
                     if (second_points_if_won > first_points) {
                         *(s8 *)importance_out = 20;
                         return -1;
@@ -4961,11 +4961,11 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
                     upper_rows = this->table;
                     upper_loop_limit = upper_limit;
                     do {
-                        upper_rival_row = (s32)&upper_rows[upper_index];
-                        if (*(s8 *)(upper_rival_row + 55) == -1) {
+                        upper_rival_row = (LeagueTableEntry *)((s32)&upper_rows[upper_index]);
+                        if (upper_rival_row->field_37 == -1) {
                             upper_own_points = table_row->points;
                             upper_points_if_won = this->points_for_win + upper_own_points;
-                            if (upper_points_if_won <= *(s16 *)(upper_rival_row + 25)) {
+                            if (upper_points_if_won <= upper_rival_row->points) {
                                 if (upper_points_if_won == upper_own_points) {
                                     upper_sort_rules = this->sort_rules;
                                     if (upper_sort_rules != 1) {
@@ -4973,8 +4973,8 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
                                             return margin_needed(upper_rows[upper_index].field_15 - table_row->field_15);
                                         }
                                     } else {
-                                        compared_row = (s32)&upper_rows[upper_index];
-                                        return margin_needed(*(s8 *)(compared_row + 21) - *(s8 *)(compared_row + 23) - table_row->field_15 + table_row->field_17);
+                                        compared_row = (LeagueTableEntry3 *)((s32)&upper_rows[upper_index]);
+                                        return margin_needed(compared_row->field_15 - compared_row->field_17 - table_row->field_15 + table_row->field_17);
                                     }
                                 }
                                 upper_loop_limit = upper_limit;
@@ -5045,11 +5045,11 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
             safe_rows = this->table;
             safe_row_index = 0;
             do {
-                safe_rival_row = (s32)&safe_rows[safe_row_index];
-                if (*(s8 *)(safe_rival_row + 55) == -1) {
+                safe_rival_row = (LeagueTableEntry *)((s32)&safe_rows[safe_row_index]);
+                if (safe_rival_row->field_37 == -1) {
                     safe_own_points = table_row->points;
                     safe_points_if_won = this->points_for_win + safe_own_points;
-                    if (safe_points_if_won > *(s16 *)(safe_rival_row + 25)) {
+                    if (safe_points_if_won > safe_rival_row->points) {
                         return -1;
                     }
                     if (safe_points_if_won == safe_own_points) {
@@ -5059,8 +5059,8 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
                                 return margin_needed(safe_rows[safe_index].field_15 - table_row->field_15);
                             }
                         } else {
-                            compared_row = (s32)&safe_rows[safe_index];
-                            return margin_needed(*(s8 *)(compared_row + 21) - *(s8 *)(compared_row + 23) - table_row->field_15 + table_row->field_17);
+                            compared_row = (LeagueTableEntry3 *)((s32)&safe_rows[safe_index]);
+                            return margin_needed(compared_row->field_15 - compared_row->field_17 - table_row->field_15 + table_row->field_17);
                         }
                     }
                 }

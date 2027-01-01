@@ -1246,10 +1246,10 @@ void ArgSecond::update_average_table(s32 keep_year)
     s32 cleared_entry;
     s16 entry_count;
     s32 removed_club_id;
-    s32 checked_row_address;
+    TableEntry *checked_row_address;
     s8 standing_status;
     s32 zero;
-    s32 averaged_entry;
+    AverageTableEntry *averaged_entry;
     s32 total_games;
     s32 latest_season_address;
     s32 next_shift_address;
@@ -1258,7 +1258,7 @@ void ArgSecond::update_average_table(s32 keep_year)
     s32 shift_entry_address;
     s32 first_season_address;
     s16 j;
-    s32 stage;
+    Comp *stage;
     s16 stage_row_index;
     NewsObject2 *stage_team_row;
     s32 stage_free_offset;
@@ -1311,11 +1311,11 @@ void ArgSecond::update_average_table(s32 keep_year)
         }
     }
     for (j = 0; j < self->current_stage; j++) {
-        stage = ((s32 *)self->stages)[j];
+        stage = (Comp *)(((s32 *)self->stages)[j]);
         stage_row_index = 0;
-        if (*(s16 *)(stage + 62) > 0) {
+        if (stage->team_count > 0) {
             do {
-                stage_team_row = (NewsObject2 *)(stage_row_index * 59 + *(s32 *)(stage + 177));
+                stage_team_row = (NewsObject2 *)(stage_row_index * 59 + stage->table);
                 for (j = 0; j < self->average_count; j++) {
                     if (self->average_table[j].club_id == *(s32 *)stage_team_row->news_type) {
                         stage_entry_offset = j * 19;
@@ -1337,7 +1337,7 @@ void ArgSecond::update_average_table(s32 keep_year)
                     }
                 }
                 stage_row_index++;
-            } while (stage_row_index < *(s16 *)(stage + 62));
+            } while (stage_row_index < stage->team_count);
         }
     }
     roll_index = 0;
@@ -1362,12 +1362,12 @@ void ArgSecond::update_average_table(s32 keep_year)
                 *(s16 *)(roll_entry_offset + (s32)self->average_table + 8) += 1;
                 entry_year = *(s16 *)(roll_entry_offset + (s32)self->average_table + 8);
             }
-            averaged_entry = (s32)&self->average_table[roll_index];
-            total_games = *(s8 *)(averaged_entry + 18) + *(s8 *)(averaged_entry + 15) + *(s8 *)(averaged_entry + 12);
+            averaged_entry = (AverageTableEntry *)((s32)&self->average_table[roll_index]);
+            total_games = *(s8 *)((s32)averaged_entry + 18) + averaged_entry->second_season_games + averaged_entry->first_season_games;
             if (total_games > zero) {
-                *(float *)(averaged_entry + 4) = (double)(*(s16 *)(averaged_entry + 16) + *(s16 *)(averaged_entry + 13) + *(s16 *)(averaged_entry + 10)) / (double)total_games;
+                *(float *)((s32)averaged_entry + 4) = (double)(*(s16 *)((s32)averaged_entry + 16) + averaged_entry->second_season_points + averaged_entry->first_season_points) / (double)total_games;
             } else {
-                *(s32 *)(averaged_entry + 4) = zero;
+                *(s32 *)((s32)averaged_entry + 4) = zero;
             }
             roll_index++;
         } while (roll_index < self->average_count);
@@ -1379,11 +1379,11 @@ void ArgSecond::update_average_table(s32 keep_year)
         table_row_index = 0;
         if (self->team_count > (s16)zero) {
             do {
-                checked_row_address = table_row_index * 59 + self->table;
-                standing_status = *(s8 *)(checked_row_address + 55);
-                if (standing_status == 3 || *(s32 *)(*(s32 *)checked_row_address + 87) != (s32)self->competition || standing_status == 0) {
+                checked_row_address = (TableEntry *)(table_row_index * 59 + self->table);
+                standing_status = checked_row_address->standing_status;
+                if (standing_status == 3 || (s32)((Club *)(*(s32 *)(s32)checked_row_address))->division != (s32)self->competition || standing_status == 0) {
                     entry_count = self->average_count;
-                    removed_club_id = *(s32 *)*(s32 *)checked_row_address;
+                    removed_club_id = *(s32 *)(s32)checked_row_address->club;
                     for (i = 0; i < entry_count; i++) {
                         if (self->average_table[i].club_id == removed_club_id) {
                             cleared_entry_offset = i * 19;

@@ -836,9 +836,9 @@ void ArgPrm::update_average_table(s32 keep_year)
     s32 cleared_entry;
     s16 entry_total;
     s32 departed_club_id;
-    s32 table_row_address;
+    LeagueTableEntry2 *table_row_address;
     s32 value_8;
-    s32 scored_entry;
+    AverageTableEntry *scored_entry;
     s32 games_total;
     s32 third_season_source;
     s32 second_shift_entry;
@@ -908,12 +908,12 @@ void ArgPrm::update_average_table(s32 keep_year)
                 *(s16 *)(aged_offset + (s32)self->average_table + 8) += 1;
                 entry_year = *(s16 *)(aged_offset + (s32)self->average_table + 8);
             }
-            scored_entry = (s32)&self->average_table[index];
-            games_total = *(s8 *)(scored_entry + 18) + *(s8 *)(scored_entry + 15) + *(s8 *)(scored_entry + 12);
+            scored_entry = (AverageTableEntry *)((s32)&self->average_table[index]);
+            games_total = *(s8 *)((s32)scored_entry + 18) + scored_entry->second_season_games + scored_entry->first_season_games;
             if (games_total > value_8) {
-                *(float *)(scored_entry + 4) = (double)(*(s16 *)(scored_entry + 16) + *(s16 *)(scored_entry + 13) + *(s16 *)(scored_entry + 10)) / (double)games_total;
+                *(float *)((s32)scored_entry + 4) = (double)(*(s16 *)((s32)scored_entry + 16) + scored_entry->second_season_points + scored_entry->first_season_points) / (double)games_total;
             } else {
-                *(s32 *)(scored_entry + 4) = value_8;
+                *(s32 *)((s32)scored_entry + 4) = value_8;
             }
             index++;
         } while (index < self->average_entry_count);
@@ -925,10 +925,10 @@ void ArgPrm::update_average_table(s32 keep_year)
         team_index = 0;
         if (self->team_count > (s16)value_8) {
             do {
-                table_row_address = team_index * 59 + self->field_b1;
-                if (*(s8 *)(table_row_address + 55) == 3 || *(s32 *)(*(s32 *)table_row_address + 87) != self->field_4) {
+                table_row_address = (LeagueTableEntry2 *)(team_index * 59 + self->field_b1);
+                if (table_row_address->outcome == 3 || (s32)((Club *)(*(s32 *)(s32)table_row_address))->division != self->field_4) {
                     entry_total = self->average_entry_count;
-                    departed_club_id = *(s32 *)*(s32 *)table_row_address;
+                    departed_club_id = *(s32 *)(s32)table_row_address->club;
                     for (i = 0; i < entry_total; i++) {
                         if (self->average_table[i].club_id == departed_club_id) {
                             cleared_offset = i * 19;

@@ -383,7 +383,7 @@ s16 fn_004dd6c0()
 
 
     s16 table;
-    s32 person;
+    Person *person;
     s8 offer_kind;
     s32 row;
     s32 club;
@@ -414,7 +414,7 @@ s16 fn_004dd6c0()
     *(s8 *)frame.bytes_6 = 2;
     *(s8 *)(frame.bytes_6 + 1) = 17;
     value_2 = 0;
-    person = ((T *)(u32)screens)->get_page_value(0);
+    person = (Person *)(((T *)(u32)screens)->get_page_value(0));
     offer_kind = ((T *)(u32)screens)->get_page_value(1);
     offer = ((T *)(u32)screens)->get_page_value(2);
     *(s8 *)(frame.text_e + 6) = ((T *)(u32)screens)->get_page_value(4);
@@ -424,22 +424,22 @@ s16 fn_004dd6c0()
         *(s32 *)(frame.text_e + 10) = ((T *)*(s32 *)offer)->get_total_value(0, 0, 1, 1);
     }
     for (kind_index = 0; kind_index <= 15; kind_index++) {
-        if (((T *)*(s32 *)contract_manager_2)->is_suited_to_job(kind_index, person) != 0) {
+        if (((T *)*(s32 *)contract_manager_2)->is_suited_to_job(kind_index, (s32)person) != 0) {
             contract_count++;
         }
     }
     club = *(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57);
-    set_person_background(person, 0, 0);
+    set_person_background((s32)person, 0, 0);
     get_club_colours(club, 1, (u32)&frame.part_40, (u32)&frame.part_20);
-    format_person_name(person, (u32)frame.text_10c, 500, 1);
+    format_person_name((s32)person, (u32)frame.text_10c, 500, 1);
     ((T *)(u32)screens)->draw_title_bar(*&frame.part_20, *&frame.part_40, (u32)frame.text_10c);
     format_text((u32)text_buffer, (u32)g_009afe2c);
     ((T *)(u32)screens)->draw_heading((u32)text_buffer, 1);
-    ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(6, 125, 10, 790, 70, 0, 0, 1, 0, 0, 12, 7, 0, 0, 0, 2007, person, -1);
+    ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(6, 125, 10, 790, 70, 0, 0, 1, 0, 0, 12, 7, 0, 0, 0, 2007, (s32)person, -1);
     *(s8 *)(frame.bytes_6 + 2) = 405 / get_font_height(3);
     columns = *(s32 *)(frame.bytes_6 + 2);
     result_2 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(110, 140, 780, 545, 2, (u32)frame.bytes_38, columns, 0, 2, 0, -1);
-    value_6 = *(s32 *)(person + 97);
+    value_6 = (s32)person->player;
     *(s32 *)(frame.text_e + 2) = result_2;
     row = 0;
     if (value_6 != 0) {
@@ -453,7 +453,7 @@ s16 fn_004dd6c0()
     value_4 = 0;
     while (role_index < 8) {
         value = value_2;
-        if (*(s32 *)(person + 97) == 0) {
+        if ((s32)person->player == 0) {
             break;
         }
         if (role_index != 7) {
@@ -464,7 +464,7 @@ s16 fn_004dd6c0()
             } else {
                 strcpy((s8 *)text_buffer, (s8 *)(u32)frame.text_44);
             }
-            *(s32 *)(frame.bytes_6 + 2) = ((T *)(s32)((TransferManager *)all_transfers)->player_search)->get_position_club_value(club, person, role_index);
+            *(s32 *)(frame.bytes_6 + 2) = ((T *)(s32)((TransferManager *)all_transfers)->player_search)->get_position_club_value(club, (s32)person, role_index);
             if (is_player_job(*(s32 *)(frame.text_e + 6)) == 0) {
                 ((T *)(u32)screens)->add_label(table_2, 1, row, 1, 0, 1, 3, grey_colour, (u32)text_buffer);
             } else if (current_role != 0 && page_value != 0) {
@@ -474,9 +474,9 @@ s16 fn_004dd6c0()
                     ((T *)(u32)screens)->add_label(table_2, 1, row, 1, 0, 1, 3, grey_colour, (u32)text_buffer);
                 }
             } else {
-                if (((T *)(s32)((TransferManager *)all_transfers)->player_search)->is_status_allowed_at_age(person, role_index) != 0) {
+                if (((T *)(s32)((TransferManager *)all_transfers)->player_search)->is_status_allowed_at_age((s32)person, role_index) != 0) {
                     value_5 = *(s32 *)(frame.bytes_6 + 2);
-                    if ((offer == 0 || *(s32 *)(frame.text_e + 10) <= value_5 || value_5 == -1) && *(s32 *)(person + 97) != 0) {
+                    if ((offer == 0 || *(s32 *)(frame.text_e + 10) <= value_5 || value_5 == -1) && (s32)person->player != 0) {
                         if (current_role != 0) {
                             if (role_index == offer_kind) {
                                 ((T *)(u32)screens)->add_button(table_2, 1, row, 1, 0, 1, 3, yellow_colour, (u32)text_buffer, 3, role_index);
@@ -498,7 +498,7 @@ s16 fn_004dd6c0()
                 }
                 print_to_text((u32)text_buffer, (u32)g_009afe0c, (u32)frame.text_44);
                 value_3 = 1;
-                if (offer != 0 && *(s32 *)(frame.text_e + 10) > value_5 && value_5 != -1 && *(s32 *)(person + 97) != 0) {
+                if (offer != 0 && *(s32 *)(frame.text_e + 10) > value_5 && value_5 != -1 && (s32)person->player != 0) {
                     value_2 = 1;
                 }
                 ((T *)(u32)screens)->add_label(table_2, 1, row, 1, 0, 1, 3, grey_colour, (u32)text_buffer);
@@ -514,7 +514,7 @@ s16 fn_004dd6c0()
         ((T *)(u32)screens)->add_button(*(s32 *)(frame.text_e + 2), 1, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer, 0, 0);
         row += 2;
         for (i = 0; i <= 15; i++) {
-            if (((T *)*(s32 *)contract_manager_2)->is_suited_to_job(i, person) != 0 && (i != 10 || *(s32 *)(person + 105) == 0 || *(s32 *)(person + 97) == 0)) {
+            if (((T *)*(s32 *)contract_manager_2)->is_suited_to_job(i, (s32)person) != 0 && (i != 10 || (s32)person->non_player == 0 || (s32)person->player == 0)) {
                 result = format_job_title(i, 0, 1, 0);
                 strcpy((s8 *)text_buffer, (s8 *)result);
                 if (*(s8 *)(frame.text_e + 6) == i) {
@@ -526,7 +526,7 @@ s16 fn_004dd6c0()
             }
         }
     }
-    if (*(s32 *)(person + 105) == 0 || *(s32 *)(person + 97) == 0) {
+    if ((s32)person->non_player == 0 || (s32)person->player == 0) {
         if (current_role != 0 && value_4 != 0) {
             row++;
             if (page_value != 0) {
@@ -538,14 +538,14 @@ s16 fn_004dd6c0()
             ((T *)(u32)screens)->add_label(*(s32 *)(frame.text_e + 2), 1, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer);
         } else if (value_3 != 0) {
             row++;
-            if (value != 0 && (club == 0 || club != *(s32 *)(person + 57))) {
+            if (value != 0 && (club == 0 || club != (s32)person->club)) {
                 format_text((u32)text_buffer, (u32)g_009afd60);
             } else {
                 format_text((u32)text_buffer, (u32)g_009afd2c);
             }
             ((T *)(u32)screens)->add_label(*(s32 *)(frame.text_e + 2), 1, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer);
         }
-        if (*(s32 *)(person + 97) != 0 && *(s32 *)(person + 105) == 0 && *(s8 *)(person + 24) > 30) {
+        if ((s32)person->player != 0 && (s32)person->non_player == 0 && *(s8 *)((s32)person + 24) > 30) {
             format_text((u32)text_buffer, (u32)g_009afce8);
             ((T *)(u32)screens)->add_label(*(s32 *)(frame.text_e + 2), 1, row + 1, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer);
         }
@@ -555,7 +555,7 @@ s16 fn_004dd6c0()
     format_text((u32)text_buffer, (u32)back_label);
     ((T *)(u32)screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
     format_text((u32)text_buffer, (u32)g_009afcc0, (u32)empty_text);
-    if ((offer_kind >= 7 || offer_kind <= 0) && *(s32 *)(person + 97) != 0 && is_player_job(*(s32 *)(frame.text_e + 6)) != 0) {
+    if ((offer_kind >= 7 || offer_kind <= 0) && (s32)person->player != 0 && is_player_job(*(s32 *)(frame.text_e + 6)) != 0) {
         return ((T *)(u32)screens)->add_label(table, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, (u32)text_buffer);
     }
     return ((T *)(u32)screens)->add_button(table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
@@ -2873,7 +2873,7 @@ void fn_004e30f0(s32 edited_contract, s32 demanded_contract, s32 person, s32 top
                     strcpy(text_buffer, frame.out);
                     bonus_index = *(s32 *)&bottom_then_amount;
                 } else {
-                    Money default_bonus_money(*(s32 *)(edited_contract + 12) / 10);
+                    Money default_bonus_money(((StaffContracts *)edited_contract)->wage / 10);
                     format_money_amount(text_buffer, 2000, ((Cash *)&default_bonus_money)->get_converted_amount(10), 10);
                     if (strlen(text_buffer) > 8) {
                         format_money_amount(text_buffer, 2000, ((Cash *)&default_bonus_money)->get_converted_amount(9), 9);

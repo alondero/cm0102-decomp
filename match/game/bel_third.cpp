@@ -1287,9 +1287,9 @@ void BelThird::create_final_round()
                     if (*outcome_pointer == 2) {
                         own_table_club = (s32)((LeagueTableEntry2 *)(table_offset + (s32)table_base))->club;
                     }
-                    s32 stage_row_address = *(s32 *)(*(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) + 177) + table_offset;
-                    if (*(s8 *)(stage_row_address + 55) == 2) {
-                        stage_table_club = *(s32 *)stage_row_address;
+                    LeagueTableEntry2 *stage_row_address = (LeagueTableEntry2 *)(*(s32 *)(*(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) + 177) + table_offset);
+                    if (stage_row_address->outcome == 2) {
+                        stage_table_club = (s32)stage_row_address->club;
                     }
                     table_offset += 59;
                     outcome_pointer += 59;

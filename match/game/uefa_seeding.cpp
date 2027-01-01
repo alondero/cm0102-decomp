@@ -219,7 +219,7 @@ s32 T::pick_fair_play_club()
         do {
             club_index = *(s32 *)entry;
             club_address = (Club *)(club_base + club_index * 581);
-            candidate = (Club *)(s32)club_address;
+            candidate = club_address;
             if (club_address->euro_flag == -1) {
                 if ((s32)candidate->last_division == *(s32 *)(cup + 4)) {
                     score = candidate->last_position;

@@ -4918,7 +4918,7 @@ s32 click_shortlist_confirm_screen(s32 click)
                     if (balance->get_transfer_funds(person, 1, 0, 1, 0) <= 0 || balance->balance <= 0) {
                         *(s32 *)((u8 *)&shortlist_slot + 11) = -0x2710;
                     }
-                    refused = (Person *)all_transfers->player_search->can_afford_to_approach((ShortlistSlot *)&shortlist_slot, (StaffContracts *)contract, club, (u32)&value);
+                    refused = (Person *)all_transfers->player_search->can_afford_to_approach((ShortlistSlot *)&shortlist_slot, contract, club, (u32)&value);
                     if (own_club != 0 && refused == 0) {
                         if (is_managed_by_human(own_club, (s32)refused, 1, refused, (s32)refused) != 0) {
                             price = (Club *)contract_manager_2->get_asking_price(own_club, club, person);
@@ -5268,10 +5268,10 @@ u32 draw_transfers_screen()
                 format_text(text_buffer, free_transfer_label);
                 ((SearchEditSession *)&screens)->add_label(rows_area, 2, row, 1, 0, 1, 2, yellow_colour, text_buffer);
             }
-            s32 to_club = *(s32 *)&frame.text_4[4];
+            Club *to_club = (Club *)(*(s32 *)&frame.text_4[4]);
             if (to_club != 0) {
-                format_text(text_buffer, transfers_screen_text_6, *(s8 *)(to_club + 82), *(s8 *)(to_club + 82), to_club + 56);
-                ((SearchEditSession *)&screens)->add_button(rows_area, 3, row, 1, 0, 1, 2, orange_colour, text_buffer, 2005, to_club);
+                format_text(text_buffer, transfers_screen_text_6, to_club->short_name_gender, to_club->short_name_gender, (s32)to_club + 56);
+                ((SearchEditSession *)&screens)->add_button(rows_area, 3, row, 1, 0, 1, 2, orange_colour, text_buffer, 2005, (s32)to_club);
             } else {
                 format_text(text_buffer, transfers_screen_text_7);
                 ((SearchEditSession *)&screens)->add_label(rows_area, 3, row, 1, 0, 1, 2, orange_colour, text_buffer);

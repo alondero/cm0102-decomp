@@ -165,7 +165,7 @@ u32 T::map_fixture_tree()
     s32 value_48;
     s32 value_49;
     s32 value_50;
-    s32 value_51;
+    CupTie *value_51;
     s32 limit;
     s32 count_9;
     s8 value_52;
@@ -372,9 +372,9 @@ u32 T::map_fixture_tree()
                             value_45 = (s32)self + 173;
                             value_46 = count_8 * 27;
                             if (random_below(2) != 0) {
-                                value_51 = value_46 * 2 + *(s32 *)(*(s32 *)value_45 + count_5 * 4 + 4) - count_8;
-                                if (*(s16 *)(value_51 + 10) != -1) {
-                                    if (*(s16 *)(value_51 + 12) == -1) {
+                                value_51 = (CupTie *)(value_46 * 2 + *(s32 *)(*(s32 *)value_45 + count_5 * 4 + 4) - count_8);
+                                if (value_51->field_a != -1) {
+                                    if (value_51->field_c == -1) {
                                         break;
                                     }
                                 } else {
@@ -1551,7 +1551,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                 if (value_124 == 0) {
                     value_127 = (s32)self->round_table;
                     value_126 = (CupRound *)(match->round_index * 104 + value_127);
-                    value_125 = (CupRound *)(s32)value_126;
+                    value_125 = value_126;
                     *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 56) = value_126->field_f;
                     if (value_125->field_20 > 1) {
                         *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 78) = *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 78) | 4;

@@ -1479,7 +1479,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                 s32 recent_fixture = (s32)((LinkedList *)&list)->previous_item();
                                 if (recent_fixture != 0) {
                                     do {
-                                        if (*(s8 *)(recent_fixture + 67) > -1) {
+                                        if (((MatchFixture *)recent_fixture)->home_goals > -1) {
                                             memcpy(frame.values, (s32 *)recent_fixture, 79);
                                             match_stats->read_match_record_2((Club *)frame.values[2], (TacticsScreens2 *)&played);
                                             s32 first_case_club_id = person->club->id;
@@ -1556,7 +1556,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                             s32 result_3 = (s32)((LinkedList *)&list)->previous_item();
                             if (result_3 != 0) {
                                 do {
-                                    if (*(s8 *)(result_3 + 67) > -1) {
+                                    if (((MatchFixture *)result_3)->home_goals > -1) {
                                         memcpy(frame.values, (s32 *)result_3, 79);
                                         match_stats->read_match_record_2((Club *)frame.values[2], (TacticsScreens2 *)&played);
                                         s32 second_case_club_id = person->club->id;
@@ -1616,7 +1616,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                             s32 third_case_fixture = (s32)((LinkedList *)&list)->previous_item();
                             if (third_case_fixture != 0) {
                                 do {
-                                    if (*(s8 *)(third_case_fixture + 67) > -1) {
+                                    if (((MatchFixture *)third_case_fixture)->home_goals > -1) {
                                         memcpy(frame.values, (s32 *)third_case_fixture, 79);
                                         match_stats->read_match_record_2((Club *)frame.values[2], (TacticsScreens2 *)&played);
                                         s32 third_case_club_id = person->club->id;

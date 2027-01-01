@@ -334,7 +334,7 @@ void fn_00524d70(s32 database_size)
     s32 value_204;
     s32 value_205;
     u32 person;
-    s32 value_206;
+    Person *value_206;
     s32 value_207;
     s32 value_208;
     Nation *value_209;
@@ -436,13 +436,13 @@ void fn_00524d70(s32 database_size)
                             value_208 = nation_best_lists + value_209->id * 456;
                             value_228 = ((Person *)person)->classification;
                             if (value_228 != 1) {
-                                value_206 = person;
+                                value_206 = (Person *)person;
                                 if (value_228 != 3) {
                                     goto go_on_2;
                                 }
                             }
                             value_223 = (NonPlayer *)((s32)((Person *)person)->non_player);
-                            value_206 = person;
+                            value_206 = (Person *)person;
                             if (value_223 != 0) {
                                 value_227 = value_209->reputation;
                                 if (value_227 > 5) {
@@ -462,30 +462,30 @@ void fn_00524d70(s32 database_size)
                                 if (value_225 < value_226 * 10 / 15) {
                                     *(s32 *)(value_208 + value_225 * 4) = ((Person *)person)->id;
                                     value_224 = *(s32 *)(value_208 + 40);
-                                    if (value_224 == 0 || ((NonPlayer *)(*(s32 *)(person + 105)))->current_ability < ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 44) * 4) * 110))->non_player->current_ability) {
+                                    if (value_224 == 0 || ((Person *)person)->non_player->current_ability < ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 44) * 4) * 110))->non_player->current_ability) {
                                         *(s32 *)(value_208 + 44) = value_224;
                                     }
                                     *(s32 *)(value_208 + 40) = value_224 + 1;
-                                    value_206 = person;
+                                    value_206 = (Person *)person;
                                 } else {
                                     value_222 = *(s32 *)(value_208 + 44);
                                     value_221 = value_208 + value_222 * 4;
-                                    value_206 = person;
+                                    value_206 = (Person *)person;
                                     if (value_223->current_ability > ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + value_222 * 4) * 110))->non_player->current_ability) {
                                         *(s32 *)value_221 = ((Person *)person)->id;
                                         value_219 = *(s32 *)(value_208 + 40);
                                         count_9 = 0;
-                                        value_206 = person;
+                                        value_206 = (Person *)person;
                                         if (value_219 > 0) {
                                             value_220 = value_208;
-                                            value_206 = person;
+                                            value_206 = (Person *)person;
                                             do {
                                                 if (count_9 != 0) {
                                                     if (((Person *)(*(s32 *)persons + *(s32 *)value_220 * 110))->non_player->current_ability >= ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 44) * 4) * 110))->non_player->current_ability) {
-                                                        value_206 = person;
+                                                        value_206 = (Person *)person;
                                                         goto next_round;
                                                     }
-                                                    value_206 = person;
+                                                    value_206 = (Person *)person;
                                                 }
                                                 *(s32 *)(value_208 + 44) = count_9;
                                                 next_round:;
@@ -497,13 +497,13 @@ void fn_00524d70(s32 database_size)
                                 }
                             }
                             go_on_2:;
-                            value_218 = ((Person *)value_206)->classification;
+                            value_218 = value_206->classification;
                             if (value_218 != 2 && value_218 != 3) {
-                                person = value_206;
+                                person = (s32)value_206;
                             } else {
-                                value_213 = (Player *)((s32)((Person *)value_206)->player);
+                                value_213 = (Player *)((s32)value_206->player);
                                 if (value_213 != 0) {
-                                    value_217 = ((Nation *)(*(s32 *)(value_206 + 26)))->reputation;
+                                    value_217 = value_206->nation->reputation;
                                     if (value_217 > 5) {
                                         if (value_217 < 15) {
                                             if (value_217 > 5) {
@@ -519,18 +519,18 @@ void fn_00524d70(s32 database_size)
                                     }
                                     value_215 = *(s32 *)(value_208 + 448);
                                     if (value_215 < value_216 * 100 / 15) {
-                                        *(s32 *)(value_208 + value_215 * 4 + 48) = ((Person *)value_206)->id;
+                                        *(s32 *)(value_208 + value_215 * 4 + 48) = value_206->id;
                                         value_214 = *(s32 *)(value_208 + 448);
-                                        if (value_214 == 0 || ((Player *)(*(s32 *)(value_206 + 97)))->current_ability < ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 452) * 4 + 48) * 110))->player->current_ability) {
+                                        if (value_214 == 0 || value_206->player->current_ability < ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 452) * 4 + 48) * 110))->player->current_ability) {
                                             *(s32 *)(value_208 + 452) = value_214;
                                         }
                                         *(s32 *)(value_208 + 448) = value_214 + 1;
-                                        person = value_206;
+                                        person = (s32)value_206;
                                     } else {
                                         value_212 = *(s32 *)(value_208 + 452);
                                         value_211 = value_208 + value_212 * 4 + 48;
                                         if (value_213->current_ability > ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + value_212 * 4 + 48) * 110))->player->current_ability) {
-                                            *(s32 *)value_211 = ((Person *)value_206)->id;
+                                            *(s32 *)value_211 = value_206->id;
                                             value_207 = *(s32 *)(value_208 + 448);
                                             count_8 = 0;
                                             if (value_207 > 0) {
@@ -538,26 +538,26 @@ void fn_00524d70(s32 database_size)
                                                 do {
                                                     if (count_8 != 0) {
                                                         if (((Person *)(*(s32 *)persons + *(s32 *)value_210 * 110))->player->current_ability >= ((Person *)(*(s32 *)persons + *(s32 *)(value_208 + *(s32 *)(value_208 + 452) * 4 + 48) * 110))->player->current_ability) {
-                                                            value_206 = person;
+                                                            value_206 = (Person *)person;
                                                             goto next_round_2;
                                                         }
-                                                        value_206 = person;
+                                                        value_206 = (Person *)person;
                                                     }
                                                     *(s32 *)(value_208 + 452) = count_8;
                                                     next_round_2:;
                                                     count_8++;
                                                     value_210 += 4;
                                                 } while (count_8 < value_207);
-                                                person = value_206;
+                                                person = (s32)value_206;
                                             } else {
-                                                person = value_206;
+                                                person = (s32)value_206;
                                             }
                                         } else {
-                                            person = value_206;
+                                            person = (s32)value_206;
                                         }
                                     }
                                 } else {
-                                    person = value_206;
+                                    person = (s32)value_206;
                                 }
                             }
                         }
@@ -1472,7 +1472,7 @@ void fn_00524d70(s32 database_size)
                             result = random_below(*(s32 *)club_count);
                             value_18 = (Club *)(*(s32 *)clubs + result * 581);
                             if ((s32)value_18->nation == *(s32 *)(value_14 + 26) && (value_17 == 0 || value_18->reputation + value_18->attendance > value_17->reputation + value_17->attendance)) {
-                                value_17 = (Club *)(s32)value_18;
+                                value_17 = value_18;
                             }
                         }
                         *(s32 *)(*(s32 *)(value_14 + 101) + 4) = (s32)value_17;
@@ -9739,10 +9739,10 @@ void fn_00533080()
                             value_2 = (Player *)((s32)((Person *)(value_4 + value_3))->player);
                             value_6 = value_2->current_ability;
                             value = value_2->potential_ability;
-                            value_2->current_ability = ((Player *)(*(s32 *)(value_5 + value_4 + 97)))->current_ability;
-                            ((Player *)(*(s32 *)(*(s32 *)persons + value_3 + 97)))->potential_ability = ((Player *)(*(s32 *)(value_5 + *(s32 *)persons + 97)))->potential_ability;
-                            ((Player *)(*(s32 *)(value_5 + *(s32 *)persons + 97)))->current_ability = value_6;
-                            ((Player *)(*(s32 *)(value_5 + *(s32 *)persons + 97)))->potential_ability = value;
+                            value_2->current_ability = ((Person *)(value_5 + value_4))->player->current_ability;
+                            ((Person *)(*(s32 *)persons + value_3))->player->potential_ability = ((Person *)(value_5 + *(s32 *)persons))->player->potential_ability;
+                            ((Person *)(value_5 + *(s32 *)persons))->player->current_ability = value_6;
+                            ((Person *)(value_5 + *(s32 *)persons))->player->potential_ability = value;
                         }
                     }
                 }
@@ -12954,7 +12954,7 @@ void fn_00535a80(Date *date)
                                 }
                                 value_72 = value_25->attacking;
                                 if (value_72 < 1 || value_72 > 20) {
-                                    if (((Club *)(*(s32 *)((s32)person_2 + 57)))->reputation > 0x1e46) {
+                                    if (person_2->club->reputation > 0x1e46) {
                                         value_71 = (Nation *)((s32)person_2->nation);
                                         if (value_71 != 0 && value_71->id == ITALY) {
                                             value_70 = random_below(4) + 13;
@@ -12976,7 +12976,7 @@ void fn_00535a80(Date *date)
                                 }
                                 value_67 = value_25->tactics;
                                 if (value_67 < 1 || value_67 > 20) {
-                                    if (((Club *)(*(s32 *)((s32)person_2 + 57)))->reputation > 0x1e46) {
+                                    if (person_2->club->reputation > 0x1e46) {
                                         value_66 = (Nation *)((s32)person_2->nation);
                                         if (value_66 != 0 && value_66->id == ITALY) {
                                             value_65 = random_below(7) + 14;

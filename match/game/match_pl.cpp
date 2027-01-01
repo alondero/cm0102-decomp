@@ -4825,7 +4825,7 @@ u8 MatchPl::attempt_first_touch_action(s16 difficulty, s32 ball_height, float pr
                                         } else {
                                             opposing_club_for_crowd = (s32)engine_for_crowd->fixture->home_club;
                                         }
-                                        if (*(s8 *)(*(s32 *)(opposing_club_for_crowd + 83) + 119) == 8) {
+                                        if (((Nation *)(*(s32 *)(opposing_club_for_crowd + 83)))->first_language == 8) {
                                             ((T *)engine_for_crowd->commentary)->add_match_event(0x20f5, (s32)engine_for_crowd, 0, 0, -1, -1, 0);
                                         }
                                     }
@@ -19119,7 +19119,7 @@ u8 MatchPl::attempt_aerial_challenge(s16 difficulty, float pressure, s8 assist_t
                                         } else {
                                             opposing_club_again = (s32)crowd_engine->fixture->home_club;
                                         }
-                                        if (*(s8 *)(*(s32 *)(opposing_club_again + 83) + 119) == 8) {
+                                        if (((Nation *)(*(s32 *)(opposing_club_again + 83)))->first_language == 8) {
                                             ((T *)crowd_engine->commentary)->add_match_event(0x20f5, (s32)crowd_engine, 0, 0, -1, -1, 0);
                                         }
                                     }
@@ -19595,7 +19595,7 @@ void MatchPl::dribble_ball(s8 is_burst)
                                     } else {
                                         favourite_staff = (s32)match_eng_4->fixture->home_club;
                                     }
-                                    if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
+                                    if (((Nation *)(*(s32 *)(favourite_staff + 83)))->first_language == 8) {
                                         ((T *)match_eng_4->commentary)->add_match_event(0x20f5, (s32)match_eng_4, 0, 0, -1, -1, 0);
                                     }
                                 }

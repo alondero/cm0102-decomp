@@ -4366,7 +4366,7 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
     Person *completing_offer_slot;
     Person *decided_offer_slot;
     Club *bidding_club;
-    s32 offer_details;
+    TransferOffer *offer_details;
     Person *person;
     Club *players_club;
     Club *offered_person_index;
@@ -4599,10 +4599,10 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
             transfer_news_type = self->news_type;
             if (transfer_news_type == 4000 && is_human_team == 0) {
                 decided_offer_slot = all_transfers->get_offer_slot(self->field_1d);
-                offer_details = decided_offer_slot->id;
-                if (*(s8 *)(offer_details + 31) == 1) {
-                    bidding_club = &clubs[*(s32 *)(offer_details + 8)];
-                    person = &persons[*(s32 *)(offer_details + 12)];
+                offer_details = (TransferOffer *)(decided_offer_slot->id);
+                if (offer_details->loan_flag == 1) {
+                    bidding_club = &clubs[(s32)offer_details->buying_club_id];
+                    person = &persons[(s32)offer_details->person_id];
                     players_club = club_of(person);
                     if (((T *)all_transfers->player_search)->judge_transfer_bid((s32)players_club, (s32)person, 0, 0, (s32)bidding_club, -1, -1, 1) == 0) {
                         all_transfers->agree_offer(decided_offer_slot, 0);

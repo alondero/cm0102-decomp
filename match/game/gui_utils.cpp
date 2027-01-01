@@ -434,7 +434,7 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 value_3, s32 op
             *(s16 *)(area_address + 2936) = 0;
             while (1) {
                 value_46 = *(s16 *)(area_address + 2936);
-                if (value_46 < *(s16 *)(area_address + 2932)) {
+                if (value_46 < ((Area *)area_address)->row_count) {
                     widget_index = ((s16 *)area_address)[value_46 + 265];
                     *(s16 *)(area_address + 2936) = value_46 + 1;
                     if (widget_index != -1) {
@@ -446,7 +446,7 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 value_3, s32 op
                     break;
                 }
             }
-            *(s32 *)(&bottom + 1) = (value_44 + 1) % *(u8 *)(area_address + 2987);
+            *(s32 *)(&bottom + 1) = (value_44 + 1) % ((Area *)area_address)->column_count;
         }
         areas_for_lines = self->field_0;
         old_line_count = *(u8 *)(area_offset + areas_for_lines + 2988);

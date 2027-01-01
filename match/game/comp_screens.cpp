@@ -3690,7 +3690,7 @@ void draw_winners_history_view(Comp *comp, s32 top, s32 bottom)
     s32 row;
     s8 column;
     s32 host_club;
-    s32 host_nation;
+    Nation *host_nation;
     s16 third_place_colour;
     Club *third_place_club;
     Nation *third_place_nation;
@@ -3700,7 +3700,7 @@ void draw_winners_history_view(Comp *comp, s32 top, s32 bottom)
     Nation *runner_up_nation;
     s16 champion_colour;
     Club *champion_club;
-    s32 entry_address;
+    WinnerHistoryEntry *entry_address;
     char *history_base;
     s32 entry_offset;
     Nation *champion_nation;
@@ -3806,11 +3806,11 @@ void draw_winners_history_view(Comp *comp, s32 top, s32 bottom)
                 entry_offset = *(s32 *)&frame.text[4];
                 history_base = competition_history;
                 entry_year = *(s16 *)(entry_offset + (s32)history_base + 8);
-                entry_address = entry_offset + (s32)history_base;
-                *(s32 *)&frame.text[8] = entry_address;
+                entry_address = (WinnerHistoryEntry *)(entry_offset + (s32)history_base);
+                *(s32 *)&frame.text[8] = (s32)entry_address;
                 print_to_text(text_buffer, number_format, entry_year);
                 ((SearchEditSession *)&screens)->add_label(panel, 0, row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
-                champion_club = (Club *)*(s32 *)(entry_address + 10);
+                champion_club = entry_address->winner;
                 champion_colour = light_grey_colour;
                 if (champion_club != 0) {
                     if (is_managed_by_human(champion_club, 0, 1, 0, 0) != 0) {
@@ -3859,8 +3859,8 @@ void draw_winners_history_view(Comp *comp, s32 top, s32 bottom)
                     host_club = *(s32 *)(*(s32 *)&frame.text[8] + 22);
                     if (host_club != 0) {
                         print_to_text(text_buffer, text_format, host_club + 56);
-                        host_nation = *(s32 *)(host_club + 83);
-                        if (host_nation != 0 && *(s32 *)(host_nation + 113) != 0) {
+                        host_nation = (Nation *)((s32)((Club *)host_club)->nation);
+                        if (host_nation != 0 && (s32)host_nation->continent != 0) {
                             ((SearchEditSession *)&screens)->add_button(panel, column, row, 1, 0, 1, align, host_colour, text_buffer, 2005, host_club);
                         } else {
                             ((SearchEditSession *)&screens)->add_label(panel, column, row, 1, 0, 1, align, host_colour, text_buffer);

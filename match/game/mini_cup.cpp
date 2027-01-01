@@ -3,6 +3,7 @@
 
 // fn_007643d0 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" s32 competition_objects;  // g_00adadfc
 extern "C" s32 competition_count_2;  // g_00ae2378
@@ -70,7 +71,7 @@ u32 fn_007643d0(s32 widget)
     s16 value_9;
     s32 value_10;
     s32 club;
-    s32 nation;
+    Nation *nation;
     s16 value_11;
     s32 value_12;
     s32 shown_club;
@@ -85,9 +86,9 @@ u32 fn_007643d0(s32 widget)
     s32 comp_offset;
     s32 comp_index;
     u32 link_data;
-    s32 stage_record;
+    Comp *stage_record;
     s32 group_data;
-    s32 comp;
+    Comp *comp;
     s32 stage_data;
     s16 cup_command;
     s32 cup_cell;
@@ -128,19 +129,19 @@ u32 fn_007643d0(s32 widget)
         stage_data = row_second((u32)screens, (s16)widget);
         group_data = row_second((u32)screens, (s16)widget);
         if (comp_index >= 0 && comp_index < competition_count_2) {
-            comp = *(s32 *)(competition_objects + comp_index * 4);
+            comp = (Comp *)(*(s32 *)(competition_objects + comp_index * 4));
             if (comp != 0) {
-                if (((T *)reserve_fixture_manager)->fn_007e6f20(*(s32 *)(comp + 4)) == 0) {
+                if (((T *)reserve_fixture_manager)->fn_007e6f20((s32)comp->competition) == 0) {
                     comp_offset = comp_index * 107;
                     if (((T *)friendly_manager)->is_friendly_competition(competitions + comp_offset) == 0) {
                         stage = -1;
-                        if (*(s32 *)(comp + 48) >= -1) {
+                        if (comp->last_stage_index >= -1) {
                             do {
-                                stage_record = ((T *)comp)->get_stage(stage);
-                                if (*(s16 *)(stage_record + 58) == (s16)(stage_data >> 11 & 2047)) {
-                                    if (*(s8 *)(stage_record + 67) == 1) {
-                                        for (group = 0; group < *(s8 *)(stage_record + 171); group++) {
-                                            if (*(s16 *)(*(s32 *)(stage_record + 163) + group * 104 + 7) == strip_stage_code_digit((s16)(group_data & 2047))) {
+                                stage_record = (Comp *)(((T *)(s32)comp)->get_stage(stage));
+                                if (stage_record->competition_name_id == (s16)(stage_data >> 11 & 2047)) {
+                                    if (stage_record->stage_kind == 1) {
+                                        for (group = 0; group < stage_record->field_ab; group++) {
+                                            if (((StageRound *)(*(s32 *)((s32)stage_record + 163) + group * 104))->round_name_id == strip_stage_code_digit((s16)(group_data & 2047))) {
                                                 open_competition_screen(comp_offset + competitions, stage, group, 0);
                                                 return -4;
                                             }
@@ -150,7 +151,7 @@ u32 fn_007643d0(s32 widget)
                                     return -4;
                                 }
                                 stage++;
-                            } while (stage <= *(s32 *)(comp + 48));
+                            } while (stage <= comp->last_stage_index);
                         }
                         open_competition_screen(comp_offset + competitions, -2, -2, 0);
                         return -4;
@@ -203,8 +204,8 @@ u32 fn_007643d0(s32 widget)
         }
         if (value_11 == 2005) {
             club = row_second((u32)screens, (s16)widget);
-            if (!(is_human_club(club) != 0 && (nation = *(s32 *)(club + 83)) != 0 && *(s32 *)(nation + 113) == 0)) {
-                if (is_human_club(club) != 0 || *(s32 *)(club + 83) != 0) {
+            if (!(is_human_club(club) != 0 && (nation = (Nation *)((s32)((Club *)club)->nation)) != 0 && (s32)nation->continent == 0)) {
+                if (is_human_club(club) != 0 || (s32)((Club *)club)->nation != 0) {
                     open_club_screen(club, 0, 0, 0, 0);
                     return -4;
                 }

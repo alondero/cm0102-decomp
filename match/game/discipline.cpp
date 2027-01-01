@@ -638,7 +638,7 @@ void Discipline::restore_parked_bans(Person *person)
     Discipline *self = this;
     s32 slot_restored[4];
     s8 slot_number;
-    s32 player_record;
+    SuspensionSlot *player_record;
     s32 record_offset;
     s16 ban_index;
     RuleBook *rule_book;
@@ -660,7 +660,7 @@ void Discipline::restore_parked_bans(Person *person)
     s32 restored_slot;
     s32 slot_base;
     s32 parked_slot;
-    s32 player_record_2;
+    SuspensionSlot *player_record_2;
     s32 person_record_offset;
     s16 ban_index_2;
     s8 slot_book_index;
@@ -688,16 +688,16 @@ void Discipline::restore_parked_bans(Person *person)
             if (*(s32 *)parked_item == matched_person_id) {
                 slot_book_index = *(s8 *)(parked_item[4] * 5 + person_ban_record);
                 if (slot_book_index != -1) {
-                    player_record_2 = (s32)((RuleBook *)((s32 *)self->rule_books)[slot_book_index])->get_player_record((char *)matched_person_id, 0);
+                    player_record_2 = (SuspensionSlot *)((s32)((RuleBook *)((s32 *)self->rule_books)[slot_book_index])->get_player_record((char *)matched_person_id, 0));
                     if (player_record_2 != 0) {
-                        ban_index_2 = *(s16 *)(player_record_2 + 6);
+                        ban_index_2 = player_record_2->ban_index;
                         if (ban_index_2 > -1) {
                             ((T *)self)->remove_ban(person->id, ban_index_2);
                         }
                         person_record_offset = person->id * 29 + parked_item[4] * 5;
                         *(s8 *)((s32)self->person_records + person_record_offset) = -1;
                         *(s32 *)((s32)self->person_records + person_record_offset + 1) = -1;
-                        *(s32 *)player_record_2 = -1;
+                        player_record_2->banned_player = -1;
                     }
                 }
                 parked_slot = parked_item[4];
@@ -742,16 +742,16 @@ void Discipline::restore_parked_bans(Person *person)
                         }
                     }
                 }
-                player_record = (s32)rule_book->get_player_record((char *)person->id, 0);
+                player_record = (SuspensionSlot *)((s32)rule_book->get_player_record((char *)person->id, 0));
                 if (player_record != 0) {
-                    ban_index = *(s16 *)(player_record + 6);
+                    ban_index = player_record->ban_index;
                     if (ban_index > -1) {
                         ((T *)self)->remove_ban(person->id, ban_index);
                     }
                     record_offset = slot_number * 5 + person->id * 29;
                     *(s8 *)((s32)self->person_records + record_offset) = -1;
                     *(s32 *)((s32)self->person_records + record_offset + 1) = -1;
-                    *(s32 *)player_record = -1;
+                    player_record->banned_player = -1;
                 }
             }
         }
@@ -1303,7 +1303,7 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
         next_value_index = match_flag_index + 1;
         ((T *)&ban_news)->set_value(match_flag_index, 1);
         Held0t20 match_summary;
-        if (is_human_club((Club *)fixture->home_club) != 0) {
+        if (is_human_club(fixture->home_club) != 0) {
             s32 national_job_nation = (s32)person->national_job_nation;
             result = national_job_nation;
             if (national_job_nation != (s32)fixture->home_club && national_job_nation != (s32)fixture->away_club) {
@@ -2685,8 +2685,8 @@ void Discipline::record_match_discipline(MatchFixture *fixture, char *match_reco
             }
         }
     }
-    if (friendly_manager->is_friendly_club_valid((Competition *)fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
-        Competition *ambition = (Competition *)(s32)fixture->home_club->division;
+    if (friendly_manager->is_friendly_club_valid(fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
+        Competition *ambition = fixture->home_club->division;
         if (ambition != 0) {
             s32 competition_record = ((s32 *)competition_objects)[ambition->id];
             if (competition_record != 0) {
@@ -2699,7 +2699,7 @@ void Discipline::record_match_discipline(MatchFixture *fixture, char *match_reco
                 }
             }
         }
-        Competition *ambition_2 = (Competition *)(s32)fixture->away_club->division;
+        Competition *ambition_2 = fixture->away_club->division;
         if (ambition_2 != 0) {
             s32 competition_record_2 = ((s32 *)competition_objects)[ambition_2->id];
             if (competition_record_2 != 0) {

@@ -377,7 +377,7 @@ u32 League::apply_promotion_and_relegation()
         s32 row_offset = j * 59;
         LeagueTableEntry2 *row_address = (LeagueTableEntry2 *)((s32)third_table + row_offset);
         if (((LeagueTableEntry2 *)((s32)third_table + row_offset))->outcome == 3) {
-            relegate_club((Club *)(s32)row_address->club, &competitions[BELGIAN_FOURTH_DIVISION_A], 1);
+            relegate_club(row_address->club, &competitions[BELGIAN_FOURTH_DIVISION_A], 1);
         }
         s32 second_rows = *(s32 *)(second_table + 177);
         s32 second_row_address = second_rows + row_offset;

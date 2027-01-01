@@ -274,7 +274,7 @@ void MatchPl::discipline_after_incident()
                 } else {
                     favourite_staff = (s32)match->fixture->home_club;
                 }
-                if (*(s8 *)(*(s32 *)(favourite_staff + 83) + 119) == 8) {
+                if (((Nation *)(*(s32 *)(favourite_staff + 83)))->first_language == 8) {
                     match->commentary->add_match_event(0x20f5, match, 0, 0, -1, -1, 0);
                 }
             }
@@ -399,7 +399,7 @@ s8 MatchPl::discipline_for_offence(s32 severity)
                 } else {
                     opposing_club = (s32)match->fixture->home_club;
                 }
-                if (*(s8 *)(*(s32 *)(opposing_club + 83) + 119) == 8) {
+                if (((Nation *)(*(s32 *)(opposing_club + 83)))->first_language == 8) {
                     ((T *)match->commentary)->add_match_event(0x20f5, (s32)match, 0, 0, -1, -1, 0);
                 }
             }
@@ -1634,7 +1634,7 @@ s32 click_match_screen(s32 row)
     s32 team_stats_result;
     Block50 *substitutes_fixture;
     s32 live_progress;
-    s32 live_fixture;
+    Fixture *live_fixture;
     s32 zone_row_offset;
     s32 zone_row_address;
     s32 zone_display;
@@ -1703,7 +1703,7 @@ s32 click_match_screen(s32 row)
     s32 chosen_speed_setting;
     s32 row_command;
     if (is_resuming_page == 0) {
-        live_fixture = screens.get_page_value(0);
+        live_fixture = (Fixture *)(screens.get_page_value(0));
         screen_state = screens.get_page_value(1);
         view_tab = screens.get_page_value(2);
         clock_control = screens.get_page_value(3);
@@ -1712,20 +1712,20 @@ s32 click_match_screen(s32 row)
         away_button_control = screens.get_page_value(6);
         commentary_control = screens.get_page_value(8);
         chosen_club = (Club *)screens.get_page_value(21);
-        live_progress = *(s32 *)(live_fixture + 91);
-        if (*(s32 *)(live_progress + 281) == 0) {
+        live_progress = (s32)live_fixture->field_5b;
+        if (((LiveMatchProgress *)live_progress)->field_119 == 0) {
             if (screen_state == 1) {
-                if (*(s32 *)(live_fixture + 87) == 0) {
-                    match_day->watch_or_skip_match((Fixture *)live_fixture);
+                if ((s32)live_fixture->match_engine == 0) {
+                    match_day->watch_or_skip_match(live_fixture);
                 }
-                if (*(s32 *)(live_fixture + 87) != 0) {
+                if ((s32)live_fixture->match_engine != 0) {
                     screens.set_page_value(1, 2, 0);
                     return -11;
                 }
                 return 0;
             }
-            match = (MatchEng *)*(s32 *)(live_fixture + 87);
-            match_report = (TacticsScreens2 *)*(s32 *)(live_fixture + 95);
+            match = live_fixture->match_engine;
+            match_report = (TacticsScreens2 *)(s32)live_fixture->match_record;
             row_command = row_first_or_usual((u32)&screens, (s16)row);
             if (row_command == 12) {
                 chosen_speed_setting = row_second((u32)&screens, (s16)row);
@@ -1756,9 +1756,9 @@ s32 click_match_screen(s32 row)
                             holiday_ready_address = live_progress + current_page * 4 + 197;
                             if (*(s32 *)(live_progress + current_page * 4 + 197) != 0) {
                                 *(s32 *)holiday_ready_address = 0;
-                                *(s8 *)(live_progress + 264) -= 1;
+                                ((LiveMatchProgress *)live_progress)->field_108 -= 1;
                             }
-                            *(s8 *)(live_fixture + 103) = 1;
+                            live_fixture->field_67 = 1;
                             is_match_redraw_needed = 1;
                             goto go_on;
                         }
@@ -1772,7 +1772,7 @@ s32 click_match_screen(s32 row)
                 }
                 forced = 1;
                 go_on:;
-                if (match_day->step_live_match((Fixture *)live_fixture) != 0) {
+                if (match_day->step_live_match(live_fixture) != 0) {
                     if (((Bits0_1 *)live_progress)->field != 0) {
                         is_match_redraw_needed = forced;
                     }
@@ -1800,7 +1800,7 @@ s32 click_match_screen(s32 row)
                         if (event_code == 0x1ff8 || event_code == 0x1ff7 || event_code == 0x1ff5 || event_code == 0x1ff6 || event_code == 0x1f56) {
                             event_home_fixture = match->fixture;
                             if (event_home_fixture != 0) {
-                                event_home_club = (Club *)event_home_fixture->home_club;
+                                event_home_club = event_home_fixture->home_club;
                                 if (event_home_club != 0 && commentary_event->field_6 == 0 && is_managed_by_human(event_home_club, 0, 1, 0, 0) != 0) {
                                     if (screens.find_person_seat(get_acting_manager(event_home_club)) == current_page) {
                                         screens.set_page_value(21, (s32)event_home_club, 0);
@@ -1810,7 +1810,7 @@ s32 click_match_screen(s32 row)
                             }
                             event_away_fixture = match->fixture;
                             if (event_away_fixture != 0) {
-                                event_away_club = (Club *)event_away_fixture->away_club;
+                                event_away_club = event_away_fixture->away_club;
                                 if (event_away_club != 0 && ((Block113 *)*(s32 *)(live_progress + 1))->field_6 == 1 && is_managed_by_human(event_away_club, 0, 1, 0, 0) != 0) {
                                     if (screens.find_person_seat(get_acting_manager(event_away_club)) == current_page) {
                                         screens.set_page_value(21, (s32)event_away_club, 0);
@@ -1833,7 +1833,7 @@ s32 click_match_screen(s32 row)
                         stop_ready_address = live_progress + current_page * 4 + 197;
                         if (*(s32 *)(live_progress + current_page * 4 + 197) == 0) {
                             *(s32 *)stop_ready_address = 1;
-                            *(s8 *)(live_progress + 264) += 1;
+                            ((LiveMatchProgress *)live_progress)->field_108 += 1;
                         }
                         is_match_redraw_needed = 1;
                     }
@@ -1846,7 +1846,7 @@ s32 click_match_screen(s32 row)
                     forced = 1;
                 }
                 go_on_2:;
-                if (*(s8 *)(live_progress + 264) != 0 && *(s32 *)(live_progress + current_page * 4 + 197) == 0) {
+                if (((LiveMatchProgress *)live_progress)->field_108 != 0 && *(s32 *)(live_progress + current_page * 4 + 197) == 0) {
                     if (screens.get_page_value(36) == 0) {
                         if (is_match_redraw_needed == 0) {
                             here::fn_00725a70(screen_state, live_progress, (u32)text_buffer, 2000, (u32)&button_colour);
@@ -1872,7 +1872,7 @@ s32 click_match_screen(s32 row)
                     }
                     final_home_fixture = match->fixture;
                     if (final_home_fixture != 0) {
-                        final_home_club = (Club *)final_home_fixture->home_club;
+                        final_home_club = final_home_fixture->home_club;
                         if (final_home_club != 0) {
                             home_tactics_shown = (Person *)screens.get_page_value(47);
                             if (home_tactics_shown == 0 && is_managed_by_human(final_home_club, (s32)home_tactics_shown, forced, home_tactics_shown, (s32)home_tactics_shown) != 0) {
@@ -1885,7 +1885,7 @@ s32 click_match_screen(s32 row)
                     }
                     final_away_fixture = match->fixture;
                     if (final_away_fixture != 0) {
-                        final_away_club = (Club *)final_away_fixture->away_club;
+                        final_away_club = final_away_fixture->away_club;
                         if (final_away_club != 0) {
                             away_tactics_shown = (Person *)screens.get_page_value(48);
                             if (away_tactics_shown == 0 && is_managed_by_human(final_away_club, (s32)away_tactics_shown, 1, away_tactics_shown, (s32)away_tactics_shown) != 0) {
@@ -1924,11 +1924,11 @@ s32 click_match_screen(s32 row)
                         screens.swap_seat_people(seat_person_id, get_acting_manager(club));
                     }
                 }
-                if ((s32)club != *(s32 *)(live_fixture + 32) || *(s8 *)(live_fixture + 68) != 0) {
+                if ((s32)club != (s32)live_fixture->away_club || live_fixture->away_goals != 0) {
                     view = 0;
-                    if ((s32)club == *(s32 *)(live_fixture + 36)) {
+                    if ((s32)club == (s32)live_fixture->field_24) {
                         view = 0;
-                        if (*(s8 *)(live_fixture + 69) == 0) {
+                        if (live_fixture->field_45 == 0) {
                             view = 1;
                         }
                     }
@@ -1939,7 +1939,7 @@ s32 click_match_screen(s32 row)
                 tactics_ready_address = live_progress + current_page * 4 + 197;
                 if (*(s32 *)(live_progress + current_page * 4 + 197) == 0) {
                     *(s32 *)tactics_ready_address = 1;
-                    *(s8 *)(live_progress + 264) += 1;
+                    ((LiveMatchProgress *)live_progress)->field_108 += 1;
                 }
                 get_menubar(0)->field_ea = 0;
                 match_period = match->match_period;
@@ -1960,7 +1960,7 @@ s32 click_match_screen(s32 row)
                         return -4;
                     }
                 }
-                value_20 = *(s8 *)(live_fixture + 103);
+                value_20 = live_fixture->field_67;
                 if (value_20 != -1 && value_20 != 1 && value_20 != 4) {
                     open_tactics_screen(club, view, match, 0, -1, 0);
                     return -4;
@@ -1983,7 +1983,7 @@ s32 click_match_screen(s32 row)
                     }
                     button_away_fixture = match->fixture;
                     if (button_away_fixture != 0) {
-                        button_away_club = (Club *)button_away_fixture->away_club;
+                        button_away_club = button_away_fixture->away_club;
                     } else {
                         button_away_club = 0;
                     }
@@ -2010,10 +2010,10 @@ s32 click_match_screen(s32 row)
                             toggle_ready_address = live_progress + current_page * 4 + 197;
                             if (*(s32 *)(live_progress + current_page * 4 + 197) == 0) {
                                 *(s32 *)toggle_ready_address = forced;
-                                *(s8 *)(live_progress + 264) += 1;
+                                ((LiveMatchProgress *)live_progress)->field_108 += 1;
                             } else {
                                 *(s32 *)toggle_ready_address = 0;
-                                *(s8 *)(live_progress + 264) -= 1;
+                                ((LiveMatchProgress *)live_progress)->field_108 -= 1;
                             }
                             is_match_redraw_needed = forced;
                         } else if (screen_state == 5) {
@@ -2026,9 +2026,9 @@ s32 click_match_screen(s32 row)
                         resume_ready_address = live_progress + current_page * 4 + 197;
                         if (*(s32 *)(live_progress + current_page * 4 + 197) != 0) {
                             *(s32 *)resume_ready_address = 0;
-                            *(s8 *)(live_progress + 264) -= 1;
+                            ((LiveMatchProgress *)live_progress)->field_108 -= 1;
                         }
-                        *(s8 *)(live_fixture + 103) = 1;
+                        live_fixture->field_67 = 1;
                         is_match_redraw_needed = forced;
                     }
                 }
@@ -2051,7 +2051,7 @@ s32 click_match_screen(s32 row)
                 leaving_ready_address = live_progress + current_page * 4 + 197;
                 if (*(s32 *)(live_progress + current_page * 4 + 197) == 0) {
                     *(s32 *)leaving_ready_address = -911;
-                    *(s8 *)(live_progress + 264) += 1;
+                    ((LiveMatchProgress *)live_progress)->field_108 += 1;
                 }
                 get_menubar(0)->field_ea = 0;
                 return -4;

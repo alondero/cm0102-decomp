@@ -2148,7 +2148,7 @@ u32 fn_007d9720(s32 competition, s32 statistic, s32 file)
     s32 value_3;
     u32 count_3;
     s32 value_4;
-    s32 person;
+    Person *person;
     s32 value_5;
     s32 person_index;
     s8 value_6;
@@ -2228,7 +2228,7 @@ u32 fn_007d9720(s32 competition, s32 statistic, s32 file)
                 if (person_index != -1) {
                     value_5 = person_index * 11;
                     *(s8 *)print_line = 0;
-                    person = *(s32 *)persons + value_5 * 10;
+                    person = (Person *)(*(s32 *)persons + value_5 * 10);
                     rank_text = format_ordinal(i + 1, -1);
                     strcpy((s8 *)frame.text_18, (s8 *)rank_text);
                     if ((u32)frame.text_18 == 0) {
@@ -2257,7 +2257,7 @@ u32 fn_007d9720(s32 competition, s32 statistic, s32 file)
                     }
                     strcat((s8 *)print_line, (s8 *)rank);
                     strcat((s8 *)print_line, (s8 *)dashed_separator_line);
-                    format_person_name(person, (u32)frame.text_18, 200, 1);
+                    format_person_name((s32)person, (u32)frame.text_18, 200, 1);
                     if ((u32)frame.text_18 == 0) {
                         {
                             u8 file_name_5[256];
@@ -2285,10 +2285,10 @@ u32 fn_007d9720(s32 competition, s32 statistic, s32 file)
                     strcat((s8 *)print_line, (s8 *)value_8);
                     strcat((s8 *)print_line, (s8 *)dashed_separator_line);
                     value_6 = *(s8 *)(comp + 66);
-                    if (value_6 == 4 && (((((((((((((((((((value_7 = *(s32 *)(person + 26))))))))))))))))))), value_7 != 0)) {
+                    if (value_6 == 4 && (((((((((((((((((((value_7 = (s32)person->nation)))))))))))))))))), value_7 != 0)) {
                         strcpy((s8 *)frame.text_18, (s8 *)(value_7 + 56));
                     } else {
-                        if (value_6 != 4 && (value_4 = *(s32 *)(person + 57)) != 0) {
+                        if (value_6 != 4 && (value_4 = (s32)person->club) != 0) {
                             strcpy((s8 *)frame.text_18, (s8 *)(value_4 + 56));
                         } else {
                             *(s8 *)frame.text_18 = 0;

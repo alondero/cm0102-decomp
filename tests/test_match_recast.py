@@ -16,7 +16,7 @@ def emitted(body, off=()):
 
 
 def test_a_field_gets_the_name_it_has_in_the_right_record():
-    assert emitted("    Club *club;\n    club = (Club *)((Preferences *)match)->favourite_staff[0];\n")[0] == "    Club *club;\n    club = (Club *)match->home_club;\n"
+    assert emitted("    Club *club;\n    club = (Club *)((Preferences *)match)->favourite_staff[0];\n")[0] == "    Club *club;\n    club = match->home_club;\n"
     assert emitted("    return ((Person *)match)->date_of_birth.leap == n;\n")[0] == "    return match->competition == n;\n"
 
 
@@ -44,3 +44,15 @@ def test_nothing_changes_without_a_fact_or_a_field():
 
 def test_four_bytes_behind_the_wrong_field_are_a_field_too():
     assert emitted("    return *(s32 *)&((Preferences *)match)->favourite_staff[0]->ambition == n;\n")[0] == "    return (s32)match->home_club->division == n;\n"
+
+
+def test_a_cast_to_the_record_it_already_is_goes():
+    body = "    Club *club;\n    club = (Club *)(s32)match->home_club;\n    f((Club *)match->home_club, (Club *)n, (Club *)(s32)match->competition, (s32)((MatchFixture *)match)->away_club);\n"
+    text, sites = emitted(body)
+    assert text == "    Club *club;\n    club = match->home_club;\n    f(match->home_club, (Club *)n, (Club *)(s32)match->competition, (s32)match->away_club);\n"
+    assert emitted(body, [s for s in sites if s.startswith("same")])[0] == body
+
+
+def test_a_cast_stays_where_more_belongs_to_it():
+    body = "    return ((Club *)match->home_club)[1].id + ((Club *)match->home_club + 1)->id;\n"
+    assert "match->home_club)[1].id" in emitted(body)[0] and "(match->home_club + 1)->id" in emitted(body)[0]

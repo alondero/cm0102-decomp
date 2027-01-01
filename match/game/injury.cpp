@@ -2349,7 +2349,7 @@ s8 Injury::inflict_recurring_injury(s32 condition, s32 injury_type_pointer)
     s8 injury_score;
     Player *player;
     s32 person_index = 0;
-    s8 existing_injury_type = *(s8 *)(condition + 18);
+    s8 existing_injury_type = ((PlayerCondition *)condition)->injury_type;
     s8 best_score = 0;
     if (existing_injury_type == -1) {
         s32 injury_type = *(s8 *)injury_type_pointer;
@@ -2357,8 +2357,8 @@ s8 Injury::inflict_recurring_injury(s32 condition, s32 injury_type_pointer)
             s32 random_roll = random_below(20);
             if (random_roll == 0) {
                 s8 injury_type_2 = *(s8 *)injury_type_pointer;
-                *(s8 *)(condition + 19) = random_roll;
-                *(s8 *)(condition + 18) = injury_type_2;
+                ((PlayerCondition *)condition)->recurrence_level = random_roll;
+                ((PlayerCondition *)condition)->injury_type = injury_type_2;
                 s32 total_people = person_count;
                 condition_cursor = (char *)this->player_conditions;
                 if (total_people > 0) {

@@ -1555,7 +1555,7 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
     ClubRecords *self = (ClubRecords *)((s32)this);
 
 
-    s32 table;
+    LeagueStage *table;
     s32 stage;
     s32 value;
     s32 row;
@@ -1588,7 +1588,7 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
         }
         return 0;
     }
-    if (*(s8 *)(competition + 68) != -1) {
+    if (((Cup *)competition)->group_index != -1) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
@@ -1599,12 +1599,12 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
         }
         return 0;
     }
-    competition_id = *(s32 *)*(s32 *)(competition + 4);
-    table = competition;
+    competition_id = *(s32 *)(s32)((Cup *)competition)->competition;
+    table = (LeagueStage *)competition;
     while (1) {
-        ((T *)table)->clear_table(0);
-        for (row = 0; row < *(s16 *)(table + 62); row++) {
-            value_2 = *(s32 *)(table + 177) + row * 59;
+        ((T *)(s32)table)->clear_table(0);
+        for (row = 0; row < table->team_count; row++) {
+            value_2 = (s32)table->table + row * 59;
             if (*(s8 *)(value_2 + 17) != 0) {
                 club = *(s32 *)value_2;
                 if (club != 0) {
@@ -1612,7 +1612,7 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
                     all_time_record = ((T *)(s32)self)->get_all_time_record(club, 1);
                     value_4 = (Row106 *)((s32)self->club_records + *(s32 *)club * 106);
                     club_season_year = get_club_season_year(club);
-                    position = *(u8 *)(*(s32 *)(table + 177) + row * 59 + 4);
+                    position = *(u8 *)((s32)table->table + row * 59 + 4);
                     if (((T *)(s32)self)->is_record_tracked(1, club, 1) != 0) {
                         value_11 = *(s32 *)(season_record + 1);
                         value_10 = competitions;
@@ -1676,11 +1676,11 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
                 }
             }
         }
-        value = *(s8 *)(table + 68);
-        if (value < *(s32 *)(competition + 48)) {
+        value = *(s8 *)((s32)table + 68);
+        if (value < ((Cup *)competition)->current_stage) {
             stage = ((T *)competition)->get_stage(value + 1);
-            if (*(s8 *)(stage + 67) == 2 && *(s16 *)(stage + 62) == *(s16 *)(table + 62)) {
-                table = stage;
+            if (*(s8 *)(stage + 67) == 2 && *(s16 *)(stage + 62) == table->team_count) {
+                table = (LeagueStage *)stage;
             } else {
                 break;
             }
@@ -4899,21 +4899,21 @@ Row909 *ClubRecords::collect_record_history(Club *club, s32 out_count)
     s32 index_times_five = entry_index * 5;
     if (all_time_record != 0) {
         ClubRecordSet *record_set = (ClubRecordSet *)(entry_index * 9 + index_times_five * 180 + (s32)entries + 2);
-        record_set->field_0 = *(s32 *)all_time_record;
-        record_set->field_4 = *(s16 *)(all_time_record + 4);
+        record_set->field_0 = ((ClubRecordSet *)all_time_record)->field_0;
+        record_set->field_4 = ((ClubRecordSet *)all_time_record)->field_4;
         s32 second_stamp_target = (s32)record_set + 7;
-        record_set->field_6 = *(s8 *)(all_time_record + 6);
+        record_set->field_6 = ((ClubRecordSet *)all_time_record)->field_6;
         s32 second_stamp_source = all_time_record + 7;
         *(s32 *)second_stamp_target = *(s32 *)(all_time_record + 7);
         *(s16 *)(second_stamp_target + 4) = *(s16 *)(second_stamp_source + 4);
         best_match_source = (ClubRecords2 *)(all_time_record + 18);
         *(s8 *)(second_stamp_target + 6) = *(s8 *)(second_stamp_source + 6);
         best_match_target = (ClubRecords2 *)((s32)record_set + 18);
-        record_set->field_e = *(s32 *)(all_time_record + 14);
+        record_set->field_e = ((ClubRecordSet *)all_time_record)->field_e;
         best_match_target->copy_match_record(best_match_source);
         second_match_source = (ClubRecords2 *)(all_time_record + 53);
         second_match_target = (ClubRecords2 *)((s32)record_set + 53);
-        record_set->field_31 = *(s32 *)(all_time_record + 49);
+        record_set->field_31 = ((ClubRecordSet *)all_time_record)->field_31;
         second_match_target->copy_match_record(second_match_source);
         ((CompStats *)&record_set->field_54)->copy_history_entry((Block177 *)(all_time_record + 84));
         s32 pair_field_source = all_time_record + 119;

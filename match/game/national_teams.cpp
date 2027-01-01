@@ -1243,7 +1243,7 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
     s32 clamped_morale;
     s8 morale;
     s32 morale_slot;
-    s32 person;
+    Person *person;
     s32 value_9;
     s8 job;
     s8 squad_mask;
@@ -1782,21 +1782,21 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
     value_21 = (u32)frame.values_4;
     value_9 = (u32)frame.text_7c;
     for (i = 0; i < *(s8 *)value_8; i = i + 1, value_9 = value_9 + 4) {
-        person = *(s32 *)value_9;
-        if (person != 0 && (s16)(*(s16 *)value_21 & get_player_position_mask(*(s32 *)(person + 97))) != 0) {
+        person = (Person *)(*(s32 *)value_9);
+        if (person != 0 && (s16)(*(s16 *)value_21 & get_player_position_mask((s32)person->player)) != 0) {
             value_19 = 0;
             value_20 = team + 215;
             while (value_19 < 50) {
                 if (*(s32 *)value_20 == 0) {
-                    *(s32 *)(team + value_19 * 4 + 215) = person;
+                    *(s32 *)(team + value_19 * 4 + 215) = (s32)person;
                     break;
                 }
                 value_19 = value_19 + 1;
                 value_20 = value_20 + 4;
             }
-            club = *(s32 *)(person + 36);
+            club = (s32)person->national_job_nation;
             if (club != team && club != 0) {
-                value_18 = (u8)(*(s8 *)(person + 94) & 8) >> 3;
+                value_18 = (u8)(person->playing_squad & 8) >> 3;
                 *&value_7 = value_18;
                 is_youth_national_team = fn_005409b0(club);
                 if (is_youth_national_team == 0) {
@@ -1810,12 +1810,12 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
                 } else {
                     squad_type = 1;
                 }
-                value_10 = *(s32 *)(person + 36) + 215;
+                value_10 = (s32)person->national_job_nation + 215;
                 value_17 = 0;
                 while (value_17 < 50) {
-                    if (*(s32 *)value_10 == person) {
+                    if (*(s32 *)value_10 == (s32)person) {
                         *(s32 *)value_10 = 0;
-                        if (((T *)self)->can_change_squad(*(s32 *)(*(s32 *)(person + 36) + 83), squad_type, 0, 0, 0, 0) == 0) {
+                        if (((T *)self)->can_change_squad(*(s32 *)((s32)person->national_job_nation + 83), squad_type, 0, 0, 0, 0) == 0) {
                             {
                                 u8 file_name[256];
                                 u8 file_type[256];
@@ -1832,9 +1832,9 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
                     value_17 = value_17 + 1;
                     value_10 = value_10 + 4;
                 }
-                ((T *)tactics_manager)->remove_player_from_tactics(*(s32 *)(person + 36), person, *&value_7, 1);
+                ((T *)tactics_manager)->remove_player_from_tactics((s32)person->national_job_nation, (s32)person, *&value_7, 1);
             } else if (club == team) {
-                if ((s8)(squad_mask & *(s8 *)(person + 94)) == 0) {
+                if ((s8)(squad_mask & person->playing_squad) == 0) {
                     if (fn_005409b0(team) == 0) {
                         if (is_youth != 0) {
                             squad_slot = 0;
@@ -1848,9 +1848,9 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
                     }
                     i_2 = 0;
                     while (i_2 < 20) {
-                        if (person == ((T *)tactics_manager)->get_selected_player(*(s32 *)(person + 36), i_2, is_youth == 0)) {
-                            ((T *)tactics_manager)->clear_selected_player(*(s32 *)(person + 36), i_2, is_youth == 0);
-                            if (squad_slot == 0 || ((T *)self)->can_change_squad(*(s32 *)(*(s32 *)(person + 36) + 83), squad_slot, *(s32 *)value_10, 0, 0, 0) == 0) {
+                        if ((s32)person == ((T *)tactics_manager)->get_selected_player((s32)person->national_job_nation, i_2, is_youth == 0)) {
+                            ((T *)tactics_manager)->clear_selected_player((s32)person->national_job_nation, i_2, is_youth == 0);
+                            if (squad_slot == 0 || ((T *)self)->can_change_squad(*(s32 *)((s32)person->national_job_nation + 83), squad_slot, *(s32 *)value_10, 0, 0, 0) == 0) {
                                 {
                                     u8 file_name_1[256];
                                     u8 file_type_2[256];
@@ -1868,15 +1868,15 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
                     }
                 }
             }
-            fn_00540980(person, squad_mask);
-            job = *(s8 *)(person + 40);
-            *(s32 *)(person + 36) = team;
+            fn_00540980((s32)person, squad_mask);
+            job = person->national_job;
+            *(s32 *)((s32)person + 36) = team;
             if (job != 5 && job != 12) {
-                *(s8 *)(person + 40) = 11;
+                person->national_job = 11;
             } else {
-                *(s8 *)(person + 40) = 12;
+                person->national_job = 12;
             }
-            morale_slot = *(s32 *)person * 79 + person_contract_index + 9;
+            morale_slot = person->id * 79 + person_contract_index + 9;
             morale = *(s8 *)morale_slot;
             if (morale < 0) {
                 clamped_morale = 0;
@@ -3499,7 +3499,7 @@ void NationalTeams::report_player_performances(Club *team, MatchFixture *fixture
             person = *entry;
             if ((s32)person != zero && (s32)person->club != zero) {
                 s8 lineup_index = 0;
-                Club *home_team = (Club *)fixture->home_club;
+                Club *home_team = fixture->home_club;
                 s32 person_id = person->id;
                 frame.list_c[0] = zero;
                 s32 lineup_side_offset = team != home_team ? 1573 : 0;
@@ -3557,7 +3557,7 @@ void NationalTeams::report_player_performances(Club *team, MatchFixture *fixture
                                 if (group_size < 4) {
                                     s32 group_offset = group_size * 4;
                                     s8 teammate_lineup_index = 0;
-                                    Club *home_side = (Club *)fixture->home_club;
+                                    Club *home_side = fixture->home_club;
                                     s32 teammate_id = *(s32 *)teammate;
                                     s32 flags_address = (u32)frame.list_c + group_offset;
                                     *(s32 *)flags_address = 0;

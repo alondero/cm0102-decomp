@@ -993,7 +993,7 @@ void EuroChampQual::finish_group_stage()
                         if (playoff_number >= playoff_count) {
                             eliminated_team = (Row59_446 *)((s32)stage_4->field_b1 + team_offset);
                             if (eliminated_team->field_37 != 7) {
-                                staff_records->record_yearly_award((Club *)(s32)eliminated_team->field_0, this->competition, 1052, 100);
+                                staff_records->record_yearly_award(eliminated_team->field_0, this->competition, 1052, 100);
                                 competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(team_offset + (s32)stage_4->field_b1) + 83));
                             }
                         }

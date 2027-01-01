@@ -2989,7 +2989,7 @@ namespace here {
 
 void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 team, u32 shirt, u32 position_slot)
 {
-    s32 self = (s32)this;
+    MatchPl *self = (MatchPl *)this;
     s8 colour_set;
     s8 *kit_engine;
     s32 contract;
@@ -3087,15 +3087,15 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
     squad_slot = *(s8 *)&position_slot;
     contract = 0;
     shirt_byte = *(s8 *)&shirt;
-    *(s32 *)(self + 414) = (s32)engine;
-    *(s32 *)(self + 105) = (s32)person;
-    *(s8 *)self = shirt_byte;
-    *(s8 *)(self + 46) = squad_slot;
+    *(s32 *)((s32)self + 414) = (s32)engine;
+    *(s32 *)((s32)self + 105) = (s32)person;
+    self->field_0 = shirt_byte;
+    self->squad_index = squad_slot;
     player = person->player;
     if (player != 0) {
-        *(s32 *)(self + 109) = (s32)player;
+        *(s32 *)((s32)self + 109) = (s32)player;
     } else {
-        match_engine_14 = (MatchEng *)*(s32 *)(self + 414);
+        match_engine_14 = self->match_engine;
         if (team != 0) {
             missing_player_club = match_engine_14->fixture->away_club;
         } else {
@@ -3103,85 +3103,85 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         }
         print_to_text((char *)&text_buffer, (char *)&set_up_match_player_text_1, person->id, person->first_name, person->second_name, (s32)missing_player_club->name);
         stand_in_player_index = random_below(player_count);
-        *(s32 *)(self + 109) = (s32)&players[stand_in_player_index];
+        *(s32 *)((s32)self + 109) = (s32)&players[stand_in_player_index];
     }
-    stored_person = (Person *)*(s32 *)(self + 105);
+    stored_person = self->person;
     if (stored_person != 0 && stored_person->id >= person_count) {
-        *(s8 *)(self + 23) = 10;
+        self->rating = 10;
     } else {
-        *(s8 *)(self + 23) = ((Player *)*(s32 *)(self + 109))->morale;
+        self->rating = self->player->morale;
     }
     if (person == 0 || person->id < person_count) {
-        match_engine_13 = (MatchEng *)*(s32 *)(self + 414);
-        if (*(s8 *)(self + 39) != 0) {
+        match_engine_13 = self->match_engine;
+        if (self->team_side != 0) {
             contract_club = match_engine_13->fixture->away_club;
         } else {
             contract_club = match_engine_13->fixture->home_club;
         }
         contract = ((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)contract_club);
     }
-    *(s16 *)(self + 71) = ((Player *)*(s32 *)(self + 109))->current_reputation;
-    *(s16 *)(self + 73) = ((Player *)*(s32 *)(self + 109))->home_reputation;
-    *(s16 *)(self + 75) = ((Player *)*(s32 *)(self + 109))->world_reputation;
+    *(s16 *)((s32)self + 71) = self->player->current_reputation;
+    *(s16 *)((s32)self + 73) = self->player->home_reputation;
+    *(s16 *)((s32)self + 75) = self->player->world_reputation;
     if (team != 0) {
-        *(s32 *)(self + 249) = (s32)((MatchEng *)*(s32 *)(self + 414))->fixture->away_club;
-        opponent_club = ((MatchEng *)*(s32 *)(self + 414))->fixture->home_club;
+        *(s32 *)((s32)self + 249) = (s32)self->match_engine->fixture->away_club;
+        opponent_club = self->match_engine->fixture->home_club;
     } else {
-        *(s32 *)(self + 249) = (s32)((MatchEng *)*(s32 *)(self + 414))->fixture->home_club;
-        opponent_club = ((MatchEng *)*(s32 *)(self + 414))->fixture->away_club;
+        *(s32 *)((s32)self + 249) = (s32)self->match_engine->fixture->home_club;
+        opponent_club = self->match_engine->fixture->away_club;
     }
     match_fitness = (double)((T *)injury_manager)->get_match_fitness((s32)person, 0);
-    *(float *)(self + 77) = match_fitness;
-    *(float *)(self + 81) = match_fitness;
+    self->condition = match_fitness;
+    self->restored_condition = match_fitness;
     training_manager->update_player_training(person, 0);
-    *(s32 *)(self + 89) = 0;
+    *(s32 *)((s32)self + 89) = 0;
     if (injury_manager->get_injury_state(person) == 2) {
-        *(s8 *)(self + 25) = -2;
+        self->position_slot = -2;
     } else if (squad_slot >= 0 && squad_slot <= 10) {
-        *(s8 *)(self + 25) = squad_slot;
-        match_engine_12 = (MatchEng *)*(s32 *)(self + 414);
+        self->position_slot = squad_slot;
+        match_engine_12 = self->match_engine;
         if (match_engine_12 != 0) {
-            *(s16 *)(self + 444) = match_engine_12->get_outfield_slot_value((MatchPl *)self);
+            *(s16 *)((s32)self + 444) = match_engine_12->get_outfield_slot_value(self);
         } else {
-            *(s16 *)(self + 444) = 0;
+            *(s16 *)((s32)self + 444) = 0;
         }
     } else {
-        *(s8 *)(self + 25) = -1;
-        *(s16 *)(self + 53) = 0x1900;
-        *(s16 *)(self + 444) = 0;
+        self->position_slot = -1;
+        self->rating_points = 0x1900;
+        *(s16 *)((s32)self + 444) = 0;
     }
-    *(s8 *)(self + 31) = -1;
-    person_record = (Person *)*(s32 *)(self + 105);
-    *(s8 *)(self + 34) = -1;
-    *(s8 *)(self + 32) = -1;
-    *(s8 *)(self + 33) = -1;
+    self->minute_came_on = -1;
+    person_record = self->person;
+    self->injury_minute = -1;
+    self->minute_went_off = -1;
+    self->removal_minute = -1;
     composure_start = -(person_record->temperament * 2) + 50;
-    *(s16 *)(self + 49) = 0;
-    *(float *)(self + 418) = (double)composure_start;
+    self->match_mood = 0;
+    self->composure = (double)composure_start;
     if (does_club_favour_person(person_record, opponent_club) != 0) {
-        *(s16 *)(self + 49) += 10;
-    } else if (does_club_dislike_person((Person *)*(s32 *)(self + 105), opponent_club) != 0) {
-        *(s16 *)(self + 49) -= 20;
+        self->match_mood += 10;
+    } else if (does_club_dislike_person(self->person, opponent_club) != 0) {
+        self->match_mood -= 20;
     }
-    own_club = (Club *)*(s32 *)(self + 249);
+    own_club = self->club;
     if (own_club == opponent_club->rivals[0] || own_club == opponent_club->rivals[1] || own_club == opponent_club->rivals[2]) {
-        *(s16 *)(self + 49) -= 10;
+        self->match_mood -= 10;
     }
-    *(s16 *)(self + 51) = 10;
-    if (does_club_favour_person((Person *)*(s32 *)(self + 105), own_club) != 0) {
-        *(s16 *)(self + 51) += 30;
-    } else if (does_club_dislike_person((Person *)*(s32 *)(self + 105), (Club *)*(s32 *)(self + 249)) != 0) {
-        *(s16 *)(self + 51) -= 10;
+    self->field_33 = 10;
+    if (does_club_favour_person(self->person, own_club) != 0) {
+        self->field_33 += 30;
+    } else if (does_club_dislike_person(self->person, self->club) != 0) {
+        self->field_33 -= 10;
     }
-    player_club = (Club *)*(s32 *)(self + 249);
+    player_club = self->club;
     if (player_club == opponent_club->rivals[0] || player_club == opponent_club->rivals[1] || player_club == opponent_club->rivals[2]) {
-        *(s16 *)(self + 51) += 5;
+        self->field_33 += 5;
     }
-    match_engine_11 = (MatchEng *)*(s32 *)(self + 414);
-    *(s8 *)(self + 29) = 0;
-    *(s8 *)(self + 30) = 0;
-    *(s16 *)(self + 57) = 0;
-    *(s8 *)(self + 47) = 0;
+    match_engine_11 = self->match_engine;
+    self->has_pending_injury = 0;
+    self->field_1e = 0;
+    self->shot_power = 0;
+    *(s8 *)((s32)self + 47) = 0;
     if (match_engine_11->field_8ebb != 0) {
         fixture_9 = (s8 *)match_engine_11->fixture;
         if (team == 0) {
@@ -3193,35 +3193,35 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         }
         if ((person == 0 || person->id < person_count) && fixture_9[58] != 1) {
             if (is_youth_national_team(player_club) == 0) {
-                if (is_human_club((Club *)*(s32 *)(self + 249)) != 0) {
-                    *(s8 *)(self + 48) = person->international_caps == 0;
-                    *(s16 *)(self + 61) = -1000;
-                    *(s16 *)(self + 63) = *(u8 *)&person->international_goals;
-                    *(s16 *)(self + 67) = -1000;
-                    *(s16 *)(self + 69) = -1000;
-                    *(s16 *)(self + 65) = -1000;
+                if (is_human_club(self->club) != 0) {
+                    self->field_30 = person->international_caps == 0;
+                    self->field_3d = -1000;
+                    self->field_3f = *(u8 *)&person->international_goals;
+                    self->field_43 = -1000;
+                    *(s16 *)((s32)self + 69) = -1000;
+                    self->field_41 = -1000;
                     goto go_on_3;
                 }
-                league_club = (Club *)*(s32 *)(self + 249);
+                league_club = self->club;
                 club_nation = league_club->nation;
                 if (club_nation->league_selected != 0) {
                     league_division = league_club->division;
                     if (league_division != 0 && *(s32 *)((s32)competition_objects + league_division->id * 4) != 0 && (club_nation->id != JAPAN || (u16)game_year >= 2002)) {
-                        *(s16 *)(self + 63) = -1000;
-                        competition_id = ((MatchEng *)*(s32 *)(self + 414))->fixture->fixture_type;
+                        self->field_3f = -1000;
+                        competition_id = self->match_engine->fixture->fixture_type;
                         if (competition_id > -1 && has_club_league_table(competition_id) != 0) {
-                            *(s16 *)(self + 65) = (s32)((PlayerStats *)player_stats)->get_season_figure((Player *)*(s32 *)(self + 109), 2);
-                            *(s16 *)(self + 67) = ((PlayerStats *)player_stats)->count_career_appearances(person);
+                            self->field_41 = (s32)((PlayerStats *)player_stats)->get_season_figure(self->player, 2);
+                            self->field_43 = ((PlayerStats *)player_stats)->count_career_appearances(person);
                         } else {
-                            *(s16 *)(self + 65) = -1000;
-                            *(s16 *)(self + 67) = -1000;
+                            self->field_41 = -1000;
+                            self->field_43 = -1000;
                         }
-                        *(s8 *)(self + 48) = ((PlayerStats *)player_stats)->count_club_appearances(person, (Club *)*(s32 *)(self + 249)) == 0;
-                        *(s16 *)(self + 61) = ((PlayerStats *)player_stats)->count_club_appearances_2(person, (Club *)*(s32 *)(self + 249));
-                        *(s16 *)(self + 69) = -1000;
+                        self->field_30 = ((PlayerStats *)player_stats)->count_club_appearances(person, self->club) == 0;
+                        self->field_3d = ((PlayerStats *)player_stats)->count_club_appearances_2(person, self->club);
+                        *(s16 *)((s32)self + 69) = -1000;
                         registered_club = person->club;
-                        if (registered_club != 0 && here::fn_00547770((s32)registered_club, (u32)&game_date) != 0 && player_stats->get_weighted_stat((Player *)*(s32 *)(self + 109), 6, 1, 6.5) >= 3.0) {
-                            *(s16 *)(self + 69) = (s32)player_stats->get_weighted_stat((Player *)*(s32 *)(self + 109), 6, 2, 6.5);
+                        if (registered_club != 0 && here::fn_00547770((s32)registered_club, (u32)&game_date) != 0 && player_stats->get_weighted_stat(self->player, 6, 1, 6.5) >= 3.0) {
+                            *(s16 *)((s32)self + 69) = (s32)player_stats->get_weighted_stat(self->player, 6, 2, 6.5);
                         }
                         goto go_on_3;
                     }
@@ -3231,60 +3231,60 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         }
     }
     go_on:;
-    if (is_human_club(player_club) != 0 && is_youth_national_team((Club *)*(s32 *)(self + 249)) == 0 && ((MatchEng *)*(s32 *)(self + 414))->fixture->field_40 != 0) {
-        *(s8 *)(self + 48) = person->international_caps == 0;
-        *(s16 *)(self + 61) = -1000;
-        *(s16 *)(self + 63) = *(u8 *)&person->international_goals;
-        *(s16 *)(self + 67) = -1000;
-        *(s16 *)(self + 69) = -1000;
-        *(s16 *)(self + 65) = -1000;
+    if (is_human_club(player_club) != 0 && is_youth_national_team(self->club) == 0 && self->match_engine->fixture->field_40 != 0) {
+        self->field_30 = person->international_caps == 0;
+        self->field_3d = -1000;
+        self->field_3f = *(u8 *)&person->international_goals;
+        self->field_43 = -1000;
+        *(s16 *)((s32)self + 69) = -1000;
+        self->field_41 = -1000;
     } else {
         go_on_2:;
-        *(s8 *)(self + 48) = 0;
-        *(s16 *)(self + 61) = -1000;
-        *(s16 *)(self + 63) = -1000;
-        *(s16 *)(self + 65) = -1000;
-        *(s16 *)(self + 67) = -1000;
-        *(s16 *)(self + 69) = -1000;
+        self->field_30 = 0;
+        self->field_3d = -1000;
+        self->field_3f = -1000;
+        self->field_41 = -1000;
+        self->field_43 = -1000;
+        *(s16 *)((s32)self + 69) = -1000;
     }
     go_on_3:;
-    foot_player = (s8 *)*(s32 *)(self + 109);
+    foot_player = (s8 *)(s32)self->player;
     if (foot_player[48] > foot_player[59]) {
-        *(s8 *)(self + 44) = 0;
-        *(s8 *)(self + 45) = 20 - foot_player[59];
+        self->field_2c = 0;
+        self->field_2d = 20 - foot_player[59];
     } else {
-        *(s8 *)(self + 44) = 1;
-        *(s8 *)(self + 45) = 20 - foot_player[48];
+        self->field_2c = 1;
+        self->field_2d = 20 - foot_player[48];
     }
     first_name_record = person->first_name;
     if (first_name_record != 0) {
         no_name_id = -1;
-        *(s32 *)(self + 93) = first_name_record->id;
+        *(s32 *)((s32)self + 93) = first_name_record->id;
     } else {
         no_name_id = -1;
-        *(s32 *)(self + 93) = -1;
+        *(s32 *)((s32)self + 93) = -1;
     }
     second_name_record = person->second_name;
     if (second_name_record != 0) {
-        *(s32 *)(self + 97) = second_name_record->id;
+        *(s32 *)((s32)self + 97) = second_name_record->id;
     } else {
-        *(s32 *)(self + 97) = no_name_id;
+        *(s32 *)((s32)self + 97) = no_name_id;
     }
     common_name_record = person->common_name;
     if (common_name_record != 0) {
-        *(s32 *)(self + 101) = common_name_record->id;
+        *(s32 *)((s32)self + 101) = common_name_record->id;
     } else {
-        *(s32 *)(self + 101) = no_name_id;
+        *(s32 *)((s32)self + 101) = no_name_id;
     }
-    *(s8 *)(self + 39) = team;
-    reputation_club = (Club *)*(s32 *)(self + 249);
+    self->team_side = team;
+    reputation_club = self->club;
     wide_random_bonus = 0;
     if (reputation_club != 0) {
         wide_random_bonus = 0;
         if (reputation_club->nation != 0) {
             wide_random_bonus = 0;
             if (reputation_club->reputation > 0x1676) {
-                match_engine_10 = (MatchEng *)*(s32 *)(self + 414);
+                match_engine_10 = self->match_engine;
                 wide_random_bonus = 0;
                 switch (team * 208 + (s32)match_engine_10) {
                 case -36914:
@@ -3296,7 +3296,7 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
                     wide_random_bonus = 0;
                     if (is_managed_by_human(checked_club, 0, 1, 0, 0) == 0) {
                         wide_random_bonus = 0;
-                        if (((Club *)*(s32 *)(self + 249))->nation->league_selected == 0) {
+                        if (self->club->nation->league_selected == 0) {
                             wide_random_bonus = 1;
                         }
                     }
@@ -3305,17 +3305,17 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
             }
         }
     }
-    *(s8 *)(self + 280) = random_below(20);
-    player_record = (s8 *)*(s32 *)(self + 109);
+    self->field_118 = random_below(20);
+    player_record = (s8 *)(s32)self->player;
     if (player_record[15] == 20) {
         consistency_roll = random_below(-player_record[33] + 35);
     } else {
         consistency_roll = random_below(-(player_record[33] * 2) + 60);
     }
-    *(s8 *)(self + 281) = consistency_roll;
-    if (((MatchEng *)*(s32 *)(self + 414))->is_friendly_match() == 0 && (person == 0 || person->id < person_count)) {
-        match_engine_9 = (MatchEng *)*(s32 *)(self + 414);
-        if (*(s8 *)(self + 39) != 0) {
+    self->field_119 = consistency_roll;
+    if (self->match_engine->is_friendly_match() == 0 && (person == 0 || person->id < person_count)) {
+        match_engine_9 = self->match_engine;
+        if (self->team_side != 0) {
             club_5 = match_engine_9->fixture->away_club;
         } else {
             club_5 = match_engine_9->fixture->home_club;
@@ -3342,10 +3342,10 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         } else {
             contract_pressure_factor = 1.0;
         }
-        match_engine_5 = (MatchEng *)*(s32 *)(self + 414);
+        match_engine_5 = self->match_engine;
         match_details = match_engine_5->fixture;
         if (match_details->field_40 != 0) {
-            if (*(s8 *)(self + 39) == 0) {
+            if (self->team_side == 0) {
                 other_club = match_details->away_club;
             } else {
                 other_club = match_engine_5->fixture->home_club;
@@ -3354,7 +3354,7 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         } else {
             match_importance = *(s8 *)((s32)match_details->competition + 105);
         }
-        team_side = *(s8 *)(self + 39);
+        team_side = self->team_side;
         own_side_fixture = (s32 *)match_engine_5->fixture;
         if (team_side != 0) {
             own_club_first_rival_check = own_side_fixture[8];
@@ -3404,12 +3404,12 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         competition_id_checked = match_details->fixture_type;
         if (competition_id_checked > -1 && *(s32 *)((s32)competition_objects + competition_id_checked * 4) == 0) {
             match_details->fixture_type = FRIENDLY;
-            ((MatchEng *)*(s32 *)(self + 414))->fixture->competition = &competitions[FRIENDLY];
+            self->match_engine->fixture->competition = &competitions[FRIENDLY];
         }
-        match_engine_8 = (MatchEng *)*(s32 *)(self + 414);
+        match_engine_8 = self->match_engine;
         contest_fixture = (s32 *)match_engine_8->fixture;
         if (*contest_fixture > -1) {
-            if (*(s8 *)(self + 39) != 0) {
+            if (self->team_side != 0) {
                 contest_club = (Club *)contest_fixture[8];
             } else {
                 contest_club = match_engine_8->fixture->home_club;
@@ -3419,8 +3419,8 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
             }
         }
         importance_multiplier = pow((double)(match_importance - 10) * 0.05 + 1.0, 6.0);
-        if (*(s8 *)(self + 39) == 0) {
-            match_engine_7 = (MatchEng *)*(s32 *)(self + 414);
+        if (self->team_side == 0) {
+            match_engine_7 = self->match_engine;
             if (match_engine_7->field_1ad == 0) {
                 home_attendance = match_engine_7->field_91d2;
                 home_stadium = match_engine_7->fixture->stadium;
@@ -3429,29 +3429,29 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
                 goto go_on_7;
             }
         }
-        match_engine_6 = (MatchEng *)*(s32 *)(self + 414);
+        match_engine_6 = self->match_engine;
         attendance = match_engine_6->field_91d2;
         match_stadium = match_engine_6->fixture->stadium;
         stadium_capacity = match_stadium != 0 && match_stadium->capacity > 0 ? match_stadium->capacity : 1500;
-        limit = (((((double)((((Player *)*(s32 *)(self + 109))->important_matches + 10) * attendance * 100) * (double)person->professionalism) * (double)person->professionalism) * contract_pressure_factor) * importance_multiplier) / (double)stadium_capacity;
+        limit = (((((double)((self->player->important_matches + 10) * attendance * 100) * (double)person->professionalism) * (double)person->professionalism) * contract_pressure_factor) * importance_multiplier) / (double)stadium_capacity;
         go_on_7:;
         pressure_roll = random_below((s32)limit);
         if (pressure_roll > random_below(0x1e8480)) {
             pressure_adjustment = random_below(10);
-            *(s8 *)(self + 256) = pressure_adjustment;
+            self->field_100 = pressure_adjustment;
         } else if (pressure_roll > random_below(0xf4240)) {
             pressure_adjustment = random_below(5);
-            *(s8 *)(self + 256) = pressure_adjustment;
+            self->field_100 = pressure_adjustment;
         } else {
-            match_engine_4 = (MatchEng *)*(s32 *)(self + 414);
-            if (match_engine_4 != 0 && match_engine_4->get_outfield_slot_value((MatchPl *)self) == 1) {
-                *(s8 *)(self + 256) = 0;
+            match_engine_4 = self->match_engine;
+            if (match_engine_4 != 0 && match_engine_4->get_outfield_slot_value(self) == 1) {
+                self->field_100 = 0;
             } else if (pressure_roll < random_below(0x186a0)) {
                 pressure_adjustment = random_below(-5);
-                *(s8 *)(self + 256) = pressure_adjustment;
+                self->field_100 = pressure_adjustment;
             } else if (pressure_roll > random_below(0x2710)) {
                 pressure_adjustment = random_below(-10);
-                *(s8 *)(self + 256) = pressure_adjustment;
+                self->field_100 = pressure_adjustment;
             }
         }
         if (importance_multiplier > 1.0) {
@@ -3459,29 +3459,29 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         }
     } else {
         importance_multiplier = 1.0;
-        *(s8 *)(self + 256) = 0;
+        self->field_100 = 0;
     }
-    raised_level = *(s8 *)(self + 256) += random_below((s32)((double)(((Player *)*(s32 *)(self + 109))->important_matches - 10) * importance_multiplier));
-    *(s8 *)(self + 256) = (s32)((1.0 - (double)((Player *)*(s32 *)(self + 109))->current_ability * 0.0025) * (double)raised_level);
-    match_engine_3 = (MatchEng *)*(s32 *)(self + 414);
+    raised_level = self->field_100 += random_below((s32)((double)(self->player->important_matches - 10) * importance_multiplier));
+    self->field_100 = (s32)((1.0 - (double)self->player->current_ability * 0.0025) * (double)raised_level);
+    match_engine_3 = self->match_engine;
     if (match_engine_3->fixture->field_40 != 0) {
-        if (*(s8 *)(self + 39) == 0) {
+        if (self->team_side == 0) {
             opposing_club = match_engine_3->fixture->away_club;
         } else {
             opposing_club = match_engine_3->fixture->home_club;
         }
-        if (is_disliked_person_of(opposing_club->manager, (Person *)*(s32 *)(self + 105)) != 0) {
-            *(s8 *)(self + 256) += 10;
+        if (is_disliked_person_of(opposing_club->manager, self->person) != 0) {
+            self->field_100 += 10;
         }
     }
-    match_engine_2 = (MatchEng *)*(s32 *)(self + 414);
-    if (*(s8 *)(self + 39) != 0) {
+    match_engine_2 = self->match_engine;
+    if (self->team_side != 0) {
         managed_check_club = match_engine_2->fixture->away_club;
     } else {
         managed_check_club = match_engine_2->fixture->home_club;
     }
     if (is_managed_by_human(managed_check_club, 0, 1, 0, 0) == 0) {
-        value_10 = *(s32 *)(*(s8 *)(self + 39) * 208 + *(s32 *)(self + 414) + 0x904d);
+        value_10 = *(s32 *)(self->team_side * 208 + (s32)self->match_engine + 0x904d);
         if (value_10 != 0) {
             staff = *(s32 *)(value_10 + 105);
             if (staff != 0) {
@@ -3496,12 +3496,12 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         random_bonus = random_below(6);
     }
     go_on_9:;
-    own_club_at_end = (Club *)*(s32 *)(self + 249);
-    *(s8 *)(self + 256) += random_bonus;
+    own_club_at_end = self->club;
+    self->field_100 += random_bonus;
     if (own_club_at_end != 0) {
         own_division = own_club_at_end->division;
         if (own_division != 0) {
-            if (contract != 0 && ((MatchEng *)*(s32 *)(self + 414))->fixture->competition == own_division && ((PersonContract *)contract)->happiness > 25) {
+            if (contract != 0 && self->match_engine->fixture->competition == own_division && ((PersonContract *)contract)->happiness > 25) {
                 competition_object = *(s32 *)((s32)competition_objects + own_division->id * 4);
                 if (competition_object != 0) {
                     league_stats = (CompStats *)*(s32 *)(competition_object + 8);
@@ -3510,55 +3510,55 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
                         if (club_record != 0) {
                             value_5 = *(s32 *)(club_record + 25);
                             if ((value_5 > 5 || *(s32 *)(club_record + 65) > 9) && person->professionalism < (s8)(*(s8 *)(club_record + 25) + 10) || (value_5 > 3 || *(s32 *)(club_record + 65) > 7) && person->professionalism < (s8)(*(s8 *)(club_record + 25) + 6)) {
-                                *(s8 *)(self + 256) -= 1;
+                                self->field_100 -= 1;
                             }
                             if ((*(s32 *)(club_record + 25) > 3 || *(s32 *)(club_record + 65) > 5) && (random_below(person->professionalism) == 0 || random_below(person->pressure) == 0)) {
-                                *(s8 *)(self + 256) -= 1;
+                                self->field_100 -= 1;
                             }
                         }
-                        person_2 = ((Club *)*(s32 *)(self + 249))->manager;
+                        person_2 = self->club->manager;
                         if (person_2 != 0 && player_regen->get_retirement_flags(person_2) != 0 && (random_below(person->professionalism) == 0 || random_below(person->loyalty) == 0)) {
-                            *(s8 *)(self + 256) -= 1;
+                            self->field_100 -= 1;
                         }
                     }
                 }
             }
         }
     }
-    if (is_managed_by_human((Club *)*(s32 *)(self + 249), 0, 1, 0, 0) != 0) {
-        match_engine = (MatchEng *)*(s32 *)(self + 414);
-        if (match_engine != 0 && match_engine->get_outfield_slot_value((MatchPl *)self) == 1) {
-            *(s8 *)(self + 256) += 1;
+    if (is_managed_by_human(self->club, 0, 1, 0, 0) != 0) {
+        match_engine = self->match_engine;
+        if (match_engine != 0 && match_engine->get_outfield_slot_value(self) == 1) {
+            self->field_100 += 1;
         }
     }
-    club = (Club *)*(s32 *)(self + 249);
+    club = self->club;
     if (club != 0 && contract != 0) {
         competition_object_table = (s32)competition_objects;
         if (competition_object_table != 0) {
             division_2 = club->division;
-            if (division_2 != 0 && ((s32 *)competition_object_table)[division_2->id] != 0 && (is_managed_by_human(club, 0, 1, 0, 0) != 0 || *(s8 *)(self + 256) < 5) && *(s32 *)(contract + 69) == 0 && ((PersonContract *)contract)->mood > 25 && has_contract_status_flags(person, 0) == 0 && *(s8 *)((s32)club_season_states + ((Club *)*(s32 *)(self + 249))->id * 6 + 5) == 0 && person->professionalism > 14 && random_below(person->loyalty) != 0) {
-                *(s8 *)(self + 256) += 1;
+            if (division_2 != 0 && ((s32 *)competition_object_table)[division_2->id] != 0 && (is_managed_by_human(club, 0, 1, 0, 0) != 0 || self->field_100 < 5) && *(s32 *)(contract + 69) == 0 && ((PersonContract *)contract)->mood > 25 && has_contract_status_flags(person, 0) == 0 && *(s8 *)((s32)club_season_states + self->club->id * 6 + 5) == 0 && person->professionalism > 14 && random_below(person->loyalty) != 0) {
+                self->field_100 += 1;
             }
         }
     }
-    *(s8 *)(self + 255) = (((Player *)*(s32 *)(self + 109))->dirtiness + *(s8 *)(self + 256) / 2 + 10) / 4;
-    kit_engine = (s8 *)*(s32 *)(self + 414);
-    if (*(s8 *)(self + 39) == 0) {
+    self->field_ff = (self->player->dirtiness + self->field_100 / 2 + 10) / 4;
+    kit_engine = (s8 *)(s32)self->match_engine;
+    if (self->team_side == 0) {
         colour_set = kit_engine[36175];
     } else {
         colour_set = kit_engine[36176];
     }
-    here::fn_0053b640(*(s32 *)(self + 249), colour_set, (u32)&position_slot, (u32)&shirt);
-    *(s16 *)(self + 442) = *(s16 *)&shirt;
+    here::fn_0053b640((s32)self->club, colour_set, (u32)&position_slot, (u32)&shirt);
+    *(s16 *)((s32)self + 442) = *(s16 *)&shirt;
     if (team != 0) {
-        *(s16 *)(self + 410) = 180;
+        self->facing_direction = 180;
     } else {
-        *(s16 *)(self + 410) = 0;
+        self->facing_direction = 0;
     }
-    *(s8 *)(self + 43) = 0;
-    *(s8 *)(self + 258) = 0;
-    *(s8 *)(self + 259) = 0;
-    *(s16 *)(self + 408) = 101;
+    self->busy_ticks = 0;
+    self->pitch_column = 0;
+    self->pitch_row = 0;
+    self->current_action = 101;
 }
 
 // fn_006ebd60 exact
@@ -3577,7 +3577,7 @@ struct Bits4_4 {
 u32 MatchOfficial::get_leadership_score()
 {
     Club *contract;
-    s32 favourite_staff;
+    Club *favourite_staff;
     MatchFixture *fixture;
     MatchEng *match_eng;
     double days_at_club;
@@ -3600,11 +3600,11 @@ u32 MatchOfficial::get_leadership_score()
     fixture = match_eng->fixture;
     double hidden_score_2 = (double)hidden_score;
     if (value_2 != 0) {
-        favourite_staff = (s32)fixture->away_club;
+        favourite_staff = (Club *)((s32)fixture->away_club);
     } else {
-        favourite_staff = (s32)fixture->home_club;
+        favourite_staff = (Club *)((s32)fixture->home_club);
     }
-    double reputation_bonus = (double)(this->field_6d->world_reputation - *(s16 *)(favourite_staff + 128)) * 0.002 + 1.5;
+    double reputation_bonus = (double)(this->field_6d->world_reputation - favourite_staff->reputation) * 0.002 + 1.5;
     if (-4.0 > reputation_bonus) {
         reputation_bonus = -4.0;
     } else if (4.0 < reputation_bonus) {
@@ -3723,7 +3723,7 @@ void MatchPl::apply_match_morale()
     double match_work_rate_3;
     s8 professionalism_2;
     Person *person_8;
-    s32 favourite_staff_5;
+    Club *favourite_staff_5;
     MatchEng *match_engine_7;
     s16 current_reputation;
     Player *player;
@@ -3755,7 +3755,7 @@ void MatchPl::apply_match_morale()
     double match_stamina;
     s16 reputation_2;
     Block150 *disliked_club_2;
-    s32 favourite_staff_6;
+    Club *favourite_staff_6;
     double match_stamina_2;
     s32 pitch_condition_2;
     double match_stamina_3;
@@ -5141,9 +5141,9 @@ void MatchPl::apply_match_morale()
     go_on_19:;
     fixture = match_engine_10->fixture;
     if (age_3 < 32 && fixture != 0) {
-        favourite_staff_6 = (s32)fixture->home_club;
+        favourite_staff_6 = (Club *)((s32)fixture->home_club);
         if (favourite_staff_6 != 0) {
-            disliked_club_2 = (Block150 *)*(s32 *)(favourite_staff_6 + 87);
+            disliked_club_2 = (Block150 *)(s32)favourite_staff_6->division;
             if (disliked_club_2 != 0 && (s32)fixture->competition == (s32)disliked_club_2) {
                 reputation_2 = disliked_club_2->reputation;
                 if (reputation_2 < 5) {
@@ -5258,11 +5258,11 @@ void MatchPl::apply_match_morale()
                 if (current_reputation > 3750) {
                     match_engine_7 = this->match_engine;
                     if (this->team_side != 0) {
-                        favourite_staff_5 = (s32)match_engine_7->fixture->away_club;
+                        favourite_staff_5 = (Club *)((s32)match_engine_7->fixture->away_club);
                     } else {
-                        favourite_staff_5 = (s32)match_engine_7->fixture->home_club;
+                        favourite_staff_5 = (Club *)((s32)match_engine_7->fixture->home_club);
                     }
-                    if (current_reputation > *(s16 *)(favourite_staff_5 + 128) + 250) {
+                    if (current_reputation > favourite_staff_5->reputation + 250) {
                         this->match_work_rate = this->match_work_rate * 0.949999988079071;
                         this->match_anticipation = this->match_anticipation * 0.8999999761581421;
                         if (contract->field_44 < -75) {

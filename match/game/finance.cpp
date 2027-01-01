@@ -3089,7 +3089,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
     s32 takings;
     double number;
     s32 ticket_units;
-    s32 favourite_staff;
+    Club *favourite_staff;
     float attendance_factor;
     s8 development_level;
     s32 staff_row = 0;
@@ -3101,7 +3101,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
         return 0;
     }
     if (fixture->home_club != 0) {
-        if (is_human_club((Club *)fixture->home_club) != 0) {
+        if (is_human_club(fixture->home_club) != 0) {
             return 0;
         }
         staff_row = row_of((s32)this, (s32)fixture->home_club);
@@ -3110,30 +3110,30 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
         takings = (*(s16 *)&((Club *)fixture->competition)->stadium + 8) * ticket_price;
     } else {
         if (fixture->competition == 0) {
-            favourite_staff = (s32)fixture->home_club;
-            attendance_factor = (float)(*(s16 *)(favourite_staff + 128) / 500);
+            favourite_staff = (Club *)((s32)fixture->home_club);
+            attendance_factor = (float)(favourite_staff->reputation / 500);
             takings = (s32)((float)ticket_price * (attendance_factor * 0.5));
         } else {
-            s32 is_friendly_club_valid_2 = friendly_manager->is_friendly_club_valid((Competition *)fixture->competition);
-            favourite_staff = (s32)fixture->home_club;
+            s32 is_friendly_club_valid_2 = friendly_manager->is_friendly_club_valid(fixture->competition);
+            favourite_staff = (Club *)((s32)fixture->home_club);
             if (is_friendly_club_valid_2 != 0) {
-                attendance_factor = (float)(*(s16 *)(favourite_staff + 128) / 500);
+                attendance_factor = (float)(favourite_staff->reputation / 500);
                 takings = (s32)((float)ticket_price * (attendance_factor * 0.5));
             } else {
-                if (*(s8 *)(favourite_staff + 100) != 1 && *(s8 *)((s32)fixture->away_club + 100) != 1) {
-                    ticket_units = *(s16 *)(favourite_staff + 128) / 500 + 3;
+                if (favourite_staff->professional_status != 1 && ((Club *)(fixture->away_club))->professional_status != 1) {
+                    ticket_units = favourite_staff->reputation / 500 + 3;
                 } else {
-                    ticket_units = *(s16 *)(favourite_staff + 128) / 500 + 4;
+                    ticket_units = favourite_staff->reputation / 500 + 4;
                 }
                 takings = ticket_units * ticket_price;
             }
         }
-        if (staff_row != 0 && *(s32 *)(favourite_staff + 87) == (s32)fixture->competition) {
+        if (staff_row != 0 && (s32)favourite_staff->division == (s32)fixture->competition) {
             takings = (s32)((double)takings - *(float *)(staff_row + 352) * (double)takings);
         }
     }
-    if (*(s32 *)((s32)fixture->home_club + 83) != 0) {
-        development_level = ((Nation *)*(s32 *)((s32)fixture->home_club + 83))->state_of_development;
+    if ((s32)((Club *)(fixture->home_club))->nation != 0) {
+        development_level = ((Nation *)(s32)((Club *)(fixture->home_club))->nation)->state_of_development;
     } else {
         development_level = 3;
     }
@@ -3147,7 +3147,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
     case 1:
         ;
     }
-    if ((s32)fixture->home_club->division != 0 && ((Competition *)(s32)fixture->home_club->division)->id == ITALIAN_SERIE_A) {
+    if ((s32)fixture->home_club->division != 0 && fixture->home_club->division->id == ITALIAN_SERIE_A) {
         number = (float)takings * 1.25;
         takings = (s32)number;
     } else if (fixture->home_club->id == CHELSEA) {
@@ -3171,7 +3171,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
         }
     }
 
-    if (*(s32 *)((s32)fixture->home_club + 83) != 0 && ((Nation *)*(s32 *)((s32)fixture->home_club + 83))->id == GERMANY) {
+    if ((s32)((Club *)(fixture->home_club))->nation != 0 && ((Nation *)(s32)((Club *)(fixture->home_club))->nation)->id == GERMANY) {
         takings = (s32)((float)takings * 1.2);
     }
     return takings;

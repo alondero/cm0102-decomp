@@ -67,8 +67,8 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
     Continent *away_continent;
     Nation *away_nation;
     double weight_factor = 1.0;
-    home = (Club *)match->home_club;
-    away = (Club *)match->away_club;
+    home = match->home_club;
+    away = match->away_club;
     nation = home->nation;
     double away_base_points = 0.0;
     if (nation != 0) {
@@ -103,14 +103,14 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     } else {
                         away_goals = match->field_48;
                     }
-                    match_competition = (Competition *)match->competition;
+                    match_competition = match->competition;
                     if (match_competition->id == FIFA_WORLD_CUP) {
                         match_weight = 1.5;
                     } else {
                         if (get_competition_detail_level(match_competition, 0) == 0) {
                             match_weight = 1.25;
                         } else {
-                            continental_competition = (Competition *)match->competition;
+                            continental_competition = match->competition;
                             if (continental_competition->continent != 0 && ((T *)competition_manager)->fn_0076d940((s32)continental_competition) != 0) {
                                 s32 competition_id = match->competition->id;
                                 match_weight = 1.25;
@@ -120,10 +120,10 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                                         match_weight = 1.1;
                                     }
                                 }
-                            } else if (get_competition_detail_level((Competition *)match->competition, 0) != 1) {
-                                checked_competition = (Competition *)match->competition;
+                            } else if (get_competition_detail_level(match->competition, 0) != 1) {
+                                checked_competition = match->competition;
                                 if (checked_competition->continent != 0 || ((T *)competition_manager)->fn_0076d940((s32)checked_competition) == 0) {
-                                    if (friendly_manager->is_friendly_club_valid((Competition *)match->competition) == 0) {
+                                    if (friendly_manager->is_friendly_club_valid(match->competition) == 0) {
                                         REPORT_ERROR(fifa_rankings_source, 222);
                                         return;
                                     }

@@ -1690,7 +1690,7 @@ u32 T::clear_stale_pending_fixtures()
     for (s32 left = 16; left != 0; left--) {
         Person *value = (Person *)(*(s32 *)persons);
         Person *value_2 = (Person *)((count + *(s32 *)person_count - 16) * 110 + (s32)value);
-        Person *person = (Person *)(s32)value_2;
+        Person *person = value_2;
         if (value_2->classification != 0) {
             s32 is_fixture_valid_to_pend = ((T *)(s32)self)->fn_005fe700(count * 42735 + (s32)self->manager_records + 0x9ad4, (s32)person);
             if (is_fixture_valid_to_pend == 0) {

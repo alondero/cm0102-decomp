@@ -6977,7 +6977,7 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
                 } else {
                     manager = people + *(s32 *)person_count * 110 - 110;
                     count = 0;
-                    while (count < 16 && *(s8 *)(manager + 95) != 0) {
+                    while (count < 16 && ((Person *)manager)->classification != 0) {
                         count++;
                         manager -= 110;
                     }
@@ -6988,10 +6988,10 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
                 *(s32 *)((u32)page_managers + current_page * 768) = manager;
                 *(s8 *)*(s32 *)(manager + 12) = 0;
                 ((T *)(manager + 16))->set_day_month_year(1, 0, 1966, -1);
-                *(s16 *)(manager + 24) = 1966;
+                ((Person *)manager)->year_of_birth = 1966;
                 *(s32 *)(manager + 36) = 0;
                 *(s32 *)(manager + 57) = 0;
-                *(s8 *)(manager + 95) = 1;
+                ((Person *)manager)->classification = 1;
                 ((T *)human_managers)->reset_manager_record(manager);
                 ((T *)human_managers)->set_holiday_value(value, 0);
                 while (1) {
@@ -7007,7 +7007,7 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
                 club_nation = (s32)((Club *)club)->nation;
                 *(s32 *)(manager + 26) = club_nation;
                 *(s32 *)(manager + 4) = pick_first_name(club_nation);
-                *(s32 *)(manager + 8) = pick_second_name(*(s32 *)(manager + 26));
+                *(s32 *)(manager + 8) = pick_second_name((s32)((Person *)manager)->nation);
                 give_manager_club_control(manager, club);
                 return 1;
             }
@@ -7546,7 +7546,7 @@ u32 fn_00828110(u32 silent)
                                                 if (days_since < 275 && is_foreign_player(person, *(s32 *)(value_59 + 43 - 17), 1) != 0) {
                                                     *(s8 *)(memory_2 + 10) += random_below(5) + 5;
                                                 }
-                                                value_63 = (s32)((double)((Player *)(*(s32 *)(value_59 + 43 + 54)))->current_ability * 0.15);
+                                                value_63 = (s32)((double)((Person *)value_59)->player->current_ability * 0.15);
                                                 if (*(u8 *)(memory_2 + 10) > value_63) {
                                                     *(s8 *)(memory_2 + 10) = value_63;
                                                 }

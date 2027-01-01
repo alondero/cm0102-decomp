@@ -561,15 +561,15 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
     } frame;
     s32 place;
     s32 third_place_tally;
-    s32 winner;
+    Person *winner;
     s32 club_id;
-    s32 winner_club;
+    Club *winner_club;
     s32 common_name_id;
-    s32 common_name_record;
+    PersonName *common_name_record;
     s32 second_name_id;
-    s32 second_name_record;
+    PersonName *second_name_record;
     s32 first_name_id;
-    s32 first_name_record;
+    PersonName *first_name_record;
     s32 runner_up_person_id;
     s32 winner_person_id;
     s32 zero;
@@ -700,29 +700,29 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
                 place = 0;
                 *(s16 *)frame.text = ((Date *)date)->year;
                 while (1) {
-                    winner = frame.values_2[place];
+                    winner = (Person *)(frame.values_2[place]);
                     club_id = -1;
-                    first_name_record = *(s32 *)(winner + 4);
-                    if (first_name_record != zero) {
-                        first_name_id = *(s32 *)(first_name_record + 51);
+                    first_name_record = (PersonName *)((s32)winner->first_name);
+                    if ((s32)first_name_record != zero) {
+                        first_name_id = first_name_record->id;
                     } else {
                         first_name_id = -1;
                     }
-                    second_name_record = *(s32 *)(winner + 8);
-                    if (second_name_record != zero) {
-                        second_name_id = *(s32 *)(second_name_record + 51);
+                    second_name_record = (PersonName *)((s32)winner->second_name);
+                    if ((s32)second_name_record != zero) {
+                        second_name_id = second_name_record->id;
                     } else {
                         second_name_id = -1;
                     }
-                    common_name_record = *(s32 *)(winner + 12);
-                    if (common_name_record != zero) {
-                        common_name_id = *(s32 *)(common_name_record + 51);
+                    common_name_record = (PersonName *)((s32)winner->common_name);
+                    if ((s32)common_name_record != zero) {
+                        common_name_id = common_name_record->id;
                     } else {
                         common_name_id = -1;
                     }
-                    winner_club = *(s32 *)(winner + 57);
+                    winner_club = (Club *)((s32)winner->club);
                     if (winner_club != 0) {
-                        club_id = *(s32 *)winner_club;
+                        club_id = winner_club->id;
                     }
                     if (place == 0) {
                         *(s32 *)&frame.text[6] = second_name_id;
@@ -746,7 +746,7 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
                         *(s32 *)&frame.text[58] = common_name_id;
                         *(s32 *)&frame.text[70] = club_id;
                         third_place_tally = frame.values[place];
-                        *(s32 *)&frame.text[62] = *(s32 *)winner;
+                        *(s32 *)&frame.text[62] = winner->id;
                         *(s32 *)&frame.text[66] = third_place_tally;
                     }
                     place++;
@@ -945,15 +945,15 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
     NationAwards *self = (NationAwards *)this;
     s32 place;
     s32 third_score;
-    s32 winner;
+    Person *winner;
     s32 club_id;
-    s32 winner_club;
+    Club *winner_club;
     s32 common_name_id;
-    s32 common_name_record;
+    PersonName *common_name_record;
     s32 second_name_id;
-    s32 second_name_record;
+    PersonName *second_name_record;
     s32 first_name_id;
-    s32 first_name_record;
+    PersonName *first_name_record;
     s32 second_winner_id;
     s32 first_winner_id;
     s8 winners_found;
@@ -1118,29 +1118,29 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
             if (winners_found == 3) {
                 *(s16 *)frame.winner_block = ((Date *)date)->year;
                 for (place = 0; place < 3; place++) {
-                    winner = frame.winners[place];
+                    winner = (Person *)(frame.winners[place]);
                     club_id = -1;
-                    first_name_record = *(s32 *)(winner + 4);
+                    first_name_record = (PersonName *)((s32)winner->first_name);
                     if (first_name_record != 0) {
-                        first_name_id = *(s32 *)(first_name_record + 51);
+                        first_name_id = first_name_record->id;
                     } else {
                         first_name_id = -1;
                     }
-                    second_name_record = *(s32 *)(winner + 8);
+                    second_name_record = (PersonName *)((s32)winner->second_name);
                     if (second_name_record != 0) {
-                        second_name_id = *(s32 *)(second_name_record + 51);
+                        second_name_id = second_name_record->id;
                     } else {
                         second_name_id = -1;
                     }
-                    common_name_record = *(s32 *)(winner + 12);
+                    common_name_record = (PersonName *)((s32)winner->common_name);
                     if (common_name_record != 0) {
-                        common_name_id = *(s32 *)(common_name_record + 51);
+                        common_name_id = common_name_record->id;
                     } else {
                         common_name_id = -1;
                     }
-                    winner_club = *(s32 *)(winner + 57);
+                    winner_club = (Club *)((s32)winner->club);
                     if (winner_club != 0) {
-                        club_id = *(s32 *)winner_club;
+                        club_id = winner_club->id;
                     }
                     if (place == 0) {
                         *(s32 *)&frame.winner_block[10] = common_name_id;
@@ -1164,7 +1164,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
                         third_score = frame.winner_scores[place];
                         *(s32 *)&frame.winner_block[58] = common_name_id;
                         *(s32 *)&frame.winner_block[70] = club_id;
-                        *(s32 *)&frame.winner_block[62] = *(s32 *)winner;
+                        *(s32 *)&frame.winner_block[62] = winner->id;
                         *(s32 *)&frame.winner_block[66] = third_score;
                     }
                 }

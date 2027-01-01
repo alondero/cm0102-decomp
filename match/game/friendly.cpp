@@ -1702,14 +1702,14 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
     FriendlyClub *match;
     s8 range_days;
     s8 range_bonus;
-    s32 seeker_club;
+    Club *seeker_club;
     s32 opponent_seeker_address;
     s32 friendly_club_id;
     s32 club_address_step;
     Club *club_array;
     FriendlyClub *friendly_opponent;
     s8 attempt_count;
-    s32 seeker_division;
+    Competition *seeker_division;
     Club *club;
     Nation **nation_season_table_2;
     s32 nation_id;
@@ -1782,14 +1782,14 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
                                             friendly_club_id = match->club_id;
                                             club_address_step = (s32)club_array + friendly_club_id;
                                             opponent_seeker_address = friendly_club_id * 580 + club_address_step;
-                                            seeker_division = *(s32 *)(opponent_seeker_address + 87);
-                                            seeker_club = opponent_seeker_address;
-                                            if (seeker_division != 0 && *(s32 *)((s32)competition_objects + *(s32 *)seeker_division * 4) != 0) {
+                                            seeker_division = (Competition *)(*(s32 *)(opponent_seeker_address + 87));
+                                            seeker_club = (Club *)opponent_seeker_address;
+                                            if (seeker_division != 0 && *(s32 *)((s32)competition_objects + seeker_division->id * 4) != 0) {
                                                 range_bonus = random_below(3) + 1;
                                                 if (range_bonus == 3 && random_below(4) == 0) {
                                                     range_bonus = 2;
                                                 }
-                                                range_days = *(s16 *)(seeker_club + 128) / 500 + range_bonus;
+                                                range_days = seeker_club->reputation / 500 + range_bonus;
                                                 wanted_friendlies = random_below(3) + 4;
                                                 attempt_count = 0;
                                                 if (match->friendly_count < wanted_friendlies) {
@@ -2294,7 +2294,7 @@ void Friendly::schedule_friendly_clubs(FriendlyTournament *entry, s32 allowed, C
     double attraction_factor;
     double delta_y;
     s32 host_city;
-    s32 host_stadium;
+    Stadium *host_stadium;
     City *city;
     Stadium *stadium;
     Club *candidate_club;
@@ -2358,9 +2358,9 @@ void Friendly::schedule_friendly_clubs(FriendlyTournament *entry, s32 allowed, C
                                     if (stadium != 0) {
                                         city = stadium->city;
                                         if (city != 0) {
-                                            host_stadium = *(s32 *)(*(s32 *)frame.text + 105);
+                                            host_stadium = (Stadium *)(*(s32 *)(*(s32 *)frame.text + 105));
                                             if (host_stadium != 0) {
-                                                host_city = *(s32 *)(host_stadium + 56);
+                                                host_city = (s32)host_stadium->city;
                                                 if (host_city != 0) {
                                                     delta_y = *(double *)&city->name[39] - *(double *)(host_city + 43);
                                                     delta_x = *(double *)&city->name[31] - *(double *)(host_city + 35);
@@ -4232,7 +4232,7 @@ s32 Friendly::load_friendly_state(s32 flag)
         u8 unused_4[936];
     } frame;
     char text[784];
-    Friendly *self = (Friendly *)this;
+    Friendly *self = this;
     char frame__344[8];
     char frame__0[12];
     char *file;
@@ -7011,7 +7011,7 @@ void fn_005cccd0()
     s32 value_3;
     s32 value_4;
     s32 result;
-    s32 value_5;
+    Competition *value_5;
     s32 value_6;
     u8 value_7;
     u8 value_8;
@@ -7592,15 +7592,15 @@ void fn_005cccd0()
                     if (((T *)value)->count_pending_targets(club, -1) == 0 && *(s8 *)(value_6 + 4) == 2 || *(u8 *)(value_6 + 8) > random_below(70) + 30 && random_below(5) == 0) {
                         ((T *)value)->rebuild_club_shortlist(club);
                     }
-                    if (*(s8 *)(*(s32 *)(club + 83) + 284) == 0) {
-                        if (*(s16 *)(club + 128) <= 0x186a) {
+                    if (((Nation *)(*(s32 *)(club + 83)))->league_selected == 0) {
+                        if (((Club *)club)->reputation <= 0x186a) {
                             if ((result + value_3) % 7 != 0) {
                                 continue;
                             }
                         }
                     } else {
-                        value_5 = *(s32 *)(club + 87);
-                        if ((value_5 == 0 || *(s32 *)value_5 == A_LOWER_DIVISION) && (result + value_3) % 7 != 0) {
+                        value_5 = (Competition *)((s32)((Club *)club)->division);
+                        if ((value_5 == 0 || value_5->id == A_LOWER_DIVISION) && (result + value_3) % 7 != 0) {
                             continue;
                         }
                     }

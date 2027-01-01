@@ -787,8 +787,8 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                             }
                             date_count = next_date_index + 1;
                             round_entry = match_dates_address + next_date_index * 20;
-                            *(s16 *)(round_entry + 12) = (*round_date).day;
-                            *(s16 *)(round_entry + 14) = round_date->year;
+                            ((ScheduledDate *)round_entry)->day_of_year = (*round_date).day;
+                            ((ScheduledDate *)round_entry)->year = round_date->year;
                             *(s32 *)round_entry = stage_index;
                             *(s32 *)(round_entry + 4) = round_index;
                             *(s16 *)(round_entry + 16) = frame.value;
@@ -839,8 +839,8 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                         }
                         if (*(s8 *)(league_round_address + 30) == 2) {
                             first_leg_entry = match_dates_address + date_count * 20;
-                            *(s16 *)(first_leg_entry + 12) = (*date).day;
-                            *(s16 *)(first_leg_entry + 14) = date->year;
+                            ((ScheduledDate *)first_leg_entry)->day_of_year = (*date).day;
+                            ((ScheduledDate *)first_leg_entry)->year = date->year;
                             *(s32 *)first_leg_entry = stage_index;
                             *(s32 *)(first_leg_entry + 4) = round_index;
                             *(s16 *)(first_leg_entry + 16) = frame.value;
@@ -849,8 +849,8 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                             *(s32 *)(first_leg_entry + 8) = this->competition->id;
                             ((ClubRecords2 *)(u8 *)&date_2)->copy_date(&((T *)date)->add_days_to_date(*(s8 *)(league_round_address + 31)));
                             second_leg_entry = match_dates_address + date_count * 20;
-                            *(s16 *)(second_leg_entry + 12) = *(s16 *)&date_2;
-                            *(s16 *)(second_leg_entry + 14) = *(s16 *)((u8 *)&date_2 + 2);
+                            ((ScheduledDate *)second_leg_entry)->day_of_year = *(s16 *)&date_2;
+                            ((ScheduledDate *)second_leg_entry)->year = *(s16 *)((u8 *)&date_2 + 2);
                             *(s32 *)second_leg_entry = stage_index;
                             *(s32 *)(second_leg_entry + 4) = round_index;
                             *(s16 *)(second_leg_entry + 16) = frame.value;
@@ -858,8 +858,8 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                             *(s32 *)(second_leg_entry + 8) = this->competition->id;
                         } else {
                             single_entry = match_dates_address + date_count * 20;
-                            *(s16 *)(single_entry + 12) = (*date).day;
-                            *(s16 *)(single_entry + 14) = date->year;
+                            ((ScheduledDate *)single_entry)->day_of_year = (*date).day;
+                            ((ScheduledDate *)single_entry)->year = date->year;
                             *(s32 *)single_entry = stage_index;
                             *(s32 *)(single_entry + 4) = round_index;
                             *(s16 *)(single_entry + 16) = frame.value;

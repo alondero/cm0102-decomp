@@ -301,7 +301,7 @@ u32 MatchStats::store_match_stats(MatchEng *match, char *record)
     build_match_record(match, (MatchReport *)record, 0);
     fixture = match->fixture;
     if (fixture->fixture_type != RESERVE || record[76] == 0) {
-        write_match_record_2((MatchFixture *)fixture, record, (s32)match->commentary);
+        write_match_record_2(fixture, record, (s32)match->commentary);
     }
     return 1;
 }
@@ -431,7 +431,7 @@ u32 MatchStats::write_match_record_2(MatchFixture *fixture, char *record, s32 ev
     }
     s32 highlight = (s32)(record + 3433);
     memset((void *)highlight, 0, 13);
-    ((MatchEvents *)events)->save_highlight_events(highlight, is_managed_by_human((Club *)fixture->home_club, 1, 1, 0, 0) || is_managed_by_human((Club *)fixture->away_club, 1, 1, 0, 0));
+    ((MatchEvents *)events)->save_highlight_events(highlight, is_managed_by_human(fixture->home_club, 1, 1, 0, 0) || is_managed_by_human(fixture->away_club, 1, 1, 0, 0));
     file = open_file(build_file_path(data_folder, match_stats_file_name), file_write_mode);
     if (file == 0) {
         REPORT_ERROR(match_stats_source, 370);
@@ -483,7 +483,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
     Person *staff_person;
     Person *manager;
     s32 people_total = person_count;
-    home_club = (Club *)fixture->field_1c;
+    home_club = fixture->field_1c;
     manager = home_club->manager;
     if (manager != 0) {
         s32 manager_id = manager->id;
@@ -507,7 +507,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
         }
         if (is_human_club(home_club) != 0) {
             if (fixture->field_40 != 0) {
-                s16 staff_rating = *(s16 *)((s32)fixture->field_1c + 128);
+                s16 staff_rating = ((Club *)(fixture->field_1c))->reputation;
                 if (staff_rating * 2 >= 0x2710 || staff_rating >= 0x157c) {
                     return 0;
                 }

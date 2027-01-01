@@ -223,6 +223,7 @@ u32 T::book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b)
 
 // fn_00522e00 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -253,9 +254,9 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
 {
     s32 self = (s32)this;
     u8 frame[4];
-    *(s16 *)(self + 60) = a4;
+    ((CupStage *)self)->round_count = a4;
     *(s32 *)(self + 4) = a5;
-    *(s16 *)(self + 64) = a7;
+    ((CupStage *)self)->year = a7;
     *(s8 *)(self + 68) = a8;
     *(s8 *)(self + 66) = a9;
     *(s16 *)(self + 58) = a10;
@@ -264,9 +265,9 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
     *(s32 *)(self + 48) = -1;
     *(s32 *)(self + 44) = -1;
     *(s8 *)(self + 67) = 1;
-    *(s8 *)(self + 177) = 0;
-    *(s8 *)(self + 171) = 0;
-    *(s8 *)(self + 172) = 0;
+    ((CupStage *)self)->field_b1 = 0;
+    ((CupStage *)self)->field_ab = 0;
+    ((CupStage *)self)->field_ac = 0;
     *(s8 *)(self + 73) = *(s8 *)(a1 + 73);
     *(s8 *)(self + 74) = *(s8 *)(a1 + 74);
     s32 v6 = a4 * 104;
@@ -284,7 +285,7 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
         return;
     }
     memcpy((s32 *)v7, (s32 *)a6, v6);
-    *(s16 *)(self + 62) = a2;
+    ((CupStage *)self)->team_count = a2;
     s32 v5 = allocate_zeroed(a2, 6);
     *(s32 *)(self + 167) = v5;
     if (v5 == 0) {
@@ -298,13 +299,13 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
         }
         return;
     }
-    s32 v1 = *(s16 *)(self + 62);
+    s32 v1 = ((CupStage *)self)->team_count;
     s32 v4 = 0;
     for (s32 v2 = 0; v2 < v1; v2 = v2 + 1, a3 = a3 + 4, v4 = v4 + 6) {
-        *(s32 *)(v4 + *(s32 *)(self + 167)) = *(s32 *)a3;
-        *(s8 *)(v4 + *(s32 *)(self + 167) + 5) = 0;
+        *(s32 *)(v4 + (s32)((CupStage *)self)->entrant_records) = *(s32 *)a3;
+        *(s8 *)(v4 + (s32)((CupStage *)self)->entrant_records + 5) = 0;
         if (a15 != 0) {
-            *(s8 *)(v4 + *(s32 *)(self + 167) + 4) = *(s8 *)(v2 + a15);
+            *(s8 *)(v4 + (s32)((CupStage *)self)->entrant_records + 4) = *(s8 *)(v2 + a15);
         } else {
             s32 v3 = self + 167;
             if (a13 != 0) {

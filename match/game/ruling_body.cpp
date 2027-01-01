@@ -742,15 +742,15 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
     offset = 0;
     use_filter = 0;
     human = 0;
-    if (friendly_manager->is_friendly_club_valid((Competition *)fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
+    if (friendly_manager->is_friendly_club_valid(fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
         use_filter = 1;
     }
-    if (is_human_club((Club *)fixture->home_club) != 0) {
+    if (is_human_club(fixture->home_club) != 0) {
         human = 1;
     }
     if (home_counts != 0 && apply != 0) {
-        if (is_human_club((Club *)fixture->home_club) != 0 && is_youth_national_team((Club *)fixture->home_club) == 0 && fixture->field_40 != 0) {
-            discipline_manager->serve_nation_bans((Club *)fixture->home_club);
+        if (is_human_club(fixture->home_club) != 0 && is_youth_national_team(fixture->home_club) == 0 && fixture->field_40 != 0) {
+            discipline_manager->serve_nation_bans(fixture->home_club);
         } else {
             for (i = 50; i != 0; i--) {
                 player = (Person *)*(s32 *)((s32)fixture->home_club + offset + 215);
@@ -765,11 +765,11 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
         }
     }
     if (away_counts != 0 && apply != 0) {
-        if (is_human_club((Club *)fixture->away_club) != 0 && is_youth_national_team((Club *)fixture->away_club) == 0 && fixture->field_41 != 0) {
-            discipline_manager->serve_nation_bans((Club *)fixture->away_club);
+        if (is_human_club(fixture->away_club) != 0 && is_youth_national_team(fixture->away_club) == 0 && fixture->field_41 != 0) {
+            discipline_manager->serve_nation_bans(fixture->away_club);
         } else {
             for (offset = 0, k = 50; k != 0; k--, offset += 4) {
-                { Club *base = (Club *)fixture->away_club; away_player = (Person *)*(s32 *)((s32)base + offset + 215); }
+                { Club *base = fixture->away_club; away_player = (Person *)*(s32 *)((s32)base + offset + 215); }
                 if (away_player != 0 && away_player->id < person_count) {
                     away_contract = (Person *)contract_manager_2->find_contract(away_player);
                     if (away_contract == 0 || ((Bits0_6 *)&away_contract->nation_contract_expires.leap)->field != 5) {
@@ -1321,7 +1321,7 @@ void RuleBook::compact_player_records()
     ListNode *person_ban;
     YearRatings *source = (YearRatings *)this->records;
     s32 i = 0;
-    YearRatings *target = (YearRatings *)source;
+    YearRatings *target = source;
     if ((s32)this->record_count > 0) {
         kept = 0;
         do {

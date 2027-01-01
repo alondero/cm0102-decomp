@@ -1009,15 +1009,15 @@ void ShortlistManager::allot_transfer_budget(Club *club)
             Row9_157 *record = (Row9_157 *)(record_offset + (s32)club_budgets);
             if (*(s8 *)(record_offset + (s32)club_budgets + 4) == 1) {
                 here::fn_00945333(record->field_0, 40, 37, (u32)compare_shortlist_slots);
-                s32 shortlist_rows = record->field_0;
+                ShortlistSlot *shortlist_rows = (ShortlistSlot *)(record->field_0);
                 s8 i = 0;
                 s8 kind_eleven_count = 0;
                 s32 total_fee = 0;
                 s32 budget_2 = budget;
                 do {
-                    s32 scanned_slot_address = i * 37 + shortlist_rows;
-                    if (*(s32 *)(scanned_slot_address + 15) == -1) {
-                        if (*(s8 *)scanned_slot_address == 11) {
+                    ShortlistSlot *scanned_slot_address = (ShortlistSlot *)(i * 37 + (s32)shortlist_rows);
+                    if (scanned_slot_address->field_f == -1) {
+                        if (scanned_slot_address->field_0 == 11) {
                             kind_eleven_count++;
                             if (kind_eleven_count == 4) {
                                 slot_count = (u8)(i + 1);
@@ -1025,7 +1025,7 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                             budget_2 = budget;
                         }
                         unfilled_count++;
-                        total_fee += *(s32 *)(scanned_slot_address + 11);
+                        total_fee += scanned_slot_address->field_b;
                     }
                     slot_index = slot_count;
                     i++;
@@ -1109,15 +1109,15 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                     remaining = left;
                     do {
                         s32 slot_base = record->field_0;
-                        s8 kind = *(s8 *)(slot_offset + slot_base);
-                        s32 slot_address = slot_offset + slot_base;
-                        if (kind == 11 || *(s32 *)(slot_address + 19) <= -1) {
-                            s32 person_index = *(s32 *)(slot_address + 15);
+                        s8 kind = ((ShortlistSlot *)(slot_offset + slot_base))->field_0;
+                        ShortlistSlot *slot_address = (ShortlistSlot *)(slot_offset + slot_base);
+                        if (kind == 11 || slot_address->field_13 <= -1) {
+                            s32 person_index = slot_address->field_f;
                             if (person_index <= -1 && kind != 7) {
-                                slot_person = (Person *)*(s32 *)(slot_address + 23);
+                                slot_person = (Person *)slot_address->field_17;
                                 if ((s32)slot_person > -1) {
                                     if (person_index == -1) {
-                                        *(s32 *)(slot_address + 23) = person_index;
+                                        slot_address->field_17 = person_index;
                                     } else if (kind == 11) {
                                         offer_slot = (Block158 *)all_transfers->get_offer_slot(slot_person)->id;
                                         if (offer_slot != 0) {
@@ -1130,21 +1130,21 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                                     }
                                 } else {
                                     if (club->professional_status != 1 && kind != 11) {
-                                        *(s32 *)(slot_address + 7) = 0;
+                                        slot_address->budget = 0;
                                         value_17 = 1;
                                     } else {
                                         s32 spend_divisor = 1000;
                                         if (spent >= 1000) {
                                             spend_divisor = spent;
                                         }
-                                        s32 slot_budget = *(s32 *)(slot_address + 7);
+                                        s32 slot_budget = slot_address->budget;
                                         frame.values[0] = slot_budget;
-                                        *(s32 *)(slot_address + 7) = slot_budget - (s32)((double)frame.values[0] / (double)spend_divisor * (double)left * -0.5);
+                                        slot_address->budget = slot_budget - (s32)((double)frame.values[0] / (double)spend_divisor * (double)left * -0.5);
                                         value_17 = 1;
                                         remaining = left;
                                     }
                                     s32 raise_rows = record->field_0;
-                                    s32 raised_slot_address = slot_offset + raise_rows;
+                                    ShortlistSlot *raised_slot_address = (ShortlistSlot *)(slot_offset + raise_rows);
                                     u8 priority_bits = *(s8 *)(slot_offset + raise_rows + 36) & 30;
                                     if (priority_bits <= 6) {
                                         if (small_bid_count < 3) {
@@ -1153,36 +1153,36 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                                             if (total_fee >= 1) {
                                                 weight_divisor = total_fee;
                                             }
-                                            s32 slot_weight = *(s32 *)(raised_slot_address + 11);
+                                            s32 slot_weight = raised_slot_address->field_b;
                                             frame.values[0] = 1;
                                             if (slot_weight >= 1) {
                                                 frame.values[0] = slot_weight;
                                             }
                                             share = (double)left / (double)weight_divisor * (double)frame.values[0];
-                                            *(s32 *)(raised_slot_address + 7) += (s32)share;
+                                            raised_slot_address->budget += (s32)share;
                                         }
                                     } else {
                                         frame.values[0] = value_17;
                                         if (total_fee >= value_17) {
                                             frame.values[0] = total_fee;
                                         }
-                                        s32 row_weight = *(s32 *)(raised_slot_address + 11);
+                                        s32 row_weight = raised_slot_address->field_b;
                                         if (row_weight >= value_17) {
                                             value_17 = row_weight;
                                         }
                                         share = (double)left / (double)frame.values[0] * (double)value_17 * 0.5;
-                                        *(s32 *)(raised_slot_address + 7) += (s32)share;
+                                        raised_slot_address->budget += (s32)share;
                                     }
                                     *(s8 *)(slot_offset + record->field_0 + 36) = *(s8 *)(slot_offset + record->field_0 + 36) & 254;
                                     bid_for_slot_target((ShortlistSlot *)(slot_offset + record->field_0), club, 0);
                                     s32 rows_after_bid = record->field_0;
                                     s32 bid_target_index = *(s32 *)(slot_offset + rows_after_bid + 15);
-                                    s32 bid_slot_address = slot_offset + rows_after_bid;
-                                    if (bid_target_index > -1 && ((Bits0_1 *)(bid_slot_address + 36))->field == 0) {
+                                    ShortlistSlot *bid_slot_address = (ShortlistSlot *)(slot_offset + rows_after_bid);
+                                    if (bid_target_index > -1 && ((Bits0_1 *)((s32)bid_slot_address + 36))->field == 0) {
                                         left = remaining + (s32)((double)persons[bid_target_index].value * -1.3);
                                         remaining = left;
                                     }
-                                    total_fee -= *(s32 *)(bid_slot_address + 11);
+                                    total_fee -= bid_slot_address->field_b;
                                 }
                             }
                         }
@@ -1196,10 +1196,10 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                         if (remaining > 0) {
                             s32 candidate_row_offset = slot_index * 37;
                             s32 candidate_rows = record->field_0;
-                            s32 candidate_slot_address = candidate_rows + candidate_row_offset;
+                            ShortlistSlot *candidate_slot_address = (ShortlistSlot *)(candidate_rows + candidate_row_offset);
                             if (*(s8 *)(candidate_rows + candidate_row_offset) == 11) {
-                                s32 candidate_index = *(s32 *)(candidate_slot_address + 15);
-                                if (candidate_index > -1 && *(s32 *)(candidate_slot_address + 23) == -1) {
+                                s32 candidate_index = candidate_slot_address->field_f;
+                                if (candidate_index > -1 && candidate_slot_address->field_17 == -1) {
                                     person_base = persons;
                                     target_person = &person_base[candidate_index];
                                     target_person_copy = target_person;
@@ -5826,14 +5826,14 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                         *(s32 *)frame.text = 0;
                         *(s32 *)&frame.text[4] = 0x3ff00000;
                     }
-                    slot = (ShortlistSlot *)*(s32 *)club_shortlist;
+                    slot = (ShortlistSlot *)((Row9_157 *)club_shortlist)->field_0;
                     i = 0;
                     for (; i < 40; slot++, i++) {
                         saved_budget = -1;
                         if (((Bits0_1 *)&slot->field_24)->field == 0 && slot->field_0 == 11 && slot->field_17 == -1) {
                             slot_positions = slot->position_mask;
                             if (slot_positions != 0 && (s16)(slot_positions & positions) == slot_positions) {
-                                approach_allowed = can_afford_to_approach(slot, (StaffContracts *)contract, club, (u32)&frame.value_3);
+                                approach_allowed = can_afford_to_approach(slot, contract, club, (u32)&frame.value_3);
                                 if (contract == 0 || approach_allowed != 0 || club->reputation >= 0x1b58 || (double)slot->budget * 1.3 >= (double)person->value || contract_club != 0 && is_managed_by_human(contract_club, 0, 1, 0, 0) != 0 && person->value - 0x16e360 < slot->budget && has_first_contract_flag(person, 0) != 0) {
                                     slot_target_id = slot->field_f;
                                     if (slot_target_id != slot->field_13 || slot_target_id == -1) {
@@ -6069,7 +6069,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
     Person *held_person;
     s32 held_person_id;
     ShortlistSlot *slot;
-    s32 shortlist_address;
+    ClubShortlist *shortlist_address;
     s32 i;
     s16 weeks;
     PlayerInjury *injury;
@@ -6102,7 +6102,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
     Club *person_current_club;
     char *interest_list;
     current_club = club_of(person);
-    shortlist_address = (s32)&this->club_budgets[club->id];
+    shortlist_address = (ClubShortlist *)((s32)&this->club_budgets[club->id]);
     positions = get_player_position_mask(person->player);
     if ((s8)(positions & 2) != 0) {
         positions = positions | 4;
@@ -6119,7 +6119,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
     if ((s16)(positions & 2048) != 0) {
         positions = positions | 1024;
     }
-    if (*(s8 *)(shortlist_address + 4) == 1 && *(u8 *)(shortlist_address + 8) < 100) {
+    if (shortlist_address->field_4 == 1 && *(u8 *)((s32)shortlist_address + 8) < 100) {
         interest_list = this->interest_entries;
         if (interest_list != 0) {
             frame.values[0] = person->id;
@@ -6134,7 +6134,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
         }
         person_current_club = club_of(person);
         if (can_join_nation_club(person, person_current_club, club) != 0 && all_transfers->can_person_be_approached(person, club, 0, 1) != 0) {
-            slot = (ShortlistSlot *)*(s32 *)shortlist_address;
+            slot = (ShortlistSlot *)(s32)shortlist_address->slots;
             i = 0;
             while (i < 40) {
                 if (((Bits0_1 *)&slot->field_24)->field == 0 && slot->field_0 == 11 && slot->field_17 == -1 && (s16)(slot->position_mask & positions) == slot->position_mask) {

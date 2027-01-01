@@ -570,9 +570,9 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
     side = 0;
     while (side < 2) {
         if (side == 0) {
-            club_5 = (Club *)match->field_1c;
+            club_5 = match->field_1c;
         } else {
-            club_5 = (Club *)match->field_20;
+            club_5 = match->field_20;
         }
         fill_match_record((MatchFixture *)match, club_5, (MatchRecordSummary *)&held0t1f);
         side_offset = side * 1573;

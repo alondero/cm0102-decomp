@@ -4,7 +4,8 @@
 
 `((Preferences *)match)->favourite_staff[0]` is the home club: the headers say that `match` is a `MatchFixture`, and offset 28 of that is
 `home_club`. Early tools chose a record by its offsets alone. Only the pairs in WRONG are corrected, each looked at by hand: where a cast and
-the headers disagree, either may be wrong. Nothing happens if the right record has no field of that width there."""
+the headers disagree, either may be wrong. Nothing happens if the right record has no field of that width there. A cast to the record that an
+expression has as its type anyway, `(Club *)(s32)match->home_club`, goes too."""
 from __future__ import annotations
 
 import argparse
@@ -25,6 +26,8 @@ WRONG = {"Preferences": {"MatchFixture", "ScheduledMatch", "MatchSummary", "Fixt
 MEMBER = re.compile(r"(\w+)(?:\[(\d+)\])?((?:\.\w+)*)(?![\w(\[])")
 
 BEHIND = re.compile(r"\*\(([su]32) \*\)&\(\((\w+) \*\)((?:\w+->)*\w+)\)->(\w+)\b(?![\[.(]|->)")
+
+SAME = [re.compile(r"(\()\((\w+) \*\)(?:\(s32\))?((?:\w+->)*\w+)\)(?=->)"), re.compile(r"()\((\w+) \*\)(?:\(s32\))?((?:\w+->)*\w+)\b(?![\[(.]|->)")]
 
 
 class Recast(pointed.Pointed):
@@ -98,6 +101,10 @@ class Recast(pointed.Pointed):
             return m[0]
         return f"{'' if kind == m[1] else f'({m[1]})'}{m[3]}->{name}"
 
+    def same(self, m: re.Match) -> str:
+        """`((Club *)(s32)match->home_club)->id` is `match->home_club->id`"""
+        return m[3] if self.typed(m[3]) and self.points(m[3]) == m[2] and self.on(f"same {m[2]} {m[3][-40:]}") else m[0]
+
     def variable(self, name: str, said: str) -> None:
         """A variable declared as the wrong record, if all that fills it points to one right one"""
         first = [self.up_to_end(m.end()) for m in re.finditer(rf"(?m)^ +{said} \*{name} = ", self.body)]
@@ -122,6 +129,8 @@ class Recast(pointed.Pointed):
             if (said := self.record(kind)) in WRONG:
                 self.variable(name, said)
         self.body = BEHIND.sub(self.behind, self.casts(self.body))
+        for shape in SAME:
+            self.body = shape.sub(self.same, self.body)
         return self.head + self.body
 
 
@@ -143,7 +152,7 @@ def main() -> None:
     a = parser.parse_args()
     wanted = {int(w.removeprefix("fn_"), 16) for w in a.only.read_text().split()} if a.only else None
     said = re.compile(rf"\b(?:{'|'.join(WRONG)}) \*")
-    sources = {va: s for va, s in kinds.sources().items() if said.search(s[0]) and "#define" not in s[0] and (wanted is None or va in wanted)}
+    sources = {va: s for va, s in kinds.sources().items() if re.search(r"\([A-Z]\w+ \*\)", s[0]) and "#define" not in s[0] and (wanted is None or va in wanted)}
     report = tidy.run(sources, a.out, 40, emitting_with=(emit, pointed.begin, ()), judging=tidy.meaning)
     new = {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for p in a.out.glob("*/fn_*.cpp")}
     print(f"{sum(new[va] != sources[va][0] for va in new)} sources changed; mentions of the wrong records {sum(len(said.findall(t)) for t, _ in sources.values())} -> "

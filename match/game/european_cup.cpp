@@ -913,7 +913,7 @@ void Cup::draw_first_group_stage()
     } locals;
     Cup *self = this;
     u8 frame[4];
-    s32 uefa_cup;
+    Comp *uefa_cup;
     s32 team_index;
     s32 cup_entry;
     s32 entry_offset;
@@ -1230,11 +1230,11 @@ void Cup::draw_first_group_stage()
                 group_number = group_number + 1;
             }
             free_memory(group_table);
-            uefa_cup = *(s32 *)((s32)competition_objects + UEFA_CUP * 4);
+            uefa_cup = (Comp *)(*(s32 *)((s32)competition_objects + UEFA_CUP * 4));
             if (uefa_cup == 0) {
                 REPORT_ERROR(european_cup_source, 1496);
             } else {
-                first_free_entry = *(s16 *)(uefa_cup + 62) - 24;
+                first_free_entry = uefa_cup->team_count - 24;
                 if (self->team_count > 0) {
                     entry_offset = first_free_entry * 6;
                     team_index = 0;
@@ -1242,20 +1242,20 @@ void Cup::draw_first_group_stage()
                         dropped_list = self->entrants;
                         entrant = (s32)dropped_list + team_index * 6;
                         if (*(s8 *)((s32)dropped_list + team_index * 6 + 5) == 2) {
-                            cup_entry = *(s32 *)(uefa_cup + 167) + entry_offset;
+                            cup_entry = uefa_cup->matches_per_team + entry_offset;
                             entry_offset = entry_offset + 6;
                             *(s32 *)cup_entry = *(s32 *)entrant;
                             *(s8 *)(cup_entry + 4) = 0;
                             *(s8 *)(cup_entry + 5) = 0;
-                            *(s32 *)(*(s32 *)(uefa_cup + 20) + *(s16 *)(uefa_cup + 54) * 6) = *(s32 *)cup_entry;
-                            *(s8 *)(*(s32 *)(uefa_cup + 20) + *(s16 *)(uefa_cup + 54) * 6 + 4) = 5;
-                            *(s16 *)(uefa_cup + 54) += 1;
+                            *(s32 *)((s32)uefa_cup->entry_records + uefa_cup->field_36 * 6) = *(s32 *)cup_entry;
+                            *(s8 *)((s32)uefa_cup->entry_records + uefa_cup->field_36 * 6 + 4) = 5;
+                            uefa_cup->field_36 += 1;
                             *(s32 *)(*(s32 *)cup_entry + 475) = UEFA_CUP;
                         }
                         team_index = team_index + 1;
                     } while (team_index < self->team_count);
                 }
-                ((V5c_1 *)uefa_cup)->call();
+                ((V5c_1 *)(s32)uefa_cup)->call();
             }
         }
     }

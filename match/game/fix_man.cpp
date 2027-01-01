@@ -487,7 +487,7 @@ s32 T::schedule_fixture(s32 fixture, s32 reset_count)
             self->add_fixture_to_day((MatchFixture *)fixture);
             added_to_day = 1;
             if (conflicts != 0) {
-                *(s32 *)(conflicts + 10) = *(s32 *)(conflicts + 2);
+                *(s32 *)(conflicts + 10) = (s32)((LinkedList *)conflicts)->head_node;
                 item = (MatchFixture *)((LinkedList *)conflicts)->next_item();
                 if (item != 0) {
                     do {
@@ -876,20 +876,20 @@ void T::reschedule_fixture(s32 fixture)
             *(s32 *)left_button_down = 0;
         }
     } else {
-        ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(Date(*(s16 *)(fixture + 42), *(s16 *)(fixture + 40))));
-        if (get_stage_code_digit(*(s16 *)(fixture + 48)) == 3 || get_stage_code_digit(*(s16 *)(fixture + 48)) == 4) {
-            s16 value_5 = *(s16 *)(fixture + 52);
+        ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(Date(((Fixture *)fixture)->field_2a, ((Fixture *)fixture)->field_28)));
+        if (get_stage_code_digit(((Fixture *)fixture)->field_30) == 3 || get_stage_code_digit(((Fixture *)fixture)->field_30) == 4) {
+            s16 value_5 = ((Fixture *)fixture)->round_index;
             s32 value_6 = ((Preferences *)fixture)->id;
-            *(s8 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 16) = *(s8 *)(fixture + 66);
-            s32 value_7 = *(s32 *)(fixture + 16);
+            *(s8 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 16) = ((Fixture *)fixture)->stage_index;
+            Club *value_7 = (Club *)((s32)((Fixture *)fixture)->field_10);
             *(s16 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 17) = value_5;
             *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 12) = value_6;
-            s32 value_8 = *(s32 *)(fixture + 12);
-            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 23) = value_7;
-            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 19) = value_8;
+            Club *value_8 = (Club *)((s32)((Fixture *)fixture)->field_c);
+            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 23) = (s32)value_7;
+            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 19) = (s32)value_8;
             ((T *)(u32)fixture_leg_list)->append_item((u32)((u8 *)&(*(u8 (*)[48])(text + 8)) + 12), 15);
         }
-        u32 value_9 = *(s8 *)(fixture + 58) - 2;
+        u32 value_9 = ((Fixture *)fixture)->field_3a - 2;
         switch ((s32)value_9) {
         case 0:
             value_4 = *(s16 *)(fixture + 36);
@@ -957,9 +957,9 @@ void T::reschedule_fixture(s32 fixture)
                                 *(s32 *)((u8 *)&frame__160 + 12) = value_14;
                                 s32 value_16 = *(s32 *)&date_4;
                                 if (date_later((u32)((u8 *)&frame__160 + 8), (u32)(u8 *)&date_4) == 0 && date_earlier((u32)(u8 *)&date_2, (u32)(u8 *)&date_4) == 0) {
-                                    *(s16 *)(fixture + 40) = value_15;
-                                    *(s16 *)(fixture + 42) = value_16;
-                                    *(s8 *)(fixture + 63) = ((T *)self)->fixture_slot_kind(*(s32 *)(fixture + 20), weekday_wanted);
+                                    ((Fixture *)fixture)->field_28 = value_15;
+                                    ((Fixture *)fixture)->field_2a = value_16;
+                                    *(s8 *)(fixture + 63) = ((T *)self)->fixture_slot_kind((s32)((Fixture *)fixture)->competition, weekday_wanted);
                                     s32 result_2 = ((T *)self)->check_fixture_conflicts(fixture, (u32)&frame.part_4, count == 1);
                                     if (result_2 == 0) {
                                         value_2 = *&frame.part_4;
@@ -971,7 +971,7 @@ void T::reschedule_fixture(s32 fixture)
                                         delete_object(result_2);
                                         value_2 = *&frame.part_4;
                                     }
-                                    if (value_2 == 1 || *(s8 *)(fixture + 58) > value_2) {
+                                    if (value_2 == 1 || ((Fixture *)fixture)->field_3a > value_2) {
                                         return;
                                     }
                                 }
@@ -994,8 +994,8 @@ void T::reschedule_fixture(s32 fixture)
                 }
                 ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c5b0(2)));
                 s16 value_18 = *(s16 *)((u8 *)&date_3 + 2);
-                *(s16 *)(fixture + 42) = *(s16 *)&date_3;
-                *(s16 *)(fixture + 40) = value_18;
+                ((Fixture *)fixture)->field_2a = *(s16 *)&date_3;
+                ((Fixture *)fixture)->field_28 = value_18;
                 break;
             }
         }

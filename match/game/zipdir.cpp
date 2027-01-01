@@ -8600,7 +8600,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
     GlyphStemLink *survivor_link;
     GlyphStemLink *survivor;
     s32 zone_links_left;
-    s32 zone_link;
+    GlyphStemLink *zone_link;
     Club *zone_slot;
     s32 skip_blue_zones;
     s32 skip_score;
@@ -8648,7 +8648,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
     s32 main_distance;
     Club *stem_slot;
     s32 direction;
-    s32 stem_link;
+    StemLink *stem_link;
     StemLink *hint_table;
     s32 advance_point;
     s32 link_capacity;
@@ -8718,8 +8718,8 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
             stem_slot = sorted_links;
             do {
                 hint_table = hinter->stem_links;
-                stem_link = (s32)&hint_table[stem_index];
-                if (hint_table[stem_index].field_0 == 3 && *(s8 *)(stem_link + 1) == (s8)direction) {
+                stem_link = (StemLink *)((s32)&hint_table[stem_index]);
+                if (hint_table[stem_index].field_0 == 3 && stem_link->field_1 == (s8)direction) {
                     stem_slot->id = (s32)stem_record;
                     stem_start_point = hinter->stem_links[stem_index].first_point;
                     *stem_record = stem_start_point;
@@ -8897,15 +8897,15 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                     linked_rank = -1;
                 }
                 ranked_link[4] = linked_rank;
-                zone_link = zone_slot->id;
-                if ((s8)(*(s8 *)(zone_link + 12) & 4) != 0) {
+                zone_link = (GlyphStemLink *)(zone_slot->id);
+                if ((s8)(zone_link->flags & 4) != 0) {
                     if (skip_blue_zones != 0) {
                         *(s16 *)(zone_slot->id + 4) = 0x270f;
                     } else {
-                        *(s16 *)(zone_slot->id + 4) = find_blue_zone(hinter, *(s16 *)zone_link);
+                        *(s16 *)(zone_slot->id + 4) = find_blue_zone(hinter, zone_link->field_0);
                     }
                 } else {
-                    *(s16 *)(zone_link + 4) = -1;
+                    zone_link->field_4 = -1;
                 }
                 zone_slot = (Club *)zone_slot->name;
                 zone_links_left--;
@@ -14114,7 +14114,7 @@ void get_line_metrics(FontFace *font, LineMetrics *out_horizontal, LineMetrics *
 // fn_00943ec0 exact
 void destroy_character_map(FontFace *font, u32 value)
 {
-    CharacterMap *char_map = (CharacterMap *)font->character_map;
+    CharacterMap *char_map = font->character_map;
     if (char_map != 0) {
         s32 i = 0;
         if (char_map->field_6 > 0) {

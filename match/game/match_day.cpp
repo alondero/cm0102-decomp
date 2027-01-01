@@ -664,7 +664,7 @@ void MatchDay::play_match_day()
     s8 plain_home_aggregate;
     s32 ground_match_total_address;
     s8 percent_complete_ground;
-    s32 ground_stadium;
+    Stadium *ground_stadium;
     s8 percent_complete_ground_aggregate;
     s8 ground_home_aggregate;
     s8 engine_match_mode;
@@ -933,7 +933,7 @@ void MatchDay::play_match_day()
                             current_fixture->match_engine = 0;
                             virtual_staff->remove_fixture_squads((MatchFixture *)fixture_details);
                             if (engine_match_mode == 0) {
-                                ground_stadium = current_fixture->stadium;
+                                ground_stadium = (Stadium *)(current_fixture->stadium);
                                 if (ground_stadium != 0) {
                                     ground_home_aggregate = current_fixture->home_aggregate_goals;
                                     ground_match_total_address = (s32)&self->match_count;
@@ -943,14 +943,14 @@ void MatchDay::play_match_day()
                                         } else {
                                             percent_complete_ground_aggregate = 0;
                                         }
-                                        format_text(text_buffer, play_match_day_text_1, *(s8 *)(ground_stadium + 55), *(s8 *)(ground_stadium + 55), current_fixture->away_club->short_name_gender, current_fixture->away_club->short_name_gender, current_fixture->field_24->short_name_gender, current_fixture->field_24->short_name_gender, ground_stadium + 4, (s32)current_fixture->away_club->short_name, ground_home_aggregate, (s32)current_fixture->field_24->short_name, current_fixture->away_aggregate_goals, percent_complete_ground_aggregate, g_00a15850);
+                                        format_text(text_buffer, play_match_day_text_1, ground_stadium->name_gender, ground_stadium->name_gender, current_fixture->away_club->short_name_gender, current_fixture->away_club->short_name_gender, current_fixture->field_24->short_name_gender, current_fixture->field_24->short_name_gender, (s32)ground_stadium + 4, (s32)current_fixture->away_club->short_name, ground_home_aggregate, (s32)current_fixture->field_24->short_name, current_fixture->away_aggregate_goals, percent_complete_ground_aggregate, g_00a15850);
                                     } else {
                                         if (*(s32 *)ground_match_total_address != 0) {
                                             percent_complete_ground = self->progress_count * 100 / *(s32 *)ground_match_total_address;
                                         } else {
                                             percent_complete_ground = 0;
                                         }
-                                        format_text(text_buffer, play_match_day_text_1, *(s8 *)(ground_stadium + 55), *(s8 *)(ground_stadium + 55), current_fixture->away_club->short_name_gender, current_fixture->away_club->short_name_gender, current_fixture->field_24->short_name_gender, current_fixture->field_24->short_name_gender, ground_stadium + 4, (s32)current_fixture->away_club->short_name, current_fixture->home_extra_time_goals, (s32)current_fixture->field_24->short_name, current_fixture->away_extra_time_goals, percent_complete_ground, g_00a15850);
+                                        format_text(text_buffer, play_match_day_text_1, ground_stadium->name_gender, ground_stadium->name_gender, current_fixture->away_club->short_name_gender, current_fixture->away_club->short_name_gender, current_fixture->field_24->short_name_gender, current_fixture->field_24->short_name_gender, (s32)ground_stadium + 4, (s32)current_fixture->away_club->short_name, current_fixture->home_extra_time_goals, (s32)current_fixture->field_24->short_name, current_fixture->away_extra_time_goals, percent_complete_ground, g_00a15850);
                                     }
                                 } else {
                                     plain_home_aggregate = current_fixture->home_aggregate_goals;
@@ -1893,13 +1893,13 @@ u32 is_match_simulated_quickly(MatchFixture *fixture)
     if (is_game_in_progress == 0) {
         return 1;
     }
-    home_human = (Person *)is_managed_by_human((Club *)fixture->home_club, 1, 1, 0, 0);
+    home_human = (Person *)is_managed_by_human(fixture->home_club, 1, 1, 0, 0);
     if (home_human == 0) {
-        away_human = (Person *)is_managed_by_human((Club *)fixture->away_club, 1, 1, home_human, (s32)home_human);
-        if (away_human == 0 && (get_linked_club((Club *)fixture->home_club, away_human, 1) == 0 || is_managed_by_human(get_linked_club((Club *)fixture->home_club, 0, 1), 1, 1, 0, 0) == 0) && (get_linked_club((Club *)fixture->away_club, 0, 1) == 0 || is_managed_by_human(get_linked_club((Club *)fixture->away_club, 0, 1), 1, 1, 0, 0) == 0) && fixture->fixture_type != FIFA_CLUB_WORLD_CHAMPIONSHIP && fixture->fixture_type != WORLD_CLUB_CUP && (fixture->fixture_type != WELSH_PREMIER_CUP || (s8)(nations[ENGLAND].league_selected & 2) == 0 && (s8)(nations[WALES].league_selected & 2) == 0)) {
+        away_human = (Person *)is_managed_by_human(fixture->away_club, 1, 1, home_human, (s32)home_human);
+        if (away_human == 0 && (get_linked_club(fixture->home_club, away_human, 1) == 0 || is_managed_by_human(get_linked_club(fixture->home_club, 0, 1), 1, 1, 0, 0) == 0) && (get_linked_club(fixture->away_club, 0, 1) == 0 || is_managed_by_human(get_linked_club(fixture->away_club, 0, 1), 1, 1, 0, 0) == 0) && fixture->fixture_type != FIFA_CLUB_WORLD_CHAMPIONSHIP && fixture->fixture_type != WORLD_CLUB_CUP && (fixture->fixture_type != WELSH_PREMIER_CUP || (s8)(nations[ENGLAND].league_selected & 2) == 0 && (s8)(nations[WALES].league_selected & 2) == 0)) {
             if (fixture->fixture_type == RESERVE) {
-                cup_human = (Person *)is_managed_by_human((Club *)fixture->home_club, 1, 1, 0, 0);
-                if (cup_human == 0 && is_managed_by_human((Club *)fixture->away_club, 1, 1, cup_human, (s32)cup_human) == 0) {
+                cup_human = (Person *)is_managed_by_human(fixture->home_club, 1, 1, 0, 0);
+                if (cup_human == 0 && is_managed_by_human(fixture->away_club, 1, 1, cup_human, (s32)cup_human) == 0) {
                     return ((ScoutManager *)*(s32 *)&scout_manager)->has_wanted_interest((Preferences *)fixture) == 0;
                 }
             }
@@ -1910,12 +1910,12 @@ u32 is_match_simulated_quickly(MatchFixture *fixture)
                 }
                 human_index++;
             }
-            if (is_human_club((Club *)fixture->away_club) == 0 && friendly_manager->is_friendly_competition((Competition *)fixture->competition) != 0 || fixture->fixture_type == INTER_TOTO_CUP) {
-                if (*(s16 *)((s32)fixture->away_club + 128) + *(s16 *)((s32)fixture->home_club + 128) > 0x2ee0) {
+            if (is_human_club(fixture->away_club) == 0 && friendly_manager->is_friendly_competition(fixture->competition) != 0 || fixture->fixture_type == INTER_TOTO_CUP) {
+                if (((Club *)(fixture->away_club))->reputation + ((Club *)(fixture->home_club))->reputation > 0x2ee0) {
                     goto done;
                 }
             } else {
-                nation_slot = get_competition_detail_level((Competition *)fixture->competition, (Preferences *)fixture);
+                nation_slot = get_competition_detail_level(fixture->competition, (Preferences *)fixture);
                 i_found = 0;
                 nation_index = 0;
                 while (nation_index < 35) {
@@ -1926,7 +1926,7 @@ u32 is_match_simulated_quickly(MatchFixture *fixture)
                     nation_index++;
                     i_found++;
                 }
-                if (nation_slot == 0 || nation_slot == 1 || (nation_slot == 3 || nation_slot == 4 || nation_slot == 5 || nation_slot == 7 || nation_slot == 6) && *(s32 *)((s32)fixture->competition + 89) != 0 && *(s8 *)((u32)g_00b67a58 + ((Continent *)*(s32 *)((s32)fixture->competition + 89))->id) != 0 || nation_slot > -1 && nation_season_table[nation_slot].nation != 0 && (s8)(nation_season_table[nation_slot].nation->league_selected & 2) != 0) {
+                if (nation_slot == 0 || nation_slot == 1 || (nation_slot == 3 || nation_slot == 4 || nation_slot == 5 || nation_slot == 7 || nation_slot == 6) && (s32)((Competition *)(fixture->competition))->continent != 0 && *(s8 *)((u32)g_00b67a58 + ((Continent *)(s32)((Competition *)(fixture->competition))->continent)->id) != 0 || nation_slot > -1 && nation_season_table[nation_slot].nation != 0 && (s8)(nation_season_table[nation_slot].nation->league_selected & 2) != 0) {
                     return 0;
                 }
             }
@@ -2161,7 +2161,7 @@ u32 apply_match_player_results(MatchFixture *fixture, Row1573_416 *side_records)
                                         club_reputation = (double)*(s16 *)(side_record + 398);
                                         if ((double)new_current_reputation <= club_reputation * 1.1 && (double)*(s16 *)(player_row + 7) <= club_reputation * 0.9 && (double)player_person->player->current_ability <= club_reputation * 0.024) {
                                         } else {
-                                            if (*(u8 *)player_row <= 6 && *(u8 *)(side_record + 288) + *(u8 *)(side_record + 287) <= side_records[team == 0].field_120 + side_records[team == 0].field_11f && (double)(random_below(10) + 5) < rating && player_person->player->morale < random_below(10)) {
+                                            if (*(u8 *)player_row <= 6 && ((Row1573_416 *)side_record)->field_120 + ((Row1573_416 *)side_record)->field_11f <= side_records[team == 0].field_120 + side_records[team == 0].field_11f && (double)(random_below(10) + 5) < rating && player_person->player->morale < random_below(10)) {
                                                 grievance_stats_totals = (double *)player_stats;
                                                 if (grievance_stats_totals[3] != 0.0) {
                                                     overall_average_rating = grievance_stats_totals[2] / grievance_stats_totals[3];
@@ -2187,7 +2187,7 @@ u32 apply_match_player_results(MatchFixture *fixture, Row1573_416 *side_records)
                     }
                     if (is_recent != 0 && stats != 0 && side_records->field_4c == 0) {
                         player_stat_2 = stats->get_player_stat(player_person->player, 1);
-                        if (*(u8 *)player_row >= 9 && *(u8 *)(side_record + 288) + *(u8 *)(side_record + 287) >= side_records[team == 0].field_120 + side_records[team == 0].field_11f && (double)(random_below(5) + 2) < player_stat_2 && (s8)praise_given == 0) {
+                        if (*(u8 *)player_row >= 9 && ((Row1573_416 *)side_record)->field_120 + ((Row1573_416 *)side_record)->field_11f >= side_records[team == 0].field_120 + side_records[team == 0].field_11f && (double)(random_below(5) + 2) < player_stat_2 && (s8)praise_given == 0) {
                             praise_stats_totals = (double *)player_stats;
                             if (praise_stats_totals[3] != 0.0) {
                                 season_average_rating = praise_stats_totals[2] / praise_stats_totals[3];

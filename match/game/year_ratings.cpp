@@ -255,7 +255,7 @@ namespace here {
 
 char *YearRatings::reset_for_year(s16 *key)
 {
-    YearRatings *self = (YearRatings *)this;
+    YearRatings *self = this;
     char *result;
     u32 stored_key = self->field_c;
     if ((s32)*key != (s32)stored_key) {

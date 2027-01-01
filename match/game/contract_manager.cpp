@@ -769,7 +769,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                             }
                                                             break;
                                                         case 4:
-                                                            if (((Player *)(*(s32 *)(person + 97)))->potential_ability <= 100) {
+                                                            if (((Person *)person)->player->potential_ability <= 100) {
                                                                 goto go_on_2;
                                                             }
                                                             break;
@@ -810,7 +810,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                     }
                                                     break;
                                                 case 4:
-                                                    if (((Player *)(*(s32 *)(person + 97)))->potential_ability <= 100) {
+                                                    if (((Person *)person)->player->potential_ability <= 100) {
                                                         if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
                                                             if (get_age_on_date(person, (u32)date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                                 ((T *)self)->post_contract_message(contract, 7, 1, 1);
@@ -2876,11 +2876,11 @@ u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_cl
                         kind_one_index_table = person_contract_index;
                         s32 kind_one_index_offset = kind_one_person_id * 79;
                         s32 kind_one_second_contract = *(s32 *)(kind_one_index_offset + (s32)kind_one_index_table + 4);
-                        s32 kind_one_index_entry = kind_one_index_offset + (s32)kind_one_index_table;
+                        PersonContractIndex *kind_one_index_entry = (PersonContractIndex *)(kind_one_index_offset + (s32)kind_one_index_table);
                         if (kind_one_second_contract >= 0) {
                             s32 kind_one_club_contract = (s32)&contract_manager_2->contracts[kind_one_second_contract];
                             if (kind_one_club_contract != 0 && *(s32 *)(kind_one_club_contract + 4) != club->id) {
-                                s32 kind_one_first_contract = *(s32 *)kind_one_index_entry;
+                                s32 kind_one_first_contract = (s32)kind_one_index_entry->first_contract;
                                 if (kind_one_first_contract < 0) {
                                     *(s8 *)53 = *(s8 *)53 & 191;
                                     return 1;
@@ -2902,11 +2902,11 @@ u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_cl
                         kind_two_index_table = person_contract_index;
                         s32 kind_two_index_offset = kind_two_person_id * 79;
                         s32 kind_two_second_contract = *(s32 *)(kind_two_index_offset + (s32)kind_two_index_table + 4);
-                        s32 kind_two_index_entry = kind_two_index_offset + (s32)kind_two_index_table;
+                        PersonContractIndex *kind_two_index_entry = (PersonContractIndex *)(kind_two_index_offset + (s32)kind_two_index_table);
                         if (kind_two_second_contract >= 0) {
                             s32 kind_two_club_contract = (s32)&contract_manager_2->contracts[kind_two_second_contract];
                             if (kind_two_club_contract != 0 && *(s32 *)(kind_two_club_contract + 4) != club->id) {
-                                s32 kind_two_first_contract = *(s32 *)kind_two_index_entry;
+                                s32 kind_two_first_contract = (s32)kind_two_index_entry->first_contract;
                                 if (kind_two_first_contract < 0) {
                                     *(s8 *)53 = *(s8 *)53 | 64;
                                     return 1;
@@ -2954,9 +2954,9 @@ u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_cl
                         swap_index_table = person_contract_index;
                         s32 swap_index_offset = person_id * 79;
                         s32 swap_second_contract = *(s32 *)(swap_index_offset + (s32)swap_index_table + 4);
-                        s32 swap_index_entry = swap_index_offset + (s32)swap_index_table;
+                        PersonContractIndex *swap_index_entry = (PersonContractIndex *)(swap_index_offset + (s32)swap_index_table);
                         if (swap_second_contract >= 0 && &contract_manager_2->contracts[swap_second_contract] != 0) {
-                            s32 swap_first_contract = *(s32 *)swap_index_entry;
+                            s32 swap_first_contract = (s32)swap_index_entry->first_contract;
                             if (swap_first_contract < 0) {
                                 staff_contract = 0;
                             } else {
@@ -4602,8 +4602,8 @@ void ContractManager::decide_contract_offers(Person *person)
     s32 pooled_staff_index;
     LinkedList *new_list;
     ContractOffer2 *current_club_offer;
-    s32 value_3;
-    s32 chosen_club;
+    Club *value_3;
+    Club *chosen_club;
     s32 chosen_club_index;
     s32 club_record;
     double favourite_roll_range;
@@ -4986,9 +4986,9 @@ void ContractManager::decide_contract_offers(Person *person)
                         chosen_club_index = *(s32 *)((u8 *)&accepted_offer_copy + 4);
                         if (chosen_club_index > -1) {
                             club_record = (s32)clubs + chosen_club_index;
-                            chosen_club = chosen_club_index * 580 + club_record;
+                            chosen_club = (Club *)(chosen_club_index * 580 + club_record);
                             value_3 = chosen_club;
-                            if (*(s32 *)(chosen_club + 207) != 0 && (*(s16 *)(value_3 + 128) > 0x1194 || random_below(4) == 0)) {
+                            if ((s32)chosen_club->manager != 0 && (value_3->reputation > 0x1194 || random_below(4) == 0)) {
                                 if (random_below(2) != 0) {
                                     add_favourite_person(person, clubs[*(s32 *)((u8 *)&accepted_offer_copy + 4)].manager, 1);
                                 } else {
@@ -5376,10 +5376,10 @@ u32 ContractManager::sign_contract(StaffContracts *contract, s8 job)
             s32 new_offer_id = -1;
             if (existing_index > -1) {
                 s32 existing_offset = existing_index * 80;
-                s32 previous_contract = *self + existing_offset;
+                StaffContracts *previous_contract = (StaffContracts *)(*self + existing_offset);
                 s32 club_index = (s32)contract->club_index;
-                if (*(s32 *)(previous_contract + 4) == club_index) {
-                    contract->field_3a = *(s8 *)(previous_contract + 58);
+                if ((s32)previous_contract->club_index == club_index) {
+                    contract->field_3a = previous_contract->field_3a;
                     contract->happiness = *(s8 *)(*self + existing_offset + 61);
                     contract->field_3e = *(s8 *)(*self + existing_offset + 62);
                     contract->field_3f = *(s8 *)(*self + existing_offset + 63);

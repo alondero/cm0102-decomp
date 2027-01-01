@@ -558,11 +558,11 @@ void HostCountry::update_host_bids(Date *date)
                 if (forward_entry_value - (u16)forward_wanted_value != 0) {
                     break;
                 }
-                if (*(s8 *)(future_entry + 30) == -2) {
-                    *(s8 *)(future_entry + 30) = -1;
+                if (((HostedTournament *)future_entry)->winning_bid_index == -2) {
+                    ((HostedTournament *)future_entry)->winning_bid_index = -1;
                     future_entry = *(s32 *)&found_future_entry;
                 }
-                if (*(s8 *)(future_entry + 30) == -1) {
+                if (((HostedTournament *)future_entry)->winning_bid_index == -1) {
                     ((LinkedList *)&list)->append_item((u32)&found_future_entry, 4);
                     future_entry = *(s32 *)&found_future_entry;
                 }
