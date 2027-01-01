@@ -698,8 +698,7 @@ void SweSecond::build_second_promotion_playoff()
         char text_20[56];
         char text_58[20];
         u8 unused_6c[1024];
-        char text_46c[48];
-        char text_49c[1552];
+        char text_46c[1600];
         u8 unused_aac[12];
     } locals;
     u8 frame[4];
@@ -765,7 +764,7 @@ void SweSecond::build_second_promotion_playoff()
                 target = rating_slot;
             } while (left != 0);
             s8 group = -1;
-            memcpy((s32 *)(locals.text_20 + 4), (s32 *)locals.text_49c, 48);
+            memcpy((s32 *)(locals.text_20 + 4), (s32 *)(locals.text_46c + 48), 48);
             s32 group_byte = 255;
             do {
                 if (group == -1) {

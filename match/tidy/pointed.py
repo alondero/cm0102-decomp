@@ -25,6 +25,7 @@ ACCESS = re.compile(r"\*\(((?:const )?\w+ ?\**) ?\*\)(?=[\w(])")
 CASTS = re.compile(r"\((?:const )?(?:struct )?\w+ ?\**\)(?=[\w(*&])")
 NAMED = re.compile(r"\b(\w+)\([^()]*\)[^/\n]*// (?:fn_)?([0-9a-f]{8})\b")
 CAST = re.compile(r"\(\(\w+ \*\)\w+\)->")
+TOLD: dict[int, dict[str, str]] = {}            # function -> variable -> the record that a reader says it points to
 WORD = re.compile(r"[A-Za-z_]\w*$")
 
 
@@ -175,11 +176,14 @@ class Pointed:
             set(re.findall(r"(?<![\w)] )(?<!\*)&(\w+)\b(?!->|\.|\[)", self.body)) | self.twice
         loose = {n for n in self.declared if n not in self.loosened and re.fullmatch(r"(?:const )?(?:s32|u32|char ?\*|u8 ?\*|void ?\*) *", self.declared[n])}
 
+        told = {n: r for n, r in TOLD.get(self.va, {}).items() if n in loose and r in self.records}
+        self.types |= told
+
         def said(name: str) -> list[str]:
             return ([self.params.get(name, "")] if name in self.given else []) + [self.points(e) for e in self.filled[name] if bare(e) not in ("0", name)]
         while new := {name: found.pop() for name in sorted(loose - self.types.keys()) if len(found := set(said(name)) - {""}) == 1}:
             self.types |= new
-        while wrong := [n for n, r in self.types.items() if set(said(n)) != {r} or not all(self.whole(e, self.s.sizes.get(r) or 1 << 30) for e in self.steps.get(n, []))]:
+        while wrong := [n for n, r in self.types.items() if n not in told and set(said(n)) != {r} or not all(self.whole(e, self.s.sizes.get(r) or 1 << 30) for e in self.steps.get(n, []))]:
             for name in wrong:
                 del self.types[name]
 
@@ -335,7 +339,16 @@ class Pointed:
         return text.replace("\x01", name)
 
 
-def begin() -> None:
+def told(lines: list[str]) -> dict[int, dict[str, str]]:
+    out: dict[int, dict[str, str]] = collections.defaultdict(dict)
+    for line in lines:
+        if m := re.match(r"P ([0-9a-f]{8}) (\w+)=(\w+)", line):
+            out[int(m[1], 16)][m[2]] = m[3]
+    return dict(out)
+
+
+def begin(said: dict | None = None) -> None:
+    TOLD.update(said or {})
     kinds.shapes()
     kinds.alone()
 
@@ -363,10 +376,12 @@ def main() -> None:
     parser.add_argument("out", type=Path)
     parser.add_argument("--only", type=Path)
     parser.add_argument("--rounds", type=int, default=40)
+    parser.add_argument("--told", type=Path, help="lines `P 00401000 value_7=Club`: what somebody who read the function says")
     a = parser.parse_args()
+    said = told(a.told.read_text(encoding="utf-8").splitlines()) if a.told else {}
     wanted = {int(w.removeprefix("fn_"), 16) for w in a.only.read_text().split()} if a.only else None
     sources = {va: s for va, s in kinds.sources().items() if (count(s[0]) or CAST.search(s[0])) and (wanted is None or va in wanted)}
-    report = tidy.run(sources, a.out, a.rounds, emitting_with=(emit, begin, ()), judging=tidy.meaning)
+    report = tidy.run(sources, a.out, a.rounds, emitting_with=(emit, begin, (said,)), judging=tidy.meaning)
     new = {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for p in a.out.glob("*/fn_*.cpp")}
     print(f"{sum(new[va] != sources[va][0] for va in new)} sources changed; raw accesses {sum(count(t) for t, _ in sources.values())} -> {sum(count(new.get(va, t)) for va, (t, _) in sources.items())}, "
           f"casts to a record {sum(len(CAST.findall(t)) for t, _ in sources.values())} -> {sum(len(CAST.findall(new.get(va, t))) for va, (t, _) in sources.items())}")

@@ -122,3 +122,16 @@ def test_two_variables_that_fill_each_other():
 def test_the_value_at_the_address_of_a_variable_is_the_variable():
     text = '#include "game.h"\n\ns32 f(Club *club)\n{\n    s32 current;\n    current = *&club;\n    return *(s16 *)(current + 128);\n}\n'
     assert "->reputation" in emitted(text)
+
+
+def test_a_reader_may_say_what_a_variable_points_to(monkeypatch):
+    text = '#include "game.h"\n\ns32 f(s32 n)\n{\n    s32 entry;\n    s32 other;\n    entry = g(n);\n    other = entry + 581;\n    return *(s16 *)(entry + 128) + *(s16 *)(other + 128);\n}\n'
+    assert emitted(text) == text
+    monkeypatch.setattr(pointed, "TOLD", {1: {"entry": "Club"}})
+    assert "return entry->reputation + other->reputation;" in emitted(text)
+    monkeypatch.setattr(pointed, "TOLD", {1: {"entry": "Nothing", "gone": "Club"}})          # no such record, no such variable
+    assert emitted(text) == text
+
+
+def test_what_readers_say_is_read_from_their_lines():
+    assert pointed.told(["P 005c2d40 value_17=Nation", "V 005c2d40 value_17=nation", "D 005c2d40 value_3 why", "P 005c2d40 club=Cup  # note", ""]) == {0x5c2d40: {"value_17": "Nation", "club": "Cup"}}

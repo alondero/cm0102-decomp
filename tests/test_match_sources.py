@@ -2,6 +2,7 @@
 import functools
 import re
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,7 +44,7 @@ PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+|)\)$|define (?!.*#)
 RUNTIME = 0x00944C10
 ADDRESS = r"(?:fn|g)_[0-9a-f]{8}"
 DECLARED = re.compile(r"^ *(?:extern )?\w[\w ()*]*[ *](\w+)(?:\(.*\)(?: throw\(\))?|\[\w*\])?;$")
-INCLUDES = re.compile(r'^#include "(?:match|classes|disc|never_set|game)\.h"$', re.M)
+INCLUDES = re.compile(r'^#include "(?:match|classes|records|disc|never_set|game)\.h"$', re.M)
 
 
 def unfit(text: str, address: int = 0) -> str:
@@ -75,6 +76,7 @@ def unfit(text: str, address: int = 0) -> str:
     ('#include "match.h"\n#include "disc.h"\nint a;', ""),
     ('#include "match.h"\n#include "never_set.h"\nint a;', ""),
     ('#include "game.h"\nint a;', ""),
+    ('#include "match.h"\n#include "records.h"\nint a;', ""),
     ('extern "C" void fn_00401000(s32 a);  // count_teams\nextern "C" u8 g_00401000[];  // teams\n', ""),
     ('extern "C" u8 teams[];  // g_00401000\nextern "C" __declspec(noreturn) void stop(s32);  // fn_00401000\n', ""),
     ('extern "C" void fn_00401000(s32 a);  // push ebp\n', "comment"),
@@ -141,7 +143,7 @@ def in_one_way(text: str) -> str:
         where = f"({m['name']} + {at}" + (f" + ({index}) * {SIZE[kind]}" if index else "") + ")"
         return where if m["address"] or m["part"] in arrays and m["index"] is None else f"*({kind} *){where}"
 
-    for frame in re.findall(r"(?ms)^ +struct ?\w* ?\{\n(?:(?! +\}).*?\n)+? +\} frame;$", text):
+    for frame in re.findall(r"(?m)^ +struct ?\w* ?\{\n(?:(?! +\}).*\n)+ +\} frame;$", text):
         parts, arrays, at = {}, set(), 0
         for kind, name, many in re.findall(r"^ +(\w+) (\w+)(?:\[(\d+)\])?;$", frame, re.M):
             parts[name], at = (kind, at), at + SIZE[kind] * int(many or 1)
@@ -171,6 +173,14 @@ def test_places_in_buffers_are_told_in_one_way():
                                 "    a->name[1] = *(s16 *)(days + 0 + (i) * 2);\n    fn((u32)days);\n")
     frame = "\n{\n    struct Frame {\n        s16 day;\n        char name[6];\n        s32 id;\n    } frame;\n    frame.id = frame.day;\n    fn((u32)frame.name, &frame.name[2], frame.name[1]);\n"
     assert in_one_way(frame) == "\n{\n    u8 frame[12];\n    *(s32 *)(frame + 8) = *(s16 *)(frame + 0);\n    fn((u32)(frame + 2), (frame + 4), *(char *)(frame + 3));\n"
+
+
+def test_many_records_before_a_frame_take_no_time():
+    """1 Jan: a search that could begin at each record and end behind any other ran for half an hour"""
+    records = "".join(f"    struct Piece{n} {{\n" + "        s32 part;\n" * 40 + f"    }} piece_{n};\n" for n in range(60))
+    begun = time.monotonic()
+    assert in_one_way(f"\n{{\n{records}}}\n") == f"\n{{\n{records}}}\n"
+    assert time.monotonic() - begun < 2
 
 
 def test_the_rules_see_addresses():

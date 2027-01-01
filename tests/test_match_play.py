@@ -1279,7 +1279,7 @@ def rewritten(monkeypatch, tmp_path):
     monkeypatch.setattr(match, "game", lambda: None)
     monkeypatch.setattr(play, "PLAYS", tmp_path / "now/plays")
     monkeypatch.setattr(play, "settled", lambda va, source: None if "unset" in source else {})
-    monkeypatch.setattr(match, "compile_all", lambda sources: {name: (None, "error") if "broken" in s else ((s.split("@")[1] + match.header("match.h")).encode(), "")
+    monkeypatch.setattr(match, "compile_all", lambda sources, flags=match.FLAGS: {name: (None, "error") if "broken" in s else ((s.split("@")[1] + match.header("match.h")).encode(), "")
                                                                for name, s in sources.items()})
     monkeypatch.setattr(play, "place", lambda va, data, source, at: (data, at, at + len(data)))
 
